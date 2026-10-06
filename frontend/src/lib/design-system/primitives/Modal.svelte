@@ -159,9 +159,9 @@
 			aria-modal="true"
 			aria-label={title ?? 'Diálogo'}
 			tabindex="-1"
-			class="flex max-h-[92vh] w-full flex-col border
+			class="flex max-h-[92vh] w-full flex-col border border-b-0
 				border-ink-300 bg-paper-raised
-				shadow-lg sm:max-h-[85vh]"
+				shadow-lg sm:max-h-[85vh] sm:border-b"
 			style="max-width: {ancho === 'panoramica' ? '64rem' : ancho === 'formulario' ? 'var(--container-reading)' : 'var(--container-form-lg)'};"
 			transition:fly={{ duration: 220, y: 12 }}
 		>

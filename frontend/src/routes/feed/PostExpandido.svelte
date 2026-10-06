@@ -16,7 +16,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import { goto } from '$app/navigation';
 	import { createResource } from '$lib/core/async.svelte';
 	import { postsApi, responsesApi, reactionsApi, seenApi } from '$lib/features/posts/api';
-	import { crearReacciones } from '$lib/features/posts/estado-reaccion.svelte';
+	import { createReactions } from '$lib/features/posts';
 	import { watchSeen } from '$lib/features/posts/seenObserver';
 	import SeenViewers from '$lib/features/posts/SeenViewers.svelte';
 	import { VERB_LABELS, verboResolver, verbsForPost } from '$lib/domain/post';
@@ -58,12 +58,12 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 
 	let counts = $state<Record<string, number>>({});
 	let myResponses = $state<string[]>([]);
-	const reacciones = crearReacciones(() => post?.id ?? null, {
-		exigirSesion: () => requireSession(),
+	const reacciones = createReactions(() => post?.id ?? null, {
+		requireSession: () => requireSession(),
 		avisar: () => onChange?.()
 	});
-	const reactionCounts = $derived(reacciones.conteos);
-	const reactionMine = $derived(reacciones.mias);
+	const reactionCounts = $derived(reacciones.counts());
+	const reactionMine = $derived(reacciones.mias());
 	let reactors = $state<Record<string, { username: string; created_at: string }[]> | null>(null);
 	let viewers = $state<string[] | null>(null);
 	let detailSection = $state<HTMLElement | null>(null);

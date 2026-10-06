@@ -357,11 +357,11 @@ export const mineReacts = async (
 }
 
 /** Detalle de una reacción: quién y cuándo (ISO). */
-export type ReactorDetalle = { username: string; created_at: string };
+export type ReactorDetail = { username: string; created_at: string };
 
 /** Quién reaccionó por emoji con fecha (solo autor o admin; el resto recibe 403). */
-export const reactorsOf = async (postId: string): Promise<Record<string, ReactorDetalle[]>> => {
-	const out: Record<string, ReactorDetalle[]> = {};
+export const reactorsOf = async (postId: string): Promise<Record<string, ReactorDetail[]>> => {
+	const out: Record<string, ReactorDetail[]> = {};
 	const rows = await orm()
 		.select({ type: postInteractions.type, username: users.username, createdAt: postInteractions.createdAt })
 		.from(postInteractions)
@@ -381,17 +381,17 @@ export const reactorsOf = async (postId: string): Promise<Record<string, Reactor
 }
 
 /** true si el usuario tiene el rol dado (p. ej. 'admin'). */
-export const tieneRol = async (userId: string, rol: string): Promise<boolean> => {
+export const hasRole = async (userId: string, role: string): Promise<boolean> => {
 	const rows = await orm()
 		.select({ name: roles.name })
 		.from(users)
 		.innerJoin(roles, eq(roles.id, users.roleId))
 		.where(eq(users.id, userId));
-	return rows.some((r) => r.name === rol);
+	return rows.some((r) => r.name === role);
 }
 
 /** Mensaje visible (no borrado) por id. */
-export const mensajeVisible = async (id: string) => {
+export const messageVisible = async (id: string) => {
 	const rows = await orm()
 		.select({ id: postMessages.id, contextType: postMessages.contextType, contextId: postMessages.contextId, authorId: postMessages.authorId })
 		.from(postMessages)
@@ -400,9 +400,9 @@ export const mensajeVisible = async (id: string) => {
 };
 
 /** Agrega reacción a un mensaje (idempotente: true si se creó). */
-export const reactMensaje = async (userId: string, mensajeId: string, emoji: string): Promise<boolean> => {
+export const reactMessage = async (userId: string, messageId: string, emoji: string): Promise<boolean> => {
 	try {
-		await orm().insert(messageReactions).values({ messageId: mensajeId, userId, emoji });
+		await orm().insert(messageReactions).values({ messageId: messageId, userId, emoji });
 		return true;
 	} catch {
 		return false;
@@ -410,12 +410,12 @@ export const reactMensaje = async (userId: string, mensajeId: string, emoji: str
 };
 
 /** Quita reacción a un mensaje (idempotente). */
-export const unreactMensaje = async (userId: string, mensajeId: string, emoji: string): Promise<void> => {
+export const unreactMessage = async (userId: string, messageId: string, emoji: string): Promise<void> => {
 	await orm()
 		.delete(messageReactions)
 		.where(
 			and(
-				eq(messageReactions.messageId, mensajeId),
+				eq(messageReactions.messageId, messageId),
 				eq(messageReactions.userId, userId),
 				eq(messageReactions.emoji, emoji)
 			)
@@ -423,11 +423,11 @@ export const unreactMensaje = async (userId: string, mensajeId: string, emoji: s
 };
 
 /** Conteos de reacciones de un mensaje. */
-export const countsMensaje = async (mensajeId: string): Promise<Record<string, number>> => {
+export const countsMessage = async (messageId: string): Promise<Record<string, number>> => {
 	const rows = await orm()
 		.select({ emoji: messageReactions.emoji, total: sql<string>`COUNT(*)`.as('total') })
 		.from(messageReactions)
-		.where(eq(messageReactions.messageId, mensajeId))
+		.where(eq(messageReactions.messageId, messageId))
 		.groupBy(messageReactions.emoji);
 	const out: Record<string, number> = {};
 	for (const r of rows) out[r.emoji] = Number(r.total);
@@ -435,11 +435,11 @@ export const countsMensaje = async (mensajeId: string): Promise<Record<string, n
 };
 
 /** Emojis propios en un mensaje. */
-export const mineMensaje = async (userId: string, mensajeId: string): Promise<string[]> => {
+export const mineMessage = async (userId: string, messageId: string): Promise<string[]> => {
 	const rows = await orm()
 		.select({ emoji: messageReactions.emoji })
 		.from(messageReactions)
-		.where(and(eq(messageReactions.messageId, mensajeId), eq(messageReactions.userId, userId)));
+		.where(and(eq(messageReactions.messageId, messageId), eq(messageReactions.userId, userId)));
 	return rows.map((r) => r.emoji);
 };
 
@@ -1885,11 +1885,11 @@ export const createMessageRow = async (
 		});
 	const msg = ins[0];
 	if (!msg) throw new HTTPException(500, { message: 'Error interno del servidor' });
-	const filaAutor = await orm()
+	const authorRow = await orm()
 		.select({ username: users.username })
 		.from(users)
 		.where(eq(users.id, userId));
-	(msg as Record<string, unknown>)['author_username'] = filaAutor[0]?.username ?? '';
+	(msg as Record<string, unknown>)['author_username'] = authorRow[0]?.username ?? '';
 	// SOC-06: avisa al autor y a cada participante del hilo, sin autoaviso
 	// (notify() ya filtra uno mismo, bloqueados y silenciados).
 	try {
@@ -1919,7 +1919,7 @@ export const createMessageRow = async (
  * Edita el propio mensaje del chat dentro de 15 minutos (admin modera sin plazo).
  * @param userId Autor.
  * @param id Posta.
- * @param mensajeId Mensaje.
+ * @param messageId Mensaje.
  * @param cuerpoRaw Nuevo texto.
  * @returns Fila actualizada.
  * @throws HTTPException 403 si es ajeno; 404 si no visible.
@@ -1928,13 +1928,13 @@ export const createMessageRow = async (
 export const editMessageRow = async (
 	userId: string,
 	id: string,
-	mensajeId: string,
+	messageId: string,
 	cuerpoRaw: string
 ): Promise<Record<string, unknown>> => {
 	await requireVisiblePost(id);
 	const { userIsAdmin } = await import('../../middleware/auth.ts');
 	const admin = await userIsAdmin(userId).catch(() => false);
-	return editWithDeadline(mensajeId, userId, cuerpoRaw, { contexto: 'posta', contextoId: id, ajeno: 403, admin });
+	return editWithDeadline(messageId, userId, cuerpoRaw, { contexto: 'posta', contextoId: id, ajeno: 403, admin });
 }
 
 // Borra el propio mensaje (baja física: sin columnas de borrado en el schema);
@@ -1943,15 +1943,15 @@ export const editMessageRow = async (
  * Borra un mensaje del chat (baja física; admin borra ajeno).
  * @param userId Quien borra.
  * @param id Posta.
- * @param mensajeId Mensaje.
+ * @param messageId Mensaje.
  * @throws HTTPException 403 si es ajeno; 404 si no visible.
  */
 /** Símbolo exportado `deleteMessageRow`. */
-export const deleteMessageRow = async (userId: string, id: string, mensajeId: string): Promise<void> => {
+export const deleteMessageRow = async (userId: string, id: string, messageId: string): Promise<void> => {
 	await requireVisiblePost(id);
 	const { userIsAdmin } = await import('../../middleware/auth.ts');
 	const admin = await userIsAdmin(userId).catch(() => false);
-	return deleteOwn(mensajeId, userId, { contexto: 'posta', contextoId: id, ajeno: 403, fisico: true, admin });
+	return deleteOwn(messageId, userId, { contexto: 'posta', contextoId: id, ajeno: 403, fisico: true, admin });
 }
 
 // Fija el encuentro (solo participantes): items date+attribute y constancia en el chat.

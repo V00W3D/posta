@@ -58,7 +58,7 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 <svelte:window onkeydown={onKey} />
 
 <Modal bind:open title={post.titulo} ancho="panoramica">
-	<div class="carrusel">
+	<div class="carrusel" class:sin-fotos={urls.length === 0}>
 		<div class="fotos">
 			{#if urls.length > 0}
 				<div class="principal">
@@ -94,7 +94,6 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 				<button type="button" role="tab" aria-selected={tab === 'comentarios'} class:active={tab === 'comentarios'} onclick={() => (tab = 'comentarios')}>Comentarios</button>
 			</div>
 			{#if tab === 'post'}
-				<h2 class="titulo">{post.titulo}</h2>
 				<p class="cuerpo">{post.cuerpo}</p>
 			{:else}
 				<PostChat {post} hideTitle colapsable={false} />
@@ -159,6 +158,12 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 		background: var(--color-scrim);
 		padding: 0.125rem 0.5rem;
 	}
+	.carrusel.sin-fotos {
+		grid-template-columns: 1fr;
+	}
+	.carrusel.sin-fotos .lado {
+		max-height: none;
+	}
 	.tira {
 		display: flex;
 		gap: 0.5rem;
@@ -207,13 +212,6 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 		color: var(--color-ink-900);
 		text-decoration: underline;
 		text-underline-offset: 4px;
-	}
-	.titulo {
-		font-family: var(--font-display);
-		font-size: var(--text-display);
-		line-height: 1.15;
-		margin: 0 0 0.5rem;
-		overflow-wrap: anywhere;
 	}
 	.cuerpo {
 		margin: 0;

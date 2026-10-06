@@ -67,14 +67,14 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 
 	// Propósito: propio → "Vos", ajeno → "La otra persona" (sin username).
 	const propio = $derived(session.esAutor(m.author_id));
-	const etiqueta = $derived(propio ? 'Vos' : `@${m.author_username || '¿?'}`);
+	const label = $derived(propio ? 'Vos' : `@${m.author_username || '¿?'}`);
 	const inicial = $derived(propio ? 'V' : (m.author_username?.slice(0, 1) ?? '?').toUpperCase());
 	let rCounts = $state<Record<string, number>>({});
 	let rMine = $state<string[]>([]);
 	const rTotal = $derived(Object.values(rCounts).reduce((a, b) => a + (b ?? 0), 0));
-	const cargarR = async (): Promise<void> => {
+	const loadR = async (): Promise<void> => {
 		try {
-			const r = await messageApi.contar(m.id);
+			const r = await messageApi.count(m.id);
 			rCounts = r.counts;
 			rMine = r.my_reactions;
 		} catch {
@@ -93,11 +93,11 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 			toast.error(e, 'reaccionar');
 			return;
 		}
-		await cargarR();
+		await loadR();
 	};
 	$effect(() => {
 		void m.id;
-		void cargarR();
+		void loadR();
 	});
 	/** Ventana de edición propia: 15 minutos desde la creación. */
 	const puedeEditar = $derived.by(() => {
@@ -115,7 +115,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 			return ES_IMAGEN.test(s) && s.startsWith('http') ? { tipo: 'img' as const, src: s } : { tipo: 'txt' as const, src: '' };
 		})
 	);
-	const lineasTexto = $derived(m.cuerpo.split('\n').filter((l) => !(l.trim().startsWith('http') && ES_IMAGEN.test(l.trim()))).join('\n'));
+	const textLines = $derived(m.cuerpo.split('\n').filter((l) => !(l.trim().startsWith('http') && ES_IMAGEN.test(l.trim()))).join('\n'));
 </script>
 
 <li
@@ -138,12 +138,12 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		</div>
 	<div class="fit">
 	<div
-		class="min-w-0 w-fit border border-ink-200 px-2.5 py-1.5 {propio
+		class="min-w-0 w-fit border border-ink-200 px-3 py-1.5 {propio
 			? 'border-transparent bg-ink-100 text-ink-900'
 			: 'bg-paper text-ink-900'}"
 	>
 		<p class="flex flex-wrap items-baseline gap-x-2 text-caption">
-			<span class="font-semibold text-ink-900">{etiqueta}</span>
+			<span class="font-semibold text-ink-900">{label}</span>
 			<span class="text-ink-600">{cardDate(m.created_at)}{m.editado ? ' · editado' : ''}{m.pendiente ? ' · enviando…' : ''}</span>
 			{#if replyTo}<span class="text-ink-600">responde a {replyTo}</span>{/if}
 		</p>
@@ -165,8 +165,8 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 				<Button variant="brand" size="sm" onclick={onguardarEdicion}>Guardar</Button>
 			</form>
 		{:else}
-			{#if lineasTexto.trim()}
-				<p class="mt-0.5 text-body break-words whitespace-pre-wrap">{lineasTexto}</p>
+			{#if textLines.trim()}
+				<p class="mt-0.5 text-body break-words whitespace-pre-wrap">{textLines}</p>
 			{/if}
 			{#each partes.filter((x) => x.tipo === 'img') as img}
 				<img src={img.src} alt="Imagen adjunta al mensaje" class="mt-1 max-h-48 w-auto border border-ink-200" loading="lazy" />
@@ -185,7 +185,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		<div class="reacciones-msg">
 			<ReactionBar
 				postId={m.id}
-				cargarDetalle={(id) => messageApi.reacciones(id)}
+				loadDetail={(id) => messageApi.reacciones(id)}
 				counts={rCounts}
 				myReacts={rMine}
 				onToggle={(emoji) => void toggleR(emoji)}
@@ -193,7 +193,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		</div>
 	{/if}
 	<div class="acciones">
-			<IconButton icon="Reply" etiqueta="Responder a este mensaje" onclick={onresponder} />
+			<IconButton icon="Reply" label="Responder a este mensaje" onclick={onresponder} />
 			{#if childCount > 0}
 				<button
 					type="button"
@@ -208,11 +208,11 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 			{/if}
 			{#if propio}
 				{#if puedeEditar && !editando}
-					<IconButton icon="Pencil" etiqueta="Editar este mensaje" onclick={onempezarEdicion} />
+					<IconButton icon="Pencil" label="Editar este mensaje" onclick={onempezarEdicion} />
 				{/if}
-				<IconButton icon="Trash" etiqueta="Borrar este mensaje" onclick={onborrar} />
+				<IconButton icon="Trash" label="Borrar este mensaje" onclick={onborrar} />
 			{:else}
-				<IconButton icon="Flag" etiqueta="Reportar este mensaje" onclick={onreportar} />
+				<IconButton icon="Flag" label="Reportar este mensaje" onclick={onreportar} />
 			{/if}
 	</div>
 	</div>
@@ -252,7 +252,6 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		bottom: -0.25rem;
 		width: 2px;
 		transform: translateX(-50%);
-		border-radius: 2px;
 		background: var(--color-ink-200);
 	}
 	.fila {

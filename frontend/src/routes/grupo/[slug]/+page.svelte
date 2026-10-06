@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
-	import CabeceraPerfil from '$lib/features/world/CabeceraPerfil.svelte';
+	import ProfileHeader from '$lib/features/world/ProfileHeader.svelte';
 	/**
 	 * @component GrupoPage
 	 * @description Grupo por zonas (UI-15): AI Volver / AD unirse+[icono: Ellipsis], CI
@@ -76,8 +76,8 @@
 			(group as { visibilidad?: string } | null)?.visibilidad === 'private'
 	);
 	let soyMiembro = $derived(membresia?.estado === 'activo');
-	let gestiono = $derived(puedeGestionar(membresia, session.getRol() === 'admin'));
-	let puedoPublicar = $derived(puedePublicar(membresia) || session.getRol() === 'admin');
+	let gestiono = $derived(puedeGestionar(membresia, session.getRole() === 'admin'));
+	let puedoPublicar = $derived(puedePublicar(membresia) || session.getRole() === 'admin');
 	let destacados = $derived(miembros.filter((m) => m.estado === 'activo').slice(0, 5));
 	let actionPrincipal = $derived(labelActionPrincipal(membresia));
 
@@ -329,13 +329,13 @@
 					<div class="mt-4 gap-6 lg:grid lg:grid-cols-[1fr_320px]">
 						<div class="min-w-0">
 							<!-- CI: cabecera del grupo -->
-							<CabeceraPerfil
-								foto={foto}
-								altFoto={`Foto de ${group!.nombre}`}
+							<ProfileHeader
+								photo={foto}
+								altPhoto={`Foto de ${group!.nombre}`}
 								inicial={inicial}
-								nombre={group!.nombre}
+								name={group!.nombre}
 								handle={group!.slug}
-								etiqueta="Cabecera del grupo"
+								label="Cabecera del grupo"
 							>
 								{#snippet distintivos()}
 									<span class="bg-ink-900 px-1.5 py-0.5 text-caption font-bold text-white" title="Grupo">Grupo</span>
@@ -345,7 +345,7 @@
 										<p class="mt-1 max-w-[60ch] text-body break-words whitespace-pre-line text-ink-800">{group!.bio.trim()}</p>
 									{/if}
 								{/snippet}
-								{#snippet contadores()}
+								{#snippet counters()}
 									<p class="mt-2 flex items-center justify-center gap-1 text-body sm:justify-start" role="group" aria-label="Contadores">
 										{#if miembros.length > 0}
 											<strong>{miembros.filter((m) => m.estado === 'activo').length}</strong> miembros
@@ -354,7 +354,7 @@
 										<strong>{posts.length}</strong> posts
 									</p>
 								{/snippet}
-							</CabeceraPerfil>
+							</ProfileHeader>
 
 							<!-- CC: pestañas pegajosas -->
 							<div class="sticky top-0 z-flotante -mx-3 mt-4 border-y border-ink-200 bg-paper px-3">
@@ -428,7 +428,7 @@
 															buttonLabel="Opciones"
 															ariaLabel="Administrar a {m.username}"
 															items={[
-																...(membresia?.rol === 'owner' || session.getRol() === 'admin'
+																...(membresia?.rol === 'owner' || session.getRole() === 'admin'
 																	? [
 																			{
 																				label: m.rol === 'admin' ? 'Quitar admin' : 'Hacer admin',

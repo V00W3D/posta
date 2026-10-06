@@ -67,7 +67,7 @@
 				{#if !session.getEmailVerificado()}
 					<a href="/verify" class="text-caption underline hover:text-brand">Verificar</a>
 				{/if}
-				{#if session.getRol() === 'admin'}
+				{#if session.getRole() === 'admin'}
 					<a href="/admin" class="text-caption underline hover:text-brand">Admin</a>
 				{/if}
 				<a

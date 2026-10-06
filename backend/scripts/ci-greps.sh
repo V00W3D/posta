@@ -56,12 +56,13 @@ test -z "$(grep -rn --include='*.ts' --include='*.svelte' -E 'console\.(log|erro
 # Se excluyen comentarios y JSDoc (documentan el porqué, no renderizan).
 # Excepción POST-15 (E., dueña la lista cerrada): contracts/reacciones.ts es
 # vocabulario de datos (como VERB_LABELS), no cromo de UI; los pictogramas de
-# interfaz siguen prohibidos en todo lo demás.
-test -z "$(grep -rn --include='*.ts' --include='*.svelte' -P '[✓✕⋯▾↑←→‹›＋\x{1F1E6}-\x{1F1FF}\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}]' frontend/src 2>/dev/null | grep -v 'lib/contracts/reacciones.ts' | grep -vE ':[0-9]+:\s*(\*|//|/\*\*|<!--)' || true)"
+# interfaz siguen prohibidos en todo lo demás. all-emojis.ts es el
+# catálogo generado del selector (datos, no cromo).
+test -z "$(grep -rn --include='*.ts' --include='*.svelte' -P '[✓✕⋯▾↑←→‹›＋\x{1F1E6}-\x{1F1FF}\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}]' frontend/src 2>/dev/null | grep -v 'lib/contracts/reacciones.ts' | grep -v 'lib/contracts/all-emojis.ts' | grep -vE ':[0-9]+:\s*(\*|//|/\*\*|<!--)' || true)"
 # DIS-04: sin z-index numérico fuera de los tokens --z-* (salvo SVG generados).
 test -z "$(grep -rn --include='*.svelte' --include='*.css' -E 'z-index:\s*[0-9]|z-\[[0-9]|z-[0-9]+[^a-z-]' frontend/src 2>/dev/null | grep -v 'diagramas/' | grep -vE ':[0-9]+:\s*(\*|//|/\*\*|<!--)' || true)"
 # DIS-33: fechas/números/moneda solo desde lib/utils/format.ts.
-test -z "$(grep -rn --include='*.ts' --include='*.svelte' -E 'toLocale(Date|Time|String)|new Intl\.|Intl\.(Number|DateTime|RelativeTime)Format' frontend/src 2>/dev/null | grep -v 'lib/utils/format.ts' | grep -v '\.test\.' | grep -vE ':[0-9]+:\s*(\*|//|/\*\*|<!--)' || true)"
+test -z "$(grep -rn --include='*.ts' --include='*.svelte' -E 'toLocale(Date|Time|String)|new Intl\.|Intl\.(Number|DateTime|RelativeTime)Format' frontend/src 2>/dev/null | grep -v 'lib/utils/format.ts' | grep -v '\.test\.' | grep -v 'Intl.Segmenter' | grep -vE ':[0-9]+:\s*(\*|//|/\*\*|<!--)' || true)"
 # DIS-19: los textos de error salen de lib/voz/messages.ts, no a mano.
 test -z "$(grep -rn --include='*.svelte' --include='*.ts' -E \"'(Usuario o contraseña incorrectos|Demasiados intentos|No pudimos|Se cortó la conexión|Ese código|Código inválido|Escribí tu clave|Escribí BAJA|Falta verificar|cuenta está suspendida|Completá tu identidad|No podés enviar mensajes a esta persona|no vale para esta posta)'\" frontend/src 2>/dev/null | grep -v 'lib/voz/messages.ts' || true)"
 # DIS-06: ningún <header> fuera del Shell.

@@ -74,6 +74,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		reactionReactors?: Record<string, { username: string; created_at: string }[]> | null;
 		reactionPostId?: string | null;
 		onToggleReaction?: (emoji: string) => void;
+		onComentarios?: () => void;
 	};
 
 	let {
@@ -110,7 +111,8 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		reactionMine = [],
 		reactionReactors = null,
 		reactionPostId = null,
-		onToggleReaction
+		onToggleReaction,
+		onComentarios
 	}: Props = $props();
 
 	// Propósito: iconos puros en la cabecera superior derecha (UI-57),
@@ -256,7 +258,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	let carouselOpen = $state(false);
 
 	/** Abre el carrusel con comentarios en la foto dada (modal reutilizado del post). */
-	export const abrirFoto = (i = 0): void => {
+	export const openPhoto = (i = 0): void => {
 		carouselIndex = i;
 		carouselOpen = true;
 	};
@@ -399,7 +401,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 						aria-label={`Abrir el post «${post.titulo}»`}
 						onclick={(e) => {
 							e.preventDefault();
-							abrirFoto(0);
+							openPhoto(0);
 						}}
 					>
 						{post.titulo}
@@ -450,7 +452,11 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 					{/key}
 					{#key Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}
 						<p class="bd-conteos">
+						{#if onComentarios}
+							<button type="button" class="bd-conteo como-boton" title="Ir a los comentarios" aria-label="Ir a los comentarios ({post.n_mensajes ?? 0})" onclick={(e) => { parar(e); onComentarios?.(); }}><Icon name="MessageCircle" /> {post.n_mensajes ?? 0}</button>
+						{:else}
 							<span class="bd-conteo" title="Comentarios"><Icon name="MessageCircle" /> {post.n_mensajes ?? 0}</span>
+						{/if}
 							{#if Object.values(counts).reduce((a, b) => a + (b ?? 0), 0) > 0}<span class="bd-conteo" title="Adhesiones"
 								><Icon name="HandHeart" /> {Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}</span
 							>{/if}
@@ -785,6 +791,20 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		display: inline-flex;
 		align-items: center;
 		gap: 0.25rem;
+	}
+	.bd-conteo.como-boton {
+		border: 0;
+		background: none;
+		padding: 0.25rem;
+		font: inherit;
+		color: inherit;
+		cursor: pointer;
+		min-width: var(--toque-min);
+		min-height: var(--toque-min);
+		justify-content: center;
+	}
+	.bd-conteo.como-boton:hover {
+		color: var(--color-ink-900);
 	}
 	.post-esqueleto {
 		min-height: 180px;

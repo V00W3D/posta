@@ -16,7 +16,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	 */
 	import { onMount, onDestroy } from 'svelte';
 	import { messageApi } from '$lib/features/posts/api';
-	import { subirMedio } from '$lib/features/media/api';
+	import { subirMedio } from '$lib/features/media';
 	import { session } from '$lib/stores/session.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { MESSAGE_LIMITS, type Detection, type Post, type PostMessage } from '$lib/domain/post';
@@ -57,7 +57,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	let editingId = $state<string | null>(null);
 	let replyTo = $state<PostMessage | null>(null);
 	let adjuntos = $state<{ url: string; nombre: string }[]>([]);
-	let campoArchivo: HTMLInputElement | null = $state(null);
+	let fileInput: HTMLInputElement | null = $state(null);
 	let subiendo = $state(false);
 	let collapsedIds = $state<string[]>([]);
 	// Propósito: POST-14 hilos — árbol padre→hijos con profundidad por mensaje.
@@ -168,7 +168,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		texto = '';
 		adjuntos = [];
 		replyTo = null;
-		ajustarCampo();
+		adjustField();
 		try {
 			const out = await messageApi.crear(post.id, body, parent);
 			messages = messages.map((m) => (m.id === optimista.id ? out.mensaje : m));
@@ -213,12 +213,12 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 			errorEnvio = e instanceof Error ? e.message : caida('enviar');
 		} finally {
 			subiendo = false;
-			if (campoArchivo) campoArchivo.value = '';
+			if (fileInput) fileInput.value = '';
 		}
 	};
 
 	// Propósito: el campo crece con el texto (máx. 5 renglones) y avisa el resto.
-	const ajustarCampo = () => {
+	const adjustField = () => {
 		if (!field) return;
 		field.style.height = 'auto';
 		const max = 5 * 24;
@@ -317,7 +317,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 					</button>
 				</p>
 			{/if}
-			<label class="sr-only" for="campo-charla">Escribir algo</label>
+			<label class="sr-only" for="chat-field">Escribir algo</label>
 			<div class="flex items-start gap-2">
 				<div class="flex w-10 shrink-0 flex-col items-center gap-0.5 pt-1">
 					<Avatar username={session.getUsername() || '?'} tamano={32} />
@@ -325,11 +325,11 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				</div>
 				<div class="relative min-w-0 flex-1">
 				<textarea
-					id="campo-charla"
+					id="chat-field"
 					bind:this={field}
-					class="max-h-[120px] min-h-[64px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 pr-10 text-body text-ink-900"
+					class="max-h-[120px] min-h-[64px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 pr-8 text-body text-ink-900"
 					bind:value={texto}
-					oninput={() => ajustarCampo()}
+					oninput={() => adjustField()}
 					rows="2"
 					maxlength={MESSAGE_LIMITS.cuerpo.max}
 					placeholder="Escribir algo..."
@@ -341,7 +341,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 					class="absolute right-2 bottom-2 inline-flex min-h-[32px] min-w-[32px] items-center justify-center text-ink-600 hover:text-ink-900"
 					aria-label="Adjuntar foto, video o archivo"
 					disabled={subiendo}
-					onclick={() => campoArchivo?.click()}
+					onclick={() => fileInput?.click()}
 				>
 					<Icon name="Paperclip" tamano={16} decorativo />
 				</button>
@@ -368,7 +368,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				<input
 					type="file"
 					class="sr-only"
-					bind:this={campoArchivo}
+					bind:this={fileInput}
 					accept="image/*,video/*,.pdf,.doc,.docx,.txt"
 					multiple
 					tabindex={-1}

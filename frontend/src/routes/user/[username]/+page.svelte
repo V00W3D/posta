@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
-	import CabeceraPerfil from '$lib/features/world/CabeceraPerfil.svelte';
+	import ProfileHeader from '$lib/features/world/ProfileHeader.svelte';
 	/**
 	 * @component PerfilPage
 	 * @description Perfil por zonas (UI-12): AI Volver / AD Editar perfil
@@ -254,13 +254,13 @@
 					<div class="mt-4 gap-6 lg:grid lg:grid-cols-[1fr_320px]">
 						<div class="min-w-0">
 							<!-- CI: cabecera del perfil -->
-							<CabeceraPerfil
-								foto={foto}
-								altFoto={`Foto de ${perfil!.username}`}
+							<ProfileHeader
+								photo={foto}
+								altPhoto={`Foto de ${perfil!.username}`}
 								inicial={inicial}
-								nombre={perfil!.username}
+								name={perfil!.username}
 								handle={perfil!.username}
-								etiqueta="Cabecera del perfil"
+								label="Cabecera del perfil"
 								acento="brand"
 							>
 								{#snippet distintivos()}
@@ -281,7 +281,7 @@
 										{/if}
 									{/if}
 								{/snippet}
-								{#snippet contadores()}
+								{#snippet counters()}
 									<div class="mt-2 flex items-center justify-center gap-1 text-body sm:justify-start" role="group" aria-label="Contadores">
 										<button type="button" class="cursor-pointer px-1 font-bold hover:text-brand" onclick={() => { pestana = 'postas'; document.getElementById('postas')?.scrollIntoView(); }}>
 											{posts.length} postas
@@ -296,7 +296,7 @@
 										</button>
 									</div>
 								{/snippet}
-							</CabeceraPerfil>
+							</ProfileHeader>
 
 							{#if redAbierta && perfil}
 								<RedModal

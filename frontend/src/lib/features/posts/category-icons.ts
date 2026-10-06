@@ -21,18 +21,3 @@ export const ICON_BY_KEY: Record<string, IconName> = {
  * @param key Nombre que manda el backend; @returns IconName (Tag si es desconocido).
  */
 export const iconFor = (key: string): IconName => ICON_BY_KEY[key] ?? 'Tag';
-
-/** Icono por propiedad visible (D-34): los mismos de la ex-barra. */
-export const ICON_BY_PROPERTY: Record<string, IconName> = {
-	'mercado': 'Tag',
-	'ayuda': 'HandHeart',
-	'aviso': 'TriangleAlert',
-	'dialogo': 'Lightbulb'
-};
-
-/**
- * Icono para una propiedad visible.
- * @param propiedad Propiedad (mercado/ayuda/aviso/dialogo); @returns IconName (TriangleAlert si es desconocida).
- */
-export const iconForProperty = (propiedad: string): IconName =>
-	ICON_BY_PROPERTY[propiedad] ?? 'TriangleAlert';

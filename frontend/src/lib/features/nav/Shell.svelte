@@ -26,7 +26,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 
 	let { children, titulo = 'Posta' } = $props<{ children: unknown; titulo?: string }>();
 
-	const ICONOS: Record<Destino['clave'], typeof Newspaper> = {
+	const ICONOS: Record<Destino['key'], typeof Newspaper> = {
 		feed: Newspaper,
 		guardados: Bookmark,
 		mensajes: MessagesSquare,
@@ -50,7 +50,16 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		if (typeof document !== 'undefined') document.body.dataset.ruta = routeKey;
 	});
 	let destinos = $derived(
-		destinosVisibles({ autenticado: session.getAutenticado(), rol: session.getRol() })
+		destinosVisibles({ autenticado: session.getAutenticado(), rol: session.getRole() })
+	);
+	/** Una sola interfaz: mismos destinos en escritorio y móvil; lo protegido
+	 * sin sesión se muestra deshabilitado en vez de ocultarse o redirigir.
+	 * Admin sigue filtrado por rol (no se anuncia a visitas). */
+	let barra = $derived(
+		DESTINOS.filter((d) => d.key !== 'admin' || session.getRole() === 'admin').map((d) => ({
+			...d,
+			habilitado: destinos.some((x) => x.key === d.key)
+		}))
 	);
 	let sinLeer = $derived(session.getAutenticado() ? avisos.getSinLeer() : 0);
 
@@ -125,14 +134,19 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		return (name.trim().slice(0, 1) || '?').toUpperCase();
 	}
 
-	/** Pestañas móviles: Feed · Guardados · Publicar · Mensajes · Perfil. */
-	const TABS: ({ clave: Destino['clave'] } | null)[] = [
-		{ clave: 'feed' },
-		{ clave: 'guardados' },
+	/** Pestañas móviles: mismos destinos que el escritorio + publicar al centro. */
+	const TABS: ({ key: Destino['key'] } | null)[] = [
+		{ key: 'feed' },
+		{ key: 'guardados' },
 		null,
-		{ clave: 'mensajes' },
-		{ clave: 'perfil' }
+		{ key: 'mensajes' },
+		{ key: 'perfil' }
 	];
+	const destinoBarra = (key: Destino['key']): Destino & { habilitado: boolean } =>
+		barra.find((x) => x.key === key) ?? {
+			...DESTINOS.find((x) => x.key === key)!,
+			habilitado: false
+		};
 </script>
 
 <svelte:window onkeydown={alTeclaVentana} onclick={alClicVentana} onpointerdown={alPointerVentana} />
@@ -214,7 +228,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 								<a href="/cuenta" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Mi perfil</a>
 								<a href="/guardados" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Guardados</a>
 								<a href="/ajustes" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Ajustes</a>
-								{#if session.getRol() === 'admin'}
+								{#if session.getRole() === 'admin'}
 									<a href="/admin" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Panel admin</a>
 								{/if}
 								<hr class="my-1 border-ink-200" />
@@ -273,22 +287,36 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			class="print:hidden sticky top-[var(--h-header)] hidden h-[var(--h-view)] w-[72px] shrink-0 flex-col items-stretch border-r border-ink-200 bg-paper-raised sm:flex"
 		>
 			<ul class="flex flex-col">
-				{#each destinos as d (d.clave)}
-					{@const Icon = ICONOS[d.clave]}
+				{#each barra as d (d.key)}
+					{@const Icon = ICONOS[d.key]}
 					<li>
+						{#if d.habilitado}
 						<a
 							href={d.ruta}
-							aria-current={activo === d.clave ? 'page' : undefined}
-							class="relative flex h-16 flex-col items-center justify-center gap-1 text-micro {activo === d.clave
+							aria-current={activo === d.key ? 'page' : undefined}
+							class="relative flex h-16 flex-col items-center justify-center gap-1 text-micro {activo === d.key
 								? 'bg-brand-soft font-semibold text-brand'
 								: 'text-ink-700 hover:bg-ink-100'}"
 						>
-							{#if activo === d.clave}
+							{#if activo === d.key}
 								<span aria-hidden="true" class="absolute top-0 left-0 h-full w-[3px] bg-brand"></span>
 							{/if}
 							<Icon size={24} strokeWidth={1.75} aria-hidden="true" />
 							{d.label}
 						</a>
+						{:else}
+						<button
+							type="button"
+							disabled
+							aria-disabled="true"
+							aria-label={`${d.label} (requiere cuenta)`}
+							title="Iniciá sesión para usar esta sección"
+							class="relative flex h-16 w-full cursor-not-allowed flex-col items-center justify-center gap-1 text-micro text-ink-400"
+						>
+							<Icon size={24} strokeWidth={1.75} aria-hidden="true" />
+							{d.label}
+						</button>
+						{/if}
 					</li>
 				{/each}
 			</ul>
@@ -316,6 +344,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			{#each TABS as celda, i (i)}
 				{#if celda === null}
 					<li class="relative flex items-start justify-center">
+						{#if session.getAutenticado()}
 						<button
 							type="button"
 							onclick={publicar}
@@ -324,18 +353,29 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 						>
 							<Plus size={24} strokeWidth={1.75} aria-hidden="true" />
 						</button>
+						{:else}
+						<button
+							type="button"
+							disabled
+							aria-disabled="true"
+							aria-label="Publicar (requiere cuenta)"
+							title="Iniciá sesión para publicar"
+							class="absolute -top-3 flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-full bg-ink-200 text-ink-400 shadow-md"
+						>
+							<Plus size={24} strokeWidth={1.75} aria-hidden="true" />
+						</button>
+						{/if}
 					</li>
 				{:else}
-					{@const d = destinos.find((x) => x.clave === celda.clave) ?? DESTINOS.find((x) => x.clave === celda.clave)!}
-					{@const Icon = ICONOS[d.clave]}
-					{@const visible = destinos.some((x) => x.clave === d.clave)}
+					{@const d = destinoBarra(celda.key)}
+					{@const Icon = ICONOS[d.key]}
 					<li class="flex items-stretch">
-						{#if visible}
+						{#if d.habilitado}
 							<a
 								href={d.ruta}
-								aria-current={activo === d.clave ? 'page' : undefined}
+								aria-current={activo === d.key ? 'page' : undefined}
 								aria-label={d.label}
-								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-micro {activo === d.clave
+								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-micro {activo === d.key
 									? 'font-semibold text-brand'
 									: 'text-ink-700'}"
 							>
@@ -343,15 +383,17 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 								{d.label}
 							</a>
 						{:else}
-							<!-- Sin sesión, las pestañas protegidas llevan a entrar. -->
-							<a
-								href="/login"
+							<button
+								type="button"
+								disabled
+								aria-disabled="true"
 								aria-label={d.label + ' (requiere cuenta)'}
-								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-micro text-ink-700"
+								title="Iniciá sesión para usar esta sección"
+								class="flex flex-1 cursor-not-allowed flex-col items-center justify-center gap-0.5 text-micro text-ink-400"
 							>
 								<Icon size={20} strokeWidth={1.75} aria-hidden="true" />
 								{d.label}
-							</a>
+							</button>
 						{/if}
 					</li>
 				{/if}

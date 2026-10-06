@@ -8,18 +8,18 @@
 
 	type Props = {
 		icon: IconName;
-	etiqueta: string;
+	label: string;
 		onclick?: (e: MouseEvent) => void;
 		extra?: string;
 	};
 
-	let { icon, etiqueta, onclick, extra = '' }: Props = $props();
+	let { icon, label, onclick, extra = '' }: Props = $props();
 </script>
 
 <button
 	type="button"
 	class="boton-icono {extra}"
-	aria-label={etiqueta}
+	aria-label={label}
 	onclick={(e) => onclick?.(e)}
 >
 	<Icon name={icon} tamano={16} decorativo />

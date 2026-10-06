@@ -1,13 +1,13 @@
 // TYPE: Functional
 // ROLE: Endpoint POST /mensajes/:id/reaccion (adds an emoji reaction to a comment).
 // RESPONSIBILITY: Declaring its own contract and reacting via the service.
-// MAIN OPERATION: reactMessage is a ready Hono app answering the contract.
+// MAIN OPERATION: reactMessageEndpoint is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { isReactionEmoji } from '../../../contracts/reacciones.ts';
-import { mensajeVisible, reactMensaje } from './common.ts';
+import { messageVisible, reactMessage } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -36,16 +36,16 @@ export const ReactMessageContract = {
 
 /**
  * Ready Hono app answering POST /mensajes/:id/reaccion.
- * Mount it with `app.route('/', reactMessage)`.
+ * Mount it with `app.route('/', reactMessageEndpoint)`.
  */
-export const reactMessage = defineEndpoint(ReactMessageContract, async (ctx) => {
+export const reactMessageEndpoint = defineEndpoint(ReactMessageContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const emoji = String(ctx.body['emoji']);
 	if (!isReactionEmoji(emoji))
 		throw new HTTPException(400, { message: 'Datos inválidos: emoji: tiene que ser un único emoji' });
-	const m = await mensajeVisible(String(ctx.params['id']));
+	const m = await messageVisible(String(ctx.params['id']));
 	if (!m) throw new HTTPException(404, { message: 'No encontrado' });
-	const created = await reactMensaje(ctx.user.userId, m.id, emoji);
+	const created = await reactMessage(ctx.user.userId, m.id, emoji);
 	return { status: created ? 201 : 200, body: { reacted: true, emoji } };
 });

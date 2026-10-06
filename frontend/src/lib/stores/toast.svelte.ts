@@ -85,16 +85,16 @@ export const toast = {
 	 * respuesta del backend) con respaldo de voz. Una sola forma de fallar.
 	 *
 	 * @param err - Lo capturado en el catch.
-	 * @param clave - Clave de respaldo para `caida` (default: 'operacion').
+	 * @param key - Clave de respaldo para `caida` (default: 'operacion').
 	 * @returns El id (útil para dismiss manual).
 	 */
-	error(err: unknown, clave = 'operacion'): number {
+	error(err: unknown, key = 'operacion'): number {
 		const message =
 			err instanceof Error && err.message
 				? err.message
 				: typeof err === 'string' && err
 					? err
-					: caida(clave);
+					: caida(key);
 		return toast.show('error', message);
 	},
 

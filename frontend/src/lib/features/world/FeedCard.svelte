@@ -11,9 +11,8 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	 * @description Adaptador fino: estado y acciones del feed sobre `Posta`.
 	 */
 	import { goto } from '$app/navigation';
-	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen } from '$lib/features/posts';
-	import { crearReacciones } from '$lib/features/posts/estado-reaccion.svelte';
-	import { cardDate } from '$lib/utils/format';
+	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen, createReactions } from '$lib/features/posts';
+		import { cardDate } from '$lib/utils/format';
 	import { saveScroll } from '$lib/utils/scroll';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts';
 	import { verboResolver, VERB_LABELS } from '$lib/domain/post';
@@ -34,14 +33,14 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	};
 
 	let { post, onresolver, onadherir, onguardar }: Props = $props();
-	let notaRef = $state<{ abrirFoto: (i?: number) => void } | null>(null);
+	let notaRef = $state<{ openPhoto: (i?: number) => void } | null>(null);
 
 	let counts = $state<Record<string, number>>({});
 	let myResponses = $state<string[]>([]);
-	const reacciones = crearReacciones(
+	const reacciones = createReactions(
 		() => post.id,
 		{
-			exigirSesion: async () => {
+			requireSession: async () => {
 				if (session.getAutenticado()) return true;
 				await goto('/login');
 				return false;
@@ -49,8 +48,8 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 			avisar: () => onadherir?.()
 		}
 	);
-	const reactionCounts = $derived(reacciones.conteos);
-	const reactionMine = $derived(reacciones.mias);
+	const reactionCounts = $derived(reacciones.counts());
+	const reactionMine = $derived(reacciones.mias());
 	let reactors = $state<Record<string, { username: string; created_at: string }[]> | null>(null);
 	let viewers = $state<string[] | null>(null);
 	let card = $state<HTMLElement | null>(null);
@@ -73,7 +72,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	// lista no se dibuja (los conteos agregados siguen visibles).
 	$effect(() => {
 		const id = post.id;
-		const soy = session.esAutor(post.author_id) || session.getRol() === 'admin';
+		const soy = session.esAutor(post.author_id) || session.getRole() === 'admin';
 		if (!soy || !session.getAutenticado() || reactors) return;
 		void reactionsApi
 			.reactors(id)
@@ -262,6 +261,15 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 
 
 
+	// Propósito: el contador de comentarios baja a la charla (foco + scroll)
+	// en vez de abrir el modal; la charla está justo debajo en la tarjeta.
+	const irComentarios = () => {
+		const zone = card?.querySelector('[data-charla]');
+		const box = zone?.querySelector('textarea');
+		if (box instanceof HTMLElement) box.focus({ preventScroll: true });
+		zone?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+	};
+
 	// Propósito: visto realista (POST-16): tras 3s visible con sesión se
 	// registra una sola vez por tarjeta; sin sesión no se registra nada.
 	$effect(() => {
@@ -274,7 +282,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	// tarjeta y solo si soy el autor. Si falla, queda null y no se dibuja nada.
 	$effect(() => {
 		const id = post.id;
-		const soy = session.esAutor(post.author_id) || session.getRol() === 'admin';
+		const soy = session.esAutor(post.author_id) || session.getRole() === 'admin';
 		if (!soy || !session.getAutenticado() || viewers) return;
 		void seenApi
 			.viewers(id)
@@ -287,15 +295,18 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 
 <div
 	bind:this={card}
+	class="cursor-pointer"
 	onclick={(e) => {
 		const t = e.target as HTMLElement | null;
-		if (t?.closest('button, a, input, textarea, select, form, [role="dialog"], video, audio')) return;
-		notaRef?.abrirFoto(0);
+		if (t?.closest('button, a, input, textarea, select, form, [role="dialog"], video, audio, [data-charla], [data-freno]')) return;
+		notaRef?.openPhoto(0);
 	}}
 >
 {#snippet pie()}
+	<div data-charla class="cursor-default">
 		<PostChat {post} hideTitle formArriba />
-	{/snippet}
+	</div>
+{/snippet}
 	<PostNote
 		{post}
 		size="tarjeta"
@@ -327,6 +338,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		{reactionMine}
 		reactionReactors={reactors}
 		onToggleReaction={(e) => void toggleReaction(e)}
+		onComentarios={irComentarios}
 	/>
 	<SeenViewers {viewers} />
 	<!-- Navbar interno: iconos Comentarios | Métricas (parte de la tarjeta). -->

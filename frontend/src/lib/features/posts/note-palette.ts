@@ -145,45 +145,6 @@ export const backgroundOfCategory = (category: string): { tinta: string; acento:
 	}
 	return { tinta: TINTA_BASE['marfil']!, acento: '#a8681f' };
 }
-
-/** Mapeo legacy slug → propiedad (espejo de PROPERTY_BY_SLUG del dominio,
- *  para vistas viejas sin `propiedades`). */
-const LEGACY_SLUG_TO_PROPERTY: Record<string, string> = {
-	'venta_oferta': 'mercado',
-	'servicio': 'mercado',
-	'objetos_perdidos': 'ayuda',
-	'ayuda_mutua': 'ayuda',
-	'alerta_reporte': 'aviso',
-	'propuesta': 'aviso',
-	'lugares': 'aviso'
-};
-
-/** Fondo por propiedad visible (D-34): el acento hereda el color de la
- *  categoría legacy equivalente (mercado→venta, ayuda→ayuda_mutua,
- *  aviso→alerta_reporte, diálogo→propuesta). */
-export const PROPERTY_PAPERS: Record<string, { tinta: string; acento: string }> = {
-	'mercado': { tinta: '#f3e3a9', acento: '#a8681f' },
-	'ayuda': { tinta: '#ddebdd', acento: '#4e6b43' },
-	'aviso': { tinta: '#f1d3c8', acento: '#9a3a26' },
-	'dialogo': { tinta: '#e6dff0', acento: '#5f4a7d' }
-};
-
-/**
- * Propiedad visible de un post: la primera de `propiedades`, o la
- * derivada del slug legacy cuando viene vacío (vistas viejas).
- */
-export const propertyOfPost = (post: { propiedades?: string[] | null; categoria: string }): string => {
-	const first = (post.propiedades ?? []).find((p) => p in PROPERTY_PAPERS);
-	if (first) return first;
-	return LEGACY_SLUG_TO_PROPERTY[post.categoria] ?? 'aviso';
-}
-
-/** Rótulo visible en mayúsculas de una propiedad (DIÁLOGO lleva tilde). */
-export const propertyLabel = (propiedad: string): string => {
-	if (propiedad === 'dialogo') return 'DIÁLOGO';
-	return propiedad.toUpperCase();
-}
-
 /**
  * Fondo pastel de la posta: resuelve la tinta (auto → default por textura)
  * y rota el tono ±8% de forma determinista por id. Siempre devuelve hex.

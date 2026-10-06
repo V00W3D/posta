@@ -20,20 +20,20 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import { REACTION_EMOJIS } from '$lib/contracts/reacciones';
-	import { TODOS_EMOJIS } from '$lib/contracts/todos-emojis';
+	import { EMOJI_CATEGORIES } from '$lib/contracts/all-emojis';
 	import { reactionsApi } from '$lib/features/posts/api';
 	import { session } from '$lib/stores/session.svelte';
 
 	type Props = {
 		postId?: string | null;
-		cargarDetalle?: ((id: string) => Promise<{ reactors?: Record<string, { username: string; created_at: string }[]> | null }>) | null;
+		loadDetail?: ((id: string) => Promise<{ reactors?: Record<string, { username: string; created_at: string }[]> | null }>) | null;
 		counts?: Record<string, number>;
 		myReacts?: string[];
 		reactors?: Record<string, { username: string; created_at: string }[]> | null;
 		onToggle?: (emoji: string) => void;
 	};
 
-	let { postId = null, cargarDetalle = null, counts = {}, myReacts = [], reactors = null, onToggle }: Props = $props();
+	let { postId = null, loadDetail = null, counts = {}, myReacts = [], reactors = null, onToggle }: Props = $props();
 
 	// Propósito: el popup muestra una sola regla simple — los 5 primeros de
 	// la lista cerrada (frecuencia global fija, orden canónico del contrato).
@@ -42,37 +42,37 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	const HOLD_MS = 400;
 	let open = $state(false);
 	let showAll = $state(false);
-	const POR_PAGINA = 64;
-	let pagina = $state(0);
-	const totalPaginas = Math.ceil(TODOS_EMOJIS.length / POR_PAGINA);
-	const paginaEmojis = $derived(TODOS_EMOJIS.slice(pagina * POR_PAGINA, pagina * POR_PAGINA + POR_PAGINA));
+	let category = $state(EMOJI_CATEGORIES[0].id);
+	const currentCategory = $derived(
+		EMOJI_CATEGORIES.find((c) => c.id === category) ?? EMOJI_CATEGORIES[0]
+	);
 	const MAX_CIRCULOS = 5;
-	let verDetalle = $state(false);
-	let detalle = $state<Record<string, { username: string; created_at: string }[]> | null>(null);
-	let detallePrivado = $state(false);
+	let detailOpen = $state(false);
+	let detail = $state<Record<string, { username: string; created_at: string }[]> | null>(null);
+	let privateDetail = $state(false);
 	const emojisConteo = $derived(Object.entries(counts).filter(([, c]) => (c ?? 0) > 0));
-	const visibles = $derived(emojisConteo.slice(0, MAX_CIRCULOS));
-	const resto = $derived(emojisConteo.length - visibles.length);
-	const fmtFecha = (iso: string): string => {
+	const visible = $derived(emojisConteo.slice(0, MAX_CIRCULOS));
+	const rest = $derived(emojisConteo.length - visible.length);
+	const fmtDate = (iso: string): string => {
 		const f = new Date(iso);
 		if (Number.isNaN(f.getTime())) return iso;
 		const p = (x: number, n = 2): string => String(x).padStart(n, '0');
 		return `${p(f.getDate())}/${p(f.getMonth() + 1)}/${f.getFullYear()} - ${p(f.getHours())}:${p(f.getMinutes())}:${p(f.getSeconds())}.${String(f.getMilliseconds()).padStart(3, '0')}`;
 	};
-	const abrirDetalle = async (): Promise<void> => {
-		verDetalle = true;
-		detallePrivado = false;
+	const openDetail = async (): Promise<void> => {
+		detailOpen = true;
+		privateDetail = false;
 		if (reactors) {
-			detalle = reactors;
+			detail = reactors;
 			return;
 		}
-		detalle = null;
+		detail = null;
 		if (!postId) return;
 		try {
-			const r = cargarDetalle ? await cargarDetalle(postId) : await reactionsApi.reactors(postId);
-			detalle = r.reactors ?? null;
+			const r = loadDetail ? await loadDetail(postId) : await reactionsApi.reactors(postId);
+			detail = r.reactors ?? null;
 		} catch {
-			detallePrivado = true;
+			privateDetail = true;
 		}
 	};
 	let triggerEl = $state<HTMLElement | null>(null);
@@ -112,7 +112,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	};
 	const openModal = (): void => {
 		closePopup();
-		pagina = 0;
+		category = EMOJI_CATEGORIES[0].id;
 		showAll = true;
 	};
 	const onKey = (e: KeyboardEvent): void => {
@@ -235,10 +235,11 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	</button>
 	{#if open}
 		<!-- svelte-ignore a11y_no_static_element_interactions a11y_click_events_have_key_events -->
-		<div class="telon" onclick={closePopup} role="presentation"></div>
+		<div class="telon" data-freno onclick={closePopup} role="presentation"></div>
 		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 		<div
 			class="popup"
+			data-freno
 			role="group"
 			aria-label="Elegir reacción"
 			onkeydown={onPopupKey}
@@ -270,7 +271,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 {/if}
 {#if emojisConteo.length > 0}
 	<span class="circulos" role="group" aria-label="Reacciones recibidas">
-		{#each visibles as [emoji, c] (emoji)}
+		{#each visible as [emoji, c] (emoji)}
 			<button
 				type="button"
 				class="circulo {mine(emoji) ? 'es-mio' : ''}"
@@ -279,42 +280,42 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 				onclick={() => onToggle?.(emoji)}
 			><span aria-hidden="true">{emoji}</span>{#if (c ?? 0) > 1}<span class="n">{c}</span>{/if}</button>
 		{/each}
-		{#if resto > 0}
-			<button type="button" class="circulo mas" aria-label="Ver las {emojisConteo.length} reacciones" onclick={() => void abrirDetalle()}>…</button>
+		{#if rest > 0}
+			<button type="button" class="circulo mas" aria-label="Ver las {emojisConteo.length} reacciones" onclick={() => void openDetail()}>…</button>
 		{/if}
-		<button type="button" class="total-circulos" aria-label="Ver detalle de reacciones" onclick={() => void abrirDetalle()}>{total}</button>
+		<button type="button" class="total-circulos" aria-label="Ver detail de reacciones" onclick={() => void openDetail()}>{total}</button>
 	</span>
 {/if}
-<Modal bind:open={verDetalle} title="Reacciones">
-	{#if detalle}
-		<ul class="detalle-lista">
-			{#each Object.entries(detalle) as [emoji, filas] (emoji)}
-				<li class="detalle-grupo">
-					<p class="detalle-cab"><span aria-hidden="true">{emoji}</span> {filas.length} {filas.length === 1 ? 'reacción' : 'reacciones'}</p>
+<Modal bind:open={detailOpen} title="Reacciones">
+	{#if detail}
+		<ul class="detail-list">
+			{#each Object.entries(detail) as [emoji, filas] (emoji)}
+				<li class="detail-group">
+					<p class="detail-head"><span aria-hidden="true">{emoji}</span> {filas.length} {filas.length === 1 ? 'reacción' : 'reacciones'}</p>
 					<ul>
 						{#each filas as f}
 							{@const esMia = f.username !== '' && f.username === session.getUsername()}
-							<li class="detalle-fila {esMia ? 'es-mia' : ''}">
+							<li class="detail-row {esMia ? 'es-mia' : ''}">
 								{#if esMia}
-									<span class="detalle-quien yo">Tú</span>
+									<span class="detail-who yo">Tú</span>
 								{:else if f.username}
-									<span class="detalle-quien">@{f.username}</span>
+									<span class="detail-who">@{f.username}</span>
 								{:else}
-									<span class="detalle-quien anon">cuenta privada</span>
+									<span class="detail-who anon">cuenta privada</span>
 								{/if}
-								<span class="detalle-fecha">{fmtFecha(f.created_at)}</span>
+								<span class="detail-date">{fmtDate(f.created_at)}</span>
 							</li>
 						{/each}
 					</ul>
 				</li>
 			{/each}
 		</ul>
-	{:else if detallePrivado}
-		<ul class="detalle-lista">
+	{:else if privateDetail}
+		<ul class="detail-list">
 			{#each emojisConteo as [emoji, c] (emoji)}
-				<li class="detalle-grupo">
-					<p class="detalle-cab"><span aria-hidden="true">{emoji}</span> {c ?? 0} {(c ?? 0) === 1 ? 'reacción' : 'reacciones'}</p>
-					<p class="detalle-quien anon">Solo el autor ve quién reaccionó.</p>
+				<li class="detail-group">
+					<p class="detail-head"><span aria-hidden="true">{emoji}</span> {c ?? 0} {(c ?? 0) === 1 ? 'reacción' : 'reacciones'}</p>
+					<p class="detail-who anon">Solo el autor ve quién reaccionó.</p>
 				</li>
 			{/each}
 		</ul>
@@ -323,9 +324,22 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	{/if}
 </Modal>
 <Modal bind:open={showAll} title="Elegí tu reacción">
-	<p class="mb-2 text-caption text-ink-600">{TODOS_EMOJIS.length} emojis · página {pagina + 1} de {totalPaginas}</p>
-	<div class="rejilla" role="group" aria-label="Todos los emojis">
-		{#each paginaEmojis as emoji (emoji)}
+	<div class="categorias" role="tablist" aria-label="Categorías de emojis">
+		{#each EMOJI_CATEGORIES as cat (cat.id)}
+			<button
+				type="button"
+				role="tab"
+				aria-selected={cat.id === category}
+				aria-label={cat.nombre}
+				title={cat.nombre}
+				class="cat {cat.id === category ? 'activa' : ''}"
+				onclick={() => (category = cat.id)}
+			><span aria-hidden="true">{cat.icon}</span></button>
+		{/each}
+	</div>
+	<p class="mb-2 text-caption text-ink-600">{currentCategory.nombre} · {currentCategory.emojis.length} emojis</p>
+	<div class="rejilla" role="tabpanel" aria-label={currentCategory.nombre}>
+		{#each currentCategory.emojis as emoji (emoji)}
 			<button
 				type="button"
 				class="opcion"
@@ -333,15 +347,6 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 				onclick={() => choose(emoji)}
 			><span aria-hidden="true">{emoji}</span></button>
 		{/each}
-	</div>
-	<div class="mt-3 flex items-center justify-between gap-2">
-		<button type="button" class="accion-pag" disabled={pagina === 0} aria-label="Página anterior" onclick={() => (pagina = Math.max(0, pagina - 1))}>
-			<Icon name="ChevronLeft" tamano={16} decorativo />
-		</button>
-		<span class="text-caption text-ink-600" aria-live="polite">{pagina + 1} / {totalPaginas}</span>
-		<button type="button" class="accion-pag" disabled={pagina >= totalPaginas - 1} aria-label="Página siguiente" onclick={() => (pagina = Math.min(totalPaginas - 1, pagina + 1))}>
-			<Icon name="ChevronRight" tamano={16} decorativo />
-		</button>
 	</div>
 </Modal>
 
@@ -366,7 +371,6 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		padding: 0 3px;
 		font-size: 12px;
 		border: 2px solid var(--color-paper-raised);
-		border-radius: 999px;
 		background: var(--color-paper);
 		line-height: 1;
 	}
@@ -378,7 +382,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	}
 	.circulo .n {
 		margin-left: 0.15rem;
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		color: var(--color-ink-700);
 	}
 	.total-circulos {
@@ -394,12 +398,12 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		font-size: 0.8rem;
 		color: var(--color-ink-700);
 	}
-	.detalle-lista {
+	.detail-list {
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
 	}
-	.detalle-cab {
+	.detail-head {
 		display: flex;
 		align-items: center;
 		gap: 0.4rem;
@@ -407,7 +411,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		font-weight: 600;
 		color: var(--color-ink-900);
 	}
-	.detalle-fila {
+	.detail-row {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
@@ -416,24 +420,24 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		border-top: 1px solid var(--color-ink-200);
 		font-size: var(--font-caption);
 	}
-	.detalle-fecha {
+	.detail-date {
 		font-variant-numeric: tabular-nums;
 		color: var(--color-ink-700);
 	}
-	.detalle-quien {
+	.detail-who {
 		font-weight: 600;
 		color: var(--color-ink-900);
 	}
-	.detalle-fila.es-mia {
+	.detail-row.es-mia {
 		background: var(--color-ink-100);
 		margin: 0 -0.5rem;
 		padding-left: 0.5rem;
 		padding-right: 0.5rem;
 	}
-	.detalle-quien.yo {
+	.detail-who.yo {
 		color: var(--color-brand);
 	}
-	.detalle-quien.anon {
+	.detail-who.anon {
 		font-weight: 400;
 		font-style: italic;
 		color: var(--color-ink-600);
@@ -486,7 +490,6 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		gap: 0;
 		padding: 0.35rem 0.5rem;
 		border: none;
-		border-radius: 999px;
 		background: var(--color-paper-raised);
 		box-shadow: var(--shadow-md);
 	}
@@ -498,9 +501,8 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		height: 44px;
 		padding: 0;
 		border: none;
-		border-radius: 999px;
 		background: transparent;
-		font-size: 1.5rem;
+		font-size: 1.625rem;
 		line-height: 1;
 		cursor: pointer;
 		transition: transform 120ms ease-out, background 120ms ease-out;
@@ -538,25 +540,49 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		display: grid;
 		grid-template-columns: repeat(8, 1fr);
 		gap: 0.1rem;
+		max-height: 40vh;
+		overflow-y: auto;
 	}
 	.rejilla .opcion {
 		width: 100%;
 		aspect-ratio: 1;
 		height: auto;
 	}
-	.accion-pag {
+	.categorias {
+		display: flex;
+		gap: 0.15rem;
+		margin-bottom: 0.5rem;
+		padding-bottom: 0.5rem;
+		border-bottom: 1px solid var(--color-ink-200);
+		overflow-x: auto;
+	}
+	.cat {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		min-width: 44px;
-		min-height: 44px;
-		color: var(--color-ink-700);
+		min-width: 40px;
+		height: 40px;
+		padding: 0 0.35rem;
+		border: none;
+		background: transparent;
+		font-size: 1.3125rem;
+		line-height: 1;
+		cursor: pointer;
+		opacity: 0.55;
 	}
-	.accion-pag:disabled {
-		opacity: 0.3;
+	.cat:hover {
+		background: var(--color-ink-100);
+		opacity: 1;
 	}
-	.accion-pag:not(:disabled):hover {
-		color: var(--color-ink-900);
+	.cat.activa {
+		background: var(--color-ink-100);
+		opacity: 1;
+		outline: 2px solid var(--color-ink-900);
+		outline-offset: -2px;
+	}
+	.cat:focus-visible {
+		outline: 2px solid var(--color-ink-900);
+		outline-offset: 1px;
 	}
 	.vacio {
 		font-size: var(--font-caption);

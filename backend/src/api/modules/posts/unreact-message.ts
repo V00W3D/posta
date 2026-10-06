@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
-import { unreactMensaje } from './common.ts';
+import { unreactMessage } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -34,9 +34,9 @@ export const UnreactMessageContract = {
  * Ready Hono app answering DELETE /mensajes/:id/reaccion/:emoji.
  * Mount it with `app.route('/', unreactMessage)`.
  */
-export const unreactMessage = defineEndpoint(UnreactMessageContract, async (ctx) => {
+export const unreactMessageEndpoint = defineEndpoint(UnreactMessageContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await unreactMensaje(ctx.user.userId, String(ctx.params['id']), String(ctx.params['emoji']));
+	await unreactMessage(ctx.user.userId, String(ctx.params['id']), String(ctx.params['emoji']));
 	return { status: 204 };
 });

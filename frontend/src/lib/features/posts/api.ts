@@ -136,7 +136,7 @@ export const messageApi = {
 		http.del<void>(`/mensajes/${messageId}/reaccion/${encodeURIComponent(emoji)}`),
 
 	/** Conteos + mías (público). */
-	contar: (messageId: string): Promise<{ counts: Record<string, number>; my_reactions: string[] }> =>
+	count: (messageId: string): Promise<{ counts: Record<string, number>; my_reactions: string[] }> =>
 		http.get<{ counts: Record<string, number>; my_reactions: string[] }>(
 			`/mensajes/${messageId}/reacciones`
 		),

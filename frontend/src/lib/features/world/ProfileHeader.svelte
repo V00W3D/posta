@@ -1,54 +1,54 @@
 <script lang="ts">
 	/**
-	 * @component CabeceraPerfil
+	 * @component ProfileHeader
 	 * @description Cabecera compartida de perfil y grupo: foto96 o inicial,
-	 *              nombre + distintivos, @handle, bio y contadores. Una sola
+	 *              name + distintivos, @handle, bio y counters. Una sola
 	 *              forma de presentar cuentas en toda la app.
 	 */
 	import type { Snippet } from 'svelte';
 
 	type Props = {
-		foto: string | null;
-		altFoto: string;
+		photo: string | null;
+		altPhoto: string;
 		inicial: string;
-		nombre: string;
+		name: string;
 		handle: string;
-		etiqueta: string;
+		label: string;
 		acento?: 'ink' | 'brand';
 		distintivos?: Snippet;
 		resumen?: Snippet;
-		contadores?: Snippet;
+		counters?: Snippet;
 	};
 
 	let {
-		foto,
-		altFoto,
+		photo,
+		altPhoto,
 		inicial,
-		nombre,
+		name,
 		handle,
-		etiqueta,
+		label,
 		acento = 'ink',
 		distintivos,
 		resumen,
-		contadores
+		counters
 	}: Props = $props();
 	const linea = $derived(acento === 'brand' ? 'border-brand' : 'border-ink-900');
-	const fondo = $derived(acento === 'brand' ? 'bg-brand' : 'bg-ink-900');
+	const background = $derived(acento === 'brand' ? 'bg-brand' : 'bg-ink-900');
 </script>
 
 <section
 	class="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left"
-	aria-label={etiqueta}
+	aria-label={label}
 >
-	{#if foto}
+	{#if photo}
 		<img
-			src={foto}
-			alt={altFoto}
+			src={photo}
+			alt={altPhoto}
 			class="h-24 w-24 shrink-0 border-2 {linea} object-cover"
 		/>
 	{:else}
 		<span
-			class="flex h-24 w-24 shrink-0 items-center justify-center border-2 {linea} {fondo} font-display text-4xl font-black text-white"
+			class="flex h-24 w-24 shrink-0 items-center justify-center border-2 {linea} {background} font-display text-4xl font-black text-white"
 			aria-hidden="true"
 		>
 			{inicial}
@@ -58,11 +58,11 @@
 		<h1
 			class="flex flex-wrap items-center justify-center gap-1.5 font-display text-2xl font-black text-ink-900 sm:justify-start"
 		>
-			{nombre}
+			{name}
 			{@render distintivos?.()}
 		</h1>
 		<p class="text-body text-ink-600">@{handle}</p>
 		{@render resumen?.()}
-		{@render contadores?.()}
+		{@render counters?.()}
 	</div>
 </section>

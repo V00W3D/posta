@@ -1,6 +1,6 @@
 // TYPE: Contract
 // ROLE: Vocabulario único de navegación de la app
-// RESPONSIBILITY: Catálogo de destinos (clave, ruta, icono, label, visiblePara) y activo por prefijo
+// RESPONSIBILITY: Catálogo de destinos (key, ruta, icono, label, visiblePara) y activo por prefijo
 // DEFINED: Destino, DESTINOS, destinosVisibles, destinoActivo
 
 /**
@@ -9,7 +9,7 @@
  */
 export type Destino = {
 	/** Clave estable: la usan la barra lateral, la barra inferior y el menú de cuenta. */
-	clave: 'feed' | 'guardados' | 'mensajes' | 'perfil' | 'admin';
+	key: 'feed' | 'guardados' | 'mensajes' | 'perfil' | 'admin';
 	/** Ruta base del destino. */
 	ruta: string;
 	/** Nombre del icono Lucide (p. ej. 'Map', 'Newspaper'). */
@@ -29,11 +29,11 @@ export type Destino = {
  */
 /** Símbolo exportado `DESTINOS`. */
 export const DESTINOS: readonly Destino[] = [
-	{ clave: 'feed', ruta: '/feed', icono: 'Newspaper', label: 'Feed', visiblePara: 'visitante', prefijos: ['/feed', '/postas'] },
-	{ clave: 'guardados', ruta: '/guardados', icono: 'Bookmark', label: 'Guardados', visiblePara: 'usuario', prefijos: ['/guardados'] },
-	{ clave: 'mensajes', ruta: '/mensajes', icono: 'MessagesSquare', label: 'Mensajes', visiblePara: 'usuario', prefijos: ['/mensajes'] },
-	{ clave: 'perfil', ruta: '/cuenta', icono: 'CircleUserRound', label: 'Perfil', visiblePara: 'usuario', prefijos: ['/cuenta', '/user', '/ajustes'] },
-	{ clave: 'admin', ruta: '/admin', icono: 'ShieldCheck', label: 'Admin', visiblePara: 'admin', prefijos: ['/admin'] }
+	{ key: 'feed', ruta: '/feed', icono: 'Newspaper', label: 'Feed', visiblePara: 'visitante', prefijos: ['/feed', '/postas'] },
+	{ key: 'guardados', ruta: '/guardados', icono: 'Bookmark', label: 'Guardados', visiblePara: 'usuario', prefijos: ['/guardados'] },
+	{ key: 'mensajes', ruta: '/mensajes', icono: 'MessagesSquare', label: 'Mensajes', visiblePara: 'usuario', prefijos: ['/mensajes'] },
+	{ key: 'perfil', ruta: '/cuenta', icono: 'CircleUserRound', label: 'Perfil', visiblePara: 'usuario', prefijos: ['/cuenta', '/user', '/ajustes'] },
+	{ key: 'admin', ruta: '/admin', icono: 'ShieldCheck', label: 'Admin', visiblePara: 'admin', prefijos: ['/admin'] }
 ];
 
 /** Contexto de sesión para decidir destinos visibles en la navegación. */
@@ -59,10 +59,10 @@ export const destinosVisibles = (ctx: ContextoSesion): Destino[] => {
  * Clave del destino activo para una ruta: coincide por prefijo
  * (`/postas/…` marca Feed; `/user/yo` marca Perfil). `null` si ninguno.
  */
-export const destinoActivo = (ruta: string): Destino['clave'] | null => {
+export const destinoActivo = (ruta: string): Destino['key'] | null => {
 	const limpio = ruta.split('?')[0].split('#')[0];
 	for (const d of DESTINOS) {
-		if (d.prefijos.some((p) => limpio === p || limpio.startsWith(p + '/'))) return d.clave;
+		if (d.prefijos.some((p) => limpio === p || limpio.startsWith(p + '/'))) return d.key;
 	}
 	return null;
 }

@@ -139,7 +139,7 @@ export const session = {
 	getUsername: (): string => user?.username ?? '',
 
 	/** Rol del usuario logueado ('' sin sesión). */
-	getRol: (): string => user?.rol ?? '',
+	getRole: (): string => user?.rol ?? '',
 
 	/** Tipo de cuenta del usuario logueado ('' sin sesión). */
 	getTipoCuenta: (): string => user?.tipo_cuenta ?? '',

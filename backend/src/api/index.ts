@@ -24,8 +24,8 @@ import { LeaveJoinContract, leaveJoin } from './modules/posts/leave-join.ts';
 import { ReactPostContract, reactPost } from './modules/posts/react-post.ts';
 import { UnreactPostContract, unreactPost } from './modules/posts/unreact-post.ts';
 import { ListReactionsContract, listReactions } from './modules/posts/list-reactions.ts';
-import { ReactMessageContract, reactMessage } from './modules/posts/react-message.ts';
-import { UnreactMessageContract, unreactMessage } from './modules/posts/unreact-message.ts';
+import { ReactMessageContract, reactMessageEndpoint } from './modules/posts/react-message.ts';
+import { UnreactMessageContract, unreactMessageEndpoint } from './modules/posts/unreact-message.ts';
 import { ListMessageReactionsContract, listMessageReactions } from './modules/posts/list-message-reactions.ts';
 import { RecordSeenContract, recordSeen } from './modules/posts/record-seen.ts';
 import { ListSeenContract, listSeen } from './modules/posts/list-seen.ts';
@@ -196,8 +196,8 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: ReactPostContract, app: reactPost },
 	{ contract: UnreactPostContract, app: unreactPost },
 	{ contract: ListReactionsContract, app: listReactions },
-	{ contract: ReactMessageContract, app: reactMessage },
-	{ contract: UnreactMessageContract, app: unreactMessage },
+	{ contract: ReactMessageContract, app: reactMessageEndpoint },
+	{ contract: UnreactMessageContract, app: unreactMessageEndpoint },
 	{ contract: ListMessageReactionsContract, app: listMessageReactions },
 	{ contract: RecordSeenContract, app: recordSeen },
 	{ contract: ListSeenContract, app: listSeen },
