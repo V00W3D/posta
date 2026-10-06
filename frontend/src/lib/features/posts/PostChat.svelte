@@ -474,6 +474,29 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		gap: 0.5rem;
 		margin: 0.5rem 0 0 11px;
 		padding-left: 13px;
+	}
+	.hilo > :global(li) {
+		position: relative;
+	}
+	/* Codo redondeado: baja por la espina y dobla hacia el avatar */
+	.hilo > :global(li)::before {
+		content: '';
+		position: absolute;
+		left: -13px;
+		top: 0;
+		width: 13px;
+		height: 16px;
+		border-left: 2px solid var(--color-ink-200);
+		border-bottom: 2px solid var(--color-ink-200);
+		border-bottom-left-radius: 8px;
+	}
+	/* Espina: sigue bajando hasta la próxima hermana */
+	.hilo > :global(li:not(:last-child))::after {
+		content: '';
+		position: absolute;
+		left: -13px;
+		top: 16px;
+		bottom: -0.5rem;
 		border-left: 2px solid var(--color-ink-200);
 	}
 </style>
