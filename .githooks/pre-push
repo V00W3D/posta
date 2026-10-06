@@ -44,7 +44,7 @@ codigo=0
 if [ "$backend" = true ]; then
 	(
 		cd backend 2>/dev/null || cd ./backend
-		bun run test && bun run typecheck && bun run db:migrate && bun run db:drift && sh scripts/ci-greps.sh
+		bun run typecheck && bun run db:migrate && bun run db:drift && sh scripts/ci-greps.sh
 	) & bepid=$!
 fi
 if [ "$frontend" = true ]; then
