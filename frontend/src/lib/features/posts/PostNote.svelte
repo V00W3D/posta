@@ -27,6 +27,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import ReactionBar from '$lib/features/posts/ReactionBar.svelte';
 	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
+	import type { Snippet } from 'svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts/share';
 	import { verboResolver, byExpiring } from '$lib/domain/post';
@@ -65,6 +66,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		onResolve?: () => void;
 		resolveLabel?: string;
 		onToggleDisponible?: () => void;
+		pie?: Snippet;
 		disponible?: boolean;
 		mostrarDisponible?: boolean;
 		onAuthor?: () => void;
@@ -100,6 +102,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		onResolve,
 		resolveLabel,
 		onToggleDisponible,
+		pie,
 		disponible = true,
 		mostrarDisponible = false,
 		onAuthor,
@@ -122,7 +125,6 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 			(p, i, a) => a.indexOf(p) === i
 		)
 	);
-	let visibleRows = $derived(rowsOf(rows));
 	let activeKeyDetail = $derived(
 		(() => {
 			const base =
@@ -140,6 +142,15 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 			}
 			return base;
 		})()
+	);
+	// Propósito: si el dato clave ya es el precio, no se repite en las filas.
+	// Se lee de activeKeyDetail (no de showKeyDetail) para no cerrar un ciclo
+	// de derivación: showKeyDetail depende de visibleRows.
+	// Si falla, se muestran todas las filas como antes.
+	let visibleRows = $derived(
+		activeKeyDetail?.kind === 'precio'
+			? rowsOf(rows).filter((r) => r.label.toLowerCase() !== 'precio')
+			: rowsOf(rows)
 	);
 	let screenReaderDate = $derived(safeFullDate(post.created_at));
 	let detalleUrl = $derived(`/postas/${post.id}`);
@@ -458,6 +469,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 					{/key}
 				</div>
 			{/if}
+			{@render pie?.()}
 		</article>
 	</PostPaper>
 	<Modal bind:open={detalleAbierto} title={post.titulo}>

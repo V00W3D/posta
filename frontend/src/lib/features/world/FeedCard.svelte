@@ -316,6 +316,29 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 </script>
 
 <div bind:this={card}>
+{#snippet pie()}
+		<nav aria-label="Secciones de la posta" class="mt-1 flex items-center gap-1 border-t border-ink-200 px-4">
+			<button type="button" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border-b-2 border-transparent text-ink-600 {tab === 'comentarios' ? 'border-ink-900 text-ink-900' : 'hover:text-ink-900'}" aria-pressed={tab === 'comentarios'} aria-label="Comentarios ({nComments})" title="Comentarios" onclick={() => (tab = 'comentarios')}><Icon name="MessagesSquare" tamano={20} decorativo /></button>
+			<button type="button" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border-b-2 border-transparent text-ink-600 {tab === 'metricas' ? 'border-ink-900 text-ink-900' : 'hover:text-ink-900'}" aria-pressed={tab === 'metricas'} aria-label="Métricas" title="Métricas" onclick={() => (tab = 'metricas')}><Icon name="ChartColumn" tamano={20} decorativo /></button>
+		</nav>
+	<SeenViewers {viewers} />
+	{#if tab === 'comentarios'}
+		<section aria-label="Comentarios" class="mt-1 flex flex-col gap-1 px-1">
+			{#if nComments === 0}
+				<p class="py-2 text-body text-ink-600">Todavía no hay comentarios.</p>
+			{:else}
+				{#each preview as c}
+					<p class="text-body text-ink-900"><span class="text-caption text-ink-600">{cardDate(c.created_at)} · </span>{c.cuerpo}</p>
+				{/each}
+				<a href="/feed?post={post.id}" class="inline-flex min-h-[44px] items-center text-body font-semibold underline" aria-label="Ver los {nComments} comentarios">Ver los {nComments} comentarios</a>
+			{/if}
+		</section>
+	{:else}
+		<section aria-label="Métricas" class="mt-1 px-1 py-2">
+			<PostMetrics comments={nComments} views={post.vistas ?? 0} reactions={reactionCounts} responseCounts={counts} />
+		</section>
+	{/if}
+	{/snippet}
 	<PostNote
 		{post}
 		size="tarjeta"
@@ -338,6 +361,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		onToggleDisponible={esVenta && isMine && !post.resolved ? () => void cambiarDisponible(!(post.disponible !== false)) : undefined}
 		disponible={post.disponible !== false}
 		mostrarDisponible={esVenta && isMine && !post.resolved}
+		{pie}
 		onAuthor={irAutor}
 		onMute={() => void muteAuthor()}
 		onOpen={() => saveScroll(sessionStorage, window.scrollY)}
@@ -347,27 +371,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		onToggleReaction={(e) => void toggleReaction(e)}
 	/>
 	<!-- Navbar interno: iconos Comentarios | Métricas (parte de la tarjeta). -->
-	<nav aria-label="Secciones de la posta" class="flex items-center gap-1 px-4 py-1">
-		<button type="button" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full {tab === 'comentarios' ? 'bg-brand-deep text-on-brand' : 'text-ink-500'}" aria-pressed={tab === 'comentarios'} aria-label="Comentarios ({nComments})" title="Comentarios" onclick={() => (tab = 'comentarios')}><Icon name="MessagesSquare" tamano={20} decorativo /></button>
-		<button type="button" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full {tab === 'metricas' ? 'bg-brand-deep text-on-brand' : 'text-ink-500'}" aria-pressed={tab === 'metricas'} aria-label="Métricas" title="Métricas" onclick={() => (tab = 'metricas')}><Icon name="ChartColumn" tamano={20} decorativo /></button>
-	</nav>
-	<SeenViewers {viewers} />
-	{#if tab === 'comentarios'}
-		<section aria-label="Comentarios" class="mt-1 flex flex-col gap-1 px-1">
-			{#if nComments === 0}
-				<p class="py-2 text-body text-ink-600">Todavía no hay comentarios.</p>
-			{:else}
-				{#each preview as c}
-					<p class="text-body text-ink-900"><span class="text-caption text-ink-600">{cardDate(c.created_at)} · </span>{c.cuerpo}</p>
-				{/each}
-				<a href="/feed?post={post.id}" class="inline-flex min-h-[44px] items-center text-body font-semibold underline" aria-label="Ver los {nComments} comentarios">Ver los {nComments} comentarios</a>
-			{/if}
-		</section>
-	{:else}
-		<section aria-label="Métricas" class="mt-1 px-1 py-2">
-			<PostMetrics comments={nComments} views={post.vistas ?? 0} reactions={reactionCounts} responseCounts={counts} />
-		</section>
-	{/if}
+
 </div>
 <ReportarModal
 	bind:this={reportRef}
