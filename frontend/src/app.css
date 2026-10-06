@@ -184,6 +184,7 @@
 	--color-brand-hover: #17463a;
 	--color-brand-active: #103329;
 	--color-brand-ink: #1f5c4d;
+	--color-brand-deep: #0d2b23;
 	--color-brand-soft: #ddeae4;
 	--color-on-brand: #ffffff;
 	--color-disabled-bg: #efebe2;
@@ -227,6 +228,10 @@
 	/* Fondos por categoría (DIS-01): espejo de FONDOS_CATALOGO en
 	 * note-palette.ts (fuente única de hex). Sin alias de slugs viejos. */
 	--color-post-fondo-venta_oferta: #f3e3a9;
+	--color-papel-mercado: #f3e3a9;
+	--color-papel-ayuda: #ddebdd;
+	--color-papel-aviso: #f1d3c8;
+	--color-papel-dialogo: #e6dff0;
 	--color-post-fondo-objetos_perdidos: #d5e6ee;
 	--color-post-fondo-alerta_reporte: #f1d3c8;
 	--color-post-fondo-ayuda_mutua: #ddebdd;
@@ -310,6 +315,7 @@
 	--color-brand-hover: #7fc3ae;
 	--color-brand-active: #93cfbe;
 	--color-brand-ink: #6fb5a0;
+	--color-brand-deep: #a8dcc9;
 	--color-brand-soft: #1e3a31;
 	--color-on-brand: #0f2a22;
 
@@ -339,6 +345,10 @@
 	--color-info: #2f5f7e;
 	--color-info-soft: #dce8ee;
 	--color-scrim: rgb(3 8 16 / 0.6);
+	--color-papel-mercado: #38300f;
+	--color-papel-ayuda: #152419;
+	--color-papel-aviso: #33190f;
+	--color-papel-dialogo: #241f36;
 }
 /* Flujo alternativo CU-DIS-24-01: auto + sistema oscuro aplica el
  * mismo plano nocturno (mismos tokens; duplicado porque el medio no
@@ -363,6 +373,7 @@
 		--color-brand-hover: #7fc3ae;
 		--color-brand-active: #93cfbe;
 		--color-brand-ink: #6fb5a0;
+		--color-brand-deep: #a8dcc9;
 		--color-brand-soft: #1e3a31;
 		--color-on-brand: #0f2a22;
 		--color-field-border: #8a8376;
@@ -386,6 +397,10 @@
 		--color-info: #2f5f7e;
 		--color-info-soft: #dce8ee;
 		--color-scrim: rgb(3 8 16 / 0.6);
+		--color-papel-mercado: #38300f;
+		--color-papel-ayuda: #152419;
+		--color-papel-aviso: #33190f;
+		--color-papel-dialogo: #241f36;
 	}
 }
 :root[data-tema='claro'] {

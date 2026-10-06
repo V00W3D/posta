@@ -348,8 +348,8 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	/>
 	<!-- Navbar interno: iconos Comentarios | Métricas (parte de la tarjeta). -->
 	<nav aria-label="Secciones de la posta" class="flex items-center gap-1 px-4 py-1">
-		<button type="button" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full {tab === 'comentarios' ? 'bg-ink-900 text-paper' : 'text-ink-500'}" aria-pressed={tab === 'comentarios'} aria-label="Comentarios ({nComments})" title="Comentarios" onclick={() => (tab = 'comentarios')}><Icon name="MessagesSquare" tamano={20} decorativo /></button>
-		<button type="button" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full {tab === 'metricas' ? 'bg-ink-900 text-paper' : 'text-ink-500'}" aria-pressed={tab === 'metricas'} aria-label="Métricas" title="Métricas" onclick={() => (tab = 'metricas')}><Icon name="ChartColumn" tamano={20} decorativo /></button>
+		<button type="button" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full {tab === 'comentarios' ? 'bg-brand-deep text-on-brand' : 'text-ink-500'}" aria-pressed={tab === 'comentarios'} aria-label="Comentarios ({nComments})" title="Comentarios" onclick={() => (tab = 'comentarios')}><Icon name="MessagesSquare" tamano={20} decorativo /></button>
+		<button type="button" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full {tab === 'metricas' ? 'bg-brand-deep text-on-brand' : 'text-ink-500'}" aria-pressed={tab === 'metricas'} aria-label="Métricas" title="Métricas" onclick={() => (tab = 'metricas')}><Icon name="ChartColumn" tamano={20} decorativo /></button>
 	</nav>
 	<SeenViewers {viewers} />
 	{#if tab === 'comentarios'}

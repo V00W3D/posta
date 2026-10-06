@@ -18,14 +18,16 @@
 		estilo: unknown;
 		/** Ignorado (compatibilidad, sin color por propiedad). */
 		categoria?: string;
+		/** Propiedad visible (mercado|ayuda|aviso|dialogo): tiñe la tarjeta. */
+		propiedad?: string;
 		/** Contenido de la card (se conserva tal cual). */
 		children: Snippet;
 	};
 
-	let { id, estilo: _estilo = null, categoria: _categoria = '', children }: Props = $props();
+	let { id, estilo: _estilo = null, categoria: _categoria = '', propiedad = 'aviso', children }: Props = $props();
 </script>
 
-<div class="tarjeta" data-post={id}>
+<div class="tarjeta" data-post={id} data-prop={propiedad}>
 	{@render children()}
 </div>
 
@@ -39,13 +41,37 @@
 			translate var(--duration-base) var(--ease-out),
 			box-shadow var(--duration-base) var(--ease-out);
 	}
+	.tarjeta[data-prop='mercado'] {
+		background: var(--color-papel-mercado);
+	}
+	.tarjeta[data-prop='ayuda'] {
+		background: var(--color-papel-ayuda);
+	}
+	.tarjeta[data-prop='aviso'] {
+		background: var(--color-papel-aviso);
+	}
+	.tarjeta[data-prop='dialogo'] {
+		background: var(--color-papel-dialogo);
+	}
 	.tarjeta:hover {
 		translate: 0 -2px;
 		box-shadow: var(--shadow-md);
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.tarjeta,
-		.tarjeta:hover {
+		.tarjeta[data-prop='mercado'] {
+		background: var(--color-papel-mercado);
+	}
+	.tarjeta[data-prop='ayuda'] {
+		background: var(--color-papel-ayuda);
+	}
+	.tarjeta[data-prop='aviso'] {
+		background: var(--color-papel-aviso);
+	}
+	.tarjeta[data-prop='dialogo'] {
+		background: var(--color-papel-dialogo);
+	}
+	.tarjeta:hover {
 			translate: none;
 		}
 	}

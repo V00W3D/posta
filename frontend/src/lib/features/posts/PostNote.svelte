@@ -1,7 +1,7 @@
 <!--
 TYPE: Functional
 ROLE: Tarjeta formal única de posta en feed, guardados, perfil, grupo y detalle
-RESPONSIBILITY: Tarjeta monocroma con cabecera formal autor-fecha e iconos por propiedad en cabecera
+RESPONSIBILITY: Tarjeta teñida por propiedad con cabecera formal autor-fecha e iconos por propiedad en cabecera
 MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto compacta y acciones; el disparador de reacciones vive abajo-izquierda dentro de la tarjeta; el "···" abre el modal de detalle (foto, renglones, lector, datos)
 -->
 <script lang="ts">
@@ -111,7 +111,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	}: Props = $props();
 
 	// Propósito: iconos puros en la cabecera superior derecha (UI-57),
-	// junto al «···»; la tarjeta es monocroma, sin color por propiedad.
+	// junto al «···»; la tarjeta se tiñe por propiedad (PostPaper).
 	// Si falla, se usa un solo icono sin romper la tarjeta.
 	let propiedad = $derived(propertyOfPost(post));
 	// Propósito: iconografía pura (UI-52): una fila con un icono por
@@ -266,7 +266,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		<span class="sr-only">Cargando…</span>
 	</div>
 {:else}
-	<PostPaper id={post.id} estilo={post.estilo}>
+	<PostPaper id={post.id} estilo={post.estilo} propiedad={propiedad}>
 		<article
 			aria-label={`Post de @${post.author_username}: ${post.titulo}`}
 			data-size={size}
