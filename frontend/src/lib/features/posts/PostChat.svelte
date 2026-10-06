@@ -318,12 +318,11 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				</p>
 			{/if}
 			<label class="sr-only" for="campo-charla">Escribir algo</label>
-			<div class="flex items-start gap-2">
-				<Avatar username={session.getUsername() || '?'} tamano={32} />
+			<div class="relative">
 				<textarea
 					id="campo-charla"
 					bind:this={field}
-					class="max-h-[120px] min-h-[44px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 text-body text-ink-900"
+					class="max-h-[120px] min-h-[64px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 pb-10 text-body text-ink-900"
 					bind:value={texto}
 					oninput={() => ajustarCampo()}
 					rows="2"
@@ -332,6 +331,15 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 					aria-label="Escribir algo"
 					aria-describedby="contador-charla"
 				></textarea>
+				<button
+					type="button"
+					class="absolute bottom-2 left-2 inline-flex min-h-[32px] min-w-[32px] items-center justify-center text-ink-600 hover:text-ink-900"
+					aria-label="Adjuntar foto, video o archivo"
+					disabled={subiendo}
+					onclick={() => campoArchivo?.click()}
+				>
+					<Icon name="Paperclip" tamano={16} decorativo />
+				</button>
 			</div>
 			{#if adjuntos.length > 0}
 				<ul class="mt-1 flex flex-wrap gap-1" aria-label="Archivos adjuntos">
@@ -343,16 +351,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 					{/each}
 				</ul>
 			{/if}
-			<div class="mt-1 flex items-center justify-between gap-2">
-				<button
-					type="button"
-					class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-600 hover:text-ink-900"
-					aria-label="Adjuntar foto, video o archivo"
-					disabled={subiendo}
-					onclick={() => campoArchivo?.click()}
-				>
-					<Icon name="Paperclip" tamano={20} decorativo />
-				</button>
+			<div class="mt-1 flex items-center justify-end gap-2">
 				<input
 					type="file"
 					class="sr-only"

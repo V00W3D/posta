@@ -233,14 +233,21 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 {#if total === 0 && !open}
 	<span class="vacio">Todavía sin reacciones</span>
 {/if}
-{#if reactors && Object.values(reactors).some((nombres) => nombres.length)}
-	<ul class="quienes" aria-label="Quiénes reaccionaron (solo visible para vos, autor)">
-		{#each Object.entries(reactors) as [emoji, nombres] (emoji)}
-			{#if nombres.length}
-				<li>{emoji} {nombres.map((u) => `@${u}`).join(', ')}</li>
+{#if counts && Object.entries(counts).some(([, c]) => (c ?? 0) > 0)}
+	<span class="circulos" role="group" aria-label="Reacciones recibidas">
+		{#each Object.entries(counts) as [emoji, c] (emoji)}
+			{#if (c ?? 0) > 0}
+				<button
+					type="button"
+					class="circulo {mine(emoji) ? 'es-mio' : ''}"
+					aria-pressed={mine(emoji)}
+					aria-label={`${emoji}: ${c}. ${mine(emoji) ? 'Toca para quitarla' : 'Toca para sumarte'}`}
+					title={(reactors?.[emoji] ?? []).map((u) => `@${u}`).join(', ')}
+					onclick={() => onToggle?.(emoji)}
+				><span aria-hidden="true">{emoji}</span><span class="n">{c}</span></button>
 			{/if}
 		{/each}
-	</ul>
+	</span>
 {/if}
 <Modal bind:open={showAll} title="Elegí tu reacción">
 	<div class="modal-lista" role="group" aria-label="Todas las reacciones">
@@ -261,6 +268,33 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	.reacciones {
 		position: relative;
 		display: inline-flex;
+	}
+	.circulos {
+		display: inline-flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin-left: 0.4rem;
+	}
+	.circulo {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		min-width: 32px;
+		min-height: 32px;
+		padding: 0.1rem 0.5rem;
+		border: 1px solid var(--color-ink-300);
+		border-radius: 999px;
+		background: var(--color-paper);
+		font-size: 0.85rem;
+		line-height: 1;
+	}
+	.circulo.es-mio {
+		border-color: var(--color-ink-900);
+		background: var(--color-ink-100);
+	}
+	.circulo .n {
+		font-size: 0.75rem;
+		color: var(--color-ink-700);
 	}
 	.disparador {
 		display: inline-flex;

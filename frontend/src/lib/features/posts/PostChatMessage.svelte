@@ -93,14 +93,14 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 			{(etiqueta.slice(0, 1) ?? '?').toUpperCase()}
 		</span>
 	<div
-		class="min-w-0 max-w-[80%] shrink border border-ink-200 px-3 py-2 {propio
-			? 'bg-ink-100 text-ink-900'
-			: 'bg-paper-raised text-ink-900'}"
+		class="min-w-0 max-w-[85%] shrink border border-ink-200 px-3 py-2 {propio
+			? 'border-transparent bg-ink-100 text-ink-900'
+			: 'bg-paper text-ink-900'}"
 	>
-		<p class="text-caption opacity-70">
-			{etiqueta} · {cardDate(m.created_at)}{m.editado ? ' · editado' : ''}{m.pendiente
-				? ' · enviando…'
-				: ''}{replyTo ? ` · responde a ${replyTo}` : ''}
+		<p class="flex flex-wrap items-baseline gap-x-2 text-caption">
+			<span class="font-semibold text-ink-900">{etiqueta}</span>
+			<span class="text-ink-600">{cardDate(m.created_at)}{m.editado ? ' · editado' : ''}{m.pendiente ? ' · enviando…' : ''}</span>
+			{#if replyTo}<span class="text-ink-600">responde a {replyTo}</span>{/if}
 		</p>
 		{#if editando}
 			<form

@@ -458,13 +458,13 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 					{/key}
 					{#key Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}
 						<p class="bd-conteos">
-							<span class="bd-conteo"><Icon name="MessageCircle" /> {post.n_mensajes ?? 0}</span>
-							<span class="dis07-rodillo"
-								>+{Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}</span
-							>
-							{#if isMine}<span class="bd-conteo"
-									><Icon name="Bookmark" /> {post.n_guardados ?? 0}</span
-								>{/if}
+							<span class="bd-conteo" title="Comentarios"><Icon name="MessageCircle" /> {post.n_mensajes ?? 0}</span>
+							{#if Object.values(counts).reduce((a, b) => a + (b ?? 0), 0) > 0}<span class="bd-conteo" title="Adhesiones"
+								><Icon name="HandHeart" /> {Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}</span
+							>{/if}
+							{#if isMine && (post.n_guardados ?? 0) > 0}<span class="bd-conteo" title="Guardados"
+								><Icon name="Bookmark" /> {post.n_guardados}</span
+							>{/if}
 						</p>
 					{/key}
 				</div>
