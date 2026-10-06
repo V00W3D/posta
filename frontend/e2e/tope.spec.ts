@@ -5,7 +5,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { expect, test } from "@playwright/test";
-import { openAt, baseUrl } from "./helpers.ts";
+import { openAt } from "./helpers.ts";
 
 const DESKTOP = { name: "desktop-xl", width: 1366, height: 768 };
 const SEED_TOTAL = 101;
@@ -44,11 +44,9 @@ const sembrar = (): void => {
 };
 
 test('feed pide 3 páginas auto y se detiene hasta Ver más', async ({ page }) => {
-	const base = baseUrl();
 	sembrar();
 	// Aislado por búsqueda: otras specs paralelas siembran sus propias postas.
 	await openAt(page, DESKTOP, '/feed?q=DIS-14');
-	await page.goto(`${base}/feed?q=DIS-14`, { waitUntil: 'domcontentloaded' });
 	// Baja hasta el final varias veces (fuerza intersecciones del centinela).
 	await page.mouse.move(680, 400);
 	for (let i = 0; i < 14; i++) {

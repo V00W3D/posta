@@ -4,7 +4,8 @@
 // MAIN OPERATION: setup(): deja E2E_BASE_URL/E2E_API_URL y el estado en e2e/.e2e-state.json.
 
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
-import { createWriteStream, mkdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createWriteStream, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -62,6 +63,59 @@ const start = (cmd: string, args: string[], cwd: string, env: NodeJS.ProcessEnv,
  * backend + frontend (vite dev) en puertos fijos de e2e. Guarda la base
  * y las URLs en e2e/.e2e-state.json para el teardown.
  */
+/** Huella de migraciones+seed: la plantilla solo se reconstruye si cambian. */
+const huellaPlantilla = (): string => {
+	const h = createHash('sha256');
+	const caminar = (dir: string): void => {
+		for (const e of readdirSync(dir).sort()) {
+			const ruta = join(dir, e);
+			if (statSync(ruta).isDirectory()) caminar(ruta);
+			else {
+				h.update(e);
+				h.update(readFileSync(ruta));
+			}
+		}
+	};
+	caminar(join(backend, 'drizzle'));
+	h.update(readFileSync(join(backend, 'src', 'scripts', 'seed.ts')));
+	return h.digest('hex').slice(0, 12);
+};
+
+/** true si la base existe. */
+const hayDb = (db: string): boolean => {
+	const salida = execFileSync('psql', ['-h', pgHost, '-p', pgPort, '-U', pgUser, '-d', 'postgres', '-tA', '-c', `SELECT 1 FROM pg_database WHERE datname='${db}'`], {
+		env: { ...process.env, PGPASSWORD: pgPass },
+		stdio: ['ignore', 'pipe', 'pipe']
+	}).toString();
+	return salida.includes('1');
+};
+
+/** Base del run clonada de plantilla (migra+siembra una vez por huella). */
+const baseDelRun = (pgEnvBase: Record<string, string | undefined>): void => {
+	const tpl = `posta_e2e_tpl_${huellaPlantilla()}`;
+	if (!hayDb(tpl)) {
+		psqlDb(`postgres`, `CREATE DATABASE "${tpl}"`);
+		execFileSync('bun', ['run', 'src/db.ts'], { cwd: backend, env: { ...pgEnvBase, PG_DB: tpl }, stdio: 'pipe' });
+		execFileSync('bun', ['run', 'src/scripts/seed.ts'], { cwd: backend, env: { ...pgEnvBase, PG_DB: tpl }, stdio: 'pipe' });
+	}
+	try {
+		const salida = execFileSync('psql', ['-h', pgHost, '-p', pgPort, '-U', pgUser, '-d', 'postgres', '-tA', '-c', `SELECT datname FROM pg_database WHERE datname LIKE 'posta_e2e_tpl_%' AND datname <> '${tpl}'`], {
+			env: { ...process.env, PGPASSWORD: pgPass },
+			stdio: ['ignore', 'pipe', 'pipe']
+		}).toString();
+		for (const vieja of salida.split('\n').map((s) => s.trim()).filter(Boolean)) {
+			try {
+				psqlDb(`postgres`, `DROP DATABASE IF EXISTS "${vieja}"`);
+			} catch {
+				// En uso por otro run: se limpia la próxima.
+			}
+		}
+	} catch {
+		// Limpieza best-effort: nunca rompe el setup.
+	}
+	psqlDb(`postgres`, `CREATE DATABASE "${dbName}" TEMPLATE "${tpl}"`);
+};
+
 const setup = async (): Promise<void> => {
 	mkdirSync(join(here, 'logs'), { recursive: true });
 	try {
@@ -69,7 +123,6 @@ const setup = async (): Promise<void> => {
 	} catch {
 		// Puede no existir todavía: se sigue a crearla.
 	}
-	psqlDb(`postgres`, `CREATE DATABASE "${dbName}"`);
 	const pgEnv = {
 		...process.env,
 		PG_HOST: pgHost,
@@ -82,10 +135,7 @@ const setup = async (): Promise<void> => {
 		FRONTEND_URL: `http://127.0.0.1:${webPort}`,
 		TOKEN_SECRET: 'e2e-token-secret-de-32-caracteres-ok'
 	};
-	// Migra la base aislada (cwd backend: ./drizzle es relativo ahí).
-	execFileSync('bun', ['run', 'src/db.ts'], { cwd: backend, env: pgEnv, stdio: 'pipe' });
-	// Siembra catálogos (roles, sexos, categorías, plantillas) para registrar.
-	execFileSync('bun', ['run', 'src/scripts/seed.ts'], { cwd: backend, env: pgEnv, stdio: 'pipe' });
+	baseDelRun(pgEnv);
 	const baseUrl = `http://127.0.0.1:${webPort}`;
 	const apiUrl = `http://127.0.0.1:${apiPort}`;
 	start('bun', ['run', 'src/index.ts'], backend, pgEnv, join(here, 'logs', 'backend.log'));

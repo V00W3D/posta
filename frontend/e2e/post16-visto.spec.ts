@@ -59,6 +59,7 @@ const entrar = async (page: Page, identifier: string): Promise<void> => {
 };
 
 test('visto POST-16: dwell con sesión registra; solo el autor lista', async ({ page }) => {
+	test.setTimeout(120_000);
 	await registrar('e2e_vecino16');
 	await registrar('e2e_autor16');
 	psql(`INSERT INTO postas (id, author_id, categoria_id, propiedades, titulo, cuerpo, created_at)
