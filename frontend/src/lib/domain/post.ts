@@ -441,6 +441,7 @@ export const validarPlantilla = (s: PostFormState, esquema: TemplateItem[]): str
 export type PostMessage = {
 	id: string;
 	author_id: string;
+	author_username?: string;
 	cuerpo: string;
 	/** Padre del hilo (POST-14); ausente o null = raíz. */
 	parent_id?: string | null;

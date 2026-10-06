@@ -64,8 +64,12 @@
 				{#if session.getUsername()}
 					<span class="hidden text-caption text-ink-600 sm:inline">Hola, {session.getUsername()}</span>
 				{/if}
-				<a href="/verify" class="text-caption underline hover:text-brand">Verificar</a>
-				<a href="/admin" class="text-caption underline hover:text-brand">Admin</a>
+				{#if !session.getEmailVerificado()}
+					<a href="/verify" class="text-caption underline hover:text-brand">Verificar</a>
+				{/if}
+				{#if session.getRol() === 'admin'}
+					<a href="/admin" class="text-caption underline hover:text-brand">Admin</a>
+				{/if}
 				<a
 					href="/notificaciones"
 					class="relative text-caption underline hover:text-brand"

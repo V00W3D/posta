@@ -66,7 +66,8 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 
 	// Propósito: propio → "Vos", ajeno → "La otra persona" (sin username).
 	const propio = $derived(session.esAutor(m.author_id));
-	const etiqueta = $derived(propio ? 'Vos' : 'La otra persona');
+	const etiqueta = $derived(propio ? 'Vos' : `@${m.author_username || '¿?'}`);
+	const inicial = $derived(propio ? 'V' : (m.author_username?.slice(0, 1) ?? '?').toUpperCase());
 	let rCounts = $state<Record<string, number>>({});
 	let rMine = $state<string[]>([]);
 	const rTotal = $derived(Object.values(rCounts).reduce((a, b) => a + (b ?? 0), 0));
@@ -128,7 +129,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 				class="mt-0.5 flex h-6 w-6 items-center justify-center bg-ink-200 text-caption font-semibold text-ink-700"
 				aria-hidden="true"
 			>
-				{(etiqueta.slice(0, 1) ?? '?').toUpperCase()}
+				{inicial}
 			</span>
 			{#if conHijas}
 				<span class="cola" aria-hidden="true"></span>

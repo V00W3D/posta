@@ -63,9 +63,9 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	// Propósito: POST-14 hilos — árbol padre→hijos con profundidad por mensaje.
 	const thread = $derived(buildThread(messages));
 	const byId = $derived(new Map(messages.map((m) => [m.id, m])));
-	/** Etiqueta del destinatario de la respuesta ("Vos" o "La otra persona"). */
+	/** Etiqueta del destinatario de la respuesta ("Vos" o "@usuario"). */
 	const labelOf = (m: PostMessage): string =>
-		m.author_id && m.author_id === session.getUserId() ? 'Vos' : 'La otra persona';
+		m.author_id && m.author_id === session.getUserId() ? 'Vos' : `@${m.author_username || '¿?'}`;
 	// Propósito: POST-18 comentarios bajo demanda — colapsado por defecto;
 	// el botón "Comentarios · N" expande la lista y la caja de envío.
 	// Si falla, queda colapsado sin romper el detalle.
@@ -421,6 +421,10 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 						onborrar={() => void borrar(n.message)}
 						onreintentar={() => void reintentar(n.message.id)}
 						onresponder={() => {
+							if (!session.getAutenticado()) {
+								errorEnvio = 'Tenés que entrar para responder';
+								return;
+							}
 							replyTo = n.message;
 							field?.focus();
 						}}

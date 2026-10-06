@@ -1801,12 +1801,14 @@ export const listMessageRows = async (
 		.select({
 			id: postMessages.id,
 			author_id: postMessages.authorId,
+			author_username: users.username,
 			cuerpo: postMessages.body,
 			parent_id: postMessages.parentId,
 			editado_at: postMessages.editedAt,
 			created_at: postMessages.createdAt
 		})
 		.from(postMessages)
+		.innerJoin(users, eq(users.id, postMessages.authorId))
 		.where(and(eq(postMessages.contextId, id), eq(postMessages.contextType, 'posta'), eq(postMessages.deleted, false)))
 		.orderBy(asc(postMessages.createdAt), asc(postMessages.id))
 		.limit(limit)
@@ -1883,6 +1885,11 @@ export const createMessageRow = async (
 		});
 	const msg = ins[0];
 	if (!msg) throw new HTTPException(500, { message: 'Error interno del servidor' });
+	const filaAutor = await orm()
+		.select({ username: users.username })
+		.from(users)
+		.where(eq(users.id, userId));
+	(msg as Record<string, unknown>)['author_username'] = filaAutor[0]?.username ?? '';
 	// SOC-06: avisa al autor y a cada participante del hilo, sin autoaviso
 	// (notify() ya filtra uno mismo, bloqueados y silenciados).
 	try {
