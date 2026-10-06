@@ -477,12 +477,24 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		margin: 0.25rem 0 0 13px;
 		padding-left: 8px;
 	}
-	/* Una sola línea continua por grupo: sin cortes ni segmentos */
+	/* Codo de empalme: la línea del padre entra por la izquierda y dobla hacia abajo */
 	.hilo::before {
 		content: '';
 		position: absolute;
-		left: 0;
+		left: -33px;
 		top: -0.25rem;
+		width: 33px;
+		height: 14px;
+		border-top: 2px solid var(--color-ink-200);
+		border-right: 2px solid var(--color-ink-200);
+		border-top-right-radius: 10px;
+	}
+	/* Espina del grupo: baja continua desde el codo hasta la última respuesta */
+	.hilo::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: calc(14px - 0.25rem);
 		bottom: 8px;
 		width: 2px;
 		border-radius: 2px;
