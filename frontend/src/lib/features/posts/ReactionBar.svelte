@@ -303,13 +303,13 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 28px;
-		height: 28px;
-		margin-left: -8px;
+		width: 24px;
+		height: 24px;
+		margin-left: -6px;
+		font-size: 12px;
 		border: 2px solid var(--color-paper-raised);
 		border-radius: 999px;
 		background: var(--color-paper);
-		font-size: 14px;
 		line-height: 1;
 	}
 	.circulo:first-child {
@@ -331,8 +331,8 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		align-items: center;
 		justify-content: center;
 		gap: 0.3rem;
-		min-width: 32px;
-		min-height: 32px;
+		min-width: 28px;
+		min-height: 28px;
 		padding: 0;
 		border: none;
 		background: transparent;

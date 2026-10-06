@@ -758,8 +758,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem 0.75rem;
-		min-height: var(--toque-min);
+		gap: 0.25rem;
 	}
 	.bi-autor-wrap {
 		position: relative;

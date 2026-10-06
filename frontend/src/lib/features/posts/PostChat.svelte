@@ -327,7 +327,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				<textarea
 					id="campo-charla"
 					bind:this={field}
-					class="globo max-h-[120px] min-h-[64px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 pr-10 text-body text-ink-900"
+					class="max-h-[120px] min-h-[64px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 pr-10 text-body text-ink-900"
 					bind:value={texto}
 					oninput={() => ajustarCampo()}
 					rows="2"
@@ -357,7 +357,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 					{/each}
 				</ul>
 			{/if}
-			<div class="mt-1 flex items-center justify-between gap-2">
+			<div class="mt-0.5 flex items-center justify-between gap-2">
 				{#if texto.length > 0}
 					<span id="contador-charla" class="text-caption text-ink-600" aria-live="polite">
 						{texto.length}/{MESSAGE_LIMITS.cuerpo.max}
@@ -375,10 +375,15 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 					aria-hidden="true"
 					onchange={(e) => void adjuntar((e.currentTarget as HTMLInputElement).files)}
 				/>
-				<Button variant="brand" size="sm" class="!px-3" loading={enviando || subiendo} onclick={() => void enviar()}>
+				<button
+					type="button"
+					class="inline-flex h-7 items-center gap-1 bg-brand px-2 text-button-sm text-on-brand disabled:opacity-60"
+					disabled={enviando || subiendo}
+					onclick={() => void enviar()}
+				>
 					<Icon name="Send" tamano={16} decorativo />
-					Enviar
-				</Button>
+					{enviando || subiendo ? 'Enviando…' : 'Enviar'}
+				</button>
 			</div>
 		</form>
 	{/snippet}
@@ -457,9 +462,3 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	 />
 	{/if}
 </section>
-
-<style>
-	.globo {
-		border-radius: 1rem 1rem 1rem 0.25rem;
-	}
-</style>
