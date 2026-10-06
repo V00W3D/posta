@@ -32,10 +32,11 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		post: Post;
 		hideTitle?: boolean;
 		colapsable?: boolean;
+		formArriba?: boolean;
 		onchange?: () => void;
 	};
 
-	let { post, hideTitle = false, colapsable = false, onchange }: Props = $props();
+	let { post, hideTitle = false, colapsable = false, formArriba = false, onchange }: Props = $props();
 
 	let messages = $state<PostMessage[]>([]);
 	let loading = $state(true);
@@ -271,6 +272,60 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		</p>
 	{/if}
 
+	{#snippet formulario()}
+		<form
+			class="mt-3 border-t border-ink-200 bg-paper-raised pt-2 {formArriba ? '' : 'sticky bottom-0'}"
+			onsubmit={(e) => {
+				e.preventDefault();
+				void enviar();
+			}}
+		>
+			{#if replyTo}
+				<p class="mb-1 flex min-h-[44px] items-center justify-between gap-2 text-caption text-ink-700">
+					<span>Respondiendo a {labelOf(replyTo)}</span>
+					<button
+						type="button"
+						class="font-semibold underline"
+						aria-label="Cancelar respuesta"
+						onclick={() => (replyTo = null)}
+					>
+						Cancelar
+					</button>
+				</p>
+			{/if}
+			<label class="sr-only" for="campo-charla">Escribir algo</label>
+			<div class="flex items-start gap-2">
+				<Avatar username={session.getUsername() || '?'} tamano={32} />
+				<textarea
+					id="campo-charla"
+					bind:this={field}
+					class="max-h-[120px] min-h-[44px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 text-body text-ink-900"
+					bind:value={texto}
+					oninput={() => ajustarCampo()}
+					rows="2"
+					maxlength={MESSAGE_LIMITS.cuerpo.max}
+					placeholder="Escribir algo..."
+					aria-label="Escribir algo"
+					aria-describedby="contador-charla"
+				></textarea>
+			</div>
+			<div class="mt-1 flex items-center justify-between gap-2">
+				{#if texto.length >= 800}
+					<span id="contador-charla" class="text-caption text-ink-600" aria-live="polite">
+						{texto.length}/{MESSAGE_LIMITS.cuerpo.max}
+					</span>
+				{:else}
+					<span class="text-caption text-ink-600" aria-hidden="true"></span>
+				{/if}
+				<Button variant="brand" size="sm" loading={enviando} onclick={() => void enviar()}>
+					Enviar
+				</Button>
+			</div>
+		</form>
+	{/snippet}
+	{#if formArriba}
+		{@render formulario()}
+	{/if}
 	{#if loading}
 		<p class="mt-3 text-body text-ink-600">Cargando charla…</p>
 	{:else}
@@ -328,56 +383,9 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 			<p class="mt-3 text-body text-ink-700">
 				Tenés que <a href="/login" class="text-brand hover:underline">entrar</a> para participar en la charla.
 			</p>
-		{:else}
-		<form
-			class="sticky bottom-0 mt-3 border-t border-ink-200 bg-paper-raised pt-2"
-			onsubmit={(e) => {
-				e.preventDefault();
-				void enviar();
-			}}
-		>
-			{#if replyTo}
-				<p class="mb-1 flex min-h-[44px] items-center justify-between gap-2 text-caption text-ink-700">
-					<span>Respondiendo a {labelOf(replyTo)}</span>
-					<button
-						type="button"
-						class="font-semibold underline"
-						aria-label="Cancelar respuesta"
-						onclick={() => (replyTo = null)}
-					>
-						Cancelar
-					</button>
-				</p>
-			{/if}
-			<label class="sr-only" for="campo-charla">Escribir algo</label>
-			<div class="flex items-start gap-2">
-				<Avatar username={session.getUsername() || '?'} tamano={32} />
-				<textarea
-					id="campo-charla"
-					bind:this={field}
-					class="max-h-[120px] min-h-[44px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 text-body text-ink-900"
-					bind:value={texto}
-					oninput={() => ajustarCampo()}
-					rows="2"
-					maxlength={MESSAGE_LIMITS.cuerpo.max}
-					placeholder="Escribir algo..."
-					aria-label="Escribir algo"
-					aria-describedby="contador-charla"
-				></textarea>
-			</div>
-			<div class="mt-1 flex items-center justify-between gap-2">
-				{#if texto.length >= 800}
-					<span id="contador-charla" class="text-caption text-ink-600" aria-live="polite">
-						{texto.length}/{MESSAGE_LIMITS.cuerpo.max}
-					</span>
-				{:else}
-					<span class="text-caption text-ink-600" aria-hidden="true"></span>
-				{/if}
-				<Button variant="brand" size="sm" loading={enviando} onclick={() => void enviar()}>
-					Enviar
-				</Button>
-			</div>
-		</form>
+		{/if}
+		{#if !formArriba}
+			{@render formulario()}
 		{/if}
 		{#if errorEnvio}<div class="mt-2"><ErrorBanner message={errorEnvio} /></div>{/if}
 	{/if}

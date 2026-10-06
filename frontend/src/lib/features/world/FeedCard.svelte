@@ -11,7 +11,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	 * @description Adaptador fino: estado y acciones del feed sobre `Posta`.
 	 */
 	import { goto } from '$app/navigation';
-	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen, messageApi } from '$lib/features/posts';
+	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen } from '$lib/features/posts';
 	import { cardDate } from '$lib/utils/format';
 	import { saveScroll } from '$lib/utils/scroll';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts';
@@ -21,8 +21,8 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	import { worldApi } from '$lib/features/world/api';
 	import type { Post } from '$lib/domain/post';
 	import { PostNote, ReportModal as ReportarModal } from '$lib/features/posts';
-	import { SeenViewers, PostMetrics } from '$lib/features/posts';
-	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
+	import { SeenViewers, PostChat } from '$lib/features/posts';
+
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 
 	type Props = {
@@ -48,10 +48,6 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	// Propósito: POST-20 conversación siempre visible — tope 2 raíces con un
 	// solo fetch por tarjeta (reutiliza n_mensajes del feed para el conteo).
 	// Si falla, queda el conteo del feed con el enlace de expansión.
-	let tab = $state<'comentarios' | 'metricas'>('comentarios');
-	let preview = $state<{ cuerpo: string; created_at: string }[]>([]);
-	let previewLoaded = $state(false);
-	let nComments = $derived((post['n_mensajes'] as number | undefined) ?? 0);
 
 	$effect(() => {
 		counts = { ...post.adhesiones };
@@ -276,21 +272,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		}
 	};
 
-	// Propósito: POST-20 preview — un solo fetch de 2 mensajes por tarjeta;
-	// el conteo N viene del feed (sin N+1). Sin sesión se lee igual.
-	$effect(() => {
-		const id = post.id;
-		if (previewLoaded || ((post['n_mensajes'] as number | undefined) ?? 0) <= 0) return;
-		previewLoaded = true;
-		void (messageApi.list(id, 2, 0) as Promise<{ cuerpo: string; created_at: string; parent_id: string | null }[]>)
-			.then((ms) => {
-				preview = (ms ?? [])
-					.filter((m) => !m.parent_id)
-					.slice(0, 2)
-					.map((m) => ({ cuerpo: m.cuerpo, created_at: m.created_at }));
-			})
-			.catch(() => {});
-	});
+
 
 	// Propósito: visto realista (POST-16): tras 3s visible con sesión se
 	// registra una sola vez por tarjeta; sin sesión no se registra nada.
@@ -317,34 +299,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 
 <div bind:this={card}>
 {#snippet pie()}
-		<Tabs
-			tabs={[
-				{ id: 'comentarios', etiqueta: `Comentarios (${nComments})`, icon: 'MessagesSquare' },
-				{ id: 'metricas', etiqueta: 'Métricas', icon: 'ChartColumn' }
-			]}
-			activa={tab}
-			oncambio={(id) => (tab = id === 'metricas' ? 'metricas' : 'comentarios')}
-		>
-	
-			{#snippet children()}
-{#if tab === 'comentarios'}
-		<section aria-label="Comentarios" class="mt-1 flex flex-col gap-1 px-1">
-			{#if nComments === 0}
-				<p class="py-2 text-body text-ink-600">Todavía no hay comentarios.</p>
-			{:else}
-				{#each preview as c}
-					<p class="text-body text-ink-900"><span class="text-caption text-ink-600">{cardDate(c.created_at)} · </span>{c.cuerpo}</p>
-				{/each}
-				<a href="/feed?post={post.id}" class="inline-flex min-h-[44px] items-center text-body font-semibold underline" aria-label="Ver los {nComments} comentarios">Ver los {nComments} comentarios</a>
-			{/if}
-		</section>
-	{:else}
-		<section aria-label="Métricas" class="mt-1 px-1 py-2">
-			<PostMetrics comments={nComments} views={post.vistas ?? 0} reactions={reactionCounts} responseCounts={counts} />
-		</section>
-	{/if}
-			{/snippet}
-		</Tabs>
+		<PostChat {post} hideTitle formArriba />
 	{/snippet}
 	<PostNote
 		{post}
