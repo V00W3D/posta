@@ -19,7 +19,8 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import { REACTION_EMOJIS, isReactionEmoji } from '$lib/contracts/reacciones';
+	import { REACTION_EMOJIS } from '$lib/contracts/reacciones';
+	import { TODOS_EMOJIS } from '$lib/contracts/todos-emojis';
 
 	type Props = {
 		counts?: Record<string, number>;
@@ -37,8 +38,10 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	const HOLD_MS = 400;
 	let open = $state(false);
 	let showAll = $state(false);
-	let emojiLibre = $state('');
-	let emojiError = $state('');
+	const POR_PAGINA = 64;
+	let pagina = $state(0);
+	const totalPaginas = Math.ceil(TODOS_EMOJIS.length / POR_PAGINA);
+	const paginaEmojis = $derived(TODOS_EMOJIS.slice(pagina * POR_PAGINA, pagina * POR_PAGINA + POR_PAGINA));
 	let triggerEl = $state<HTMLElement | null>(null);
 	let holdTimer = $state<ReturnType<typeof setTimeout> | null>(null);
 	let holding = $state(false);
@@ -76,6 +79,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	};
 	const openModal = (): void => {
 		closePopup();
+		pagina = 0;
 		showAll = true;
 	};
 	const onKey = (e: KeyboardEvent): void => {
@@ -242,50 +246,32 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 					aria-label={`${emoji} por ${(reactors?.[emoji] ?? []).join(', ') || 'nadie'}. ${mine(emoji) ? 'Toca para quitarla' : 'Toca para sumarte'}`}
 					title={(reactors?.[emoji] ?? []).map((u) => `@${u}`).join(', ')}
 					onclick={() => onToggle?.(emoji)}
-				><span aria-hidden="true">{emoji}</span><span class="n">{c}</span></button>
+				><span aria-hidden="true">{emoji}</span>{#if (c ?? 0) > 1}<span class="n">{c}</span>{/if}</button>
 			{/if}
 		{/each}
 		<span class="total-circulos">{Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}</span>
 	</span>
 {/if}
 <Modal bind:open={showAll} title="Elegí tu reacción">
-	<form
-		class="mb-3 flex items-center gap-2"
-		onsubmit={(e) => {
-			e.preventDefault();
-			const v = emojiLibre.trim();
-			if (!isReactionEmoji(v)) {
-				emojiError = 'Tiene que ser un único emoji';
-				return;
-			}
-			emojiError = '';
-			emojiLibre = '';
-			choose(v);
-		}}
-	>
-		<label class="sr-only" for="emoji-libre">Cualquier emoji</label>
-		<input
-			id="emoji-libre"
-			class="min-h-[44px] w-20 border border-ink-300 bg-paper px-2 py-1 text-center text-body text-ink-900"
-			bind:value={emojiLibre}
-			placeholder="😎"
-			maxlength={8}
-			aria-describedby={emojiError ? 'emoji-error' : undefined}
-		/>
-		<Button variant="brand" size="sm" type="submit">Usar</Button>
-		{#if emojiError}<span id="emoji-error" class="text-caption text-danger" role="alert">{emojiError}</span>{/if}
-	</form>
-	<div class="modal-lista" role="group" aria-label="Reacciones rápidas">
-		{#each REACTION_EMOJIS as emoji (emoji)}
+	<p class="mb-2 text-caption text-ink-600">{TODOS_EMOJIS.length} emojis · página {pagina + 1} de {totalPaginas}</p>
+	<div class="rejilla" role="group" aria-label="Todos los emojis">
+		{#each paginaEmojis as emoji (emoji)}
 			<button
 				type="button"
-				class="opcion {mine(emoji) ? 'es-mia' : ''}"
-				aria-pressed={mine(emoji)}
-				aria-label={`Reaccionar con ${emoji} (${n(emoji)})`}
+				class="opcion"
+				aria-label={`Reaccionar con ${emoji}`}
 				onclick={() => choose(emoji)}
-				><span aria-hidden="true">{emoji}</span><span class="n">{n(emoji)}</span></button
-			>
+			><span aria-hidden="true">{emoji}</span></button>
 		{/each}
+	</div>
+	<div class="mt-3 flex items-center justify-between gap-2">
+		<button type="button" class="accion-pag" disabled={pagina === 0} aria-label="Página anterior" onclick={() => (pagina = Math.max(0, pagina - 1))}>
+			<Icon name="ChevronLeft" tamano={16} decorativo />
+		</button>
+		<span class="text-caption text-ink-600" aria-live="polite">{pagina + 1} / {totalPaginas}</span>
+		<button type="button" class="accion-pag" disabled={pagina >= totalPaginas - 1} aria-label="Página siguiente" onclick={() => (pagina = Math.min(totalPaginas - 1, pagina + 1))}>
+			<Icon name="ChevronRight" tamano={16} decorativo />
+		</button>
 	</div>
 </Modal>
 
@@ -303,9 +289,11 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 24px;
+		width: auto;
+		min-width: 24px;
 		height: 24px;
 		margin-left: -6px;
+		padding: 0 3px;
 		font-size: 12px;
 		border: 2px solid var(--color-paper-raised);
 		border-radius: 999px;
@@ -319,7 +307,9 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		background: var(--color-ink-100);
 	}
 	.circulo .n {
-		display: none;
+		margin-left: 0.15rem;
+		font-size: 0.72rem;
+		color: var(--color-ink-700);
 	}
 	.total-circulos {
 		margin-left: 0.35rem;
@@ -371,38 +361,37 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		z-index: var(--z-menu);
 		display: flex;
 		align-items: center;
-		gap: 0.15rem;
-		padding: 0.3rem;
+		gap: 0;
+		padding: 0.35rem 0.5rem;
 		border: none;
-		background: transparent;
+		border-radius: 999px;
+		background: var(--color-paper-raised);
 		box-shadow: var(--shadow-md);
 	}
 	.opcion {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.2rem;
-		min-width: var(--toque-min);
-		min-height: var(--toque-min);
-		padding: 0.15rem 0.4rem;
-		border: 1px solid transparent;
-		font-size: var(--font-body);
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border: none;
+		border-radius: 999px;
+		background: transparent;
+		font-size: 1.5rem;
 		line-height: 1;
 		cursor: pointer;
-		opacity: 0.8;
-		background: transparent;
-		color: inherit;
+		transition: transform 120ms ease-out, background 120ms ease-out;
 	}
 	.opcion:hover {
-		opacity: 1;
 		background: var(--color-ink-100);
+		transform: scale(1.35);
 	}
 	.opcion:focus-visible {
 		outline: 2px solid var(--color-ink-900);
 		outline-offset: 1px;
 	}
 	.opcion.es-mia {
-		opacity: 1;
-		border-color: currentColor;
 		background: var(--color-ink-100);
 	}
 	.opcion.apuntada {
@@ -412,9 +401,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		outline-offset: 1px;
 	}
 	.opcion .n {
-		font-size: var(--text-micro);
-		color: var(--color-ink-600);
-		font-variant-numeric: tabular-nums;
+		display: none;
 	}
 	.opcion.mas {
 		border-color: var(--color-ink-300);
@@ -424,6 +411,30 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.25rem;
+	}
+	.rejilla {
+		display: grid;
+		grid-template-columns: repeat(8, 1fr);
+		gap: 0.1rem;
+	}
+	.rejilla .opcion {
+		width: 100%;
+		aspect-ratio: 1;
+		height: auto;
+	}
+	.accion-pag {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 44px;
+		min-height: 44px;
+		color: var(--color-ink-700);
+	}
+	.accion-pag:disabled {
+		opacity: 0.3;
+	}
+	.accion-pag:not(:disabled):hover {
+		color: var(--color-ink-900);
 	}
 	.vacio {
 		font-size: var(--font-caption);
