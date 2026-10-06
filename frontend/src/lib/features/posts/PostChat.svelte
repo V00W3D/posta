@@ -481,9 +481,9 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	.hilo > :global(li)::before {
 		content: '';
 		position: absolute;
-		left: -22px;
+		left: -23px;
 		top: -1px;
-		width: 22px;
+		width: 24px;
 		height: 15px;
 		border-left: 2px solid var(--color-ink-200);
 		border-bottom: 2px solid var(--color-ink-200);
@@ -500,7 +500,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	.hilo > :global(li:not(:last-child))::after {
 		content: '';
 		position: absolute;
-		left: -22px;
+		left: -23px;
 		top: 0;
 		bottom: -0.5rem;
 		border-left: 2px solid var(--color-ink-200);
