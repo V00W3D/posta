@@ -84,8 +84,8 @@ export const reactionsApi = {
 		http.get<{ counts: Record<string, number>; my_reactions: string[] }>(`/postas/${id}/reacciones`),
 
 	/** Quién reaccionó por emoji (solo el autor; resto 403). */
-	reactors: (id: string): Promise<{ counts: Record<string, number>; my_reactions: string[]; reactors: Record<string, string[]> }> =>
-		http.get<{ counts: Record<string, number>; my_reactions: string[]; reactors: Record<string, string[]> }>(
+	reactors: (id: string): Promise<{ counts: Record<string, number>; my_reactions: string[]; reactors: Record<string, { username: string; created_at: string }[]> }> =>
+		http.get<{ counts: Record<string, number>; my_reactions: string[]; reactors: Record<string, { username: string; created_at: string }[]> }>(
 			`/postas/${id}/reacciones?detalle=reactors`
 		)
 };

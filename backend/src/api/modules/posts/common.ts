@@ -356,11 +356,14 @@ export const mineReacts = async (
 	return out;
 }
 
-/** Quién reaccionó por emoji (solo para el autor; el resto recibe 403). */
-export const reactorsOf = async (postId: string): Promise<Record<string, string[]>> => {
-	const out: Record<string, string[]> = {};
+/** Detalle de una reacción: quién y cuándo (ISO). */
+export type ReactorDetalle = { username: string; created_at: string };
+
+/** Quién reaccionó por emoji con fecha (solo autor o admin; el resto recibe 403). */
+export const reactorsOf = async (postId: string): Promise<Record<string, ReactorDetalle[]>> => {
+	const out: Record<string, ReactorDetalle[]> = {};
 	const rows = await orm()
-		.select({ type: postInteractions.type, username: users.username })
+		.select({ type: postInteractions.type, username: users.username, createdAt: postInteractions.createdAt })
 		.from(postInteractions)
 		.innerJoin(users, eq(users.id, postInteractions.userId))
 		.where(
@@ -371,10 +374,20 @@ export const reactorsOf = async (postId: string): Promise<Record<string, string[
 		);
 	for (const f of rows) {
 		const emoji = f.type.slice('reaccion:'.length);
-		(out[emoji] ??= []).push(f.username);
+		(out[emoji] ??= []).push({ username: f.username, created_at: f.createdAt instanceof Date ? f.createdAt.toISOString() : String(f.createdAt) });
 	}
-	for (const k of Object.keys(out)) out[k]!.sort();
+	for (const k of Object.keys(out)) out[k]!.sort((x, y) => (x.created_at < y.created_at ? -1 : 1));
 	return out;
+}
+
+/** true si el usuario tiene el rol dado (p. ej. 'admin'). */
+export const tieneRol = async (userId: string, rol: string): Promise<boolean> => {
+	const rows = await orm()
+		.select({ name: roles.name })
+		.from(users)
+		.innerJoin(roles, eq(roles.id, users.roleId))
+		.where(eq(users.id, userId));
+	return rows.some((r) => r.name === rol);
 }
 
 // ---- visto realista solo para el autor (POST-16) ----

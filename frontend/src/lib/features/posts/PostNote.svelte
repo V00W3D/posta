@@ -73,7 +73,8 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		onOpen?: () => void;
 		reactionCounts?: Record<string, number>;
 		reactionMine?: string[];
-		reactionReactors?: Record<string, string[]> | null;
+		reactionReactors?: Record<string, { username: string; created_at: string }[]> | null;
+		reactionPostId?: string | null;
 		onToggleReaction?: (emoji: string) => void;
 	};
 
@@ -110,6 +111,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		reactionCounts,
 		reactionMine = [],
 		reactionReactors = null,
+		reactionPostId = null,
 		onToggleReaction
 	}: Props = $props();
 
@@ -433,6 +435,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 				<div class="fila-abajo">
 					{#if onToggleReaction}
 						<ReactionBar
+							postId={reactionPostId ?? post.id}
 							counts={reactionCounts ?? {}}
 							myReacts={reactionMine}
 							reactors={reactionReactors}

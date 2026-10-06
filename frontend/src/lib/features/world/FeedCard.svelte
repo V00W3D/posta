@@ -38,7 +38,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	let myResponses = $state<string[]>([]);
 	let reactionCounts = $state<Record<string, number>>({});
 	let reactionMine = $state<string[]>([]);
-	let reactors = $state<Record<string, string[]> | null>(null);
+	let reactors = $state<Record<string, { username: string; created_at: string }[]> | null>(null);
 	let viewers = $state<string[] | null>(null);
 	let card = $state<HTMLElement | null>(null);
 	let reportModal = $state(false);
@@ -61,7 +61,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	// lista no se dibuja (los conteos agregados siguen visibles).
 	$effect(() => {
 		const id = post.id;
-		const soy = session.esAutor(post.author_id);
+		const soy = session.esAutor(post.author_id) || session.getRol() === 'admin';
 		if (!soy || !session.getAutenticado() || reactors) return;
 		void reactionsApi
 			.reactors(id)
@@ -286,7 +286,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	// tarjeta y solo si soy el autor. Si falla, queda null y no se dibuja nada.
 	$effect(() => {
 		const id = post.id;
-		const soy = session.esAutor(post.author_id);
+		const soy = session.esAutor(post.author_id) || session.getRol() === 'admin';
 		if (!soy || !session.getAutenticado() || viewers) return;
 		void seenApi
 			.viewers(id)

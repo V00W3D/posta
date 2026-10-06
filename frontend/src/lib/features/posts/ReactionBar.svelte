@@ -21,15 +21,17 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import { REACTION_EMOJIS } from '$lib/contracts/reacciones';
 	import { TODOS_EMOJIS } from '$lib/contracts/todos-emojis';
+	import { reactionsApi } from '$lib/features/posts/api';
 
 	type Props = {
+		postId?: string | null;
 		counts?: Record<string, number>;
 		myReacts?: string[];
-		reactors?: Record<string, string[]> | null;
+		reactors?: Record<string, { username: string; created_at: string }[]> | null;
 		onToggle?: (emoji: string) => void;
 	};
 
-	let { counts = {}, myReacts = [], reactors = null, onToggle }: Props = $props();
+	let { postId = null, counts = {}, myReacts = [], reactors = null, onToggle }: Props = $props();
 
 	// Propósito: el popup muestra una sola regla simple — los 5 primeros de
 	// la lista cerrada (frecuencia global fija, orden canónico del contrato).
@@ -42,6 +44,35 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	let pagina = $state(0);
 	const totalPaginas = Math.ceil(TODOS_EMOJIS.length / POR_PAGINA);
 	const paginaEmojis = $derived(TODOS_EMOJIS.slice(pagina * POR_PAGINA, pagina * POR_PAGINA + POR_PAGINA));
+	const MAX_CIRCULOS = 5;
+	let verDetalle = $state(false);
+	let detalle = $state<Record<string, { username: string; created_at: string }[]> | null>(null);
+	let detallePrivado = $state(false);
+	const emojisConteo = $derived(Object.entries(counts).filter(([, c]) => (c ?? 0) > 0));
+	const visibles = $derived(emojisConteo.slice(0, MAX_CIRCULOS));
+	const resto = $derived(emojisConteo.length - visibles.length);
+	const fmtFecha = (iso: string): string => {
+		const f = new Date(iso);
+		if (Number.isNaN(f.getTime())) return iso;
+		const p = (x: number, n = 2): string => String(x).padStart(n, '0');
+		return `${p(f.getDate())}/${p(f.getMonth() + 1)}/${f.getFullYear()} - ${p(f.getHours())}:${p(f.getMinutes())}:${p(f.getSeconds())}.${String(f.getMilliseconds()).padStart(3, '0')}`;
+	};
+	const abrirDetalle = async (): Promise<void> => {
+		verDetalle = true;
+		detallePrivado = false;
+		if (reactors) {
+			detalle = reactors;
+			return;
+		}
+		detalle = null;
+		if (!postId) return;
+		try {
+			const r = await reactionsApi.reactors(postId);
+			detalle = r.reactors ?? null;
+		} catch {
+			detallePrivado = true;
+		}
+	};
 	let triggerEl = $state<HTMLElement | null>(null);
 	let holdTimer = $state<ReturnType<typeof setTimeout> | null>(null);
 	let holding = $state(false);
@@ -235,23 +266,57 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 {#if total === 0 && !open}
 	<span class="vacio">Todavía sin reacciones</span>
 {/if}
-{#if counts && Object.entries(counts).some(([, c]) => (c ?? 0) > 0)}
+{#if emojisConteo.length > 0}
 	<span class="circulos" role="group" aria-label="Reacciones recibidas">
-		{#each Object.entries(counts) as [emoji, c] (emoji)}
-			{#if (c ?? 0) > 0}
-				<button
-					type="button"
-					class="circulo {mine(emoji) ? 'es-mio' : ''}"
-					aria-pressed={mine(emoji)}
-					aria-label={`${emoji} por ${(reactors?.[emoji] ?? []).join(', ') || 'nadie'}. ${mine(emoji) ? 'Toca para quitarla' : 'Toca para sumarte'}`}
-					title={(reactors?.[emoji] ?? []).map((u) => `@${u}`).join(', ')}
-					onclick={() => onToggle?.(emoji)}
-				><span aria-hidden="true">{emoji}</span>{#if (c ?? 0) > 1}<span class="n">{c}</span>{/if}</button>
-			{/if}
+		{#each visibles as [emoji, c] (emoji)}
+			<button
+				type="button"
+				class="circulo {mine(emoji) ? 'es-mio' : ''}"
+				aria-pressed={mine(emoji)}
+				aria-label={`${emoji}: ${c ?? 0}. ${mine(emoji) ? 'Toca para quitarla' : 'Toca para sumarte'}`}
+				onclick={() => onToggle?.(emoji)}
+			><span aria-hidden="true">{emoji}</span>{#if (c ?? 0) > 1}<span class="n">{c}</span>{/if}</button>
 		{/each}
-		<span class="total-circulos">{Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}</span>
+		{#if resto > 0}
+			<button type="button" class="circulo mas" aria-label="Ver las {emojisConteo.length} reacciones" onclick={() => void abrirDetalle()}>…</button>
+		{/if}
+		<button type="button" class="total-circulos" aria-label="Ver detalle de reacciones" onclick={() => void abrirDetalle()}>{total}</button>
 	</span>
 {/if}
+<Modal bind:open={verDetalle} title="Reacciones">
+	{#if detalle}
+		<ul class="detalle-lista">
+			{#each Object.entries(detalle) as [emoji, filas] (emoji)}
+				<li class="detalle-grupo">
+					<p class="detalle-cab"><span aria-hidden="true">{emoji}</span> {filas.length} {filas.length === 1 ? 'reacción' : 'reacciones'}</p>
+					<ul>
+						{#each filas as f}
+							<li class="detalle-fila">
+								<span class="detalle-fecha">{fmtFecha(f.created_at)}</span>
+								{#if f.username}
+									<span class="detalle-quien">@{f.username}</span>
+								{:else}
+									<span class="detalle-quien anon">cuenta privada</span>
+								{/if}
+							</li>
+						{/each}
+					</ul>
+				</li>
+			{/each}
+		</ul>
+	{:else if detallePrivado}
+		<ul class="detalle-lista">
+			{#each emojisConteo as [emoji, c] (emoji)}
+				<li class="detalle-grupo">
+					<p class="detalle-cab"><span aria-hidden="true">{emoji}</span> {c ?? 0} {(c ?? 0) === 1 ? 'reacción' : 'reacciones'}</p>
+					<p class="detalle-quien anon">Solo el autor ve quién reaccionó.</p>
+				</li>
+			{/each}
+		</ul>
+	{:else}
+		<p class="text-body text-ink-600">Cargando…</p>
+	{/if}
+</Modal>
 <Modal bind:open={showAll} title="Elegí tu reacción">
 	<p class="mb-2 text-caption text-ink-600">{TODOS_EMOJIS.length} emojis · página {pagina + 1} de {totalPaginas}</p>
 	<div class="rejilla" role="group" aria-label="Todos los emojis">
@@ -313,8 +378,51 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	}
 	.total-circulos {
 		margin-left: 0.35rem;
+		border: none;
+		background: transparent;
+		padding: 0;
 		font-size: 0.8rem;
 		color: var(--color-ink-700);
+		cursor: pointer;
+	}
+	.circulo.mas {
+		font-size: 0.8rem;
+		color: var(--color-ink-700);
+	}
+	.detalle-lista {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+	.detalle-cab {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: var(--font-body);
+		font-weight: 600;
+		color: var(--color-ink-900);
+	}
+	.detalle-fila {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.75rem;
+		padding: 0.3rem 0;
+		border-top: 1px solid var(--color-ink-200);
+		font-size: var(--font-caption);
+	}
+	.detalle-fecha {
+		font-variant-numeric: tabular-nums;
+		color: var(--color-ink-700);
+	}
+	.detalle-quien {
+		font-weight: 600;
+		color: var(--color-ink-900);
+	}
+	.detalle-quien.anon {
+		font-weight: 400;
+		font-style: italic;
+		color: var(--color-ink-600);
 	}
 	.disparador {
 		display: inline-flex;

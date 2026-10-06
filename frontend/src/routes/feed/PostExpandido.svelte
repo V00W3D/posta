@@ -59,7 +59,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	let myResponses = $state<string[]>([]);
 	let reactionCounts = $state<Record<string, number>>({});
 	let reactionMine = $state<string[]>([]);
-	let reactors = $state<Record<string, string[]> | null>(null);
+	let reactors = $state<Record<string, { username: string; created_at: string }[]> | null>(null);
 	let viewers = $state<string[] | null>(null);
 	let detailSection = $state<HTMLElement | null>(null);
 	let reportRef = $state<{ abrir: () => void } | null>(null);
