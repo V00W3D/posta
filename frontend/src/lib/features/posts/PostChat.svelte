@@ -473,8 +473,8 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
-		margin: 0.25rem 0 0 11px;
-		padding-left: 13px;
+		margin: 0.25rem 0 0 13px;
+		padding-left: 8px;
 	}
 	/* Una sola línea continua por grupo: sin cortes ni segmentos */
 	.hilo::before {
@@ -494,9 +494,9 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	.hilo > :global(li)::before {
 		content: '';
 		position: absolute;
-		left: -13px;
+		left: -8px;
 		top: 0;
-		width: 13px;
+		width: 10px;
 		height: 14px;
 		border-left: 2px solid var(--color-ink-200);
 		border-bottom: 2px solid var(--color-ink-200);
