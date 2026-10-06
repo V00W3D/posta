@@ -43,15 +43,14 @@ fi
 codigo=0
 if [ "$backend" = true ]; then
 	(
-		cd backend 2>/dev/null || cd ./backend
-		bun run typecheck && bun run db:migrate && bun run db:drift && sh scripts/ci-greps.sh
+		bun --filter 'posta-backend' typecheck && bun run docs:code && bun --filter 'posta-backend' db:migrate && bun --filter 'posta-backend' db:drift && sh backend/scripts/ci-greps.sh
 	) & bepid=$!
 fi
 if [ "$frontend" = true ]; then
 	(
-		bun --filter 'frontend' lint && bun scripts/check-style.ts && bun scripts/check-language.ts \
+		bun --filter 'frontend' check && bun --filter 'frontend' lint && bun --filter 'frontend' build && bun scripts/check-style.ts && bun scripts/check-language.ts \
 		&& bun scripts/check-design.ts && bun scripts/check-typography.ts && bun scripts/check-layout.ts \
-		&& bun run quality:duplication && bun run quality:unused && bun run quality:imports && bun run docs:code
+		&& bun run quality:duplication && bun run quality:unused && bun run quality:imports
 	) & fepid=$!
 fi
 [ "${bepid:-}" ] && { wait "$bepid" || codigo=1; }
