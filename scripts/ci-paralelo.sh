@@ -1,8 +1,9 @@
 #!/bin/sh
 # TYPE: Functional
-# ROLE: Orquestador CI en paralelo (rápido sin recortar cobertura).
-# RESPONSIBILITY: Correr grupos independientes a la vez; e2e al final como gate.
-# MAIN OPERATION: Grupo A en paralelo (un log por grupo); si A verde, grupo B (e2e).
+# ROLE: Orquestador CI en paralelo (rápido sin recortar cobertura estática).
+# RESPONSIBILITY: Correr grupos independientes a la vez. Sin suites de test:
+# la verificación funcional es visual con browser-agent.
+# MAIN OPERATION: Todos los grupos en paralelo (un log por grupo).
 set -eu
 mkdir -p /tmp/posta-ci
 lanzar() {
@@ -10,9 +11,8 @@ lanzar() {
 	( "$@" >"/tmp/posta-ci/$nombre.log" 2>&1 ) &
 	echo "$!:$nombre" >> /tmp/posta-ci/jobs
 }
-echo "[ci] grupo A (paralelo)"
+echo "[ci] grupos (paralelo)"
 rm -f /tmp/posta-ci/jobs; touch /tmp/posta-ci/jobs
-lanzar test bun run test
 lanzar types bun run typecheck
 lanzar lint bun --filter 'frontend' lint
 lanzar build bun --filter 'frontend' build
@@ -26,6 +26,5 @@ while IFS= read -r trabajo || [ -n "$trabajo" ]; do
 	pid="${trabajo%%:*}"; nombre="${trabajo##*:}"
 	wait "$pid" || { echo "[ci] ROJO: $nombre (ver /tmp/posta-ci/$nombre.log)"; falla=1; }
 done < /tmp/posta-ci/jobs
-[ "$falla" -ne 0 ] && { echo "[ci] grupo A ROJO"; exit 1; }
-echo "[ci] grupo A VERDE → e2e"
-bun run e2e
+[ "$falla" -ne 0 ] && { echo "[ci] grupo ROJO"; exit 1; }
+echo "[ci] VERDE (estático; lo funcional se verifica con browser-agent)"

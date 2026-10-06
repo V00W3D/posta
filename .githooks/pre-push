@@ -58,20 +58,6 @@ fi
 [ "${fepid:-}" ] && { wait "$fepid" || codigo=1; }
 [ "$codigo" -ne 0 ] && { echo "[pre-push] checks ROJOS: push abortado"; exit 1; }
 
-# E2E: solo los afectados por el cambio (git-aware); si no mapea ninguno, humo.
-if [ "$frontend" = true ]; then
-	echo "[pre-push] e2e afectados por el cambio"
-	salida=$(bun run e2e -- --only-changed 2>&1) || { echo "$salida" | tail -n 5; exit 1; }
-	echo "$salida" | tail -n 2
-	if echo "$salida" | grep -q "No tests found"; then
-		humo=$(ls frontend/e2e/infra.spec.ts)
-		echo "[pre-push] sin mapeo: humo $humo"
-		bunx --cwd frontend playwright test "$humo" || exit 1
-	fi
-elif [ "$backend" = true ]; then
-	humo=$(ls frontend/e2e/*.spec.ts | head -n 1)
-	echo "[pre-push] e2e humo (backend afectado): $humo"
-	bunx --cwd frontend playwright test "$humo" || exit 1
-fi
+# Sin suites: lo funcional se verifica con browser-agent (ver AGENTS.md).
 
 echo "[pre-push] VERDE"

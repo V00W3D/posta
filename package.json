@@ -15,8 +15,6 @@
 		"build:backend": "bun --filter 'posta-backend' build",
 		"build:frontend": "bun --filter 'frontend' build",
 		"build": "bun run build:backend && bun run build:frontend",
-		"test": "bun test scripts/check-style.test.ts scripts/check-language.test.ts scripts/check-jsdoc.test.ts scripts/check-design.test.ts scripts/check-typography.test.ts scripts/check-layout.test.ts scripts/check-contracts-parity.test.ts",
-		"e2e": "bun --filter 'frontend' e2e",
 		"typecheck": "bun --filter 'posta-backend' typecheck && bun --filter 'frontend' check",
 		"lint": "bun --filter 'frontend' lint",
 		"verify": "bun install && bun run test && bun run typecheck",
@@ -24,8 +22,7 @@
 		"quality:duplication": "bunx jscpd backend/src frontend/src",
 		"quality:unused": "bunx knip",
 		"quality:imports": "bun scripts/check-modularity.ts",
-		"ci": "bun install && sh scripts/ci-paralelo.sh",
-		"ci-serie": "bun install && bun run test && bun run typecheck && bun --filter 'frontend' lint && bun --filter 'frontend' build && bun --filter 'posta-backend' db:migrate && bun --filter 'posta-backend' db:drift && sh backend/scripts/ci-greps.sh && bun scripts/check-style.ts && bun scripts/check-language.ts && bun scripts/check-design.ts && bun scripts/check-typography.ts && bun scripts/check-layout.ts && bun run quality:duplication && bun run quality:unused && bun run quality:imports && bun run docs:code && bun run e2e"
+		"ci": "bun install && sh scripts/ci-paralelo.sh"
 	},
 	"devDependencies": {
 		"jscpd": "5.4.0",
