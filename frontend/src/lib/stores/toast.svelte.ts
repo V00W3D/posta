@@ -47,6 +47,8 @@ const rearmar = (id: number, ttl: number): void => {
 	);
 }
 
+import { caida } from '$lib/voz/messages';
+
 /** Cola de toasts: lista, show y dismiss. */
 export const toast = {
 	/** Toasts activos (para renderizar). */
@@ -76,6 +78,24 @@ export const toast = {
 		list = [...list.slice(-(MAX_TOASTS - 1)), { id, type, message, action, onaction, ttl: efectivo }];
 		rearmar(id, efectivo);
 		return id;
+	},
+
+	/**
+	 * Atajo de error: extrae el mensaje de lo que sea (Error, string,
+	 * respuesta del backend) con respaldo de voz. Una sola forma de fallar.
+	 *
+	 * @param err - Lo capturado en el catch.
+	 * @param clave - Clave de respaldo para `caida` (default: 'operacion').
+	 * @returns El id (útil para dismiss manual).
+	 */
+	error(err: unknown, clave = 'operacion'): number {
+		const message =
+			err instanceof Error && err.message
+				? err.message
+				: typeof err === 'string' && err
+					? err
+					: caida(clave);
+		return toast.show('error', message);
 	},
 
 	/** Pausa el auto-dismiss mientras el aviso tiene el foco (DIS-12). */

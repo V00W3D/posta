@@ -38,7 +38,7 @@
 			actual = '';
 			nueva = '';
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('cambiar la clave'));
+			toast.error(e, 'cambiar la clave');
 		} finally {
 			enviando = null;
 		}
@@ -51,7 +51,7 @@
 			pasoEmail = 'confirmar';
 			toast.show('success', 'Te enviamos un código al email nuevo');
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('pedir el cambio'));
+			toast.error(e, 'pedir el cambio');
 		} finally {
 			enviando = null;
 		}
@@ -80,7 +80,7 @@
 			pasoTel = 'confirmar';
 			toast.show('success', 'Te enviamos un código al número nuevo');
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('cambiar el teléfono'));
+			toast.error(e, 'cambiar el teléfono');
 		} finally {
 			enviando = null;
 		}
@@ -127,7 +127,7 @@
 			toast.show('success', 'Tu cuenta se elimina en 30 días. Si volvés a entrar, se restaura.');
 			await goto('/feed');
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('dar de baja'));
+			toast.error(e, 'dar de baja');
 		} finally {
 			enviando = null;
 		}

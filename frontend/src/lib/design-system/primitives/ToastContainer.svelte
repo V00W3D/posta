@@ -26,7 +26,7 @@
 	};
 </script>
 
-<div class="pointer-events-none fixed inset-x-0 bottom-4 z-toast flex flex-col items-center gap-2" aria-live="polite">
+<div class="pointer-events-none fixed top-4 right-4 z-toast flex max-w-[calc(100vw-2rem)] flex-col items-stretch gap-2" aria-live="polite">
 	{#each toast.getList() as t (t.id)}
 		{@const rol = t.type === 'error' ? 'alert' : 'status'}
 		<div

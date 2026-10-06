@@ -131,7 +131,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 			}
 			onadherir?.();
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('registrar'));
+			toast.error(e, 'registrar');
 		}
 	};
 
@@ -157,7 +157,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 			}
 			onadherir?.();
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('registrar'));
+			toast.error(e, 'registrar');
 		}
 	};
 	// simple y el backend valida el decimal (400 si no corresponde).
@@ -185,7 +185,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 			toast.show('success', value ? 'Marcada disponible' : 'Marcada no disponible');
 			onadherir?.();
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('cambiar'));
+			toast.error(e, 'cambiar');
 		} finally {
 			cambiandoDisponible = false;
 		}
@@ -198,7 +198,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 			toast.show('success', 'Posta resuelta');
 			onresolver?.();
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('resolver'));
+			toast.error(e, 'resolver');
 		}
 	};
 
@@ -214,7 +214,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 			post.guardada = !post.guardada;
 			onguardar?.();
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('guardar'));
+			toast.error(e, 'guardar');
 		}
 	};
 
@@ -248,7 +248,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 			onresolver?.();
 		} catch (e) {
 			isDeleting = false;
-			toast.show('error', e instanceof Error ? e.message : caida('borrar'));
+			toast.error(e, 'borrar');
 		}
 	};
 
@@ -269,7 +269,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 			await worldApi['silenciarA'](post.author_username);
 			toast.show('success', `Silenciaste a @${post.author_username}`);
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('silenciar.'));
+			toast.error(e, 'silenciar.');
 		}
 	};
 

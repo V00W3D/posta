@@ -147,7 +147,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 				await detail.reload();
 				return;
 			}
-			toast.show('error', e instanceof Error ? e.message : caida('registrar'));
+			toast.error(e, 'registrar');
 		}
 	};
 
@@ -169,7 +169,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 			}
 			onChange?.();
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('registrar'));
+			toast.error(e, 'registrar');
 		}
 	};
 
@@ -221,7 +221,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 			post.guardada = !post.guardada;
 			onChange?.();
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('guardar'));
+			toast.error(e, 'guardar');
 		}
 	};
 
@@ -234,7 +234,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 			await detail.reload();
 			onChange?.();
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('resolver'));
+			toast.error(e, 'resolver');
 		}
 	};
 
@@ -258,7 +258,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 			onClose();
 		} catch (e) {
 			deleting = false;
-			toast.show('error', e instanceof Error ? e.message : caida('borrar'));
+			toast.error(e, 'borrar');
 		}
 	};
 
@@ -269,7 +269,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 			await worldApi['silenciarA'](post.author_username);
 			toast.show('success', `Silenciaste a @${post.author_username}`);
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('silenciar.'));
+			toast.error(e, 'silenciar.');
 		}
 	};
 

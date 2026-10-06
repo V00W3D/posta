@@ -1,0 +1,46 @@
+<script lang="ts">
+	/**
+	 * @component IconButton
+	 * @description Botón solo-icono (28px desktop, 44px táctil): una sola forma
+	 *              de acción icónica en toda la app. Sin texto, sin subrayado.
+	 */
+	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
+
+	type Props = {
+		icon: IconName;
+	etiqueta: string;
+		onclick?: (e: MouseEvent) => void;
+		extra?: string;
+	};
+
+	let { icon, etiqueta, onclick, extra = '' }: Props = $props();
+</script>
+
+<button
+	type="button"
+	class="boton-icono {extra}"
+	aria-label={etiqueta}
+	onclick={(e) => onclick?.(e)}
+>
+	<Icon name={icon} tamano={16} decorativo />
+</button>
+
+<style>
+	.boton-icono {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 28px;
+		min-height: 28px;
+		color: var(--color-ink-600);
+	}
+	.boton-icono:hover {
+		color: var(--color-ink-900);
+	}
+	@media (hover: none) {
+		.boton-icono {
+			min-width: 44px;
+			min-height: 44px;
+		}
+	}
+</style>

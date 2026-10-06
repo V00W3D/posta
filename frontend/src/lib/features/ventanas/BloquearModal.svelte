@@ -40,7 +40,7 @@
 			open = false;
 			toast.show('success', `Bloqueaste a @${username}`);
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('bloquear.'));
+			toast.error(e, 'bloquear.');
 		} finally {
 			enviando = false;
 		}
@@ -56,7 +56,7 @@
 			open = false;
 			toast.show('success', `Silenciaste a @${username}`);
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('silenciar.'));
+			toast.error(e, 'silenciar.');
 		} finally {
 			enviando = false;
 		}

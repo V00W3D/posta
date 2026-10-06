@@ -48,7 +48,7 @@
 			sesiones = sesiones.filter((x) => x.actual);
 			toast.show('success', 'Sesión cerrada');
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudieron cerrar');
+			toast.error(e, 'cerrar la sesión');
 		} finally {
 			cerrando = false;
 		}

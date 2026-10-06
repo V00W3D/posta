@@ -50,7 +50,7 @@
 			toast.show('success', 'Sesión cerrada');
 			sesiones = sesiones.filter((x) => x.family_id !== s.family_id);
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('cerrar la sesión'));
+			toast.error(e, 'cerrar la sesión');
 		} finally {
 			cerrando = null;
 		}

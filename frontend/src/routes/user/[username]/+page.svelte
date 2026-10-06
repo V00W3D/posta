@@ -21,6 +21,7 @@
 	import BotonSeguir from '$lib/features/world/FollowButton.svelte';
 	import RedModal from '$lib/features/world/RedModal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import ResourceUnavailable from '$lib/features/errores/ResourceUnavailable.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
@@ -312,19 +313,13 @@
 							{/if}
 
 							<!-- CC: pestañas pegajosas + contenido -->
-							<div class="sticky top-0 z-flotante -mx-3 mt-4 border-y border-ink-200 bg-paper px-3" role="tablist" aria-label="Secciones del perfil">
-								<div class="mx-auto flex max-w-reading gap-1">
-									{#each ['postas', 'sobre-mi'] as t}
-										<button
-											type="button"
-											role="tab"
-											aria-selected={pestana === t}
-											class="min-h-[44px] flex-1 cursor-pointer border-b-2 px-3 text-body font-bold {pestana === t ? 'border-brand text-brand' : 'border-transparent text-ink-600 hover:text-ink-900'}"
-											onclick={() => (pestana = t as PestanaPerfil)}
-										>
-											{labelPestana(t as PestanaPerfil)}
-										</button>
-									{/each}
+							<div class="sticky top-0 z-flotante -mx-3 mt-4 border-y border-ink-200 bg-paper px-3">
+								<div class="mx-auto max-w-reading">
+									<Tabs
+										tabs={(['postas', 'sobre-mi'] as PestanaPerfil[]).map((id) => ({ id, etiqueta: labelPestana(id) }))}
+										activa={pestana}
+										oncambio={(id) => (pestana = id as PestanaPerfil)}
+									/>
 								</div>
 							</div>
 

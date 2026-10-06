@@ -101,7 +101,7 @@
 			await postsApi.desguardar(p.id);
 			registrarQuitada({ ...p, guardada: false });
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('quitar'));
+			toast.error(e, 'quitar');
 		}
 	}
 
@@ -123,7 +123,7 @@
 			const repuesta = { ...q.post, guardada: true };
 			list = reponerEnIndice(list, repuesta, q.indice);
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('deshacer'));
+			toast.error(e, 'deshacer');
 		}
 	}
 

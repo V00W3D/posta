@@ -20,6 +20,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 	import { messageApi } from '$lib/features/posts/api';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import IconButton from '$lib/design-system/primitives/IconButton.svelte';
 
 	type Props = {
 		m: PostMessage;
@@ -89,7 +90,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 			if (rMine.includes(emoji)) await messageApi.sacar(m.id, emoji);
 			else await messageApi.reaccionar(m.id, emoji);
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo reaccionar');
+			toast.error(e, 'reaccionar');
 			return;
 		}
 		await cargarR();
@@ -192,14 +193,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		</div>
 	{/if}
 	<div class="acciones">
-			<button
-				type="button"
-				class="accion"
-				aria-label="Responder a este mensaje"
-				onclick={onresponder}
-			>
-				<Icon name="Reply" tamano={16} decorativo />
-			</button>
+			<IconButton icon="Reply" etiqueta="Responder a este mensaje" onclick={onresponder} />
 			{#if childCount > 0}
 				<button
 					type="button"
@@ -214,22 +208,11 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 			{/if}
 			{#if propio}
 				{#if puedeEditar && !editando}
-					<button type="button" class="accion" aria-label="Editar este mensaje" onclick={onempezarEdicion}>
-						<Icon name="Pencil" tamano={16} decorativo />
-					</button>
+					<IconButton icon="Pencil" etiqueta="Editar este mensaje" onclick={onempezarEdicion} />
 				{/if}
-				<button type="button" class="accion" aria-label="Borrar este mensaje" onclick={onborrar}>
-					<Icon name="Trash" tamano={16} decorativo />
-				</button>
+				<IconButton icon="Trash" etiqueta="Borrar este mensaje" onclick={onborrar} />
 			{:else}
-				<button
-					type="button"
-					class="accion"
-					aria-label="Reportar este mensaje"
-					onclick={onreportar}
-				>
-					<Icon name="Flag" tamano={16} decorativo />
-				</button>
+				<IconButton icon="Flag" etiqueta="Reportar este mensaje" onclick={onreportar} />
 			{/if}
 	</div>
 	</div>

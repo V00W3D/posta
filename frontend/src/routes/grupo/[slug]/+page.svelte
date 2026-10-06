@@ -19,6 +19,7 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import Menu from '$lib/design-system/primitives/Menu.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import ResourceUnavailable from '$lib/features/errores/ResourceUnavailable.svelte';
@@ -362,19 +363,13 @@
 							</section>
 
 							<!-- CC: pestañas pegajosas -->
-							<div class="sticky top-0 z-flotante -mx-3 mt-4 border-y border-ink-200 bg-paper px-3" role="tablist" aria-label="Secciones del grupo">
-								<div class="mx-auto flex max-w-reading gap-1">
-									{#each [{ id: 'postas', etiqueta: 'Postas' }, { id: 'miembros', etiqueta: 'Miembros' }, { id: 'acerca', etiqueta: 'Acerca de' }] as t}
-										<button
-											type="button"
-											role="tab"
-											aria-selected={pestana === t.id}
-											class="min-h-[44px] flex-1 cursor-pointer border-b-2 px-3 text-body font-bold {pestana === t.id ? 'border-brand text-brand' : 'border-transparent text-ink-600 hover:text-ink-900'}"
-											onclick={() => (pestana = t.id as Pestana)}
-										>
-											{t.etiqueta}
-										</button>
-									{/each}
+							<div class="sticky top-0 z-flotante -mx-3 mt-4 border-y border-ink-200 bg-paper px-3">
+								<div class="mx-auto max-w-reading">
+									<Tabs
+										tabs={[{ id: 'postas', etiqueta: 'Postas' }, { id: 'miembros', etiqueta: 'Miembros' }, { id: 'acerca', etiqueta: 'Acerca de' }]}
+										activa={pestana}
+										oncambio={(id) => (pestana = id as Pestana)}
+									/>
 								</div>
 							</div>
 
