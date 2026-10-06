@@ -229,7 +229,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 	}
 	.fila {
 		display: inline-grid;
-		grid-template-columns: 1.5rem minmax(0, 1fr);
+		grid-template-columns: 26px minmax(0, 1fr);
 		column-gap: 0.5rem;
 		min-width: 0;
 		max-width: 100%;

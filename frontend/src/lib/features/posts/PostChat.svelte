@@ -483,18 +483,25 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		position: absolute;
 		left: -33px;
 		top: -0.25rem;
-		width: 33px;
-		height: 14px;
+		width: 35px;
+		height: 19px;
 		border-left: 2px solid var(--color-ink-200);
 		border-bottom: 2px solid var(--color-ink-200);
 		border-bottom-left-radius: 10px;
+	}
+	/* Recto para las no-últimas: la espina las cruza sin codo, solo la última lo lleva */
+	.hilo > :global(li:not(:last-child))::before {
+		top: 13px;
+		height: 0;
+		border-left: none;
+		border-bottom-left-radius: 0;
 	}
 	/* Tramo por hermana: cada una baja su espina hasta la próxima; la última no dibuja y la línea muere en su codo */
 	.hilo > :global(li:not(:last-child))::after {
 		content: '';
 		position: absolute;
 		left: -8px;
-		top: 14px;
+		top: 0;
 		bottom: -0.5rem;
 		border-left: 2px solid var(--color-ink-200);
 	}
