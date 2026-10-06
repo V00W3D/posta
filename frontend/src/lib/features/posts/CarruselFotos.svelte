@@ -138,8 +138,6 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 		border: 0;
 		background: var(--color-scrim);
 		color: var(--color-paper);
-		font-size: 1.75rem;
-		line-height: 1;
 		cursor: pointer;
 		display: flex;
 		align-items: center;
