@@ -472,7 +472,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
-		margin: 0.5rem 0 0 11px;
+		margin: 0.25rem 0 0 11px;
 		padding-left: 13px;
 	}
 	.hilo > :global(li) {
@@ -489,6 +489,10 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		border-left: 2px solid var(--color-ink-200);
 		border-bottom: 2px solid var(--color-ink-200);
 		border-bottom-left-radius: 8px;
+	}
+	.hilo > :global(li:first-child)::before {
+		top: -0.25rem;
+		height: calc(16px + 0.25rem);
 	}
 	/* Espina: sigue bajando hasta la próxima hermana */
 	.hilo > :global(li:not(:last-child))::after {
