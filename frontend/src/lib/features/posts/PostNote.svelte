@@ -233,8 +233,8 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	// Propósito: modal de detalle (POST-12): el contenido que antes vivía en
 	// la pestaña Detalle (foto, renglones, lector, datos) se abre desde el
 	// "···" sin navegar. Si falla, el modal cierra sin romper la tarjeta.
-	let carruselAbierto = $state(false);
-	let carruselIndice = $state(0);
+	let carouselOpen = $state(false);
+	let carouselIndex = $state(0);
 	let detalleAbierto = $state(false);
 </script>
 
@@ -362,11 +362,11 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 					{/if}
 				{:else if post.fotos.length > 0}
 					<GaleriaFotos
-						fotos={post.fotos}
-						titulo={post.titulo}
-						onAbrir={(i) => {
-							carruselIndice = i;
-							carruselAbierto = true;
+						photos={post.fotos}
+						title={post.titulo}
+						onOpen={(i: number) => {
+							carouselIndex = i;
+							carouselOpen = true;
 						}}
 					/>
 				{/if}
@@ -442,7 +442,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	</PostPaper>
 	<Modal bind:open={detalleAbierto} title={post.titulo}>
 		<div class="flex flex-col gap-4" aria-label="Detalle de la posta">
-			<GaleriaFotos fotos={post.fotos} titulo={post.titulo} />
+			<GaleriaFotos photos={post.fotos} title={post.titulo} />
 			<PostDetails items={post.items ?? []} />
 			{#if meetupText}
 				<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Encuentro fijado">
@@ -463,7 +463,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 			</section>
 		</div>
 	</Modal>
-	<CarruselFotos fotos={post.fotos} {post} bind:indice={carruselIndice} bind:open={carruselAbierto} />
+	<CarruselFotos photos={post.fotos} {post} bind:index={carouselIndex} bind:open={carouselOpen} />
 {/if}
 
 <style>

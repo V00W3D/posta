@@ -12,9 +12,9 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 	 *              con flechas y tira de miniaturas; a la derecha la posta
 	 *              (título + cuerpo) con pestañas Post | Comentarios.
 	 *
-	 * @prop {string[]} fotos - URLs en orden.
+	 * @prop {string[]} photos - URLs en orden.
 	 * @prop {object} post - Posta (título, cuerpo, comentarios vía PostChat).
-	 * @prop {number} indice - Índice inicial (bindeable: sigue la navegación).
+	 * @prop {number} index - Índice inicial (bindeable: sigue la navegación).
 	 * @prop {boolean} open - Apertura (bindeable).
 	 */
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
@@ -24,38 +24,38 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 	import type { Post } from '$lib/domain/post';
 
 	type Props = {
-		fotos: string[];
+		photos: string[];
 		post: Post;
-		indice?: number;
+		index?: number;
 		open?: boolean;
 	};
 
-	let { fotos, post, indice = $bindable(0), open = $bindable(false) }: Props = $props();
+	let { photos, post, index = $bindable(0), open = $bindable(false) }: Props = $props();
 
-	let urls = $derived(fotos.map((u) => safeUrl(u)).filter((u): u is string => u !== null));
-	let i = $derived(Math.min(Math.max(0, indice), Math.max(0, urls.length - 1)));
-	type Pestana = 'post' | 'comentarios';
-	let pestana = $state<Pestana>('post');
+	let urls = $derived(photos.map((u) => safeUrl(u)).filter((u): u is string => u !== null));
+	let i = $derived(Math.min(Math.max(0, index), Math.max(0, urls.length - 1)));
+	type Tab = 'post' | 'comentarios';
+	let tab = $state<Tab>('post');
 
 	// Propósito: al abrir se arranca en la foto tocada y en la pestaña Post.
 	$effect(() => {
-		if (open) pestana = 'post';
+		if (open) tab = 'post';
 	});
 
-	const ir = (n: number): void => {
+	const go = (n: number): void => {
 		if (urls.length === 0) return;
-		indice = (n + urls.length) % urls.length;
+		index = (n + urls.length) % urls.length;
 	};
 
 	// Propósito: flechas del teclado solo cuando este modal está abierto.
-	const alTecla = (e: KeyboardEvent): void => {
+	const onKey = (e: KeyboardEvent): void => {
 		if (!open) return;
-		if (e.key === 'ArrowLeft') ir(i - 1);
-		else if (e.key === 'ArrowRight') ir(i + 1);
+		if (e.key === 'ArrowLeft') go(i - 1);
+		else if (e.key === 'ArrowRight') go(i + 1);
 	};
 </script>
 
-<svelte:window onkeydown={alTecla} />
+<svelte:window onkeydown={onKey} />
 
 <Modal bind:open title={post.titulo} ancho="panoramica">
 	<div class="carrusel">
@@ -64,8 +64,8 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 				<div class="principal">
 					<img src={urls[i]} alt={`Foto ${i + 1} de ${urls.length} de «${post.titulo}»`} />
 					{#if urls.length > 1}
-						<button type="button" class="flecha izq" aria-label="Foto anterior" onclick={() => ir(i - 1)}><Icon name="ChevronLeft" tamano={24} /></button>
-						<button type="button" class="flecha der" aria-label="Foto siguiente" onclick={() => ir(i + 1)}><Icon name="ChevronRight" tamano={24} /></button>
+						<button type="button" class="flecha izq" aria-label="Foto anterior" onclick={() => go(i - 1)}><Icon name="ChevronLeft" tamano={24} /></button>
+						<button type="button" class="flecha der" aria-label="Foto siguiente" onclick={() => go(i + 1)}><Icon name="ChevronRight" tamano={24} /></button>
 						<p class="contador" aria-hidden="true">{i + 1} / {urls.length}</p>
 					{/if}
 				</div>
@@ -79,7 +79,7 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 								aria-label={`Ver foto ${n + 1}`}
 								class="mini"
 								class:activa={n === i}
-								onclick={() => ir(n)}
+								onclick={() => go(n)}
 							>
 								<img src={url.includes('/medios/') ? `${url}?t=mini` : url} alt="" loading="lazy" />
 							</button>
@@ -90,10 +90,10 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 		</div>
 		<div class="lado">
 			<div class="pestanas" role="tablist" aria-label="Vista del post">
-				<button type="button" role="tab" aria-selected={pestana === 'post'} class:active={pestana === 'post'} onclick={() => (pestana = 'post')}>Post</button>
-				<button type="button" role="tab" aria-selected={pestana === 'comentarios'} class:active={pestana === 'comentarios'} onclick={() => (pestana = 'comentarios')}>Comentarios</button>
+				<button type="button" role="tab" aria-selected={tab === 'post'} class:active={tab === 'post'} onclick={() => (tab = 'post')}>Post</button>
+				<button type="button" role="tab" aria-selected={tab === 'comentarios'} class:active={tab === 'comentarios'} onclick={() => (tab = 'comentarios')}>Comentarios</button>
 			</div>
-			{#if pestana === 'post'}
+			{#if tab === 'post'}
 				<h2 class="titulo">{post.titulo}</h2>
 				<p class="cuerpo">{post.cuerpo}</p>
 			{:else}
@@ -141,6 +141,9 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 		font-size: 1.75rem;
 		line-height: 1;
 		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 	}
 	.flecha.izq {
 		left: 0.5rem;

@@ -12,65 +12,65 @@ MAIN OPERATION: GaleriaFotos (grilla táctil; el carrusel vive en CarruselFotos)
 	 *              (N = restantes desde la cuarta). Nunca miniaturas de
 	 *              menos del 25%. Click avisa el índice para el carrusel.
 	 *
-	 * @prop {string[]} fotos - URLs en orden (ya absolutas o relativas).
-	 * @prop {string} titulo - Alt de cada foto.
-	 * @prop {(i: number) => void} [onAbrir] - Índice tocado.
+	 * @prop {string[]} photos - URLs en orden (ya absolutas o relativas).
+	 * @prop {string} title - Título de la posta (para el grupo accesible).
+	 * @prop {(i: number) => void} [onOpen] - Índice tocado.
 	 */
 	import { safeUrl } from '$lib/utils/format';
 
 	type Props = {
-		fotos: string[];
-		titulo: string;
-		onAbrir?: (indice: number) => void;
+		photos: string[];
+		title: string;
+		onOpen?: (index: number) => void;
 	};
 
-	let { fotos, titulo, onAbrir }: Props = $props();
+	let { photos, title, onOpen }: Props = $props();
 
 	// Propósito: absolutiza una vez (relativas cuelgan de la API).
-	let urls = $derived(fotos.map((u) => safeUrl(u)).filter((u): u is string => u !== null));
+	let urls = $derived(photos.map((u) => safeUrl(u)).filter((u): u is string => u !== null));
+	// Propósito: miniatura de la API solo para medios propios.
+	const miniOf = (u: string): string | null =>
+		u.includes('/medios/') ? `${u}?t=mini` : null;
+	let loaded = $state<boolean[]>([]);
 	// Propósito: si una foto cae (404/error) se oculta su celda en vez de
 	// mostrar el icono roto dentro de la grilla.
-	let caidas = $state<boolean[]>([]);
-	// Propósito: miniatura de la API solo para medios propios.
-	const miniDe = (u: string): string | null =>
-		u.includes('/medios/') ? `${u}?t=mini` : null;
-	let cargadas = $state<boolean[]>([]);
+	let failed = $state<boolean[]>([]);
 	$effect(() => {
-		void fotos;
-		cargadas = urls.map(() => false);
-		caidas = urls.map(() => false);
+		void photos;
+		loaded = urls.map(() => false);
+		failed = urls.map(() => false);
 	});
 	// Propósito: 4 visibles como máximo; el resto vive tras el "+N".
-	let visibles = $derived(urls.slice(0, 4));
-	let resto = $derived(urls.length - 3);
+	let shown = $derived(urls.slice(0, 4));
+	let rest = $derived(urls.length - 3);
 </script>
 
 {#if urls.length > 0}
-	<div class="galeria" data-n={Math.min(urls.length, 4)} role="group" aria-label={`Fotos de «${titulo}»`}>
-		{#each visibles as url, i (url)}
-			{#if !caidas[i]}
+	<div class="galeria" data-n={Math.min(urls.length, 4)} role="group" aria-label={`Fotos de «${title}»`}>
+		{#each shown as url, i (url)}
+			{#if !failed[i]}
 				<button
 					type="button"
 					class="foto-celda"
 					aria-label={`Abrir foto ${i + 1} de ${urls.length}`}
-					onclick={() => onAbrir?.(i)}
+					onclick={() => onOpen?.(i)}
 				>
 					<img
 						src={url}
-						srcset={miniDe(url) ? `${miniDe(url)} 400w, ${url} 1200w` : undefined}
+						srcset={miniOf(url) ? `${miniOf(url)} 400w, ${url} 1200w` : undefined}
 						sizes="(max-width: 700px) 100vw, 700px"
 						alt=""
 						loading="lazy"
-						class:foto-cargando={!cargadas[i]}
+						class:foto-cargando={!loaded[i]}
 						onload={() => {
-							cargadas[i] = true;
+							loaded[i] = true;
 						}}
 						onerror={() => {
-							caidas[i] = true;
+							failed[i] = true;
 						}}
 					/>
-					{#if i === 3 && resto > 1}
-						<span class="foto-mas" aria-hidden="true">+{resto}</span>
+					{#if i === 3 && rest > 1}
+						<span class="foto-mas" aria-hidden="true">+{rest}</span>
 					{/if}
 				</button>
 			{/if}

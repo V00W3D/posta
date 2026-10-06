@@ -144,3 +144,27 @@ export const markMediaUsage = async (id: string, by: string): Promise<void> => {
 	if (!rows[0]) return;
 	await orm().update(media).set({ usedBy: by }).where(and(eq(media.id, id), eq(media.usedBy, '')));
 }
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/**
+ * Id propio si la URL es una ruta corta (`/<seg>/<uuid>`
+ * opcionalmente con query) o absoluta con el mismo path; null si no.
+ * La forma basta: `markMediaUsage` ignora los ids que no existen.
+ * @param url URL ya validada (relativa propia o http/https).
+ * @returns UUID o null.
+ */
+/** Símbolo exportado `ownMediaId`. */
+export const ownMediaId = (url: string): string | null => {
+	let path = url.trim();
+	if (/^https?:\/\//i.test(path)) {
+		try {
+			path = new URL(path).pathname;
+		} catch {
+			return null;
+		}
+	}
+	const parts = path.split('?')[0]!.split('/').filter(Boolean);
+	if (parts.length !== 2) return null;
+	const id = parts[1]!;
+	return UUID_RE.test(id) ? id : null;
+}

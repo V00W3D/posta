@@ -26,12 +26,12 @@
 
 	let { values, onchange }: Props = $props();
 
-	let subiendo = $state(0);
-	let pegada = $state('');
+	let uploading = $state(0);
+	let pasted = $state('');
 
 	// Propósito: valida tipo y tamaño en el cliente, sube y agrega las URLs
 	// propias en orden. Si falla alguna, muestra el motivo y sigue con el resto.
-	const elegir = async (e: Event) => {
+	const pick = async (e: Event) => {
 		const input = e.currentTarget as HTMLInputElement | null;
 		const archivos = [...(input?.files ?? [])].slice(0, MAX_FOTOS - values.length);
 		if (input) input.value = '';
@@ -44,7 +44,7 @@
 				toast.show('error', 'una imagen supera los 5 MB');
 				continue;
 			}
-			subiendo += 1;
+			uploading += 1;
 			try {
 				const m = await subirMedio(archivo);
 				onchange([...values, m.url]);
@@ -52,23 +52,23 @@
 			} catch (err) {
 				toast.show('error', esApiError(err) ? err.message : caida('subir'));
 			} finally {
-				subiendo -= 1;
+				uploading -= 1;
 			}
 		}
 	}
 
-	const agregarPegada = () => {
-		const url = pegada.trim();
+	const addPasted = () => {
+		const url = pasted.trim();
 		if (!url || values.length >= MAX_FOTOS) return;
 		onchange([...values, url]);
-		pegada = '';
+		pasted = '';
 	}
 
-	const quitar = (i: number) => {
+	const removeAt = (i: number) => {
 		onchange(values.filter((_, n) => n !== i));
 	}
 
-	const mover = (i: number, dir: -1 | 1) => {
+	const move = (i: number, dir: -1 | 1) => {
 		const j = i + dir;
 		if (j < 0 || j >= values.length) return;
 		const next = [...values];
@@ -84,9 +84,9 @@
 				<li class="relative">
 					<img src={displayablePhotoUrl(url)} alt={`Foto ${i + 1}`} class="h-14 w-14 border border-ink-300 object-cover" crossorigin="anonymous" />
 					<div class="mt-1 flex gap-1">
-						<button type="button" class="flex min-h-[32px] min-w-[32px] items-center justify-center border border-ink-300" aria-label={`Mover foto ${i + 1} antes`} disabled={i === 0} onclick={() => mover(i, -1)}><Icon name="ChevronLeft" tamano={16} /></button>
-						<button type="button" class="flex min-h-[32px] min-w-[32px] items-center justify-center border border-ink-300" aria-label={`Mover foto ${i + 1} después`} disabled={i === values.length - 1} onclick={() => mover(i, 1)}><Icon name="ChevronRight" tamano={16} /></button>
-						<button type="button" class="flex min-h-[32px] min-w-[32px] items-center justify-center border border-ink-300" aria-label={`Quitar foto ${i + 1}`} onclick={() => quitar(i)}><Icon name="X" tamano={16} /></button>
+						<button type="button" class="flex min-h-[32px] min-w-[32px] items-center justify-center border border-ink-300" aria-label={`Mover foto ${i + 1} antes`} disabled={i === 0} onclick={() => move(i, -1)}><Icon name="ChevronLeft" tamano={16} /></button>
+						<button type="button" class="flex min-h-[32px] min-w-[32px] items-center justify-center border border-ink-300" aria-label={`Mover foto ${i + 1} después`} disabled={i === values.length - 1} onclick={() => move(i, 1)}><Icon name="ChevronRight" tamano={16} /></button>
+						<button type="button" class="flex min-h-[32px] min-w-[32px] items-center justify-center border border-ink-300" aria-label={`Quitar foto ${i + 1}`} onclick={() => removeAt(i)}><Icon name="X" tamano={16} /></button>
 					</div>
 				</li>
 			{/each}
@@ -95,14 +95,14 @@
 	{#if values.length < MAX_FOTOS}
 		<label class="text-caption text-ink-600">
 			Elegí imágenes (JPEG/PNG/WebP, hasta 5 MB, máx {MAX_FOTOS})
-			<input type="file" accept="image/jpeg,image/png,image/webp" multiple capture="environment" onchange={elegir} disabled={subiendo > 0} class="mt-1 block w-full text-body" aria-label="Elegir fotos del dispositivo" />
+			<input type="file" accept="image/jpeg,image/png,image/webp" multiple capture="environment" onchange={pick} disabled={uploading > 0} class="mt-1 block w-full text-body" aria-label="Elegir fotos del dispositivo" />
 		</label>
 		<div class="flex items-end gap-2">
-			<Input label="O pegá una URL (externa o propia)" bind:value={pegada} placeholder="https://… o /medios/…" inputmode="url" />
-			<Button variant="secondary" onclick={agregarPegada} disabled={!pegada.trim()}>Agregar</Button>
+			<Input label="O pegá una URL (externa o propia)" bind:value={pasted} placeholder="https://… o /medios/…" inputmode="url" />
+			<Button variant="secondary" onclick={addPasted} disabled={!pasted.trim()}>Agregar</Button>
 		</div>
 	{/if}
-	{#if subiendo > 0}
+	{#if uploading > 0}
 		<p class="text-caption text-ink-600" aria-live="polite">Subiendo…</p>
 	{/if}
 	{#if values.length > 0}

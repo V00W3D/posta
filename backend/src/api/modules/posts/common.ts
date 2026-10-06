@@ -1012,13 +1012,11 @@ export const createPostRow = async (
 	const row = ins[0];
 	if (!row) throw new HTTPException(500, { message: 'Error interno del servidor' });
 	log.info(JSON.stringify({ evento: 'posta creada', ...{ postId: (row as { id: string }).id } }));
-	// MED-01: cada foto que apunta a un medio propio se marca usada (INFRA-02 no la purga).
+	// MED-01: cada foto con id propio se marca usada (INFRA-02 no la purga).
 	for (const photo of photos) {
-		const m = /^https?:\/\/[^/]+(\/medios?\/[0-9a-f-]{36})/i.exec(photo) ?? /^(\/medios?\/[0-9a-f-]{36})/i.exec(photo);
-		if (m) {
-			const { markMediaUsage } = await import('../media/common.ts');
-			await markMediaUsage(m[1].split('?')[0].split('/').pop()!, `posta:${(row as { id: string }).id}`);
-		}
+		const { markMediaUsage, ownMediaId } = await import('../media/common.ts');
+		const mid = ownMediaId(photo);
+		if (mid) await markMediaUsage(mid, `posta:${(row as { id: string }).id}`);
 	}
 	const active = await activePostById((row as { id: string }).id);
 	if (!active) throw new HTTPException(404, { message: 'No encontrado' });
