@@ -1413,13 +1413,13 @@ tipo: prueba
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-04]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Doctrina sin suites (2026-10-06): helpers de prueba fuera."
 commit:
 ci_verde:
 no_verificado:
@@ -1465,13 +1465,13 @@ tipo: prueba
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-12, FUND-07, FUND-08]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Doctrina sin suites (2026-10-06): suite de conformidad fuera; la cubren checks estáticos."
 commit:
 ci_verde:
 no_verificado:
@@ -1835,13 +1835,13 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-01, FUND-02, FUND-03, FUND-04, FUND-11, MAPA-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -3421,13 +3421,13 @@ tipo: modelo
 alcance: TFI
 horas: 1
 depende_de: [FUND-14]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Mapa e islas fuera de la tesis (dueño 2026-10-06)."
 commit:
 ci_verde:
 no_verificado:
@@ -3494,13 +3494,13 @@ tipo: proceso
 alcance: Ext
 horas: 1
 depende_de: [MAPA-01, INFRA-05]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Mapa e islas fuera de la tesis (dueño 2026-10-06)."
 commit:
 ci_verde:
 no_verificado:
@@ -3550,13 +3550,13 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [MAPA-01, PRIV-02]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Mapa e islas fuera de la tesis (dueño 2026-10-06)."
 commit:
 ci_verde:
 no_verificado:
@@ -3620,13 +3620,13 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [MAPA-03, POST-20, FUND-11]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Mapa e islas fuera de la tesis (dueño 2026-10-06)."
 commit:
 ci_verde:
 no_verificado:
@@ -3692,13 +3692,13 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [MAPA-04]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Mapa e islas fuera de la tesis (dueño 2026-10-06)."
 commit:
 ci_verde:
 no_verificado:
@@ -3822,13 +3822,13 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [MAPA-03, MAPA-06]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Mapa e islas fuera de la tesis (dueño 2026-10-06)."
 commit:
 ci_verde:
 no_verificado:
@@ -4113,13 +4113,13 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [MAPA-03]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Mapa e islas fuera de la tesis (dueño 2026-10-06)."
 commit:
 ci_verde:
 no_verificado:
@@ -4176,13 +4176,13 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [MAPA-04, SOC-05]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Mapa e islas fuera de la tesis (dueño 2026-10-06)."
 commit:
 ci_verde:
 no_verificado:
@@ -4736,13 +4736,13 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [GRUP-01, MAPA-03]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Mapa e islas fuera de la tesis (dueño 2026-10-06)."
 commit:
 ci_verde:
 no_verificado:
@@ -4791,13 +4791,13 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [FUND-04, FUND-06, FUND-07, FUND-11, POST-02, POST-10, POST-23, FUND-17, FUND-18]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -4874,13 +4874,13 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [POST-10]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -4994,13 +4994,13 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [PRIV-02, POST-01, POST-23]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -5364,13 +5364,13 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-15]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -5428,13 +5428,13 @@ tipo: contrato
 alcance: TFI
 horas: 0.5
 depende_de: [POST-10]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -5488,13 +5488,13 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [FUND-16]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -5556,13 +5556,13 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [POST-13, POST-20]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -6007,13 +6007,13 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [POST-20]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -6137,13 +6137,13 @@ tipo: modelo
 alcance: TFI
 horas: 1
 depende_de: [FUND-14, POST-10]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -8776,13 +8776,13 @@ tipo: infraestructura
 alcance: Ext
 horas: 2
 depende_de: [INFRA-08, INFRA-14]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -9634,13 +9634,13 @@ tipo: seguridad
 alcance: Ext
 horas: 1
 depende_de: [INFRA-10]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -11051,13 +11051,13 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-01, DIS-05, DIS-09, DIS-33]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -11157,13 +11157,13 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-01]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Mapa e islas fuera de la tesis (dueño 2026-10-06)."
 commit:
 ci_verde:
 no_verificado:
@@ -11278,13 +11278,13 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-16, DIS-09]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Mapa e islas fuera de la tesis (dueño 2026-10-06)."
 commit:
 ci_verde:
 no_verificado:
@@ -12709,13 +12709,13 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-01, DIS-02]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -12763,13 +12763,13 @@ tipo: pantalla
 alcance: TFI
 horas: 0.5
 depende_de: [UI-07]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -12837,13 +12837,13 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [AUTH-01, DIS-23, DIS-16, DIS-08, LEG-01, DIS-26, DIS-27, DIS-37]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing: 2026-10-04
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -12967,13 +12967,13 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [AUTH-02, DIS-23, DIS-08, DIS-26, DIS-27]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing: 2026-10-04
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -13105,13 +13105,13 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [AUTH-08, DIS-23, DIS-08]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -13199,13 +13199,13 @@ tipo: pantalla
 alcance: TFI
 horas: 0.5
 depende_de: [AUTH-10, DIS-23, DIS-08]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -13338,13 +13338,13 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [POST-21, DIS-15, DIS-13, DIS-14, DIS-27, DIS-28, DIS-29, DIS-30, DIS-32]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -13498,13 +13498,13 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [POST-04, DIS-15, UI-32, DIS-32]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -13600,13 +13600,13 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [POST-01, DIS-15, DIS-08, POST-02, DIS-27, DIS-36]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -13769,13 +13769,13 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [MAPA-03, MAPA-04, MAPA-06, MAPA-07, MAPA-08, DIS-16, DIS-17, DIS-25, DIS-06, DIS-27]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Mapa e islas fuera de la tesis (dueño 2026-10-06)."
 commit:
 ci_verde:
 no_verificado:
@@ -13939,13 +13939,13 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [PERF-01, DIS-15, DIS-09, UI-32, DIS-34]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -14040,13 +14040,13 @@ tipo: pantalla
 alcance: Ext
 horas: 1.5
 depende_de: [PERF-02, PERF-03, PERF-04, PERF-05, PERF-06, MED-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -14293,13 +14293,13 @@ tipo: pantalla
 alcance: Ext
 horas: 0.5
 depende_de: [SOC-05, SOC-06]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -14410,13 +14410,13 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [SOC-14, DIS-09, DIS-34]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -14491,13 +14491,13 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [SOC-11, DIS-09, DIS-34]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -14631,13 +14631,13 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [POST-14, DIS-15]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -14784,13 +14784,13 @@ tipo: pantalla
 alcance: TFI
 horas: 0.5
 depende_de: [GRUP-01, DIS-08, UI-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -15038,13 +15038,13 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [ADM-01, ADM-02, ADM-03, DIS-09, UI-37, UI-32, DIS-38, DIS-34]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -15853,13 +15853,13 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [UI-07, DIS-28, SOC-08]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -16306,13 +16306,13 @@ tipo: componente
 alcance: Ext
 horas: 1
 depende_de: [UI-07, SOC-15, SOC-02]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -16513,13 +16513,13 @@ tipo: proceso
 alcance: Ext
 horas: 2
 depende_de: [PROMO-02, INFRA-19]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Playwright eliminado del repo (2026-10-06); requiere redefinición."
 commit:
 ci_verde:
 no_verificado:
@@ -17450,13 +17450,13 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [PROP-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-04
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -17508,13 +17508,13 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [PROP-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-04
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -17563,13 +17563,13 @@ tipo: servicio
 alcance: TFI
 horas: 1.5
 depende_de: [PROP-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-04
 todo:
 doing:
 done:
-cierre:
+cierre: "Triage visual 2026-10-06: existe en código + pantalla/flujo visto con captura."
 commit:
 ci_verde:
 no_verificado:
@@ -17966,13 +17966,13 @@ tipo: pantalla
 alcance: TFI
 horas: 1.5
 depende_de: [ISLA-01, AUTH-01]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-04
 todo:
 doing:
 done:
-cierre:
+cierre: "Mapa e islas fuera de la tesis (dueño 2026-10-06)."
 commit:
 ci_verde:
 no_verificado:
@@ -18033,13 +18033,13 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [ISLA-01]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-04
 todo:
 doing:
 done:
-cierre:
+cierre: "Mapa e islas fuera de la tesis (dueño 2026-10-06)."
 commit:
 ci_verde:
 no_verificado:
@@ -18093,13 +18093,13 @@ tipo: cliente
 alcance: TFI
 horas: 1.5
 depende_de: [ISLA-01, PROP-01]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-04
 todo:
 doing:
 done:
-cierre:
+cierre: "Mapa e islas fuera de la tesis (dueño 2026-10-06)."
 commit:
 ci_verde:
 no_verificado:
@@ -18147,13 +18147,13 @@ tipo: servicio
 alcance: TFI
 horas: 1.5
 depende_de: [ISLA-01]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-04
 todo:
 doing:
 done:
-cierre:
+cierre: "Mapa e islas fuera de la tesis (dueño 2026-10-06)."
 commit:
 ci_verde:
 no_verificado:
@@ -18205,13 +18205,13 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [ISLA-01]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-04
 todo:
 doing:
 done:
-cierre:
+cierre: "Mapa e islas fuera de la tesis (dueño 2026-10-06)."
 commit:
 ci_verde:
 no_verificado:
