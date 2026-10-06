@@ -22,6 +22,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	import { REACTION_EMOJIS } from '$lib/contracts/reacciones';
 	import { TODOS_EMOJIS } from '$lib/contracts/todos-emojis';
 	import { reactionsApi } from '$lib/features/posts/api';
+	import { session } from '$lib/stores/session.svelte';
 
 	type Props = {
 		postId?: string | null;
@@ -291,8 +292,11 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 					<p class="detalle-cab"><span aria-hidden="true">{emoji}</span> {filas.length} {filas.length === 1 ? 'reacción' : 'reacciones'}</p>
 					<ul>
 						{#each filas as f}
-							<li class="detalle-fila">
-								{#if f.username}
+							{@const esMia = f.username !== '' && f.username === session.getUsername()}
+							<li class="detalle-fila {esMia ? 'es-mia' : ''}">
+								{#if esMia}
+									<span class="detalle-quien yo">Tú</span>
+								{:else if f.username}
 									<span class="detalle-quien">@{f.username}</span>
 								{:else}
 									<span class="detalle-quien anon">cuenta privada</span>
@@ -418,6 +422,15 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	.detalle-quien {
 		font-weight: 600;
 		color: var(--color-ink-900);
+	}
+	.detalle-fila.es-mia {
+		background: var(--color-ink-100);
+		margin: 0 -0.5rem;
+		padding-left: 0.5rem;
+		padding-right: 0.5rem;
+	}
+	.detalle-quien.yo {
+		color: var(--color-brand);
 	}
 	.detalle-quien.anon {
 		font-weight: 400;
