@@ -12,6 +12,7 @@ MAIN OPERATION: Dibuja columnas, filas o torta desde los conteos del frontend
 	 *              SVG puro en tinta con un acento y tabla oculta de respaldo.
 	 */
 	import { buildMetricRows, pieSlices } from './metrics';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 
 	type Props = {
 		comments?: number;
@@ -23,16 +24,16 @@ MAIN OPERATION: Dibuja columnas, filas o torta desde los conteos del frontend
 	let { comments = 0, views = 0, reactions = {}, responseCounts = {} }: Props = $props();
 
 	const OPTIONS = [
-		{ key: 'comments', label: 'Comentarios' },
-		{ key: 'reactions', label: 'Reacciones' },
-		{ key: 'views', label: 'Vistos' },
-		{ key: 'responses', label: 'Adhesiones' }
+		{ key: 'comments', label: 'Comentarios', icon: 'MessagesSquare' },
+		{ key: 'reactions', label: 'Reacciones', icon: 'Heart' },
+		{ key: 'views', label: 'Vistos', icon: 'Eye' },
+		{ key: 'responses', label: 'Adhesiones', icon: 'HandHeart' }
 	] as const;
 
 	const MODES = [
-		{ key: 'columns', label: 'Columnas' },
-		{ key: 'rows', label: 'Filas' },
-		{ key: 'pie', label: 'Torta' }
+		{ key: 'columns', label: 'Columnas', icon: 'ChartColumn' },
+		{ key: 'rows', label: 'Filas', icon: 'Rows3' },
+		{ key: 'pie', label: 'Torta', icon: 'ChartPie' }
 	] as const;
 
 	type Mode = (typeof MODES)[number]['key'];
@@ -91,9 +92,11 @@ MAIN OPERATION: Dibuja columnas, filas o torta desde los conteos del frontend
 				type="button"
 				class="pastilla"
 				aria-pressed={selected.includes(op.key)}
+				aria-label={op.label}
+				title={op.label}
 				onclick={() => toggleKey(op.key)}
 			>
-				{op.label}
+				<Icon name={op.icon} tamano={20} decorativo />
 			</button>
 		{/each}
 	</div>
@@ -103,9 +106,11 @@ MAIN OPERATION: Dibuja columnas, filas o torta desde los conteos del frontend
 				type="button"
 				class="pastilla"
 				aria-pressed={mode === m.key}
+				aria-label={m.label}
+				title={m.label}
 				onclick={() => (mode = m.key)}
 			>
-				{m.label}
+				<Icon name={m.icon} tamano={20} decorativo />
 			</button>
 		{/each}
 	</div>
