@@ -9,6 +9,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import { postsApi } from '$lib/features/posts/api';
 	import { session } from '$lib/stores/session.svelte';
@@ -163,26 +164,13 @@
 						GUARDADOS{#if session.getAutenticado() && !loading} ({list.length}{hayMas ? '+' : ''}){/if}
 					</h1>
 					{#if list.length > 0}
-					<div class="mx-auto flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Filtrar por categoría">
-						<button
-							type="button"
-							class="min-h-[44px]  border-2 px-3 py-1 text-body font-semibold {category === 'todas' ? 'border-ink-900 bg-ink-900 text-paper' : 'border-ink-300 bg-paper text-ink-700'}"
-							aria-pressed={category === 'todas'}
-							onclick={() => (category = 'todas')}
-						>
-							Todas
-						</button>
-						{#each catsPresentes as cat (cat)}
-							<button
-								type="button"
-								class="min-h-[44px]  border-2 px-3 py-1 text-body font-semibold {category === cat ? 'border-ink-900 bg-ink-900 text-paper' : 'border-ink-300 bg-paper text-ink-700'}"
-								aria-pressed={category === cat}
-								onclick={() => (category = category === cat ? 'todas' : cat)}
-							>
-								{categorias.etiquetaDe(cat)}
-							</button>
-						{/each}
-					</div>
+					{#if list.length > 0}
+					<Tabs
+						tabs={[{ id: 'todas', etiqueta: 'Todas' }, ...catsPresentes.map((cat) => ({ id: cat, etiqueta: categorias.etiquetaDe(cat) }))]}
+						activa={category}
+						oncambio={(id) => (category = category === id ? 'todas' : id)}
+					/>
+					{/if}
 					{/if}
 					{#if list.length > 0}
 					<label class="ml-auto inline-flex min-h-[44px] items-center gap-2 text-body font-semibold text-ink-700">

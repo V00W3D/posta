@@ -32,6 +32,7 @@
 	} from '$lib/features/messages/chat';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
+	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 
 	let conversations = $state<Conversacion[]>([]);
 	let loading = $state(true);
@@ -350,10 +351,14 @@
 			<div class="border-b border-ink-200 px-3 py-2">
 				<label class="sr-only" for="buscar-chats">Buscar chats</label>
 				<input id="buscar-chats" type="search" placeholder="Buscar…" bind:value={textoBusqueda} class="w-full border border-ink-200 bg-paper px-2 py-1 text-body" />
-				<div role="tablist" aria-label="Chats y solicitudes" class="mt-2 flex gap-1">
-					<button role="tab" aria-selected={tab === 'chats'} onclick={() => (tab = 'chats')} class=" px-2 py-1 text-body" class:font-bold={tab === 'chats'}>Chats</button>
-					<button role="tab" aria-selected={tab === 'solicitudes'} onclick={() => (tab = 'solicitudes')} class=" px-2 py-1 text-body" class:font-bold={tab === 'solicitudes'}>Solicitudes{#if nSolicitudes > 0} ({nSolicitudes}){/if}</button>
-				</div>
+				<Tabs
+					tabs={[
+						{ id: 'chats', etiqueta: 'Chats' },
+						{ id: 'solicitudes', etiqueta: nSolicitudes > 0 ? `Solicitudes (${nSolicitudes})` : 'Solicitudes' }
+					]}
+					activa={tab}
+					oncambio={(id) => (tab = id === 'solicitudes' ? 'solicitudes' : 'chats')}
+				/>
 			</div>
 			<div class="min-h-0 flex-1 overflow-y-auto">
 				<EstadoVista

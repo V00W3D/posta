@@ -20,6 +20,7 @@
 	} from '$lib/features/social/notifications';
 	import { avisos } from '$lib/stores/notifications.svelte';
 	import { session } from '$lib/stores/session.svelte';
+	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { timeAgo } from '$lib/utils/format';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
@@ -169,19 +170,14 @@
 	<!-- AI · AC · AD -->
 	<div class="masthead-rule flex flex-wrap items-center gap-3">
 		<h1 class="text-display font-bold">Avisos</h1>
-		<nav aria-label="Filtrar avisos" class="mx-auto flex gap-1">
-			{#each [['todos', 'Todos'], ['sin-leer', 'Sin leer']] as [id, etiqueta]}
-				<button
-					type="button"
-					aria-pressed={pestana === id}
-					onclick={() => (pestana = id as Pestana)}
-					class="min-h-[44px]  px-3 text-body"
-					class:bg-brand-soft={pestana === id}
-					class:text-brand-ink={pestana === id}
-					class:font-bold={pestana === id}
-				>{etiqueta}</button>
-			{/each}
-		</nav>
+		<Tabs
+			tabs={[
+				{ id: 'todos', etiqueta: 'Todos' },
+				{ id: 'sin-leer', etiqueta: 'Sin leer' }
+			]}
+			activa={pestana}
+			oncambio={(id) => (pestana = id as Pestana)}
+		/>
 		{#if items.length > 0}
 		<div class="flex items-center gap-2">
 			<button type="button" class="min-h-[44px] text-body underline" onclick={marcarTodas}>

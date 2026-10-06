@@ -17,6 +17,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	 */
 	import { onMount } from 'svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import { page } from '$app/stores';
 	import {
 		adminApi,
@@ -306,32 +307,15 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	<!-- AI: título · pestañas · buscador -->
 	<div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
 		<h1 class="font-display text-2xl font-semibold tracking-wide text-ink-900">ADMINISTRACIÓN</h1>
-		<nav aria-label="Secciones de administración" class="flex gap-1">
-			<button
-				type="button"
-				aria-current={pestana === 'usuarios' ? 'page' : undefined}
-				class="px-3 py-1.5 text-body {pestana === 'usuarios'
-					? 'bg-ink-900 text-paper'
-					: 'text-ink-700 hover:bg-ink-100'}"
-				onclick={() => irAPestana('usuarios')}>Usuarios</button
-			>
-			<button
-				type="button"
-				aria-current={pestana === 'reportes' ? 'page' : undefined}
-				class="px-3 py-1.5 text-body {pestana === 'reportes'
-					? 'bg-ink-900 text-paper'
-					: 'text-ink-700 hover:bg-ink-100'}"
-				onclick={() => irAPestana('reportes')}>Reportes ({groups.length})</button
-			>
-			<button
-				type="button"
-				aria-current={pestana === 'auditoria' ? 'page' : undefined}
-				class="px-3 py-1.5 text-body {pestana === 'auditoria'
-					? 'bg-ink-900 text-paper'
-					: 'text-ink-700 hover:bg-ink-100'}"
-				onclick={() => irAPestana('auditoria')}>Auditoría</button
-			>
-		</nav>
+		<Tabs
+			tabs={[
+				{ id: 'usuarios', etiqueta: 'Usuarios' },
+				{ id: 'reportes', etiqueta: `Reportes (${groups.length})` },
+				{ id: 'auditoria', etiqueta: 'Auditoría' }
+			]}
+			activa={pestana}
+			oncambio={(id) => irAPestana(id as PestanaAdmin)}
+		/>
 		<label class="flex flex-col gap-1 text-caption text-ink-600 lg:w-64">
 			<span class="sr-only">{placeholderBuscador}</span>
 			<input
