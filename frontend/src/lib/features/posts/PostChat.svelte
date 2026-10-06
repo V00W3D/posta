@@ -408,6 +408,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 						depth={n.depth}
 						replyTo={n.message.parent_id ? labelOf(byId.get(n.message.parent_id) ?? n.message) : null}
 						collapsed={collapsed}
+						conHijas={n.children.length > 0 && !collapsed}
 						childCount={n.children.length}
 						editando={editingId === n.message.id}
 						{editText}

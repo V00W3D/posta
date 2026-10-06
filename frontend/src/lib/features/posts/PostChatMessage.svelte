@@ -38,6 +38,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		onresponder?: () => void;
 		ontoggle?: () => void;
 		onreintentar?: () => void;
+		conHijas?: boolean;
 	};
 
 	let {
@@ -56,7 +57,8 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		onresponder = () => {},
 		ontoggle = () => {},
 		onreintentar = () => {},
-		children
+		children,
+		conHijas = false
 	}: Props = $props();
 
 	// Propósito: propio → "Vos", ajeno → "La otra persona" (sin username).
@@ -87,13 +89,18 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 	data-author={m.author_id}
 	data-depth={depth}
 >
-	<div class="flex min-w-0 items-start justify-start gap-2">
-	<span
-			class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center bg-ink-200 text-caption font-semibold text-ink-700"
-			aria-hidden="true"
-		>
-			{(etiqueta.slice(0, 1) ?? '?').toUpperCase()}
-		</span>
+	<div class="flex min-w-0 items-stretch justify-start gap-2">
+		<div class="flex w-6 shrink-0 flex-col items-center">
+			<span
+				class="mt-0.5 flex h-6 w-6 items-center justify-center bg-ink-200 text-caption font-semibold text-ink-700"
+				aria-hidden="true"
+			>
+				{(etiqueta.slice(0, 1) ?? '?').toUpperCase()}
+			</span>
+			{#if conHijas}
+				<span class="cola" aria-hidden="true"></span>
+			{/if}
+		</div>
 	<div
 		class="min-w-0 w-fit border border-ink-200 px-2.5 py-1.5 {propio
 			? 'border-transparent bg-ink-100 text-ink-900'
@@ -200,6 +207,23 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		padding: 0 0.4rem;
 		font-size: var(--font-caption);
 		color: var(--color-ink-700);
+	}
+	/* Cola del avatar: la línea nace del avatar y baja hasta el hilo */
+	.cola {
+		position: relative;
+		flex: 1 1 auto;
+		width: 100%;
+	}
+	.cola::before {
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: 0;
+		bottom: -0.25rem;
+		width: 2px;
+		transform: translateX(-50%);
+		border-radius: 2px;
+		background: var(--color-ink-200);
 	}
 	.acciones {
 		opacity: 0;
