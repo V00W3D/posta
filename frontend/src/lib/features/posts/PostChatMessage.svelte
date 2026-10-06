@@ -16,6 +16,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 	import { visualDepth } from '$lib/features/posts/thread';
 	import { cardDate } from '$lib/utils/format';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 
 	type Props = {
 		m: PostMessage;
@@ -68,23 +69,29 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 	const indentDepth = $derived(visualDepth(depth));
 	/** Relleno interno con tope (12 px por nivel, máx. 48): nunca desborda el contenedor. */
 	const indentPx = $derived(Math.min(indentDepth * 12, 48));
+	const ES_IMAGEN = /\.(jpe?g|png|webp|gif)(\?.*)?$/i;
+	const partes = $derived(
+		m.cuerpo.split('\n').map((l) => {
+			const s = l.trim();
+			return ES_IMAGEN.test(s) && s.startsWith('http') ? { tipo: 'img' as const, src: s } : { tipo: 'txt' as const, src: '' };
+		})
+	);
+	const lineasTexto = $derived(m.cuerpo.split('\n').filter((l) => !(l.trim().startsWith('http') && ES_IMAGEN.test(l.trim()))).join('\n'));
 </script>
 
 <li
-	class="flex w-full min-w-0 items-end gap-2 {propio ? 'justify-end' : 'justify-start'}"
+	class="group flex w-full min-w-0 items-end justify-start gap-2"
 	style={indentPx > 0 ? `padding-left: ${indentPx}px` : undefined}
 	data-message-id={m.id}
 	data-author={m.author_id}
 	data-depth={depth}
 >
-	{#if !propio}
-		<span
+	<span
 			class="flex h-6 w-6 shrink-0 items-center justify-center bg-ink-200 text-caption font-semibold text-ink-700"
 			aria-hidden="true"
 		>
 			{(etiqueta.slice(0, 1) ?? '?').toUpperCase()}
 		</span>
-	{/if}
 	<div
 		class="min-w-0 max-w-[80%] shrink border border-ink-200 px-3 py-2 {propio
 			? 'bg-ink-100 text-ink-900'
@@ -113,7 +120,12 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 				<Button variant="brand" size="sm" onclick={onguardarEdicion}>Guardar</Button>
 			</form>
 		{:else}
-			<p class="mt-0.5 text-body break-words whitespace-pre-wrap">{m.cuerpo}</p>
+			{#if lineasTexto.trim()}
+				<p class="mt-0.5 text-body break-words whitespace-pre-wrap">{lineasTexto}</p>
+			{/if}
+			{#each partes.filter((x) => x.tipo === 'img') as img}
+				<img src={img.src} alt="Imagen adjunta al mensaje" class="mt-1 max-h-48 w-auto border border-ink-200" loading="lazy" />
+			{/each}
 		{/if}
 		{#if m.fallo}
 			<div class="mt-1 flex items-center gap-2">
@@ -123,40 +135,76 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 				</button>
 			</div>
 		{/if}
-		<div class="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+		<div class="acciones mt-1 flex items-center justify-end gap-1">
 			<button
-				class="min-h-[44px] text-caption underline opacity-70"
+				type="button"
+				class="accion"
 				aria-label="Responder a este mensaje"
 				onclick={onresponder}
 			>
-				Responder
+				<Icon name="Reply" tamano={16} decorativo />
 			</button>
 			{#if childCount > 0}
 				<button
-					class="min-h-[44px] text-caption font-semibold underline opacity-70"
+					type="button"
+					class="accion"
 					aria-expanded={collapsed ? 'false' : 'true'}
 					aria-label={collapsed ? `Mostrar ${childCount} respuestas` : 'Ocultar respuestas'}
 					onclick={ontoggle}
 				>
-					{collapsed ? `${childCount} respuestas` : 'Ocultar'}
+					<Icon name={collapsed ? 'ChevronDown' : 'ChevronUp'} tamano={16} decorativo />
 				</button>
 			{/if}
 			{#if propio}
 				{#if puedeEditar && !editando}
-					<button class="text-caption underline opacity-70" onclick={onempezarEdicion}>
-						Editar
+					<button type="button" class="accion" aria-label="Editar este mensaje" onclick={onempezarEdicion}>
+						<Icon name="Pencil" tamano={16} decorativo />
 					</button>
 				{/if}
-				<button class="text-caption underline opacity-70" onclick={onborrar}>Borrar</button>
+				<button type="button" class="accion" aria-label="Borrar este mensaje" onclick={onborrar}>
+					<Icon name="Trash" tamano={16} decorativo />
+				</button>
 			{:else}
 				<button
-					class="min-h-[44px] text-caption underline opacity-70"
+					type="button"
+					class="accion"
 					aria-label="Reportar este mensaje"
 					onclick={onreportar}
 				>
-					Reportar
+					<Icon name="Flag" tamano={16} decorativo />
 				</button>
 			{/if}
 		</div>
 	</div>
 </li>
+
+<style>
+	.accion {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 32px;
+		min-height: 32px;
+		color: var(--color-ink-600);
+	}
+	.accion:hover {
+		color: var(--color-ink-900);
+	}
+	.acciones {
+		opacity: 0;
+		transition: opacity 120ms ease-out;
+	}
+	.group:hover .acciones,
+	.acciones:focus-within {
+		opacity: 1;
+	}
+	@media (hover: none) {
+		.acciones {
+			opacity: 1;
+		}
+		.accion {
+			min-width: 44px;
+			min-height: 44px;
+		}
+	}
+</style>

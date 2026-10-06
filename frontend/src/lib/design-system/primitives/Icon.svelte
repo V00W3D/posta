@@ -10,7 +10,7 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 	 */
 	export const NAMES_ICONO = [
 		'Check', 'X', 'Ellipsis',
-		'ChevronDown', 'ChevronLeft', 'ChevronRight',
+		'ChevronDown', 'ChevronUp', 'ChevronLeft', 'ChevronRight',
 		'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowBigUp',
 		'Plus', 'Minus',
 		'LocateFixed', 'Lock', 'LockKeyhole',
@@ -25,7 +25,8 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		'Eye', 'EyeOff', 'KeyRound',
 		'BadgeCheck', 'Users', 'HandHeart', 'Lightbulb', 'Wrench',
 		'LoaderCircle', 'House', 'Dices', 'Maximize', 'Mars', 'Venus', 'VenusAndMars',
-		'Share2', 'Link2', 'Trash', 'Reply', 'LayoutGrid', 'SlidersHorizontal'
+		'Share2', 'Link2', 'Trash', 'Reply', 'LayoutGrid', 'SlidersHorizontal',
+		'Paperclip', 'Image'
 	] as const;
 
 	/** Símbolo `IconName` del componente. */
@@ -47,6 +48,7 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		X,
 		Ellipsis,
 		ChevronDown,
+		ChevronUp,
 		ChevronLeft,
 		ChevronRight,
 		ArrowLeft,
@@ -111,7 +113,9 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		Trash,
 		Reply,
 		LayoutGrid,
-		SlidersHorizontal
+		SlidersHorizontal,
+		Paperclip,
+		Image
 	} from '@lucide/svelte';
 
 	const MAPA = {
@@ -119,6 +123,7 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		X,
 		Ellipsis,
 		ChevronDown,
+		ChevronUp,
 		ChevronLeft,
 		ChevronRight,
 		ArrowLeft,
@@ -183,7 +188,9 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		Trash,
 		Reply,
 		LayoutGrid,
-		SlidersHorizontal
+		SlidersHorizontal,
+		Paperclip,
+		Image
 	} as const;
 
 	type Props = {

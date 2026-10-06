@@ -16,6 +16,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	 */
 	import { onMount, onDestroy } from 'svelte';
 	import { messageApi } from '$lib/features/posts/api';
+	import { subirMedio } from '$lib/features/media/api';
 	import { session } from '$lib/stores/session.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { MESSAGE_LIMITS, type Detection, type Post, type PostMessage } from '$lib/domain/post';
@@ -55,6 +56,9 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	let timer: ReturnType<typeof setInterval> | null = null;
 	let editingId = $state<string | null>(null);
 	let replyTo = $state<PostMessage | null>(null);
+	let adjuntos = $state<{ url: string; nombre: string }[]>([]);
+	let campoArchivo: HTMLInputElement | null = $state(null);
+	let subiendo = $state(false);
 	let collapsedIds = $state<string[]>([]);
 	// Propósito: POST-14 hilos — árbol padre→hijos con profundidad por mensaje.
 	const thread = $derived(buildThread(messages));
@@ -144,7 +148,8 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	// Propósito: envío optimista — el mensaje aparece de inmediato y si falla
 	// queda marcado "enviando" con reintento, sin perder lo escrito.
 	const enviar = async () => {
-		const body = texto.trim();
+		const extra = adjuntos.map((x) => x.url).join('\n');
+		const body = (texto.trim() + (extra ? '\n' + extra : '')).trim();
 		if (!body || enviando || post.resolved) return;
 		enviando = true;
 		errorEnvio = '';
@@ -161,6 +166,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		const parent = replyTo?.id ?? null;
 		messages = [...messages, optimista];
 		texto = '';
+		adjuntos = [];
 		replyTo = null;
 		ajustarCampo();
 		try {
@@ -192,6 +198,24 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		texto = m.cuerpo;
 		await enviar();
 	}
+
+	// Propósito: sube foto/video/archivo y lo deja listo para enviar con el texto.
+	const adjuntar = async (files: FileList | null): Promise<void> => {
+		if (!files || files.length === 0 || subiendo) return;
+		subiendo = true;
+		errorEnvio = '';
+		try {
+			for (const f of Array.from(files)) {
+				const out = await subirMedio(f);
+				adjuntos = [...adjuntos, { url: out.url ?? out.id ?? '', nombre: f.name }];
+			}
+		} catch (e) {
+			errorEnvio = e instanceof Error ? e.message : caida('enviar');
+		} finally {
+			subiendo = false;
+			if (campoArchivo) campoArchivo.value = '';
+		}
+	};
 
 	// Propósito: el campo crece con el texto (máx. 5 renglones) y avisa el resto.
 	const ajustarCampo = () => {
@@ -225,7 +249,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 <section
 	aria-label="Conversación de la posta"
 	bind:this={zonaCharla}
-	class="flex min-h-0 flex-col border border-ink-200 bg-paper-raised px-4 py-3"
+	class="flex min-h-0 flex-col"
 >
 	{#if colapsable && !abierto}
 		<button
@@ -309,7 +333,36 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 					aria-describedby="contador-charla"
 				></textarea>
 			</div>
+			{#if adjuntos.length > 0}
+				<ul class="mt-1 flex flex-wrap gap-1" aria-label="Archivos adjuntos">
+					{#each adjuntos as adj, i}
+						<li class="inline-flex items-center gap-1 border border-ink-200 bg-paper px-2 py-1 text-caption text-ink-700">
+							<span class="max-w-40 truncate">{adj.nombre}</span>
+							<button type="button" class="font-semibold" aria-label="Quitar {adj.nombre}" onclick={() => (adjuntos = adjuntos.filter((_, j) => j !== i))}>×</button>
+						</li>
+					{/each}
+				</ul>
+			{/if}
 			<div class="mt-1 flex items-center justify-between gap-2">
+				<button
+					type="button"
+					class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-600 hover:text-ink-900"
+					aria-label="Adjuntar foto, video o archivo"
+					disabled={subiendo}
+					onclick={() => campoArchivo?.click()}
+				>
+					<Icon name="Paperclip" tamano={20} decorativo />
+				</button>
+				<input
+					type="file"
+					class="sr-only"
+					bind:this={campoArchivo}
+					accept="image/*,video/*,.pdf,.doc,.docx,.txt"
+					multiple
+					tabindex={-1}
+					aria-hidden="true"
+					onchange={(e) => void adjuntar((e.currentTarget as HTMLInputElement).files)}
+				/>
 				{#if texto.length >= 800}
 					<span id="contador-charla" class="text-caption text-ink-600" aria-live="polite">
 						{texto.length}/{MESSAGE_LIMITS.cuerpo.max}
@@ -317,7 +370,8 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				{:else}
 					<span class="text-caption text-ink-600" aria-hidden="true"></span>
 				{/if}
-				<Button variant="brand" size="sm" loading={enviando} onclick={() => void enviar()}>
+				<Button variant="brand" size="sm" loading={enviando || subiendo} onclick={() => void enviar()}>
+					<Icon name="Send" tamano={16} decorativo />
 					Enviar
 				</Button>
 			</div>

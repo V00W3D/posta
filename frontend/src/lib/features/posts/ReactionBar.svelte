@@ -196,7 +196,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		{:else}
 			<Icon name="Plus" tamano={16} decorativo />
 		{/if}
-		<span class="n">{total}</span>
+		{#if total > 0}<span class="n">{total}</span>{/if}
 	</button>
 	{#if open}
 		<!-- svelte-ignore a11y_no_static_element_interactions a11y_click_events_have_key_events -->
@@ -269,8 +269,8 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		min-width: var(--toque-min);
 		min-height: var(--toque-min);
 		padding: 0.15rem 0.5rem;
-		border: 1px solid var(--color-ink-300);
-		background: var(--color-paper-raised);
+		border: none;
+		background: transparent;
 		font-size: var(--font-body);
 		line-height: 1;
 		cursor: pointer;
@@ -308,8 +308,8 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		align-items: center;
 		gap: 0.15rem;
 		padding: 0.3rem;
-		border: 1px solid var(--color-ink-300);
-		background: var(--color-paper-raised);
+		border: none;
+		background: transparent;
 		box-shadow: var(--shadow-md);
 	}
 	.opcion {
