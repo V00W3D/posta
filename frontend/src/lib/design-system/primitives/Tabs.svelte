@@ -19,7 +19,7 @@ MAIN OPERATION: Renderiza tabs; la activa lleva subrayado 3px brand
 		id: string;
 		etiqueta: string;
 		/** Icono solo (la etiqueta pasa a aria-label). */
-		icono?: IconName;
+		icon?: IconName;
 	};
 
 	type Props = {
@@ -70,11 +70,11 @@ MAIN OPERATION: Renderiza tabs; la activa lleva subrayado 3px brand
 			style={t.id === activa
 				? 'box-shadow: inset 0 -3px 0 var(--color-ink-900);'
 				: 'box-shadow: inset 0 -3px 0 transparent;'}
-			aria-label={t.icono ? t.etiqueta : undefined}
-			title={t.icono ? t.etiqueta : undefined}
+			aria-label={t.icon ? t.etiqueta : undefined}
+			title={t.icon ? t.etiqueta : undefined}
 			onclick={() => elegir(t.id)}
 		>
-			{#if t.icono}<Icon name={t.icono} tamano={20} decorativo />{:else}{t.etiqueta}{/if}
+			{#if t.icon}<Icon name={t.icon} tamano={20} decorativo />{:else}{t.etiqueta}{/if}
 		</button>
 	{/each}
 </div>

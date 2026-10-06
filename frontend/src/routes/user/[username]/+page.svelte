@@ -211,9 +211,6 @@
 						<Icon name="ArrowLeft" /> Volver
 					</button>
 						<div class="flex items-center gap-2">
-						{#if esPropio}
-							<Button variant="brand" onclick={() => goto('/ajustes')}>Editar perfil</Button>
-						{/if}
 						<div class="relative">
 						<button
 							type="button"
@@ -229,15 +226,7 @@
 								class="absolute right-0 z-flotante mt-1 w-52 border border-ink-300 bg-paper-raised p-1 shadow-lg"
 								role="menu"
 							>
-								{#if esPropio}
-									<a
-										href="/ajustes"
-										role="menuitem"
-										class="block min-h-[44px] px-3 py-2 text-body font-bold hover:bg-ink-100"
-									>
-										Editar perfil
-									</a>
-								{:else}
+								{#if !esPropio}
 									<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer px-3 py-2 text-left text-body hover:bg-ink-100" onclick={() => actionar('silenciar')}>Silenciar</button>
 									<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer px-3 py-2 text-left text-body hover:bg-ink-100" onclick={() => actionar('bloquear')}>Bloquear</button>
 									<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer px-3 py-2 text-left text-body hover:bg-ink-100" onclick={() => { menuAbierto = false; reportarRef?.abrir(); }}>Reportar</button>

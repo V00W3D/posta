@@ -38,7 +38,7 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 	let sucio = $state(false);
 	let guardadoEn: number | null = $state(null);
 	let pasoError: string | null = $state(null);
-	let vistaModo: 'tarjeta' | 'mini' | 'completo' = $state('tarjeta');
+	let vistaModo: 'tarjeta' | 'completo' = $state('tarjeta');
 	let ahora = $state(Date.now());
 
 	const PASOS = [
@@ -52,7 +52,7 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 		PASOS.map((p) => ({
 			id: p.ancla,
 			label: p.nombre,
-			estado: (pasoError ? p.ancla === pasoError : p.n === 1) ? ('actual' as const) : ('completado' as const)
+			estado: (pasoError ? p.ancla === pasoError : p.n === 1) ? ('actual' as const) : ('pendiente' as const)
 		}))
 	);
 
@@ -197,7 +197,7 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 				<div class="flex items-center justify-between" role="group" aria-label="Tamaño de la vista previa">
 					<p class="type-kicker">Cómo queda</p>
 					<div class="flex gap-1">
-						{#each [{ v: 'tarjeta', l: 'Feed' }, { v: 'mini', l: 'Mapa' }, { v: 'completo', l: 'Detalle' }] as o}
+						{#each [{ v: 'tarjeta', l: 'Feed' }, { v: 'completo', l: 'Detalle' }] as o}
 							<button
 								type="button"
 								class="min-h-[44px] px-2 text-caption font-semibold {vistaModo === o.v ? 'text-brand underline' : 'text-ink-600'}"

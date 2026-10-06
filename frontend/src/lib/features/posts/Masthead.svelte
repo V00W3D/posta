@@ -48,8 +48,8 @@
 				Posta
 			</h1>
 			<p class="mt-2 flex items-center gap-2 text-caption tracking-wide text-ink-600">
-				<time class="bg-ink-900 px-2 py-0.5 font-semibold text-paper capitalize">{fecha}</time>
-				<span>Tu perfil en la ciudad</span>
+				<time class="bg-ink-900 px-2 py-0.5 font-semibold text-paper">{fecha}</time>
+				<span>Tu diario en papel</span>
 			</p>
 		</div>
 		<div class="flex items-center gap-2 pb-1">

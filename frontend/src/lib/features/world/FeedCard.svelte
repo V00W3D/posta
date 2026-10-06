@@ -319,8 +319,8 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 {#snippet pie()}
 		<Tabs
 			tabs={[
-				{ id: 'comentarios', etiqueta: `Comentarios (${nComments})`, icono: 'MessagesSquare' },
-				{ id: 'metricas', etiqueta: 'Métricas', icono: 'ChartColumn' }
+				{ id: 'comentarios', etiqueta: `Comentarios (${nComments})`, icon: 'MessagesSquare' },
+				{ id: 'metricas', etiqueta: 'Métricas', icon: 'ChartColumn' }
 			]}
 			activa={tab}
 			oncambio={(id) => (tab = id === 'metricas' ? 'metricas' : 'comentarios')}

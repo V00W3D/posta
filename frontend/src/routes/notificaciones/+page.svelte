@@ -182,6 +182,7 @@
 				>{etiqueta}</button>
 			{/each}
 		</nav>
+		{#if items.length > 0}
 		<div class="flex items-center gap-2">
 			<button type="button" class="min-h-[44px] text-body underline" onclick={marcarTodas}>
 				Marcar todo como leído
@@ -190,6 +191,7 @@
 				<Icon name="Settings" tamano={20} />
 			</a>
 		</div>
+		{/if}
 	</div>
 
 	{#if nuevos > 0}

@@ -30,7 +30,7 @@ MAIN OPERATION: Renderiza contenedor relative con zona de icono flex centrada e 
 		label?: string;
 	};
 
-	let { value = $bindable(''), placeholder = '', label = 'Buscá en la ciudad', ...rest }: Props = $props();
+	let { value = $bindable(''), placeholder = '', label = 'Buscá postas', ...rest }: Props = $props();
 </script>
 
 <!-- Contenedor relative de 40 px: la zona del icono se estira al alto real (inset-y-0) y centra con flex, así la lupa queda centrada aunque cambie la altura. -->

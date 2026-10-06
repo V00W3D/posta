@@ -162,6 +162,7 @@
 					<h1 class="font-display text-lg font-bold text-ink-900">
 						GUARDADOS{#if session.getAutenticado() && !loading} ({list.length}{hayMas ? '+' : ''}){/if}
 					</h1>
+					{#if list.length > 0}
 					<div class="mx-auto flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Filtrar por categoría">
 						<button
 							type="button"
@@ -182,6 +183,8 @@
 							</button>
 						{/each}
 					</div>
+					{/if}
+					{#if list.length > 0}
 					<label class="ml-auto inline-flex min-h-[44px] items-center gap-2 text-body font-semibold text-ink-700">
 						Orden
 						<select
@@ -192,6 +195,7 @@
 							<option value="vencen-pronto">Vencen pronto</option>
 						</select>
 					</label>
+					{/if}
 				</div>
 			</div>
 
