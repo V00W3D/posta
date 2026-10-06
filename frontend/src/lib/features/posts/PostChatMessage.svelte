@@ -87,7 +87,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 	{/if}
 	<div
 		class="min-w-0 max-w-[80%] shrink border border-ink-200 px-3 py-2 {propio
-			? 'bg-brand-soft text-ink-900'
+			? 'bg-ink-100 text-ink-900'
 			: 'bg-paper-raised text-ink-900'}"
 	>
 		<p class="text-caption opacity-70">

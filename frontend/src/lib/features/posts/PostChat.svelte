@@ -274,7 +274,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 
 	{#snippet formulario()}
 		<form
-			class="mt-3 border-t border-ink-200 bg-paper-raised pt-2 {formArriba ? '' : 'sticky bottom-0'}"
+			class="mt-3 pt-2 {formArriba ? '' : 'border-t border-ink-200 bg-paper-raised sticky bottom-0'}"
 			onsubmit={(e) => {
 				e.preventDefault();
 				void enviar();

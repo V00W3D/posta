@@ -41,37 +41,13 @@
 			translate var(--duration-base) var(--ease-out),
 			box-shadow var(--duration-base) var(--ease-out);
 	}
-	.tarjeta[data-prop='mercado'] {
-		background: var(--color-papel-mercado);
-	}
-	.tarjeta[data-prop='ayuda'] {
-		background: var(--color-papel-ayuda);
-	}
-	.tarjeta[data-prop='aviso'] {
-		background: var(--color-papel-aviso);
-	}
-	.tarjeta[data-prop='dialogo'] {
-		background: var(--color-papel-dialogo);
-	}
 	.tarjeta:hover {
 		translate: 0 -2px;
 		box-shadow: var(--shadow-md);
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.tarjeta,
-		.tarjeta[data-prop='mercado'] {
-		background: var(--color-papel-mercado);
-	}
-	.tarjeta[data-prop='ayuda'] {
-		background: var(--color-papel-ayuda);
-	}
-	.tarjeta[data-prop='aviso'] {
-		background: var(--color-papel-aviso);
-	}
-	.tarjeta[data-prop='dialogo'] {
-		background: var(--color-papel-dialogo);
-	}
-	.tarjeta:hover {
+		.tarjeta:hover {
 			translate: none;
 		}
 	}
