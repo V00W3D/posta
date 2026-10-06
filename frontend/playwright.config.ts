@@ -19,6 +19,7 @@ export default defineConfig({
 	timeout: 45_000,
 	expect: { timeout: 7_000 },
 	fullyParallel: false,
+	workers: Number(process.env['E2E_WORKERS'] ?? 10),
 	retries: 0,
 	reporter: [['list'], ['html', { open: 'never', outputFolder: 'e2e/report' }]],
 	use: {

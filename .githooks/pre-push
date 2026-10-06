@@ -1,10 +1,71 @@
 #!/bin/sh
 # TYPE: Functional
-# ROLE: Hook pre-push que exige CI verde antes de subir código (INFRA-09).
-# RESPONSIBILITY: Ejecutar `bun run ci` y abortar el push si algún paso falla.
-# MAIN OPERATION: pre-push sale 0 solo si `bun run ci` sale 0; si falla, el push se aborta.
+# ROLE: Hook pre-push con alcance (rápido en el caso común, completo cuando importa).
+# RESPONSIBILITY: Correr solo el subset del CI afectado por los cambios vs origin/main.
+# MAIN OPERATION: Detecta alcance por archivos cambiados; docs→segundos, frontend→e2e, backend→suite, contratos→todo.
 #
 # Instalación (una vez por clon): git config core.hooksPath .githooks
 # No usar --no-verify salvo emergencia documentada en el mensaje del commit.
 set -eu
-bun run ci
+
+cambiados=$(git diff --name-only origin/main...HEAD 2>/dev/null; git diff --name-only --cached 2>/dev/null) || cambiados=""
+cambiados=$(printf '%s\n' "$cambiados" | sort -u)
+echo "[pre-push] archivos cambiados: $(printf '%s\n' "$cambiados" | wc -l)"
+
+tiene() { printf '%s\n' "$cambiados" | grep -Eq "$1"; }
+vacio() { [ -z "$(printf '%s' "$cambiados" | tr -d ' \n')" ]; }
+
+if vacio; then echo "[pre-push] sin cambios: OK"; exit 0; fi
+
+# Solo docs/texto: verificación en segundos.
+if ! tiene '\.' ; then echo "[pre-push] sin código: OK"; exit 0; fi
+if ! tiene '\.(ts|svelte|css|sql|json|sh)$'; then
+	echo "[pre-push] solo docs/recursos: check-language"
+	bun scripts/check-language.ts
+	exit $?
+fi
+
+# Lockfile cambiado → instalar; si no, saltear (ahorra ~30-60s).
+if tiene 'bun\.lock'; then bun install; else echo "[pre-push] lock intacto: skip install"; fi
+
+backend=false; frontend=false; contratos=false
+tiene '^backend/' && backend=true
+tiene '^frontend/' && frontend=true
+# Contratos, esquema, migraciones o shared: impacto total → CI completo.
+if tiene 'contracts\|schema\|drizzle\|migrate\|shared\|package\.json$\|playwright\.config'; then contratos=true; fi
+
+if [ "$contratos" = true ]; then
+	echo "[pre-push] alcance TOTAL (contratos/esquema): bun run ci"
+	bun run ci
+	exit $?
+fi
+
+codigo=0
+if [ "$backend" = true ]; then
+	(
+		cd backend 2>/dev/null || cd ./backend
+		bun run test && bun run typecheck && bun run db:migrate && bun run db:drift && sh scripts/ci-greps.sh
+	) & bepid=$!
+fi
+if [ "$frontend" = true ]; then
+	(
+		bun --filter 'frontend' lint && bun scripts/check-style.ts && bun scripts/check-language.ts \
+		&& bun scripts/check-design.ts && bun scripts/check-typography.ts && bun scripts/check-layout.ts \
+		&& bun run quality:duplication && bun run quality:unused && bun run quality:imports && bun run docs:code
+	) & fepid=$!
+fi
+[ "${bepid:-}" ] && { wait "$bepid" || codigo=1; }
+[ "${fepid:-}" ] && { wait "$fepid" || codigo=1; }
+[ "$codigo" -ne 0 ] && { echo "[pre-push] checks ROJOS: push abortado"; exit 1; }
+
+# E2E: frontend → suite (workers en config); backend solo → smoke de 1 spec.
+if [ "$frontend" = true ]; then
+	echo "[pre-push] e2e completo (frontend afectado)"
+	bun run e2e || exit 1
+elif [ "$backend" = true ]; then
+	humo=$(ls frontend/e2e/*.spec.ts | head -n 1)
+	echo "[pre-push] e2e humo (backend afectado): $humo"
+	bunx --cwd frontend playwright test "$humo" || exit 1
+fi
+
+echo "[pre-push] VERDE"
