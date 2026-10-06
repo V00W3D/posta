@@ -2,7 +2,7 @@
 TYPE: Functional
 ROLE: Adaptador del feed sobre el Posta único (DIS-04)
 RESPONSIBILITY: Lógica de adhesiones/guardado/reporte y delega el dibujo a Posta
-MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (tope 2) y navbar [Comentarios | Métricas | Más]
+MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (tope 2) y navbar interno [Comentarios | Métricas] con iconos
 -->
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
@@ -22,6 +22,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	import type { Post } from '$lib/domain/post';
 	import { PostNote, ReportModal as ReportarModal } from '$lib/features/posts';
 	import { SeenViewers, PostMetrics } from '$lib/features/posts';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 
 	type Props = {
@@ -47,7 +48,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	// Propósito: POST-20 conversación siempre visible — tope 2 raíces con un
 	// solo fetch por tarjeta (reutiliza n_mensajes del feed para el conteo).
 	// Si falla, queda el conteo del feed con el enlace de expansión.
-	let tab = $state<'comentarios' | 'metricas' | 'mas'>('comentarios');
+	let tab = $state<'comentarios' | 'metricas'>('comentarios');
 	let preview = $state<{ cuerpo: string; created_at: string }[]>([]);
 	let previewLoaded = $state(false);
 	let nComments = $derived((post['n_mensajes'] as number | undefined) ?? 0);
@@ -332,6 +333,11 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		onReport={() => reportRef?.abrir()}
 		onEdit={editPost}
 		onDelete={() => void deletePost()}
+		onResolve={isMine && !post.resolved ? () => void resolvePost() : undefined}
+		resolveLabel={verboResolver(post.categoria)}
+		onToggleDisponible={esVenta && isMine && !post.resolved ? () => void cambiarDisponible(!(post.disponible !== false)) : undefined}
+		disponible={post.disponible !== false}
+		mostrarDisponible={esVenta && isMine && !post.resolved}
 		onAuthor={irAutor}
 		onMute={() => void muteAuthor()}
 		onOpen={() => saveScroll(sessionStorage, window.scrollY)}
@@ -340,15 +346,12 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		reactionReactors={reactors}
 		onToggleReaction={(e) => void toggleReaction(e)}
 	/>
-	<SeenViewers {viewers} />
-	<!-- Navbar POST-20: [Comentarios | Métricas | Más]. Comentarios es la
-	conversación siempre visible (tope 2 raíces + expansión inline);
-	Métricas es placeholder digno hasta POST-21; Más lleva lo existente. -->
-	<nav aria-label="Secciones de la posta" class="mt-2 flex border-t border-ink-200">
-		<button type="button" class="min-h-[44px] flex-1 text-body font-semibold {tab === 'comentarios' ? 'underline' : ''}" aria-pressed={tab === 'comentarios'} onclick={() => (tab = 'comentarios')}>Comentarios</button>
-		<button type="button" class="min-h-[44px] flex-1 text-body font-semibold {tab === 'metricas' ? 'underline' : ''}" aria-pressed={tab === 'metricas'} onclick={() => (tab = 'metricas')}>Métricas</button>
-		<button type="button" class="min-h-[44px] flex-1 text-body font-semibold {tab === 'mas' ? 'underline' : ''}" aria-pressed={tab === 'mas'} onclick={() => (tab = 'mas')}>Más</button>
+	<!-- Navbar interno: iconos Comentarios | Métricas (parte de la tarjeta). -->
+	<nav aria-label="Secciones de la posta" class="flex items-center gap-1 px-4 py-1">
+		<button type="button" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full {tab === 'comentarios' ? 'bg-ink-900 text-paper' : 'text-ink-500'}" aria-pressed={tab === 'comentarios'} aria-label="Comentarios ({nComments})" title="Comentarios" onclick={() => (tab = 'comentarios')}><Icon name="MessagesSquare" tamano={20} decorativo /></button>
+		<button type="button" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full {tab === 'metricas' ? 'bg-ink-900 text-paper' : 'text-ink-500'}" aria-pressed={tab === 'metricas'} aria-label="Métricas" title="Métricas" onclick={() => (tab = 'metricas')}><Icon name="ChartColumn" tamano={20} decorativo /></button>
 	</nav>
+	<SeenViewers {viewers} />
 	{#if tab === 'comentarios'}
 		<section aria-label="Comentarios" class="mt-1 flex flex-col gap-1 px-1">
 			{#if nComments === 0}
@@ -360,25 +363,9 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 				<a href="/feed?post={post.id}" class="inline-flex min-h-[44px] items-center text-body font-semibold underline" aria-label="Ver los {nComments} comentarios">Ver los {nComments} comentarios</a>
 			{/if}
 		</section>
-	{:else if tab === 'metricas'}
+	{:else}
 		<section aria-label="Métricas" class="mt-1 px-1 py-2">
 			<PostMetrics comments={nComments} views={post.vistas ?? 0} reactions={reactionCounts} responseCounts={counts} />
-		</section>
-	{:else}
-		<section aria-label="Más" class="mt-1 flex flex-col gap-1 px-1">
-			{#if esVenta && isMine && !post.resolved}
-				<label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-body font-semibold text-ink-700">
-					<input type="checkbox" checked={post.disponible !== false} disabled={cambiandoDisponible} onchange={(e) => void cambiarDisponible((e.currentTarget as HTMLInputElement).checked)} aria-label="Disponible para la venta" class="h-5 w-5 accent-ink-900" />
-					Disponible
-				</label>
-			{/if}
-			{#if isMine && !post.resolved}
-				<button type="button" class="inline-flex min-h-[44px] items-center text-body font-semibold text-ink-700" onclick={() => void resolvePost()} aria-label={`${verboResolver(post.categoria)} la posta «${post.titulo}»`}>
-					{verboResolver(post.categoria)}
-				</button>
-			{:else}
-				<p class="py-2 text-body text-ink-600">Todo está en el menú «···» y en el autor.</p>
-			{/if}
 		</section>
 	{/if}
 </div>

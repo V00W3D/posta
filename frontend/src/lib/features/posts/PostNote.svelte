@@ -62,6 +62,11 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		onReport?: () => void;
 		onEdit?: () => void;
 		onDelete?: () => void;
+		onResolve?: () => void;
+		resolveLabel?: string;
+		onToggleDisponible?: () => void;
+		disponible?: boolean;
+		mostrarDisponible?: boolean;
 		onAuthor?: () => void;
 		onOpen?: () => void;
 		reactionCounts?: Record<string, number>;
@@ -92,6 +97,11 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		onReport,
 		onEdit,
 		onDelete,
+		onResolve,
+		resolveLabel,
+		onToggleDisponible,
+		disponible = true,
+		mostrarDisponible = false,
 		onAuthor,
 		onOpen,
 		reactionCounts,
@@ -180,6 +190,16 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 				onReport ? { label: 'Reportar', icon: 'Flag' as const, action: () => onReport?.() } : null,
 				isMine && onEdit
 					? { label: 'Editar', icon: 'Pencil' as const, action: () => onEdit?.() }
+					: null,
+				isMine && onResolve && resolveLabel
+					? { label: resolveLabel, icon: 'CircleCheck' as const, action: () => onResolve?.() }
+					: null,
+				mostrarDisponible && onToggleDisponible
+					? {
+							label: disponible ? 'Disponible (sí)' : 'Disponible (no)',
+							icon: disponible ? ('CircleCheck' as const) : ('Circle' as const),
+							action: () => onToggleDisponible?.()
+						}
 					: null,
 				isMine && onDelete
 					? { label: 'Borrar', icon: 'Trash' as const, danger: true, action: () => onDelete?.() }

@@ -81,9 +81,9 @@ MAIN OPERATION: GaleriaFotos (grilla táctil; el carrusel vive en CarruselFotos)
 <style>
 	.galeria {
 		display: grid;
-		gap: 2px;
-		width: calc(100% + 2rem);
-		margin: 0 -1rem;
+		gap: 4px;
+		width: 100%;
+		margin: 0;
 		flex: 1 1 100%;
 	}
 	.galeria[data-n='1'] {
