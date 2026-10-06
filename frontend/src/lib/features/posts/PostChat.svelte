@@ -481,7 +481,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		content: '';
 		position: absolute;
 		left: 0;
-		top: 4px;
+		top: -0.25rem;
 		bottom: 8px;
 		width: 2px;
 		border-radius: 2px;
