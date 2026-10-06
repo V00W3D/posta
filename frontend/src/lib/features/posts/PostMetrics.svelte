@@ -183,12 +183,21 @@ MAIN OPERATION: Dibuja columnas, filas o torta desde los conteos del frontend
 		gap: 0.375rem;
 	}
 	.pastilla {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 36px;
 		min-height: 36px;
 		padding: 0 0.625rem;
+		cursor: pointer;
 		border: 1px solid var(--color-ink-300);
 		background: var(--color-paper);
 		color: var(--color-ink-700);
 		font-size: var(--font-body);
+	}
+	.pastilla:hover {
+		border-color: var(--color-ink-600);
+		color: var(--color-ink-900);
 	}
 	.pastilla[aria-pressed='true'] {
 		border-color: var(--color-ink-900);

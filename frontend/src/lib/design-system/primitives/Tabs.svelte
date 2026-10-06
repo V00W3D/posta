@@ -12,11 +12,14 @@ MAIN OPERATION: Renderiza tabs; la activa lleva subrayado 3px brand
 	 *              Flechas ←/→ mueven el foco y activan.
 	 */
 	import type { Snippet } from 'svelte';
+	import Icon, { type IconName } from './Icon.svelte';
 
 	/** Símbolo `Tab` del componente. */
 	export type Tab = {
 		id: string;
 		etiqueta: string;
+		/** Icono solo (la etiqueta pasa a aria-label). */
+		icono?: IconName;
 	};
 
 	type Props = {
@@ -67,9 +70,11 @@ MAIN OPERATION: Renderiza tabs; la activa lleva subrayado 3px brand
 			style={t.id === activa
 				? 'box-shadow: inset 0 -3px 0 var(--color-ink-900);'
 				: 'box-shadow: inset 0 -3px 0 transparent;'}
+			aria-label={t.icono ? t.etiqueta : undefined}
+			title={t.icono ? t.etiqueta : undefined}
 			onclick={() => elegir(t.id)}
 		>
-			{t.etiqueta}
+			{#if t.icono}<Icon name={t.icono} tamano={20} decorativo />{:else}{t.etiqueta}{/if}
 		</button>
 	{/each}
 </div>

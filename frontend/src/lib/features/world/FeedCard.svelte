@@ -22,7 +22,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	import type { Post } from '$lib/domain/post';
 	import { PostNote, ReportModal as ReportarModal } from '$lib/features/posts';
 	import { SeenViewers, PostMetrics } from '$lib/features/posts';
-	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 
 	type Props = {
@@ -317,12 +317,17 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 
 <div bind:this={card}>
 {#snippet pie()}
-		<nav aria-label="Secciones de la posta" class="mt-1 flex items-center gap-1 border-t border-ink-200 px-4">
-			<button type="button" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border-b-2 border-transparent text-ink-600 {tab === 'comentarios' ? 'border-ink-900 text-ink-900' : 'hover:text-ink-900'}" aria-pressed={tab === 'comentarios'} aria-label="Comentarios ({nComments})" title="Comentarios" onclick={() => (tab = 'comentarios')}><Icon name="MessagesSquare" tamano={20} decorativo /></button>
-			<button type="button" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border-b-2 border-transparent text-ink-600 {tab === 'metricas' ? 'border-ink-900 text-ink-900' : 'hover:text-ink-900'}" aria-pressed={tab === 'metricas'} aria-label="Métricas" title="Métricas" onclick={() => (tab = 'metricas')}><Icon name="ChartColumn" tamano={20} decorativo /></button>
-		</nav>
-	<SeenViewers {viewers} />
-	{#if tab === 'comentarios'}
+		<Tabs
+			tabs={[
+				{ id: 'comentarios', etiqueta: `Comentarios (${nComments})`, icono: 'MessagesSquare' },
+				{ id: 'metricas', etiqueta: 'Métricas', icono: 'ChartColumn' }
+			]}
+			activa={tab}
+			oncambio={(id) => (tab = id === 'metricas' ? 'metricas' : 'comentarios')}
+		>
+	
+			{#snippet children()}
+{#if tab === 'comentarios'}
 		<section aria-label="Comentarios" class="mt-1 flex flex-col gap-1 px-1">
 			{#if nComments === 0}
 				<p class="py-2 text-body text-ink-600">Todavía no hay comentarios.</p>
@@ -338,6 +343,8 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 			<PostMetrics comments={nComments} views={post.vistas ?? 0} reactions={reactionCounts} responseCounts={counts} />
 		</section>
 	{/if}
+			{/snippet}
+		</Tabs>
 	{/snippet}
 	<PostNote
 		{post}
@@ -370,6 +377,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		reactionReactors={reactors}
 		onToggleReaction={(e) => void toggleReaction(e)}
 	/>
+	<SeenViewers {viewers} />
 	<!-- Navbar interno: iconos Comentarios | Métricas (parte de la tarjeta). -->
 
 </div>
