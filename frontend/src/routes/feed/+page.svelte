@@ -51,7 +51,6 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	let formAbierto = $state(false);
 	let mostrarArriba = $state(false);
 	let nuevas = $state<Post[]>([]);
-	let sugeridas: AccountSuggestion[] = $state([]);
 	let ultimoId: string | null = $state(null);
 	let centinela: HTMLDivElement | null = $state(null);
 	// Tope DIS-14: páginas cargadas solas desde la última pausa.
@@ -218,20 +217,6 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 		expandir(id);
 	}
 
-	const seguirCaja = async (username: string) => {
-		if (!session.getAutenticado()) {
-			await goto('/login?redirect=/feed');
-			return;
-		}
-		try {
-			await worldApi.seguirA(username);
-			toast.show('success', `Ahora seguís a @${username}`);
-			sugeridas = sugeridas.filter((s) => s.username !== username);
-		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : caida('seguir'));
-		}
-	}
-
 	let observador: IntersectionObserver | null = null;
 	let intervalo: ReturnType<typeof setInterval> | null = null;
 
@@ -242,9 +227,6 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	});
 
 	onMount(() => {
-		worldApi.sugerencias().then((s) => {
-			sugeridas = s.slice(0, 3);
-		});
 		if (page.url.searchParams.get('publicar') === '1' && session.getAutenticado()) formAbierto = true;
 		const alScroll = () => {
 			mostrarArriba = window.scrollY > window.innerHeight * 1.5;
@@ -280,8 +262,8 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 
 <svelte:head><title>Feed — Posta</title></svelte:head>
 
-<!-- Feed centrado en su token; a ≥1280px suma el riel de 20rem (DIS-32) -->
-<div class="mx-auto w-full max-w-feed px-3 pb-16 lg:pb-8 xl:max-w-[calc(47.5rem+1.5rem+20rem)]">
+<!-- Feed centrado en el viewport: compensa el riel de 72px (la mitad a cada lado) -->
+<div class="mx-auto w-full max-w-feed px-3 pb-16 sm:-translate-x-9 lg:pb-8">
 	<!-- AI · AC · AD -->
 	<div data-cabecera-contenido class="pt-4">
 		<h1 class="sr-only">Feed</h1>
@@ -363,16 +345,6 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 					onreintentar={() => cargarFeed(true)}
 				>
 					{#snippet children()}
-						{#if fq.origen === 'siguiendo' && feed.length === 0}
-							<div class="mb-4 grid gap-2 sm:grid-cols-3">
-								{#each sugeridas as s (s.username)}
-									<div class="border border-ink-300 bg-paper-raised p-3">
-										<p class="font-bold text-ink-900">@{s.username}</p>
-										<Button variant="secondary" onclick={() => seguirCaja(s.username)}>Seguir</Button>
-									</div>
-								{/each}
-							</div>
-						{/if}
 						{#if esTienda}
 							<div class="tienda-grid">
 								{#each feed as p (p.id)}
@@ -392,7 +364,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 							</div>
 						{/if}
 						<div class="muro">
-							{#each feed as p, i (p.id)}
+							{#each feed as p (p.id)}
 								<article class="muro-item" data-post-id={p.id}>
 									<button type="button" class="sr-only whitespace-normal break-all" onclick={() => irDetalle(p.id)}>Abrir el post «{p.titulo}»</button>
 									{#if postExpandido === p.id}
@@ -403,17 +375,6 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 										<FeedCard post={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
 									{/if}
 								</article>
-								{#if i === 4 && sugeridas.length}
-									<aside class="muro-item sugerencias-movil" aria-label="Cuentas para seguir">
-										<p class="mb-2 font-display font-bold text-ink-900">Cuentas para seguir</p>
-										{#each sugeridas as s (s.username)}
-											<div class="mb-2 flex items-center justify-between gap-2 border border-ink-300 bg-paper-raised p-2">
-												<span class="truncate text-body font-bold text-ink-900">@{s.username}</span>
-												<Button variant="secondary" onclick={() => seguirCaja(s.username)}>Seguir</Button>
-											</div>
-										{/each}
-									</aside>
-								{/if}
 							{/each}
 						</div>
 						{/if}
@@ -446,24 +407,6 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 				</EstadoVista>
 			{/if}
 		</main>
-
-		<!-- CD: riel de 20rem solo con pantalla ≥1280px (DIS-32).
-		     Sin sugerencias no se dibuja: módulo vacío es AI slop. -->
-		{#if sugeridas.length}
-			<aside aria-label="Sugerencias" class="hidden w-80 shrink-0 xl:block">
-				<section aria-labelledby="t-cajas" class="border border-ink-300 bg-paper-raised p-4">
-					<h2 id="t-cajas" class="font-display font-bold text-ink-900">Cuentas para seguir</h2>
-					<ul class="mt-2 flex flex-col gap-2">
-						{#each sugeridas as s (s.username)}
-							<li class="flex items-center justify-between gap-2">
-								<span class="truncate text-body font-bold text-ink-900">@{s.username}</span>
-								<Button variant="secondary" onclick={() => seguirCaja(s.username)}>Seguir</Button>
-							</li>
-						{/each}
-					</ul>
-				</section>
-			</aside>
-		{/if}
 	</div>
 
 
@@ -517,7 +460,6 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 		gap: 12px;
 		padding: 16px;
 	}
- 	.sugerencias-movil { display: none; }
 	/* Leyenda discreta de iconos de propiedad (UI-52): una sola línea. */
 	.leyenda-prop {
 		display: flex;
