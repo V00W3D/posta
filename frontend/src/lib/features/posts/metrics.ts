@@ -34,6 +34,7 @@ const sumCounts = (r: Record<string, number>): number =>
  * @param input - Counts the frontend already carries.
  * @param keys - Keys to include (comments, reactions, views, responses).
  */
+/** Símbolo exportado `buildMetricRows`. */
 export const buildMetricRows = (input: MetricInput, keys: readonly string[]): MetricRow[] => {
 	const all: Record<string, MetricRow> = {
 		comments: { key: 'comments', label: 'Comentarios', value: asInt(input.comments) },

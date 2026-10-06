@@ -127,6 +127,7 @@ export const numericDate = (date: Date): string => {
  * Máx 2 cifras por unidad: si pasa de 99 sube a la siguiente.
  * @param iso ISO-8601 o ausente; @param now Reloj inyectable en ms; @returns Relativo corto o "fecha desconocida".
  */
+/** Símbolo exportado `shortAgo`. */
 export const shortAgo = (iso: string | null | undefined, now: number = Date.now()): string => {
 	if (!iso) return 'fecha desconocida';
 	const t = new Date(iso).getTime();

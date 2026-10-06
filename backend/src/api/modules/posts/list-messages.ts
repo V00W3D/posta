@@ -16,6 +16,7 @@ import type { OffsetPage } from '../../contract.ts';
  * headers. Private or blocked postas answer the same 404 as the public
  * detail (no oracle); writing still needs session (POST keeps its guard).
  */
+/** Símbolo exportado `ListMessagesContract`. */
 export const ListMessagesContract = {
 	path: '/postas/:id/mensajes',
 	method: 'GET',
