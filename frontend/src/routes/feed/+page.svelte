@@ -173,7 +173,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	// colapsar no navegan ni recargan la lista; al colapsar se vuelve
 	// al punto previo a expandir.
 	let postExpandido = $derived(page.url.searchParams.get('post'));
-	let postModal = $state<string | null>(null);
+
 	let yPrevio = $state<number | null>(null);
 
 	// Propósito: expande inline en el lugar (POST-10): setea ?post= sin
@@ -340,7 +340,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 											<PostExpandido postId={p.id} onClose={colapsar} onChange={() => cargarFeed(true)} />
 										</div>
 									{:else}
-										<FeedCard post={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} onAbrirPost={(id) => (postModal = id)} />
+										<FeedCard post={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
 									{/if}
 								</article>
 							{/each}
@@ -375,11 +375,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 		<PostForm onCreated={trasCrear} onCancel={cerrarForm} />
 	</Modal>
 
-	{#if postModal}
-		<Modal open title="Posta" onclose={() => (postModal = null)}>
-			<PostExpandido postId={postModal} onClose={() => (postModal = null)} onChange={() => cargarFeed(true)} />
-		</Modal>
-	{/if}
+
 
 	{#if mostrarArriba}
 		<button

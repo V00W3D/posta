@@ -69,7 +69,6 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		mostrarDisponible?: boolean;
 		onAuthor?: () => void;
 		onOpen?: () => void;
-		onAbrirPost?: ((id: string) => void) | null;
 		reactionCounts?: Record<string, number>;
 		reactionMine?: string[];
 		reactionReactors?: Record<string, { username: string; created_at: string }[]> | null;
@@ -107,7 +106,6 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		mostrarDisponible = false,
 		onAuthor,
 		onOpen,
-		onAbrirPost = null,
 		reactionCounts,
 		reactionMine = [],
 		reactionReactors = null,
@@ -256,6 +254,12 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	// la pestaña Detalle (foto, renglones, lector, datos) se abre desde el
 	// "···" sin navegar. Si falla, el modal cierra sin romper la tarjeta.
 	let carouselOpen = $state(false);
+
+	/** Abre el carrusel con comentarios en la foto dada (modal reutilizado del post). */
+	export const abrirFoto = (i = 0): void => {
+		carouselIndex = i;
+		carouselOpen = true;
+	};
 	let carouselIndex = $state(0);
 	let detalleAbierto = $state(false);
 </script>
@@ -394,10 +398,8 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 						href={detalleUrl}
 						aria-label={`Abrir el post «${post.titulo}»`}
 						onclick={(e) => {
-							if (onAbrirPost) {
-								e.preventDefault();
-								onAbrirPost(post.id);
-							} else onOpen?.();
+							e.preventDefault();
+							abrirFoto(0);
 						}}
 					>
 						{post.titulo}
