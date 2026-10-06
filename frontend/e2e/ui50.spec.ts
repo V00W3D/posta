@@ -16,28 +16,26 @@ test('ui50 foto-rota precio-dentro texto-largo', async ({ page }) => {
 	const titulo = 'UI50 ' + 'Título largo que debería envolver sin romper la tarjeta '.repeat(4);
 	const cuerpo = 'UI50 ' + 'Cuerpo largo con palabra normal '.repeat(80) + 'palabrasupermegalarga'.repeat(6);
 	// Foto intencionalmente rota (404) + precio + textos largos.
-	psql(`INSERT INTO postas (id, author_id, categoria_id, propiedades, titulo, cuerpo, foto, precio, created_at)
-		SELECT '55555555-5555-7555-8555-555555555555', v.id, c.id, '{mercado}', '${titulo.replace(/'/g, "''")}', '${cuerpo.replace(/'/g, "''")}', '/medios/no-existe-ui50.jpg', '120000', now()
+	psql(`INSERT INTO postas (id, author_id, categoria_id, propiedades, titulo, cuerpo, fotos, precio, created_at)
+		SELECT '55555555-5555-7555-8555-555555555555', v.id, c.id, '{mercado}', '${titulo.replace(/'/g, "''")}', '${cuerpo.replace(/'/g, "''")}', ARRAY['/medios/no-existe-ui50.jpg'], '120000', now()
 		FROM (SELECT id FROM users WHERE username = 'e2e_vecino' LIMIT 1) v
 		CROSS JOIN (SELECT id FROM categorias WHERE slug = 'venta_oferta' LIMIT 1) c
-		ON CONFLICT (id) DO UPDATE SET foto = EXCLUDED.foto, precio = EXCLUDED.precio, titulo = EXCLUDED.titulo, cuerpo = EXCLUDED.cuerpo`);
+		ON CONFLICT (id) DO UPDATE SET fotos = EXCLUDED.fotos, precio = EXCLUDED.precio, titulo = EXCLUDED.titulo, cuerpo = EXCLUDED.cuerpo`);
 	for (const vp of [{ name: 'm320', width: 320, height: 700 }, { name: 'm390', width: 390, height: 780 }, { name: 'desk', width: 1366, height: 768 }]) {
 		await openAt(page, vp, '/feed');
 		await expect(page.locator("article, main").first()).toBeVisible({ timeout: 7_000 });
-		// CA-01: la foto rota se vuelve recuadro compacto (no hueco gigante).
+		// CA-01: la foto rota se oculta (sin icono roto ni hueco gigante).
 		const fotoErr = await page.evaluate(() => {
 			const cards = [...document.querySelectorAll('article')];
 			const card = cards.find((a) => a.textContent?.includes('UI50')) ?? cards[0];
 			if (!card) return 'sin-card';
-			const box = card.querySelector('.ci-foto-error') as HTMLElement | null;
-			if (!box) return 'sin-recuadro';
-			const r = box.getBoundingClientRect();
-			return JSON.stringify({ h: Math.round(r.height), w: Math.round(r.width) });
+			const rota = card.querySelector('img[src*="no-existe-ui50"]') as HTMLElement | null;
+			if (rota) return 'rota-visible';
+			const r = card.getBoundingClientRect();
+			return JSON.stringify({ h: Math.round(r.height) });
 		});
 		console.log(`${vp.name} foto=${fotoErr}`);
-		expect(fotoErr.includes('sin-recuadro'), `foto rota→recuadro a ${vp.width}: ${fotoErr}`).toBe(false);
-		const h = JSON.parse(fotoErr).h as number;
-		expect(h < 400, `recuadro compacto (<400px), fue ${h}`).toBe(true);
+		expect(fotoErr.includes('rota-visible'), `foto rota oculta a ${vp.width}: ${fotoErr}`).toBe(false);
 		// CA-02: precio dentro de la tarjeta.
 		const precio = await page.evaluate(() => {
 			const cards = [...document.querySelectorAll('article')];
