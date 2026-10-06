@@ -69,12 +69,16 @@ test('visto POST-16: dwell con sesión registra; solo el autor lista', async ({ 
 	psql(`DELETE FROM posta_interacciones WHERE posta_id = '${POST_ID}' AND tipo = 'visto'`);
 	const { api } = apiDe();
 	// Vecino con sesión: abre el detalle y permanece visible (dwell 3s del observer).
+	// La promesa se crea ANTES de navegar: bajo carga el POST puede vencer
+	// durante los asserts y un waiter tardío lo pierde.
+	const vistoPost = page.waitForResponse((r) => r.url().includes(`/postas/${POST_ID}/seen`) && r.request().method() === 'POST', { timeout: 60_000 });
 	await entrar(page, 'e2e_vecino16');
 	await openAt(page, { width: 1366, height: 900 }, `/feed?post=${POST_ID}`);
 	await expect(page.getByLabel('Detalle expandido de la posta')).toBeVisible({ timeout: 10_000 });
 	// Nadie más ve nada: el vecino no ve lista de quiénes.
 	await expect(page.getByLabel(/Quiénes vieron/)).toHaveCount(0);
-	await page.waitForTimeout(5000);
+	// Dwell real: el POST del visto (evento, no plazo fijo).
+	await vistoPost;
 	await page.screenshot({ path: '/tmp/opencode/verifica/post16-visto-vecino.png' });
 	// Otro usuario no lista (403) aunque el visto ya se registró.
 	const vedado = await page.evaluate(
@@ -102,6 +106,6 @@ test('visto POST-16: dwell con sesión registra; solo el autor lista', async ({ 
 	await zona16.getByRole('button', { name: 'Métricas' }).click();
 	const visto = page.getByLabel(/Quiénes vieron/);
 	await expect(visto).toBeVisible({ timeout: 10_000 });
-	await expect(visto).toContainText('@e2e_vecino16');
+	await expect(visto).toContainText('@e2e_vecino16', { timeout: 20_000 });
 	await page.screenshot({ path: '/tmp/opencode/verifica/post16-visto-autor.png' });
 });

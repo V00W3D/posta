@@ -20,10 +20,23 @@ export const SEEN_DWELL_MS = 3000;
 export const watchSeen = (element: Element, postId: string): (() => void) => {
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	let done = false;
+	let intentos = 0;
 	const fire = (): void => {
 		if (done) return;
+		// La sesión hidrata async (/auth/me): hasta `listo` no se sabe si hay
+		// sesión; reintenta en vez de descartar. Tope ~55s.
+		if (!session.getListo()) {
+			intentos += 1;
+			if (intentos <= 55) timer = setTimeout(fire, 1000);
+			else done = true;
+			return;
+		}
+		// Anónimo: nada que POSTear (el +1 lo cuenta el GET del detalle).
+		if (!session.getAutenticado()) {
+			done = true;
+			return;
+		}
 		done = true;
-		if (!session.getAutenticado()) return;
 		void seenApi.mark(postId).catch(() => {});
 	};
 	const observer = new IntersectionObserver((entries) => {

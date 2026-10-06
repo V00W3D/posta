@@ -16,7 +16,7 @@ test('ui60 todas las tarjetas y menus', async ({ page }) => {
 		ON CONFLICT (id) DO UPDATE SET titulo = EXCLUDED.titulo`);
 	for (const vp of [{ name: '1366', width: 1366, height: 900 }, { name: '390', width: 390, height: 844 }]) {
 		await openAt(page, vp, '/feed?q=UI60');
-		await page.waitForTimeout(2000);
+		await page.locator('article', { hasText: 'UI60' }).first().waitFor({ timeout: 10_000 });
 		const orden = await page.evaluate(() => {
 			const card = [...document.querySelectorAll('article')].find((a) => a.textContent?.includes('UI60'));
 			if (!card) return { hallada: false };
@@ -35,7 +35,7 @@ test('ui60 todas las tarjetas y menus', async ({ page }) => {
 	}
 	const tres = page.getByRole('button', { name: 'Opciones de la posta' }).first();
 	await tres.click();
-	await page.waitForTimeout(400);
+	await page.getByRole('menuitem').first().waitFor({ timeout: 10_000 });
 	await page.screenshot({ path: '/tmp/opencode/verifica/ui60-menu-tres.png' });
 	const items = await page.getByRole('menuitem').count();
 	console.log('MENU-ITEMS=' + items);

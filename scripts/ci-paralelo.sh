@@ -1,0 +1,31 @@
+#!/bin/sh
+# TYPE: Functional
+# ROLE: Orquestador CI en paralelo (rápido sin recortar cobertura).
+# RESPONSIBILITY: Correr grupos independientes a la vez; e2e al final como gate.
+# MAIN OPERATION: Grupo A en paralelo (un log por grupo); si A verde, grupo B (e2e).
+set -eu
+mkdir -p /tmp/posta-ci
+lanzar() {
+	nombre="$1"; shift
+	( "$@" >"/tmp/posta-ci/$nombre.log" 2>&1 ) &
+	echo "$!:$nombre" >> /tmp/posta-ci/jobs
+}
+echo "[ci] grupo A (paralelo)"
+rm -f /tmp/posta-ci/jobs; touch /tmp/posta-ci/jobs
+lanzar test bun run test
+lanzar types bun run typecheck
+lanzar lint bun --filter 'frontend' lint
+lanzar build bun --filter 'frontend' build
+lanzar db sh -c "bun --filter 'posta-backend' db:migrate && bun --filter 'posta-backend' db:drift"
+lanzar greps sh backend/scripts/ci-greps.sh
+lanzar checks sh -c 'bun scripts/check-style.ts && bun scripts/check-language.ts && bun scripts/check-design.ts && bun scripts/check-typography.ts && bun scripts/check-layout.ts'
+lanzar quality sh -c 'bun run quality:duplication && bun run quality:unused && bun run quality:imports'
+lanzar docs bun run docs:code
+falla=0
+while IFS= read -r trabajo || [ -n "$trabajo" ]; do
+	pid="${trabajo%%:*}"; nombre="${trabajo##*:}"
+	wait "$pid" || { echo "[ci] ROJO: $nombre (ver /tmp/posta-ci/$nombre.log)"; falla=1; }
+done < /tmp/posta-ci/jobs
+[ "$falla" -ne 0 ] && { echo "[ci] grupo A ROJO"; exit 1; }
+echo "[ci] grupo A VERDE → e2e"
+bun run e2e
