@@ -142,39 +142,6 @@ export const STYLE_DEFAULT: PostStyle = {
 	tinta: 'auto'
 };
 
-/** Opciones de borde de la posta para el selector de estilo. */
-export const BORDES: { value: PostBorder; label: string }[] = [
-	{ value: 'recto', label: 'Recto' },
-	{ value: 'spikes', label: 'Picos' },
-	{ value: 'waves', label: 'Ondas' },
-	{ value: 'torn', label: 'Rasgado' }
-];
-
-/** Opciones de textura de la posta para el selector de estilo. */
-export const TEXTURAS: { value: PostTexture; label: string }[] = [
-	{ value: 'papel', label: 'Papel' },
-	{ value: 'kraft', label: 'Kraft' },
-	{ value: 'cuadriculado', label: 'Cuadriculado' }
-];
-
-/** Opciones de fuente de la posta para el selector de estilo. */
-export const FUENTES_ESTILO: { value: PostFont; label: string }[] = [
-	{ value: 'display', label: 'Titular' },
-	{ value: 'texto', label: 'Texto' },
-	{ value: 'mono', label: 'Mono' }
-];
-
-/** Opciones de tinta de la posta para el selector de estilo. */
-export const TINTAS: { value: PostInk; label: string }[] = [
-	{ value: 'auto', label: 'Auto' },
-	{ value: 'marfil', label: 'Marfil' },
-	{ value: 'arena', label: 'Arena' },
-	{ value: 'celeste', label: 'Celeste' },
-	{ value: 'menta', label: 'Menta' },
-	{ value: 'rosa', label: 'Rosa' },
-	{ value: 'lila', label: 'Lila' }
-];
-
 /** Tipos de adhesión y tabla categoría→verbos: duplicados de $lib/contracts. */
 export { VERB_LABELS, isCategoryVerb } from '../contracts/verbs.ts';
 

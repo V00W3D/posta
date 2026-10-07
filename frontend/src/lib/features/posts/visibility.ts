@@ -36,14 +36,9 @@ export const defaultVisibilidad = (settings: { visibilidad_default?: unknown } |
  * Propósito: opciones del selector; `Grupo` solo se ofrece con grupo
  * elegido (CU-UI-47-01: sin grupo no se ofrece).
  */
-export const opcionesVisibilidad = (tengoGrupo: boolean): typeof VISIBILIDADES => {
+export const visibilityOptions = (tengoGrupo: boolean): typeof VISIBILIDADES => {
 	if (tengoGrupo) return VISIBILIDADES;
 	return VISIBILIDADES.filter((o) => o.value !== 'grupo');
-}
-
-/** Propósito: la vista previa muestra el candado si no es pública. */
-export const conCandado = (v: VisibilidadPosta): boolean => {
-	return v !== 'publica';
 }
 
 /**
