@@ -23,3 +23,10 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 # Playwright
 test-results
+
+# Archivos públicos generados por prebuild (INFRA-15; no se versionan)
+/static/robots.txt
+/static/sitemap.xml
+/static/llms.txt
+/static/humans.txt
+/static/.well-known/security.txt

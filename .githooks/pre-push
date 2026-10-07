@@ -29,6 +29,10 @@ fi
 if tiene 'bun\.lock'; then bun install; else echo "[pre-push] lock intacto: skip install"; fi
 
 backend=false; frontend=false; contratos=false
+# INFRA-15: defaults de ejemplo para generar archivos públicos en build local.
+export PUBLIC_ORIGIN="${PUBLIC_ORIGIN:-https://posta.ejemplo.com}"
+export SECURITY_CONTACT="${SECURITY_CONTACT:-mailto:seguridad@ejemplo.com}"
+export PUBLIC_TUTOR="${PUBLIC_TUTOR:-Nombre Apellido}"
 tiene '^backend/' && backend=true
 tiene '^frontend/' && frontend=true
 # Contratos, esquema, migraciones o shared: impacto total → CI completo.

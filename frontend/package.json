@@ -6,6 +6,7 @@
 	"scripts": {
 		"dev": "fuser -k 1420/tcp 2>/dev/null; vite dev --host --port 1420",
 		"build": "vite build",
+		"prebuild": "bun scripts/gen-public.ts",
 		"preview": "vite preview --port 1420",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-check-native --tsconfig ./tsconfig.json",

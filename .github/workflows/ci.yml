@@ -28,6 +28,9 @@ jobs:
       TEST_PG_DB: posta_test
       BUN_MODE: dev
       TOKEN_SECRET: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      PUBLIC_ORIGIN: https://posta.ejemplo.com
+      SECURITY_CONTACT: mailto:seguridad@ejemplo.com
+      PUBLIC_TUTOR: Nombre Apellido
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2

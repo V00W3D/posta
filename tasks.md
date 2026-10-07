@@ -9075,11 +9075,13 @@ tipo: contenido
 alcance: Ext
 horas: 0.5
 depende_de: [INFRA-10]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-07
+done: 2026-10-07
+cierre: 2026-10-07
 done:
 cierre:
 commit:
@@ -9113,9 +9115,12 @@ no_verificado:
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-15-01** · `grep -rn COMPLETAR frontend/static` no devuelve nada y el build falla si falta `PUBLIC_ORIGIN`. (CU-INFRA-15-01)
+- [x] **CA-INFRA-15-01** · `grep -rn COMPLETAR frontend/static` no devuelve nada y el build falla si falta `PUBLIC_ORIGIN`. (CU-INFRA-15-01)
 
-<!-- CARD-END id=INFRA-15 -->
+<!--
+
+## Evidencia 2026-10-07: prebuild `gen-public.ts` genera robots/sitemap/llms/humans/security desde PUBLIC_ORIGIN/SECURITY_CONTACT/PUBLIC_TUTOR; build sin vars falla ("falta PUBLIC_ORIGIN"); grep COMPLETAR limpio; vars de ejemplo en CI y ci-paralelo.sh.
+CARD-END id=INFRA-15 -->
 
 <!-- CARD-START id=INFRA-16 -->
 

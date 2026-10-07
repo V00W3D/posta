@@ -13,6 +13,10 @@ lanzar() {
 }
 echo "[ci] grupos (paralelo)"
 rm -f /tmp/posta-ci/jobs; touch /tmp/posta-ci/jobs
+# INFRA-15: el build genera archivos públicos; en CI/gate con valores de ejemplo.
+export PUBLIC_ORIGIN="${PUBLIC_ORIGIN:-https://posta.ejemplo.com}"
+export SECURITY_CONTACT="${SECURITY_CONTACT:-mailto:seguridad@ejemplo.com}"
+export PUBLIC_TUTOR="${PUBLIC_TUTOR:-Nombre Apellido}"
 lanzar types bun run typecheck
 lanzar lint bun --filter 'frontend' lint
 lanzar build bun --filter 'frontend' build
