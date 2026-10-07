@@ -482,7 +482,7 @@
 						<p role="alert" class="border-b border-ink-200 px-3 py-2 text-body">{ERROR_DM_BLOCKED}</p>
 					{/if}
 					{#if layaOn && signals.alert}
-						<p role="alert" class="border-b border-red-700 bg-paper px-3 py-2 text-body text-red-700">Laya detectó señales de estafa en esta conversación: {signals.alert}</p>
+						<p role="alert" class="border-b border-red-700 bg-paper px-3 py-2 text-body text-red-700">Se detectaron señales de estafa en esta conversación: {signals.alert}</p>
 					{/if}
 					{#if layaOn && signals.deals.length > 0}
 						<details class="border-b border-ink-200 bg-paper px-3 py-2 text-body">

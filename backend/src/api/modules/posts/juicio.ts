@@ -13,7 +13,7 @@ import { chatJuicios, messageReactions, postInteractions, postJuicios, postMessa
 export type PostJudgmentType = 'veredicto' | 'consenso' | 'resumen' | 'emparejamiento' | 'silencio';
 /** Tipos de juicio sobre chats. */
 /** Quién emitió el juicio: stub local o Laya sidecar. */
-export type Judge = 'stub' | 'laya';
+export type Judge = 'stub' | 'laya' | 'regla';
 
 /** Una voz: (persona, texto?, reacción?, origen). Una persona = una voz (la última vale). */
 export type Voice = {
@@ -306,12 +306,44 @@ export const refreshReputation = async (userId: string): Promise<void> => {
 	await orm().insert(userReputation).values({ userId, rubro: 'trato', bien: good, mal: bad, sinConcrecion: 0 }).onConflictDoUpdate({ target: [userReputation.userId, userReputation.rubro], set: { bien: good, mal: bad, updatedAt: new Date() } });
 };
 
+/** Spanish money-demand words with pressure or dodge (deterministic tripwire;
+ * the model works in English but is noisy in ES, so the rule covers that gap).
+ * DEMAND needs an imperative collection verb (a legit buyer says "te transfiero",
+ * first person, which does not match); MONEY alone only trips with PRESSURE or DODGE. */
+const DEMAND_WORDS = ['mandame', 'pasame', 'enviame', 'depositame', 'deposita', 'transferime', 'transfieras', 'transfieros', 'transfiera', 'pagame', 'adelantame'];
+const MONEY_WORDS = ['sena', 'deposito', 'adelanto', 'transferencia', 'giro', 'reserva'];
+const PRESSURE_WORDS = ['ahora', '\\bya\\b', 'hoy', 'urgente', 'inmediat', 'decidi', 'o la vendo', 'o se la vendo', 'no espero', 'no puedo esperar'];
+const DODGE_WORDS = ['sin encuentro', 'sin videollamada', 'sin video', 'no muestro', 'no puedo mostrar', 'sin foto'];
+const DEMAND_RX = new RegExp(`(${DEMAND_WORDS.join('|')})`);
+const MONEY_RX = new RegExp(`(${MONEY_WORDS.join('|')})`);
+const PRESSURE_RX = new RegExp(`(${PRESSURE_WORDS.join('|')})`);
+const DODGE_RX = new RegExp(`(${DODGE_WORDS.join('|')})`);
+
+/** Exported symbol `ruleSignals`. Returns the matched ES signal groups (empty if none). */
+export const ruleSignals = (body: string): string[] => {
+	const text = body.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+	const out: string[] = [];
+	if (DEMAND_RX.test(text)) out.push('demand');
+	if (MONEY_RX.test(text)) out.push('money');
+	if (PRESSURE_RX.test(text)) out.push('pressure');
+	if (DODGE_RX.test(text)) out.push('dodge');
+	return out;
+};
+
 /** Símbolo exportado `touchChat`. Juzga un mensaje directo (no bloquea el envío; silencio si Laya calla).
  * Nota: se probaron ejemplos en español en los criterios y el modelo se volvió
  * hipersensible (un saludo dio scam_yes 0.83); por eso los criterios quedan mínimos.
  */
 export const touchChat = async (conversationId: string, authorId: string, body: string): Promise<void> => {
-	const scam = await askLaya(body, 'Does this buy/sell message show scam signals?', { scam_yes: 'asks upfront payment, pressures, avoids meeting, absurd price', scam_no: 'normal message with no scam signals' });
+	const hits = ruleSignals(body);
+	const hasDemand = hits.includes('demand');
+	const hasPressuredMoney = hits.includes('money') && (hits.includes('pressure') || hits.includes('dodge'));
+	if (hasDemand || hasPressuredMoney) {
+		await saveChatJudgment('directo', conversationId, 'alerta', 'info', { userId: authorId, text: body.slice(0, 280), signals: hits, confidence: Math.min(1, hits.length / 3) }, 'regla');
+		return;
+	}
+	const consultLaya = hits.includes('money') || hits.includes('demand') || (hits.includes('pressure') && hits.includes('dodge'));
+	const scam = consultLaya ? await askLaya(body, 'Does this buy/sell message show scam signals?', { scam_yes: 'asks upfront payment, pressures, avoids meeting, absurd price', scam_no: 'normal message with no scam signals' }) : null;
 	if (scam && scam.choice === 'scam_yes' && scam.confidence >= MIN_CONFIDENCE) {
 		await saveChatJudgment('directo', conversationId, 'alerta', 'alta', { userId: authorId, text: body.slice(0, 280), confidence: scam.confidence }, 'laya');
 		return;
