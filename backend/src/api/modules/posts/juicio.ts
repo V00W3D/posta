@@ -49,6 +49,7 @@ export const judgeVoices = (_voices: Voice[]): Judgment => ({
 
 /** Símbolo exportado `saveJudgment`. */
 export const saveJudgment = async (postId: string, judgment: Judgment, judge: Judge): Promise<void> => {
+	await pruneJudgments(postId);
 	await orm().insert(postJuicios).values({
 		postId,
 		kind: judgment.kind,
@@ -57,6 +58,17 @@ export const saveJudgment = async (postId: string, judgment: Judgment, judge: Ju
 		judge
 	});
 	await refreshVerdict(postId);
+};
+
+/** Poda el historial por post (últimos 20; el feed solo lee el último). */
+const pruneJudgments = async (postId: string): Promise<void> => {
+	const rows = await orm()
+		.select({ id: postJuicios.id })
+		.from(postJuicios)
+		.where(eq(postJuicios.postId, postId))
+		.orderBy(desc(postJuicios.createdAt))
+		.offset(20);
+	for (const r of rows) await orm().delete(postJuicios).where(eq(postJuicios.id, r.id));
 };
 
 /** Símbolo exportado `refreshVerdict`. El feed lee post_veredictos (una fila). */
