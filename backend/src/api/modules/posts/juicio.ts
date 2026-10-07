@@ -7,7 +7,7 @@
 // MAIN OPERATION: judgeVoices() → saveJudgment() → refreshVerdict().
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
-import { messageReactions, postInteractions, postJuicios, postMessages, postVeredictos, posts } from '../../../schema.ts';
+import { chatJuicios, messageReactions, postInteractions, postJuicios, postMessages, postVeredictos, posts, userReputation } from '../../../schema.ts';
 
 /** Tipos de juicio sobre posts (del ejercicio de 200 casos). */
 export type PostJudgmentType = 'veredicto' | 'consenso' | 'resumen' | 'emparejamiento' | 'silencio';
@@ -262,4 +262,60 @@ export const touchMessagePost = async (messageId: string): Promise<void> => {
 		.limit(1);
 	const row = rows[0];
 	if (row && row.contextType === 'posta') await touchPost(row.contextId);
+};
+
+/** Tipos de juicio sobre chats (lo que Laya puede decir de un mensaje directo). */
+export type ChatJudgmentType = 'operacion' | 'alerta' | 'reputacion';
+
+/** Pregunta única a Laya por un texto (cliente compartido; null si no responde). */
+const askLaya = async (body: string, instructions: string, criteria: Record<string, string>): Promise<{ choice: string; confidence: number } | null> => {
+	try {
+		const res = await fetch(`${process.env['LAYA_URL'] ?? 'http://127.0.0.1:8123'}/v1/systemone`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ state: { body }, questions: { q: { type: 'choice', instructions, criteria } }, model: 'multilingual' }),
+			signal: AbortSignal.timeout(30000)
+		});
+		if (!res.ok) return null;
+		const data = (await res.json()) as { answers: Record<string, { choice?: string; answer_confidence?: number }> };
+		const first = Object.values(data.answers)[0];
+		if (!first || !first.choice) return null;
+		return { choice: first.choice, confidence: first.answer_confidence ?? 0 };
+	} catch { return null; }
+};
+
+/** Símbolo exportado `saveChatJudgment`. Guarda un juicio de chat (lo que dijo Laya). */
+export const saveChatJudgment = async (contextType: string, contextId: string, kind: ChatJudgmentType, severity: string, content: Record<string, unknown>, judge: Judge): Promise<void> => {
+	await orm().insert(chatJuicios).values({ contextType, contextId, kind, severity, content, judge });
+};
+
+/** Símbolo exportado `refreshReputation`. Recalcula bien/mal de un usuario desde sus juicios reputacion. */
+export const refreshReputation = async (userId: string): Promise<void> => {
+	const rows = await orm().select({ content: chatJuicios.content }).from(chatJuicios).where(eq(chatJuicios.kind, 'reputacion'));
+	let good = 0;
+	let bad = 0;
+	for (const r of rows) {
+		const c = r.content as Record<string, unknown>;
+		if (c['userId'] !== userId) continue;
+		if (c['deal'] === 'good') good += 1;
+		if (c['deal'] === 'good') good += 1;
+	if (c['deal'] === 'bad') bad += 1;
+	}
+	await orm().insert(userReputation).values({ userId, rubro: 'trato', bien: good, mal: bad, sinConcrecion: 0 }).onConflictDoUpdate({ target: [userReputation.userId, userReputation.rubro], set: { bien: good, mal: bad, updatedAt: new Date() } });
+};
+
+/** Símbolo exportado `touchChat`. Juzga un mensaje directo (no bloquea el envío; silencio si Laya calla). */
+export const touchChat = async (conversationId: string, authorId: string, body: string): Promise<void> => {
+	const scam = await askLaya(body, 'Does this buy/sell message show scam signals?', { scam_yes: 'asks upfront payment, pressures, avoids meeting, absurd price', scam_no: 'normal message with no scam signals' });
+	if (scam && scam.choice === 'scam_yes') {
+		await saveChatJudgment('directo', conversationId, 'alerta', 'alta', { userId: authorId, text: body.slice(0, 280), confidence: scam.confidence }, 'laya');
+		return;
+	}
+	const deal = await askLaya(body, 'Does this message close a deal or rate the exchange?', { deal_yes: 'confirms delivery, payment, meeting or closes deal', deal_good: 'thanks or praises the exchange', deal_bad: 'complains about the exchange or reports breach', none: 'none of the above' });
+	if (!deal) return;
+	if (deal.choice === 'deal_yes') await saveChatJudgment('directo', conversationId, 'operacion', 'info', { userId: authorId, text: body.slice(0, 280), confidence: deal.confidence }, 'laya');
+	else if (deal.choice === 'deal_good' || deal.choice === 'deal_bad') {
+		await saveChatJudgment('directo', conversationId, 'reputacion', 'info', { userId: authorId, deal: deal.choice === 'deal_good' ? 'good' : 'bad', text: body.slice(0, 280), confidence: deal.confidence }, 'laya');
+		await refreshReputation(authorId);
+	}
 };

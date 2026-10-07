@@ -829,6 +829,7 @@ export const sendDirectMessage = async (originId: string, username: string, cuer
 		await publish(target.id, { type: 'mensaje', datos: { conversacion_id: conv.id, mensaje_id: msg.id, cuerpo: msg.cuerpo } });
 		// "escribiendo…" lo manda el cliente por HTTP normal (queda en el canal como tipo aparte si se usa).
 	} catch { /* el mensaje ya quedó */ }
+	void import('../posts/juicio.ts').then((m) => m.touchChat(conv.id, originId, cuerpo)).catch(() => {});
 	return { conversacion_id: conv.id, ...(msg as Record<string, unknown>) };
 }
 
