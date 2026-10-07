@@ -271,7 +271,8 @@ export type PostItemInput = {
 };
 
 /** Id único de bloque (sin crypto en SSR). */
-const blockId = (): string => {
+/** Símbolo exportado `blockId`. */
+export const blockId = (): string => {
 	return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `b${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
 }
 

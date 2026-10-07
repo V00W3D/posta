@@ -96,7 +96,7 @@ import { firstLine } from '$lib/domain/doc';
 				<button type="button" role="tab" aria-selected={tab === 'comentarios'} class:active={tab === 'comentarios'} onclick={() => (tab = 'comentarios')}>Comentarios</button>
 			</div>
 			{#if tab === 'post'}
-				<DocRender doc={post.doc} />
+				<DocRender doc={post.doc} postId={post.id} />
 			{:else}
 				<PostChat {post} hideTitle colapsable={false} />
 			{/if}

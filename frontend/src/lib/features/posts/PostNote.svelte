@@ -219,6 +219,7 @@ import { imageUrls, firstLine } from '$lib/domain/doc';
 				{:else}
 					<DocRender
 						doc={post.doc}
+						postId={post.id}
 						onPhoto={(urls, i) => {
 							carouselPhotos = urls;
 							carouselIndex = i;

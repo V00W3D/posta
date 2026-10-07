@@ -27,8 +27,9 @@ export type DocBlock =
 	| { id: string; type: 'file'; data: { url: string; name?: string; size?: number } }
 	| { id: string; type: 'audio'; data: { url: string; seconds?: number } }
 	| { id: string; type: 'date'; data: { at: string; label?: string } }
-	| { id: string; type: 'item-ref'; data: { itemId: string } }
-	| { id: string; type: 'poll'; data: { question: string; options: string[]; closesAt?: string } };
+	| { id: string; type: 'item'; data: { title: string; description?: string; price?: string; currency?: string; photo?: string } }
+	| { id: string; type: 'poll'; data: { question: string; options: string[]; multiple?: boolean; correct?: number; closesAt?: string } }
+	| { id: string; type: 'link'; data: { url: string; title?: string; image?: string; site?: string } };
 
 /** Texto plano del doc para previews y Laya: sin marcas ni URLs. */
 /** Símbolo exportado `extractText`. */
@@ -41,6 +42,10 @@ export const extractText = (doc: DocBlock[]): string => {
 		else if (b.type === 'list') parts.push(...(d['items'] as string[]));
 		else if (b.type === 'table') for (const r of (d['rows'] as string[][])) parts.push(r.join(' '));
 		else if (b.type === 'poll') parts.push(d['question'] as string, ...((d['options'] as string[]) ?? []));
+		else if (b.type === 'item') {
+			if (typeof d['title'] === 'string') parts.push(d['title']);
+			if (typeof d['description'] === 'string') parts.push(d['description']);
+		} else if (b.type === 'link' && typeof d['title'] === 'string') parts.push(d['title']);
 		else if (b.type === 'date' && typeof d['label'] === 'string') parts.push(d['label']);
 	}
 	return parts.map((p) => p.trim()).filter(Boolean).join('\n');

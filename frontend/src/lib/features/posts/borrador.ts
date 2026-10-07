@@ -11,6 +11,7 @@ export type BorradorPosta = {
 	visibilidad: string;
 	groupSlug: string;
 	ocultos: string[];
+	extra: { id: string; type: string; data: Record<string, unknown> }[];
 	guardadoEn: number;
 }
 
@@ -56,6 +57,7 @@ export const leerBorrador = (key: string): BorradorPosta | null => {
 			visibilidad: typeof o.visibilidad === 'string' ? o.visibilidad : 'publica',
 			groupSlug: typeof o.groupSlug === 'string' ? o.groupSlug : '',
 			ocultos: strs(o.ocultos),
+			extra: Array.isArray(o.extra) ? (o.extra as BorradorPosta['extra']) : [],
 			guardadoEn: typeof o.guardadoEn === 'number' ? o.guardadoEn : 0
 		};
 	} catch {

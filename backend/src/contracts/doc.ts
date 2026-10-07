@@ -31,8 +31,38 @@ export const DocBlock = v.variant('type', [
 	v.object({ id: v.string(), type: v.literal('file'), data: v.object({ url: v.string(), name: v.optional(v.string()), size: v.optional(v.number()) }) }),
 	v.object({ id: v.string(), type: v.literal('audio'), data: v.object({ url: v.string(), seconds: v.optional(v.number()) }) }),
 	v.object({ id: v.string(), type: v.literal('date'), data: v.object({ at: v.string(), label: v.optional(v.string()) }) }),
-	v.object({ id: v.string(), type: v.literal('item-ref'), data: v.object({ itemId: v.string() }) }),
-	v.object({ id: v.string(), type: v.literal('poll'), data: v.object({ question: v.string(), options: v.array(v.string()), closesAt: v.optional(v.string()) }) })
+	v.object({
+		id: v.string(),
+		type: v.literal('item'),
+		data: v.object({
+			title: v.pipe(v.string(), v.minLength(1), v.maxLength(120)),
+			description: v.optional(v.pipe(v.string(), v.maxLength(500))),
+			price: v.optional(v.pipe(v.string(), v.maxLength(32))),
+			currency: v.optional(v.pipe(v.string(), v.maxLength(8))),
+			photo: v.optional(v.pipe(v.string(), v.maxLength(2048)))
+		})
+	}),
+	v.object({
+		id: v.string(),
+		type: v.literal('poll'),
+		data: v.object({
+			question: v.pipe(v.string(), v.minLength(1), v.maxLength(280)),
+			options: v.pipe(v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(120))), v.minLength(2), v.maxLength(8)),
+			multiple: v.optional(v.boolean()),
+			correct: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(7))),
+			closesAt: v.optional(v.string())
+		})
+	}),
+	v.object({
+		id: v.string(),
+		type: v.literal('link'),
+		data: v.object({
+			url: v.pipe(v.string(), v.minLength(1), v.maxLength(2048)),
+			title: v.optional(v.pipe(v.string(), v.maxLength(280))),
+			image: v.optional(v.pipe(v.string(), v.maxLength(2048))),
+			site: v.optional(v.pipe(v.string(), v.maxLength(120)))
+		})
+	})
 ]);
 
 /** Full post document: 1 to 64 blocks. */
@@ -56,6 +86,11 @@ export const extractText = (doc: Doc): string => {
 		else if (b.type === 'table')
 			for (const r of (d['rows'] as string[][])) parts.push(r.join(' '));
 		else if (b.type === 'poll') parts.push(d['question'] as string, ...((d['options'] as string[]) ?? []));
+		else if (b.type === 'item') {
+			if (typeof d['title'] === 'string') parts.push(d['title']);
+			if (typeof d['description'] === 'string') parts.push(d['description']);
+		}
+		else if (b.type === 'link' && typeof d['title'] === 'string') parts.push(d['title']);
 		else if (b.type === 'date' && typeof d['label'] === 'string') parts.push(d['label']);
 	}
 	return parts.map((p) => p.trim()).filter(Boolean).join('\n');

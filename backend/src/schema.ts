@@ -224,6 +224,23 @@ export const postOcultos = pgTable(
 	(t) => [primaryKey({ columns: [t.postId, t.userId] })]
 );
 
+/** Votos de encuestas/quiz: un voto por opción (múltiple = varias filas). */
+export const pollVotos = pgTable(
+	'poll_votos',
+	{
+		postId: uuid('post_id')
+			.notNull()
+			.references(() => posts.id, { onDelete: 'cascade' }),
+		bloqueId: text('bloque_id').notNull(),
+		userId: uuid('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		opcion: integer('opcion').notNull(),
+		creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [primaryKey({ columns: [t.postId, t.bloqueId, t.userId, t.opcion] })]
+);
+
 /**
  * Renglones de la posta (attribute/location/date/image con posición).
  */

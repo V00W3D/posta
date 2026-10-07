@@ -1,14 +1,16 @@
-<!-- Render de solo lectura del documento de la posta (pieza 1 del creador).
-	12 tipos v1; item-ref y poll muestran reserva hasta las piezas 2 y 4. -->
+<!-- Render de solo lectura del documento de la posta (pieza 1 + bloques vivos). -->
 <script lang="ts">
 	import type { DocBlock, Span } from '$lib/domain/doc';
+	import PollBlock from '$lib/features/posts/PollBlock.svelte';
 
 	type Props = {
 		doc: DocBlock[];
+		/** Id del post: habilita votar en bloques encuesta (sin él, solo lectura). */
+		postId?: string;
 		/** Clic en foto: el dueño del post abre su carrusel con (urls, índice). */
 		onPhoto?: (urls: string[], index: number) => void;
 	};
-	let { doc, onPhoto }: Props = $props();
+	let { doc, postId, onPhoto }: Props = $props();
 
 	const photos = $derived(doc.filter((b) => b.type === 'image'));
 	const photoUrls = $derived(photos.map((b) => (b.data as { url: string }).url));
@@ -79,10 +81,48 @@
 			<p class="doc-fecha">
 				{(b.data as { label?: string }).label ?? ''} · {(b.data as { at: string }).at}
 			</p>
-		{:else if b.type === 'item-ref'}
-			<p class="doc-reserva">[Ítem del catálogo — pieza 2]</p>
+		{:else if b.type === 'item'}
+			{@const item = b.data as { title: string; description?: string; price?: string; currency?: string; photo?: string }}
+			<div class="doc-item">
+				{#if item.photo}
+					<button
+						type="button"
+						class="doc-foto-boton"
+						onclick={() => onPhoto?.([item.photo as string], 0)}
+						aria-label="Abrir foto del ítem"
+					>
+						<img class="doc-foto" src={item.photo} alt={item.title} loading="lazy" />
+					</button>
+				{/if}
+				<p class="doc-item-titulo">{item.title}</p>
+				{#if item.description}<p class="doc-item-desc">{item.description}</p>{/if}
+				{#if item.price}
+					<p class="doc-item-precio">{item.currency ? `${item.currency} ` : ''}{item.price}</p>
+				{/if}
+			</div>
 		{:else if b.type === 'poll'}
-			<p class="doc-reserva">{(b.data as { question: string }).question} [Encuesta — pieza 4]</p>
+			{@const poll = b.data as { question: string; options: string[]; multiple?: boolean; correct?: number }}
+			{#if postId}
+				<PollBlock
+					postId={postId}
+					blockId={b.id}
+					question={poll.question}
+					options={poll.options}
+					multiple={poll.multiple}
+					correct={poll.correct}
+				/>
+			{:else}
+				<p class="doc-texto">{poll.question} ({poll.options.length} opciones)</p>
+			{/if}
+		{:else if b.type === 'link'}
+			{@const link = b.data as { url: string; title?: string; image?: string; site?: string }}
+			<a class="doc-link" href={link.url} target="_blank" rel="noreferrer">
+				{#if link.image}<img class="doc-link-img" src={link.image} alt="" loading="lazy" />{/if}
+				<span class="doc-link-cuerpo">
+					<span class="doc-link-titulo">{link.title ?? link.url}</span>
+					{#if link.site}<span class="doc-link-sitio">{link.site}</span>{/if}
+				</span>
+			</a>
 		{/if}
 	{/each}
 </div>
@@ -104,5 +144,13 @@
 	.doc-video, .doc-audio { width: 100%; }
 	.doc-archivo { font-size: 0.875rem; }
 	.doc-fecha { margin: 0; font-size: 0.875rem; opacity: 0.8; }
-	.doc-reserva { margin: 0; font-size: 0.875rem; opacity: 0.7; }
+	.doc-item { border: 1px solid var(--color-ink-200); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.375rem; }
+	.doc-item-titulo { margin: 0; font-weight: 700; font-size: 1rem; }
+	.doc-item-desc { margin: 0; font-size: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+	.doc-item-precio { margin: 0; font-weight: 700; font-size: 1.125rem; color: var(--color-brand-ink); }
+	.doc-link { display: flex; gap: 0.75rem; border: 1px solid var(--color-ink-200); padding: 0.625rem; text-decoration: none; color: inherit; align-items: center; }
+	.doc-link-img { width: 5rem; height: 5rem; object-fit: cover; flex-shrink: 0; }
+	.doc-link-cuerpo { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+	.doc-link-titulo { font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
+	.doc-link-sitio { font-size: 0.8125rem; opacity: 0.7; }
 </style>

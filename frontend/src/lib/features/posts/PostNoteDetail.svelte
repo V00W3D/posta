@@ -26,7 +26,7 @@ MAIN OPERATION: Ninguna propia; se abre/cierra con bind:open del padre.
 	<Modal bind:open={open} title={firstLine(post.doc)}>
 		<div class="flex flex-col gap-4" aria-label="Detalle de la posta">
 			<GaleriaFotos photos={imageUrls(post.doc)} title={firstLine(post.doc)} />
-			<DocRender doc={post.doc} />
+			<DocRender doc={post.doc} postId={post.id} />
 			<PostDetails items={post.items ?? []} />
 			{#if meetupText}
 				<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Encuentro fijado">

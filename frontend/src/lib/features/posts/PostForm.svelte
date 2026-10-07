@@ -47,7 +47,9 @@
 	import Select from '$lib/design-system/primitives/Select.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { onMount } from 'svelte';
-	import { guardarBorrador, leerBorrador, limpiarBorrador } from '$lib/features/posts/borrador';
+	import { guardarBorrador, leerBorrador, limpiarBorrador, type BorradorPosta } from '$lib/features/posts/borrador';
+	import BlockComposer from '$lib/features/posts/BlockComposer.svelte';
+	import type { DocBlock } from '$lib/domain/doc';
 
 	type Props = {
 		/** Callback al crear la posta exitosamente. */
@@ -90,6 +92,8 @@
 	let errorMsg: string | null = $state(null);
 	type Friend = Awaited<ReturnType<typeof worldApi.seguidosDe>>[number];
 	let friends: Friend[] = $state([]);
+	/** Bloques vivos (encuesta, ítem, enlace) que se agregan al doc al publicar. */
+	let extra: DocBlock[] = $state([]);
 	let loadingFriends = $state(false);
 	let groups: { slug: string; nombre: string; foto: string | null }[] = $state([]);
 	let loadingGroups = $state(false);
@@ -483,7 +487,8 @@
 			fotos,
 			visibilidad,
 			groupSlug,
-			ocultos: excluidos
+			ocultos: excluidos,
+			extra: extra as BorradorPosta['extra']
 		});
 		onSaved?.(snap.guardadoEn);
 	}
@@ -496,9 +501,10 @@
 			ensureGroups();
 		} else if (mode === 'crear' && borradorKey) {
 			const b = leerBorrador(borradorKey);
-			if (b && (b.body.trim() || b.fotos.length > 0)) {
+			if (b && (b.body.trim() || b.fotos.length > 0 || (b.extra ?? []).length > 0)) {
 				body = b.body;
 				fotos = [...b.fotos];
+				extra = [...((b.extra ?? []) as DocBlock[])];
 				if (esVisibilidad(b.visibilidad)) visibilidad = b.visibilidad;
 				groupSlug = b.groupSlug;
 				excluidos = [...b.ocultos];
@@ -527,6 +533,7 @@
 	const precargar = (p: Post) => {
 		body = docToRichText(p.doc ?? []);
 		fotos = imageUrls(p.doc ?? []);
+		extra = (p.doc ?? []).filter((b) => b.type === 'poll' || b.type === 'item' || b.type === 'link');
 		const v = (p.visibilidad as VisibilidadPosta) ?? 'publica';
 		visibilidad = esVisibilidad(v) ? v : 'publica';
 		groupSlug = p.grupo_slug ?? '';
@@ -547,10 +554,10 @@
 	// Propósito: autosave silencioso + vista viva para compatibilidad.
 	let primerCambio = $state(true);
 	$effect(() => {
-		const sucio = body.trim() !== '' || fotos.length > 0 || groupSlug.trim() !== '';
+		const sucio = body.trim() !== '' || fotos.length > 0 || groupSlug.trim() !== '' || extra.length > 0;
 		onModified?.(sucio);
 		if (!onChange && !borradorKey) return;
-		const doc = parseRichText(body, fotos);
+		const doc = [...parseRichText(body, fotos), ...extra];
 		const view: Post = {
 			id: initial?.id ?? 'preview',
 			author_id: initial?.author_id ?? '',
@@ -578,7 +585,8 @@
 				fotos,
 				visibilidad,
 				groupSlug,
-				ocultos: excluidos
+				ocultos: excluidos,
+				extra: extra as BorradorPosta['extra']
 			});
 			onSaved?.(snap.guardadoEn);
 		}
@@ -634,12 +642,12 @@
 		onInvalid?.(mensaje);
 	}
 
-	const listo = (): boolean => body.trim() !== '' || fotos.length > 0;
+	const listo = (): boolean => body.trim() !== '' || fotos.length > 0 || extra.length > 0;
 
 	const publish = (event: SubmitEvent) => {
 		event.preventDefault();
 		errorMsg = null;
-		const doc = parseRichText(body, fotos);
+		const doc = [...parseRichText(body, fotos), ...extra];
 		const invalido = validateDoc(doc);
 		if (invalido) {
 			falla('Contá algo o agregá una foto');
@@ -873,7 +881,10 @@
 		{/if}
 	</div>
 
-	<!-- 3 · Precio: solo al editar una venta vieja -->
+	<!-- 3 · Bloques vivos: encuesta/quiz, ítem, enlace (agnósticos a la categoría) -->
+	<BlockComposer bind:blocks={extra} />
+
+	<!-- 4 · Precio: solo al editar una venta vieja -->
 	{#if esVentaAhora() && showPrice}
 		<div class="grid grid-cols-2 gap-2">
 			<Input
@@ -898,7 +909,7 @@
 		</label>
 	{/if}
 
-	<!-- 4 · Publicar: un solo botón -->
+	<!-- 5 · Publicar: un solo botón -->
 	{#if errorMsg}
 		<p class="border border-red-300 bg-red-50 px-3 py-2 text-body font-semibold text-red-700" role="alert">{errorMsg}</p>
 	{/if}

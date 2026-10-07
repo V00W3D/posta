@@ -23,6 +23,8 @@ import { JoinPostContract, joinPost } from './modules/posts/join-post.ts';
 import { LeaveJoinContract, leaveJoin } from './modules/posts/leave-join.ts';
 import { ReactPostContract, reactPost } from './modules/posts/react-post.ts';
 import { UnreactPostContract, unreactPost } from './modules/posts/unreact-post.ts';
+import { VotePollContract, votePoll, PollResultsContract, pollResults } from './modules/posts/vote-post.ts';
+import { LinkPreviewContract, linkPreview } from './modules/posts/link-preview.ts';
 import { ListReactionsContract, listReactions } from './modules/posts/list-reactions.ts';
 import { GetVerdictContract, getVerdict } from './modules/posts/get-verdict.ts';
 import { ReactMessageContract, reactMessageEndpoint } from './modules/posts/react-message.ts';
@@ -200,6 +202,9 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: LeaveJoinContract, app: leaveJoin },
 	{ contract: ReactPostContract, app: reactPost },
 	{ contract: UnreactPostContract, app: unreactPost },
+	{ contract: VotePollContract, app: votePoll },
+	{ contract: PollResultsContract, app: pollResults },
+	{ contract: LinkPreviewContract, app: linkPreview },
 	{ contract: ListReactionsContract, app: listReactions },
 	{ contract: GetVerdictContract, app: getVerdict },
 	{ contract: ReactMessageContract, app: reactMessageEndpoint },
