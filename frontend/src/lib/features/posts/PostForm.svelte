@@ -255,6 +255,159 @@
 			// Comando no soportado: el texto plano igual se guarda.
 		}
 		syncFromDom();
+		refreshFmt();
+	}
+	// Qué formato está activo bajo el cursor (para pintar los botones).
+	type FmtState = { bold: boolean; italic: boolean; h1: boolean; h2: boolean; ul: boolean; ol: boolean };
+	let fmt: FmtState = $state({ bold: false, italic: false, h1: false, h2: false, ul: false, ol: false });
+	// Propósito: lee el formato real del cursor y lo refleja en la barra.
+	const refreshFmt = () => {
+		if (!editor || document.activeElement !== editor) {
+			fmt = { bold: false, italic: false, h1: false, h2: false, ul: false, ol: false };
+			return;
+		}
+		let block = '';
+		try {
+			block = document.queryCommandValue('formatBlock').toLowerCase();
+		} catch {
+			block = '';
+		}
+		const on = (cmd: string): boolean => {
+			try {
+				return document.queryCommandState(cmd);
+			} catch {
+				return false;
+			}
+		};
+		fmt = { bold: on('bold'), italic: on('italic'), h1: block === 'h1', h2: block === 'h2', ul: on('insertUnorderedList'), ol: on('insertOrderedList') };
+	}
+	// Propósito: `**x**`, `*x*`, `# `, `- `, `1. ` se vuelven formato al escribirlos.
+	const autoMd = () => {
+		const sel = document.getSelection();
+		if (!sel || sel.rangeCount === 0 || !editor) return;
+		const node = sel.anchorNode;
+		if (!node || node.nodeType !== 3 || !editor.contains(node)) return;
+		const text = node.textContent ?? '';
+		const at = sel.anchorOffset;
+		const before = text.slice(0, at);
+		// Línea nueva con marcador (`# `, `- `, `1. `): convierte el bloque.
+		const lineStart = beforeStartOfLine(text, at);
+		const head = text.slice(lineStart, at);
+		const headMap: Array<[RegExp, string]> = [
+			[/^#\s$/, 'h1'],
+			[/^##\s$/, 'h2'],
+			[/^[-*]\s$/, 'insertUnorderedList'],
+			[/^1\.\s$/, 'insertOrderedList']
+		];
+		for (const [re, cmd] of headMap) {
+			if (!re.test(head)) continue;
+			const range = sel.getRangeAt(0);
+			range.setStart(node, lineStart);
+			range.setEnd(node, at);
+			range.deleteContents();
+			manualBlock(cmd);
+			syncFromDom();
+			refreshFmt();
+			return;
+		}
+		// Par cerrado (`**x**`, `*x*`, `_x_`): lo envuelve y saca los marcadores.
+		const inlineMap: Array<[RegExp, string]> = [
+			[/\*\*([^*\n]+)\*\*$/, 'bold'],
+			[/__([^_\n]+)__$/, 'bold'],
+			[/(?:^|[^*])\*([^*\n]+)\*$/, 'italic'],
+			[/_([^_\n]+)_$/, 'italic']
+		];
+		for (const [re, cmd] of inlineMap) {
+			const m = re.exec(before);
+			if (!m || m[1].trim() === '') continue;
+			const range = sel.getRangeAt(0);
+			range.setStart(node, at - m[0].length);
+			range.setEnd(node, at);
+			const el = document.createElement(cmd === 'bold' ? 'b' : 'i');
+			el.textContent = m[1];
+			range.deleteContents();
+			range.insertNode(el);
+			range.setStartAfter(el);
+			range.collapse(true);
+			sel.removeAllRanges();
+			sel.addRange(range);
+			syncFromDom();
+			refreshFmt();
+			return;
+		}
+	}
+	// Propósito: convierte la línea actual en bloque (atajo `# `, `- `, `1. `).
+	// Manual porque el comando nativo falla con el cursor colapsado en línea vacía.
+	const manualBlock = (cmd: string) => {
+		const sel = document.getSelection();
+		if (!sel || sel.rangeCount === 0 || !editor) return;
+		let n = sel.anchorNode as Node | null;
+		if (n && n.nodeType === 3) n = n.parentNode;
+		while (n && n !== editor && n instanceof HTMLElement && !/^(H1|H2|P|DIV|LI|BLOCKQUOTE)$/.test(n.tagName)) n = n.parentNode;
+		if (!n) return;
+		if (n === editor) {
+			wrapLineAtCaret(cmd);
+			editor.focus();
+			return;
+		}
+		const block = n as HTMLElement;
+		if (cmd === 'h1' || cmd === 'h2') {
+			const h = document.createElement(cmd);
+			while (block.firstChild) h.append(block.firstChild);
+			block.replaceWith(h);
+			placeCaretEnd(h);
+		} else {
+			const list = document.createElement(cmd === 'insertUnorderedList' ? 'ul' : 'ol');
+			const li = document.createElement('li');
+			while (block.firstChild) li.append(block.firstChild);
+			list.append(li);
+			block.replaceWith(list);
+			placeCaretEnd(li);
+		}
+		editor.focus();
+	}
+	// Propósito: el cursor está suelto en el editor: arma el bloque en el caret
+	// y muda la línea actual adentro (para el atajo recién tipeado).
+	const wrapLineAtCaret = (cmd: string) => {
+		const sel = document.getSelection();
+		if (!sel || sel.rangeCount === 0 || !editor) return;
+		const anchor = sel.anchorNode;
+		if (!anchor || anchor.parentNode !== editor) return;
+		const inner = cmd === 'insertUnorderedList' || cmd === 'insertOrderedList' ? document.createElement('li') : null;
+		const box = document.createElement(cmd === 'h1' || cmd === 'h2' ? cmd : cmd === 'insertUnorderedList' ? 'ul' : 'ol');
+		const target = inner ?? box;
+		if (inner) box.append(inner);
+		sel.getRangeAt(0).insertNode(box);
+		let move: Node | null = anchor;
+		while (move && !(move instanceof HTMLElement && /^(H1|H2|P|DIV|UL|OL|BLOCKQUOTE|BR)$/.test(move.tagName))) {
+			const next: Node | null = move.nextSibling;
+			if (move.nodeType === 3 && (move.textContent ?? '') === '') move.parentNode?.removeChild(move);
+			else target.append(move);
+			move = next;
+		}
+		if (target instanceof HTMLElement && target.innerHTML === '') target.append(document.createElement('br'));
+		placeCaretEnd(target);
+	}
+	// Propósito: deja el cursor al final del nodo dado (offset de elemento,
+	// que el navegador respeta aun con el bloque vacío recién creado).
+	const placeCaretEnd = (el: Node) => {
+		const sel = document.getSelection();
+		if (!sel || !editor) return;
+		const range = document.createRange();
+		if (el instanceof HTMLElement && el.childNodes.length === 0) {
+			range.setStart(el, 0);
+			range.collapse(true);
+		} else {
+			range.selectNodeContents(el);
+			range.collapse(false);
+		}
+		sel.removeAllRanges();
+		sel.addRange(range);
+	}
+	// Propósito: dónde empieza la línea actual dentro del nodo de texto.
+	const beforeStartOfLine = (text: string, at: number): number => {
+		const cut = text.lastIndexOf('\n', at - 1);
+		return cut < 0 ? 0 : cut + 1;
 	}
 	// Propósito: H1/H2 alternan con párrafo (el comando nativo no alterna).
 	const toggleBlock = (tag: 'h1' | 'h2') => {
@@ -615,33 +768,33 @@
 	<div>
 		<span class="type-kicker mb-2 block" id="posta-texto-label">Contá qué pasa</span>
 		<div class="border border-ink-300">
-			<div class="flex items-center gap-1 border-b border-ink-200 bg-paper px-2 py-1" role="toolbar" aria-label="Formato">
-				<button type="button" title="Negrita" aria-label="Negrita" onmousedown={(e) => e.preventDefault()}
-				onclick={() => rich('bold')} class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-900">
+			<div class="flex items-center border-b border-ink-200 bg-paper" role="toolbar" aria-label="Formato">
+				<button type="button" title="Negrita" aria-label="Negrita" aria-pressed={fmt.bold} onmousedown={(e) => e.preventDefault()}
+				onclick={() => rich('bold')} class="flex h-11 w-11 items-center justify-center {fmt.bold ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
 					<Icon name="Bold" tamano={20} decorativo />
 				</button>
-				<button type="button" title="Cursiva" aria-label="Cursiva" onmousedown={(e) => e.preventDefault()}
-				onclick={() => rich('italic')} class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-900">
+				<button type="button" title="Cursiva" aria-label="Cursiva" aria-pressed={fmt.italic} onmousedown={(e) => e.preventDefault()}
+				onclick={() => rich('italic')} class="flex h-11 w-11 items-center justify-center {fmt.italic ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
 					<Icon name="Italic" tamano={20} decorativo />
 				</button>
-				<button type="button" title="Título" aria-label="Título" onmousedown={(e) => e.preventDefault()}
-				onclick={() => toggleBlock('h1')} class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-900">
+				<button type="button" title="Título" aria-label="Título" aria-pressed={fmt.h1} onmousedown={(e) => e.preventDefault()}
+				onclick={() => toggleBlock('h1')} class="flex h-11 w-11 items-center justify-center {fmt.h1 ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
 					<Icon name="Heading1" tamano={20} decorativo />
 				</button>
-				<button type="button" title="Subtítulo" aria-label="Subtítulo" onmousedown={(e) => e.preventDefault()}
-				onclick={() => toggleBlock('h2')} class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-900">
+				<button type="button" title="Subtítulo" aria-label="Subtítulo" aria-pressed={fmt.h2} onmousedown={(e) => e.preventDefault()}
+				onclick={() => toggleBlock('h2')} class="flex h-11 w-11 items-center justify-center {fmt.h2 ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
 					<Icon name="Heading2" tamano={20} decorativo />
 				</button>
-				<button type="button" title="Lista con viñetas" aria-label="Lista con viñetas" onmousedown={(e) => e.preventDefault()}
-				onclick={() => rich('insertUnorderedList')} class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-900">
+				<button type="button" title="Lista con viñetas" aria-label="Lista con viñetas" aria-pressed={fmt.ul} onmousedown={(e) => e.preventDefault()}
+				onclick={() => rich('insertUnorderedList')} class="flex h-11 w-11 items-center justify-center {fmt.ul ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
 					<Icon name="List" tamano={20} decorativo />
 				</button>
-				<button type="button" title="Lista numerada" aria-label="Lista numerada" onmousedown={(e) => e.preventDefault()}
-				onclick={() => rich('insertOrderedList')} class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-900">
+				<button type="button" title="Lista numerada" aria-label="Lista numerada" aria-pressed={fmt.ol} onmousedown={(e) => e.preventDefault()}
+				onclick={() => rich('insertOrderedList')} class="flex h-11 w-11 items-center justify-center {fmt.ol ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
 					<Icon name="ListOrdered" tamano={20} decorativo />
 				</button>
 				{#if fotos.length < MAX_FOTOS}
-					<label class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center text-ink-900" title="Foto" aria-label="Foto">
+					<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900" title="Foto" aria-label="Foto">
 						<Icon name="Image" tamano={20} decorativo />
 						<input
 							type="file"
@@ -661,7 +814,7 @@
 						aria-label="Precio"
 						aria-expanded={showPrice}
 						onclick={() => (showPrice = !showPrice)}
-						class="flex min-h-[44px] min-w-[44px] items-center justify-center {showPrice ? 'text-paper bg-ink-900' : 'text-ink-900'}"
+						class="flex h-11 w-11 items-center justify-center {showPrice ? 'text-paper bg-ink-900' : 'text-ink-900'}"
 					>
 						<Icon name="Banknote" tamano={20} decorativo />
 					</button>
@@ -673,12 +826,23 @@
 			<div
 				bind:this={editor}
 				contenteditable="true"
+				tabindex={0}
 				role="textbox"
 				aria-multiline="true"
 				aria-labelledby="posta-texto-label"
 				data-placeholder="Escribí acá…"
-				oninput={syncFromDom}
-				onblur={syncFromDom}
+				oninput={() => {
+					autoMd();
+					syncFromDom();
+					refreshFmt();
+				}}
+				onkeyup={refreshFmt}
+				onkeydown={refreshFmt}
+				onclick={refreshFmt}
+				onblur={() => {
+					syncFromDom();
+					refreshFmt();
+				}}
 				class="rich min-h-48 px-3 py-3 text-body text-ink-900 focus:outline-none empty:before:text-ink-600/50 empty:before:content-[attr(data-placeholder)]"
 			></div>
 		</div>
