@@ -96,6 +96,8 @@ import {
 	requestPhoneChange,
 	ConfirmPhoneChangeContract,
 	confirmPhoneChange,
+	ContactInfoContract,
+	contactInfo,
 	SelfDeleteContract,
 	selfDelete
 } from './modules/auth/account.ts';
@@ -256,6 +258,7 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: ChangePhoneContract, app: changePhone },
 	{ contract: RequestPhoneChangeContract, app: requestPhoneChange },
 	{ contract: ConfirmPhoneChangeContract, app: confirmPhoneChange },
+	{ contract: ContactInfoContract, app: contactInfo },
 	{ contract: SelfDeleteContract, app: selfDelete },
 	{ contract: UpdateProfileContract, app: updateProfile },
 	{ contract: ReadSettingsContract, app: readSettings },

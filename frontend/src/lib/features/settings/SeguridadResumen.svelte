@@ -5,7 +5,7 @@
 	 * sin duplicar formularios; cerrar las demás pide confirmación.
 	 */
 	import { onMount } from 'svelte';
-	import { sessionsApi, type SessionActive } from '$lib/features/auth';
+	import { sessionsApi, accountApi, type SessionActive } from '$lib/features/auth';
 	import { timeAgo } from '$lib/utils/format';
 	import { session } from '$lib/stores/session.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
@@ -14,6 +14,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 
 	let sesiones = $state<SessionActive[]>([]);
+	let contact = $state<Awaited<ReturnType<typeof accountApi.contactInfo>> | null>(null);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 	let cerrando = $state(false);
@@ -26,6 +27,11 @@
 			error = 'No se pudieron cargar las sesiones.';
 		} finally {
 			loading = false;
+		}
+		try {
+			contact = await accountApi.contactInfo();
+		} catch {
+			contact = null;
 		}
 	});
 
@@ -78,15 +84,21 @@
 
 <section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Email">
 	<h2 class="font-display text-lg font-bold text-ink-900">Email</h2>
+	<p class="mt-1 text-body font-bold text-ink-900">{contact?.email ?? '…'}</p>
 	<p class="mt-1 text-body text-ink-600">
-		{#if session.getEmailVerificado()}<span class="font-bold text-green-700"><Icon name="Check" /> Verificado</span>{:else}<a class="font-bold underline" href="/verify">Verificar</a>{/if}
+		{#if (contact?.email_verificado ?? session.getEmailVerificado())}<span class="font-bold text-green-700"><Icon name="Check" /> Verificado</span>{:else}<a class="font-bold underline" href="/verify">Verificar</a>{/if}
 		· <a class="font-bold underline" href="/cuenta">Cambiar</a>
 	</p>
 </section>
 
 <section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Teléfono">
 	<h2 class="font-display text-lg font-bold text-ink-900">Teléfono</h2>
-	<p class="mt-1 text-body text-ink-600"><a class="font-bold underline" href="/verify">Verificar</a> · <a class="font-bold underline" href="/cuenta">Cambiar</a></p>
+	<p class="mt-1 text-body font-bold text-ink-900">{contact?.phone ?? 'Sin teléfono cargado'}</p>
+	<p class="mt-1 text-body text-ink-600">
+		{#if contact?.phone && contact.phone_verificado}<span class="font-bold text-green-700"><Icon name="Check" /> Verificado</span>
+			{:else if contact?.phone}<a class="font-bold underline" href="/verify">Verificar</a>{/if}
+		{#if contact?.phone} · {/if}<a class="font-bold underline" href="/cuenta">{(contact?.phone ? 'Cambiar' : 'Agregar')}</a>
+	</p>
 </section>
 
 <section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Sesiones">

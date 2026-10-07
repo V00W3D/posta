@@ -264,6 +264,54 @@ export const selfDelete = defineEndpoint(SelfDeleteContract, async (ctx, c) => {
 	return { baja: true, dias_restaurar: 30 };
 });
 
+/**
+ * Reads my own contact info: email and phone with verification state.
+ */
+export const ContactInfoContract = {
+	path: '/me/contacto',
+	method: 'GET',
+	summary: 'Read my contact info.',
+	tags: ['auth'],
+	guards: [enforceOrigin, requireSession],
+	I: [],
+	O: v.looseObject({
+		email: v.string(),
+		email_verificado: v.boolean(),
+		phone: v.nullable(v.string()),
+		phone_verificado: v.boolean()
+	}),
+	outcomes: { 200: 'Contacto', 401: 'Sin sesión' },
+	examples: [
+		{
+			title: 'contacto propio',
+			answers: { email: 'juan@test.com', email_verificado: true, phone: null, phone_verificado: false },
+			code: 200
+		}
+	]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering GET /me/contacto.
+ * Mount it with `app.route('/', contactInfo)`.
+ */
+export const contactInfo = defineEndpoint(ContactInfoContract, async (ctx) => {
+	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	const rows = await orm()
+		.select({ email: users.email, vemail: users.vemail, phone: users.phone, vphone: users.vphone })
+		.from(users)
+		.where(eq(users.id, ctx.user.userId))
+		.limit(1);
+	const row = rows[0];
+	if (!row) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	return {
+		email: row.email,
+		email_verificado: row.vemail != null,
+		phone: row.phone,
+		phone_verificado: row.vphone != null
+	};
+});
+
 // Cambio de credenciales propias, antes en services/cuenta.ts.
 
 const EMAIL_CHANGE_SECS = 900;
