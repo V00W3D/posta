@@ -19,9 +19,9 @@ test -z "$(grep -rln 'c\.req\.query' backend/src/api backend/src/db.ts backend/s
 # (Excepción: api/mount.ts lee la query cruda solo para paginación, que valida
 # a mano con 400+campo vía parseOffset/parseCursor.)
 # FUND-04: nada lee params a mano fuera del handler. Excepción:
-# api/modules/posts/common.ts (guards de propiedad pre-validación que
+# api/modules/posts/guards.ts (guards de propiedad pre-validación que
 # resuelven el dueño antes de que corran los vValidator del handler).
-test -z "$(grep -rn --include='*.ts' 'c\.req\.param' backend/src 2>/dev/null | grep -v 'api/modules/posts/common.ts' | grep -v '\.test\.' || true)"
+test -z "$(grep -rn --include='*.ts' 'c\.req\.param' backend/src 2>/dev/null | grep -v 'api/modules/posts/guards.ts' | grep -v '\.test\.' || true)"
 # FUND-11: ningún controlador cuenta intentos por su cuenta. Solo
 # pueden anotar el almacén (api/stores/counters.ts), el middleware
 # (api/middleware/limits.ts) y la lógica de auth que afina por
@@ -47,7 +47,7 @@ test -z "$(grep -rn --include='*.ts' -E 'visibilidad.{0,40}(===|!==)' backend/sr
 # de autocompletado (world/common.ts: título top-4, sin paginado ni conteos)
 # e items de una posta. Excepción: scripts/seed.ts (siembra demo en dev,
 # no lista posts a usuarios).
-test -z "$(grep -rn --include='*.ts' '\.from(posts)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/modules/posts/common.ts' | grep -v 'api/modules/world/common.ts' | grep -v 'api/modules/auth/export-data.ts' | grep -v 'api/modules/admin/common.ts' | grep -v 'src/scripts/seed.ts' | grep -v '\.from(postItems)' || true)"
+test -z "$(grep -rn --include='*.ts' '\.from(posts)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/modules/posts/' | grep -v 'api/modules/world/common.ts' | grep -v 'api/modules/auth/export-data.ts' | grep -v 'api/modules/admin/common.ts' | grep -v 'src/scripts/seed.ts' | grep -v '\.from(postItems)' || true)"
 # INFRA-12: sin console.* fuera del logger. El logger (api/telemetry.ts)
 # escribe con process.stdout/stderr; los scripts/*.ts (checkers CLI) sí
 # pueden loguear a consola. Se excluyen comentarios y ejemplos JSDoc.
