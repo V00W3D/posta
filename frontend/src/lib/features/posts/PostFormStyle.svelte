@@ -33,7 +33,7 @@ MAIN OPERATION: Edita regla/estilo vía binds con preview
 		fuente: PostFont;
 		tinta: PostInk;
 		intensidad: 1 | 2 | 3;
-		title: string;
+		preview: string;
 		ruleOptions: Array<{ value: string; label: string }>;
 		visibilidad: VisibilidadPosta;
 		tengoGrupo: boolean;
@@ -46,7 +46,7 @@ MAIN OPERATION: Edita regla/estilo vía binds con preview
 		fuente = $bindable(),
 		tinta = $bindable(),
 		intensidad = $bindable(2 as 1 | 2 | 3),
-		title,
+		preview,
 		ruleOptions,
 		visibilidad = $bindable('publica' as VisibilidadPosta),
 		tengoGrupo = false
@@ -110,5 +110,5 @@ MAIN OPERATION: Edita regla/estilo vía binds con preview
 			/>
 		</label>
 	</div>
-	<PostPaperPreview {borde} {intensidad} {textura} {fuente} {tinta} titulo={title} />
+	<PostPaperPreview {borde} {intensidad} {textura} {fuente} {tinta} {preview} />
 </div>

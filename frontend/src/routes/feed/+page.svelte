@@ -21,6 +21,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
+import { firstLine } from '$lib/domain/doc';
 	import MemoriaResumen from '$lib/features/world/MemoriaResumen.svelte';
 	import PostExpandido from './PostExpandido.svelte';
 	import PostForm from '$lib/features/posts/PostForm.svelte';
@@ -338,7 +339,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 						<div class="muro">
 							{#each feed as p (p.id)}
 								<article class="muro-item" data-post-id={p.id}>
-									<button type="button" class="sr-only whitespace-normal break-all" onclick={() => irDetalle(p.id)}>Abrir el post «{p.titulo}»</button>
+									<button type="button" class="sr-only whitespace-normal break-all" onclick={() => irDetalle(p.id)}>Abrir el post «{firstLine(p.doc)}»</button>
 									{#if postExpandido === p.id}
 										<div class="detalle-reserva">
 											<PostExpandido postId={p.id} onClose={colapsar} onChange={() => cargarFeed(true)} />

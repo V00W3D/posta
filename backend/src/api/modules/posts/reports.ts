@@ -15,6 +15,7 @@ import * as v from 'valibot';
 import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, REPORT_STATUS, REPORT_REASON, REPORT_OBJECT, REPORT_LIMITS, RESPONSE_TYPES, isResponseType, isCategoryVerb, isPropertyVerb, isPropiedad, isResponseAmount, type ResponseType, type ReportStatus, type ReportReason, type ReportObject } from '../../../contracts/index.ts';
 import { categories, groups, messageReactions, templates, postInteractions, postItems, postMessages, postViews, posts, reports, roles, userAttributes, users, type InteractionType } from '../../../schema.ts';
 import { validateBody, editWithDeadline, deleteOwn } from '../../../api/modules/social/index.ts';
+import { extractText, type Doc } from '../../../contracts/doc.ts';
 import { userOf } from '../../middleware/auth.ts';
 import { visibleTo, type Viewer } from '../../visibility.ts';
 
@@ -217,7 +218,7 @@ export const listReportRows = async (
 		.select({
 			id: reports.id,
 			posta_id: reports.objectId,
-			posta_titulo: posts.title,
+			posta_doc: posts.doc,
 			reporter_id: reports.reporterId,
 			reporter_username: users.username,
 			motivo: reports.reason,
@@ -233,7 +234,12 @@ export const listReportRows = async (
 		.limit(limit)
 		.offset(offset);
 	const count = await orm().select({ total: sql<string>`COUNT(*)`.as('total') }).from(reports).where(and(...conds));
-	return { rows: rows as Record<string, unknown>[], total: String(count[0]?.total ?? '0') };
+	const mapped = rows.map((r) => {
+		const { posta_doc, ...rest } = r as Record<string, unknown> & { posta_doc: unknown };
+		const text = extractText((posta_doc ?? []) as Doc).split('\n')[0]?.slice(0, 120) ?? '';
+		return { ...rest, posta_titulo: text };
+	});
+	return { rows: mapped, total: String(count[0]?.total ?? '0') };
 }
 
 // Fila de reporte por id; ausente es 404. Lo usa PATCH /admin/reports/:id

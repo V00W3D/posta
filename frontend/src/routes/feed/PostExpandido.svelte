@@ -37,6 +37,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import { toast } from '$lib/stores/toast.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import { classifyError } from '$lib/features/errores/clasificar';
+import { firstLine } from '$lib/domain/doc';
 
 	type Props = {
 		postId: string;
@@ -229,7 +230,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 		const ok = await confirmDialog
 			.request({
 				title: 'Borrar post',
-				message: `¿Borrar «${post.titulo}»? Esta acción no se puede deshacer.`,
+				message: `¿Borrar «${firstLine(post.doc)}»? Esta acción no se puede deshacer.`,
 				okLabel: 'Borrar',
 				danger: true
 			})
@@ -264,7 +265,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 		const url = shareUrl(post.id);
 		if (typeof navigator.share === 'function') {
 			try {
-				await navigator.share({ title: post.titulo, url });
+				await navigator.share({ title: firstLine(post.doc), url });
 			} catch {
 				// El usuario cerró el menú: no es un error, no se avisa nada.
 			}

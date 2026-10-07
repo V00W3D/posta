@@ -16,6 +16,7 @@ import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, RE
 import { categories, groups, messageReactions, postVeredictos, templates, postInteractions, postItems, postMessages, postViews, posts, reports, roles, userAttributes, users, type InteractionType } from '../../../schema.ts';
 import { validateBody, editWithDeadline, deleteOwn } from '../../../api/modules/social/index.ts';
 import { SAVED_TYPE, enrichSocial, homeOf, mineReacts, mineResponds, reactCounts, respondCounts, savedSetOf } from './interactions.ts';
+import type { Doc } from '../../../contracts/doc.ts';
 import { viewerOf } from './guards.ts';
 import { recordView } from './interactions.ts';
 import { userOf } from '../../middleware/auth.ts';
@@ -38,10 +39,8 @@ export type PostRow = {
 	grupo_slug: string | null;
 	grupo_name: string | null;
 	categoria: string;
-	titulo: string;
-	cuerpo: string;
+	doc: Doc;
 	tag: string | null;
-	fotos: string[];
 	regla_resolucion: string;
 	resolved: boolean;
 	resolved_by: string | null;
@@ -77,10 +76,8 @@ const feedColumns = () => {
 		grupo_slug: groups.slug,
 		grupo_name: groups.name,
 		categoria: categories.slug,
-		titulo: posts.title,
-		cuerpo: posts.body,
+		doc: posts.doc,
 		tag: posts.tag,
-		fotos: posts.photos,
 		regla_resolucion: posts.resolutionRule,
 		resolved: posts.resolved,
 		resolved_by: posts.resolvedBy,
@@ -215,10 +212,8 @@ export const postJson = (r: PostRow, items: unknown[] = []): Record<string, unkn
 		grupo_slug: r.grupo_slug ?? null,
 		grupo_name: r.grupo_name ?? null,
 		categoria: r.categoria,
-		titulo: r.titulo,
-		cuerpo: r.cuerpo,
+		doc: r.doc,
 		tag: r.tag,
-		fotos: r.fotos ?? [],
 		regla_resolucion: r.regla_resolucion,
 		resolved: r.resolved,
 		resolved_by: (r as PostRow).resolved_by ?? null,
@@ -377,8 +372,7 @@ export const searchPosts = async (
 		const q = `%${f.text.trim()}%`;
 		conds.push(
 			or(
-				ilike(posts.title, q),
-				ilike(posts.body, q),
+				ilike(sql`${posts.doc}::TEXT`, q),
 				ilike(users.username, q),
 				ilike(users.bio, q)
 			)!

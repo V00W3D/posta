@@ -14,6 +14,7 @@
 import * as v from 'valibot';
 import { POST_LIMITS, MESSAGE_LIMITS, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS } from './limites.ts';
 import { ACCOUNT_TYPE, SEX } from './enums.ts';
+import { DocInput } from './doc.ts';
 
 /** Error de regla con campo: el backend lo envuelve en HTTPException 400
  *  (`Datos inválidos: {campo}: {mensaje}`) y el frontend muestra `mensaje`.
@@ -62,6 +63,16 @@ const PostItemInputSchema = v.object({
 	data: v.optional(v.unknown(), {})
 });
 
+/** Optional title: missing or blank means no title; any text asks 3 to 120. */
+export const OptionalTitle = v.pipe(
+	v.string(),
+	v.maxLength(POST_LIMITS.title.max, 'el título debe medir 120 como máximo'),
+	v.check(
+		(t) => t.trim().length === 0 || t.trim().length >= POST_LIMITS.title.min,
+		'el título debe medir 3 a 120 caracteres'
+	)
+);
+
 /** Entrada validada para crear una posta. */
 export const CreatePostInput = v.object({
 	categoria: v.optional(v.pipe(v.string(), v.minLength(1, 'la categoría es obligatoria'))),
@@ -76,21 +87,8 @@ export const CreatePostInput = v.object({
 			)
 		)
 	),
-	titulo: str(
-		POST_LIMITS.title.min,
-		POST_LIMITS.title.max,
-		'el título debe medir 3 a 120 caracteres'
-	),
-	cuerpo: v.optional(
-		v.pipe(v.string(), v.maxLength(POST_LIMITS.cuerpo.max, 'el cuerpo debe medir 2000 como máximo'))
-	),
+	doc: DocInput,
 	tag: v.optional(v.string()),
-	fotos: v.optional(
-		v.pipe(
-			v.array(v.pipe(v.string(), v.check(isHttpUrl, 'cada foto debe ser una URL válida'))),
-			v.maxLength(POST_LIMITS.fotos.max, 'como máximo 6 fotos por posta')
-		)
-	),
 	regla_resolucion: v.optional(v.string()),
 	items: v.optional(v.array(PostItemInputSchema)),
 	estilo: v.optional(v.unknown())
@@ -99,19 +97,8 @@ export const CreatePostInput = v.object({
 /** Entrada validada para editar una posta (todo opcional). */
 export const EditPostInput = v.object({
 	categoria: v.optional(v.pipe(v.string(), v.minLength(1, 'la categoría es obligatoria'))),
-	titulo: v.optional(
-		str(POST_LIMITS.title.min, POST_LIMITS.title.max, 'el título debe medir 3 a 120 caracteres')
-	),
-	cuerpo: v.optional(
-		v.pipe(v.string(), v.maxLength(POST_LIMITS.cuerpo.max, 'el cuerpo debe medir 2000 como máximo'))
-	),
+	doc: v.optional(DocInput),
 	tag: v.optional(v.string()),
-	fotos: v.optional(
-		v.pipe(
-			v.array(v.pipe(v.string(), v.check(isHttpUrl, 'cada foto debe ser una URL válida'))),
-			v.maxLength(POST_LIMITS.fotos.max, 'como máximo 6 fotos por posta')
-		)
-	),
 	precio: v.optional(v.pipe(v.string(), v.maxLength(POST_LIMITS.title.max, 'precio debe medir 1 a 120 caracteres'))),
 	lugar: v.optional(v.pipe(v.string(), v.maxLength(POST_LIMITS.title.max, 'lugar debe medir 1 a 120 caracteres'))),
 	flex_price: v.optional(v.unknown()),

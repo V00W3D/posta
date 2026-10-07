@@ -37,10 +37,10 @@
 	import { http } from '$lib/core/http';
 	import { toast } from '$lib/stores/toast.svelte';
 	import {
-		validateTitulo,
-		validateCuerpo,
-		validateFotos
+		validateDoc
 	} from '$lib/utils/validation';
+	import type { DocBlock } from '$lib/domain/doc';
+	import { extractText, firstLine, imageUrls } from '$lib/domain/doc';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import PostFormContent from '$lib/features/posts/PostFormContent.svelte';
 	import PostFormStyle from '$lib/features/posts/PostFormStyle.svelte';
@@ -82,10 +82,8 @@
 	let category = $state('');
 	/** Propiedades PROP-01 (1 a 3); la categoría legacy deriva de la primera. */
 	let properties: string[] = $state(['aviso']);
-	let title = $state('');
-	let body = $state('');
+	let doc: DocBlock[] = $state([]);
 	let label = $state('');
-	let photos: string[] = $state([]);
 	let regla: ResolutionRule = $state(DEFAULT_RULE);
 	let groupSlug = $state('');
 	let visibilidad: VisibilidadPosta = $state('publica');
@@ -111,10 +109,8 @@
 		const snap = guardarBorrador(borradorKey, {
 			categoria: category,
 			propiedades: properties,
-			titulo: title,
-			cuerpo: body,
+			doc,
 			etiqueta: label,
-			fotos: photos,
 			groupSlug
 		});
 		onSaved?.(snap.guardadoEn);
@@ -125,13 +121,12 @@
 		else if (groupFixed && !groupSlug) groupSlug = groupFixed;
 		else if (mode === 'crear' && borradorKey) {
 			const b = leerBorrador(borradorKey);
-			if (b && (b.titulo || b.cuerpo)) {
+			if (b && (extractText(b.doc).trim() || imageUrls(b.doc).length > 0)) {
 				category = b.categoria || category;
-				title = b.titulo;
-				body = b.cuerpo;
+			properties = b.propiedades?.length ? [...b.propiedades] : properties;
+			doc = [...b.doc];
 				label = b.etiqueta;
-				photos = [...(b.fotos ?? [])];
-				groupSlug = b.groupSlug;
+			groupSlug = b.groupSlug;
 			}
 		}
 		window.addEventListener('posta-guardar-borrador', guardarYa);
@@ -156,10 +151,7 @@
 	const precargar = (p: Post) => {
 		properties = p.propiedades?.length ? [...p.propiedades] : [PROPERTY_BY_SLUG[p.categoria] ?? 'aviso'];
 		category = p.categoria;
-		title = p.titulo;
-		body = p.cuerpo ?? '';
-		label = p.tag ?? '';
-		photos = [...(p.fotos ?? [])];
+		doc = [...(p.doc ?? [])];
 		regla = p.regla_resolucion;
 		groupSlug = p.grupo_slug ?? '';
 		visibilidad = (p.visibilidad as VisibilidadPosta) ?? 'publica';
@@ -184,10 +176,9 @@
 	let primerCambio = $state(true);
 	$effect(() => {
 		const sucio =
-			title.trim() !== '' ||
-			body.trim() !== '' ||
+			extractText(doc).trim() !== '' ||
+			imageUrls(doc).length > 0 ||
 			label.trim() !== '' ||
-			photos.length > 0 ||
 			groupSlug.trim() !== '';
 		onModified?.(sucio);
 		if (!onChange && !borradorKey) return;
@@ -197,10 +188,8 @@
 			author_username: initial?.author_username ?? 'vos',
 			categoria: category,
 			propiedades: properties,
-			titulo: title || 'Título de la posta',
-			cuerpo: body,
+			doc: [...doc, ...(((extras.foto ?? '').trim() && imageUrls(doc).length === 0) ? [{ id: `b${Date.now().toString(36)}`, type: 'image', data: { url: (extras.foto ?? '').trim() } } as DocBlock] : [])],
 			tag: label || null,
-			fotos: [...photos, ...((extras.foto ?? '').trim() ? [(extras.foto ?? '').trim() as string] : [])].slice(0, 6),
 			regla_resolucion: regla,
 			resolved: false,
 			created_at: initial?.created_at ?? new Date().toISOString(),
@@ -218,10 +207,8 @@
 			const snap = guardarBorrador(borradorKey, {
 				categoria: category,
 				propiedades: properties,
-				titulo: title,
-				cuerpo: body,
+				doc,
 				etiqueta: label,
-				fotos: photos,
 				groupSlug
 			});
 			onSaved?.(snap.guardadoEn);
@@ -300,17 +287,16 @@
 
 	const publish = (event: SubmitEvent) => {
 		event.preventDefault();
-		// Foto de la plantilla: si el fijo está vacío, se hereda.
+		// Foto de la plantilla: si el doc no trae imagen, se hereda.
 		const templatePhoto = (extras.foto ?? '').trim();
-		if (photos.length === 0 && templatePhoto) photos = [templatePhoto];
+			if (templatePhoto && imageUrls(doc).length === 0) {
+				doc = [...doc, { id: `b${Date.now().toString(36)}`, type: 'image', data: { url: templatePhoto } }];
+			}
 		if (properties.length === 0) {
 			falla('Elegí al menos una propiedad');
 			return;
 		}
-		const invalido =
-			validateTitulo(title) ??
-			validateCuerpo(body) ??
-			validateFotos(photos);
+		const invalido = validateDoc(doc);
 		if (invalido) {
 			falla(invalido);
 			return;
@@ -318,10 +304,8 @@
 		const status: PostFormState = {
 			categoria: category,
 			propiedades: properties,
-			titulo: title,
-			cuerpo: body,
+			doc,
 			etiqueta: label,
-			fotos: photos,
 			regla,
 			grupo_slug: groupSlug.trim(),
 			visibilidad,
@@ -354,10 +338,8 @@
 		bind:category={category}
 		{properties}
 		onProperties={onPropertiesChange}
-		bind:title
-		bind:body={body}
+		bind:doc
 		bind:label
-		bind:photos={photos}
 		bind:groupSlug
 		bind:flexPrecio
 		bind:extras
@@ -372,7 +354,7 @@
 		bind:fuente
 		bind:tinta
 		bind:intensidad
-		{title}
+		preview={firstLine(doc)}
 		{ruleOptions}
 		bind:visibilidad
 		tengoGrupo={(groupFixed ?? groupSlug).trim() !== ''}

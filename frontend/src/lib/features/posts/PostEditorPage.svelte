@@ -23,6 +23,7 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 	import { haceCuanto } from '$lib/features/posts/borrador';
 	import { toast } from '$lib/stores/toast.svelte';
 	import type { Post } from '$lib/domain/post';
+	import { extractText, imageUrls } from '$lib/domain/doc';
 
 	type Props = {
 		mode: 'crear' | 'editar';
@@ -57,12 +58,12 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 	);
 
 	const tituloPagina = $derived(mode === 'editar' ? 'EDITAR POSTA' : 'PUBLICAR UNA POSTA');
-	// Propósito: el Publicar de cabecera se habilita con lo mínimo (categoría+título);
+	// Propósito: el Publicar de cabecera se habilita con lo mínimo (categoría+contenido);
 	// la validación completa vive en PostForm y avisa por campo.
 	const faltaRazon = (v: Post | null): string | null => {
 		if (!v || !v.categoria) return 'Falta la categoría';
-		const t = v.titulo.trim();
-		if (!t || t === 'Título de la posta') return 'Falta el título';
+		const t = extractText(v.doc ?? []).trim();
+		if (!t && imageUrls(v.doc ?? []).length === 0) return 'Falta el contenido';
 		return null;
 	}
 	let falta = $derived(faltaRazon(vista));

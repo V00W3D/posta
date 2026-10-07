@@ -253,8 +253,8 @@
 			<Button variant="secondary" onclick={() => (demoBloquear = true)}>Bloquear</Button>
 			<CompartirModal
 				bind:open={demoCompartir}
-				titulo="Posta de ejemplo"
-				cuerpo="Vista previa de cómo se ve la posta al compartirlo."
+				preview="Posta de ejemplo"
+				excerpt="Vista previa de cómo se ve la posta al compartirla."
 				enlace={shareUrl('demo-123', 'https://posta.example')}
 			/>
 			<BloquearModal

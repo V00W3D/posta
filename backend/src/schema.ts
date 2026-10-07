@@ -187,11 +187,10 @@ export const posts = pgTable(
 			.references(() => categories.id),
 		// PROP-10: 1 a 4 propiedades (reemplaza a la categoría).
 		propiedades: text('propiedades').array().notNull(),
-		title: text('titulo').notNull(),
-		body: text('cuerpo').notNull().default(''),
+		// Creador de documentos: el contenido es una lista de bloques.
+		doc: jsonb('doc').notNull().default([]),
+		docVersion: integer('doc_version').notNull().default(1),
 		tag: text('tag'),
-		// POST-22: galería de hasta 6 fotos (antes una sola columna `foto`).
-		photos: text('fotos').array().notNull().default([]),
 		resolutionRule: text('regla_resolucion').notNull().default('expira'),
 		resolved: boolean('resolved').notNull().default(false),
 		resolvedBy: uuid('resolved_by').references(() => users.id, { onDelete: 'set null' }),

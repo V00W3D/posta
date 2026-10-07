@@ -7,7 +7,9 @@ MAIN OPERATION: Ninguna propia; se abre/cierra con bind:open del padre.
 <script lang="ts">
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import GaleriaFotos from '$lib/features/posts/GaleriaFotos.svelte';
+	import DocRender from '$lib/features/posts/DocRender.svelte';
 	import PostDetails from '$lib/features/posts/PostDetails.svelte';
+	import { imageUrls, firstLine } from '$lib/domain/doc';
 	import { safeFormatDate } from '$lib/utils/format';
 	import { verboResolver } from '$lib/domain/post';
 	import type { Post } from '$lib/domain/post';
@@ -21,9 +23,10 @@ MAIN OPERATION: Ninguna propia; se abre/cierra con bind:open del padre.
 	let { post, open = $bindable(false), meetupText = null }: Props = $props();
 </script>
 
-	<Modal bind:open={open} title={post.titulo}>
+	<Modal bind:open={open} title={firstLine(post.doc)}>
 		<div class="flex flex-col gap-4" aria-label="Detalle de la posta">
-			<GaleriaFotos photos={post.fotos} title={post.titulo} />
+			<GaleriaFotos photos={imageUrls(post.doc)} title={firstLine(post.doc)} />
+			<DocRender doc={post.doc} />
 			<PostDetails items={post.items ?? []} />
 			{#if meetupText}
 				<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Encuentro fijado">

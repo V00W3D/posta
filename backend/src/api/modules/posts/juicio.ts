@@ -6,6 +6,7 @@
 // no responde o no hay quorum, devuelve silencio honesto (juez stub).
 // MAIN OPERATION: judgeVoices() → saveJudgment() → refreshVerdict().
 import { and, desc, eq, sql } from 'drizzle-orm';
+import { extractText, type Doc } from '../../../contracts/doc.ts';
 import { orm } from '../../../db.ts';
 import { chatJuicios, conversations, messageReactions, postInteractions, postJuicios, postMessages, postVeredictos, posts, userReputation } from '../../../schema.ts';
 
@@ -61,10 +62,10 @@ type BatchAnswer = {
 };
 
 /** Símbolo exportado `judgeVoices`. Pregunta a Laya; silencio si falla o no hay quorum. */
-export const judgeVoices = async (postId: string, title: string, voices: Voice[]): Promise<{ judgment: Judgment; judge: Judge }> => {
+export const judgeVoices = async (postId: string, text: string, voices: Voice[]): Promise<{ judgment: Judgment; judge: Judge }> => {
 	const votes = voices.length;
 	if (votes < QUORUM) return { judgment: { kind: 'silencio', votes, content: {}, confidence: 0, reasons: [`solo ${votes} voces (quorum ${QUORUM})`] }, judge: 'stub' };
-	const contenders = parseContenders(title);
+	const contenders = parseContenders(text);
 	const textual = voices.filter((v) => v.text && v.text.trim().length > 0).slice(0, 64);
 	if (textual.length < QUORUM) return { judgment: { kind: 'silencio', votes, content: {}, confidence: 0, reasons: ['voces sin texto para clasificar'] }, judge: 'stub' };
 	try {
@@ -77,7 +78,7 @@ export const judgeVoices = async (postId: string, title: string, voices: Voice[]
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({
-				states: textual.map((v) => ({ body: `${title}\n${v.text}` })),
+				states: textual.map((v) => ({ body: `${text}\n${v.text}` })),
 				questions: { postura: { type: 'choice', instructions: '¿Qué postura toma este texto frente al post?', criteria } },
 				model: 'multilingual'
 			}),
@@ -244,9 +245,9 @@ const sqlMsgIn = (msgIds: string[]) =>
 
 /** Símbolo exportado `touchPost`. */
 export const touchPost = async (postId: string): Promise<void> => {
-	const [row] = await orm().select({ title: posts.title }).from(posts).where(eq(posts.id, postId)).limit(1);
+	const [row] = await orm().select({ doc: posts.doc }).from(posts).where(eq(posts.id, postId)).limit(1);
 	const voices = await collectVoices(postId);
-	const { judgment, judge } = await judgeVoices(postId, row?.title ?? '', voices);
+	const { judgment, judge } = await judgeVoices(postId, extractText((row?.doc ?? []) as Doc), voices);
 	await saveJudgment(postId, judgment, judge);
 };
 

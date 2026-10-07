@@ -1,14 +1,14 @@
 /**
  * @module validation
- * @description Reglas de validación del form. Los números salen de
- *              `POST_LIMITS` y los esquemas de cuenta/perfil de
+ * @description Reglas de validación del form. Los esquemas de cuenta/perfil de
  *              `$lib/contracts` (misma regla y mensaje que la API).
  *              Cada función retorna `null` si es válido, o string de error.
  *              Incluye `passwordChecks`, la única fuente de la fortaleza
  *              0–5 de la contraseña.
  */
 
-import { POST_LIMITS } from '$lib/domain/post';
+import type { DocBlock } from '$lib/domain/doc';
+import { extractText, imageUrls } from '$lib/domain/doc';
 import { ACCOUNT_LIMITS } from '$lib/contracts/limits';
 import { isFieldError } from '$lib/contracts/errors';
 import {
@@ -22,41 +22,15 @@ import {
 } from '$lib/contracts/schemas';
 
 /**
- * Valida que un título de posta tenga la longitud requerida.
+ * Valida que el documento tenga algo: texto o al menos 1 imagen.
  *
- * @param titulo - Título a validar.
- * @returns `null` si es válido, string de error si no lo es.
- *
- * @example
- * ```ts
- * validateTitulo(''); // "El título es obligatorio"
- * validateTitulo('Bici'); // null
- * ```
+ * @param doc - Bloques del documento.
+ * @returns `null` si hay contenido, string de error si está vacío.
  */
-/** Símbolo exportado `validateTitulo`. */
-export const validateTitulo = (titulo: string): string | null => {
-	const trimmed = titulo.trim();
-	const { min, max } = POST_LIMITS.title;
-	if (trimmed.length === 0) return 'El título es obligatorio';
-	if (trimmed.length < min) return `El título debe tener al menos ${min} caracteres`;
-	if (trimmed.length > max) return `El título no puede superar ${max} caracteres`;
-	return null;
-}
-
-/**
- * Valida que el cuerpo de un posta no exceda la longitud máxima.
- *
- * @param cuerpo - Cuerpo a validar (opcional).
- * @returns `null` si es válido, string de error si no lo es.
- */
-/** Símbolo exportado `validateCuerpo`. */
-export const validateCuerpo = (cuerpo: string | undefined): string | null => {
-	if (!cuerpo) return null;
-	const v = cuerpo.trim();
-	if (!v) return null;
-	if (v.length > POST_LIMITS.cuerpo.max)
-		return `El cuerpo no puede superar ${POST_LIMITS.cuerpo.max} caracteres`;
-	return null;
+/** Símbolo exportado `validateDoc`. */
+export const validateDoc = (doc: DocBlock[]): string | null => {
+	if (extractText(doc).trim() || imageUrls(doc).length > 0) return null;
+	return 'Contá algo, poné un título o agregá una foto';
 }
 
 /**
@@ -128,22 +102,6 @@ export const validatePhoto = (foto: string | undefined): string | null => {
 		if (isFieldError(e)) return e.message;
 		throw e;
 	}
-}
-
-/**
- * Valida la galería del form: como mucho 6, cada una URL válida.
- *
- * @param fotos - URLs en orden (ya recortadas o sin recortar).
- * @returns `null` si es válida, string de error si no lo es.
- */
-/** Símbolo exportado `validateFotos`. */
-export const validateFotos = (fotos: string[]): string | null => {
-	if (fotos.length > POST_LIMITS.fotos.max) return `como máximo ${POST_LIMITS.fotos.max} fotos por posta`;
-	for (const foto of fotos) {
-		const mal = validatePhoto(foto);
-		if (mal) return mal;
-	}
-	return null;
 }
 
 /**

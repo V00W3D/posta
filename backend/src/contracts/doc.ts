@@ -1,0 +1,78 @@
+// TYPE: Contract
+// ROLE: Document blocks for posts (piece 1 of the document creator).
+// RESPONSIBILITY: Declaring block shapes plus plain-text extraction for Laya.
+// MAIN OPERATION: DocInput validates the doc; extractText flattens it.
+
+import * as v from 'valibot';
+
+/** Single formatted run inside a text block. */
+/** Símbolo exportado `Span`. */
+export const Span = v.object({
+	text: v.string(),
+	bold: v.optional(v.boolean()),
+	italic: v.optional(v.boolean()),
+	color: v.optional(v.pipe(v.string(), v.maxLength(24))),
+	size: v.optional(v.pipe(v.number(), v.minValue(10), v.maxValue(48))),
+	font: v.optional(v.pipe(v.string(), v.maxLength(48)))
+});
+
+/** One document block: id + type + payload. */
+/** Símbolo exportado `DocBlock`. */
+export const DocBlock = v.variant('type', [
+	v.object({ id: v.string(), type: v.literal('heading'), data: v.object({ text: v.string() }) }),
+	v.object({ id: v.string(), type: v.literal('subheading'), data: v.object({ text: v.string() }) }),
+	v.object({ id: v.string(), type: v.literal('text'), data: v.object({ spans: v.array(Span) }) }),
+	v.object({ id: v.string(), type: v.literal('list'), data: v.object({ ordered: v.boolean(), items: v.array(v.string()) }) }),
+	v.object({ id: v.string(), type: v.literal('quote'), data: v.object({ text: v.string() }) }),
+	v.object({ id: v.string(), type: v.literal('divider'), data: v.object({}) }),
+	v.object({ id: v.string(), type: v.literal('table'), data: v.object({ rows: v.array(v.array(v.string())) }) }),
+	v.object({ id: v.string(), type: v.literal('image'), data: v.object({ url: v.string(), width: v.optional(v.number()), align: v.optional(v.string()) }) }),
+	v.object({ id: v.string(), type: v.literal('video'), data: v.object({ url: v.string(), width: v.optional(v.number()) }) }),
+	v.object({ id: v.string(), type: v.literal('file'), data: v.object({ url: v.string(), name: v.optional(v.string()), size: v.optional(v.number()) }) }),
+	v.object({ id: v.string(), type: v.literal('audio'), data: v.object({ url: v.string(), seconds: v.optional(v.number()) }) }),
+	v.object({ id: v.string(), type: v.literal('date'), data: v.object({ at: v.string(), label: v.optional(v.string()) }) }),
+	v.object({ id: v.string(), type: v.literal('item-ref'), data: v.object({ itemId: v.string() }) }),
+	v.object({ id: v.string(), type: v.literal('poll'), data: v.object({ question: v.string(), options: v.array(v.string()), closesAt: v.optional(v.string()) }) })
+]);
+
+/** Full post document: 1 to 64 blocks. */
+/** Símbolo exportado `DocInput`. */
+export const DocInput = v.pipe(v.array(DocBlock), v.minLength(1), v.maxLength(64));
+
+/** Inferred document type for services. */
+/** Símbolo exportado `Doc`. */
+export type Doc = v.InferOutput<typeof DocInput>;
+
+/** Plain text of a document, for Laya and search. No markup, no URLs. */
+/** Símbolo exportado `extractText`. */
+export const extractText = (doc: Doc): string => {
+	const parts: string[] = [];
+	for (const b of doc) {
+		const d = b.data as Record<string, unknown>;
+		if (b.type === 'text')
+			for (const s of (d['spans'] as v.InferOutput<typeof Span>[])) parts.push(s.text);
+		else if (typeof d['text'] === 'string') parts.push(d['text']);
+		else if (b.type === 'list') parts.push(...(d['items'] as string[]));
+		else if (b.type === 'table')
+			for (const r of (d['rows'] as string[][])) parts.push(r.join(' '));
+		else if (b.type === 'poll') parts.push(d['question'] as string, ...((d['options'] as string[]) ?? []));
+		else if (b.type === 'date' && typeof d['label'] === 'string') parts.push(d['label']);
+	}
+	return parts.map((p) => p.trim()).filter(Boolean).join('\n');
+};
+
+/** True when at least one block carries readable content. */
+/** Símbolo exportado `hasContent`. */
+export const hasContent = (doc: Doc): boolean => extractText(doc).length > 0;
+
+/** URLs of image blocks, for sale rules and media usage. */
+/** Símbolo exportado `imageUrls`. */
+export const imageUrls = (doc: Doc): string[] => {
+	const out: string[] = [];
+	for (const b of doc)
+		if (b.type === 'image') {
+			const u = (b.data as { url: string }).url;
+			if (u.trim()) out.push(u.trim());
+		}
+	return out;
+};

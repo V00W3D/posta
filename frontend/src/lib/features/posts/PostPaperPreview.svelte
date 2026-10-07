@@ -15,10 +15,10 @@
 		textura: PostTexture;
 		fuente: PostFont;
 		tinta: PostInk;
-		titulo: string;
+		preview: string;
 	};
 
-	let { borde, intensidad, textura, fuente, tinta, titulo }: Props = $props();
+	let { borde, intensidad, textura, fuente, tinta, preview }: Props = $props();
 
 	let clip: string | null = $derived(clipFondo(borde, intensidad, 'preview'));
 	let fondo: string = $derived(tintaFondo('preview', textura, tinta));
@@ -32,7 +32,7 @@
 		: ''} background-color: {fondo}; filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--color-ink-900) 18%, transparent));"
 	aria-hidden="true"
 >
-	<p class="preview-titulo">{titulo.trim() || 'Tu título acá'}</p>
+	<p class="preview-titulo">{preview.trim() || 'Tu texto acá'}</p>
 	<p class="mt-1 text-caption text-ink-600">Así se ve tu posta en el feed</p>
 </div>
 

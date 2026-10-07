@@ -7,8 +7,8 @@
 	 * y toast "Enlace copiado". Reutiliza Modal.
 	 *
 	 * @prop {boolean} open - Apertura (bindeable).
-	 * @prop {string} titulo - Título de la posta (vista previa).
-	 * @prop {string} cuerpo - Cuerpo de la posta (vista previa).
+	 * @prop {string} preview - Primera línea del documento (vista previa).
+	 * @prop {string} excerpt - Texto del documento (vista previa).
 	 * @prop {string} enlace - Enlace compartible ya armado.
 	 */
 	import { copiarAlPortapapeles } from '$lib/features/posts';
@@ -18,12 +18,12 @@
 
 	type Props = {
 		open: boolean;
-		titulo: string;
-		cuerpo: string;
+		preview: string;
+		excerpt: string;
 		enlace: string;
 	};
 
-	let { open = $bindable(false), titulo, cuerpo, enlace }: Props = $props();
+	let { open = $bindable(false), preview, excerpt, enlace }: Props = $props();
 
 	let nativoDisponible = $derived(
 		typeof navigator !== 'undefined' && typeof navigator.share === 'function'
@@ -40,7 +40,7 @@
 	// Si falla, no hace nada: el enlace sigue disponible para copiar.
 	const compartirNativo = async () => {
 		try {
-			await navigator.share({ title: titulo, text: cuerpo, url: enlace });
+			await navigator.share({ title: preview, text: excerpt, url: enlace });
 		} catch {
 			// Cancelado por el usuario o sin destino: nada que avisar.
 		}
@@ -50,8 +50,8 @@
 <Modal bind:open title="Compartir" onclose={() => (open = false)}>
 	<div class="flex flex-col gap-3">
 		<blockquote class=" border border-ink-300 bg-paper px-3 py-2">
-			<p class="text-body font-bold text-ink-900">{titulo}</p>
-			<p class="line-clamp-3 text-body text-ink-700">{cuerpo}</p>
+			<p class="text-body font-bold text-ink-900">{preview}</p>
+			<p class="line-clamp-3 text-body text-ink-700">{excerpt}</p>
 		</blockquote>
 		<label class="flex flex-col gap-1 text-body font-bold text-ink-900">
 			Enlace

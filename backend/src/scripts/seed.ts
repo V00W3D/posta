@@ -147,19 +147,25 @@ const seedDemoPosts = async (): Promise<void> => {
 	const authorId = author[0]?.id;
 	if (!authorId) return;
 	const demos = [
-		{ slug: 'venta_oferta', prop: 'mercado', title: 'Demo mercado: bicicleta', body: 'Bici usada en buen estado, se retira por el centro.', photos: ['https://example.com/bici.jpg'], items: [{ key: 'precio', value: '15000' }, { key: 'moneda', value: 'ARS' }] },
-		{ slug: 'ayuda_mutua', prop: 'ayuda', title: 'Demo ayuda: mano con la mudanza', body: 'Busco dos manos el sábado a la mañana.', photos: [], items: [] },
-		{ slug: 'alerta_reporte', prop: 'aviso', title: 'Demo aviso: corte de luz', body: 'Corte programado en el centro hasta las 18.', photos: [], items: [] },
-		{ slug: 'propuesta', prop: 'dialogo', title: 'Demo diálogo: plaza con más árboles', body: '¿Plantamos diez árboles en la plaza este otoño?', photos: [], items: [] }
+		{ slug: 'venta_oferta', prop: 'mercado', heading: 'Demo mercado: bicicleta', lines: ['Bici usada en buen estado, se retira por el centro.'], items: [{ key: 'precio', value: '15000' }, { key: 'moneda', value: 'ARS' }] },
+		{ slug: 'ayuda_mutua', prop: 'ayuda', heading: 'Demo ayuda: mano con la mudanza', lines: ['Busco dos manos el sábado a la mañana.'], items: [] },
+		{ slug: 'alerta_reporte', prop: 'aviso', heading: 'Demo aviso: corte de luz', lines: ['Corte programado en el centro hasta las 18.'], items: [] },
+		{ slug: 'propuesta', prop: 'dialogo', heading: 'Demo diálogo: plaza con más árboles', lines: ['¿Plantamos diez árboles en la plaza este otoño?'], items: [] }
 	];
 	for (const d of demos) {
-		const rows = await db.select({ id: posts.id }).from(posts).where(and(eq(posts.authorId, authorId), eq(posts.title, d.title))).limit(1);
-		let postId = rows[0]?.id;
+		const doc = [
+			{ id: 'a1', type: 'heading', data: { text: d.heading } },
+			{ id: 'a2', type: 'text', data: { spans: d.lines.map((text) => ({ text })) } }
+		];
+		const rows = await db.select({ id: posts.id, doc: posts.doc }).from(posts).where(eq(posts.authorId, authorId));
+		const match = rows.find((r) => JSON.stringify(r.doc).includes(d.heading));
+		let postId = match?.id;
 		if (!postId) {
 			const found = await db.select({ id: categories.id }).from(categories).where(eq(categories.slug, d.slug)).limit(1);
 			const categoryId = found[0]?.id;
 			if (!categoryId) continue;
-			const ins = await db.insert(posts).values({ authorId, categoryId, propiedades: [d.prop], title: d.title, body: d.body, photos: d.photos }).returning({ id: posts.id });
+			const { sql } = await import('drizzle-orm');
+			const ins = await db.insert(posts).values({ authorId, categoryId, propiedades: [d.prop], doc: sql`${JSON.stringify(doc)}::JSONB` }).returning({ id: posts.id });
 			postId = ins[0]?.id;
 			if (!postId) continue;
 		}

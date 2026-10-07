@@ -6,6 +6,7 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { and, desc, eq, inArray, or } from 'drizzle-orm';
+import { extractText, type Doc } from '../../../contracts/doc.ts';
 import { orm } from '../../../db.ts';
 import { chatJuicios, conversations, postVeredictos, posts, userReputation, users } from '../../../schema.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
@@ -36,10 +37,10 @@ export const getMemoria = defineEndpoint(GetMemoriaContract, async (ctx) => {
 	const settings = (await fetchSettings(me)) as { mostrar_memoria?: boolean };
 	if (settings.mostrar_memoria !== true) return { enabled: false };
 
-	const veredictos = await orm()
+	const veredictoRows = await orm()
 		.select({
 			postId: posts.id,
-			title: posts.title,
+			doc: posts.doc,
 			kind: postVeredictos.kind,
 			winner: postVeredictos.winner,
 			percent: postVeredictos.percent,
@@ -88,5 +89,9 @@ export const getMemoria = defineEndpoint(GetMemoriaContract, async (ctx) => {
 		.from(userReputation)
 		.where(eq(userReputation.userId, me));
 
+	const veredictos = veredictoRows.map((v) => ({
+		...v,
+		title: extractText((v.doc ?? []) as Doc).split('\n')[0]?.slice(0, 120) ?? ''
+	}));
 	return { enabled: true, veredictos, tratos, reputacion };
 });

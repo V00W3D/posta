@@ -20,6 +20,8 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import PostChat from '$lib/features/posts/PostChat.svelte';
+import DocRender from '$lib/features/posts/DocRender.svelte';
+import { firstLine } from '$lib/domain/doc';
 	import { safeUrl } from '$lib/utils/format';
 	import type { Post } from '$lib/domain/post';
 
@@ -57,12 +59,12 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 
 <svelte:window onkeydown={onKey} />
 
-<Modal bind:open title={post.titulo} ancho="panoramica">
+<Modal bind:open title={firstLine(post.doc)} ancho="panoramica">
 	<div class="carrusel" class:sin-fotos={urls.length === 0}>
 		<div class="fotos">
 			{#if urls.length > 0}
 				<div class="principal">
-					<img src={urls[i]} alt={`Foto ${i + 1} de ${urls.length} de «${post.titulo}»`} />
+					<img src={urls[i]} alt={`Foto ${i + 1} de ${urls.length} de «${firstLine(post.doc)}»`} />
 					{#if urls.length > 1}
 						<button type="button" class="flecha izq" aria-label="Foto anterior" onclick={() => go(i - 1)}><Icon name="ChevronLeft" tamano={24} /></button>
 						<button type="button" class="flecha der" aria-label="Foto siguiente" onclick={() => go(i + 1)}><Icon name="ChevronRight" tamano={24} /></button>
@@ -94,7 +96,7 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 				<button type="button" role="tab" aria-selected={tab === 'comentarios'} class:active={tab === 'comentarios'} onclick={() => (tab = 'comentarios')}>Comentarios</button>
 			</div>
 			{#if tab === 'post'}
-				<p class="cuerpo">{post.cuerpo}</p>
+				<DocRender doc={post.doc} />
 			{:else}
 				<PostChat {post} hideTitle colapsable={false} />
 			{/if}

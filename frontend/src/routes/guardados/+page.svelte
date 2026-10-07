@@ -16,6 +16,7 @@
 	import { categorias } from '$lib/stores/categories.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
+import { firstLine } from '$lib/domain/doc';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import { ERRORES, caida } from '$lib/voz/messages';
@@ -226,7 +227,7 @@
 								{:else}
 									<div class="dis07-tarjeta">
 										<FeedCard post={{ ...p, guardada: true }} onresolver={() => cargar(true)} onguardar={() => trasGuardar(p)} />
-										<Button variant="ghost" onclick={() => void quitar(p)} aria-label="Quitar «{p.titulo}» de guardados">
+										<Button variant="ghost" onclick={() => void quitar(p)} aria-label="Quitar «{firstLine(p.doc)}» de guardados">
 											<Icon name="BookmarkX" /> Quitar
 										</Button>
 									</div>
@@ -243,7 +244,7 @@
 									{#each pronto as p (p.id)}
 										<li>
 											<a href="/feed?post={p.id}" class="block min-h-[44px] rounded-none border border-ink-200 px-3 py-2 text-body font-semibold text-ink-800 hover:text-brand">
-												{p.titulo}
+												{firstLine(p.doc)}
 											</a>
 										</li>
 									{/each}
@@ -281,7 +282,7 @@
 		<div class="pointer-events-none fixed inset-x-0 bottom-4 z-toast flex flex-col items-center gap-2" role="status" aria-live="polite">
 			{#each quitadas as q (q.post.id)}
 				<div class="pointer-events-auto flex min-h-[44px] items-center gap-3 rounded-none border-2 border-ink-900 bg-ink-900 px-4 py-2 text-body text-paper">
-					<span>Quitada «{q.post.titulo}»</span>
+					<span>Quitada «{firstLine(q.post.doc)}»</span>
 					<button
 						type="button"
 						class="min-h-[44px] cursor-pointer px-2 font-bold underline underline-offset-4"

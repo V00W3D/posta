@@ -19,6 +19,7 @@ import { activePostById, itemsOf, postDetailById, postJson } from './feed-query.
 import { requireAuthorOrGroupRole } from './guards.ts';
 import { templateSchemaOf } from './templates.ts';
 import { normalizeStyle } from './style.ts';
+import { hasContent, imageUrls, type Doc } from '../../../contracts/doc.ts';
 import { userOf } from '../../middleware/auth.ts';
 import { visibleTo, type Viewer } from '../../visibility.ts';
 
@@ -155,10 +156,8 @@ export const coerceBoolean = (nombre: string, v: unknown): boolean => {
 export type CreatePostRaw = {
 	categoria?: string;
 	propiedades?: string[];
-	titulo: string;
-	cuerpo?: string | null;
+	doc: Doc;
 	tag?: string | null;
-	fotos?: string[] | null;
 	regla_resolucion?: string | null;
 	precio?: string | null;
 	lugar?: string | null;
@@ -230,10 +229,10 @@ export const createPostRow = async (
 	const categoria = propiedades.length > 0 ? (PROP_TO_SLUG[propiedades[0]!] ?? 'alerta_reporte') : (raw.categoria ?? '').trim();
 	if (!propiedades.length && !categoria)
 		throw new HTTPException(400, { message: 'Datos inválidos: categoria: la categoría es obligatoria', cause: { field: 'categoria' } });
-	const titulo = raw.titulo.trim();
-	const cuerpo = raw.cuerpo?.trim() || '';
+	const doc = raw.doc;
+	if (!hasContent(doc))
+		throw new HTTPException(400, { message: 'Datos inválidos: doc: la posta está vacía', cause: { field: 'doc' } });
 	const tag = raw.tag?.trim() || null;
-	const photos = Array.isArray(raw.fotos) ? raw.fotos.map((u) => String(u).trim()).filter(Boolean) : [];
 	const regla = raw.regla_resolucion?.trim() || 'expira';
 	if (!['consenso', 'claim', 'expira', 'fija'].includes(regla)) {
 		throw new HTTPException(400, {
@@ -289,8 +288,8 @@ export const createPostRow = async (
 	if (isGroupPost(visibilidad) && !groupId)
 		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: grupo pide publicar en un grupo', cause: { field: 'visibilidad' } });
 	if (categoria === 'venta_oferta') {
-		if (photos.length === 0)
-			throw new HTTPException(400, { message: 'Datos inválidos: fotos: la venta pide al menos 1 foto', cause: { field: 'fotos' } });
+		if (imageUrls(doc).length === 0)
+			throw new HTTPException(400, { message: 'Datos inválidos: doc: la venta pide al menos 1 foto', cause: { field: 'doc' } });
 	}
 	const ins = await orm().transaction(async (tx) => {
 		const head = await tx
@@ -300,10 +299,8 @@ export const createPostRow = async (
 				groupId,
 				categoryId: category.id,
 				propiedades: propiedades.length > 0 ? propiedades : [SLUG_TO_PROP[categoria] ?? 'aviso'],
-				title: titulo,
-				body: cuerpo,
+				doc: sql`${JSON.stringify(doc)}::JSONB`,
 				tag,
-				photos,
 				resolutionRule: regla,
 				expiresAt: regla === 'fija' ? null : sql`now() + interval '30 days'`,
 				price: precio,
@@ -333,7 +330,7 @@ export const createPostRow = async (
 	if (!row) throw new HTTPException(500, { message: 'Error interno del servidor' });
 	log.info(JSON.stringify({ evento: 'posta creada', ...{ postId: (row as { id: string }).id } }));
 	// MED-01: cada foto con id propio se marca usada (INFRA-02 no la purga).
-	for (const photo of photos) {
+	for (const photo of imageUrls(doc)) {
 		const { markMediaUsage, ownMediaId } = await import('../media/common.ts');
 		const mid = ownMediaId(photo);
 		if (mid) await markMediaUsage(mid, `posta:${(row as { id: string }).id}`);
@@ -371,10 +368,8 @@ export const editPost = async (
 	id: string,
 	raw: {
 		categoria?: string;
-		titulo?: string;
-		cuerpo?: string;
+		doc?: Doc;
 		tag?: string | null;
-		fotos?: string[] | null;
 		precio?: string | null;
 		lugar?: string | null;
 		flex_price?: unknown;
@@ -385,10 +380,8 @@ export const editPost = async (
 ): Promise<Record<string, unknown>> => {
 	const keys = [
 		'categoria',
-		'titulo',
-		'cuerpo',
+		'doc',
 		'tag',
-		'fotos',
 		'precio',
 		'lugar',
 		'flex_price',
@@ -415,10 +408,12 @@ export const editPost = async (
 	// Solo las claves enviadas entran al SET (COALESCE de a una, misma semántica cruda).
 	const cambios: Record<string, unknown> = {};
 	if (categoriaId !== null) cambios['categoryId'] = categoriaId;
-	if (raw.titulo !== undefined) cambios['title'] = raw.titulo.trim();
-	if (raw.cuerpo !== undefined) cambios['body'] = raw.cuerpo.trim();
+	if (raw.doc !== undefined) {
+		if (!hasContent(raw.doc))
+			throw new HTTPException(400, { message: 'Datos inválidos: doc: la posta está vacía', cause: { field: 'doc' } });
+		cambios['doc'] = sql`${JSON.stringify(raw.doc)}::JSONB`;
+	}
 	if (raw.tag !== undefined) cambios['tag'] = raw.tag?.trim() || null;
-	if (raw.fotos !== undefined) cambios['photos'] = Array.isArray(raw.fotos) ? raw.fotos.map((u) => String(u).trim()).filter(Boolean) : [];
 	if (raw.precio !== undefined) cambios['price'] = text120('precio', raw.precio);
 	if (raw.lugar !== undefined) cambios['place'] = text120('lugar', raw.lugar);
 	if (raw.flex_price !== undefined) cambios['flexPrice'] = coerceBoolean('flex_price', raw.flex_price);

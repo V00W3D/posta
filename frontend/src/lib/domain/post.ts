@@ -8,13 +8,15 @@
  * @example
  * ```ts
  * import { toPostInput, RULES } from '$lib/domain/post';
- * const input = toPostInput({ categoria, titulo, cuerpo, ... });
+ * const input = toPostInput({ categoria, doc, ... });
  * ```
  */
 
 /** Límites del dominio: duplicados de $lib/contracts (fuente única: backend). */
-export { POST_LIMITS, MESSAGE_LIMITS } from '../contracts/limits.ts';
+export { MESSAGE_LIMITS } from '../contracts/limits.ts';
 
+import type { DocBlock } from '$lib/domain/doc';
+import { imageUrls } from '$lib/domain/doc';
 import { formatPrice } from '$lib/utils/format';
 import { verbsOf, verbsOfProperties } from '../contracts/verbs.ts';
 
@@ -79,7 +81,7 @@ export const esVenta = (categoria: string): boolean => {
 /** Símbolo exportado `validarVenta`. */
 export const validarVenta = (s: PostFormState): string | null => {
 	if (!esVenta(s.categoria)) return null;
-	if (s.fotos.length === 0) return 'La venta pide al menos 1 foto';
+	if (imageUrls(s.doc).length === 0) return 'La venta pide al menos 1 foto';
 	const precio = (s.extras['precio'] ?? '').trim();
 	if (!precio) return 'La venta pide precio: escribí cuánto pedís';
 	const n = Number(precio.replace(/\./g, '').replace(',', '.'));
@@ -213,11 +215,9 @@ export type Post = {
 	categoria: string;
 	/** Propiedades PROP-01 (las manda el backend; vacío en vistas viejas). */
 	propiedades?: string[];
-	titulo: string;
-	cuerpo: string;
+	/** Documento por bloques (pieza 1 del creador). */
+	doc: DocBlock[];
 	tag: string | null;
-	/** URLs de fotos en orden (vacío si la posta no trae imágenes). */
-	fotos: string[];
 	regla_resolucion: ResolutionRule;
 	resolved: boolean;
 	created_at: string;
@@ -338,11 +338,9 @@ export type PostInput = {
 	categoria: string;
 	/** Propiedades PROP-01 (1 a 3). */
 	propiedades?: string[];
-	titulo: string;
-	cuerpo?: string;
+	/** Documento por bloques (el backend exige ≥1 bloque con contenido). */
+	doc: DocBlock[];
 	tag?: string;
-	/** URLs de fotos (máx 6); el backend valida cada URL. */
-	fotos?: string[];
 	regla_resolucion?: ResolutionRule;
 	items?: PostItemInput[];
 	/** Nivel PRIV-03 (se omite si es `publica`, el default del backend). */
@@ -360,10 +358,9 @@ export type PostFormState = {
 	categoria: string;
 	/** Propiedades PROP-01 (1 a 3); la categoría legacy deriva de la primera. */
 	propiedades: string[];
-	titulo: string;
-	cuerpo: string;
+	/** Documento por bloques (pieza 1 del creador). */
+	doc: DocBlock[];
 	etiqueta: string;
-	fotos: string[];
 	regla: ResolutionRule;
 	/** Nivel PRIV-03 elegido en el paso 4 (`publica` por defecto). */
 	visibilidad?: string;
@@ -389,15 +386,11 @@ export const toPostInput = (s: PostFormState, esquema: TemplateItem[] = []): Pos
 	const input: PostInput = {
 		categoria: s.categoria,
 		propiedades: s.propiedades,
-		titulo: s.titulo.trim(),
+		doc: s.doc,
 		regla_resolucion: s.regla
 	};
-	const cuerpo = s.cuerpo.trim();
-	if (cuerpo) input.cuerpo = cuerpo;
 	const etiqueta = s.etiqueta.trim();
 	if (etiqueta) input.tag = etiqueta;
-	const fotos = s.fotos.map((u) => u.trim()).filter(Boolean);
-	if (fotos.length > 0) input.fotos = fotos;
 	const groupSlug = (s.grupo_slug ?? '').trim();
 	if (groupSlug) (input as unknown as Record<string, unknown>).grupo_slug = groupSlug;
 	const visibilidad = (s.visibilidad ?? '').trim();

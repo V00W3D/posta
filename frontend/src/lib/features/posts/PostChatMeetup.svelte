@@ -6,6 +6,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 -->
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
+import { firstLine } from '$lib/domain/doc';
 	/**
 	 * @component PostChatMeetup
 	 * @description Acciones de la charla en ventas (encuentro, precio, cierre).
@@ -128,7 +129,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 		const ok = await confirmDialog
 			.request({
 				title: 'Marcar completada',
-				message: `¿Dar por completa «${post.titulo}»?`,
+				message: `¿Dar por completa «${firstLine(post.doc)}»?`,
 				okLabel: 'Marcar completada'
 			})
 			.catch(() => false);

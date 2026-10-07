@@ -131,8 +131,7 @@ const buildExport = async (userId: string): Promise<Record<string, unknown>> => 
 	const myPostas = await db
 		.select({
 			id: posts.id,
-			titulo: posts.title,
-			cuerpo: posts.body,
+			doc: posts.doc,
 			categoriaId: posts.categoryId,
 			visibilidad: posts.visibility,
 			resolved: posts.resolved,

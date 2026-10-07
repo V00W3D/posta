@@ -7,24 +7,22 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 <script lang="ts">
 	/**
 	 * @component PostFormContent
-	 * @description Sección 01 del alta: categoría, título, cuerpo, etiqueta,
-	 * foto y campos extra de la plantilla. Todo el estado
+	 * @description Sección 01 del alta: documento por bloques, etiqueta,
+	 * grupo y campos extra de la plantilla. Todo el estado
 	 * vive en `PostForm` vía `bind:`; acá solo se dibuja.
 	 */
-	import { POST_LIMITS, CURRENCIES, type TemplateItem } from '$lib/domain/post';
+	import { CURRENCIES, type TemplateItem } from '$lib/domain/post';
+	import type { DocBlock } from '$lib/domain/doc';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Select from '$lib/design-system/primitives/Select.svelte';
-	import Textarea from '$lib/design-system/primitives/Textarea.svelte';
-	import { UploadFotos } from '$lib/features/media';
+	import DocEditor from '$lib/features/posts/DocEditor.svelte';
 
 	type Props = {
 		category: string;
 		properties: string[];
 		onProperties: (next: string[]) => void;
-		title: string;
-		body: string;
+		doc: DocBlock[];
 		label: string;
-		photos: string[];
 		groupSlug: string;
 		flexPrecio: boolean;
 		extras: Record<string, string>;
@@ -37,10 +35,8 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 		category = $bindable(''),
 		properties,
 		onProperties,
-		title = $bindable(''),
-		body = $bindable(''),
+		doc = $bindable([]),
 		label = $bindable(''),
-		photos = $bindable([]),
 		groupSlug = $bindable(''),
 		flexPrecio = $bindable(false),
 		extras = $bindable({}),
@@ -56,19 +52,8 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 	}
 </script>
 
-<p class="type-kicker mb-3" id="paso-1">01 — Contenido</p>
-
-<div class="space-y-4" id="paso-2">
-
-
-	<Input
-		label="Título"
-		bind:value={title}
-		placeholder="Ej.: Bicicleta perdida en la plaza"
-		minlength={POST_LIMITS.title.min}
-		maxlength={POST_LIMITS.title.max}
-		required
-	/>
+<div class="space-y-4">
+	<DocEditor bind:doc />
 
 	{#if groupFixed}
 		<p class=" bg-ink-100 px-3 py-2 text-body font-bold text-ink-900">
@@ -82,17 +67,7 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 		/>
 	{/if}
 
-	<Textarea
-		label="Cuerpo (opcional)"
-		bind:value={body}
-		maxlength={POST_LIMITS.cuerpo.max}
-		rows={4}
-		placeholder="Contá los detalles…"
-	/>
-
 	<Input label="Tag (opcional)" bind:value={label} placeholder="Ej.: urgente" />
-
-	<UploadFotos values={photos} onchange={(urls) => (photos = urls)} />
 
 	{#if category === 'venta_oferta'}
 		<label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-body text-ink-900">

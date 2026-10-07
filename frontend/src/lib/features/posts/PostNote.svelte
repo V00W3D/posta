@@ -20,9 +20,10 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	import PostNoteHeader from '$lib/features/posts/PostNoteHeader.svelte';
 	import PostNoteStats from '$lib/features/posts/PostNoteStats.svelte';
 	import PostNoteDetail from '$lib/features/posts/PostNoteDetail.svelte';
-	import GaleriaFotos from '$lib/features/posts/GaleriaFotos.svelte';
-	import CarruselFotos from '$lib/features/posts/CarruselFotos.svelte';
+		import CarruselFotos from '$lib/features/posts/CarruselFotos.svelte';
 	import PostVerdict from '$lib/features/posts/PostVerdict.svelte';
+import DocRender from '$lib/features/posts/DocRender.svelte';
+import { imageUrls, firstLine } from '$lib/domain/doc';
 	import { safeUrl } from '$lib/utils/format';
 	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
 	import { formatNumber } from '$lib/utils/format';
@@ -161,6 +162,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		carouselOpen = true;
 	};
 	let carouselIndex = $state(0);
+	let carouselPhotos = $state<string[]>([]);
 	let detalleAbierto = $state(false);
 </script>
 
@@ -174,7 +176,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 {:else}
 	<PostPaper id={post.id} estilo={post.estilo}>
 		<article
-			aria-label={`Post de @${post.author_username}: ${post.titulo}`}
+			aria-label={`Post de @${post.author_username}: ${firstLine(post.doc)}`}
 			data-size={size}
 			class="post-zonas {isMine ? 'es-mia' : ''} {isDeleting ? 'borrandose' : ''} {post.resolved
 				? 'resuelta'
@@ -201,43 +203,31 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 				onDetail={() => (detalleAbierto = true)}
 				activeKeyDetail={activeKeyDetail}
 			/>
-			<!-- CI galería + CC texto + CD dato key. -->
+			<!-- Documento por bloques + CD dato key. -->
 			<div class="fila-centro">
 				{#if size === 'mini'}
-					{#if post.fotos.length > 0}
+					{#if imageUrls(post.doc).length > 0}
 						<img
 							class="ci-foto"
-							src={safeUrl(post.fotos[0])}
+							src={safeUrl(imageUrls(post.doc)[0])}
 							alt=""
 							loading="lazy"
 							width={40}
 							height={40}
 						/>
 					{/if}
-				{:else if post.fotos.length > 0}
-					<GaleriaFotos
-						photos={post.fotos}
-						title={post.titulo}
-						onOpen={(i: number) => {
+				{:else}
+					<DocRender
+						doc={post.doc}
+						onPhoto={(urls, i) => {
+							carouselPhotos = urls;
 							carouselIndex = i;
 							carouselOpen = true;
 						}}
 					/>
 				{/if}
 				<div class="cc-texto">
-					<a
-						class="cc-titulo"
-						href={detalleUrl}
-						aria-label={`Abrir el post «${post.titulo}»`}
-						onclick={(e) => {
-							e.preventDefault();
-							openPhoto(0);
-						}}
-					>
-						{post.titulo}
-					</a>
 					{#if size !== 'mini'}
-						<p class="cc-cuerpo">{post.cuerpo}</p>
 						{#each visibleRows as r}
 							<p class="cc-renglon">
 								<span class="cc-etiqueta">{r.label}</span> <span class="cc-valor">{r.value}</span>
@@ -275,11 +265,11 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 				onToggleReaction={onToggleReaction}
 				onComentarios={onComentarios}
 			/>
-			{@render pie?.()}
+			{#if pie}{@render pie()}{/if}
 		</article>
 	</PostPaper>
 	<PostNoteDetail post={post} bind:open={detalleAbierto} meetupText={meetupText} />
-	<CarruselFotos photos={post.fotos} {post} bind:index={carouselIndex} bind:open={carouselOpen} />
+	<CarruselFotos photos={carouselPhotos} {post} bind:index={carouselIndex} bind:open={carouselOpen} />
 {/if}
 
 <style>
@@ -381,6 +371,10 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	}
 	[data-size='completo'] .cc-cuerpo {
 		display: block;
+	}
+	.cc-cuerpo-link {
+		color: inherit;
+		text-decoration: none;
 	}
 	.cc-renglon {
 		min-width: 0;

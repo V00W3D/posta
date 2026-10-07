@@ -6,6 +6,7 @@
 
 import * as v from 'valibot';
 import { isPublicPost } from '../../visibility.ts';
+import { extractText, imageUrls, type Doc } from '../../../contracts/doc.ts';
 import { postDetailById } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
@@ -79,6 +80,8 @@ export const shareCard = defineEndpoint(ShareCardContract, async (ctx, c) => {
 		const t = card(url, destino, 'Posta', 'Esa posta no existe o ya no está vigente.', null, 404);
 		return { status: 404, html: t.html, headers: { 'Cache-Control': 'public, max-age=60' } };
 	}
-	const t = card(url, destino, r.titulo, (r.cuerpo || '').slice(0, 200) || r.titulo, (r.fotos?.[0] ?? null), 200);
+	const texto = extractText((r.doc ?? []) as Doc);
+	const primero = texto.split('\n')[0] ?? 'Posta';
+	const t = card(url, destino, primero.slice(0, 120), texto.slice(0, 200) || primero, (imageUrls((r.doc ?? []) as Doc)[0] ?? null), 200);
 	return { status: 200, html: t.html, headers: { 'Cache-Control': 'public, max-age=300' } };
 });
