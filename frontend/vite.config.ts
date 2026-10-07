@@ -7,5 +7,9 @@ export default defineConfig({
 	plugins: [
 		sveltekit(), // Opciones en svelte.config.js (pasar opciones acá ignora ese archivo)
 		tailwindcss()
-	]
+	],
+	server: {
+		// Solo dev: los medios relativos (/medios/…) los sirve la API.
+		proxy: { '/medios': 'http://localhost:8081' }
+	}
 });

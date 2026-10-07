@@ -60,7 +60,8 @@ export const DocBlock = v.variant('type', [
 			url: v.pipe(v.string(), v.minLength(1), v.maxLength(2048)),
 			title: v.optional(v.pipe(v.string(), v.maxLength(280))),
 			image: v.optional(v.pipe(v.string(), v.maxLength(2048))),
-			site: v.optional(v.pipe(v.string(), v.maxLength(120)))
+			site: v.optional(v.pipe(v.string(), v.maxLength(120))),
+			description: v.optional(v.pipe(v.string(), v.maxLength(280)))
 		})
 	})
 ]);

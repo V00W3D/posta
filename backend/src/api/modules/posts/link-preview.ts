@@ -18,7 +18,7 @@ export const LinkPreviewContract = {
 	tags: ['posts'],
 	guards: [enforceOrigin, requireSession, limit('seguir')],
 	I: [{ from: 'query', schema: v.object({ url: v.pipe(v.string(), v.minLength(1), v.maxLength(2048)) }) }],
-	O: v.looseObject({ url: v.string(), title: v.string(), image: v.string(), site: v.string() }),
+	O: v.looseObject({ url: v.string(), title: v.string(), image: v.string(), site: v.string(), description: v.string() }),
 	outcomes: {
 		200: 'Vista previa',
 		400: 'Datos inválidos',
@@ -29,7 +29,7 @@ export const LinkPreviewContract = {
 		{
 			title: 'preview a page',
 			sends: { url: 'https://example.com/nota' },
-			answers: { url: 'https://example.com/nota', title: 'Nota', image: '', site: 'example.com' },
+			answers: { url: 'https://example.com/nota', title: 'Nota', image: '', site: 'example.com', description: '' },
 			code: 200
 		}
 	]
@@ -94,6 +94,7 @@ export const linkPreview = defineEndpoint(LinkPreviewContract, async (ctx) => {
 	const pick = (v: string): string => v.slice(0, 280);
 	const title = pick(ogOf(html, 'og:title') || /<title[^>]*>([^<]{1,280})<\/title>/i.exec(html)?.[1]?.trim() || site);
 	let image = pick(ogOf(html, 'og:image') || ogOf(html, 'twitter:image'));
+	const description = pick(ogOf(html, 'og:description') || ogOf(html, 'description'));
 	if (image && !/^https?:\/\//i.test(image)) {
 		try {
 			image = new URL(image, target).toString();
@@ -101,5 +102,5 @@ export const linkPreview = defineEndpoint(LinkPreviewContract, async (ctx) => {
 			image = '';
 		}
 	}
-	return { status: 200 as const, body: { url: target.toString(), title, image, site } };
+	return { status: 200 as const, body: { url: target.toString(), title, image, site, description } };
 });

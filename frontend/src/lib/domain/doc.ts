@@ -29,7 +29,7 @@ export type DocBlock =
 	| { id: string; type: 'date'; data: { at: string; label?: string } }
 	| { id: string; type: 'item'; data: { title: string; description?: string; price?: string; currency?: string; photo?: string } }
 	| { id: string; type: 'poll'; data: { question: string; options: string[]; multiple?: boolean; correct?: number; closesAt?: string } }
-	| { id: string; type: 'link'; data: { url: string; title?: string; image?: string; site?: string } };
+	| { id: string; type: 'link'; data: { url: string; title?: string; image?: string; site?: string; description?: string } };
 
 /** Texto plano del doc para previews y Laya: sin marcas ni URLs. */
 /** Símbolo exportado `extractText`. */

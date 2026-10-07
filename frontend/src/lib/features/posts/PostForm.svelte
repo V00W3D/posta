@@ -41,7 +41,7 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import { validateDoc } from '$lib/utils/validation';
 	import { imageUrls } from '$lib/domain/doc';
-	import { subirMedio, displayablePhotoUrl, MAX_FOTOS } from '$lib/features/media';
+	import { subirMedio, MAX_FOTOS } from '$lib/features/media';
 	import { caida } from '$lib/voz/messages';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
@@ -80,7 +80,6 @@
 
 	let visibilidad: VisibilidadPosta = $state('publica');
 	let body = $state('');
-	let fotos: string[] = $state([]);
 	let excluidos: string[] = $state([]);
 	let groupSlug = $state('');
 	let precio = $state('');
@@ -103,14 +102,15 @@
 	const categorySlug = (): string => (mode === 'editar' && initial ? initial.categoria : 'alerta_reporte');
 	const esVentaAhora = (): boolean => esVenta(categorySlug());
 
-	// Propósito: el área escribe body con marcas; el doc se arma al publicar.
-	const removePhoto = (url: string) => {
-		fotos = fotos.filter((f) => f !== url);
+	// Propósito: cuántas fotos-bloque hay en el editor (tope de subida).
+	const photoCount = (): number => {
+		void widgetRev;
+		return editor?.querySelectorAll(':scope > .widget[data-block="image"]').length ?? 0;
 	}
 
 	// Propósito: foto directo del dispositivo (sin pasar por URL).
 	const agregarFotos = async (archivos: File[]) => {
-		for (const archivo of archivos.slice(0, MAX_FOTOS - fotos.length)) {
+		for (const archivo of archivos.slice(0, Math.max(0, MAX_FOTOS - photoCount()))) {
 			if (!/^image\/(jpeg|png|webp)$/.test(archivo.type)) {
 				falla('Elegí imágenes JPEG, PNG o WebP');
 				continue;
@@ -126,7 +126,7 @@
 			});
 			subiendo -= 1;
 			if (!m) continue;
-			fotos = [...fotos, m.url];
+			insertPhoto(m.url);
 		}
 	}
 
@@ -277,6 +277,16 @@
 	// Propósito: SVG de estrella y de cruz (sin glifos baneados por CI).
 	const SVG_STAR = svgEl('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>');
 	const SVG_X = svgEl('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>');
+	// Propósito: más, borrar, varias, quiz, foto y modo (iconografía sin letras).
+	const SVG_PLUS = svgEl('<path d="M5 12h14"/><path d="M12 5v14"/>');
+	const SVG_TRASH = svgEl('<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>');
+	const SVG_MULTI = svgEl('<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>');
+	const SVG_QUIZ = svgEl('<path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>');
+	const SVG_PHOTO = svgEl('<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>');
+	const SVG_FULL = svgEl('<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>');
+	const SVG_MINI = svgEl('<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>');
+	// Propósito: la app detecta URLs pegadas o escritas (http/https).
+	const URL_RE = /^https?:\/\/\S+$/i;
 	// Propósito: botón chico del bloque (siempre type button).
 	const actBtn = (act: string, label: string, title: string, html?: string): HTMLButtonElement => {
 		const b = document.createElement('button');
@@ -298,12 +308,23 @@
 		w.dataset['bid'] = bid;
 		return w;
 	}
-	// Propósito: título chico del bloque (Encuesta, Ítem, Enlace).
-	const kindEl = (label: string): HTMLParagraphElement => {
-		const p = document.createElement('p');
-		p.className = 'w-kind';
-		p.textContent = label;
-		return p;
+	// Propósito: interruptor con icono (apagado claro, prendido negro).
+	const toggleBtn = (act: string, title: string, html: string, on: boolean): HTMLButtonElement => {
+		const b = actBtn(act, '', title, html);
+		if (on) b.classList.add('on');
+		b.setAttribute('aria-pressed', on ? 'true' : 'false');
+		return b;
+	}
+	// Propósito: sincroniza los interruptores con lo guardado en el bloque.
+	const paintToggles = (w: HTMLElement): void => {
+		for (const act of ['multi', 'quiz']) {
+			const b = w.querySelector(`[data-act="${act}"]`) as HTMLElement | null;
+			const on = (act === 'multi' ? w.dataset['multiple'] : w.dataset['quiz']) === '1';
+			if (b) {
+				b.classList.toggle('on', on);
+			b.setAttribute('aria-pressed', on ? 'true' : 'false');
+			}
+		}
 	}
 	// Propósito: fila de opción con estrella de correcta y cruz de borrado.
 	const optionRow = (text = ''): HTMLDivElement => {
@@ -313,17 +334,6 @@
 		f.dataset['poll'] = 'opt';
 		row.append(f, actBtn('star', '', 'Marcar como correcta', SVG_STAR), actBtn('del-opt', '', 'Sacar opción', SVG_X));
 		return row;
-	}
-	// Propósito: casilla con texto (Varias, Quiz).
-	const checkEl = (key: string, label: string, on: boolean): HTMLLabelElement => {
-		const lab = document.createElement('label');
-		lab.className = 'w-check';
-		const box = document.createElement('input');
-		box.type = 'checkbox';
-		box.dataset['poll'] = key;
-		box.checked = on;
-		lab.append(box, document.createTextNode(label));
-		return lab;
 	}
 	// Propósito: pinta las estrellas según la correcta elegida.
 	const paintStars = (w: HTMLElement): void => {
@@ -355,20 +365,25 @@
 		const w = shellEl('poll', bid ?? blockId());
 		const q = fieldEl('Pregunta…', data?.question ?? '');
 		q.dataset['poll'] = 'q';
-		w.append(kindEl('Encuesta'), q);
+		w.appendChild(q);
 		const opts = data?.options?.length ? data.options : ['', ''];
 		for (const o of opts.slice(0, 8)) w.appendChild(optionRow(o));
 		const quiz = data?.correct !== undefined;
-		if (quiz) w.dataset['correct'] = String(data?.correct ?? 0);
+		if (data?.multiple) w.dataset['multiple'] = '1';
+		if (quiz) {
+			w.dataset['quiz'] = '1';
+			w.dataset['correct'] = String(data?.correct ?? 0);
+		}
 		const row = document.createElement('div');
 		row.className = 'w-row';
 		row.append(
-			actBtn('add-opt', '+ Opción', 'Agregar opción'),
-			checkEl('multiple', 'Varias', !!data?.multiple),
-			checkEl('quiz', 'Quiz', quiz),
-			actBtn('drop', 'Sacar', 'Sacar bloque')
+			actBtn('add-opt', '', 'Agregar opción', SVG_PLUS),
+			toggleBtn('multi', 'Varias respuestas', SVG_MULTI, !!data?.multiple),
+			toggleBtn('quiz', 'Quiz: una es correcta', SVG_QUIZ, quiz),
+			actBtn('drop', '', 'Sacar bloque', SVG_TRASH)
 		);
 		w.appendChild(row);
+		paintToggles(w);
 		if (quiz) paintStars(w);
 		placeWidget(w, focus);
 	}
@@ -395,8 +410,9 @@
 		money.append(price, currency);
 		const pick = document.createElement('label');
 		pick.className = 'w-btn';
-		pick.textContent = 'Foto';
+		pick.innerHTML = SVG_PHOTO;
 		pick.title = 'Agregar foto del ítem';
+		pick.setAttribute('aria-label', 'Agregar foto del ítem');
 		const file = document.createElement('input');
 		file.type = 'file';
 		file.accept = 'image/jpeg,image/png,image/webp';
@@ -405,25 +421,79 @@
 		pick.appendChild(file);
 		const row = document.createElement('div');
 		row.className = 'w-row';
-		row.append(pick, actBtn('drop', 'Sacar', 'Sacar bloque'));
-		w.append(kindEl('Ítem'), img, title, desc, money, row);
+		row.append(pick, actBtn('drop', '', 'Sacar bloque', SVG_TRASH));
+		w.append(img, title, desc, money, row);
 		placeWidget(w, focus);
 	}
-	// Propósito: inserta o monta un enlace con su tarjeta ya buscada.
-	const insertLink = (data?: { url: string; title: string; image: string; site: string }, bid?: string, focus = true): void => {
+	// Propósito: inserta o monta un enlace; la tarjeta se busca sola.
+	const insertLink = (url: string, bid?: string, focus = false, known?: { title: string; image: string; site: string; description: string }): void => {
 		if (!editor) return;
 		const w = shellEl('link', bid ?? blockId());
-		const url = fieldEl('Pegá el enlace…', data?.url ?? '');
-		url.dataset['link'] = 'url';
-		const prev = document.createElement('div');
-		prev.className = 'w-prev';
-		prev.hidden = true;
+		w.dataset['url'] = url;
+		w.dataset['mode'] = 'full';
+		const card = document.createElement('div');
+		card.className = 'w-prev w-loading';
 		const row = document.createElement('div');
 		row.className = 'w-row';
-		row.append(actBtn('fetch', 'Ver cómo queda', 'Buscar la vista previa'), actBtn('drop', 'Sacar', 'Sacar bloque'));
-		w.append(kindEl('Enlace'), url, prev, row);
+		row.append(actBtn('mode', '', 'Cambiar tamaño de la tarjeta', SVG_MINI), actBtn('drop', '', 'Sacar bloque', SVG_TRASH));
+		w.append(card, row);
 		placeWidget(w, focus);
-		if (data?.title) paintLinkPreview(w, data);
+		if (known && (known.title || known.site)) paintLinkPreview(w, known);
+		else void doLinkFetch(w);
+	}
+	// Propósito: inserta o monta una foto como bloque al final del texto.
+	const insertPhoto = (url: string, bid?: string): void => {
+		if (!editor || !url) return;
+		const w = shellEl('image', bid ?? blockId());
+		const img = document.createElement('img');
+		img.className = 'w-photo';
+		img.src = url;
+		img.alt = '';
+		const row = document.createElement('div');
+		row.className = 'w-row';
+		row.appendChild(actBtn('drop', '', 'Sacar foto', SVG_TRASH));
+		w.append(img, row);
+		placeWidget(w, false);
+	}
+	// Propósito: la app detecta la URL pegada y arma la tarjeta sola.
+	const onPasteLink = (e: ClipboardEvent): void => {
+		const text = e.clipboardData?.getData('text/plain').trim() ?? '';
+		if (!URL_RE.test(text) || !editor) return;
+		e.preventDefault();
+		insertLink(text, undefined, false);
+		editor.focus();
+	}
+	// Propósito: la app detecta URLs en el texto (solas o entre palabras).
+	const URL_ANY = /https?:\/\/\S+/i;
+	// Propósito: saca la URL del texto dejando el resto intacto.
+	const removeUrlText = (root: Node, url: string): void => {
+		const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+		let node = walker.nextNode() as Text | null;
+		while (node) {
+			const i = node.data.indexOf(url);
+			if (i >= 0) {
+				node.data = (node.data.slice(0, i) + ' ' + node.data.slice(i + url.length)).replace(/ {2,}/g, ' ');
+				break;
+			}
+			node = walker.nextNode() as Text | null;
+		}
+	}
+	// Propósito: convierte la URL escrita o pegada entre texto en tarjeta.
+	const scanBareUrls = (): void => {
+		if (!editor) return;
+		for (const child of [...editor.childNodes]) {
+			if (!(child instanceof HTMLElement) || child.classList.contains('widget')) continue;
+			const m = URL_ANY.exec(child.textContent ?? '');
+			if (!m) continue;
+			const url = m[0].replace(/[.,;:!?)]+$/, '');
+			insertLink(url, undefined, false);
+			removeUrlText(child, m[0]);
+			if ((child.textContent ?? '').trim() === '') {
+				const next = document.createElement('div');
+				next.innerHTML = '<br>';
+				child.replaceWith(next);
+			}
+		}
 	}
 	// Propósito: monta un bloque guardado (borrador o edición) en el editor.
 	const mountWidget = (b: DocBlock): void => {
@@ -442,10 +512,12 @@
 			);
 		else if (b.type === 'link')
 			insertLink(
-				{ url: String(d['url'] ?? ''), title: String(d['title'] ?? ''), image: String(d['image'] ?? ''), site: String(d['site'] ?? '') },
+				String(d['url'] ?? ''),
 				b.id,
-			false
+				false,
+				{ title: String(d['title'] ?? ''), image: String(d['image'] ?? ''), site: String(d['site'] ?? ''), description: String(d['description'] ?? '') }
 			);
+		else if (b.type === 'image') insertPhoto(String(d['url'] ?? ''), b.id);
 	}
 	// Propósito: lee un bloque vivo del DOM (null si está incompleto).
 	const widgetToBlock = (w: HTMLElement): DocBlock | null => {
@@ -455,8 +527,8 @@
 			const question = cleanText(w.querySelector('[data-poll="q"]'));
 			const options = [...w.querySelectorAll('[data-poll="opt"]')].map(cleanText).filter((o) => o !== '');
 			if (!question || options.length < 2) return null;
-			const multiple = (w.querySelector('[data-poll="multiple"]') as HTMLInputElement | null)?.checked === true;
-			const quiz = (w.querySelector('[data-poll="quiz"]') as HTMLInputElement | null)?.checked === true;
+			const multiple = w.dataset['multiple'] === '1';
+			const quiz = w.dataset['quiz'] === '1';
 			const correct = Number(w.dataset['correct'] ?? -1);
 			return { id: bid, type: 'poll', data: { question, options, ...(multiple ? { multiple: true } : {}), ...(quiz && correct >= 0 && correct < options.length ? { correct } : {}) } };
 		}
@@ -470,10 +542,14 @@
 			return { id: bid, type: 'item', data: { title, ...(description ? { description } : {}), ...(price ? { price } : {}), ...(currency ? { currency } : {}), ...(photo ? { photo } : {}) } };
 		}
 		if (kind === 'link') {
-			if (w.dataset['fetched'] !== '1') return null;
-			const url = cleanText(w.querySelector('[data-link="url"]'));
+			const url = w.dataset['url'] ?? '';
 			if (!url) return null;
-			return { id: bid, type: 'link', data: { url, title: w.dataset['title'] ?? '', image: w.dataset['image'] ?? '', site: w.dataset['site'] ?? '' } };
+			return { id: bid, type: 'link', data: { url, title: w.dataset['title'] ?? '', image: w.dataset['image'] ?? '', site: w.dataset['site'] ?? '', description: w.dataset['description'] ?? '' } };
+		}
+		if (kind === 'image') {
+			const src = (w.querySelector(':scope > img') as HTMLImageElement | null)?.currentSrc ?? '';
+			if (!src) return null;
+			return { id: bid, type: 'image', data: { url: src } };
 		}
 		return null;
 	}
@@ -507,49 +583,65 @@
 			} else run.push(child);
 		}
 		flush();
-		for (const url of fotos) out.push({ id: blockId(), type: 'image', data: { url } });
 		return out;
 	}
-	// Propósito: pinta la tarjeta del enlace ya buscado.
-	const paintLinkPreview = (w: HTMLElement, prev: { title: string; image: string; site: string }): void => {
+	// Propósito: pinta la tarjeta del enlace (full: miniatura+descripción; mini: título+sitio).
+	const paintLinkPreview = (w: HTMLElement, prev: { title: string; image: string; site: string; description: string }): void => {
 		w.dataset['fetched'] = '1';
 		w.dataset['title'] = prev.title;
 		w.dataset['image'] = prev.image;
 		w.dataset['site'] = prev.site;
+		w.dataset['description'] = prev.description;
+		if (!prev.image && !prev.description) w.dataset['mode'] = 'mini';
+		paintLinkMode(w);
+	}
+	// Propósito: redibuja la tarjeta según el modo guardado.
+	const paintLinkMode = (w: HTMLElement): void => {
 		const box = w.querySelector(':scope > .w-prev') as HTMLDivElement | null;
+		const modeBtn = w.querySelector('[data-act="mode"]') as HTMLElement | null;
 		if (!box) return;
+		const url = w.dataset['url'] ?? '';
+		const title = w.dataset['title'] ?? '';
+		const image = w.dataset['image'] ?? '';
+		const site = w.dataset['site'] ?? '';
+		const description = w.dataset['description'] ?? '';
+		const full = (w.dataset['mode'] ?? 'full') === 'full';
+		box.classList.remove('w-loading');
 		box.innerHTML = '';
 		box.hidden = false;
-		if (prev.image) {
+		if (full && image) {
 			const img = document.createElement('img');
 			img.className = 'w-thumb';
-			img.src = prev.image;
+		img.src = image;
 		img.alt = '';
 		box.appendChild(img);
 		}
 		const t = document.createElement('p');
 		t.className = 'w-linktitle';
-		t.textContent = prev.title || prev.site;
+		t.textContent = title || site || url;
+		box.appendChild(t);
+		if (full && description) {
+			const d = document.createElement('p');
+		d.className = 'w-linkdesc';
+			d.textContent = description;
+			box.appendChild(d);
+		}
 		const s = document.createElement('p');
 		s.className = 'w-sitename';
-		s.textContent = prev.site;
-		box.append(t, s);
+		s.textContent = site || url;
+		box.appendChild(s);
+		if (modeBtn) modeBtn.innerHTML = full ? SVG_MINI : SVG_FULL;
 		widgetRev += 1;
 	}
-	// Propósito: busca la vista previa del enlace del bloque.
-	const doLinkFetch = async (w: HTMLElement, btn: HTMLButtonElement): Promise<void> => {
-		const url = cleanText(w.querySelector('[data-link="url"]'));
-		if (!url) return;
-		btn.textContent = 'Buscando…';
-		btn.setAttribute('disabled', '');
+	// Propósito: busca sola la vista previa del enlace del bloque.
+	const doLinkFetch = async (w: HTMLElement): Promise<void> => {
+		const url = w.dataset['url'] ?? '';
+		if (!url || !url.startsWith('http')) return;
 		try {
-			const prev = await http.get<{ title: string; image: string; site: string }>(`/enlace/vista?url=${encodeURIComponent(url)}`);
+			const prev = await http.get<{ title: string; image: string; site: string; description: string }>(`/enlace/vista?url=${encodeURIComponent(url)}`);
 			paintLinkPreview(w, prev);
 		} catch {
-			btn.textContent = 'Reintentar';
-		} finally {
-			btn.removeAttribute('disabled');
-			if (btn.textContent === 'Buscando…') btn.textContent = 'Ver cómo queda';
+			paintLinkPreview(w, { title: '', image: '', site: '', description: '' });
 		}
 	}
 	// Propósito: sube la foto del ítem directo al bloque.
@@ -607,14 +699,24 @@
 			const idx = rows.indexOf(btn.closest('.w-opt') as Element);
 			if (idx < 0) return;
 			w.dataset['correct'] = String(idx);
-			const quiz = w.querySelector('[data-poll="quiz"]') as HTMLInputElement | null;
-			if (quiz) quiz.checked = true;
+			w.dataset['quiz'] = '1';
+			paintToggles(w);
 			paintStars(w);
 			widgetRev += 1;
 			return;
 		}
-		if (act === 'fetch') {
-			void doLinkFetch(w, btn as HTMLButtonElement);
+		if (act === 'multi' || act === 'quiz') {
+			const key = act === 'multi' ? 'multiple' : 'quiz';
+			if (w.dataset[key] === '1') delete w.dataset[key];
+			else w.dataset[key] = '1';
+			paintToggles(w);
+			if (act === 'quiz') paintStars(w);
+			widgetRev += 1;
+			return;
+		}
+		if (act === 'mode') {
+			w.dataset['mode'] = (w.dataset['mode'] ?? 'full') === 'full' ? 'mini' : 'full';
+			paintLinkMode(w);
 			return;
 		}
 	}
@@ -856,7 +958,7 @@
 		const snap = guardarBorrador(borradorKey, {
 			categoria: categorySlug(),
 			body,
-			fotos,
+			fotos: imageUrls(collectWidgetBlocks()),
 			visibilidad,
 			groupSlug,
 			ocultos: excluidos,
@@ -875,8 +977,10 @@
 			const b = leerBorrador(borradorKey);
 			if (b && (b.body.trim() || b.fotos.length > 0 || (b.extra ?? []).length > 0)) {
 				body = b.body;
-				fotos = [...b.fotos];
-				pendingWidgets = [...((b.extra ?? []) as DocBlock[])];
+				pendingWidgets = [
+					...b.fotos.map((u) => ({ id: blockId(), type: 'image', data: { url: u } }) as DocBlock),
+					...((b.extra ?? []) as DocBlock[])
+				];
 				if (esVisibilidad(b.visibilidad)) visibilidad = b.visibilidad;
 				groupSlug = b.groupSlug;
 				excluidos = [...b.ocultos];
@@ -905,9 +1009,8 @@
 
 	// Propósito: precarga el composer con la posta a editar.
 	const precargar = (p: Post) => {
-		const living = (p.doc ?? []).filter((b) => b.type === 'poll' || b.type === 'item' || b.type === 'link');
-		body = docToRichText((p.doc ?? []).filter((b) => b.type !== 'poll' && b.type !== 'item' && b.type !== 'link'));
-		fotos = imageUrls(p.doc ?? []);
+		const living = (p.doc ?? []).filter((b) => b.type === 'poll' || b.type === 'item' || b.type === 'link' || b.type === 'image');
+		body = docToRichText((p.doc ?? []).filter((b) => b.type !== 'poll' && b.type !== 'item' && b.type !== 'link' && b.type !== 'image'));
 		pendingWidgets = [...living];
 		const v = (p.visibilidad as VisibilidadPosta) ?? 'publica';
 		visibilidad = esVisibilidad(v) ? v : 'publica';
@@ -930,7 +1033,7 @@
 	let primerCambio = $state(true);
 	$effect(() => {
 		void widgetRev;
-		const sucio = body.trim() !== '' || fotos.length > 0 || groupSlug.trim() !== '' || widgetCount() > 0;
+		const sucio = body.trim() !== '' || groupSlug.trim() !== '' || widgetCount() > 0;
 		onModified?.(sucio);
 		if (!onChange && !borradorKey) return;
 		const doc = collectDoc();
@@ -958,7 +1061,7 @@
 			const snap = guardarBorrador(borradorKey, {
 				categoria: categorySlug(),
 				body,
-				fotos,
+				fotos: imageUrls(collectWidgetBlocks()),
 				visibilidad,
 				groupSlug,
 				ocultos: excluidos,
@@ -1020,7 +1123,7 @@
 
 	const listo = (): boolean => {
 		void widgetRev;
-		return body.trim() !== '' || fotos.length > 0 || widgetCount() > 0;
+		return body.trim() !== '' || widgetCount() > 0;
 	};
 
 	const publish = (event: SubmitEvent) => {
@@ -1048,7 +1151,7 @@
 			extras: {
 				precio: precio.trim(),
 				currency: currency.trim(),
-				foto: fotos[0] ?? ''
+				foto: imageUrls(collectDoc())[0] ?? ''
 			},
 			estilo: { borde: 'recto', intensidad: 1, textura: 'papel', fuente: 'texto', tinta: 'auto' }
 		};
@@ -1192,7 +1295,7 @@
 				onclick={() => rich('insertOrderedList')} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {fmt.ol ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
 					<Icon name="ListOrdered" tamano={20} decorativo />
 				</button>
-				{#if fotos.length < MAX_FOTOS}
+				{#if photoCount() < MAX_FOTOS}
 					<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90" title="Foto" aria-label="Foto">
 						<Icon name="Image" tamano={20} decorativo />
 						<input
@@ -1226,10 +1329,6 @@
 				onclick={() => insertItem()} class="flex h-11 w-11 items-center justify-center text-ink-900 transition-all active:scale-90">
 					<Icon name="Tag" tamano={20} decorativo />
 				</button>
-				<button type="button" title="Enlace" aria-label="Agregar enlace" onmousedown={(e) => e.preventDefault()}
-				onclick={() => insertLink()} class="flex h-11 w-11 items-center justify-center text-ink-900 transition-all active:scale-90">
-					<Icon name="Link2" tamano={20} decorativo />
-				</button>
 				{#if subiendo > 0}
 					<span class="ml-auto px-2 text-body text-ink-600">Subiendo…</span>
 				{/if}
@@ -1247,9 +1346,11 @@
 					if (t?.classList?.contains('w-field') && t.innerHTML === '<br>') t.innerHTML = '';
 					widgetRev += 1;
 					autoMd();
+					scanBareUrls();
 					syncFromDom();
 					refreshFmt();
 				}}
+				onpaste={(e) => onPasteLink(e)}
 				onclick={(e) => {
 					onWidgetAction(e);
 					refreshFmt();
@@ -1262,14 +1363,7 @@
 					if (input?.dataset?.['wphoto']) void widgetFile(input);
 					else widgetRev += 1;
 				}}
-				onfocusout={(e) => {
-					const f = e.target as HTMLElement | null;
-					const w = f?.closest?.('.widget') as HTMLElement | null;
-					if (w && f?.dataset?.['link'] === 'url' && w.dataset['fetched'] !== '1' && cleanText(f) !== '') {
-						const btn = w.querySelector('[data-act="fetch"]') as HTMLButtonElement | null;
-						if (btn) void doLinkFetch(w, btn);
-					}
-				}}
+
 				onkeyup={refreshFmt}
 				onkeydown={refreshFmt}
 				onblur={() => {
@@ -1279,23 +1373,6 @@
 				class="rich min-h-32 cursor-text px-3 py-3 text-body text-ink-900 focus:outline-none empty:before:text-ink-600/50 empty:before:content-[attr(data-placeholder)]"
 			></div>
 		</div>
-		{#if fotos.length > 0}
-			<ul class="mt-2 flex flex-wrap gap-2" aria-label="Fotos agregadas">
-				{#each fotos as url, i (url)}
-					<li class="relative">
-						<img src={displayablePhotoUrl(url)} alt={`Foto ${i + 1}`} class="h-20 w-20 border border-ink-300 object-cover" crossorigin="anonymous" />
-						<button
-							type="button"
-							aria-label={`Quitar foto ${i + 1}`}
-							onclick={() => removePhoto(url)}
-							class="absolute right-0 top-0 flex min-h-[44px] min-w-[44px] items-center justify-center bg-ink-900/70 text-paper"
-						>
-							<Icon name="X" tamano={16} decorativo />
-						</button>
-					</li>
-				{/each}
-			</ul>
-		{/if}
 	</div>
 
 	<!-- 3 · Precio: solo al editar una venta vieja -->
@@ -1386,14 +1463,6 @@
 		padding: 0.625rem;
 		margin: 0.5rem 0;
 	}
-	.rich :global(.w-kind) {
-		margin: 0 0 0.375rem;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		color: var(--color-ink-600);
-	}
 	.rich :global(.w-field) {
 		min-height: 1.75rem;
 		padding: 0.125rem 0;
@@ -1425,13 +1494,13 @@
 	}
 	.rich :global(.w-btn) {
 		display: inline-flex;
-		min-height: 2.75rem;
+		width: 2.75rem;
+		height: 2.75rem;
 		align-items: center;
-		padding: 0 0.75rem;
+		justify-content: center;
 		border: 1px solid var(--color-ink-300);
 		background: var(--color-paper);
-		font-size: 1rem;
-		font-weight: 600;
+		color: var(--color-ink-900);
 		cursor: pointer;
 	}
 	.rich :global(.w-btn[disabled]) {
@@ -1448,14 +1517,6 @@
 	}
 	.rich :global(.w-btn svg) {
 		display: block;
-	}
-	.rich :global(.w-check) {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.375rem;
-		font-size: 1rem;
-		cursor: pointer;
 	}
 	.rich :global(.w-money) {
 		display: flex;
@@ -1490,5 +1551,19 @@
 		margin: 0;
 		font-size: 0.875rem;
 		color: var(--color-ink-600);
+	}
+	.rich :global(.w-linkdesc) {
+		margin: 0.125rem 0;
+		font-size: 0.875rem;
+		color: var(--color-ink-900);
+		overflow-wrap: anywhere;
+	}
+	.rich :global(.w-loading) {
+		min-height: 3.5rem;
+		animation: w-pulso 1.2s ease-in-out infinite;
+	}
+	@keyframes w-pulso {
+		0%, 100% { opacity: 0.35; }
+		50% { opacity: 1; }
 	}
 </style>

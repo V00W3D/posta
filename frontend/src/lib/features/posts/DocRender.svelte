@@ -115,11 +115,12 @@
 				<p class="doc-texto">{poll.question} ({poll.options.length} opciones)</p>
 			{/if}
 		{:else if b.type === 'link'}
-			{@const link = b.data as { url: string; title?: string; image?: string; site?: string }}
+			{@const link = b.data as { url: string; title?: string; image?: string; site?: string; description?: string }}
 			<a class="doc-link" href={link.url} target="_blank" rel="noreferrer">
 				{#if link.image}<img class="doc-link-img" src={link.image} alt="" loading="lazy" />{/if}
 				<span class="doc-link-cuerpo">
 					<span class="doc-link-titulo">{link.title ?? link.url}</span>
+				{#if link.description}<span class="doc-link-desc">{link.description}</span>{/if}
 					{#if link.site}<span class="doc-link-sitio">{link.site}</span>{/if}
 				</span>
 			</a>
@@ -153,4 +154,5 @@
 	.doc-link-cuerpo { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
 	.doc-link-titulo { font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
 	.doc-link-sitio { font-size: 0.8125rem; opacity: 0.7; }
+	.doc-link-desc { font-size: 0.875rem; overflow-wrap: anywhere; }
 </style>
