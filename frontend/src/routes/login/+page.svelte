@@ -125,11 +125,13 @@
 				status = 'credenciales';
 				error = caida('conectar con el servidor, probá de nuevo.');
 			} else {
-				status = 'credenciales';
-				error = ERROR_LOGIN_CREDENCIALES;
 				// CU-UI-03-02: solo la contraseña se vacía y el foco vuelve a ella.
+				// Orden: el focus dispara limpiarError (onfocus), así que el
+				// error se asigna DESPUÉS o el toast/banner salen vacíos.
 				password = '';
 				document.querySelector<HTMLInputElement>('input[name="password"]')?.focus();
+				status = 'credenciales';
+				error = ERROR_LOGIN_CREDENCIALES;
 			}
 			toast.show('error', error);
 			auth.agitar();
