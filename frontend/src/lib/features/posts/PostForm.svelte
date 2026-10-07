@@ -21,6 +21,7 @@
 		esVenta,
 		parseRichText,
 		docToRichText,
+		blockId,
 		toPostInput,
 		validarVenta,
 		validarPlantilla,
@@ -48,7 +49,6 @@
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { onMount } from 'svelte';
 	import { guardarBorrador, leerBorrador, limpiarBorrador, type BorradorPosta } from '$lib/features/posts/borrador';
-	import BlockComposer from '$lib/features/posts/BlockComposer.svelte';
 	import type { DocBlock } from '$lib/domain/doc';
 
 	type Props = {
@@ -93,7 +93,8 @@
 	type Friend = Awaited<ReturnType<typeof worldApi.seguidosDe>>[number];
 	let friends: Friend[] = $state([]);
 	/** Bloques vivos (encuesta, ítem, enlace) que se agregan al doc al publicar. */
-	let extra: DocBlock[] = $state([]);
+	let widgetRev = $state(0);
+	let pendingWidgets: DocBlock[] = $state([]);
 	let loadingFriends = $state(false);
 	let groups: { slug: string; nombre: string; foto: string | null }[] = $state([]);
 	let loadingGroups = $state(false);
@@ -169,6 +170,7 @@
 				return;
 			}
 			if (!(n instanceof HTMLElement)) return;
+			if (n.classList.contains('widget')) return;
 			const tag = n.tagName;
 			if (tag === 'H1') lines.push(`# ${inlineMd(n).trim()}`);
 			else if (tag === 'H2') lines.push(`## ${inlineMd(n).trim()}`);
@@ -249,8 +251,376 @@
 	const syncFromDom = () => {
 		if (editor) body = domToMarkdown(editor);
 	}
+	// Propósito: true si el cursor está adentro de un bloque vivo.
+	const inWidget = (): boolean => {
+		const node = document.getSelection()?.anchorNode;
+		if (!node || !editor) return false;
+		const host = node instanceof HTMLElement ? node : node.parentElement;
+		return !!host?.closest?.('.widget');
+	}
+	// Propósito: cantidad de bloques vivos en el nivel superior del editor.
+	const widgetCount = (): number => editor?.querySelectorAll(':scope > .widget').length ?? 0;
+	// Propósito: texto limpio de un campo editable (sin nbsp de fin).
+	const cleanText = (el: Element | null): string => (el?.textContent ?? '').replace(/\u00a0/g, ' ').trim();
+	// Propósito: campo editable con ejemplo fantasma.
+	const fieldEl = (ph: string, text = ''): HTMLDivElement => {
+		const d = document.createElement('div');
+		d.className = 'w-field';
+		d.contentEditable = 'true';
+		d.dataset['ph'] = ph;
+		d.textContent = text;
+		return d;
+	}
+	// Propósito: envoltorio SVG con el trazo de la app (DIS-05).
+	const svgEl = (inner: string): string =>
+		`<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+	// Propósito: SVG de estrella y de cruz (sin glifos baneados por CI).
+	const SVG_STAR = svgEl('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>');
+	const SVG_X = svgEl('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>');
+	// Propósito: botón chico del bloque (siempre type button).
+	const actBtn = (act: string, label: string, title: string, html?: string): HTMLButtonElement => {
+		const b = document.createElement('button');
+		b.type = 'button';
+		b.className = 'w-btn';
+		b.dataset['act'] = act;
+		if (html) b.innerHTML = html;
+		else b.textContent = label;
+		b.title = title;
+		b.setAttribute('aria-label', title);
+		return b;
+	}
+	// Propósito: cáscara no editable del bloque con su tipo y id.
+	const shellEl = (kind: string, bid: string): HTMLDivElement => {
+		const w = document.createElement('div');
+		w.className = 'widget';
+		w.contentEditable = 'false';
+		w.dataset['block'] = kind;
+		w.dataset['bid'] = bid;
+		return w;
+	}
+	// Propósito: título chico del bloque (Encuesta, Ítem, Enlace).
+	const kindEl = (label: string): HTMLParagraphElement => {
+		const p = document.createElement('p');
+		p.className = 'w-kind';
+		p.textContent = label;
+		return p;
+	}
+	// Propósito: fila de opción con estrella de correcta y cruz de borrado.
+	const optionRow = (text = ''): HTMLDivElement => {
+		const row = document.createElement('div');
+		row.className = 'w-opt';
+		const f = fieldEl('Opción…', text);
+		f.dataset['poll'] = 'opt';
+		row.append(f, actBtn('star', '', 'Marcar como correcta', SVG_STAR), actBtn('del-opt', '', 'Sacar opción', SVG_X));
+		return row;
+	}
+	// Propósito: casilla con texto (Varias, Quiz).
+	const checkEl = (key: string, label: string, on: boolean): HTMLLabelElement => {
+		const lab = document.createElement('label');
+		lab.className = 'w-check';
+		const box = document.createElement('input');
+		box.type = 'checkbox';
+		box.dataset['poll'] = key;
+		box.checked = on;
+		lab.append(box, document.createTextNode(label));
+		return lab;
+	}
+	// Propósito: pinta las estrellas según la correcta elegida.
+	const paintStars = (w: HTMLElement): void => {
+		const want = w.dataset['correct'] ?? '-1';
+		const rows = [...w.querySelectorAll(':scope > .w-opt')];
+		rows.forEach((r, i) => {
+			const star = r.querySelector('[data-act="star"]') as HTMLElement | null;
+		if (star) star.classList.toggle('on', String(i) === want);
+		});
+	}
+	// Propósito: deja el bloque en el editor (en el cursor o al final) y entra al primer campo.
+	const placeWidget = (w: HTMLDivElement, focus: boolean): void => {
+		if (!editor) return;
+		const sel = document.getSelection();
+		let top: Node | null = sel && sel.rangeCount > 0 ? sel.anchorNode : null;
+		while (top && top.parentNode !== editor) top = top.parentNode;
+		if (top && top.parentNode === editor && editor.contains(top)) top.parentNode.insertBefore(w, top.nextSibling);
+		else editor.appendChild(w);
+		widgetRev += 1;
+		if (!focus) return;
+		const first = w.querySelector('.w-field') as HTMLElement | null;
+		first?.focus();
+		if (first) placeCaretEnd(first);
+		w.scrollIntoView({ block: 'nearest' });
+	}
+	// Propósito: inserta o monta una encuesta (datos para borrador/edición).
+	const insertPoll = (data?: { question: string; options: string[]; multiple?: boolean; correct?: number }, bid?: string, focus = true): void => {
+		if (!editor) return;
+		const w = shellEl('poll', bid ?? blockId());
+		const q = fieldEl('Pregunta…', data?.question ?? '');
+		q.dataset['poll'] = 'q';
+		w.append(kindEl('Encuesta'), q);
+		const opts = data?.options?.length ? data.options : ['', ''];
+		for (const o of opts.slice(0, 8)) w.appendChild(optionRow(o));
+		const quiz = data?.correct !== undefined;
+		if (quiz) w.dataset['correct'] = String(data?.correct ?? 0);
+		const row = document.createElement('div');
+		row.className = 'w-row';
+		row.append(
+			actBtn('add-opt', '+ Opción', 'Agregar opción'),
+			checkEl('multiple', 'Varias', !!data?.multiple),
+			checkEl('quiz', 'Quiz', quiz),
+			actBtn('drop', 'Sacar', 'Sacar bloque')
+		);
+		w.appendChild(row);
+		if (quiz) paintStars(w);
+		placeWidget(w, focus);
+	}
+	// Propósito: inserta o monta un ítem con foto y precio opcionales.
+	const insertItem = (data?: { title: string; description: string; price: string; currency: string; photo: string }, bid?: string, focus = true): void => {
+		if (!editor) return;
+		const w = shellEl('item', bid ?? blockId());
+		const img = document.createElement('img');
+		img.className = 'w-photo';
+		img.dataset['item'] = 'photo';
+		img.alt = '';
+		if (data?.photo) img.src = data.photo;
+		else img.hidden = true;
+		const title = fieldEl('Qué es…', data?.title ?? '');
+		title.dataset['item'] = 'title';
+		const desc = fieldEl('Descripción (opcional)…', data?.description ?? '');
+		desc.dataset['item'] = 'description';
+		const price = fieldEl('Precio', data?.price ?? '');
+		price.dataset['item'] = 'price';
+		const currency = fieldEl('$', data?.currency ?? '');
+		currency.dataset['item'] = 'currency';
+		const money = document.createElement('div');
+		money.className = 'w-money';
+		money.append(price, currency);
+		const pick = document.createElement('label');
+		pick.className = 'w-btn';
+		pick.textContent = 'Foto';
+		pick.title = 'Agregar foto del ítem';
+		const file = document.createElement('input');
+		file.type = 'file';
+		file.accept = 'image/jpeg,image/png,image/webp';
+		file.dataset['wphoto'] = '1';
+		file.hidden = true;
+		pick.appendChild(file);
+		const row = document.createElement('div');
+		row.className = 'w-row';
+		row.append(pick, actBtn('drop', 'Sacar', 'Sacar bloque'));
+		w.append(kindEl('Ítem'), img, title, desc, money, row);
+		placeWidget(w, focus);
+	}
+	// Propósito: inserta o monta un enlace con su tarjeta ya buscada.
+	const insertLink = (data?: { url: string; title: string; image: string; site: string }, bid?: string, focus = true): void => {
+		if (!editor) return;
+		const w = shellEl('link', bid ?? blockId());
+		const url = fieldEl('Pegá el enlace…', data?.url ?? '');
+		url.dataset['link'] = 'url';
+		const prev = document.createElement('div');
+		prev.className = 'w-prev';
+		prev.hidden = true;
+		const row = document.createElement('div');
+		row.className = 'w-row';
+		row.append(actBtn('fetch', 'Ver cómo queda', 'Buscar la vista previa'), actBtn('drop', 'Sacar', 'Sacar bloque'));
+		w.append(kindEl('Enlace'), url, prev, row);
+		placeWidget(w, focus);
+		if (data?.title) paintLinkPreview(w, data);
+	}
+	// Propósito: monta un bloque guardado (borrador o edición) en el editor.
+	const mountWidget = (b: DocBlock): void => {
+		const d = b.data as Record<string, unknown>;
+		if (b.type === 'poll')
+			insertPoll(
+				{ question: String(d['question'] ?? ''), options: ((d['options'] as string[]) ?? []).map(String), multiple: d['multiple'] === true, correct: typeof d['correct'] === 'number' ? (d['correct'] as number) : undefined },
+				b.id,
+			false
+			);
+		else if (b.type === 'item')
+			insertItem(
+				{ title: String(d['title'] ?? ''), description: String(d['description'] ?? ''), price: String(d['price'] ?? ''), currency: String(d['currency'] ?? ''), photo: String(d['photo'] ?? '') },
+				b.id,
+			false
+			);
+		else if (b.type === 'link')
+			insertLink(
+				{ url: String(d['url'] ?? ''), title: String(d['title'] ?? ''), image: String(d['image'] ?? ''), site: String(d['site'] ?? '') },
+				b.id,
+			false
+			);
+	}
+	// Propósito: lee un bloque vivo del DOM (null si está incompleto).
+	const widgetToBlock = (w: HTMLElement): DocBlock | null => {
+		const kind = w.dataset['block'];
+		const bid = w.dataset['bid'] ?? blockId();
+		if (kind === 'poll') {
+			const question = cleanText(w.querySelector('[data-poll="q"]'));
+			const options = [...w.querySelectorAll('[data-poll="opt"]')].map(cleanText).filter((o) => o !== '');
+			if (!question || options.length < 2) return null;
+			const multiple = (w.querySelector('[data-poll="multiple"]') as HTMLInputElement | null)?.checked === true;
+			const quiz = (w.querySelector('[data-poll="quiz"]') as HTMLInputElement | null)?.checked === true;
+			const correct = Number(w.dataset['correct'] ?? -1);
+			return { id: bid, type: 'poll', data: { question, options, ...(multiple ? { multiple: true } : {}), ...(quiz && correct >= 0 && correct < options.length ? { correct } : {}) } };
+		}
+		if (kind === 'item') {
+			const title = cleanText(w.querySelector('[data-item="title"]'));
+			if (!title) return null;
+			const description = cleanText(w.querySelector('[data-item="description"]'));
+			const price = cleanText(w.querySelector('[data-item="price"]'));
+			const currency = cleanText(w.querySelector('[data-item="currency"]'));
+			const photo = (w.querySelector('[data-item="photo"]') as HTMLImageElement | null)?.currentSrc ?? '';
+			return { id: bid, type: 'item', data: { title, ...(description ? { description } : {}), ...(price ? { price } : {}), ...(currency ? { currency } : {}), ...(photo ? { photo } : {}) } };
+		}
+		if (kind === 'link') {
+			if (w.dataset['fetched'] !== '1') return null;
+			const url = cleanText(w.querySelector('[data-link="url"]'));
+			if (!url) return null;
+			return { id: bid, type: 'link', data: { url, title: w.dataset['title'] ?? '', image: w.dataset['image'] ?? '', site: w.dataset['site'] ?? '' } };
+		}
+		return null;
+	}
+	// Propósito: bloques vivos completos (borrador y previsualización los usan).
+	const collectWidgetBlocks = (): DocBlock[] => {
+		if (!editor) return [];
+		const out: DocBlock[] = [];
+		for (const w of [...editor.querySelectorAll(':scope > .widget')]) {
+			const b = widgetToBlock(w as HTMLElement);
+			if (b) out.push(b);
+		}
+		return out;
+	}
+	// Propósito: documento en el orden del editor (texto y bloques mezclados).
+	const collectDoc = (): DocBlock[] => {
+		const out: DocBlock[] = [];
+		if (!editor) return out;
+		let run: Node[] = [];
+		const flush = (): void => {
+			if (run.length === 0) return;
+			const tmp = document.createElement('div');
+			for (const n of run) tmp.appendChild(n.cloneNode(true));
+			for (const b of parseRichText(domToMarkdown(tmp), [])) out.push(b);
+			run = [];
+		};
+		for (const child of [...editor.childNodes]) {
+			if (child instanceof HTMLElement && child.classList.contains('widget')) {
+				flush();
+			const b = widgetToBlock(child);
+			if (b) out.push(b);
+			} else run.push(child);
+		}
+		flush();
+		for (const url of fotos) out.push({ id: blockId(), type: 'image', data: { url } });
+		return out;
+	}
+	// Propósito: pinta la tarjeta del enlace ya buscado.
+	const paintLinkPreview = (w: HTMLElement, prev: { title: string; image: string; site: string }): void => {
+		w.dataset['fetched'] = '1';
+		w.dataset['title'] = prev.title;
+		w.dataset['image'] = prev.image;
+		w.dataset['site'] = prev.site;
+		const box = w.querySelector(':scope > .w-prev') as HTMLDivElement | null;
+		if (!box) return;
+		box.innerHTML = '';
+		box.hidden = false;
+		if (prev.image) {
+			const img = document.createElement('img');
+			img.className = 'w-thumb';
+			img.src = prev.image;
+		img.alt = '';
+		box.appendChild(img);
+		}
+		const t = document.createElement('p');
+		t.className = 'w-linktitle';
+		t.textContent = prev.title || prev.site;
+		const s = document.createElement('p');
+		s.className = 'w-sitename';
+		s.textContent = prev.site;
+		box.append(t, s);
+		widgetRev += 1;
+	}
+	// Propósito: busca la vista previa del enlace del bloque.
+	const doLinkFetch = async (w: HTMLElement, btn: HTMLButtonElement): Promise<void> => {
+		const url = cleanText(w.querySelector('[data-link="url"]'));
+		if (!url) return;
+		btn.textContent = 'Buscando…';
+		btn.setAttribute('disabled', '');
+		try {
+			const prev = await http.get<{ title: string; image: string; site: string }>(`/enlace/vista?url=${encodeURIComponent(url)}`);
+			paintLinkPreview(w, prev);
+		} catch {
+			btn.textContent = 'Reintentar';
+		} finally {
+			btn.removeAttribute('disabled');
+			if (btn.textContent === 'Buscando…') btn.textContent = 'Ver cómo queda';
+		}
+	}
+	// Propósito: sube la foto del ítem directo al bloque.
+	const widgetFile = async (input: HTMLInputElement): Promise<void> => {
+		const file = input.files?.[0];
+		input.value = '';
+		if (!file) return;
+		const w = input.closest('.widget') as HTMLElement | null;
+		if (!w) return;
+		try {
+			const done = await subirMedio(file);
+			const img = w.querySelector('[data-item="photo"]') as HTMLImageElement | null;
+			if (img) {
+				img.src = done.url;
+			img.hidden = false;
+			}
+			widgetRev += 1;
+		} catch {
+			toast.show('error', 'No se pudo subir la foto');
+		}
+	}
+	// Propósito: un solo oído para todos los botones del bloque.
+	const onWidgetAction = (e: MouseEvent): void => {
+		const btn = (e.target as HTMLElement | null)?.closest?.('[data-act]') as HTMLElement | null;
+		if (!btn || !editor?.contains(btn)) return;
+		e.preventDefault();
+		const w = btn.closest('.widget') as HTMLElement | null;
+		if (!w) return;
+		const act = btn.dataset['act'];
+		if (act === 'drop') {
+			w.remove();
+			widgetRev += 1;
+			editor.focus();
+			return;
+		}
+		if (act === 'add-opt') {
+			const rows = w.querySelectorAll(':scope > .w-opt');
+			if (rows.length >= 8) return;
+			w.insertBefore(optionRow(), w.querySelector(':scope > .w-row'));
+			widgetRev += 1;
+			const last = w.querySelector(':scope > .w-opt:last-child .w-field') as HTMLElement | null;
+			last?.focus();
+			return;
+		}
+		if (act === 'del-opt') {
+			const rows = [...w.querySelectorAll(':scope > .w-opt')];
+			if (rows.length <= 2) return;
+			btn.closest('.w-opt')?.remove();
+			delete w.dataset['correct'];
+			widgetRev += 1;
+			return;
+		}
+		if (act === 'star') {
+			const rows = [...w.querySelectorAll(':scope > .w-opt')];
+			const idx = rows.indexOf(btn.closest('.w-opt') as Element);
+			if (idx < 0) return;
+			w.dataset['correct'] = String(idx);
+			const quiz = w.querySelector('[data-poll="quiz"]') as HTMLInputElement | null;
+			if (quiz) quiz.checked = true;
+			paintStars(w);
+			widgetRev += 1;
+			return;
+		}
+		if (act === 'fetch') {
+			void doLinkFetch(w, btn as HTMLButtonElement);
+			return;
+		}
+	}
 	// Propósito: aplica el comando al seleccionado y re-deriva las marcas.
 	const rich = (cmd: string, value?: string) => {
+		if ((cmd === 'insertUnorderedList' || cmd === 'insertOrderedList' || cmd === 'formatBlock') && inWidget()) return;
 		editor?.focus();
 		try {
 			document.execCommand('styleWithCSS', false);
@@ -303,7 +673,8 @@
 			[/^[-*]\s$/, 'insertUnorderedList'],
 			[/^1\.\s$/, 'insertOrderedList']
 		];
-		for (const [re, cmd] of headMap) {
+		const inBox = !!node.parentElement?.closest?.('.widget');
+		if (!inBox) for (const [re, cmd] of headMap) {
 			if (!re.test(head)) continue;
 			const range = sel.getRangeAt(0);
 			range.setStart(node, lineStart);
@@ -419,6 +790,7 @@
 	}
 	// Propósito: H1/H2 alternan con párrafo (el comando nativo no alterna).
 	const toggleBlock = (tag: 'h1' | 'h2') => {
+		if (inWidget()) return;
 		try {
 			const cur = document.queryCommandValue('formatBlock').toLowerCase();
 			rich('formatBlock', cur === tag ? 'p' : tag);
@@ -488,7 +860,7 @@
 			visibilidad,
 			groupSlug,
 			ocultos: excluidos,
-			extra: extra as BorradorPosta['extra']
+				extra: collectWidgetBlocks() as BorradorPosta['extra']
 		});
 		onSaved?.(snap.guardadoEn);
 	}
@@ -504,13 +876,15 @@
 			if (b && (b.body.trim() || b.fotos.length > 0 || (b.extra ?? []).length > 0)) {
 				body = b.body;
 				fotos = [...b.fotos];
-				extra = [...((b.extra ?? []) as DocBlock[])];
+				pendingWidgets = [...((b.extra ?? []) as DocBlock[])];
 				if (esVisibilidad(b.visibilidad)) visibilidad = b.visibilidad;
 				groupSlug = b.groupSlug;
 				excluidos = [...b.ocultos];
 			}
 		}
 		paintEditor();
+		for (const w of pendingWidgets) mountWidget(w);
+		pendingWidgets = [];
 		// Fluidez: cursor ya adentro al abrir (solo con mouse; en táctil abriría el teclado solo).
 		if (window.matchMedia?.('(pointer:fine)').matches && editor) {
 			editor.focus();
@@ -531,9 +905,10 @@
 
 	// Propósito: precarga el composer con la posta a editar.
 	const precargar = (p: Post) => {
-		body = docToRichText(p.doc ?? []);
+		const living = (p.doc ?? []).filter((b) => b.type === 'poll' || b.type === 'item' || b.type === 'link');
+		body = docToRichText((p.doc ?? []).filter((b) => b.type !== 'poll' && b.type !== 'item' && b.type !== 'link'));
 		fotos = imageUrls(p.doc ?? []);
-		extra = (p.doc ?? []).filter((b) => b.type === 'poll' || b.type === 'item' || b.type === 'link');
+		pendingWidgets = [...living];
 		const v = (p.visibilidad as VisibilidadPosta) ?? 'publica';
 		visibilidad = esVisibilidad(v) ? v : 'publica';
 		groupSlug = p.grupo_slug ?? '';
@@ -554,10 +929,11 @@
 	// Propósito: autosave silencioso + vista viva para compatibilidad.
 	let primerCambio = $state(true);
 	$effect(() => {
-		const sucio = body.trim() !== '' || fotos.length > 0 || groupSlug.trim() !== '' || extra.length > 0;
+		void widgetRev;
+		const sucio = body.trim() !== '' || fotos.length > 0 || groupSlug.trim() !== '' || widgetCount() > 0;
 		onModified?.(sucio);
 		if (!onChange && !borradorKey) return;
-		const doc = [...parseRichText(body, fotos), ...extra];
+		const doc = collectDoc();
 		const view: Post = {
 			id: initial?.id ?? 'preview',
 			author_id: initial?.author_id ?? '',
@@ -586,7 +962,7 @@
 				visibilidad,
 				groupSlug,
 				ocultos: excluidos,
-				extra: extra as BorradorPosta['extra']
+				extra: collectWidgetBlocks() as BorradorPosta['extra']
 			});
 			onSaved?.(snap.guardadoEn);
 		}
@@ -642,12 +1018,19 @@
 		onInvalid?.(mensaje);
 	}
 
-	const listo = (): boolean => body.trim() !== '' || fotos.length > 0 || extra.length > 0;
+	const listo = (): boolean => {
+		void widgetRev;
+		return body.trim() !== '' || fotos.length > 0 || widgetCount() > 0;
+	};
 
 	const publish = (event: SubmitEvent) => {
 		event.preventDefault();
 		errorMsg = null;
-		const doc = [...parseRichText(body, fotos), ...extra];
+		if (widgetCount() > collectWidgetBlocks().length) {
+			falla('Terminá o sacá el bloque incompleto');
+			return;
+		}
+		const doc = collectDoc();
 		const invalido = validateDoc(doc);
 		if (invalido) {
 			falla('Contá algo o agregá una foto');
@@ -835,6 +1218,18 @@
 						<Icon name="Banknote" tamano={20} decorativo />
 					</button>
 				{/if}
+				<button type="button" title="Encuesta" aria-label="Agregar encuesta" onmousedown={(e) => e.preventDefault()}
+				onclick={() => insertPoll()} class="flex h-11 w-11 items-center justify-center text-ink-900 transition-all active:scale-90">
+					<Icon name="ChartColumn" tamano={20} decorativo />
+				</button>
+				<button type="button" title="Ítem" aria-label="Agregar ítem" onmousedown={(e) => e.preventDefault()}
+				onclick={() => insertItem()} class="flex h-11 w-11 items-center justify-center text-ink-900 transition-all active:scale-90">
+					<Icon name="Tag" tamano={20} decorativo />
+				</button>
+				<button type="button" title="Enlace" aria-label="Agregar enlace" onmousedown={(e) => e.preventDefault()}
+				onclick={() => insertLink()} class="flex h-11 w-11 items-center justify-center text-ink-900 transition-all active:scale-90">
+					<Icon name="Link2" tamano={20} decorativo />
+				</button>
 				{#if subiendo > 0}
 					<span class="ml-auto px-2 text-body text-ink-600">Subiendo…</span>
 				{/if}
@@ -847,14 +1242,36 @@
 				aria-multiline="true"
 				aria-labelledby="posta-texto-label"
 				data-placeholder="Contá qué pasa… (*negrita*, _cursiva_, # título)"
-				oninput={() => {
+				oninput={(e) => {
+					const t = e.target as HTMLElement | null;
+					if (t?.classList?.contains('w-field') && t.innerHTML === '<br>') t.innerHTML = '';
+					widgetRev += 1;
 					autoMd();
 					syncFromDom();
 					refreshFmt();
 				}}
+				onclick={(e) => {
+					onWidgetAction(e);
+					refreshFmt();
+				}}
+				onmousedown={(e) => {
+					if ((e.target as HTMLElement | null)?.closest?.('[data-act]')) e.preventDefault();
+				}}
+				onchange={(e) => {
+					const input = e.target as HTMLInputElement | null;
+					if (input?.dataset?.['wphoto']) void widgetFile(input);
+					else widgetRev += 1;
+				}}
+				onfocusout={(e) => {
+					const f = e.target as HTMLElement | null;
+					const w = f?.closest?.('.widget') as HTMLElement | null;
+					if (w && f?.dataset?.['link'] === 'url' && w.dataset['fetched'] !== '1' && cleanText(f) !== '') {
+						const btn = w.querySelector('[data-act="fetch"]') as HTMLButtonElement | null;
+						if (btn) void doLinkFetch(w, btn);
+					}
+				}}
 				onkeyup={refreshFmt}
 				onkeydown={refreshFmt}
-				onclick={refreshFmt}
 				onblur={() => {
 					syncFromDom();
 					refreshFmt();
@@ -881,10 +1298,7 @@
 		{/if}
 	</div>
 
-	<!-- 3 · Bloques vivos: encuesta/quiz, ítem, enlace (agnósticos a la categoría) -->
-	<BlockComposer bind:blocks={extra} />
-
-	<!-- 4 · Precio: solo al editar una venta vieja -->
+	<!-- 3 · Precio: solo al editar una venta vieja -->
 	{#if esVentaAhora() && showPrice}
 		<div class="grid grid-cols-2 gap-2">
 			<Input
@@ -963,6 +1377,118 @@
 	.rich :global(blockquote) {
 		border-left: 3px solid var(--color-ink-300);
 		padding-left: 0.75rem;
+		color: var(--color-ink-600);
+	}
+	/* Bloques vivos: se ven armados adentro del editor y se editan ahí mismo. */
+	.rich :global(.widget) {
+		border: 1px solid var(--color-ink-300);
+		background: var(--color-paper-raised);
+		padding: 0.625rem;
+		margin: 0.5rem 0;
+	}
+	.rich :global(.w-kind) {
+		margin: 0 0 0.375rem;
+		font-size: 0.8125rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--color-ink-600);
+	}
+	.rich :global(.w-field) {
+		min-height: 1.75rem;
+		padding: 0.125rem 0;
+		border-bottom: 1px dashed var(--color-ink-300);
+		outline: none;
+		overflow-wrap: anywhere;
+	}
+	.rich :global(.w-field:focus) {
+		border-bottom: 1px solid var(--color-brand);
+	}
+	.rich :global(.w-field:empty::before) {
+		content: attr(data-ph);
+		opacity: 0.55;
+	}
+	.rich :global(.w-opt) {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.rich :global(.w-opt .w-field) {
+		flex: 1;
+	}
+	.rich :global(.w-row) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		margin-top: 0.5rem;
+	}
+	.rich :global(.w-btn) {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		padding: 0 0.75rem;
+		border: 1px solid var(--color-ink-300);
+		background: var(--color-paper);
+		font-size: 1rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.rich :global(.w-btn[disabled]) {
+		opacity: 0.5;
+		cursor: wait;
+	}
+	.rich :global(.w-btn.on) {
+		background: var(--color-ink-900);
+		color: var(--color-paper);
+		border-color: var(--color-ink-900);
+	}
+	.rich :global(.w-btn.on svg) {
+		fill: currentColor;
+	}
+	.rich :global(.w-btn svg) {
+		display: block;
+	}
+	.rich :global(.w-check) {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.375rem;
+		font-size: 1rem;
+		cursor: pointer;
+	}
+	.rich :global(.w-money) {
+		display: flex;
+		gap: 0.5rem;
+	}
+	.rich :global(.w-money .w-field) {
+		flex: 1;
+	}
+	.rich :global(.w-photo) {
+		display: block;
+		max-width: 100%;
+		margin-bottom: 0.5rem;
+	}
+	.rich :global(.w-prev) {
+		border: 1px solid var(--color-ink-200);
+		background: var(--color-paper);
+		padding: 0.5rem;
+		margin-top: 0.5rem;
+	}
+	.rich :global(.w-thumb) {
+		display: block;
+		max-width: 100%;
+		margin-bottom: 0.375rem;
+	}
+	.rich :global(.w-linktitle) {
+		margin: 0;
+		font-size: 1rem;
+		font-weight: 700;
+		overflow-wrap: anywhere;
+	}
+	.rich :global(.w-sitename) {
+		margin: 0;
+		font-size: 0.875rem;
 		color: var(--color-ink-600);
 	}
 </style>
