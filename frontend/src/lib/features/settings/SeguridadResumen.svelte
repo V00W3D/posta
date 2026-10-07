@@ -6,6 +6,7 @@
 	 */
 	import { onMount } from 'svelte';
 	import { sessionsApi, type SessionActive } from '$lib/features/auth';
+	import { timeAgo } from '$lib/utils/format';
 	import { session } from '$lib/stores/session.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -16,6 +17,7 @@
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 	let cerrando = $state(false);
+	let cerrandoId = $state<string | null>(null);
 
 	onMount(async () => {
 		try {
@@ -26,6 +28,20 @@
 			loading = false;
 		}
 	});
+
+	// Propósito: cierra una sesión puntual desde la fila; la actual nunca se toca acá.
+	const cerrarFila = async (family: string) => {
+		cerrandoId = family;
+		try {
+			await sessionsApi.cerrarUna(family);
+			sesiones = sesiones.filter((x) => x.family_id !== family);
+			toast.show('success', 'Sesión cerrada');
+		} catch (e) {
+			toast.error(e, 'cerrar la sesión');
+		} finally {
+			cerrandoId = null;
+		}
+	}
 
 	// Propósito: cierra las demás con confirmación; la actual nunca se toca.
 	// Si falla, toast con el motivo y la lista queda igual.
@@ -86,8 +102,14 @@
 		<ul class="mt-2 flex flex-col gap-2 text-body">
 			{#each sesiones.slice(0, 3) as s (s.family_id)}
 				<li class="flex items-center justify-between gap-2">
-					<span>{s.navegador} · {s.sistema} · {s.actual ? 'Este dispositivo' : s.last_seen_at}</span>
-					<a class="font-bold underline" href="/sesiones">Cerrar</a>
+					<span>{s.navegador} · {s.sistema} · {s.actual ? 'Este dispositivo' : `activa ${timeAgo(s.last_seen_at)}`}</span>
+					{#if s.actual}
+						<span class="shrink-0 font-bold text-green-700">En uso</span>
+					{:else}
+						<Button variant="ghost" size="sm" disabled={cerrandoId === s.family_id} onclick={() => void cerrarFila(s.family_id)}>
+							{cerrandoId === s.family_id ? 'Cerrando…' : 'Cerrar'}
+						</Button>
+					{/if}
 				</li>
 			{/each}
 		</ul>

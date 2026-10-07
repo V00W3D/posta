@@ -336,7 +336,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			</ul>
 			<!-- BI: pie del riel con hairline superior, aire simétrico. -->
 			<div class="mt-auto border-t border-ink-200 px-2 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-center">
-				<p class="text-micro text-ink-600">v0.0.1</p>
+				<p class="text-micro text-ink-600">v0.1.0</p>
 			</div>
 		</nav>
 

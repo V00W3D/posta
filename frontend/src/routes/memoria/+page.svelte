@@ -40,12 +40,21 @@
 	};
 
 	onMount(() => {
-		if (!session.getAutenticado()) {
-			error = 'Iniciá sesión para ver tu memoria.';
-			loading = false;
-			return;
-		}
-		void load();
+		let intentos = 0;
+		const esperar = () => {
+			if (!session.getListo() && intentos < 30) {
+				intentos += 1;
+				setTimeout(esperar, 100);
+				return;
+			}
+			if (!session.getAutenticado()) {
+				error = 'Iniciá sesión para ver tu memoria.';
+				loading = false;
+				return;
+			}
+			void load();
+		};
+		esperar();
 	});
 </script>
 

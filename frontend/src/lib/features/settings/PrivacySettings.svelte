@@ -60,31 +60,88 @@
 	{#if loading}
 		<p class="mt-1 text-body text-ink-600">Cargando tus ajustes…</p>
 	{:else if ajustes}
-		<div class="mt-3 flex flex-col gap-3 text-body">
-			<Switch bind:checked={ajustes.laya_off} label="Apagar la IA en todos mis chats" />
-			<Switch bind:checked={ajustes.mostrar_reputacion} label="Mostrar mi reputación de trato en mi perfil" />
-			<Switch bind:checked={ajustes.mostrar_memoria} label="Prender la Memoria (veredictos y tratos que la IA guarda de vos)" />
-			<Switch bind:checked={ajustes.cuenta_privada} label="Cuenta privada (aprobar a quien te sigue)" />
-			<label class="flex flex-col gap-1">
-				¿Quién puede escribirme?
-				<select class=" border px-2 py-1" bind:value={ajustes.mensajes_de}>
-					<option value="todos">Todos</option>
-					<option value="seguidos">Gente que sigo</option>
-					<option value="nadie">Nadie</option>
-				</select>
-			</label>
-			<Switch bind:checked={ajustes.aparece_en_busqueda} label="Aparecer en las búsquedas" />
-			<Switch bind:checked={ajustes.mostrar_foto} label="Mostrar mi foto en mi perfil" />
-			<Switch bind:checked={ajustes.mostrar_bio} label="Mostrar mi bio en mi perfil" />
-			<label class="flex flex-col gap-1">
-				Visibilidad por defecto de mis postas
-				<select class=" border px-2 py-1" bind:value={ajustes.visibilidad_default}>
-					<option value="publica">Pública</option>
-					<option value="seguidores">Seguidores</option>
-					<option value="cercanos">Cercanos</option>
-					<option value="solo_yo">Solo yo</option>
-				</select>
-			</label>
+		<div class="mt-3 flex flex-col gap-4 text-body">
+			<div>
+				<h3 class="font-display text-base font-bold text-ink-900">IA en tus chats</h3>
+				<ul class="mt-2 flex flex-col divide-y divide-ink-200 border border-ink-300 bg-paper">
+					<li class="flex items-center justify-between gap-3 px-3 py-2">
+						<div>
+							<p class="font-bold">Apagar la IA en todos mis chats</p>
+							<p class="text-caption text-ink-600">No clasifica tus directos ni muestra resúmenes ni acuerdos.</p>
+						</div>
+						<Switch bind:checked={ajustes.laya_off} aria-label="Apagar la IA en todos mis chats" />
+					</li>
+					<li class="flex items-center justify-between gap-3 px-3 py-2">
+						<div>
+							<p class="font-bold">Mostrar mi reputación en mi perfil</p>
+							<p class="text-caption text-ink-600">Los demás ven cuántos tratos salieron bien o mal.</p>
+						</div>
+						<Switch bind:checked={ajustes.mostrar_reputacion} aria-label="Mostrar mi reputación en mi perfil" />
+					</li>
+					<li class="flex items-center justify-between gap-3 px-3 py-2">
+						<div>
+							<p class="font-bold">Prender la Memoria</p>
+							<p class="text-caption text-ink-600">Veredictos de tus postas y acuerdos que la IA registra de vos. Solo los ves vos.</p>
+						</div>
+						<Switch bind:checked={ajustes.mostrar_memoria} aria-label="Prender la Memoria" />
+					</li>
+				</ul>
+			</div>
+			<div>
+				<h3 class="font-display text-base font-bold text-ink-900">Tu cuenta</h3>
+				<ul class="mt-2 flex flex-col divide-y divide-ink-200 border border-ink-300 bg-paper">
+					<li class="flex items-center justify-between gap-3 px-3 py-2">
+						<div>
+							<p class="font-bold">Cuenta privada</p>
+							<p class="text-caption text-ink-600">Aprobás a cada persona que te sigue.</p>
+						</div>
+						<Switch bind:checked={ajustes.cuenta_privada} aria-label="Cuenta privada" />
+					</li>
+					<li class="flex items-center justify-between gap-3 px-3 py-2">
+						<div>
+							<p class="font-bold">¿Quién puede escribirme?</p>
+						</div>
+						<select class="border border-ink-300 bg-paper-raised px-2 py-1 text-body" bind:value={ajustes.mensajes_de} aria-label="¿Quién puede escribirme?">
+							<option value="todos">Todos</option>
+							<option value="seguidos">Gente que sigo</option>
+							<option value="nadie">Nadie</option>
+						</select>
+					</li>
+					<li class="flex items-center justify-between gap-3 px-3 py-2">
+						<div>
+							<p class="font-bold">Aparecer en las búsquedas</p>
+							<p class="text-caption text-ink-600">Tu cuenta sale cuando buscan tu nombre.</p>
+						</div>
+						<Switch bind:checked={ajustes.aparece_en_busqueda} aria-label="Aparecer en las búsquedas" />
+					</li>
+					<li class="flex items-center justify-between gap-3 px-3 py-2">
+						<div>
+							<p class="font-bold">Mostrar mi foto</p>
+							<p class="text-caption text-ink-600">Se ve en tu perfil.</p>
+						</div>
+						<Switch bind:checked={ajustes.mostrar_foto} aria-label="Mostrar mi foto" />
+					</li>
+					<li class="flex items-center justify-between gap-3 px-3 py-2">
+						<div>
+							<p class="font-bold">Mostrar mi bio</p>
+							<p class="text-caption text-ink-600">Se ve en tu perfil.</p>
+						</div>
+						<Switch bind:checked={ajustes.mostrar_bio} aria-label="Mostrar mi bio" />
+					</li>
+					<li class="flex items-center justify-between gap-3 px-3 py-2">
+						<div>
+							<p class="font-bold">Visibilidad de mis postas nuevas</p>
+							<p class="text-caption text-ink-600">Quién las ve por defecto.</p>
+						</div>
+						<select class="border border-ink-300 bg-paper-raised px-2 py-1 text-body" bind:value={ajustes.visibilidad_default} aria-label="Visibilidad de mis postas nuevas">
+							<option value="publica">Pública</option>
+							<option value="seguidores">Seguidores</option>
+							<option value="cercanos">Cercanos</option>
+							<option value="solo_yo">Solo yo</option>
+						</select>
+					</li>
+				</ul>
+			</div>
 			<p class="text-body text-ink-600">Los avisos se configuran en <a class="underline" href="/ajustes/avisos">Avisos</a>.</p>
 			{#if error}<p role="alert" class="text-body text-red-700">{error}</p>{/if}
 			<div><Button onclick={guardar} disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar'}</Button></div>
