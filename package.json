@@ -18,7 +18,7 @@
 		"typecheck": "bun --filter 'posta-backend' typecheck && bun --filter 'frontend' check",
 		"lint": "bun --filter 'frontend' lint",
 		"verify": "bun install && bun run typecheck",
-		"docs:code": "bun scripts/check-jsdoc.ts && bun ./node_modules/typedoc/bin/typedoc",
+		"docs:code": "bun scripts/check-jsdoc.ts && bunx --bun typedoc",
 		"quality:duplication": "bunx jscpd backend/src frontend/src",
 		"quality:unused": "bunx knip",
 		"quality:imports": "bun scripts/check-modularity.ts",
