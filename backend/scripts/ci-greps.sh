@@ -71,9 +71,9 @@ test -z "$(grep -rn --include='*.svelte' '<header' frontend/src 2>/dev/null | gr
 test -z "$(grep -rn --include='*.svelte' '<Skeleton' frontend/src 2>/dev/null | grep -v 'primitives/Skeleton.svelte' | grep -v 'primitives/ViewState.svelte' | grep -v 'routes/_diseno/' || true)"
 # RV-17: cero bordes redondeados salvo círculos funcionales (avatar, spinner, Shell).
 test -z "$(grep -rn --include='*.svelte' --include='*.css' 'rounded-' frontend/src 2>/dev/null | grep -v 'rounded-full' | grep -v '\-none' || true)"
-test -z "$(grep -rn --include='*.svelte' --include='*.css' 'border-radius' frontend/src 2>/dev/null | grep -v 'primitives/Skeleton.svelte' | grep -v 'features/posts/PostNote.svelte' | grep -v 'features/posts/PostPaper.svelte' || true)"
+test -z "$(grep -rn --include='*.svelte' --include='*.css' 'border-radius' frontend/src 2>/dev/null | grep -v 'primitives/Skeleton.svelte' | grep -v 'features/posts/PostNote.svelte' | grep -v 'features/posts/PostNoteHeader.svelte' | grep -v 'features/posts/PostPaper.svelte' || true)"
 test -z "$(grep -rln --include='*.svelte' 'rounded-full' frontend/src 2>/dev/null | grep -v 'primitives/Avatar.svelte' | grep -v 'primitives/Button.svelte' | grep -v 'features/nav/Shell.svelte' || true)"
-# RV-17 (chinche de marca + avatar en papelitos): en PostNote/PostPaper solo radius-full.
-test -z "$(grep -rn --include='*.svelte' 'border-radius' frontend/src/lib/features/posts/PostNote.svelte frontend/src/lib/features/posts/PostPaper.svelte 2>/dev/null | grep -v 'var(--radius-full)' || true)"
+# RV-17 (chinche de marca + avatar en papelitos): en PostNote/PostNoteHeader/PostPaper solo radius-full.
+test -z "$(grep -rn --include='*.svelte' 'border-radius' frontend/src/lib/features/posts/PostNote.svelte frontend/src/lib/features/posts/PostNoteHeader.svelte frontend/src/lib/features/posts/PostPaper.svelte 2>/dev/null | grep -v 'var(--radius-full)' || true)"
 # DIS-15 CA-04: el hover del papelito solo cambia box-shadow y translate.
 test -z "$(grep -rn --include='*.svelte' -A3 ':hover' frontend/src/lib/features/posts/PostNote.svelte frontend/src/lib/features/posts/PostPaper.svelte 2>/dev/null | grep -E 'rotate:|filter:|outline:|drop-shadow' | grep -v ': none' || true)"

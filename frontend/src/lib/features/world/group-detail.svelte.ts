@@ -1,11 +1,11 @@
 // TYPE: State
 // ROLE: Estado y red del detalle de grupo (datos, vínculo, miembros, postas).
 // RESPONSIBILITY: Cargar grupo/membresía/miembros/postas y correr acciones con toast.
-// MAIN OPERATION: load() inicial; runAction() envuelve mutaciones con recarga del vínculo.
+// MAIN OPERATION: createGroupDetail(slug) inicial; load() primero; runAction() envuelve mutaciones.
 
 import { goto } from '$app/navigation';
 import type { Post } from '$lib/domain/post';
-import { classifyError } from '$lib/features/errores/clasificar';
+import { classifyError } from '$lib/features/errores';
 import { worldApi } from '$lib/features/world/api';
 import { session } from '$lib/stores/session.svelte';
 import { toast } from '$lib/stores/toast.svelte';
@@ -25,149 +25,162 @@ export const canManageGroup = (membership: Membership, isSiteAdmin: boolean): bo
 	return membership.rol === 'owner' || membership.rol === 'admin';
 };
 
-/** Estado con runas del detalle de un grupo. */
-export class GroupDetail {
-	slug = $state('');
-	group = $state<Group | null>(null);
-	loading = $state(true);
-	notFound = $state(false);
-	netError = $state(false);
-	membership = $state<Membership>(null);
-	members = $state<Member[]>([]);
-	membersForbidden = $state(false);
-	posts = $state<Post[]>([]);
-	loadingPosts = $state(true);
-	hasMore = $state(true);
-	loadingMore = $state(false);
-	acting = $state(false);
-	photo = $state('');
-
-	constructor(slug: string) {
-		this.slug = slug;
-	}
-
-	// Carga grupo + vínculo propio + postas; 404/410 dan pantalla única sin oráculo.
-	async load(): Promise<void> {
-		this.loading = true;
-		this.notFound = false;
-		this.netError = false;
-		try {
-			this.group = await worldApi.groupOf(this.slug);
-			this.photo = this.group.foto_url ?? '';
-			if (session.getAutenticado()) await this.loadMembership();
-			void this.loadPosts();
-		} catch (e) {
-			this.group = null;
-			const status = e instanceof Error && 'status' in e ? (e as { status: number }).status : 0;
-			if (classifyError(status) === 'no-disponible') this.notFound = true;
-			else this.netError = true;
-		} finally {
-			this.loading = false;
-		}
-	}
+/** Estado con runas del detalle de un grupo (factory: RC-01 prohíbe class/this/new). */
+export const createGroupDetail = (slug: string) => {
+	let group = $state<Group | null>(null);
+	let loading = $state(true);
+	let notFound = $state(false);
+	let netError = $state(false);
+	let membership = $state<Membership>(null);
+	let members = $state<Member[]>([]);
+	let membersForbidden = $state(false);
+	let posts = $state<Post[]>([]);
+	let loadingPosts = $state(true);
+	let hasMore = $state(true);
+	let loadingMore = $state(false);
+	let acting = $state(false);
+	let photo = $state('');
 
 	// Trae el vínculo propio y, si gestiona, la lista de miembros.
-	async loadMembership(): Promise<void> {
+	const loadMembership = async (): Promise<void> => {
 		try {
-			const r = await worldApi.membresiaDe(this.slug);
-			this.membership = r.membresia;
+			const r = await worldApi.membresiaDe(slug);
+			membership = r.membresia;
 		} catch {
-			this.membership = null;
+			membership = null;
 		}
-		if (canManageGroup(this.membership, session.getRole() === 'admin')) await this.loadMembers();
-	}
+		if (canManageGroup(membership, session.getRole() === 'admin')) await loadMembers();
+	};
 
 	// La lista de miembros es solo de gestores; un 403 ajeno no es error.
-	async loadMembers(): Promise<void> {
-		this.membersForbidden = false;
+	const loadMembers = async (): Promise<void> => {
+		membersForbidden = false;
 		try {
-			this.members = await worldApi.miembrosDe(this.slug);
+			members = await worldApi.miembrosDe(slug);
 		} catch (e) {
-			this.members = [];
+			members = [];
 			if (e instanceof Error && 'status' in e && (e as { status: number }).status === 403)
-				this.membersForbidden = true;
+				membersForbidden = true;
 		}
-	}
+	};
 
 	// Las postas del grupo salen de buscarPostas (?grupo=) paginado.
-	async loadPosts(): Promise<void> {
-		this.loadingPosts = true;
+	const loadPosts = async (): Promise<void> => {
+		loadingPosts = true;
 		try {
-			this.posts = await worldApi.feed(PAGE, 0, { grupo: this.slug });
-			this.hasMore = this.posts.length === PAGE;
+			posts = await worldApi.feed(PAGE, 0, { grupo: slug });
+			hasMore = posts.length === PAGE;
 		} catch {
-			this.posts = [];
-			this.hasMore = false;
+			posts = [];
+			hasMore = false;
 		} finally {
-			this.loadingPosts = false;
+			loadingPosts = false;
 		}
-	}
+	};
 
 	// Trae la página siguiente sin duplicar; la vista muestra el fin.
-	async loadMore(): Promise<void> {
-		if (this.loadingMore || !this.hasMore) return;
-		this.loadingMore = true;
+	const loadMore = async (): Promise<void> => {
+		if (loadingMore || !hasMore) return;
+		loadingMore = true;
 		try {
-			const batch = await worldApi.feed(PAGE, this.posts.length, { grupo: this.slug });
-			this.posts = [...this.posts, ...batch];
-			this.hasMore = batch.length === PAGE;
+			const batch = await worldApi.feed(PAGE, posts.length, { grupo: slug });
+			posts = [...posts, ...batch];
+			hasMore = batch.length === PAGE;
 		} finally {
-			this.loadingMore = false;
+			loadingMore = false;
 		}
-	}
+	};
+
+	// Carga grupo + vínculo propio + postas; 404/410 dan pantalla única sin oráculo.
+	const load = async (): Promise<void> => {
+		loading = true;
+		notFound = false;
+		netError = false;
+		try {
+			group = await worldApi.groupOf(slug);
+			photo = group.foto_url ?? '';
+			if (session.getAutenticado()) await loadMembership();
+			void loadPosts();
+		} catch (e) {
+			group = null;
+			const status = e instanceof Error && 'status' in e ? (e as { status: number }).status : 0;
+			if (classifyError(status) === 'no-disponible') notFound = true;
+			else netError = true;
+		} finally {
+			loading = false;
+		}
+	};
 
 	// Envuelve una mutación con toast y recarga del vínculo.
-	async runAction(fn: () => Promise<unknown>, ok: string, bad: string): Promise<void> {
-		this.acting = true;
+	const runAction = async (fn: () => Promise<unknown>, ok: string, bad: string): Promise<void> => {
+		acting = true;
 		try {
 			await fn();
 			toast.show('success', ok);
-			await this.loadMembership();
+			await loadMembership();
 		} catch {
 			toast.show('error', bad);
 		} finally {
-			this.acting = false;
+			acting = false;
 		}
-	}
+	};
 
 	// Acción principal según vínculo (unirse / aceptar / salir).
-	mainAction(): void {
+	const mainAction = (): void => {
 		if (!session.getAutenticado()) {
-			void goto(`/login?redirect=/grupo/${this.slug}`);
+			void goto(`/login?redirect=/grupo/${slug}`);
 			return;
 		}
-		if (!this.membership)
-			void this.runAction(() => worldApi.solicitarGrupo(this.slug), 'Solicitud enviada', caida('enviar la solicitud'));
-		else if (this.membership.estado === 'invitado')
-			void this.runAction(() => worldApi.aceptarInvitacion(this.slug), 'Ya sos parte del grupo', caida('aceptar'));
-		else if (this.membership.estado === 'activo')
-			void this.runAction(() => worldApi.salirGrupo(this.slug), 'Saliste del grupo', caida('salir'));
-	}
+		if (!membership)
+			void runAction(() => worldApi.solicitarGrupo(slug), 'Solicitud enviada', caida('enviar la solicitud'));
+		else if (membership.estado === 'invitado')
+			void runAction(() => worldApi.aceptarInvitacion(slug), 'Ya sos parte del grupo', caida('aceptar'));
+		else if (membership.estado === 'activo')
+			void runAction(() => worldApi.salirGrupo(slug), 'Saliste del grupo', caida('salir'));
+	};
 
 	// Salir con el error explicativo del único fundador (409).
-	async leaveWithCheck(): Promise<void> {
-		this.acting = true;
+	const leaveWithCheck = async (): Promise<void> => {
+		acting = true;
 		try {
-			await worldApi.salirGrupo(this.slug);
+			await worldApi.salirGrupo(slug);
 			toast.show('success', 'Saliste del grupo');
-			await this.loadMembership();
+			await loadMembership();
 		} catch (e) {
 			if (e instanceof Error && 'status' in e && (e as { status: number }).status === 409)
 				toast.show('error', mensajeFundadorUnico());
 			else toast.show('error', caida('salir'));
 		} finally {
-			this.acting = false;
+			acting = false;
 		}
-	}
+	};
 
 	// Copia el enlace del grupo al portapapeles.
-	async shareLink(): Promise<void> {
-		const url = `${window.location.origin}/grupo/${this.slug}`;
+	const shareLink = async (): Promise<void> => {
+		const url = `${window.location.origin}/grupo/${slug}`;
 		try {
 			await navigator.clipboard.writeText(url);
 			toast.show('success', 'Enlace copiado');
 		} catch {
 			toast.show('error', caida('copiar el enlace'));
 		}
-	}
-}
+	};
+
+	return {
+		group: () => group,
+		loading: () => loading,
+		notFound: () => notFound,
+		netError: () => netError,
+		membership: () => membership,
+		members: () => members,
+		membersForbidden: () => membersForbidden,
+		posts: () => posts,
+		loadingPosts: () => loadingPosts,
+		hasMore: () => hasMore,
+		loadingMore: () => loadingMore,
+		acting: () => acting,
+		photo: () => photo,
+		load, loadMembership, loadMembers, loadPosts, loadMore, runAction, mainAction, leaveWithCheck, shareLink,
+	};
+};
+
