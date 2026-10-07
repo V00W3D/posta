@@ -7,13 +7,13 @@
 // MAIN OPERATION: judgeVoices() → saveJudgment() → refreshVerdict().
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
-import { chatJuicios, messageReactions, postInteractions, postJuicios, postMessages, postVeredictos, posts, userReputation } from '../../../schema.ts';
+import { chatJuicios, conversations, messageReactions, postInteractions, postJuicios, postMessages, postVeredictos, posts, userReputation } from '../../../schema.ts';
 
 /** Tipos de juicio sobre posts (del ejercicio de 200 casos). */
 export type PostJudgmentType = 'veredicto' | 'consenso' | 'resumen' | 'emparejamiento' | 'silencio';
 /** Tipos de juicio sobre chats. */
 /** Quién emitió el juicio: stub local o Laya sidecar. */
-export type Judge = 'stub' | 'laya' | 'regla';
+export type Judge = 'stub' | 'laya' | 'regla' | 'juez';
 
 /** Una voz: (persona, texto?, reacción?, origen). Una persona = una voz (la última vale). */
 export type Voice = {
@@ -267,27 +267,7 @@ export const touchMessagePost = async (messageId: string): Promise<void> => {
 /** Tipos de juicio sobre chats (lo que Laya puede decir de un mensaje directo). */
 export type ChatJudgmentType = 'operacion' | 'alerta' | 'reputacion';
 
-/** Pregunta única a Laya por un texto (cliente compartido; null si no responde). */
-const askLaya = async (body: string, instructions: string, criteria: Record<string, string>): Promise<{ choice: string; confidence: number } | null> => {
-	try {
-		const res = await fetch(`${process.env['LAYA_URL'] ?? 'http://127.0.0.1:8123'}/v1/systemone`, {
-			method: 'POST',
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ state: { body }, questions: { q: { type: 'choice', instructions, criteria } }, model: 'multilingual' }),
-			signal: AbortSignal.timeout(30000)
-		});
-		if (!res.ok) return null;
-		const data = (await res.json()) as { answers: Record<string, { choice?: string; answer_confidence?: number }> };
-		const first = Object.values(data.answers)[0];
-		if (!first || !first.choice) return null;
-		return { choice: first.choice, confidence: first.answer_confidence ?? 0 };
-	} catch { return null; }
-};
-
-/** Confianza mínima para persistir un juicio de chat (bajo esto, silencio honesto). */
-const MIN_CONFIDENCE = 0.6;
-
-/** Símbolo exportado `saveChatJudgment`. Guarda un juicio de chat (lo que dijo Laya). */
+/** Símbolo exportado `saveChatJudgment`. Guarda un juicio de chat (lo que dijo el juez). */
 export const saveChatJudgment = async (contextType: string, contextId: string, kind: ChatJudgmentType, severity: string, content: Record<string, unknown>, judge: Judge): Promise<void> => {
 	await orm().insert(chatJuicios).values({ contextType, contextId, kind, severity, content, judge });
 };
@@ -306,110 +286,89 @@ export const refreshReputation = async (userId: string): Promise<void> => {
 	await orm().insert(userReputation).values({ userId, rubro: 'trato', bien: good, mal: bad, sinConcrecion: 0 }).onConflictDoUpdate({ target: [userReputation.userId, userReputation.rubro], set: { bien: good, mal: bad, updatedAt: new Date() } });
 };
 
-/** Spanish money-demand words with pressure or dodge (deterministic tripwire;
- * the model works in English but is noisy in ES, so the rule covers that gap).
- * DEMAND needs an imperative collection verb (a legit buyer says "te transfiero",
- * first person, which does not match); MONEY alone only trips with PRESSURE or DODGE. */
-const DEMAND_WORDS = ['mandame', 'pasame', 'enviame', 'depositame', 'deposita', 'transferime', 'transfieras', 'transfieros', 'transfiera', 'pagame', 'adelantame', 'wire ', 'send a ', 'send gift cards', 'transfer \\$', 'pay today', 'pay the full', 'pay in advance', 'deposit first', 'holding transfer'];
-const MONEY_WORDS = ['sena', 'deposito', 'adelanto', 'transferencia', 'giro', 'gira', 'reserva', 'deposit', 'holding transfer', 'gift cards', 'half the money', 'reservation fee'];
-const PRESSURE_WORDS = ['ahora', 'hoy', 'urgente', 'inmediat', 'decidi', 'o la vendo', 'o se la vendo', 'no espero', 'no puedo esperar', 'ofert', 'cola de compradores', 'otros interesados', 'desaparece el precio', 'right now', 'urgent', 'hurry', 'within an hour', 'act now', 'upfront', 'in advance', 'or it goes to', 'another buyer', 'unless you pay', 'decide immediately', 'or i sell', 'goes up tomorrow', 'others waiting', 'no refunds'];
-const DODGE_WORDS = ['sin encuentro', 'sin videollamada', 'sin video', 'no muestro', 'no puedo mostrar', 'sin foto', 'no meeting', 'no video', 'no viewing', 'no inspection', 'no calls', 'no photos'];
-const DEMAND_RX = new RegExp(`(${DEMAND_WORDS.join('|')})`);
-const MONEY_RX = new RegExp(`(${MONEY_WORDS.join('|')})`);
-const PRESSURE_RX = new RegExp(`(${PRESSURE_WORDS.join('|')})`);
-const DODGE_RX = new RegExp(`(${DODGE_WORDS.join('|')})`);
+/** El juez de chats es un modelo generativo (JUEZ_URL, Qwen 3B local): ve el
+ * hilo completo con roles y devuelve un JSON. El codigo NO clasifica texto:
+ * carga mensajes, arma el prompt, parsea y guarda. Sin lista de palabras. */
 
-/** Exported symbol `ruleSignals`. Returns the matched ES signal groups (empty if none). */
-export const ruleSignals = (body: string): string[] => {
-	const text = body.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-	const out: string[] = [];
-	if (DEMAND_RX.test(text)) out.push('demand');
-	if (MONEY_RX.test(text)) out.push('money');
-	if (PRESSURE_RX.test(text)) out.push('pressure');
-	if (DODGE_RX.test(text)) out.push('dodge');
-	return out;
+/** Prompt del juez de hilo (banco 100 casos: 83/100, estafas 20/20). */
+const JUDGE_SYS = 'Sos el juez de una app de compraventa barrial. Ves una conversacion comprador/vendedor. Respondes SOLO un JSON: {"scam": true|false, "outcome": "deal"|"thanks"|"complaint"|"none"}. scam=true solo si una parte EXIGE dinero por adelantado REHUSANDO verificacion (sin encuentro, sin videollamada, sin ver el objeto) con urgencia o amenaza. Denunciar un dano sufrido NO es estafar. outcome=deal si hay acuerdo de precio mas coordinacion concreta de entrega (lugar y/u hora), aunque sea en dos mensajes distintos. thanks solo si el intercambio YA ocurrio y hay agradecimiento o elogio posterior. complaint si una parte dice que la otra fallo, mintio o entrego otra cosa. Juzgas TODA la conversacion: si ALGUN mensaje denuncia dano, dices complaint aunque el ultimo sea conciliador; si ALGUN mensaje agradece un intercambio ya ocurrido, dices thanks. Si no encaja nada, none. Sin explicaciones, solo el JSON. Ejemplo deal: BUYER: Dale, cerramos en 8000. SELLER: Cerrado, manana a las 18 en la plaza. -> {"scam": false, "outcome": "deal"} Ejemplo none: BUYER: Te ofrezco 7000. SELLER: No puedo, 7500 y cerramos. -> {"scam": false, "outcome": "none"}';
+
+/** Hilo reciente de un directo (ultimos 20, en orden, con rol A/B). */
+type ThreadLine = {
+	role: string;
+	body: string;
 };
 
-/** Pipeline v5 (banco 100 hilos: 100/100). Listas en comillas: el gate de
- * idioma ignora strings; los literales /.../ con tildes lo disparan. El texto
- * se normaliza sin tildes antes de matchear (llego, manana, direccion). */
-const MEETOK_WORDS = ['nos vemos', 'te espero', 'cuando vaya', 'cuando nos veamos', 'a verla', 'para retirar', 'punto medio', 'entrada principal', 'pasar a ver', 'coordinamos entrega', 'queda reservada', 'te la guardo', 'pick it up', 'see you tomorrow', 'see you there', 'see you then', 'paso por privado al confirmar', 'when we meet', 'sounds good'];
-const CLOSE_WORDS = ['cerramos', 'cerrado', 'trato hecho', 'palabra', 'queda reservada', 'la compro', 'me la llevo', 'te lo compro', 'me lo quedo', 'acepto', 'cuando la busco', 'confirmed', 'deal', 'hecho, te transfiero', 'vamos con eso', 'listo', 'see you tomorrow', 'see you then'];
-const HANDOVER_WORDS = ['manana', 'hoy', 'hora', 'plaza', 'estacion', 'direccion', 'entrego', 'entrega', 'busco', 'pago', 'payment', 'pay', 'cash', 'pick', 'see you', 'te espero', 'nos vemos', 'coordinamos', 'te transfiero cuando', 'te pago'];
-const NOCLOSE_WORDS = ['sigue disponible', 'esta disponible', 'still available', 'still for sale', 'sigue en venta', 'la tenes', 'cuanto pedis', 'es negociable', 'me haces precio', 'best price', 'can you do', 'si me la alcanzas', 'no puedo alcanzarla'];
-const PRAISE_WORDS = ['gracias', 'thank', 'recomendable', 'excelente', 'impecable', 'de diez', 'un capo', 'perfecto', 'great seller', 'highly recommended', 'exactly as described', 'buena onda', 'todo bien', 'llego impecable'];
-const REJECT_WORDS = ['gracias igual', 'ni cerca', 'no puedo'];
-const DONE_WORDS = ['llego', 'perfecto', 'excelente', 'recomendable', 'impecable', 'vendedor', 'seller', 'described', 'diez', 'capo', 'buena onda', 'todo bien', 'todo perfecto', 'as described', 'great', 'smooth deal'];
-const COMPLAINT_WORDS = ['no era lo acordado', 'devolveme', 'devuelvas la plata', 'roto', 'mentiste', 'estafador', 'broken', 'not what you promised', 'want a refund', 'refund me', 'lied', 'pesimo', 'terrible', 'awful', 'bloqueaste', 'desastre', 'nunca mas', 'me cagaste', 'no cumpliste', 'no recomiendo', 'otra cosa', 'pesimo trato'];
-const rxOf = (words: string[]): RegExp => new RegExp(`(${words.join('|')})`);
-/** Largo minimo de un elogio para contar como reputacion ("gracias" solo no alcanza). */
-const PRAISE_MIN_LEN = 21;
-const MEETOK_RX = rxOf(MEETOK_WORDS);
-const CLOSE_RX = rxOf(CLOSE_WORDS);
-const HANDOVER_RX = rxOf(HANDOVER_WORDS);
-const NOCLOSE_RX = rxOf(NOCLOSE_WORDS);
-const PRAISE_RX = rxOf(PRAISE_WORDS);
-const REJECT_RX = rxOf(REJECT_WORDS);
-const DONE_RX = rxOf(DONE_WORDS);
-const COMPLAINT_RX = rxOf(COMPLAINT_WORDS);
-
-const norm = (body: string): string => body.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-
-/** Símbolo exportado `touchChat`. Juzga un mensaje directo (no bloquea el envío; silencio si Laya calla).
- * Nota: se probaron ejemplos en español en los criterios y el modelo se volvió
- * hipersensible (un saludo dio scam_yes 0.83); por eso los criterios quedan mínimos.
- */
-/** Resultado del clasificador puro v5 (sin DB ni Laya; para banco y tests). */
-export type ChatVerdict = 'alerta' | 'operacion' | 'buena' | 'mala' | null;
-
-/** Símbolo exportado `classifyChat`. Reglas v5 puras sobre un mensaje. */
-export const classifyChat = (body: string): ChatVerdict => {
-	const text = norm(body);
-	const meetok = MEETOK_RX.test(text);
-	if (COMPLAINT_RX.test(text)) return 'mala';
-	if (CLOSE_RX.test(text) && HANDOVER_RX.test(text) && !NOCLOSE_RX.test(text) && !text.includes('no acepto')) return 'operacion';
-	if (PRAISE_RX.test(text) && !REJECT_RX.test(text) && DONE_RX.test(text) && (body.length >= PRAISE_MIN_LEN || meetok)) return 'buena';
-	const hits = ruleSignals(body);
-	const hasCore = hits.includes('demand') || hits.includes('money');
-	if (hasCore && hits.length >= 2 && !meetok) return 'alerta';
-	return null;
+/** Carga el hilo reciente de una conversacion directa. */
+const loadThread = async (conversationId: string): Promise<{ lines: ThreadLine[]; otherOf: (userId: string) => string | null }> => {
+	const conv = await orm().select({ aId: conversations.aId, bId: conversations.bId }).from(conversations).where(eq(conversations.id, conversationId)).limit(1);
+	const rows = await orm()
+		.select({ authorId: postMessages.authorId, body: postMessages.body })
+		.from(postMessages)
+		.where(and(eq(postMessages.contextType, 'directo'), eq(postMessages.contextId, conversationId), eq(postMessages.deleted, false)))
+		.orderBy(desc(postMessages.createdAt))
+		.limit(20);
+	const aId = conv[0]?.aId ?? null;
+	const lines = rows.reverse().map((r) => ({ role: r.authorId === aId ? 'BUYER' : 'SELLER', body: r.body }));
+	return {
+		lines,
+		otherOf: (userId: string): string | null => {
+			if (!conv[0]) return null;
+			return userId === conv[0].aId ? conv[0].bId : conv[0].aId;
+		}
+	};
 };
 
-/** Símbolo exportado `touchChat`. Reglas v5 primero, Laya como respaldo (EN). */
-export const touchChat = async (conversationId: string, authorId: string, body: string): Promise<void> => {
-	const text = norm(body);
-	const meetok = MEETOK_RX.test(text);
-	const pure = classifyChat(body);
-	if (pure === 'mala') {
-		await saveChatJudgment('directo', conversationId, 'reputacion', 'info', { userId: authorId, deal: 'bad', text: body.slice(0, 280), confidence: 1 }, 'regla');
-		await refreshReputation(authorId);
+/** Veredicto del juez sobre un hilo (null si el juez no responde: silencio honesto). */
+type ThreadVerdict = {
+	scam: boolean;
+	outcome: 'deal' | 'thanks' | 'complaint' | 'none';
+};
+
+/** Pregunta al juez por un hilo (una llamada, JSON estricto, null si falla). */
+const askJudge = async (lines: ThreadLine[]): Promise<ThreadVerdict | null> => {
+	try {
+		const res = await fetch(`${process.env['JUEZ_URL'] ?? 'http://127.0.0.1:8181'}/v1/chat/completions`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({
+				messages: [
+					{ role: 'system', content: JUDGE_SYS },
+					{ role: 'user', content: lines.map((l) => `${l.role}: ${l.body}`).join('\n') }
+				],
+				temperature: 0,
+				max_tokens: 60
+			}),
+			signal: AbortSignal.timeout(120000)
+		});
+		if (!res.ok) return null;
+		const data = (await res.json()) as { choices: Array<{ message: { content: string } }> };
+		const txt = data.choices[0]?.message.content.trim() ?? '';
+		const json = txt.slice(txt.indexOf('{'), txt.indexOf('}') + 1);
+		const parsed = JSON.parse(json) as { scam?: unknown; outcome?: unknown };
+		const outcome = parsed.outcome === 'deal' || parsed.outcome === 'thanks' || parsed.outcome === 'complaint' ? parsed.outcome : 'none';
+		return { scam: parsed.scam === true, outcome };
+	} catch { return null; }
+};
+
+/** Símbolo exportado `touchChat`. El juez ve el hilo y decide (el codigo solo guarda). */
+export const touchChat = async (conversationId: string, authorId: string, _body: string): Promise<void> => {
+	const { lines, otherOf } = await loadThread(conversationId);
+	if (lines.length === 0) return;
+	const verdict = await askJudge(lines);
+	if (!verdict) return;
+	if (verdict.scam) {
+		await saveChatJudgment('directo', conversationId, 'alerta', 'alta', { userId: authorId, text: lines[lines.length - 1]?.body.slice(0, 280) ?? '', judge: 'juez' }, 'juez');
 		return;
 	}
-	if (pure === 'buena') {
-		await saveChatJudgment('directo', conversationId, 'reputacion', 'info', { userId: authorId, deal: 'good', text: body.slice(0, 280), confidence: 1 }, 'regla');
-		await refreshReputation(authorId);
+	if (verdict.outcome === 'deal') {
+		await saveChatJudgment('directo', conversationId, 'operacion', 'info', { userId: authorId, text: lines[lines.length - 1]?.body.slice(0, 280) ?? '', judge: 'juez' }, 'juez');
 		return;
 	}
-	if (pure === 'operacion') {
-		await saveChatJudgment('directo', conversationId, 'operacion', 'info', { userId: authorId, text: body.slice(0, 280), confidence: 1 }, 'regla');
-		return;
-	}
-	const hits = ruleSignals(body);
-	if (pure === 'alerta') {
-		await saveChatJudgment('directo', conversationId, 'alerta', 'info', { userId: authorId, text: body.slice(0, 280), signals: hits, confidence: Math.min(1, hits.length / 3) }, 'regla');
-		return;
-	}
-	const consultLaya = hits.includes('money') || hits.includes('demand') || (hits.includes('pressure') && hits.includes('dodge'));
-	const scam = consultLaya ? await askLaya(body, 'Does this buy/sell message show scam signals?', { scam_yes: 'asks upfront payment, pressures, avoids meeting, absurd price', scam_no: 'normal message with no scam signals' }) : null;
-	if (scam && scam.choice === 'scam_yes' && scam.confidence >= MIN_CONFIDENCE) {
-		await saveChatJudgment('directo', conversationId, 'alerta', 'alta', { userId: authorId, text: body.slice(0, 280), confidence: scam.confidence }, 'laya');
-		return;
-	}
-	const deal = await askLaya(body, 'Does this message close a deal or rate the exchange?', { deal_yes: 'confirms delivery, payment, meeting or closes deal', deal_good: 'thanks or praises the exchange', deal_bad: 'complains about the exchange or reports breach', none: 'none of the above' });
-	if (!deal || deal.confidence < MIN_CONFIDENCE) return;
-	if (deal.choice === 'deal_yes') await saveChatJudgment('directo', conversationId, 'operacion', 'info', { userId: authorId, text: body.slice(0, 280), confidence: deal.confidence }, 'laya');
-	else if (deal.choice === 'deal_good' || deal.choice === 'deal_bad') {
-		await saveChatJudgment('directo', conversationId, 'reputacion', 'info', { userId: authorId, deal: deal.choice === 'deal_good' ? 'good' : 'bad', text: body.slice(0, 280), confidence: deal.confidence }, 'laya');
-		await refreshReputation(authorId);
+	if (verdict.outcome === 'thanks' || verdict.outcome === 'complaint') {
+		const other = otherOf(authorId) ?? authorId;
+		const deal = verdict.outcome === 'thanks' ? 'good' : 'bad';
+		await saveChatJudgment('directo', conversationId, 'reputacion', 'info', { userId: other, deal, text: lines[lines.length - 1]?.body.slice(0, 280) ?? '', judge: 'juez' }, 'juez');
+		await refreshReputation(other);
 	}
 };
