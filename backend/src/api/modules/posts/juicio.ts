@@ -284,6 +284,9 @@ const askLaya = async (body: string, instructions: string, criteria: Record<stri
 	} catch { return null; }
 };
 
+/** Confianza mínima para persistir un juicio de chat (bajo esto, silencio honesto). */
+const MIN_CONFIDENCE = 0.6;
+
 /** Símbolo exportado `saveChatJudgment`. Guarda un juicio de chat (lo que dijo Laya). */
 export const saveChatJudgment = async (contextType: string, contextId: string, kind: ChatJudgmentType, severity: string, content: Record<string, unknown>, judge: Judge): Promise<void> => {
 	await orm().insert(chatJuicios).values({ contextType, contextId, kind, severity, content, judge });
@@ -298,8 +301,7 @@ export const refreshReputation = async (userId: string): Promise<void> => {
 		const c = r.content as Record<string, unknown>;
 		if (c['userId'] !== userId) continue;
 		if (c['deal'] === 'good') good += 1;
-		if (c['deal'] === 'good') good += 1;
-	if (c['deal'] === 'bad') bad += 1;
+		if (c['deal'] === 'bad') bad += 1;
 	}
 	await orm().insert(userReputation).values({ userId, rubro: 'trato', bien: good, mal: bad, sinConcrecion: 0 }).onConflictDoUpdate({ target: [userReputation.userId, userReputation.rubro], set: { bien: good, mal: bad, updatedAt: new Date() } });
 };
@@ -307,12 +309,12 @@ export const refreshReputation = async (userId: string): Promise<void> => {
 /** Símbolo exportado `touchChat`. Juzga un mensaje directo (no bloquea el envío; silencio si Laya calla). */
 export const touchChat = async (conversationId: string, authorId: string, body: string): Promise<void> => {
 	const scam = await askLaya(body, 'Does this buy/sell message show scam signals?', { scam_yes: 'asks upfront payment, pressures, avoids meeting, absurd price', scam_no: 'normal message with no scam signals' });
-	if (scam && scam.choice === 'scam_yes') {
+	if (scam && scam.choice === 'scam_yes' && scam.confidence >= MIN_CONFIDENCE) {
 		await saveChatJudgment('directo', conversationId, 'alerta', 'alta', { userId: authorId, text: body.slice(0, 280), confidence: scam.confidence }, 'laya');
 		return;
 	}
 	const deal = await askLaya(body, 'Does this message close a deal or rate the exchange?', { deal_yes: 'confirms delivery, payment, meeting or closes deal', deal_good: 'thanks or praises the exchange', deal_bad: 'complains about the exchange or reports breach', none: 'none of the above' });
-	if (!deal) return;
+	if (!deal || deal.confidence < MIN_CONFIDENCE) return;
 	if (deal.choice === 'deal_yes') await saveChatJudgment('directo', conversationId, 'operacion', 'info', { userId: authorId, text: body.slice(0, 280), confidence: deal.confidence }, 'laya');
 	else if (deal.choice === 'deal_good' || deal.choice === 'deal_bad') {
 		await saveChatJudgment('directo', conversationId, 'reputacion', 'info', { userId: authorId, deal: deal.choice === 'deal_good' ? 'good' : 'bad', text: body.slice(0, 280), confidence: deal.confidence }, 'laya');

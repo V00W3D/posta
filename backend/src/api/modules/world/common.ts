@@ -363,6 +363,9 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
  */
 export const reputationOf = async (userId: string): Promise<Array<{ rubro: string; bien: number; mal: number }>> => {
 	const { userReputation } = await import('../../../schema.ts');
+	const { fetchSettings } = await import('../auth/settings.ts');
+	const settings = (await fetchSettings(userId)) as { mostrar_reputacion?: boolean };
+	if (settings.mostrar_reputacion === false) return [];
 	const rows = await orm()
 		.select({ rubro: userReputation.rubro, bien: userReputation.bien, mal: userReputation.mal })
 		.from(userReputation)

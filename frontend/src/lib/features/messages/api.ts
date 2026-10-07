@@ -25,7 +25,14 @@ export type MensajeDirecto = {
 	cuerpo: string;
 	editado_at: string | null;
 	created_at: string;
-	de_laya?: boolean;
+}
+
+/** Sellos de Laya sobre el hilo (clasifica, no habla). */
+export type LayaSignals = {
+	alert: string | null;
+	deals: string[];
+	total: number;
+	since: string | null;
 }
 
 /** Cliente de mensajes directos: bandeja, chat, envío, leído y estado. */
@@ -35,7 +42,7 @@ export const mensajesApi = {
 			query: { limit, antes: antes ?? undefined }
 		});
 	},
-	chat(id: string, limit = 50, antes?: string | null): Promise<{ mensajes: MensajeDirecto[]; tiene_mas: boolean; solicitud: boolean; solicitada_por_mi: boolean; con: string; laya_on: boolean }> {
+	chat(id: string, limit = 50, antes?: string | null): Promise<{ mensajes: MensajeDirecto[]; tiene_mas: boolean; solicitud: boolean; solicitada_por_mi: boolean; con: string; laya_on: boolean; laya: LayaSignals }> {
 		return http.get(`/mensajes/directos/${id}`, { query: { limit, antes: antes ?? undefined } });
 	},
 	enviar(username: string, cuerpo: string): Promise<{ conversacion_id: string }> {

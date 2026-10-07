@@ -8,6 +8,7 @@ import { HTTPException } from "hono/http-exception";
 import { MESSAGE_LIMITS } from "../../../contracts/index.ts";
 import { orm } from "../../../db.ts";
 import { conversations, conversationState, conversationReads, notifications, postMessages, users, links } from "../../../schema.ts";
+import { chatSignals, companionTouch } from "./laya.ts";
 
 // Propósito: una sola regla de cuerpo/edición/borrado para los tres contextos;
 // cambia el contexto, no la lógica. Si falla, nada se guarda.
@@ -829,7 +830,7 @@ export const sendDirectMessage = async (originId: string, username: string, cuer
 		await publish(target.id, { type: 'mensaje', datos: { conversacion_id: conv.id, mensaje_id: msg.id, cuerpo: msg.cuerpo } });
 		// "escribiendo…" lo manda el cliente por HTTP normal (queda en el canal como tipo aparte si se usa).
 	} catch { /* el mensaje ya quedó */ }
-	void import('./laya.ts').then((m) => m.companionTouch(conv.id, originId, cuerpo)).catch(() => {});
+	void companionTouch(conv.id, originId, cuerpo).catch(() => {});
 	return { conversacion_id: conv.id, ...(msg as Record<string, unknown>) };
 }
 
@@ -954,10 +955,8 @@ export const fetchChat = async (userId: string, convId: string, limit = 50, ante
 		.update(conversationReads)
 		.set({ readUntil: sql`now()` })
 		.where(and(eq(conversationReads.conversationId, convId), eq(conversationReads.userId, userId)));
-	const layaRows = await orm().select({ id: users.id }).from(users).where(eq(users.username, 'laya')).limit(1);
-	const layaId = layaRows[0]?.id ?? null;
-	const chatMessages = rows.slice(0, lim).map((m) => ({ ...m, de_laya: layaId != null && (m as { author_id?: string }).author_id === layaId }));
-	return { mensajes: chatMessages as Record<string, unknown>[], tiene_mas: rows.length > lim, solicitud: sol != null, solicitada_por_mi: sol === userId, con: otroId, laya_on: (fila[0] as unknown as { layaOn?: boolean } | undefined)?.layaOn ?? true };
+	const signals = await chatSignals(convId);
+	return { mensajes: rows.slice(0, lim) as Record<string, unknown>[], tiene_mas: rows.length > lim, solicitud: sol != null, solicitada_por_mi: sol === userId, con: otroId, laya_on: (fila[0] as unknown as { layaOn?: boolean } | undefined)?.layaOn ?? true, laya: signals };
 }
 
 /**

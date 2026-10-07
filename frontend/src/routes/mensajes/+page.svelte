@@ -17,7 +17,7 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { esApiError, BASE_URL } from '$lib/core/http';
-	import { mensajesApi, type Conversacion, type MensajeDirecto } from '$lib/features/messages/api';
+	import { mensajesApi, type Conversacion, type LayaSignals, type MensajeDirecto } from '$lib/features/messages/api';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import {
 		groupByDay,
@@ -62,6 +62,8 @@
 	let editingId = $state<string | null>(null);
 	let editingText = $state('');
 	let layaOn = $state(true);
+	let signals = $state<LayaSignals>({ alert: null, deals: [], total: 0, since: null });
+	let showDigest = $state(false);
 
 	let activaConv = $derived(conversations.find((c) => c.conversacion_id === activa) ?? null);
 	let otro = $derived(activaConv?.con?.username ?? page.url.searchParams.get('para') ?? '');
@@ -110,6 +112,8 @@
 			const r = await mensajesApi.chat(id, 50);
 			messages = r.mensajes;
 			layaOn = r.laya_on ?? true;
+			signals = r.laya ?? { alert: null, deals: [], total: 0, since: null };
+			showDigest = false;
 			solicitud = r.solicitud;
 			requestedByMe = r.solicitada_por_mi;
 			void mensajesApi.marcarLeido(id).catch(() => {});
@@ -432,6 +436,9 @@
 						<p class="truncate font-bold text-body">{otro || '…'}</p>
 						{#if otro}<p class="truncate text-caption text-ink-600">@{otro}{activaConv?.silenciada ? ' · silenciado' : ''}</p>{/if}
 					</div>
+					{#if layaOn}
+						<Button variant="ghost" size="sm" onclick={() => (showDigest = !showDigest)} aria-expanded={showDigest}>Resumen</Button>
+					{/if}
 					<!-- AD · [icono: Ellipsis] -->
 					<div class="relative">
 						<Button variant="ghost" size="sm" onclick={() => (menuAbierto = !menuAbierto)} aria-label="Opciones del chat" aria-expanded={menuAbierto}><Icon name="Ellipsis" /></Button>
@@ -474,6 +481,28 @@
 					{#if noAcepta}
 						<p role="alert" class="border-b border-ink-200 px-3 py-2 text-body">{ERROR_DM_BLOCKED}</p>
 					{/if}
+					{#if layaOn && signals.alert}
+						<p role="alert" class="border-b border-red-700 bg-paper px-3 py-2 text-body text-red-700">Laya detectó señales de estafa en esta conversación: {signals.alert}</p>
+					{/if}
+					{#if layaOn && signals.deals.length > 0}
+						<details class="border-b border-ink-200 bg-paper px-3 py-2 text-body">
+							<summary class="cursor-pointer font-bold">Lo acordado ({signals.deals.length})</summary>
+							<ul class="mt-1 flex flex-col gap-1">
+								{#each signals.deals as d}<li>{d}</li>{/each}
+							</ul>
+						</details>
+					{/if}
+					{#if layaOn && showDigest}
+						<div class="border-b border-ink-200 bg-brand-soft px-3 py-2 text-body">
+							<p class="font-bold">Resumen de Laya ({signals.total} mensajes{signals.since ? ` desde ${labelDia(signals.since)}` : ''})</p>
+							{#if signals.alert}<p>Ojo: {signals.alert}</p>{/if}
+							{#if signals.deals.length > 0}
+								<ul class="mt-1 flex flex-col gap-1">
+									{#each signals.deals as d}<li>{d}</li>{/each}
+								</ul>
+							{:else}<p>Sin acuerdos registrados.</p>{/if}
+						</div>
+					{/if}
 					<div bind:this={hiloEl} role="log" aria-live="polite" aria-label={`Mensajes con ${otro}`} class="min-h-0 flex-1 overflow-y-auto px-3 py-2">
 						{#each groups as g (g.dia + g.items[0]?.id)}
 							<p class="my-2 text-center text-micro text-ink-600">{labelDia(g.dia)}</p>
@@ -483,18 +512,14 @@
 									<li class="flex" class:justify-end={mio} class:justify-start={!mio}>
 										<div
 											role="article"
-											aria-label={m.de_laya ? `Laya, ${shortTime(m.created_at)}: ${m.cuerpo}` : labelMessage(mio, otro, shortTime(m.created_at), m.cuerpo)}
+											aria-label={labelMessage(mio, otro, shortTime(m.created_at), m.cuerpo)}
 											class="max-w-[75%] px-3 py-1.5 text-body"
 											class:bg-brand={mio}
 											class:text-white={mio}
-											class:bg-brand-soft={m.de_laya}
-							class:border={m.de_laya}
-							class:border-brand={m.de_laya}
-							class:bg-paper={!mio && !m.de_laya}
+											class:bg-paper={!mio}
 											class:text-ink={!mio}
 										>
-											{#if m.de_laya}<p class="text-micro font-bold text-brand-ink">Laya</p>{/if}
-							<p class="break-words">{m.cuerpo}</p>
+											<p class="break-words">{m.cuerpo}</p>
 											<p class="text-right text-micro opacity-70">{shortTime(m.created_at)}{m.editado_at ? ' · editado' : ''}</p>
 											{#if mio}
 												{#if editingId === m.id}
@@ -540,7 +565,7 @@
 							rows={Math.min(6, Math.max(1, body.split('\n').length))}
 							maxlength={MENSAJE_MAX}
 							disabled={!aceptada || enviando}
-							placeholder={aceptada ? 'Escribí tu mensaje… (@laya resume o ayuda)' : 'Aceptá la solicitud para responder'}
+							placeholder={aceptada ? 'Escribí tu mensaje… (Enter envía)' : 'Aceptá la solicitud para responder'}
 							class="max-h-36 w-full resize-none border border-ink-200 bg-paper px-2 py-1 text-body disabled:opacity-50"
 						></textarea>
 						<div class="mt-1 flex items-center justify-between">

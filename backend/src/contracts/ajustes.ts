@@ -37,6 +37,7 @@ export type Settings = {
 	aparece_en_busqueda: boolean;
 	mostrar_foto: boolean;
 	mostrar_bio: boolean;
+	mostrar_reputacion: boolean;
 	visibilidad_default: DefaultVisibility;
 	avisos: Record<NoticeKey, boolean>;
 };
@@ -49,6 +50,7 @@ export const SETTINGS_DEFAULT: Settings = {
 	aparece_en_busqueda: true,
 	mostrar_foto: true,
 	mostrar_bio: true,
+	mostrar_reputacion: true,
 	visibilidad_default: 'publica',
 	avisos: {
 		seguidor_nuevo: true,
@@ -71,6 +73,7 @@ const CLAVES_TOP = new Set([
 	'aparece_en_busqueda',
 	'mostrar_foto',
 	'mostrar_bio',
+	'mostrar_reputacion',
 	'visibilidad_default',
 	'avisos'
 ]);
@@ -98,7 +101,7 @@ export const checkSettingsPatch = (raw: unknown): Partial<Settings> => {
 			throw fieldError('mensajes_de', 'vale todos, seguidos o nadie');
 		out.mensajes_de = r.mensajes_de as MessagesFrom;
 	}
-	for (const k of ['aparece_en_busqueda', 'mostrar_foto', 'mostrar_bio'] as const) {
+	for (const k of ['aparece_en_busqueda', 'mostrar_foto', 'mostrar_bio', 'mostrar_reputacion'] as const) {
 		if (r[k] !== undefined) {
 			if (!esBool(r[k])) throw fieldError(k, 'vale true o false');
 			(out as Record<string, boolean>)[k] = r[k] as boolean;

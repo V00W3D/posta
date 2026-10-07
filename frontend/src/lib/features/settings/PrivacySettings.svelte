@@ -14,6 +14,7 @@
 
 	type Ajustes = {
 		laya_off: boolean;
+		mostrar_reputacion: boolean;
 		cuenta_privada: boolean;
 		mensajes_de: 'todos' | 'seguidos' | 'nadie';
 		aparece_en_busqueda: boolean;
@@ -60,6 +61,7 @@
 	{:else if ajustes}
 		<div class="mt-3 flex flex-col gap-3 text-body">
 			<Switch bind:checked={ajustes.laya_off} label="Apagar a Laya en todos mis chats (compañera no obligatoria)" />
+			<Switch bind:checked={ajustes.mostrar_reputacion} label="Mostrar mi reputación de trato en mi perfil" />
 			<Switch bind:checked={ajustes.cuenta_privada} label="Cuenta privada (aprobar a quien te sigue)" />
 			<label class="flex flex-col gap-1">
 				¿Quién puede escribirme? (Todos, Gente que sigo, Nadie)
