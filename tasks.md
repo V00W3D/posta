@@ -5308,13 +5308,13 @@ tipo: proceso
 alcance: TFI
 horas: 0.5
 depende_de: [POST-03, INFRA-05]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
-done:
-cierre:
+done: 2026-10-07
+cierre: 2026-10-07
 commit:
 ci_verde:
 no_verificado:
@@ -5351,7 +5351,10 @@ Una posta con regla distinta de `pinned` vence a los 30 días y sale del feed, d
 - [x] **CA-POST-09-01** · Test: una posta vencida no aparece en feed, mapa ni búsqueda. (CU-POST-09-01) — Evidencia: vencida ausente en los 3; filtro vigente() único.
 - [x] **CA-POST-09-02** · Test: `pinned` sigue visible pasados 30 días. (CU-POST-09-01) — Evidencia: fija de 31 días visible (fija = expires_at NULL).
 
-<!-- CARD-END id=POST-09 -->
+<!--
+
+## Enmienda 2026-10-07: la enmienda 2026-10-04 quedó obsoleta (épica ISLA cancelada); vencimiento verificado en código (post-write +30d, vigente(), purga 90d diaria) con CAs tildadas. Pasa a Done.
+CARD-END id=POST-09 -->
 
 <!-- CARD-START id=POST-10 -->
 
@@ -8835,11 +8838,13 @@ tipo: infraestructura
 alcance: Ext
 horas: 1
 depende_de: [INFRA-10]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-07
+done: 2026-10-07
+cierre: 2026-10-07
 done:
 cierre:
 commit:
@@ -8870,9 +8875,12 @@ Respaldos diarios de la base con restauración verificada.
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-11-01** · Se restauró un respaldo en una base limpia y la app funcionó. (CU-INFRA-11-01)
+- [x] **CA-INFRA-11-01** · Se restauró un respaldo en una base limpia y la app funcionó. (CU-INFRA-11-01)
 
-<!-- CARD-END id=INFRA-11 -->
+<!--
+
+## Evidencia 2026-10-07: pg_dump -Fc (213KB) -> posta_limpia via db-restore; conteos iguales (postas 27, users 496, mensajes 16); backend en :8099 contra posta_limpia devolvió /feed 200 con filas reales. Base de prueba eliminada. Respaldo diario real: timer systemd `posta-backup.timer` (OnCalendar=daily, retencion 14 dias en ~/backups-posta, probado con Result=success).
+CARD-END id=INFRA-11 -->
 
 <!-- CARD-START id=INFRA-12 -->
 
