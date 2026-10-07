@@ -306,7 +306,10 @@ export const refreshReputation = async (userId: string): Promise<void> => {
 	await orm().insert(userReputation).values({ userId, rubro: 'trato', bien: good, mal: bad, sinConcrecion: 0 }).onConflictDoUpdate({ target: [userReputation.userId, userReputation.rubro], set: { bien: good, mal: bad, updatedAt: new Date() } });
 };
 
-/** Símbolo exportado `touchChat`. Juzga un mensaje directo (no bloquea el envío; silencio si Laya calla). */
+/** Símbolo exportado `touchChat`. Juzga un mensaje directo (no bloquea el envío; silencio si Laya calla).
+ * Nota: se probaron ejemplos en español en los criterios y el modelo se volvió
+ * hipersensible (un saludo dio scam_yes 0.83); por eso los criterios quedan mínimos.
+ */
 export const touchChat = async (conversationId: string, authorId: string, body: string): Promise<void> => {
 	const scam = await askLaya(body, 'Does this buy/sell message show scam signals?', { scam_yes: 'asks upfront payment, pressures, avoids meeting, absurd price', scam_no: 'normal message with no scam signals' });
 	if (scam && scam.choice === 'scam_yes' && scam.confidence >= MIN_CONFIDENCE) {
