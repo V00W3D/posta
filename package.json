@@ -18,7 +18,7 @@
 		"typecheck": "bun --filter 'posta-backend' typecheck && bun --filter 'frontend' check",
 		"lint": "bun --filter 'frontend' lint",
 		"verify": "bun install && bun run typecheck",
-		"docs:code": "bun scripts/check-jsdoc.ts && bunx --bun typedoc",
+		"docs:code": "bun scripts/check-jsdoc.ts",
 		"quality:duplication": "bunx jscpd backend/src frontend/src",
 		"quality:unused": "bunx knip",
 		"quality:imports": "bun scripts/check-modularity.ts",
@@ -29,10 +29,6 @@
 		"knip": "6.39.0",
 		"prettier": "^3.9.8",
 		"prettier-plugin-svelte": "^4.1.1",
-		"prettier-plugin-tailwindcss": "^0.8.1",
-		"typedoc": "^0.28.0"
-	},
-	"overrides": {
-		"typedoc>typescript": "5.9.3"
+		"prettier-plugin-tailwindcss": "^0.8.1"
 	}
 }
