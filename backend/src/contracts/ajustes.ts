@@ -31,6 +31,7 @@ export type NoticeKey = (typeof NOTICE_KEYS)[number];
 
 /** Ajustes de privacidad y avisos de la cuenta. */
 export type Settings = {
+	laya_off: boolean;
 	cuenta_privada: boolean;
 	mensajes_de: MessagesFrom;
 	aparece_en_busqueda: boolean;
@@ -42,6 +43,7 @@ export type Settings = {
 
 /** Ajustes con los que arranca una cuenta nueva. */
 export const SETTINGS_DEFAULT: Settings = {
+	laya_off: false,
 	cuenta_privada: false,
 	mensajes_de: 'todos',
 	aparece_en_busqueda: true,
@@ -63,6 +65,7 @@ export const SETTINGS_DEFAULT: Settings = {
 };
 
 const CLAVES_TOP = new Set([
+	'laya_off',
 	'cuenta_privada',
 	'mensajes_de',
 	'aparece_en_busqueda',
@@ -82,6 +85,10 @@ export const checkSettingsPatch = (raw: unknown): Partial<Settings> => {
 	const r = raw as Record<string, unknown>;
 	for (const k of Object.keys(r)) if (!CLAVES_TOP.has(k)) throw fieldError(k, 'campo desconocido');
 	const out: Partial<Settings> = {};
+	if (r.laya_off !== undefined) {
+		if (!esBool(r.laya_off)) throw fieldError('laya_off', 'vale true o false');
+		out.laya_off = r.laya_off;
+	}
 	if (r.cuenta_privada !== undefined) {
 		if (!esBool(r.cuenta_privada)) throw fieldError('cuenta_privada', 'vale true o false');
 		out.cuenta_privada = r.cuenta_privada;

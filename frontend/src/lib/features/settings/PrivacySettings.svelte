@@ -13,6 +13,7 @@
 	import Switch from '$lib/design-system/primitives/Switch.svelte';
 
 	type Ajustes = {
+		laya_off: boolean;
 		cuenta_privada: boolean;
 		mensajes_de: 'todos' | 'seguidos' | 'nadie';
 		aparece_en_busqueda: boolean;
@@ -58,6 +59,7 @@
 		<p class="mt-1 text-body text-ink-600">Cargando tus ajustes…</p>
 	{:else if ajustes}
 		<div class="mt-3 flex flex-col gap-3 text-body">
+			<Switch bind:checked={ajustes.laya_off} label="Apagar a Laya en todos mis chats (compañera no obligatoria)" />
 			<Switch bind:checked={ajustes.cuenta_privada} label="Cuenta privada (aprobar a quien te sigue)" />
 			<label class="flex flex-col gap-1">
 				¿Quién puede escribirme? (Todos, Gente que sigo, Nadie)

@@ -21,7 +21,7 @@ export const UpdateConversationStateContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
-		{ from: 'body', schema: v.object({ silenciada: v.optional(v.boolean()), oculta: v.optional(v.boolean()) }) }
+		{ from: 'body', schema: v.object({ silenciada: v.optional(v.boolean()), oculta: v.optional(v.boolean()), laya: v.optional(v.boolean()) }) }
 	],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión', 404: 'No encontrado' },
@@ -35,6 +35,6 @@ export const UpdateConversationStateContract = {
 export const updateConversationState = defineEndpoint(UpdateConversationStateContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await setConversationState(ctx.user.userId, String(ctx.params['id']), ctx.body as { silenciada?: boolean; oculta?: boolean });
+	await setConversationState(ctx.user.userId, String(ctx.params['id']), ctx.body as { silenciada?: boolean; oculta?: boolean; laya?: boolean });
 	return { ok: true };
 });

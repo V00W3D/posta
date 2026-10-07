@@ -196,6 +196,7 @@ backend/src/api/modules/social/common.ts|conversaciones
 backend/src/api/modules/social/common.ts|cuenta
 backend/src/api/modules/social/common.ts|cuerpo
 backend/src/api/modules/social/common.ts|datos
+backend/src/api/modules/social/common.ts|de
 backend/src/api/modules/social/common.ts|destinatario
 backend/src/api/modules/social/common.ts|estado
 backend/src/api/modules/social/common.ts|fija
@@ -224,6 +225,10 @@ backend/src/api/modules/social/get-counters.ts|seguidos
 backend/src/api/modules/social/get-counters.ts|visor
 backend/src/api/modules/social/get-tie.ts|origen
 backend/src/api/modules/social/get-unread-count.ts|leer
+backend/src/api/modules/social/laya.ts|agrupa
+backend/src/api/modules/social/laya.ts|datos
+backend/src/api/modules/social/laya.ts|de
+backend/src/api/modules/social/laya.ts|destinatario
 backend/src/api/modules/social/list-followers.ts|seguidores
 backend/src/api/modules/social/list-followers.ts|visor
 backend/src/api/modules/social/list-following.ts|seguidos
@@ -549,6 +554,7 @@ frontend/src/lib/features/messages/api.ts|bloquear
 frontend/src/lib/features/messages/api.ts|borrar
 frontend/src/lib/features/messages/api.ts|conversaciones
 frontend/src/lib/features/messages/api.ts|cuerpo
+frontend/src/lib/features/messages/api.ts|de
 frontend/src/lib/features/messages/api.ts|editar
 frontend/src/lib/features/messages/api.ts|enviar
 frontend/src/lib/features/messages/api.ts|estado

@@ -262,6 +262,8 @@ export const conversations = pgTable(
 		bId: uuid('b_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
 		lastMessageAt: timestamp('ultimo_mensaje_at', { withTimezone: true }).notNull().defaultNow(),
 		requestedBy: uuid('solicitada_por').references(() => users.id, { onDelete: 'cascade' }),
+		// IA-05: Laya compañera por conversación (default true; el toggle la apaga).
+		layaOn: boolean('laya_on').notNull().default(true),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(t) => [uniqueIndex('uq_conversaciones_par').on(t.aId, t.bId)]

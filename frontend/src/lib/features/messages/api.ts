@@ -25,6 +25,7 @@ export type MensajeDirecto = {
 	cuerpo: string;
 	editado_at: string | null;
 	created_at: string;
+	de_laya?: boolean;
 }
 
 /** Cliente de mensajes directos: bandeja, chat, envío, leído y estado. */
@@ -34,7 +35,7 @@ export const mensajesApi = {
 			query: { limit, antes: antes ?? undefined }
 		});
 	},
-	chat(id: string, limit = 50, antes?: string | null): Promise<{ mensajes: MensajeDirecto[]; tiene_mas: boolean; solicitud: boolean; solicitada_por_mi: boolean; con: string }> {
+	chat(id: string, limit = 50, antes?: string | null): Promise<{ mensajes: MensajeDirecto[]; tiene_mas: boolean; solicitud: boolean; solicitada_por_mi: boolean; con: string; laya_on: boolean }> {
 		return http.get(`/mensajes/directos/${id}`, { query: { limit, antes: antes ?? undefined } });
 	},
 	enviar(username: string, cuerpo: string): Promise<{ conversacion_id: string }> {
@@ -49,7 +50,7 @@ export const mensajesApi = {
 	marcarLeido(id: string): Promise<{ ok: boolean }> {
 		return http.post<{ ok: boolean }>(`/mensajes/directos/${id}/leido`, {});
 	},
-	estado(id: string, parche: { silenciada?: boolean; oculta?: boolean }): Promise<{ ok: boolean }> {
+	estado(id: string, parche: { silenciada?: boolean; oculta?: boolean; laya?: boolean }): Promise<{ ok: boolean }> {
 		return http.patch<{ ok: boolean }>(`/mensajes/directos/${id}/estado`, parche);
 	},
 	aceptarSolicitud(convId: string): Promise<{ ok: boolean }> {

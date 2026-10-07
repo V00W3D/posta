@@ -61,6 +61,7 @@
 	let escribiendoTimer: ReturnType<typeof setTimeout> | null = null;
 	let editingId = $state<string | null>(null);
 	let editingText = $state('');
+	let layaOn = $state(true);
 
 	let activaConv = $derived(conversations.find((c) => c.conversacion_id === activa) ?? null);
 	let otro = $derived(activaConv?.con?.username ?? page.url.searchParams.get('para') ?? '');
@@ -108,6 +109,7 @@
 		try {
 			const r = await mensajesApi.chat(id, 50);
 			messages = r.mensajes;
+			layaOn = r.laya_on ?? true;
 			solicitud = r.solicitud;
 			requestedByMe = r.solicitada_por_mi;
 			void mensajesApi.marcarLeido(id).catch(() => {});
@@ -224,6 +226,18 @@
 			await loadInbox();
 		} catch {
 			toast.show('error', caida('bloquear'));
+		}
+	}
+
+	const toggleLaya = async () => {
+		if (!activa) return;
+		try {
+			await mensajesApi.estado(activa, { laya: !layaOn });
+			layaOn = !layaOn;
+			menuAbierto = false;
+			toast.show('success', layaOn ? 'Laya prendida en este chat' : 'Laya apagada en este chat');
+		} catch {
+			toast.show('error', caida('cambiar a Laya.'));
 		}
 	}
 
@@ -424,6 +438,7 @@
 						{#if menuAbierto}
 							<ul class="absolute right-0 z-menu w-48 border border-ink-200 bg-paper-raised py-1 shadow">
 								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={mute}>{activaConv?.silenciada ? 'Dejar de silenciar' : 'Silenciar chat'}</button></li>
+								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={toggleLaya}>{layaOn ? 'Apagar a Laya' : 'Prender a Laya'}</button></li>
 								<li><a class="block px-3 py-2 text-body hover:bg-paper" href={`/user/${otro}`}>Ver perfil</a></li>
 								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={block}>Bloquear</button></li>
 								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={deleteConversation}>Borrar conversación</button></li>
@@ -468,14 +483,18 @@
 									<li class="flex" class:justify-end={mio} class:justify-start={!mio}>
 										<div
 											role="article"
-											aria-label={labelMessage(mio, otro, shortTime(m.created_at), m.cuerpo)}
+											aria-label={m.de_laya ? `Laya, ${shortTime(m.created_at)}: ${m.cuerpo}` : labelMessage(mio, otro, shortTime(m.created_at), m.cuerpo)}
 											class="max-w-[75%] px-3 py-1.5 text-body"
 											class:bg-brand={mio}
 											class:text-white={mio}
-											class:bg-paper={!mio}
+											class:bg-brand-soft={m.de_laya}
+							class:border={m.de_laya}
+							class:border-brand={m.de_laya}
+							class:bg-paper={!mio && !m.de_laya}
 											class:text-ink={!mio}
 										>
-											<p class="break-words">{m.cuerpo}</p>
+											{#if m.de_laya}<p class="text-micro font-bold text-brand-ink">Laya</p>{/if}
+							<p class="break-words">{m.cuerpo}</p>
 											<p class="text-right text-micro opacity-70">{shortTime(m.created_at)}{m.editado_at ? ' · editado' : ''}</p>
 											{#if mio}
 												{#if editingId === m.id}
@@ -521,7 +540,7 @@
 							rows={Math.min(6, Math.max(1, body.split('\n').length))}
 							maxlength={MENSAJE_MAX}
 							disabled={!aceptada || enviando}
-							placeholder={aceptada ? 'Escribí tu mensaje… (Enter envía)' : 'Aceptá la solicitud para responder'}
+							placeholder={aceptada ? 'Escribí tu mensaje… (@laya resume o ayuda)' : 'Aceptá la solicitud para responder'}
 							class="max-h-36 w-full resize-none border border-ink-200 bg-paper px-2 py-1 text-body disabled:opacity-50"
 						></textarea>
 						<div class="mt-1 flex items-center justify-between">
