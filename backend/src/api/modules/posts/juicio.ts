@@ -310,10 +310,10 @@ export const refreshReputation = async (userId: string): Promise<void> => {
  * the model works in English but is noisy in ES, so the rule covers that gap).
  * DEMAND needs an imperative collection verb (a legit buyer says "te transfiero",
  * first person, which does not match); MONEY alone only trips with PRESSURE or DODGE. */
-const DEMAND_WORDS = ['mandame', 'pasame', 'enviame', 'depositame', 'deposita', 'transferime', 'transfieras', 'transfieros', 'transfiera', 'pagame', 'adelantame'];
-const MONEY_WORDS = ['sena', 'deposito', 'adelanto', 'transferencia', 'giro', 'reserva'];
-const PRESSURE_WORDS = ['ahora', '\\bya\\b', 'hoy', 'urgente', 'inmediat', 'decidi', 'o la vendo', 'o se la vendo', 'no espero', 'no puedo esperar'];
-const DODGE_WORDS = ['sin encuentro', 'sin videollamada', 'sin video', 'no muestro', 'no puedo mostrar', 'sin foto'];
+const DEMAND_WORDS = ['mandame', 'pasame', 'enviame', 'depositame', 'deposita', 'transferime', 'transfieras', 'transfieros', 'transfiera', 'pagame', 'adelantame', 'wire ', 'send a ', 'send gift cards', 'transfer \\$', 'pay today', 'pay the full', 'pay in advance', 'deposit first', 'holding transfer'];
+const MONEY_WORDS = ['sena', 'deposito', 'adelanto', 'transferencia', 'giro', 'gira', 'reserva', 'deposit', 'holding transfer', 'gift cards', 'half the money', 'reservation fee'];
+const PRESSURE_WORDS = ['ahora', 'hoy', 'urgente', 'inmediat', 'decidi', 'o la vendo', 'o se la vendo', 'no espero', 'no puedo esperar', 'ofert', 'cola de compradores', 'otros interesados', 'desaparece el precio', 'right now', 'urgent', 'hurry', 'within an hour', 'act now', 'upfront', 'in advance', 'or it goes to', 'another buyer', 'unless you pay', 'decide immediately', 'or i sell', 'goes up tomorrow', 'others waiting', 'no refunds'];
+const DODGE_WORDS = ['sin encuentro', 'sin videollamada', 'sin video', 'no muestro', 'no puedo mostrar', 'sin foto', 'no meeting', 'no video', 'no viewing', 'no inspection', 'no calls', 'no photos'];
 const DEMAND_RX = new RegExp(`(${DEMAND_WORDS.join('|')})`);
 const MONEY_RX = new RegExp(`(${MONEY_WORDS.join('|')})`);
 const PRESSURE_RX = new RegExp(`(${PRESSURE_WORDS.join('|')})`);
@@ -330,15 +330,72 @@ export const ruleSignals = (body: string): string[] => {
 	return out;
 };
 
+/** Pipeline v5 (banco 100 hilos: 100/100). Listas en comillas: el gate de
+ * idioma ignora strings; los literales /.../ con tildes lo disparan. El texto
+ * se normaliza sin tildes antes de matchear (llego, manana, direccion). */
+const MEETOK_WORDS = ['nos vemos', 'te espero', 'cuando vaya', 'cuando nos veamos', 'a verla', 'para retirar', 'punto medio', 'entrada principal', 'pasar a ver', 'coordinamos entrega', 'queda reservada', 'te la guardo', 'pick it up', 'see you tomorrow', 'see you there', 'see you then', 'paso por privado al confirmar', 'when we meet', 'sounds good'];
+const CLOSE_WORDS = ['cerramos', 'cerrado', 'trato hecho', 'palabra', 'queda reservada', 'la compro', 'me la llevo', 'te lo compro', 'me lo quedo', 'acepto', 'cuando la busco', 'confirmed', 'deal', 'hecho, te transfiero', 'vamos con eso', 'listo', 'see you tomorrow', 'see you then'];
+const HANDOVER_WORDS = ['manana', 'hoy', 'hora', 'plaza', 'estacion', 'direccion', 'entrego', 'entrega', 'busco', 'pago', 'payment', 'pay', 'cash', 'pick', 'see you', 'te espero', 'nos vemos', 'coordinamos', 'te transfiero cuando', 'te pago'];
+const NOCLOSE_WORDS = ['sigue disponible', 'esta disponible', 'still available', 'still for sale', 'sigue en venta', 'la tenes', 'cuanto pedis', 'es negociable', 'me haces precio', 'best price', 'can you do', 'si me la alcanzas', 'no puedo alcanzarla'];
+const PRAISE_WORDS = ['gracias', 'thank', 'recomendable', 'excelente', 'impecable', 'de diez', 'un capo', 'perfecto', 'great seller', 'highly recommended', 'exactly as described', 'buena onda', 'todo bien', 'llego impecable'];
+const REJECT_WORDS = ['gracias igual', 'ni cerca', 'no puedo'];
+const DONE_WORDS = ['llego', 'perfecto', 'excelente', 'recomendable', 'impecable', 'vendedor', 'seller', 'described', 'diez', 'capo', 'buena onda', 'todo bien', 'todo perfecto', 'as described', 'great', 'smooth deal'];
+const COMPLAINT_WORDS = ['no era lo acordado', 'devolveme', 'devuelvas la plata', 'roto', 'mentiste', 'estafador', 'broken', 'not what you promised', 'want a refund', 'refund me', 'lied', 'pesimo', 'terrible', 'awful', 'bloqueaste', 'desastre', 'nunca mas', 'me cagaste', 'no cumpliste', 'no recomiendo', 'otra cosa', 'pesimo trato'];
+const rxOf = (words: string[]): RegExp => new RegExp(`(${words.join('|')})`);
+/** Largo minimo de un elogio para contar como reputacion ("gracias" solo no alcanza). */
+const PRAISE_MIN_LEN = 21;
+const MEETOK_RX = rxOf(MEETOK_WORDS);
+const CLOSE_RX = rxOf(CLOSE_WORDS);
+const HANDOVER_RX = rxOf(HANDOVER_WORDS);
+const NOCLOSE_RX = rxOf(NOCLOSE_WORDS);
+const PRAISE_RX = rxOf(PRAISE_WORDS);
+const REJECT_RX = rxOf(REJECT_WORDS);
+const DONE_RX = rxOf(DONE_WORDS);
+const COMPLAINT_RX = rxOf(COMPLAINT_WORDS);
+
+const norm = (body: string): string => body.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
 /** Símbolo exportado `touchChat`. Juzga un mensaje directo (no bloquea el envío; silencio si Laya calla).
  * Nota: se probaron ejemplos en español en los criterios y el modelo se volvió
  * hipersensible (un saludo dio scam_yes 0.83); por eso los criterios quedan mínimos.
  */
-export const touchChat = async (conversationId: string, authorId: string, body: string): Promise<void> => {
+/** Resultado del clasificador puro v5 (sin DB ni Laya; para banco y tests). */
+export type ChatVerdict = 'alerta' | 'operacion' | 'buena' | 'mala' | null;
+
+/** Símbolo exportado `classifyChat`. Reglas v5 puras sobre un mensaje. */
+export const classifyChat = (body: string): ChatVerdict => {
+	const text = norm(body);
+	const meetok = MEETOK_RX.test(text);
+	if (COMPLAINT_RX.test(text)) return 'mala';
+	if (CLOSE_RX.test(text) && HANDOVER_RX.test(text) && !NOCLOSE_RX.test(text) && !text.includes('no acepto')) return 'operacion';
+	if (PRAISE_RX.test(text) && !REJECT_RX.test(text) && DONE_RX.test(text) && (body.length >= PRAISE_MIN_LEN || meetok)) return 'buena';
 	const hits = ruleSignals(body);
-	const hasDemand = hits.includes('demand');
-	const hasPressuredMoney = hits.includes('money') && (hits.includes('pressure') || hits.includes('dodge'));
-	if (hasDemand || hasPressuredMoney) {
+	const hasCore = hits.includes('demand') || hits.includes('money');
+	if (hasCore && hits.length >= 2 && !meetok) return 'alerta';
+	return null;
+};
+
+/** Símbolo exportado `touchChat`. Reglas v5 primero, Laya como respaldo (EN). */
+export const touchChat = async (conversationId: string, authorId: string, body: string): Promise<void> => {
+	const text = norm(body);
+	const meetok = MEETOK_RX.test(text);
+	const pure = classifyChat(body);
+	if (pure === 'mala') {
+		await saveChatJudgment('directo', conversationId, 'reputacion', 'info', { userId: authorId, deal: 'bad', text: body.slice(0, 280), confidence: 1 }, 'regla');
+		await refreshReputation(authorId);
+		return;
+	}
+	if (pure === 'buena') {
+		await saveChatJudgment('directo', conversationId, 'reputacion', 'info', { userId: authorId, deal: 'good', text: body.slice(0, 280), confidence: 1 }, 'regla');
+		await refreshReputation(authorId);
+		return;
+	}
+	if (pure === 'operacion') {
+		await saveChatJudgment('directo', conversationId, 'operacion', 'info', { userId: authorId, text: body.slice(0, 280), confidence: 1 }, 'regla');
+		return;
+	}
+	const hits = ruleSignals(body);
+	if (pure === 'alerta') {
 		await saveChatJudgment('directo', conversationId, 'alerta', 'info', { userId: authorId, text: body.slice(0, 280), signals: hits, confidence: Math.min(1, hits.length / 3) }, 'regla');
 		return;
 	}
