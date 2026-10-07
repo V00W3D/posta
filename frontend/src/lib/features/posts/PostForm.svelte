@@ -136,7 +136,7 @@
 			else if (c instanceof HTMLElement) {
 				const inner = inlineMd(c);
 				const tag = c.tagName;
-				if (tag === 'STRONG' || tag === 'B') out += `**${inner}**`;
+				if (tag === 'STRONG' || tag === 'B') out += `*${inner}*`;
 				else if (tag === 'EM' || tag === 'I') out += `_${inner}_`;
 				else if (tag === 'BR') out += '\n';
 				else if (tag === 'SPAN' || tag === 'FONT') {
@@ -146,7 +146,7 @@
 					const bold = w === 'bold' || Number(w) >= 600;
 					let t = inner;
 					if (it) t = `_${t}_`;
-					if (bold) t = `**${t}**`;
+					if (bold) t = `*${t}*`;
 					out += t;
 				} else out += inner;
 			}
@@ -310,11 +310,9 @@
 			refreshFmt();
 			return;
 		}
-		// Par cerrado (`**x**`, `*x*`, `_x_`): lo envuelve y saca los marcadores.
+		// Par cerrado (`*x*` negrita, `_x_` cursiva): lo envuelve y saca los marcadores.
 		const inlineMap: Array<[RegExp, string]> = [
-			[/\*\*([^*\n]+)\*\*$/, 'bold'],
-			[/__([^_\n]+)__$/, 'bold'],
-			[/(?:^|[^*])\*([^*\n]+)\*$/, 'italic'],
+			[/\*([^*\n]+)\*$/, 'bold'],
 			[/_([^_\n]+)_$/, 'italic']
 		];
 		for (const [re, cmd] of inlineMap) {
@@ -331,6 +329,12 @@
 			range.collapse(true);
 			sel.removeAllRanges();
 			sel.addRange(range);
+			try {
+				// Apaga el estilo heredado: lo que sigue se escribe normal.
+				document.execCommand(cmd, false);
+			} catch {
+				// Sin estilo que apagar: sigue igual.
+			}
 			syncFromDom();
 			refreshFmt();
 			return;
@@ -501,6 +505,11 @@
 			}
 		}
 		paintEditor();
+		// Fluidez: cursor ya adentro al abrir (solo con mouse; en táctil abriría el teclado solo).
+		if (window.matchMedia?.('(pointer:fine)').matches && editor) {
+			editor.focus();
+			if (body.trim() !== '') placeCaretEnd(editor);
+		}
 		window.addEventListener('posta-guardar-borrador', guardarYa);
 		if (mode === 'crear' && !grupoInicial) {
 			http
@@ -684,7 +693,6 @@
 		>
 			<Icon name={visibilidadActual().icon as 'Earth'} tamano={20} decorativo />
 			{visibilidadActual().label}
-			<span class="text-caption opacity-70">Tocá para cambiar</span>
 		</button>
 		{#if visibilidad === 'grupo'}
 			<div class="mt-2 border border-ink-300" role="radiogroup" aria-label="A qué grupo">
@@ -766,35 +774,35 @@
 
 	<!-- 2 · Barra arriba (alcance del pulgar, nunca tapa lo que escribís) + editor visual -->
 	<div>
-		<span class="type-kicker mb-2 block" id="posta-texto-label">Contá qué pasa</span>
-		<div class="border border-ink-300">
+		<span class="sr-only" id="posta-texto-label">Contá qué pasa</span>
+		<div class="border border-ink-300 transition-colors focus-within:border-ink-900">
 			<div class="flex items-center border-b border-ink-200 bg-paper" role="toolbar" aria-label="Formato">
 				<button type="button" title="Negrita" aria-label="Negrita" aria-pressed={fmt.bold} onmousedown={(e) => e.preventDefault()}
-				onclick={() => rich('bold')} class="flex h-11 w-11 items-center justify-center {fmt.bold ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
+				onclick={() => rich('bold')} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {fmt.bold ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
 					<Icon name="Bold" tamano={20} decorativo />
 				</button>
 				<button type="button" title="Cursiva" aria-label="Cursiva" aria-pressed={fmt.italic} onmousedown={(e) => e.preventDefault()}
-				onclick={() => rich('italic')} class="flex h-11 w-11 items-center justify-center {fmt.italic ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
+				onclick={() => rich('italic')} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {fmt.italic ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
 					<Icon name="Italic" tamano={20} decorativo />
 				</button>
 				<button type="button" title="Título" aria-label="Título" aria-pressed={fmt.h1} onmousedown={(e) => e.preventDefault()}
-				onclick={() => toggleBlock('h1')} class="flex h-11 w-11 items-center justify-center {fmt.h1 ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
+				onclick={() => toggleBlock('h1')} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {fmt.h1 ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
 					<Icon name="Heading1" tamano={20} decorativo />
 				</button>
 				<button type="button" title="Subtítulo" aria-label="Subtítulo" aria-pressed={fmt.h2} onmousedown={(e) => e.preventDefault()}
-				onclick={() => toggleBlock('h2')} class="flex h-11 w-11 items-center justify-center {fmt.h2 ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
+				onclick={() => toggleBlock('h2')} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {fmt.h2 ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
 					<Icon name="Heading2" tamano={20} decorativo />
 				</button>
 				<button type="button" title="Lista con viñetas" aria-label="Lista con viñetas" aria-pressed={fmt.ul} onmousedown={(e) => e.preventDefault()}
-				onclick={() => rich('insertUnorderedList')} class="flex h-11 w-11 items-center justify-center {fmt.ul ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
+				onclick={() => rich('insertUnorderedList')} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {fmt.ul ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
 					<Icon name="List" tamano={20} decorativo />
 				</button>
 				<button type="button" title="Lista numerada" aria-label="Lista numerada" aria-pressed={fmt.ol} onmousedown={(e) => e.preventDefault()}
-				onclick={() => rich('insertOrderedList')} class="flex h-11 w-11 items-center justify-center {fmt.ol ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
+				onclick={() => rich('insertOrderedList')} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {fmt.ol ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
 					<Icon name="ListOrdered" tamano={20} decorativo />
 				</button>
 				{#if fotos.length < MAX_FOTOS}
-					<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900" title="Foto" aria-label="Foto">
+					<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90" title="Foto" aria-label="Foto">
 						<Icon name="Image" tamano={20} decorativo />
 						<input
 							type="file"
@@ -814,7 +822,7 @@
 						aria-label="Precio"
 						aria-expanded={showPrice}
 						onclick={() => (showPrice = !showPrice)}
-						class="flex h-11 w-11 items-center justify-center {showPrice ? 'text-paper bg-ink-900' : 'text-ink-900'}"
+						class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {showPrice ? 'text-paper bg-ink-900' : 'text-ink-900'}"
 					>
 						<Icon name="Banknote" tamano={20} decorativo />
 					</button>
@@ -830,7 +838,7 @@
 				role="textbox"
 				aria-multiline="true"
 				aria-labelledby="posta-texto-label"
-				data-placeholder="Escribí acá…"
+				data-placeholder="Contá qué pasa… (*negrita*, _cursiva_, # título)"
 				oninput={() => {
 					autoMd();
 					syncFromDom();
@@ -843,7 +851,7 @@
 					syncFromDom();
 					refreshFmt();
 				}}
-				class="rich min-h-48 px-3 py-3 text-body text-ink-900 focus:outline-none empty:before:text-ink-600/50 empty:before:content-[attr(data-placeholder)]"
+				class="rich min-h-32 cursor-text px-3 py-3 text-body text-ink-900 focus:outline-none empty:before:text-ink-600/50 empty:before:content-[attr(data-placeholder)]"
 			></div>
 		</div>
 		{#if fotos.length > 0}

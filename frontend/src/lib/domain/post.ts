@@ -281,7 +281,7 @@ const blockId = (): string => {
  */
 export const parseSpans = (line: string): { text: string; bold?: boolean; italic?: boolean }[] => {
 	const out: { text: string; bold?: boolean; italic?: boolean }[] = [];
-	const rx = /\*\*(.+?)\*\*|_(.+?)_/g;
+	const rx = /\*([^*\n]+)\*|_([^_\n]+)_/g;
 	let last = 0;
 	let m: RegExpExecArray | null;
 	while ((m = rx.exec(line)) !== null) {
@@ -347,7 +347,7 @@ export const parseRichText = (text: string, photos: string[] = []): DocBlock[] =
 export const docToRichText = (doc: DocBlock[]): string => {
 	const lines: string[] = [];
 	const flat = (spans: { text: string; bold?: boolean; italic?: boolean }[]): string => {
-		return spans.map((s) => (s.bold ? `**${s.text}**` : s.italic ? `_${s.text}_` : s.text)).join('');
+		return spans.map((s) => (s.bold ? `*${s.text}*` : s.italic ? `_${s.text}_` : s.text)).join('');
 	};
 	for (const b of doc) {
 		if (b.type === 'heading') lines.push(`# ${b.data.text}`);
