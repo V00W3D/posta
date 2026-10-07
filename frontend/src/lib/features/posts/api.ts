@@ -90,6 +90,19 @@ export const reactionsApi = {
 		)
 };
 
+/** Juicio de Laya (IA-03/IA-04): veredicto público, voces solo autor. */
+export const juicioApi = {
+	/** Veredicto + motivos (público; silencio si el juez aún no opinó). */
+	get: (id: string): Promise<{ kind: string; winner: string | null; percent: number | null; votes: number; reasons: string[] }> =>
+		http.get<{ kind: string; winner: string | null; percent: number | null; votes: number; reasons: string[] }>(`/postas/${id}/juicio`),
+
+	/** Quién dijo qué (solo el autor; resto 403). */
+	voces: (id: string): Promise<{ kind: string; winner: string | null; percent: number | null; votes: number; reasons: string[]; voces: Array<{ userId: string; username: string; text?: string; emoji?: string; source: string }> }> =>
+		http.get<{ kind: string; winner: string | null; percent: number | null; votes: number; reasons: string[]; voces: Array<{ userId: string; username: string; text?: string; emoji?: string; source: string }> }>(
+			`/postas/${id}/juicio?detalle=voces`
+		)
+};
+
 /** Visto realista POST-16: registro tras dwell + lista solo para el autor. */
 export const seenApi = {
 	/** Registra mi visto (201 nuevo, 200 ya visto o autor propio; requiere sesión). */

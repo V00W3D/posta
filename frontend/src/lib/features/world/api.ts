@@ -32,6 +32,7 @@ export type PerfilPublico = {
 	visibilidad?: string | null;
 	n_seguidores?: number;
 	n_seguidos?: number;
+	reputacion?: Array<{ rubro: string; bien: number; mal: number }>;
 }
 
 /** Renglón de seguidores/seguidos (perfil público recortado). */

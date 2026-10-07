@@ -22,6 +22,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	import PostNoteDetail from '$lib/features/posts/PostNoteDetail.svelte';
 	import GaleriaFotos from '$lib/features/posts/GaleriaFotos.svelte';
 	import CarruselFotos from '$lib/features/posts/CarruselFotos.svelte';
+	import PostVerdict from '$lib/features/posts/PostVerdict.svelte';
 	import { safeUrl } from '$lib/utils/format';
 	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
 	import { formatNumber } from '$lib/utils/format';
@@ -253,6 +254,14 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 					</p>
 				{/if}
 			</div>
+			<PostVerdict
+				postId={post.id}
+				kind={post.verdict_kind}
+				winner={post.verdict_winner}
+				percent={post.verdict_percent}
+				votes={post.verdict_votes}
+				isMine={isMine ?? false}
+			/>
 			<PostNoteStats
 				post={post}
 				{counts}

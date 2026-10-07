@@ -13,7 +13,7 @@ import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, REPORT_STATUS, REPORT_REASON, REPORT_OBJECT, REPORT_LIMITS, RESPONSE_TYPES, isResponseType, isCategoryVerb, isPropertyVerb, isPropiedad, isResponseAmount, type ResponseType, type ReportStatus, type ReportReason, type ReportObject } from '../../../contracts/index.ts';
-import { categories, groups, messageReactions, templates, postInteractions, postItems, postMessages, postViews, posts, reports, roles, userAttributes, users, type InteractionType } from '../../../schema.ts';
+import { categories, groups, messageReactions, postVeredictos, templates, postInteractions, postItems, postMessages, postViews, posts, reports, roles, userAttributes, users, type InteractionType } from '../../../schema.ts';
 import { validateBody, editWithDeadline, deleteOwn } from '../../../api/modules/social/index.ts';
 import { SAVED_TYPE, enrichSocial, homeOf, mineReacts, mineResponds, reactCounts, respondCounts, savedSetOf } from './interactions.ts';
 import { viewerOf } from './guards.ts';
@@ -60,6 +60,10 @@ export type PostRow = {
 	categoria_accent: string;
 	categoria_icon: string;
 	propiedades: string[];
+	verdict_kind: string | null;
+	verdict_winner: string | null;
+	verdict_percent: number | null;
+	verdict_votes: number | null;
 }
 
 // Columnas del feed: un solo select base Drizzle.
@@ -95,6 +99,10 @@ const feedColumns = () => {
 		categoria_accent: categories.accentHex,
 		categoria_icon: categories.icon,
 		propiedades: posts.propiedades,
+		verdict_kind: postVeredictos.kind,
+		verdict_winner: postVeredictos.winner,
+		verdict_percent: postVeredictos.percent,
+		verdict_votes: postVeredictos.votes,
 	};
 }
 
@@ -104,7 +112,8 @@ const baseFeedQuery = () => {
 		.from(posts)
 		.innerJoin(users, eq(users.id, posts.authorId))
 		.innerJoin(categories, eq(categories.id, posts.categoryId))
-		.leftJoin(groups, eq(groups.id, posts.groupId));
+		.leftJoin(groups, eq(groups.id, posts.groupId))
+		.leftJoin(postVeredictos, eq(postVeredictos.postId, posts.id));
 }
 
 /** Base del feed para reusar en joins extra (guardados). */
@@ -226,6 +235,10 @@ export const postJson = (r: PostRow, items: unknown[] = []): Record<string, unkn
 		categoria_accent: (r as PostRow).categoria_accent ?? '',
 		categoria_icon: (r as PostRow).categoria_icon ?? '',
 		propiedades: (r as PostRow).propiedades ?? [],
+		verdict_kind: r.verdict_kind ?? null,
+		verdict_winner: r.verdict_winner ?? null,
+		verdict_percent: r.verdict_percent ?? null,
+		verdict_votes: r.verdict_votes ?? null,
 		items
 	};
 }

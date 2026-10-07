@@ -83,6 +83,10 @@ export const interact = async (
 		.insert(postInteractions)
 		.values({ postId, userId, type, amount: amountFor(type, monto) } as never)
 		.onConflictDoNothing();
+	try {
+		const { touchPost } = await import('./juicio.ts');
+		await touchPost(postId);
+	} catch { /* el juicio no rompe la interacción */ }
 	return true;
 }
 
@@ -99,6 +103,10 @@ export const uninteract = async (
 	userId: string,
 	type: InteractionType
 ): Promise<void> => {
+	try {
+		const { touchPost } = await import('./juicio.ts');
+		await touchPost(postId);
+	} catch { /* el juicio no rompe la interacción */ }
 	await orm()
 		.delete(postInteractions)
 		.where(
@@ -367,6 +375,10 @@ export const messageVisible = async (id: string) => {
 /** Agrega reacción a un mensaje (idempotente: true si se creó). */
 export const reactMessage = async (userId: string, messageId: string, emoji: string): Promise<boolean> => {
 	try {
+		const { touchMessagePost } = await import('./juicio.ts');
+		await touchMessagePost(messageId);
+	} catch { /* el juicio no rompe la reacción */ }
+	try {
 		await orm().insert(messageReactions).values({ messageId: messageId, userId, emoji });
 		return true;
 	} catch {
@@ -376,6 +388,10 @@ export const reactMessage = async (userId: string, messageId: string, emoji: str
 
 /** Quita reacción a un mensaje (idempotente). */
 export const unreactMessage = async (userId: string, messageId: string, emoji: string): Promise<void> => {
+	try {
+		const { touchMessagePost } = await import('./juicio.ts');
+		await touchMessagePost(messageId);
+	} catch { /* el juicio no rompe la reacción */ }
 	await orm()
 		.delete(messageReactions)
 		.where(

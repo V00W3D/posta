@@ -286,6 +286,7 @@ export type PublicProfile = {
 	atributos: Array<{ clave: string; valor: string }>;
 	n_seguidores?: number;
 	n_seguidos?: number;
+	reputacion?: Array<{ rubro: string; bien: number; mal: number }>;
 }
 
 // Propósito: única fuente del perfil público (perfil y listado).
@@ -351,8 +352,22 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
 		telefono_verificado: row.vphone != null,
 		atributos: (visibles.get(row.id) ?? []).map((a) => ({ clave: a.clave, valor: a.valor })),
 		n_seguidores: cont.seguidores,
-		n_seguidos: cont.seguidos
+		n_seguidos: cont.seguidos,
+		reputacion: await reputationOf(row.id)
 	};
+}
+
+/**
+ * Símbolo exportado `reputationOf`. Proyección pública: conteos bien/mal
+ * por rubro (la calcula refreshReputation; nadie la edita a mano).
+ */
+export const reputationOf = async (userId: string): Promise<Array<{ rubro: string; bien: number; mal: number }>> => {
+	const { userReputation } = await import('../../../schema.ts');
+	const rows = await orm()
+		.select({ rubro: userReputation.rubro, bien: userReputation.bien, mal: userReputation.mal })
+		.from(userReputation)
+		.where(eq(userReputation.userId, userId));
+	return rows;
 }
 
 

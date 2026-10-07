@@ -294,6 +294,18 @@
 										<button type="button" class="cursor-pointer px-1 hover:text-brand" onclick={() => (redAbierta = 'seguidos')}>
 											<strong>{perfil!.n_seguidos ?? 0}</strong> seguidos
 										</button>
+										{#if (perfil!.reputacion?.length ?? 0) > 0}
+											{@const rep = perfil!.reputacion!}
+											{@const bien = rep.reduce((a, r) => a + r.bien, 0)}
+											{@const mal = rep.reduce((a, r) => a + r.mal, 0)}
+											<span aria-hidden="true">·</span>
+											<span
+												class="px-1 text-caption"
+												title={rep.map((r) => `${r.rubro}: ${r.bien} bien / ${r.mal} mal`).join(' — ')}
+											>
+												<strong>{bien}</strong> bien · <strong>{mal}</strong> mal
+											</span>
+										{/if}
 									</div>
 								{/snippet}
 							</ProfileHeader>

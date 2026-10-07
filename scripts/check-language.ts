@@ -17,6 +17,8 @@ export const WIRE_FIELDS = new Set([
   "alcance", "contexto", "objeto", "evento", "eventos", "foto", "mapa",
   "parcela", "parcelas", "atributos", "ajustes", "terminos", "normas",
   "notificaciones", "avisos", "sesion", "sesiones", "rol", "lista", "zona",
+  "veredicto", "juicio", "voces", "motivos", "reputacion", "ganador", "votos",
+  "porcentaje", "juez", "confianza", "contenido", "rubro", "bien", "mal",
 ]);
 
 // Identificadores de la lista «Se mantienen» del 97: nunca son violación.

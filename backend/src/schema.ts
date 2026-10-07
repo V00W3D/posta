@@ -341,6 +341,71 @@ export const messageReactions = pgTable(
 );
 
 /**
+ * Juicios de Laya por post (IA-03/IA-04). El juez opina; el código guarda.
+ * Tipos: veredicto|consenso|resumen|emparejamiento|silencio.
+ */
+export const postJuicios = pgTable(
+	'post_juicios',
+	{
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
+		postId: uuid('posta_id')
+			.notNull()
+			.references(() => posts.id, { onDelete: 'cascade' }),
+		kind: text('tipo').notNull(),
+		content: jsonb('contenido').notNull().default({}),
+		confidence: doublePrecision('confianza').notNull().default(0),
+		judge: text('juez').notNull().default('stub'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [index('ix_post_juicios_posta').on(t.postId, t.createdAt)]
+);
+
+/** Veredicto cacheado por post (una fila; lo lee el feed). */
+export const postVeredictos = pgTable('post_veredictos', {
+	postId: uuid('posta_id')
+		.primaryKey()
+		.references(() => posts.id, { onDelete: 'cascade' }),
+	kind: text('tipo').notNull().default('silencio'),
+	winner: text('ganador'),
+	percent: doublePrecision('porcentaje'),
+	votes: integer('votos').notNull().default(0),
+	content: jsonb('contenido').notNull().default({}),
+	updatedAt: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow()
+});
+
+/** Juicios sobre chats (operacion|alerta|reputacion). */
+export const chatJuicios = pgTable(
+	'chat_juicios',
+	{
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
+		contextType: text('contexto_tipo').notNull(),
+		contextId: uuid('contexto_id').notNull(),
+		kind: text('tipo').notNull(),
+		severity: text('severidad').notNull().default('info'),
+		content: jsonb('contenido').notNull().default({}),
+		judge: text('juez').notNull().default('stub'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [index('ix_chat_juicios_ctx').on(t.contextType, t.contextId, t.createdAt)]
+);
+
+/** Reputación como proyección (se recalcula; nadie la edita a mano). */
+export const userReputation = pgTable(
+	'usuario_reputacion',
+	{
+		userId: uuid('user_id')
+			.notNull()
+		.references(() => users.id, { onDelete: 'cascade' }),
+		rubro: text('rubro').notNull().default('general'),
+		bien: integer('bien').notNull().default(0),
+		mal: integer('mal').notNull().default(0),
+		sinConcrecion: integer('sin_concrecion').notNull().default(0),
+		updatedAt: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [uniqueIndex('uq_usuario_reputacion_user_rubro').on(t.userId, t.rubro)]
+);
+
+/**
  * Reportes de postas (endpoint viejo; único por posta+reportero).
  */
 export const postReports = pgTable(
