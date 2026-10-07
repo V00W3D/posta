@@ -185,8 +185,6 @@ export const posts = pgTable(
 		categoryId: uuid('categoria_id')
 			.notNull()
 			.references(() => categories.id),
-		// PROP-10: 1 a 4 propiedades (reemplaza a la categoría).
-		propiedades: text('propiedades').array().notNull(),
 		// Creador de documentos: el contenido es una lista de bloques.
 		doc: jsonb('doc').notNull().default([]),
 		docVersion: integer('doc_version').notNull().default(1),
@@ -210,6 +208,20 @@ export const posts = pgTable(
 		groupId: uuid('grupo_id').references(() => groups.id, { onDelete: 'set null' })
 	},
 	(t) => [index('idx_postas_author').on(t.authorId), index('idx_postas_grupo').on(t.groupId)]
+);
+
+/** Exclusiones de la visibilidad personalizada: quién no ve cada post. */
+export const postOcultos = pgTable(
+	'post_ocultos',
+	{
+		postId: uuid('post_id')
+			.notNull()
+		.references(() => posts.id, { onDelete: 'cascade' }),
+		userId: uuid('user_id')
+			.notNull()
+		.references(() => users.id, { onDelete: 'cascade' })
+	},
+	(t) => [primaryKey({ columns: [t.postId, t.userId] })]
 );
 
 /**

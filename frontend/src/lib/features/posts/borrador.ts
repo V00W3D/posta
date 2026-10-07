@@ -3,15 +3,14 @@
 // RESPONSIBILITY: Guardar, leer y limpiar el snapshot del formulario en localStorage.
 // MAIN OPERATION: guardarBorrador, leerBorrador, limpiarBorrador, haceCuanto.
 
-import type { DocBlock } from '$lib/domain/doc';
-
 /** Snapshot mínimo del formulario para sobrevivir a un cierre accidental. */
 export type BorradorPosta = {
 	categoria: string;
-	propiedades: string[];
-	doc: DocBlock[];
-	etiqueta: string;
+	body: string;
+	fotos: string[];
+	visibilidad: string;
 	groupSlug: string;
+	ocultos: string[];
 	guardadoEn: number;
 }
 
@@ -48,13 +47,15 @@ export const leerBorrador = (key: string): BorradorPosta | null => {
 	if (!raw) return null;
 	try {
 		const o = JSON.parse(raw) as Partial<BorradorPosta>;
-		if (!Array.isArray(o.doc)) return null;
+		if (typeof o.body !== 'string' && !Array.isArray(o.fotos)) return null;
+		const strs = (v: unknown): string[] => Array.isArray(v) ? (v as unknown[]).filter((p): p is string => typeof p === 'string') : [];
 		return {
 			categoria: typeof o.categoria === 'string' ? o.categoria : '',
-			propiedades: Array.isArray(o.propiedades) ? (o.propiedades as unknown[]).filter((p): p is string => typeof p === 'string') : [],
-			doc: (o.doc as unknown[]).filter((b): b is DocBlock => typeof b === 'object' && b !== null && typeof (b as DocBlock).type === 'string'),
-			etiqueta: typeof o.etiqueta === 'string' ? o.etiqueta : '',
+			body: typeof o.body === 'string' ? o.body : '',
+			fotos: strs(o.fotos),
+			visibilidad: typeof o.visibilidad === 'string' ? o.visibilidad : 'publica',
 			groupSlug: typeof o.groupSlug === 'string' ? o.groupSlug : '',
+			ocultos: strs(o.ocultos),
 			guardadoEn: typeof o.guardadoEn === 'number' ? o.guardadoEn : 0
 		};
 	} catch {

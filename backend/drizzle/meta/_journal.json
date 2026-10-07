@@ -281,6 +281,20 @@
    "when": 1791486000000,
    "tag": "0042_doc_posts",
    "breakpoints": true
+  },
+  {
+   "idx": 40,
+   "version": 7,
+   "when": 1791486100000,
+   "tag": "0043_sin_propiedades",
+   "breakpoints": true
+  },
+  {
+   "idx": 41,
+   "version": 7,
+   "when": 1791486200000,
+   "tag": "0044_visibilidad_personalizada",
+   "breakpoints": true
   }
  ]
 }

@@ -57,6 +57,7 @@ import { ChangeRoleContract, changeRole } from './modules/groups/change-role.ts'
 import { TransferGroupContract, transferGroup } from './modules/groups/transfer-group.ts';
 import { ListMembersContract, listMembers } from './modules/groups/list-members.ts';
 import { GetMembershipContract, getMembership } from './modules/groups/get-membership.ts';
+import { ListMyGroupsContract, listMyGroups } from './modules/groups/list-my-groups.ts';
 import { RegisterContract, register, RegisterWithSessionContract, registerWithSession } from './modules/auth/register.ts';
 import { LoginContract, login, LoginAliasContract, loginAlias } from './modules/auth/login.ts';
 import { LogoutContract, logout, SessionMeContract, sessionMe } from './modules/auth/session.ts';
@@ -219,6 +220,7 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: GetRulesContract, app: getRules },
 	{ contract: AcceptTermsContract, app: acceptTerms },
 	{ contract: CreateGroupContract, app: createGroup },
+	{ contract: ListMyGroupsContract, app: listMyGroups },
 	{ contract: GetGroupContract, app: getGroup },
 	{ contract: UpdateGroupContract, app: updateGroup },
 	{ contract: DeleteGroupContract, app: deleteGroup },

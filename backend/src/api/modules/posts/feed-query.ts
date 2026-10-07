@@ -12,7 +12,7 @@ import { createHmac } from 'node:crypto';
 import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
-import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, REPORT_STATUS, REPORT_REASON, REPORT_OBJECT, REPORT_LIMITS, RESPONSE_TYPES, isResponseType, isCategoryVerb, isPropertyVerb, isPropiedad, isResponseAmount, type ResponseType, type ReportStatus, type ReportReason, type ReportObject } from '../../../contracts/index.ts';
+import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, REPORT_STATUS, REPORT_REASON, REPORT_OBJECT, REPORT_LIMITS, RESPONSE_TYPES, isResponseType, isCategoryVerb, isResponseAmount, type ResponseType, type ReportStatus, type ReportReason, type ReportObject } from '../../../contracts/index.ts';
 import { categories, groups, messageReactions, postVeredictos, templates, postInteractions, postItems, postMessages, postViews, posts, reports, roles, userAttributes, users, type InteractionType } from '../../../schema.ts';
 import { validateBody, editWithDeadline, deleteOwn } from '../../../api/modules/social/index.ts';
 import { SAVED_TYPE, enrichSocial, homeOf, mineReacts, mineResponds, reactCounts, respondCounts, savedSetOf } from './interactions.ts';
@@ -58,7 +58,6 @@ export type PostRow = {
 	grupo_visibilidad: string | null;
 	categoria_accent: string;
 	categoria_icon: string;
-	propiedades: string[];
 	verdict_kind: string | null;
 	verdict_winner: string | null;
 	verdict_percent: number | null;
@@ -95,7 +94,6 @@ const feedColumns = () => {
 		grupo_visibilidad: groups.visibility,
 		categoria_accent: categories.accentHex,
 		categoria_icon: categories.icon,
-		propiedades: posts.propiedades,
 		verdict_kind: postVeredictos.kind,
 		verdict_winner: postVeredictos.winner,
 		verdict_percent: postVeredictos.percent,
@@ -229,7 +227,6 @@ export const postJson = (r: PostRow, items: unknown[] = []): Record<string, unkn
 		disponible: (r as PostRow).disponible ?? true,
 		categoria_accent: (r as PostRow).categoria_accent ?? '',
 		categoria_icon: (r as PostRow).categoria_icon ?? '',
-		propiedades: (r as PostRow).propiedades ?? [],
 		verdict_kind: r.verdict_kind ?? null,
 		verdict_winner: r.verdict_winner ?? null,
 		verdict_percent: r.verdict_percent ?? null,
@@ -303,8 +300,8 @@ export const feedExtras = async (ids: string[]): Promise<Record<string, Record<s
 export type PostFilters = {
 	text?: string | null;
 	categories?: string[];
-	/** PROP-01: filtra por propiedades (operador && de Postgres). */
-	propiedades?: string[];
+	/** Filtra por slugs de categoría. */
+	categorias?: string[];
 	autor?: string | null;
 	grupo?: string | null;
 	desde?: string | null;
@@ -357,7 +354,7 @@ export const searchPosts = async (
 	}
 	const f = filtros ?? {};
 	if (f.categories?.length) conds.push(inArray(categories.slug, f.categories));
-	if (f.propiedades?.length) conds.push(sql`${posts.propiedades} && ARRAY[${sql.join(f.propiedades.map((p) => sql`${p}`), sql`, `)}]`);
+	if (f.categorias?.length) conds.push(sql`${categories.slug} IN (${sql.join(f.categorias.map((c) => sql`${c}`), sql`, `)})`);
 	if (f.autor) conds.push(sql`lower(${users.username}) = lower(${f.autor})`);
 	if (f.grupo) conds.push(sql`(lower(${groups.slug}) = lower(${f.grupo}))`);
 	if (f.desde) {
@@ -504,7 +501,8 @@ export const viewPost = async (
 		visibilidad: ((r as unknown as Record<string, string>).visibilidad as string) ?? 'publica',
 		grupoId: ((r as unknown as Record<string, string>).grupo_id as string) ?? null,
 		autorVisibilidad: ((r as unknown as Record<string, string>).autor_visibilidad as string) ?? 'publico',
-		grupoVisibilidad: ((r as unknown as Record<string, string>).grupo_visibilidad as string) ?? 'publico'
+		grupoVisibilidad: ((r as unknown as Record<string, string>).grupo_visibilidad as string) ?? 'publico',
+		postId: id
 	});
 	if (!ok) throw new HTTPException(404, { message: 'No encontrado' });
 	const vid = typeof visor === 'string' ? visor : (visor?.id ?? null);
@@ -522,8 +520,20 @@ export const viewPost = async (
 	]);
 	const sumo = await recordView(id, r.author_id, vid, ip);
 	const vistas = r.vistas + (sumo ? 1 : 0);
+	// Solo el autor ve a quién excluyó (edición de la personalizada).
+	let ocultos: string[] = [];
+	if (vid && vid === (r as unknown as Record<string, string>).author_id) {
+		const { postOcultos, users } = await import('../../../schema.ts');
+		const rows = await orm()
+			.select({ username: users.username })
+			.from(postOcultos)
+			.innerJoin(users, eq(users.id, postOcultos.userId))
+			.where(eq(postOcultos.postId, id));
+		ocultos = rows.map((x) => x.username);
+	}
 	return {
 		...postJson({ ...r, vistas }, await itemsOf(id)),
+		ocultos,
 		adhesiones: counts[id] ?? {},
 		mis_adhesiones: vid ? (mine[id] ?? []) : [],
 		reacciones: reactionCounts[id] ?? {},

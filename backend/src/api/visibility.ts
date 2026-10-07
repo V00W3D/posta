@@ -21,7 +21,7 @@ const isAdmin = (v: Viewer | string | null): boolean => {
 // Propósito: ninguna consulta escribe condiciones de visibilidad por su
 // cuenta; todas usan visiblePara (listados) o puedeVer (detalle).
 // Si falla, lo invisible se responde 404 igual que lo inexistente (sin oráculo).
-// Niveles posta: publica|seguidores|cercanos|grupo|solo_yo. Perfil: publico|
+// Niveles posta: publica|seguidores|cercanos|grupo|personalizada|solo_yo. Perfil: publico|
 // seguidores|privado. Grupo: publico|privado. Autor y admin siempre ven.
 // PRIV-02 no existe: default de posta nueva = publica (comentario, no ajuste).
 
@@ -48,11 +48,12 @@ export const visibleTo = (viewer: Viewer | string | null): SQL => {
 		OR "postas"."visibilidad" = 'seguidores' AND EXISTS (SELECT 1 FROM "vinculos" WHERE "vinculos"."origen_id" = ${v} AND "vinculos"."destino_id" = "postas"."author_id" AND "vinculos"."tipo" = 'sigue' AND "vinculos"."estado" = 'aceptado')
 		OR "postas"."visibilidad" = 'cercanos' AND EXISTS (SELECT 1 FROM "vinculos" WHERE "vinculos"."origen_id" = ${v} AND "vinculos"."destino_id" = "postas"."author_id" AND "vinculos"."tipo" = 'cercano')
 		OR "postas"."visibilidad" = 'grupo' AND "postas"."grupo_id" IS NOT NULL AND EXISTS (SELECT 1 FROM "grupo_miembros" WHERE "grupo_miembros"."grupo_id" = "postas"."grupo_id" AND "grupo_miembros"."user_id" = ${v} AND "grupo_miembros"."estado" = 'activo')
+		OR "postas"."visibilidad" = 'personalizada' AND EXISTS (SELECT 1 FROM "vinculos" WHERE "vinculos"."origen_id" = ${v} AND "vinculos"."destino_id" = "postas"."author_id" AND "vinculos"."tipo" = 'sigue' AND "vinculos"."estado" = 'aceptado') AND NOT EXISTS (SELECT 1 FROM "post_ocultos" WHERE "post_ocultos"."post_id" = "postas"."id" AND "post_ocultos"."user_id" = ${v})
 	)`;
 }
 
 // Chequeo unitario para un recurso ya cargado (detalle, perfil, notificación).
-// recurso: { authorId, visibilidad, grupoId?, autorVisibilidad?, grupoVisibilidad?, esMiembro? }
+// recurso: { authorId, visibilidad, grupoId?, autorVisibilidad?, grupoVisibilidad?, esMiembro?, postId? }
 // WIRE: los campos del recurso (visibilidad, grupoId, autorVisibilidad,
 // grupoVisibilidad, esMiembro) y Viewer.rol replican columnas/contrato; se mantienen.
 /**
@@ -68,6 +69,7 @@ export const canSee = async (
 		autorVisibilidad?: string | null;
 		grupoVisibilidad?: string | null;
 		esMiembro?: boolean;
+		postId?: string | null;
 	}
 ): Promise<boolean> => {
 	const id = viewerId(viewer);
@@ -111,6 +113,19 @@ export const canSee = async (
 		return true;
 	}
 	if (!id) return false;
+	if (visibilidad === 'personalizada') {
+		if (!(await isFollower(id, resource.authorId))) return false;
+		if (!resource.postId) return true;
+		const { orm } = await import('../db.ts');
+		const { postOcultos } = await import('../schema.ts');
+		const { and, eq } = await import('drizzle-orm');
+		const rows = await orm()
+			.select({ postId: postOcultos.postId })
+			.from(postOcultos)
+			.where(and(eq(postOcultos.postId, resource.postId), eq(postOcultos.userId, id)))
+			.limit(1);
+		return !rows[0];
+	}
 	if (visibilidad === 'seguidores') return await isFollower(id, resource.authorId);
 	if (visibilidad === 'cercanos') return await isClose(id, resource.authorId);
 	return false;

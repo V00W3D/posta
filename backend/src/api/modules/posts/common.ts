@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Re-export the split modules (ex monolithic common.ts).
 // MAIN OPERATION: None of its own; the 27 endpoints keep importing './common.ts'.
 
-export { RESPONSE_TYPES, isResponseType, isCategoryVerb, isPropertyVerb, isResponseAmount } from '../../../contracts/index.ts';
+export { RESPONSE_TYPES, isResponseType, isCategoryVerb, isResponseAmount } from '../../../contracts/index.ts';
 export { respond, unrespond, react, unreact, reactCounts, mineReacts, reactorsOf, hasRole, messageVisible, reactMessage, unreactMessage, countsMessage, mineMessage, markSeen, viewersOf, markSaved, unmarkSaved } from './interactions.ts';
 /** Re-exporta tipos de ./interactions.ts. */
 export { activePostById, postDetailById, searchPosts, viewPost, listPostsPage, categoriesOfInteractions, categoriesByAuthors } from './feed-query.ts';

@@ -134,7 +134,7 @@ const seedDemoUsers = async (sql: postgres.Sql): Promise<void> => {
 	}
 }
 
-// Posts demo para ver las 4 propiedades en el feed (decisión del dueño).
+// Posts demo para ver el feed con contenido (decisión del dueño).
 // Opt-in: mismo flag que los usuarios demo. Idempotente por título.
 // Usa Drizzle (nombres en inglés) para no ensuciar el chequeo de idioma.
 const seedDemoPosts = async (): Promise<void> => {
@@ -147,10 +147,10 @@ const seedDemoPosts = async (): Promise<void> => {
 	const authorId = author[0]?.id;
 	if (!authorId) return;
 	const demos = [
-		{ slug: 'venta_oferta', prop: 'mercado', heading: 'Demo mercado: bicicleta', lines: ['Bici usada en buen estado, se retira por el centro.'], items: [{ key: 'precio', value: '15000' }, { key: 'moneda', value: 'ARS' }] },
-		{ slug: 'ayuda_mutua', prop: 'ayuda', heading: 'Demo ayuda: mano con la mudanza', lines: ['Busco dos manos el sábado a la mañana.'], items: [] },
-		{ slug: 'alerta_reporte', prop: 'aviso', heading: 'Demo aviso: corte de luz', lines: ['Corte programado en el centro hasta las 18.'], items: [] },
-		{ slug: 'propuesta', prop: 'dialogo', heading: 'Demo diálogo: plaza con más árboles', lines: ['¿Plantamos diez árboles en la plaza este otoño?'], items: [] }
+		{ slug: 'venta_oferta', heading: 'Demo mercado: bicicleta', lines: ['Bici usada en buen estado, se retira por el centro.'], items: [{ key: 'precio', value: '15000' }, { key: 'moneda', value: 'ARS' }] },
+		{ slug: 'ayuda_mutua', heading: 'Demo ayuda: mano con la mudanza', lines: ['Busco dos manos el sábado a la mañana.'], items: [] },
+		{ slug: 'alerta_reporte', heading: 'Demo aviso: corte de luz', lines: ['Corte programado en el centro hasta las 18.'], items: [] },
+		{ slug: 'propuesta', heading: 'Demo diálogo: plaza con más árboles', lines: ['¿Plantamos diez árboles en la plaza este otoño?'], items: [] }
 	];
 	for (const d of demos) {
 		const doc = [
@@ -165,7 +165,7 @@ const seedDemoPosts = async (): Promise<void> => {
 			const categoryId = found[0]?.id;
 			if (!categoryId) continue;
 			const { sql } = await import('drizzle-orm');
-			const ins = await db.insert(posts).values({ authorId, categoryId, propiedades: [d.prop], doc: sql`${JSON.stringify(doc)}::JSONB` }).returning({ id: posts.id });
+			const ins = await db.insert(posts).values({ authorId, categoryId, doc: sql`${JSON.stringify(doc)}::JSONB` }).returning({ id: posts.id });
 			postId = ins[0]?.id;
 			if (!postId) continue;
 		}

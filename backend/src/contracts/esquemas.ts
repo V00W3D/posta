@@ -76,22 +76,12 @@ export const OptionalTitle = v.pipe(
 /** Entrada validada para crear una posta. */
 export const CreatePostInput = v.object({
 	categoria: v.optional(v.pipe(v.string(), v.minLength(1, 'la categoría es obligatoria'))),
-	propiedades: v.optional(
-		v.pipe(
-			v.array(v.string()),
-			v.minLength(1, 'el post debe tener al menos 1 propiedad'),
-			v.maxLength(4, 'el post debe tener como máximo 4 propiedades'),
-			v.check(
-				(arr) => arr.every((p) => (['mercado', 'ayuda', 'aviso', 'dialogo'] as readonly string[]).includes(p)),
-				'propiedad desconocida: vale mercado, ayuda, aviso o dialogo'
-			)
-		)
-	),
 	doc: DocInput,
 	tag: v.optional(v.string()),
 	regla_resolucion: v.optional(v.string()),
 	items: v.optional(v.array(PostItemInputSchema)),
-	estilo: v.optional(v.unknown())
+	estilo: v.optional(v.unknown()),
+	ocultos: v.optional(v.pipe(v.array(v.string()), v.maxLength(50, 'como máximo 50')))
 });
 
 /** Entrada validada para editar una posta (todo opcional). */
@@ -104,7 +94,8 @@ export const EditPostInput = v.object({
 	flex_price: v.optional(v.unknown()),
 	disponible: v.optional(v.unknown()),
 	visibilidad: v.optional(v.string()),
-	estilo: v.optional(v.unknown())
+	estilo: v.optional(v.unknown()),
+	ocultos: v.optional(v.pipe(v.array(v.string()), v.maxLength(50, 'como máximo 50')))
 });
 
 /** Entrada validada para un mensaje del chat (cuerpo 1–1000; parent_id opcional para responder en hilo POST-14). */

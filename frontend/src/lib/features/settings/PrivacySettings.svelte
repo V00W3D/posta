@@ -21,7 +21,7 @@
 		aparece_en_busqueda: boolean;
 		mostrar_foto: boolean;
 		mostrar_bio: boolean;
-		visibilidad_default: 'publica' | 'seguidores' | 'cercanos' | 'solo_yo';
+		visibilidad_default: 'publica' | 'seguidores';
 		avisos: Record<string, boolean>;
 	};;
 
@@ -135,9 +135,7 @@
 						</div>
 						<select class="border border-ink-300 bg-paper-raised px-2 py-1 text-body" bind:value={ajustes.visibilidad_default} aria-label="Visibilidad de mis postas nuevas">
 							<option value="publica">Pública</option>
-							<option value="seguidores">Seguidores</option>
-							<option value="cercanos">Cercanos</option>
-							<option value="solo_yo">Solo yo</option>
+							<option value="seguidores">Amigos</option>
 						</select>
 					</li>
 				</ul>

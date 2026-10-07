@@ -12,7 +12,6 @@ import {
 	isResponseAmount,
 	isResponseType,
 	isCategoryVerb,
-	isPropertyVerb,
 	RESPONSE_TYPES
 } from './common.ts';
 import { activePostById } from './common.ts';
@@ -72,8 +71,8 @@ export const joinPost = defineEndpoint(JoinPostContract, async (ctx) => {
 	const me = ctx.user.userId;
 	const activa = await activePostById(String(ctx.params['id']));
 	if (!activa) throw new HTTPException(404, { message: 'No encontrado' });
-	if (!isCategoryVerb(activa.categoria, type) && !isPropertyVerb((activa.propiedades ?? []) as string[], type))
-		throw new HTTPException(400, { message: `Datos inválidos: tipo no vale para las propiedades ${(activa.propiedades ?? []).join(', ')}` });
+	if (!isCategoryVerb(activa.categoria, type))
+		throw new HTTPException(400, { message: `Datos inválidos: tipo no vale para la categoría ${activa.categoria}` });
 	if (type !== 'ofrecer' && hasAmount(monto))
 		throw new HTTPException(400, { message: 'Datos inválidos: monto solo vale con ofrecer' });
 	if (!isResponseAmount(monto))

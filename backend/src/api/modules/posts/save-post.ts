@@ -43,7 +43,8 @@ export const savePost = defineEndpoint(SavePostContract, async (ctx) => {
 		visibilidad: (row['visibilidad'] as string) ?? 'publica',
 		grupoId: (row['grupo_id'] as string) ?? null,
 		autorVisibilidad: (row['autor_visibilidad'] as string) ?? 'publico',
-		grupoVisibilidad: (row['grupo_visibilidad'] as string) ?? 'publico'
+		grupoVisibilidad: (row['grupo_visibilidad'] as string) ?? 'publico',
+		postId: String(ctx.params['id'])
 	});
 	if (!ok) throw new HTTPException(404, { message: 'No encontrado' });
 	const nuevo = await markSaved(ctx.user.userId, String(ctx.params['id']));

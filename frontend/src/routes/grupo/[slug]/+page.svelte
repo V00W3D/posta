@@ -599,12 +599,12 @@
 <!-- Publicar como grupo: formulario modal con el grupo fijo. -->
 {#if detail.group() && puedoPublicar}
 	{@const gm = detail.group()!}
-	<Modal bind:open={publicando} title="Publicar como {gm.nombre}" onclose={() => (publicando = false)}>
+	<Modal bind:open={publicando} title="Publicar en {gm.nombre}" onclose={() => (publicando = false)}>
 		<PostForm
-			groupFixed={gm.slug}
+			grupoInicial={gm.slug}
 			onCreated={() => {
 				publicando = false;
-				toast.show('success', 'Posta publicado como grupo');
+				toast.show('success', 'Posta publicada en el grupo');
 				void detail.loadPosts();
 			}}
 			onCancel={() => (publicando = false)}

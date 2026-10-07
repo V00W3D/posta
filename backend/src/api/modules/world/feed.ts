@@ -17,7 +17,7 @@ const FeedQuery = v.object({
 	q: v.optional(v.string()),
 	categoria: v.optional(v.string()),
 	categorias: v.optional(v.string()),
-	/** PROP: filtra por propiedades (?prop=mercado&props=ayuda). */
+	/** Intención (?prop=mercado): se traduce a slugs de categoría. */
 	prop: v.optional(v.string()),
 	props: v.optional(v.string()),
 	autor: v.optional(v.string()),
@@ -59,13 +59,14 @@ export const feed = defineEndpoint(FeedContract, async (ctx, c) => {
 	const q = ctx.query as Record<string, string | undefined>;
 	const { SEARCH_LIMITS } = await import('../../../contracts/index.ts');
 	const slugs = `${q['categoria'] ?? ''},${q['categorias'] ?? ''}`.split(',').map((s) => s.trim()).filter((s) => s.length > 0 && s.length <= SEARCH_LIMITS.slugCategoria.max);
-	const props = `${q['prop'] ?? ''},${q['props'] ?? ''}`.split(',').map((s) => s.trim()).filter((s) => ['mercado', 'ayuda', 'aviso', 'dialogo'].includes(s));
+	const PROP_TO_SLUGS: Record<string, string[]> = { 'mercado': ['venta_oferta', 'servicio'], 'ayuda': ['ayuda_mutua', 'objetos_perdidos'], 'aviso': ['alerta_reporte', 'lugares'], 'dialogo': ['propuesta'] };
+	const props = `${q['prop'] ?? ''},${q['props'] ?? ''}`.split(',').map((s) => s.trim()).filter((s) => s in PROP_TO_SLUGS);
+	for (const p of props) slugs.push(...(PROP_TO_SLUGS[p] ?? []));
 	const me = await optionalUser(c);
 	const { rows, total } = await searchPosts(
 		{
 			text: q['q']?.trim() || null,
 			categories: slugs,
-			propiedades: props,
 			autor: q['autor']?.trim() || null,
 			grupo: q['grupo']?.trim() || null,
 			desde: q['desde']?.trim() || null,

@@ -18,7 +18,7 @@ export { MESSAGE_LIMITS } from '../contracts/limits.ts';
 import type { DocBlock } from '$lib/domain/doc';
 import { imageUrls } from '$lib/domain/doc';
 import { formatPrice } from '$lib/utils/format';
-import { verbsOf, verbsOfProperties } from '../contracts/verbs.ts';
+import { verbsOf } from '../contracts/verbs.ts';
 
 /** Reglas de resolución: valor de API + label + hint juntos (no en 3 lugares). */
 export const RULES = [
@@ -145,10 +145,8 @@ export const STYLE_DEFAULT: PostStyle = {
 /** Tipos de adhesión y tabla categoría→verbos: duplicados de $lib/contracts. */
 export { VERB_LABELS, isCategoryVerb } from '../contracts/verbs.ts';
 
-/** Verbos vigentes de un post: unión de sus propiedades; fallback legacy a su categoría. */
-export const verbsForPost = (post: { categoria: string; propiedades?: string[] }): readonly string[] => {
-	const props = post.propiedades ?? [];
-	if (props.length > 0) return verbsOfProperties(props);
+/** Verbos vigentes de un post: los de su categoría. */
+export const verbsForPost = (post: { categoria: string }): readonly string[] => {
 	return verbsOf(post.categoria);
 }
 
@@ -180,8 +178,6 @@ export type Post = {
 	author_username: string;
 	/** Slug de categoría del catálogo de /categorias (fuente de verdad). */
 	categoria: string;
-	/** Propiedades PROP-01 (las manda el backend; vacío en vistas viejas). */
-	propiedades?: string[];
 	/** Documento por bloques (pieza 1 del creador). */
 	doc: DocBlock[];
 	tag: string | null;
@@ -210,6 +206,8 @@ export type Post = {
 	guardada?: boolean;
 	/** Nivel PRIV-01 (publica por defecto; el candado se muestra si no es publica). */
 	visibilidad?: string | null;
+	/** Excluidos de la personalizada (solo el autor los ve). */
+	ocultos?: string[];
 	/** Preview inline del chat (máx 2, asc). */
 	ultimos_mensajes?: UltimoMensaje[];
 	/** Acento de la categoría (color oficial del catálogo, ver tokens). */
@@ -255,7 +253,7 @@ export type TemplateItem = {
 	label_es: string;
 	/** Si el alta debe traer un item de este kind. */
 	required: boolean;
-	/** Pista corta para el vecino, o null. */
+	/** Pista corta del renglón, o null. */
 	hint: string | null;
 };
 
@@ -272,39 +270,121 @@ export type PostItemInput = {
 	data: Record<string, unknown>;
 };
 
-/** Propiedades PROP-01 con su etiqueta visible. */
-export const PROPIEDADES = [
-	{ value: 'mercado', label: 'Mercado' },
-	{ value: 'ayuda', label: 'Ayuda' },
-	{ value: 'aviso', label: 'Aviso' },
-	{ value: 'dialogo', label: 'Diálogo' }
+/** Modos del composer: qué querés hacer, con icono único y slug interno.
+ * El slug viaja al backend como `categoria`; el modo no se guarda. */
+export const MODES = [
+	{ value: 'vender', label: 'Vender', icon: 'Banknote', slug: 'venta_oferta' },
+	{ value: 'ayuda', label: 'Pedir ayuda', icon: 'HandHeart', slug: 'ayuda_mutua' },
+	{ value: 'avisar', label: 'Avisar', icon: 'Megaphone', slug: 'alerta_reporte' },
+	{ value: 'conversar', label: 'Conversar', icon: 'MessagesSquare', slug: 'propuesta' }
 ] as const;
 
-/** Slug legacy para la primera propiedad (compatibilidad de plantilla/vista). */
-export const SLUG_BY_PROPERTY: Record<string, string> = {
-	'mercado': 'venta_oferta',
-	'ayuda': 'ayuda_mutua',
-	'aviso': 'alerta_reporte',
-	'dialogo': 'propuesta'
-};
+/** Modo del composer (uno de los valores de MODES). */
+export type PostMode = (typeof MODES)[number]['value'];
 
-/** Propiedad para un slug legacy (edición de posts viejos). */
-export const PROPERTY_BY_SLUG: Record<string, string> = {
-	'venta_oferta': 'mercado',
-	'servicio': 'mercado',
-	'objetos_perdidos': 'ayuda',
-	'ayuda_mutua': 'ayuda',
-	'alerta_reporte': 'aviso',
-	'propuesta': 'aviso',
-	'lugares': 'aviso'
-};
+/** Slug de categoría para un modo. */
+export const slugByMode = (mode: string): string => {
+	return MODES.find((m) => m.value === mode)?.slug ?? 'alerta_reporte';
+}
+
+/** Modo para un slug de categoría (edición y borradores). */
+export const modeBySlug = (slug: string): PostMode => {
+	return MODES.find((m) => m.slug === slug)?.value ?? 'avisar';
+}
+
+/** true si el modo es el de venta. */
+export const isSaleMode = (mode: string): boolean => {
+	return slugByMode(mode) === SALE_SLUG;
+}
+
+/** Id único de bloque (sin crypto en SSR). */
+const blockId = (): string => {
+	return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `b${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+}
+
+/**
+ * Parte una línea con marcas de negrita y cursiva en tramos.
+ * Puro: sin marcas devuelve un solo tramo de texto.
+ */
+export const parseSpans = (line: string): { text: string; bold?: boolean; italic?: boolean }[] => {
+	const out: { text: string; bold?: boolean; italic?: boolean }[] = [];
+	const rx = /\*\*(.+?)\*\*|_(.+?)_/g;
+	let last = 0;
+	let m: RegExpExecArray | null;
+	while ((m = rx.exec(line)) !== null) {
+		if (m.index > last) out.push({ text: line.slice(last, m.index) });
+		if (m[1] !== undefined) out.push({ text: m[1], bold: true });
+		else out.push({ text: m[2]!, italic: true });
+		last = m.index + m[0].length;
+	}
+	if (last < line.length) out.push({ text: line.slice(last) });
+	return out.filter((s) => s.text.length > 0);
+}
+
+/**
+ * Convierte el texto del composer en bloques del documento.
+ * @param text Texto crudo. @param photos URLs ya subidas.
+ */
+export const parseRichText = (text: string, photos: string[] = []): DocBlock[] => {
+	const blocks: DocBlock[] = [];
+	const listItems: string[] = [];
+	let pendingList = false;
+	const flushList = (): void => {
+		if (listItems.length > 0) blocks.push({ id: blockId(), type: 'list', data: { ordered: false, items: [...listItems] } });
+		listItems.length = 0;
+		pendingList = false;
+	};
+	for (const raw of text.split('\n')) {
+		const line = raw.trim();
+		if (line.startsWith('# ')) {
+			flushList();
+			blocks.push({ id: blockId(), type: 'heading', data: { text: line.slice(2).trim() } });
+		} else if (line.startsWith('## ')) {
+			flushList();
+			blocks.push({ id: blockId(), type: 'subheading', data: { text: line.slice(3).trim() } });
+		} else if (line.startsWith('> ')) {
+			flushList();
+			blocks.push({ id: blockId(), type: 'quote', data: { text: line.slice(2).trim() } });
+		} else if (line.startsWith('- ') || line.startsWith('• ')) {
+			listItems.push(line.slice(2).trim());
+			pendingList = true;
+		} else if (line.length === 0) {
+			flushList();
+		} else {
+			if (pendingList) flushList();
+			blocks.push({ id: blockId(), type: 'text', data: { spans: parseSpans(raw.trim()) } });
+		}
+	}
+	flushList();
+	for (const url of photos) blocks.push({ id: blockId(), type: 'image', data: { url } });
+	return blocks;
+}
+
+/**
+ * Aplana el doc editable a texto con marcas (ida y vuelta con parseRichText).
+ * Foto: se excluye (vive en `photos`). Puro.
+ */
+export const docToRichText = (doc: DocBlock[]): string => {
+	const lines: string[] = [];
+	const flat = (spans: { text: string; bold?: boolean; italic?: boolean }[]): string => {
+		return spans.map((s) => (s.bold ? `**${s.text}**` : s.italic ? `_${s.text}_` : s.text)).join('');
+	};
+	for (const b of doc) {
+		if (b.type === 'heading') lines.push(`# ${b.data.text}`);
+		else if (b.type === 'subheading') lines.push(`## ${b.data.text}`);
+		else if (b.type === 'text') lines.push(flat(b.data.spans));
+		else if (b.type === 'list') for (const it of b.data.items) lines.push(`- ${it}`);
+		else if (b.type === 'quote') lines.push(`> ${b.data.text}`);
+	}
+	return lines.join('\n');
+}
 
 /** Payload de alta/edición de posta: sale de `toPostInput`, nunca se arma a mano. */
 export type PostInput = {
 	/** Slug de categoría del catálogo de /categorias. */
 	categoria: string;
-	/** Propiedades PROP-01 (1 a 3). */
-	propiedades?: string[];
+	/** Excluidos de la visibilidad personalizada (usernames; máx 50). */
+	ocultos?: string[];
 	/** Documento por bloques (el backend exige ≥1 bloque con contenido). */
 	doc: DocBlock[];
 	tag?: string;
@@ -323,16 +403,16 @@ export type PostInput = {
 /** Estado crudo del form, ya con nombres de la API. */
 export type PostFormState = {
 	categoria: string;
-	/** Propiedades PROP-01 (1 a 3); la categoría legacy deriva de la primera. */
-	propiedades: string[];
 	/** Documento por bloques (pieza 1 del creador). */
 	doc: DocBlock[];
 	etiqueta: string;
 	regla: ResolutionRule;
-	/** Nivel PRIV-03 elegido en el paso 4 (`publica` por defecto). */
+	/** Nivel de visibilidad elegido arriba (`publica` por defecto). */
 	visibilidad?: string;
-	/** Slug del grupo en cuyo nombre se publica (vacío = a nombre propio). */
+	/** Slug del grupo destinatario (visibilidad grupal; vacío = sin grupo). */
 	grupo_slug?: string;
+	/** Excluidos de la visibilidad personalizada (usernames). */
+	ocultos?: string[];
 	/** true = precio charlable (solo se manda en venta). */
 	flexPrecio?: boolean;
 	/** Valores de los campos extra de la plantilla, por `key` del renglón. */
@@ -352,10 +432,10 @@ export type PostFormState = {
 export const toPostInput = (s: PostFormState, esquema: TemplateItem[] = []): PostInput => {
 	const input: PostInput = {
 		categoria: s.categoria,
-		propiedades: s.propiedades,
 		doc: s.doc,
 		regla_resolucion: s.regla
 	};
+	if ((s.ocultos ?? []).length > 0) input.ocultos = [...s.ocultos!];
 	const etiqueta = s.etiqueta.trim();
 	if (etiqueta) input.tag = etiqueta;
 	const groupSlug = (s.grupo_slug ?? '').trim();

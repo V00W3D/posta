@@ -12,8 +12,8 @@ import { createHmac } from 'node:crypto';
 import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
-import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, REPORT_STATUS, REPORT_REASON, REPORT_OBJECT, REPORT_LIMITS, RESPONSE_TYPES, isResponseType, isCategoryVerb, isPropertyVerb, isPropiedad, isResponseAmount, type ResponseType, type ReportStatus, type ReportReason, type ReportObject } from '../../../contracts/index.ts';
-import { categories, groups, messageReactions, templates, postInteractions, postItems, postMessages, postViews, posts, reports, roles, userAttributes, users, type InteractionType } from '../../../schema.ts';
+import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, REPORT_STATUS, REPORT_REASON, REPORT_OBJECT, REPORT_LIMITS, RESPONSE_TYPES, isResponseType, isCategoryVerb, isResponseAmount, type ResponseType, type ReportStatus, type ReportReason, type ReportObject } from '../../../contracts/index.ts';
+import { categories, groups, messageReactions, templates, postInteractions, postItems, postMessages, postViews, postOcultos, posts, reports, roles, userAttributes, users, type InteractionType } from '../../../schema.ts';
 import { validateBody, editWithDeadline, deleteOwn } from '../../../api/modules/social/index.ts';
 import { activePostById, itemsOf, postDetailById, postJson } from './feed-query.ts';
 import { requireAuthorOrGroupRole } from './guards.ts';
@@ -155,7 +155,6 @@ export const coerceBoolean = (nombre: string, v: unknown): boolean => {
  */
 export type CreatePostRaw = {
 	categoria?: string;
-	propiedades?: string[];
 	doc: Doc;
 	tag?: string | null;
 	regla_resolucion?: string | null;
@@ -167,6 +166,7 @@ export type CreatePostRaw = {
 	estilo?: unknown;
 	grupo_slug?: string | null;
 	grupo_id?: string | null;
+	ocultos?: unknown;
 }
 
 // Texto libre 1–120 para precio/lugar; null/vacío lo borra.
@@ -183,7 +183,7 @@ const validatePricePlace = (nombre: string, v: unknown): string | null => {
 /**
  * Niveles de visibilidad de postas (lista única de PRIV-01).
  */
-export const VISIBILIDADES = ['publica', 'seguidores', 'cercanos', 'grupo', 'solo_yo'] as const;
+export const VISIBILIDADES = ['publica', 'seguidores', 'cercanos', 'grupo', 'personalizada', 'solo_yo'] as const;
 
 // Propósito: validar el nivel al crear/editar; si falla, 400 con campo.
 // PRIV-02 no existe: sin ajustes → default publica (comentario, no lectura).
@@ -197,13 +197,43 @@ export const VISIBILIDADES = ['publica', 'seguidores', 'cercanos', 'grupo', 'sol
 export const validateVisibility = (v: unknown): string => {
 	const s = typeof v === 'string' ? v.trim() : '';
 	if (!(VISIBILIDADES as readonly string[]).includes(s))
-		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: vale publica, seguidores, cercanos, grupo o solo_yo', cause: { field: 'visibilidad' } });
+		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: vale publica, seguidores, cercanos, grupo, personalizada o solo_yo', cause: { field: 'visibilidad' } });
 	return s;
 }
 
 // Núcleo del alta (sin HTTP): valida, inserta, difunde creada y devuelve la posta en formato feed.
 // PRIV-02: visibilidad ausente = publica (lo define PRIV-03; sin lectura de ajustes).
 // La usa POST /posts (con idempotencia y Location afuera).
+/**
+ * Resuelve excluidos de visibilidad personalizada a ids.
+ * @param authorId Autor. @param raw Usernames.
+ */
+export const resolveOcultos = async (authorId: string, raw: unknown): Promise<string[]> => {
+	if (raw === undefined || raw === null) return [];
+	if (!Array.isArray(raw)) throw new HTTPException(400, { message: 'Datos inválidos: ocultos: lista de usuarios', cause: { field: 'ocultos' } });
+	const names = [...new Set(raw.map((u) => String(u).trim().toLowerCase()).filter(Boolean))];
+	if (names.length === 0) return [];
+	const { links } = await import('../../../schema.ts');
+	const found = await orm()
+		.select({ id: users.id, username: users.username })
+		.from(users)
+		.where(and(inArray(sql`lower(${users.username})`, names), eq(users.deleted, false)));
+	const byName = new Map(found.map((u) => [u.username.toLowerCase(), u.id]));
+	for (const n of names) {
+		if (!byName.has(n)) throw new HTTPException(400, { message: `Datos inválidos: ocultos: ${n} no existe`, cause: { field: 'ocultos' } });
+	}
+	const ids = names.map((n) => byName.get(n)!);
+	const segs = await orm()
+		.select({ id: links.destinationId })
+		.from(links)
+		.where(and(eq(links.originId, authorId), eq(links.type, 'sigue'), eq(links.status, 'aceptado'), inArray(links.destinationId, ids)));
+	const segSet = new Set(segs.map((s) => s.id));
+	for (const n of names) {
+		if (!segSet.has(byName.get(n)!)) throw new HTTPException(400, { message: `Datos inválidos: ocultos: ${n} no es un amigo`, cause: { field: 'ocultos' } });
+	}
+	return ids;
+}
+
 /**
  * Núcleo del alta: valida, inserta, difunde creada y devuelve la posta en formato feed.
  * @param userId Autor.
@@ -216,18 +246,9 @@ export const createPostRow = async (
 	userId: string,
 	raw: CreatePostRaw
 ): Promise<Record<string, unknown>> => {
-	const rawProps = Array.isArray(raw.propiedades) ? raw.propiedades.map((p) => String(p)) : [];
-	const propiedades = rawProps.filter((p) => isPropiedad(p));
-	if (rawProps.length > 0 && propiedades.length !== rawProps.length)
-		throw new HTTPException(400, { message: 'Datos inválidos: propiedades: vale mercado, ayuda, aviso o dialogo', cause: { field: 'propiedades' } });
-	if (propiedades.length > 4)
-		throw new HTTPException(400, { message: 'Datos inválidos: propiedades: como máximo 4', cause: { field: 'propiedades' } });
-	// PROP-01 (transición): con propiedades se deriva la categoría legacy para
-	// la FK; sin ellas rige el camino viejo (categoria obligatoria).
-	const PROP_TO_SLUG: Record<string, string> = { 'mercado': 'venta_oferta', 'ayuda': 'ayuda_mutua', 'aviso': 'alerta_reporte', 'dialogo': 'propuesta' };
-	const SLUG_TO_PROP: Record<string, string> = { 'venta_oferta': 'mercado', 'servicio': 'mercado', 'objetos_perdidos': 'ayuda', 'ayuda_mutua': 'ayuda', 'alerta_reporte': 'aviso', 'propuesta': 'aviso', 'lugares': 'aviso' };
-	const categoria = propiedades.length > 0 ? (PROP_TO_SLUG[propiedades[0]!] ?? 'alerta_reporte') : (raw.categoria ?? '').trim();
-	if (!propiedades.length && !categoria)
+	// Sin propiedades: la categoría la define el modo del composer (interna).
+	const categoria = (raw.categoria ?? '').trim();
+	if (!categoria)
 		throw new HTTPException(400, { message: 'Datos inválidos: categoria: la categoría es obligatoria', cause: { field: 'categoria' } });
 	const doc = raw.doc;
 	if (!hasContent(doc))
@@ -291,6 +312,8 @@ export const createPostRow = async (
 		if (imageUrls(doc).length === 0)
 			throw new HTTPException(400, { message: 'Datos inválidos: doc: la venta pide al menos 1 foto', cause: { field: 'doc' } });
 	}
+	// Personalizada: excluidos por username (seguidos del autor, máx 50).
+	const ocultoIds = await resolveOcultos(userId, (raw as unknown as Record<string, unknown>).ocultos);
 	const ins = await orm().transaction(async (tx) => {
 		const head = await tx
 			.insert(posts)
@@ -298,7 +321,6 @@ export const createPostRow = async (
 				authorId: userId,
 				groupId,
 				categoryId: category.id,
-				propiedades: propiedades.length > 0 ? propiedades : [SLUG_TO_PROP[categoria] ?? 'aviso'],
 				doc: sql`${JSON.stringify(doc)}::JSONB`,
 				tag,
 				resolutionRule: regla,
@@ -323,6 +345,9 @@ export const createPostRow = async (
 				data: sql`(${JSON.stringify(it.data ?? {})}::TEXT)::JSONB`,
 				position: i + 1
 			} as never);
+		}
+		for (const uid of ocultoIds) {
+			await tx.insert(postOcultos).values({ postId: fid, userId: uid } as never);
 		}
 		return head;
 	});
@@ -376,6 +401,7 @@ export const editPost = async (
 		disponible?: unknown;
 		visibilidad?: unknown;
 		estilo?: unknown;
+		ocultos?: unknown;
 	}
 ): Promise<Record<string, unknown>> => {
 	const keys = [
@@ -387,7 +413,8 @@ export const editPost = async (
 		'flex_price',
 		'disponible',
 		'visibilidad',
-		'estilo'
+		'estilo',
+		'ocultos'
 	] as const;
 	if (keys.every((k) => raw[k] === undefined))
 		throw new HTTPException(400, { message: 'Datos inválidos: ' + 'nada para editar' });
@@ -431,6 +458,9 @@ export const editPost = async (
 		cambios['visibility'] = v;
 	}
 	if (estiloTxt !== null) cambios['style'] = sql`(${estiloTxt}::TEXT)::JSONB`;
+	// Personalizada: reemplaza el set completo de excluidos.
+	let ocultoIds: string[] | null = null;
+	if (raw.ocultos !== undefined) ocultoIds = await resolveOcultos(userId, raw.ocultos);
 	cambios['updatedAt'] = sql`now()`;
 	const devueltas = await orm()
 		.update(posts)
@@ -438,6 +468,12 @@ export const editPost = async (
 		.where(and(eq(posts.id, id), eq(posts.deleted, false)))
 		.returning({ id: posts.id });
 	if (devueltas.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
+	if (ocultoIds !== null) {
+		await orm().delete(postOcultos).where(eq(postOcultos.postId, id));
+		for (const uid of ocultoIds) {
+			await orm().insert(postOcultos).values({ postId: id, userId: uid } as never);
+		}
+	}
 	log.info(JSON.stringify({ evento: 'posta editada', ...{ postId: id } }));
 	const r = await postDetailById(id);
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });

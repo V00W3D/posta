@@ -161,6 +161,10 @@ export const worldApi = {
 	groupOf: (slug: string): Promise<PerfilPublico & { id?: string; slug: string; nombre: string; tipo?: string; visibilidad?: string }> =>
 		http.get(`/grupos/${encodeURIComponent(slug)}`),
 
+	/** Mis grupos activos (selector de audiencia grupal). */
+	misGrupos: (): Promise<{ slug: string; nombre: string; foto: string | null }[]> =>
+		http.get<{ slug: string; nombre: string; foto: string | null }[]>('/grupos/mios'),
+
 	/** Mi vínculo con el grupo (requiere sesión; null = sin vínculo). */
 	membresiaDe: (slug: string): Promise<{ membresia: { rol: string; estado: string } | null }> =>
 		http.get(`/grupos/${encodeURIComponent(slug)}/membresia`),

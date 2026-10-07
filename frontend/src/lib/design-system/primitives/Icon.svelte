@@ -27,7 +27,9 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		'LoaderCircle', 'House', 'Dices', 'Maximize', 'Mars', 'Venus', 'VenusAndMars',
 		'Share2', 'Link2', 'Trash', 'Reply', 'LayoutGrid', 'SlidersHorizontal',
 		'Paperclip', 'Image',
-		'Heading', 'List', 'Quote', 'Table', 'Video', 'Music', 'CalendarDays'
+		'Heading', 'List', 'Quote', 'Table', 'Video', 'Music', 'CalendarDays',
+		'Earth', 'UserCheck', 'UserX', 'Banknote', 'Megaphone',
+		'Bold', 'Italic', 'Heading1', 'Heading2'
 	] as const;
 
 	/** Símbolo `IconName` del componente. */
@@ -123,7 +125,16 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		Table,
 		Video,
 		Music,
-		CalendarDays
+		CalendarDays,
+		Earth,
+		UserCheck,
+		UserX,
+		Banknote,
+		Megaphone,
+		Bold,
+		Italic,
+		Heading1,
+		Heading2
 	} from '@lucide/svelte';
 
 	const MAPA = {
@@ -205,7 +216,16 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		Table,
 		Video,
 		Music,
-		CalendarDays
+		CalendarDays,
+		Earth,
+		UserCheck,
+		UserX,
+		Banknote,
+		Megaphone,
+		Bold,
+		Italic,
+		Heading1,
+		Heading2
 	} as const;
 
 	type Props = {

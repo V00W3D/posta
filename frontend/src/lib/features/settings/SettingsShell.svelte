@@ -148,7 +148,7 @@
 					</section>
 					<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Mis datos">
 						<h2 class="font-display text-lg font-bold text-ink-900">Mis datos del perfil</h2>
-						<p class="mt-1 text-body text-ink-600">Datos extra que se ven en tu perfil, como tu oficio o tu barrio.</p>
+						<p class="mt-1 text-body text-ink-600">Datos extra que se ven en tu perfil, como tu oficio o tu zona.</p>
 						<div class="mt-2">
 							<Button variant="secondary" onclick={() => { datosAbiertos = true; previos.load(); }}>Editar mis datos</Button>
 						</div>

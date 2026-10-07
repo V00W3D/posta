@@ -16,18 +16,14 @@
 		id: string;
 		/** Estilo (ignorado, compatibilidad). */
 		estilo: unknown;
-		/** Ignorado (compatibilidad, sin color por propiedad). */
-		categoria?: string;
-		/** Propiedad visible (mercado|ayuda|aviso|dialogo): tiñe la tarjeta. */
-		propiedad?: string;
 		/** Contenido de la card (se conserva tal cual). */
 		children: Snippet;
 	};
 
-	let { id, estilo: _estilo = null, categoria: _categoria = '', propiedad = 'aviso', children }: Props = $props();
+	let { id, estilo: _estilo = null, children }: Props = $props();
 </script>
 
-<div class="tarjeta" data-post={id} data-prop={propiedad}>
+<div class="tarjeta" data-post={id}>
 	{@render children()}
 </div>
 
