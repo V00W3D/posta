@@ -96,7 +96,7 @@
 		error = '';
 		status = 'idle';
 		try {
-			const r = await authApi.login(identidad.trim(), password, recordar);
+			const r = await authApi.login(identidad.trim(), password.trim(), recordar);
 			const me = await authApi.me();
 			session.login({ id: r.user_id, username: me.username, tipo_cuenta: me.tipo_cuenta, rol: me.rol, email_verificado: me.email_verificado ?? false, terminos_aceptados: r.terminos_aceptados });
 			// LEG-01: versión nueva sin aceptar → a /terminos a aceptar antes de seguir.

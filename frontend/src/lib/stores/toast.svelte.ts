@@ -67,15 +67,16 @@ export const toast = {
 	 * @returns El id (útil para dismiss manual).
 	 */
 	show(type: Toast['type'], message: string, ttl?: number, action?: string, onaction?: () => void): number {
+		const texto = message?.trim() ? message : caida('operacion');
 		const efectivo = ttl ?? (action ? 10_000 : 5_000);
-		const dup = list.find((t) => t.type === type && t.message === message);
+		const dup = list.find((t) => t.type === type && t.message === texto);
 		if (dup) {
 			dup.ttl = efectivo;
 			rearmar(dup.id, efectivo);
 			return dup.id;
 		}
 		const id = nextId++;
-		list = [...list.slice(-(MAX_TOASTS - 1)), { id, type, message, action, onaction, ttl: efectivo }];
+		list = [...list.slice(-(MAX_TOASTS - 1)), { id, type, message: texto, action, onaction, ttl: efectivo }];
 		rearmar(id, efectivo);
 		return id;
 	},
