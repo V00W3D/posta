@@ -376,7 +376,7 @@ import { firstLine } from '$lib/domain/doc';
 	</div>
 
 
-	<Modal bind:open={formAbierto} title="Nueva posta" onclose={cerrarForm}>
+	<Modal bind:open={formAbierto} title="Nueva posta" ancho="panoramica" onclose={cerrarForm}>
 		<PostForm onCreated={trasCrear} onCancel={cerrarForm} />
 	</Modal>
 

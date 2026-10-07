@@ -599,7 +599,7 @@
 <!-- Publicar como grupo: formulario modal con el grupo fijo. -->
 {#if detail.group() && puedoPublicar}
 	{@const gm = detail.group()!}
-	<Modal bind:open={publicando} title="Publicar en {gm.nombre}" onclose={() => (publicando = false)}>
+	<Modal bind:open={publicando} title="Publicar en {gm.nombre}" ancho="panoramica" onclose={() => (publicando = false)}>
 		<PostForm
 			grupoInicial={gm.slug}
 			onCreated={() => {

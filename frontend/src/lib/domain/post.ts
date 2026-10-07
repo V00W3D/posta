@@ -328,12 +328,14 @@ export const parseSpans = (line: string): { text: string; bold?: boolean; italic
 export const parseRichText = (text: string, photos: string[] = []): DocBlock[] => {
 	const blocks: DocBlock[] = [];
 	const listItems: string[] = [];
-	let pendingList = false;
+	let pendingList: 'ul' | 'ol' | null = null;
 	const flushList = (): void => {
-		if (listItems.length > 0) blocks.push({ id: blockId(), type: 'list', data: { ordered: false, items: [...listItems] } });
+		if (listItems.length > 0 && pendingList)
+			blocks.push({ id: blockId(), type: 'list', data: { ordered: pendingList === 'ol', items: [...listItems] } });
 		listItems.length = 0;
-		pendingList = false;
+		pendingList = null;
 	};
+	const ORDERED_RE = /^\d+\. /;
 	for (const raw of text.split('\n')) {
 		const line = raw.trim();
 		if (line.startsWith('# ')) {
@@ -346,8 +348,13 @@ export const parseRichText = (text: string, photos: string[] = []): DocBlock[] =
 			flushList();
 			blocks.push({ id: blockId(), type: 'quote', data: { text: line.slice(2).trim() } });
 		} else if (line.startsWith('- ') || line.startsWith('• ')) {
+			if (pendingList === 'ol') flushList();
 			listItems.push(line.slice(2).trim());
-			pendingList = true;
+			pendingList = 'ul';
+		} else if (ORDERED_RE.test(line)) {
+			if (pendingList === 'ul') flushList();
+			listItems.push(line.replace(ORDERED_RE, '').trim());
+			pendingList = 'ol';
 		} else if (line.length === 0) {
 			flushList();
 		} else {
@@ -373,7 +380,9 @@ export const docToRichText = (doc: DocBlock[]): string => {
 		if (b.type === 'heading') lines.push(`# ${b.data.text}`);
 		else if (b.type === 'subheading') lines.push(`## ${b.data.text}`);
 		else if (b.type === 'text') lines.push(flat(b.data.spans));
-		else if (b.type === 'list') for (const it of b.data.items) lines.push(`- ${it}`);
+		else if (b.type === 'list')
+			if (b.data.ordered) b.data.items.forEach((it, i) => lines.push(`${i + 1}. ${it}`));
+			else for (const it of b.data.items) lines.push(`- ${it}`);
 		else if (b.type === 'quote') lines.push(`> ${b.data.text}`);
 	}
 	return lines.join('\n');

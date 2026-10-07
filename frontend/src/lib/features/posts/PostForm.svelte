@@ -17,7 +17,6 @@
 	import { nuevaKey } from '$lib/features/posts/idempotencia';
 	import {
 		DEFAULT_RULE,
-		RULES,
 		CURRENCIES,
 		MODES,
 		slugByMode,
@@ -50,7 +49,6 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Select from '$lib/design-system/primitives/Select.svelte';
-	import Textarea from '$lib/design-system/primitives/Textarea.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { onMount } from 'svelte';
 	import { guardarBorrador, leerBorrador, limpiarBorrador } from '$lib/features/posts/borrador';
@@ -95,11 +93,9 @@
 	let regla: ResolutionRule = $state(DEFAULT_RULE);
 	let subiendo = $state(0);
 	let errorMsg: string | null = $state(null);
-	let showOptions = $state(false);
 	type Friend = Awaited<ReturnType<typeof worldApi.seguidosDe>>[number];
 	let friends: Friend[] = $state([]);
 	let loadingFriends = $state(false);
-	let form: HTMLFormElement | null = $state(null);
 	let groups: { slug: string; nombre: string; foto: string | null }[] = $state([]);
 	let loadingGroups = $state(false);
 
@@ -133,29 +129,145 @@
 		}
 	}
 
-	// Propósito: la barra aplica la marca al body, nunca abre un bloque.
-	const areaEl = (): HTMLTextAreaElement | null => form?.querySelector('textarea') ?? null;
-	const envolver = (antes: string, despues: string) => {
-		const el = areaEl();
-		if (!el) return;
-		const ini = el.selectionStart ?? body.length;
-		const fin = el.selectionEnd ?? body.length;
-		const medio = body.slice(ini, fin) || 'texto';
-		body = body.slice(0, ini) + antes + medio + despues + body.slice(fin);
-		requestAnimationFrame(() => {
-			el.focus();
-			el.setSelectionRange(ini + antes.length, ini + antes.length + medio.length);
-		});
+	// Propósito: el editor visual (contenteditable) es la fuente de verdad.
+	// El DOM se lee a marcas solo al publicar/guardar: jamás se re-renderiza
+	// ante cada tecla, así el cursor nunca salta.
+	let editor: HTMLDivElement | null = $state(null);
+	const inlineMd = (n: Node): string => {
+		let out = '';
+		for (const c of [...(n.childNodes ?? [])]) {
+			if (c.nodeType === 3) out += c.textContent ?? '';
+			else if (c instanceof HTMLElement) {
+				const inner = inlineMd(c);
+				const tag = c.tagName;
+				if (tag === 'STRONG' || tag === 'B') out += `**${inner}**`;
+				else if (tag === 'EM' || tag === 'I') out += `_${inner}_`;
+				else if (tag === 'BR') out += '\n';
+				else if (tag === 'SPAN' || tag === 'FONT') {
+					const st = (c as HTMLElement).style;
+					const w = st.fontWeight.toLowerCase();
+					const it = st.fontStyle.toLowerCase() === 'italic' || st.fontStyle.toLowerCase() === 'oblique';
+					const bold = w === 'bold' || Number(w) >= 600;
+					let t = inner;
+					if (it) t = `_${t}_`;
+					if (bold) t = `**${t}**`;
+					out += t;
+				} else out += inner;
+			}
+		}
+		return out;
 	}
-	const prefijar = (marca: string) => {
-		const el = areaEl();
-		if (!el) return;
-		const pos = el.selectionStart ?? body.length;
-		const iniLinea = body.lastIndexOf('\n', pos - 1) + 1;
-		const rest = body.slice(iniLinea);
-		if (rest.startsWith(marca)) body = body.slice(0, iniLinea) + rest.slice(marca.length);
-		else body = body.slice(0, iniLinea) + marca + rest;
-		requestAnimationFrame(() => el.focus());
+	// Propósito: el navegador anida bloques dentro de DIVs; se camina recursivo.
+	const BLOCKS = new Set(['UL', 'OL', 'H1', 'H2', 'BLOCKQUOTE', 'DIV', 'P', 'LI']);
+	const domToMarkdown = (root: HTMLElement): string => {
+		const lines: string[] = [];
+		let order = 0;
+		const walk = (n: Node) => {
+			if (n.nodeType === 3) {
+				const t = (n.textContent ?? '').replace(/\u00a0/g, ' ');
+				if (t.trim() !== '') lines.push(t.trim());
+				return;
+			}
+			if (!(n instanceof HTMLElement)) return;
+			const tag = n.tagName;
+			if (tag === 'H1') lines.push(`# ${inlineMd(n).trim()}`);
+			else if (tag === 'H2') lines.push(`## ${inlineMd(n).trim()}`);
+			else if (tag === 'BLOCKQUOTE') lines.push(`> ${inlineMd(n).trim()}`);
+			else if (tag === 'UL') for (const li of [...n.children]) lines.push(`- ${inlineMd(li).trim()}`);
+			else if (tag === 'OL') {
+				let i = 0;
+				for (const li of [...n.children]) {
+					i += 1;
+					lines.push(`${i}. ${inlineMd(li).trim()}`);
+				}
+			} else if (tag === 'LI') lines.push(`- ${inlineMd(n).trim()}`);
+			else if (tag === 'BR') return;
+			else if ([...(n.childNodes ?? [])].some((c) => c instanceof HTMLElement && BLOCKS.has(c.tagName))) {
+				for (const c of [...(n.childNodes ?? [])]) walk(c);
+			} else {
+				const t = inlineMd(n);
+				if (t.trim() !== '') lines.push(t.trim());
+			}
+			order = 0;
+		};
+		for (const c of [...root.childNodes]) walk(c);
+		return lines.join('\n');
+	}
+	const escapeHtml = (s: string): string =>
+		s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+	const inlineHtml = (s: string): string =>
+		escapeHtml(s)
+			.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+			.replace(/_([^_]+)_/g, '<em>$1</em>');
+	const markdownToHtml = (md: string): string => {
+		const out: string[] = [];
+		let list: 'ul' | 'ol' | null = null;
+		const close = () => {
+			if (list) out.push(list === 'ul' ? '</ul>' : '</ol>');
+			list = null;
+		};
+		for (const raw of md.split('\n')) {
+			const line = raw.trim();
+			if (line.startsWith('# ')) {
+				close();
+				out.push(`<h1>${inlineHtml(line.slice(2).trim())}</h1>`);
+			} else if (line.startsWith('## ')) {
+				close();
+			out.push(`<h2>${inlineHtml(line.slice(3).trim())}</h2>`);
+			} else if (line.startsWith('> ')) {
+				close();
+			out.push(`<blockquote>${inlineHtml(line.slice(2).trim())}</blockquote>`);
+			} else if (/^(-|•) /.test(line)) {
+				if (list !== 'ul') {
+					close();
+				out.push('<ul>');
+					list = 'ul';
+				}
+				out.push(`<li>${inlineHtml(line.slice(2).trim())}</li>`);
+				} else if (/^\d+\. /.test(line)) {
+				if (list !== 'ol') {
+					close();
+				out.push('<ol>');
+					list = 'ol';
+				}
+				out.push(`<li>${inlineHtml(line.replace(/^\d+\. /, '').trim())}</li>`);
+				} else if (line === '') {
+				close();
+				} else {
+				close();
+				out.push(`<div>${inlineHtml(raw.trim())}</div>`);
+				}
+			}
+		close();
+		return out.join('');
+	}
+	// Propósito: pinta el HTML inicial (borrador/edición) sin tocarlo después.
+	const paintEditor = () => {
+		if (editor) editor.innerHTML = body.trim() === '' ? '' : markdownToHtml(body);
+	}
+	// Propósito: el DOM manda; las marcas se derivan en silencio.
+	const syncFromDom = () => {
+		if (editor) body = domToMarkdown(editor);
+	}
+	// Propósito: aplica el comando al seleccionado y re-deriva las marcas.
+	const rich = (cmd: string, value?: string) => {
+		editor?.focus();
+		try {
+			document.execCommand('styleWithCSS', false);
+			document.execCommand(cmd, false, value);
+		} catch {
+			// Comando no soportado: el texto plano igual se guarda.
+		}
+		syncFromDom();
+	}
+	// Propósito: H1/H2 alternan con párrafo (el comando nativo no alterna).
+	const toggleBlock = (tag: 'h1' | 'h2') => {
+		try {
+			const cur = document.queryCommandValue('formatBlock').toLowerCase();
+			rich('formatBlock', cur === tag ? 'p' : tag);
+		} catch {
+			rich('formatBlock', tag);
+		}
 	}
 
 	// Propósito: al pedir Amigos por primera vez trae los seguidos para excluir.
@@ -237,6 +349,7 @@
 				excluidos = [...b.ocultos];
 			}
 		}
+		paintEditor();
 		window.addEventListener('posta-guardar-borrador', guardarYa);
 		if (mode === 'crear' && !grupoInicial) {
 			http
@@ -408,7 +521,7 @@
 	}
 </script>
 
-<form id="posta-form" bind:this={form} onsubmit={publish} class="space-y-5">
+<form id="posta-form" onsubmit={publish} class="space-y-5">
 	<!-- 1 · Quién la ve: arriba, 4 con icono -->
 	<fieldset>
 		<legend class="type-kicker mb-2">Quién la ve</legend>
@@ -529,25 +642,34 @@
 		</div>
 	</fieldset>
 
-	<!-- 3 · Texto con su barra pegada -->
+	<!-- 3 · Barra arriba (alcance del pulgar, nunca tapa lo que escribís) + editor visual -->
 	<div>
+		<span class="type-kicker mb-2 block" id="posta-texto-label">Contá qué pasa</span>
 		<div class="border border-ink-300">
-			<Textarea label="Contá qué pasa" bind:value={body} rows={6} autoajustable />
-			<div class="flex items-center gap-1 border-t border-ink-200 px-2 py-1" role="toolbar" aria-label="Formato">
-				<button type="button" title="Negrita" aria-label="Negrita" onclick={() => envolver('**', '**')} class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-900">
+			<div class="flex items-center gap-1 border-b border-ink-200 bg-paper px-2 py-1" role="toolbar" aria-label="Formato">
+				<button type="button" title="Negrita" aria-label="Negrita" onmousedown={(e) => e.preventDefault()}
+				onclick={() => rich('bold')} class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-900">
 					<Icon name="Bold" tamano={20} decorativo />
 				</button>
-				<button type="button" title="Cursiva" aria-label="Cursiva" onclick={() => envolver('_', '_')} class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-900">
+				<button type="button" title="Cursiva" aria-label="Cursiva" onmousedown={(e) => e.preventDefault()}
+				onclick={() => rich('italic')} class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-900">
 					<Icon name="Italic" tamano={20} decorativo />
 				</button>
-				<button type="button" title="Título" aria-label="Título" onclick={() => prefijar('# ')} class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-900">
+				<button type="button" title="Título" aria-label="Título" onmousedown={(e) => e.preventDefault()}
+				onclick={() => toggleBlock('h1')} class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-900">
 					<Icon name="Heading1" tamano={20} decorativo />
 				</button>
-				<button type="button" title="Subtítulo" aria-label="Subtítulo" onclick={() => prefijar('## ')} class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-900">
+				<button type="button" title="Subtítulo" aria-label="Subtítulo" onmousedown={(e) => e.preventDefault()}
+				onclick={() => toggleBlock('h2')} class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-900">
 					<Icon name="Heading2" tamano={20} decorativo />
 				</button>
-				<button type="button" title="Lista" aria-label="Lista" onclick={() => prefijar('- ')} class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-900">
+				<button type="button" title="Lista con viñetas" aria-label="Lista con viñetas" onmousedown={(e) => e.preventDefault()}
+				onclick={() => rich('insertUnorderedList')} class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-900">
 					<Icon name="List" tamano={20} decorativo />
+				</button>
+				<button type="button" title="Lista numerada" aria-label="Lista numerada" onmousedown={(e) => e.preventDefault()}
+				onclick={() => rich('insertOrderedList')} class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-900">
+					<Icon name="ListOrdered" tamano={20} decorativo />
 				</button>
 				{#if fotos.length < MAX_FOTOS}
 					<label class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center text-ink-900" title="Foto" aria-label="Foto">
@@ -579,6 +701,17 @@
 					<span class="ml-auto px-2 text-body text-ink-600">Subiendo…</span>
 				{/if}
 			</div>
+			<div
+				bind:this={editor}
+				contenteditable="true"
+				role="textbox"
+				aria-multiline="true"
+				aria-labelledby="posta-texto-label"
+				data-placeholder="Escribí acá…"
+				oninput={syncFromDom}
+				onblur={syncFromDom}
+				class="rich min-h-48 px-3 py-3 text-body text-ink-900 focus:outline-none empty:before:text-ink-600/50 empty:before:content-[attr(data-placeholder)]"
+			></div>
 		</div>
 		{#if fotos.length > 0}
 			<ul class="mt-2 flex flex-wrap gap-2" aria-label="Fotos agregadas">
@@ -624,29 +757,7 @@
 		</label>
 	{/if}
 
-	<!-- 5 · Opciones: solo cómo se resuelve -->
-	<div class="border-t border-ink-200 pt-2">
-		<button
-			type="button"
-			onclick={() => (showOptions = !showOptions)}
-			aria-expanded={showOptions}
-			class="inline-flex min-h-[44px] items-center gap-1 text-body font-semibold text-ink-600"
-		>
-			<Icon name={showOptions ? 'ChevronUp' : 'ChevronDown'} tamano={16} decorativo />
-			Opciones
-		</button>
-		{#if showOptions}
-			<div class="mt-2">
-				<Select
-					label="Cómo se resuelve"
-					bind:value={regla}
-					options={RULES.map((r) => ({ value: r.value, label: r.label }))}
-				/>
-			</div>
-		{/if}
-	</div>
-
-	<!-- 6 · Publicar: un solo botón -->
+	<!-- 5 · Publicar: un solo botón -->
 	{#if errorMsg}
 		<p class="border border-red-300 bg-red-50 px-3 py-2 text-body font-semibold text-red-700" role="alert">{errorMsg}</p>
 	{/if}
@@ -663,3 +774,43 @@
 		</Button>
 	</div>
 </form>
+
+<style>
+	/* El editor muestra el formato real: lo que ves es lo que se publica.
+	   :global porque el DOM lo crea el navegador, no la plantilla. */
+	.rich :global(strong) {
+		font-weight: 700;
+	}
+	.rich :global(em) {
+		font-style: italic;
+	}
+	.rich :global(h1) {
+		font-size: 1.3125rem;
+		font-weight: 800;
+		line-height: 1.3;
+	}
+	.rich :global(h2) {
+		font-size: 1rem;
+		font-weight: 700;
+		line-height: 1.4;
+	}
+	.rich :global(ul) {
+		list-style: disc;
+		padding-left: 1.5rem;
+	}
+	.rich :global(ol) {
+		list-style: decimal;
+		padding-left: 1.5rem;
+	}
+	.rich :global([style*='bold']) {
+		font-weight: 700;
+	}
+	.rich :global([style*='italic']) {
+		font-style: italic;
+	}
+	.rich :global(blockquote) {
+		border-left: 3px solid var(--color-ink-300);
+		padding-left: 0.75rem;
+		color: var(--color-ink-600);
+	}
+</style>
