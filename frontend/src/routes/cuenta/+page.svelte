@@ -39,7 +39,7 @@
 			actual = '';
 			nueva = '';
 		} catch (e) {
-			toast.error(e, 'cambiar la clave');
+			toast.error(e, 'cambiar la contraseña');
 		} finally {
 			enviando = null;
 		}
@@ -147,11 +147,11 @@
 	<div class="mt-4"><MemoriaResumen /></div>
 
 	<section class="mt-4 border border-ink-300 bg-paper-raised p-4">
-		<h2 class="font-bold text-ink-900">Cambiar key</h2>
+		<h2 class="font-bold text-ink-900">Cambiar contraseña</h2>
 		<div class="mt-2 flex flex-col gap-2">
-			<Field label="Clave actual"><input type="password" bind:value={actual} autocomplete="current-password" /></Field>
-			<Field label="Clave nueva"><input type="password" bind:value={nueva} autocomplete="new-password" /></Field>
-			<Button variant="brand" loading={enviando === 'clave'} onclick={() => void cambiarKey()}>Cambiar key</Button>
+			<Field label="Contraseña actual"><input type="password" bind:value={actual} autocomplete="current-password" /></Field>
+			<Field label="Contraseña nueva"><input type="password" bind:value={nueva} autocomplete="new-password" /></Field>
+			<Button variant="brand" loading={enviando === 'clave'} onclick={() => void cambiarKey()}>Cambiar contraseña</Button>
 		</div>
 	</section>
 
@@ -160,7 +160,7 @@
 		{#if pasoEmail === 'pedir'}
 			<div class="mt-2 flex flex-col gap-2">
 				<Field label="Email nuevo"><input type="email" bind:value={emailNuevo} autocomplete="email" /></Field>
-				<Field label="Clave actual"><input type="password" bind:value={emailKey} autocomplete="current-password" /></Field>
+				<Field label="Contraseña actual"><input type="password" bind:value={emailKey} autocomplete="current-password" /></Field>
 				<Button variant="brand" loading={enviando === 'email'} onclick={() => void pedirEmail()}>Enviar código</Button>
 			</div>
 		{:else}
@@ -176,7 +176,7 @@
 		{#if pasoTel === 'pedir'}
 			<div class="mt-2 flex flex-col gap-2">
 				<Field label="Teléfono nuevo"><input type="tel" bind:value={telefono} autocomplete="tel" /></Field>
-				<Field label="Clave actual"><input type="password" bind:value={telefonoKey} autocomplete="current-password" /></Field>
+				<Field label="Contraseña actual"><input type="password" bind:value={telefonoKey} autocomplete="current-password" /></Field>
 				<Button variant="brand" loading={enviando === 'tel'} onclick={() => void pedirTelefono()}>Enviar código</Button>
 			</div>
 		{:else}
@@ -193,7 +193,7 @@
 			Tu cuenta se elimina en 30 días. Si volvés a entrar, se restaura.
 		</p>
 		<div class="mt-2 flex flex-col gap-2">
-			<Field label="Confirmá con tu clave"><input type="password" bind:value={keyBaja} autocomplete="current-password" /></Field>
+			<Field label="Confirmá con tu contraseña"><input type="password" bind:value={keyBaja} autocomplete="current-password" /></Field>
 			<Field label="Escribí BAJA en mayúsculas"><input bind:value={textoBaja} autocomplete="off" placeholder="BAJA" /></Field>
 			<Button variant="danger" disabled={!puedeDarDeBaja(keyBaja, textoBaja) || enviando === 'baja'} loading={enviando === 'baja'} onclick={() => void darDeBaja()}>Dar de baja</Button>
 		</div>

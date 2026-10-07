@@ -29,7 +29,7 @@ export const AJUSTES_SECCIONES: AjusteSeccion[] = [
 	{ id: 'bloqueados', titulo: 'Bloqueados y silenciados', keys: 'bloqueados silenciados bloquear silenciar' },
 	{ id: 'apariencia', titulo: 'Apariencia', keys: 'apariencia tema claro oscuro automático movimiento' },
 	{ id: 'datos', titulo: 'Mis datos', keys: 'datos descargar exportar cuenta' },
-	{ id: 'peligrosa', titulo: 'Zone peligrosa', keys: 'baja peligro eliminar cuenta sesiones', peligro: true }
+	{ id: 'peligrosa', titulo: 'Zona de peligro', keys: 'baja peligro eliminar cuenta sesiones', peligro: true }
 ];
 
 /** Id de sección de ajustes (coincide con la URL). */
@@ -38,7 +38,7 @@ export type AjusteSeccionId = AjusteSeccion['id'];
 /** Ayuda contextual (CD 280px) por sección: 2 líneas + enlace. */
 export const AYUDA_AJUSTES: Record<AjusteSeccionId, { titulo: string; texto: string; enlace: string; enlaceTexto: string }> = {
 	perfil: { titulo: 'Tu perfil', texto: 'La foto y la bio se ven en tu perfil. Los atributos visibles alimentan la búsqueda.', enlace: '/cuenta', enlaceTexto: 'Ver mi perfil' },
-	seguridad: { titulo: 'Tu seguridad', texto: 'Si no reconocés una sesión, cerrala. Cambiar la clave cierra las demás sesiones.', enlace: '/sesiones', enlaceTexto: 'Ver sesiones' },
+	seguridad: { titulo: 'Tu seguridad', texto: 'Si no reconocés una sesión, cerrala. Cambiar la contraseña cierra las demás sesiones.', enlace: '/sesiones', enlaceTexto: 'Ver sesiones' },
 	privacidad: { titulo: '¿Cuenta privada?', texto: 'Con cuenta privada aprobás a cada seguidor. Nadie ve tus postas sin tu permiso.', enlace: '/bloqueados', enlaceTexto: 'Ver bloqueados' },
 	avisos: { titulo: 'Tus avisos', texto: 'Elegí qué te avisa en la app y qué te llega por email. Podés silenciar un tipo.', enlace: '/notificaciones', enlaceTexto: 'Ver avisos' },
 	bloqueados: { titulo: 'Bloqueos', texto: 'Una cuenta bloqueada no te escribe ni te avisa. Silenciar solo apaga sus avisos.', enlace: '/bloqueados', enlaceTexto: 'Gestionar lista' },
@@ -48,7 +48,7 @@ export const AYUDA_AJUSTES: Record<AjusteSeccionId, { titulo: string; texto: str
 };
 
 /** Versión visible en BI. Fuente única: package.json en build; acá el fallback. */
-export const APP_VERSION = '0.1.0 — TFI';
+export const APP_VERSION = '0.1.0';
 
 /**
  * Mueve el índice de sección con reborde (teclado ←/→).

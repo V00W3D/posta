@@ -31,7 +31,7 @@
 	<aside class="border border-ink-300 bg-paper-raised px-3 py-2" aria-label="Tu memoria con la IA">
 		<p class="text-body">
 			<span class="font-bold">Memoria</span>
-			<span class="text-ink-600"> · {bien} bien · {mal} mal · {memo?.veredictos?.length ?? 0} veredictos · {memo?.tratos?.length ?? 0} tratos</span>
+			<span class="text-ink-600"> · {bien} bien · {mal} mal · {memo?.veredictos?.length ?? 0} veredictos · {memo?.tratos?.length ?? 0} acuerdos</span>
 			<a href="/memoria" class="ml-2 font-semibold text-brand">Ver</a>
 		</p>
 	</aside>

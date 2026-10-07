@@ -66,7 +66,7 @@
 			return;
 		}
 		if (key !== confirm) {
-			error = 'La confirmación no coincide con la clave nueva.';
+			error = 'La confirmación no coincide con la contraseña nueva.';
 			return;
 		}
 		loading = true;

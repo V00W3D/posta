@@ -486,7 +486,7 @@
 					{/if}
 					{#if layaOn && signals.deals.length > 0}
 						<details class="border-b border-ink-200 bg-paper px-3 py-2 text-body">
-							<summary class="cursor-pointer font-bold">Lo acordado ({signals.deals.length})</summary>
+							<summary class="cursor-pointer font-bold">Acuerdos ({signals.deals.length})</summary>
 							<ul class="mt-1 flex flex-col gap-1">
 								{#each signals.deals as d}<li>{d}</li>{/each}
 							</ul>

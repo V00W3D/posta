@@ -27,7 +27,7 @@ export const EmailSchema = v.pipe(
 const STRONG_KEY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 export const PasswordSchema = v.pipe(
 	v.string(),
-	v.regex(STRONG_KEY, 'la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial')
+	v.regex(STRONG_KEY, 'la contraseña pide 8 caracteres con mayúscula, minúscula, dígito y especial')
 );
 
 /** Teléfono (valor no vacío): 7 a 20 caracteres del alfabeto permitido. */

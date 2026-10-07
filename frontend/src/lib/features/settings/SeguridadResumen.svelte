@@ -57,29 +57,25 @@
 
 <section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Contraseña">
 	<h2 class="font-display text-lg font-bold text-ink-900">Contraseña</h2>
-	<p class="mt-1 text-body text-ink-600"><a class="font-bold underline" href="/cuenta">Cambiar</a> — te pide la key actual.</p>
+	<p class="mt-1 text-body text-ink-600">La cambiás desde <a class="font-bold underline" href="/cuenta">Mi cuenta</a>.</p>
 </section>
 
 <section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Email">
 	<h2 class="font-display text-lg font-bold text-ink-900">Email</h2>
 	<p class="mt-1 text-body text-ink-600">
-		{#if session.getEmailVerificado()}<span class="font-bold text-green-700"><Icon name="Check" /> Verificado</span>{:else}<a class="font-bold underline" href="/verify">Sin verificar: verificar</a>{/if}
-		· <a class="font-bold underline" href="/cuenta">Cambiar</a> — te pide la key actual.
+		{#if session.getEmailVerificado()}<span class="font-bold text-green-700"><Icon name="Check" /> Verificado</span>{:else}<a class="font-bold underline" href="/verify">Verificar</a>{/if}
+		· <a class="font-bold underline" href="/cuenta">Cambiar</a>
 	</p>
 </section>
 
 <section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Teléfono">
 	<h2 class="font-display text-lg font-bold text-ink-900">Teléfono</h2>
-	<p class="mt-1 text-body text-ink-600"><a class="font-bold underline" href="/verify">Verificar en /verify</a> · <a class="font-bold underline" href="/cuenta">Cambiar</a></p>
+	<p class="mt-1 text-body text-ink-600"><a class="font-bold underline" href="/verify">Verificar</a> · <a class="font-bold underline" href="/cuenta">Cambiar</a></p>
 </section>
 
-<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Seguridad">
-	<h2 class="font-display text-lg font-bold text-ink-900">Seguridad</h2>
-	<ul class="mt-2 flex flex-col gap-2 text-body">
-		<li><a class="font-bold underline" href="/cuenta">Cambiar contraseña, email y teléfono</a> — te pide la key actual.</li>
-		<li><a class="font-bold underline" href="/verify">Verificar email y teléfono</a> — códigos de 6 dígitos.</li>
-	</ul>
-	<h3 class="mt-4 font-display text-base font-bold text-ink-900">Sesiones abiertas</h3>
+<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Sesiones">
+	<h2 class="font-display text-lg font-bold text-ink-900">Sesiones</h2>
+	<h3 class="mt-4 font-display text-base font-bold text-ink-900">Abiertas ahora</h3>
 	{#if loading}
 		<p class="mt-1 text-body text-ink-600">Cargando sesiones…</p>
 	{:else if error}

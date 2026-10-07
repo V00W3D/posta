@@ -53,7 +53,7 @@
 
 <div class="mx-auto w-full max-w-2xl py-4">
 	<h1 class="font-display text-xl font-bold">Memoria</h1>
-	<p class="mt-1 text-body text-ink-600">Lo que la IA guarda de vos: veredictos, tratos y reputación.</p>
+	<p class="mt-1 text-body text-ink-600">Lo que la IA guarda de vos: veredictos de tus postas, acuerdos de tus directos y tu reputación.</p>
 	{#if loading}
 		<ViewState cargando={true} error={null} vacio={false} titleVacio="" textVacio="">
 			<p>Cargando memoria…</p>
@@ -64,7 +64,7 @@
 		</ViewState>
 	{:else if memo && !memo.enabled}
 		<div class="mt-4 border border-ink-300 bg-paper-raised p-4">
-			<p class="text-body">La Memoria está apagada. Prendela desde Ajustes para ver lo que la IA registra de tu actividad.</p>
+			<p class="text-body">La Memoria está apagada. <a href="/ajustes/privacidad" class="font-semibold text-brand">Prendela desde Ajustes</a> para ver lo que la IA registra de tu actividad.</p>
 			<a href="/ajustes" class="mt-2 inline-block bg-senal px-4 py-2 font-semibold text-on-senal">Ir a Ajustes</a>
 		</div>
 	{:else if memo?.enabled}
@@ -95,10 +95,10 @@
 				</ul>
 			{/if}
 		</section>
-		<section class="mt-4" aria-label="Tratos de tus directos">
-			<h2 class="font-bold">Tratos recientes</h2>
+		<section class="mt-4" aria-label="Acuerdos de tus directos">
+			<h2 class="font-bold">Acuerdos</h2>
 			{#if !memo.tratos || memo.tratos.length === 0}
-				<p class="mt-1 text-body text-ink-600">Sin tratos registrados.</p>
+				<p class="mt-1 text-body text-ink-600">Sin acuerdos registrados.</p>
 			{:else}
 				<ul class="mt-1 flex flex-col gap-1">
 					{#each memo.tratos as t}

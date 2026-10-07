@@ -66,7 +66,7 @@
 			<Switch bind:checked={ajustes.mostrar_memoria} label="Prender la Memoria (veredictos y tratos que la IA guarda de vos)" />
 			<Switch bind:checked={ajustes.cuenta_privada} label="Cuenta privada (aprobar a quien te sigue)" />
 			<label class="flex flex-col gap-1">
-				¿Quién puede escribirme? (Todos, Gente que sigo, Nadie)
+				¿Quién puede escribirme?
 				<select class=" border px-2 py-1" bind:value={ajustes.mensajes_de}>
 					<option value="todos">Todos</option>
 					<option value="seguidos">Gente que sigo</option>
@@ -77,7 +77,7 @@
 			<Switch bind:checked={ajustes.mostrar_foto} label="Mostrar mi foto en mi perfil" />
 			<Switch bind:checked={ajustes.mostrar_bio} label="Mostrar mi bio en mi perfil" />
 			<label class="flex flex-col gap-1">
-				Visibility por defecto de mis postas
+				Visibilidad por defecto de mis postas
 				<select class=" border px-2 py-1" bind:value={ajustes.visibilidad_default}>
 					<option value="publica">Pública</option>
 					<option value="seguidores">Seguidores</option>

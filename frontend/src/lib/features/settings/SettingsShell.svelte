@@ -171,14 +171,14 @@
 					<ExportarDatos />
 					<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Mi cuenta">
 						<h2 class="font-display text-lg font-bold text-ink-900">Mi cuenta</h2>
-						<p class="mt-1 text-body text-ink-600"><a class="font-bold underline" href="/cuenta">Mi cuenta</a> — key, email, teléfono y verificación en <a class="font-bold underline" href="/verify">/verify</a>.</p>
+						<p class="mt-1 text-body text-ink-600">Contraseña, email, teléfono y verificación, todo junto en <a class="font-bold underline" href="/cuenta">Mi cuenta</a>.</p>
 					</section>
 				{:else}
-					<section class=" border border-red-700 bg-paper-raised p-4" aria-label="Zone peligrosa">
-						<h2 class="font-display text-lg font-bold text-red-700">Zone peligrosa</h2>
+					<section class=" border border-red-700 bg-paper-raised p-4" aria-label="Zona de peligro">
+						<h2 class="font-display text-lg font-bold text-red-700">Zona de peligro</h2>
 						<ul class="mt-2 flex flex-col gap-2 text-body">
 							<li><a class="font-bold underline" href="/sesiones">Cerrar todas las sesiones</a> — pide confirmación.</li>
-							<li><a class="font-bold underline" href="/cuenta">Dar de baja mi cuenta</a> — explica los 30 días, pide key y «BAJA».</li>
+							<li><a class="font-bold underline" href="/cuenta">Dar de baja mi cuenta</a> — te explica los 30 días y te pide tu contraseña y «BAJA».</li>
 						</ul>
 					</section>
 				{/if}
