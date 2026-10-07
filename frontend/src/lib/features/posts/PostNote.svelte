@@ -17,22 +17,16 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	 */
 
 	import PostPaper from '$lib/features/posts/PostPaper.svelte';
-	import PostDetails from '$lib/features/posts/PostDetails.svelte';
+	import PostNoteHeader from '$lib/features/posts/PostNoteHeader.svelte';
+	import PostNoteStats from '$lib/features/posts/PostNoteStats.svelte';
+	import PostNoteDetail from '$lib/features/posts/PostNoteDetail.svelte';
 	import GaleriaFotos from '$lib/features/posts/GaleriaFotos.svelte';
 	import CarruselFotos from '$lib/features/posts/CarruselFotos.svelte';
-	import Modal from '$lib/design-system/primitives/Modal.svelte';
-	import { safeFormatDate, safeUrl } from '$lib/utils/format';
+	import { safeUrl } from '$lib/utils/format';
 	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
-	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import ReactionBar from '$lib/features/posts/ReactionBar.svelte';
-	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
-	import type { Snippet } from 'svelte';
-	import { toast } from '$lib/stores/toast.svelte';
-	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts/share';
-	import { verboResolver, byExpiring } from '$lib/domain/post';
-	import { safeFullDate, cardDate, formatNumber } from '$lib/utils/format';
+	import { formatNumber } from '$lib/utils/format';
 	import type { Post } from '$lib/domain/post';
-
+	import type { Snippet } from 'svelte';
 
 	type Row = {
 		label: string;
@@ -143,7 +137,6 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 			? rowsOf(rows).filter((r) => r.label.toLowerCase() !== 'precio')
 			: rowsOf(rows)
 	);
-	let screenReaderDate = $derived(safeFullDate(post.created_at));
 	let detalleUrl = $derived(`/postas/${post.id}`);
 	// Propósito: el lugar no se duplica ni en la fila del autor ni como dato
 	// clave cuando ya va en los renglones etiquetados (PROP-09).
@@ -155,102 +148,6 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 				: activeKeyDetail
 			: null
 	);
-	let placeInAuthor = $derived(
-		(post.lugar ?? post.author_vive_en)
-			? activeKeyDetail?.kind === 'lugar'
-				? null
-				: (post.lugar ?? post.author_vive_en)
-			: null
-	);
-	let cardDateText = $derived(cardDate(post.created_at));
-
-	// Propósito: ítems del menú «…» con icono (D-33); copiar enlace siempre.
-	// Qué falla si: sin portapapeles (fallback en el helper). Efecto: toast.
-	const copiarEnlace = async (): Promise<void> => {
-		const ok = await copiarAlPortapapeles(shareUrl(post.id));
-		toast.show(ok ? 'success' : 'error', ok ? 'Enlace copiado' : 'No se pudo copiar');
-	};
-	let itemsMenu: ItemMenu[] = $derived(
-		(
-			[
-				{
-					label: 'Ver detalle',
-					icon: 'Eye' as const,
-					action: () => {
-						detalleAbierto = true;
-					}
-				},
-				onSave
-					? {
-							label: saved ? 'Quitar de guardados' : 'Guardar',
-							icon: 'Bookmark' as const,
-							action: () => onSave?.()
-						}
-					: null,
-				{ label: 'Copiar enlace', icon: 'Link2' as const, action: () => void copiarEnlace() },
-				onShare ? { label: 'Compartir', icon: 'Share2' as const, action: () => onShare?.() } : null,
-				onReport ? { label: 'Reportar', icon: 'Flag' as const, action: () => onReport?.() } : null,
-				isMine && onEdit
-					? { label: 'Editar', icon: 'Pencil' as const, action: () => onEdit?.() }
-					: null,
-				isMine && onResolve && resolveLabel
-					? { label: resolveLabel, icon: 'CircleCheck' as const, action: () => onResolve?.() }
-					: null,
-				mostrarDisponible && onToggleDisponible
-					? {
-							label: disponible ? 'Disponible (sí)' : 'Disponible (no)',
-							icon: disponible ? ('CircleCheck' as const) : ('Circle' as const),
-							action: () => onToggleDisponible?.()
-						}
-					: null,
-				isMine && onDelete
-					? { label: 'Borrar', icon: 'Trash' as const, danger: true, action: () => onDelete?.() }
-					: null
-			] as (ItemMenu | null)[]
-		).filter((x): x is ItemMenu => x !== null)
-	);
-	// Propósito: menú emergente del autor (UI-55): avatar+nombre disparan
-	// Ver perfil y Silenciar; Silenciar sale del "···" para no duplicar.
-	// Si falla, el menú cierra sin navegar.
-	let authorOpen = $state(false);
-	let authorItems: ItemMenu[] = $derived(
-		(
-			[
-				onAuthor
-					? {
-							label: 'Ver perfil',
-							icon: 'User' as const,
-							action: () => {
-								authorOpen = false;
-								onAuthor?.();
-							}
-						}
-					: null,
-				!isMine && onMute
-					? {
-							label: `Silenciar a @${post.author_username}`,
-							icon: 'EyeOff' as const,
-							action: () => {
-								authorOpen = false;
-								onMute?.();
-							}
-						}
-					: null
-			] as (ItemMenu | null)[]
-		).filter((x): x is ItemMenu => x !== null)
-	);
-	let sello = $derived(
-		post.resolved
-			? verboResolver(post.categoria).toUpperCase()
-			: byExpiring(post)
-				? 'VENCE EN 3 DÍAS'
-				: null
-	);
-
-	const parar = (e: Event): void => {
-		e.stopPropagation();
-	};
-
 	// Propósito: carrusel de fotos (índice tocado en la galería).
 	// Propósito: modal de detalle (POST-12): el contenido que antes vivía en
 	// la pestaña Detalle (foto, renglones, lector, datos) se abre desde el
@@ -283,94 +180,26 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 				: ''}"
 		>
 			<!-- Encabezado formal (UI-60): izquierda autor | centro iconos | derecha fecha + ···. -->
-			<div class="fila-ac-ad cabecera">
-				<div
-					class="cab-zona cab-zona-autor bi-autor-wrap"
-					data-zona="autor"
-					onfocusout={(e) => {
-						if (
-							e.currentTarget instanceof Node &&
-							e.relatedTarget instanceof Node &&
-							e.currentTarget.contains(e.relatedTarget)
-						)
-							return;
-						authorOpen = false;
-					}}
-					onkeydown={(e) => {
-						if (e.key === 'Escape') authorOpen = false;
-					}}
-				>
-					<button
-						type="button"
-						class="bi-autor cabecera-autor"
-						onclick={(e) => {
-							parar(e);
-							authorOpen = !authorOpen;
-						}}
-						aria-haspopup="menu"
-						aria-expanded={authorOpen}
-						aria-label={`Acciones de ${post.author_username}`}
-					>
-						<span class="bi-avatar" data-ui="avatar" aria-hidden="true"
-							>{(post.author_username ?? '?').slice(0, 1).toUpperCase()}</span
-						>
-						<span class="cabecera-usuario" data-ui="usuario"
-							>@{post.author_username}{placeInAuthor ? ` · ${placeInAuthor}` : ''}</span
-						>
-					</button>
-					{#if authorOpen && authorItems.length}
-						<ul
-							role="menu"
-							aria-label={`Acciones de ${post.author_username}`}
-							class="menu-autor border border-ink-300 bg-paper-raised py-1 shadow-md"
-						>
-							{#each authorItems as item (item.label)}
-								<li role="none">
-									<button
-										type="button"
-										role="menuitem"
-										class="flex min-h-[44px] w-full cursor-pointer items-center gap-2 px-4 text-left text-body text-ink-900 hover:bg-ink-200"
-										onclick={(e) => {
-											parar(e);
-											item.action();
-										}}
-										onkeydown={(e) => {
-											if (e.key === 'Escape') authorOpen = false;
-										}}
-										aria-label={item.label}
-									>
-										{#if item.icon}<Icon name={item.icon} />{/if}
-										{item.label}
-									</button>
-								</li>
-							{/each}
-						</ul>
-					{/if}
-				</div>
-				<span class="cab-zona cab-zona-iconos ad-estado" data-zona="iconos" data-ui="iconos">
-					{#if size !== 'mini'}
-						
-					{/if}
-					{#if sello}
-						<span class="sello dis07-sello">{sello}</span>
-					{/if}
-				</span>
-				<time
-					class="cab-zona cab-zona-fecha cabecera-fecha"
-					data-zona="fecha"
-					data-ui="fecha"
-					datetime={post.created_at}
-					title={screenReaderDate ?? undefined}
-					>{cardDateText}{#if screenReaderDate}<span class="sr-only">
-							({screenReaderDate})</span
-						>{/if}</time
-				>
-				<span class="cab-zona cab-zona-mas" data-zona="mas" data-ui="mas">
-					{#if size !== 'mini'}
-						<Menu buttonLabel="Opciones de la posta" items={itemsMenu} />
-					{/if}
-				</span>
-			</div>
+			<PostNoteHeader
+				post={post}
+				size={size}
+				saved={saved}
+				{isMine}
+				{resolveLabel}
+				{disponible}
+				{mostrarDisponible}
+				onAuthor={onAuthor}
+				onMute={onMute}
+				onSave={onSave}
+				onShare={onShare}
+				onReport={onReport}
+				onEdit={onEdit}
+				onDelete={onDelete}
+				onResolve={onResolve}
+				onToggleDisponible={onToggleDisponible}
+				onDetail={() => (detalleAbierto = true)}
+				activeKeyDetail={activeKeyDetail}
+			/>
 			<!-- CI galería + CC texto + CD dato key. -->
 			<div class="fila-centro">
 				{#if size === 'mini'}
@@ -424,75 +253,23 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 					</p>
 				{/if}
 			</div>
-			{#if size !== 'mini'}
-				<!-- BI respuesta discreta (UI-54) + BD conteos (el autor vive en la cabecera, UI-53). -->
-				<div class="fila-abajo">
-					{#if onToggleReaction}
-						<ReactionBar
-							postId={reactionPostId ?? post.id}
-							counts={reactionCounts ?? {}}
-							myReacts={reactionMine}
-							reactors={reactionReactors}
-							onToggle={(e) => onToggleReaction?.(e)}
-						/>
-					{/if}
-					{#key myResponses.join(',')}
-						{#if post.resolved}
-							<!-- Estado honesto: resuelta/vendida → sin acción, con motivo. -->
-							<span class="respuesta-discreta esta-off" title="Esta posta ya está resuelta"
-								>Resuelta</span
-							>
-						{:else if myResponses.length}
-							<span
-								class="respuesta-discreta"
-								title="Ya adheriste con {verbLabels(myResponses[0] ?? '')}"
-								>· {verbLabels(myResponses[0] ?? '')}</span
-							>
-						{/if}
-					{/key}
-					{#key Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}
-						<p class="bd-conteos">
-						{#if onComentarios}
-							<button type="button" class="bd-conteo como-boton" title="Ir a los comentarios" aria-label="Ir a los comentarios ({post.n_mensajes ?? 0})" onclick={(e) => { parar(e); onComentarios?.(); }}><Icon name="MessageCircle" /> {post.n_mensajes ?? 0}</button>
-						{:else}
-							<span class="bd-conteo" title="Comentarios"><Icon name="MessageCircle" /> {post.n_mensajes ?? 0}</span>
-						{/if}
-							{#if Object.values(counts).reduce((a, b) => a + (b ?? 0), 0) > 0}<span class="bd-conteo" title="Adhesiones"
-								><Icon name="HandHeart" /> {Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}</span
-							>{/if}
-							{#if isMine && (post.n_guardados ?? 0) > 0}<span class="bd-conteo" title="Guardados"
-								><Icon name="Bookmark" /> {post.n_guardados}</span
-							>{/if}
-						</p>
-					{/key}
-				</div>
-			{/if}
+			<PostNoteStats
+				post={post}
+				{counts}
+				{myResponses}
+				{verbLabels}
+				{isMine}
+				reactionCounts={reactionCounts}
+				reactionMine={reactionMine}
+				reactionReactors={reactionReactors}
+				reactionPostId={reactionPostId}
+				onToggleReaction={onToggleReaction}
+				onComentarios={onComentarios}
+			/>
 			{@render pie?.()}
 		</article>
 	</PostPaper>
-	<Modal bind:open={detalleAbierto} title={post.titulo}>
-		<div class="flex flex-col gap-4" aria-label="Detalle de la posta">
-			<GaleriaFotos photos={post.fotos} title={post.titulo} />
-			<PostDetails items={post.items ?? []} />
-			{#if meetupText}
-				<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Encuentro fijado">
-					<h2 class="font-display text-base font-semibold text-ink-900">Encuentro fijado</h2>
-					<p class="mt-1 text-body text-ink-700">{meetupText}</p>
-				</section>
-			{/if}
-			<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Datos de publicación">
-				<h2 class="font-display text-base font-semibold text-ink-900">Datos</h2>
-				<p class="mt-1 text-body text-ink-700">
-					Publicada {safeFormatDate(post.created_at)}{typeof post.vistas === 'number'
-						? ` · ${post.vistas} vistas`
-						: ''}{post.expires_at ? ` · Vence ${safeFormatDate(post.expires_at)}` : ''}
-				</p>
-				{#if post.resolved}<p class="mt-1 text-body font-semibold text-ink-900" role="status">
-						{verboResolver(post.categoria)}
-					</p>{/if}
-			</section>
-		</div>
-	</Modal>
+	<PostNoteDetail post={post} bind:open={detalleAbierto} meetupText={meetupText} />
 	<CarruselFotos photos={post.fotos} {post} bind:index={carouselIndex} bind:open={carouselOpen} />
 {/if}
 
@@ -531,90 +308,6 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	/* Cabecera formal (UI-58): 4 zonas fijas autor | fecha | iconos | ···;
 	 * flex que no se empujan (min-width:0, ellipsis), a 320 envuelve
 	 * sin solapes ni scroll horizontal. */
-	.cabecera {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		min-width: 0;
-		max-width: 100%;
-		min-height: var(--toque-min);
-		flex-wrap: wrap;
-		overflow: hidden;
-	}
-	.cab-zona {
-		min-width: 0;
-		flex: none;
-	}
-	.cab-zona-autor {
-		flex: 1 1 auto;
-		display: flex;
-		min-width: 0;
-		max-width: 100%;
-	}
-	.cab-zona-fecha {
-		flex: 0 1 auto;
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-	.cab-zona-iconos {
-		flex: 1 1 auto;
-		display: flex;
-		justify-content: center;
-		min-width: 0;
-	}
-	.cab-zona-mas {
-		flex: none;
-	}
-	.cabecera-autor {
-		flex: 0 1 auto;
-		width: fit-content;
-		max-width: 100%;
-		justify-content: flex-start;
-		overflow: hidden;
-	}
-	.ad-estado {
-		flex: none;
-	}
-	.cabecera-usuario {
-		flex: none;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.cabecera-fecha {
-		flex: none;
-		font-size: var(--font-caption);
-		color: var(--color-ink-600);
-		white-space: nowrap;
-		font-variant-numeric: tabular-nums;
-	}
-	/* Encabezado: solo sello y menú, alineados a la derecha. */
-	.ad-espacio {
-		flex: 1;
-	}
-	.fila-ac-ad {
-		display: flex;
-		align-items: center;
-		justify-content: flex-end;
-		gap: 0.5rem;
-		min-width: 0;
-	}
-	.ad-estado {
-		display: flex;
-		flex: none;
-		align-items: center;
-		gap: 0.4rem;
-	}
-	.sello {
-		display: inline-block;
-		transform: rotate(6deg);
-		border: 2px solid var(--color-success-deep);
-		color: var(--color-success-deep);
-		font-size: var(--font-caption);
-		font-weight: 700;
-		padding: 0.1rem 0.4rem;
-	}
 	.fila-centro {
 		display: flex;
 		flex-wrap: wrap;
@@ -725,87 +418,6 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	}
 	/* Respuesta discreta (UI-54): icono + etiqueta pequeña en la
 	 * misma fila de conteos; sin botón protagonista. */
-	.respuesta-discreta {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		font-size: var(--font-caption);
-		color: var(--color-ink-600);
-	}
-	.respuesta-etiqueta {
-		white-space: nowrap;
-	}
-	.esta-off {
-		font-style: italic;
-	}
-	.fila-abajo {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.25rem;
-	}
-	.bi-autor-wrap {
-		position: relative;
-		display: flex;
-		flex: 1 1 auto;
-		min-width: 0;
-	}
-	.menu-autor {
-		position: absolute;
-		top: 100%;
-		left: 0;
-		z-index: var(--z-menu);
-		width: 220px;
-		max-width: calc(100vw - 1rem);
-	}
-	.bi-autor {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		font-size: var(--font-caption);
-		min-width: 0;
-		min-height: var(--toque-min);
-		padding-block: 0.5rem;
-	}
-	.bi-avatar {
-		display: inline-flex;
-		flex: none;
-		align-items: center;
-		justify-content: center;
-		width: 32px;
-		height: 32px;
-		border-radius: var(--radius-full);
-		background: var(--color-ink-300);
-		font-weight: 700;
-	}
-	/* UI-59: conteos discretos, nunca protagonistas. */
-	.bd-conteos {
-		margin-left: auto;
-		display: flex;
-		gap: 0.75rem;
-		font-size: var(--text-micro);
-		color: var(--color-ink-600);
-		font-variant-numeric: tabular-nums;
-	}
-	.bd-conteo {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-	}
-	.bd-conteo.como-boton {
-		border: 0;
-		background: none;
-		padding: 0.25rem;
-		font: inherit;
-		color: inherit;
-		cursor: pointer;
-		min-width: var(--toque-min);
-		min-height: var(--toque-min);
-		justify-content: center;
-	}
-	.bd-conteo.como-boton:hover {
-		color: var(--color-ink-900);
-	}
 	.post-esqueleto {
 		min-height: 180px;
 		background: var(--color-ink-200);
