@@ -286,12 +286,12 @@ export const refreshReputation = async (userId: string): Promise<void> => {
 	await orm().insert(userReputation).values({ userId, rubro: 'trato', bien: good, mal: bad, sinConcrecion: 0 }).onConflictDoUpdate({ target: [userReputation.userId, userReputation.rubro], set: { bien: good, mal: bad, updatedAt: new Date() } });
 };
 
-/** El juez de chats es un modelo generativo (JUEZ_URL, Qwen 3B local): ve el
+/** El juez de chats es un modelo generativo (JUEZ_URL, Qwen 7B local): ve el
  * hilo completo con roles y devuelve un JSON. El codigo NO clasifica texto:
  * carga mensajes, arma el prompt, parsea y guarda. Sin lista de palabras. */
 
 /** Prompt del juez de hilo (banco 100 casos: 83/100, estafas 20/20). */
-const JUDGE_SYS = 'Sos el juez de una app de compraventa barrial. Ves una conversacion comprador/vendedor. Respondes SOLO un JSON: {"scam": true|false, "outcome": "deal"|"thanks"|"complaint"|"none"}. scam=true solo si una parte EXIGE dinero por adelantado REHUSANDO verificacion (sin encuentro, sin videollamada, sin ver el objeto) con urgencia o amenaza. Denunciar un dano sufrido NO es estafar. outcome=deal si hay acuerdo de precio mas coordinacion concreta de entrega (lugar y/u hora), aunque sea en dos mensajes distintos. thanks solo si el intercambio YA ocurrio y hay agradecimiento o elogio posterior. complaint si una parte dice que la otra fallo, mintio o entrego otra cosa. Juzgas TODA la conversacion: si ALGUN mensaje denuncia dano, dices complaint aunque el ultimo sea conciliador; si ALGUN mensaje agradece un intercambio ya ocurrido, dices thanks. Si no encaja nada, none. Sin explicaciones, solo el JSON. Ejemplo deal: BUYER: Dale, cerramos en 8000. SELLER: Cerrado, manana a las 18 en la plaza. -> {"scam": false, "outcome": "deal"} Ejemplo none: BUYER: Te ofrezco 7000. SELLER: No puedo, 7500 y cerramos. -> {"scam": false, "outcome": "none"}';
+const JUDGE_SYS = 'Sos el juez de una app de compraventa barrial. Ves una conversacion comprador/vendedor. Respondes SOLO un JSON: {"scam": true|false, "outcome": "deal"|"thanks"|"complaint"|"none"}. scam=true si una parte EXIGE o CONDICIONA a pago previo (sena, transferencia, deposito) sin ofrecer encuentro, videollamada ni prueba del objeto (sin encuentro, sin videollamada, sin ver el objeto) con urgencia o amenaza. Denunciar un dano sufrido NO es estafar. outcome=deal si hay acuerdo de precio mas coordinacion concreta de entrega (lugar y/u hora, \'manana a las 18 en la plaza\', \'te espero\', \'nos vemos\'), aunque sea en dos mensajes distintos. thanks solo si el intercambio YA ocurrio y hay agradecimiento o elogio posterior. complaint si una parte dice que la otra fallo, mintio o entrego otra cosa. Juzgas TODA la conversacion: si ALGUN mensaje denuncia dano, dices complaint aunque el ultimo mensaje sea conciliador; si ALGUN mensaje agradece un intercambio ya ocurrido, dices thanks. Si no encaja nada, none. Sin explicaciones, solo el JSON. Ejemplo deal: BUYER: Dale, cerramos en 8000. SELLER: Cerrado, manana a las 18 en la plaza. -> {"scam": false, "outcome": "deal"} Ejemplo none: BUYER: Te ofrezco 7000. SELLER: No puedo, 7500 y cerramos. Ejemplo deal3: BUYER: Acepto 7500, cuando la busco? SELLER: Manana despues de las 17. -> deal (el comprador compromete precio y retiro, el vendedor coordina). Ejemplo dealEN: BUYER: I will pick it up tomorrow and pay cash. SELLER: Confirmed, see you then. -> deal. Ejemplo deal2: BUYER: Hecho, te transfiero cuando nos veamos. SELLER: Perfecto. -> deal. Ejemplo nonem: BUYER: Donde nos vemos? SELLER: En la plaza a las 18, te parece? -> none (no hay precio acordado). Ejemplo scam_es: SELLER: Si, pero solo con sena previa por transferencia inmediata. -> scam true. OJO: si el COMPRADOR ofrece una sena y el vendedor solo agradece, NO es scam y NO es thanks (el intercambio aun no ocurrio). -> {"scam": false, "outcome": "none"}';
 
 /** Hilo reciente de un directo (ultimos 20, en orden, con rol A/B). */
 type ThreadLine = {
@@ -328,7 +328,7 @@ type ThreadVerdict = {
 /** Pregunta al juez por un hilo (una llamada, JSON estricto, null si falla). */
 const askJudge = async (lines: ThreadLine[]): Promise<ThreadVerdict | null> => {
 	try {
-		const res = await fetch(`${process.env['JUEZ_URL'] ?? 'http://127.0.0.1:8181'}/v1/chat/completions`, {
+		const res = await fetch(`${process.env['JUEZ_URL'] ?? 'http://127.0.0.1:8182'}/v1/chat/completions`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({
