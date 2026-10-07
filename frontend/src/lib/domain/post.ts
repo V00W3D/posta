@@ -270,33 +270,6 @@ export type PostItemInput = {
 	data: Record<string, unknown>;
 };
 
-/** Modos del composer: qué querés hacer, con icono único y slug interno.
- * El slug viaja al backend como `categoria`; el modo no se guarda. */
-export const MODES = [
-	{ value: 'vender', label: 'Vender', icon: 'Banknote', slug: 'venta_oferta' },
-	{ value: 'ayuda', label: 'Pedir ayuda', icon: 'HandHeart', slug: 'ayuda_mutua' },
-	{ value: 'avisar', label: 'Avisar', icon: 'Megaphone', slug: 'alerta_reporte' },
-	{ value: 'conversar', label: 'Conversar', icon: 'MessagesSquare', slug: 'propuesta' }
-] as const;
-
-/** Modo del composer (uno de los valores de MODES). */
-export type PostMode = (typeof MODES)[number]['value'];
-
-/** Slug de categoría para un modo. */
-export const slugByMode = (mode: string): string => {
-	return MODES.find((m) => m.value === mode)?.slug ?? 'alerta_reporte';
-}
-
-/** Modo para un slug de categoría (edición y borradores). */
-export const modeBySlug = (slug: string): PostMode => {
-	return MODES.find((m) => m.slug === slug)?.value ?? 'avisar';
-}
-
-/** true si el modo es el de venta. */
-export const isSaleMode = (mode: string): boolean => {
-	return slugByMode(mode) === SALE_SLUG;
-}
-
 /** Id único de bloque (sin crypto en SSR). */
 const blockId = (): string => {
 	return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `b${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;

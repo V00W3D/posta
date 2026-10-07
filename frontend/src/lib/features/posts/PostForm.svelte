@@ -4,7 +4,7 @@
 	 * @description Composer único de postas (crear o editar) en una sola
 	 *              pantalla: quién la ve, qué querés hacer, body con
 	 *              formato y Publicar. Sin pasos, sin autores de grupo,
-	 *              sin categorías visibles: el modo interno elige el slug.
+	 *              sin categorías visibles: toda alta es alerta_reporte.
 	 *
 	 * @prop {(posta: Posta) => void} onCreated - Callback al crear exitosamente.
 	 * @prop {() => void} onCancel - Callback para cancelar y cerrar.
@@ -18,10 +18,7 @@
 	import {
 		DEFAULT_RULE,
 		CURRENCIES,
-		MODES,
-		slugByMode,
-		modeBySlug,
-		isSaleMode,
+		esVenta,
 		parseRichText,
 		docToRichText,
 		toPostInput,
@@ -30,7 +27,6 @@
 		type TemplateItem,
 		type Post,
 		type PostFormState,
-		type PostMode,
 		type ResolutionRule
 	} from '$lib/domain/post';
 	import {
@@ -81,7 +77,6 @@
 	let { onCreated, onCancel, mode = 'crear', initial = null, onEdited, onChange, onInvalid, borradorKey = null, onModified, onSaved, grupoInicial = null }: Props = $props();
 
 	let visibilidad: VisibilidadPosta = $state('publica');
-	let modo: PostMode = $state('avisar');
 	let body = $state('');
 	let fotos: string[] = $state([]);
 	let excluidos: string[] = $state([]);
@@ -99,8 +94,9 @@
 	let groups: { slug: string; nombre: string; foto: string | null }[] = $state([]);
 	let loadingGroups = $state(false);
 
-	const categorySlug = (): string => slugByMode(modo);
-	const esVenta = (): boolean => isSaleMode(modo);
+	// Sin modos: toda posta nueva es un aviso; al editar se respeta su categoría.
+	const categorySlug = (): string => (mode === 'editar' && initial ? initial.categoria : 'alerta_reporte');
+	const esVentaAhora = (): boolean => esVenta(categorySlug());
 
 	// Propósito: el área escribe body con marcas; el doc se arma al publicar.
 	const removePhoto = (url: string) => {
@@ -313,10 +309,13 @@
 		else if (excluidos.length < 50) excluidos = [...excluidos, username];
 	}
 
-	const elegirModo = (value: PostMode) => {
-		modo = value;
-		void cargarPlantilla(categorySlug());
+	// Propósito: un solo botón recorre los 4 niveles en orden.
+	const ciclarVisibilidad = () => {
+		const i = VISIBILIDADES.findIndex((o) => o.value === visibilidad);
+		elegirVisibilidad(VISIBILIDADES[(i + 1) % VISIBILIDADES.length].value);
 	}
+	const visibilidadActual = (): { label: string; icon: string } =>
+		VISIBILIDADES.find((o) => o.value === visibilidad) ?? VISIBILIDADES[0];
 
 	// Propósito: el botón "Guardar borrador" externo fuerza el guardado.
 	const guardarYa = () => {
@@ -341,7 +340,6 @@
 		} else if (mode === 'crear' && borradorKey) {
 			const b = leerBorrador(borradorKey);
 			if (b && (b.body.trim() || b.fotos.length > 0)) {
-				modo = modeBySlug(b.categoria);
 				body = b.body;
 				fotos = [...b.fotos];
 				if (esVisibilidad(b.visibilidad)) visibilidad = b.visibilidad;
@@ -365,7 +363,6 @@
 
 	// Propósito: precarga el composer con la posta a editar.
 	const precargar = (p: Post) => {
-		modo = modeBySlug(p.categoria);
 		body = docToRichText(p.doc ?? []);
 		fotos = imageUrls(p.doc ?? []);
 		const v = (p.visibilidad as VisibilidadPosta) ?? 'publica';
@@ -381,7 +378,7 @@
 			if (d['key'] === 'precio' && typeof d['value'] === 'string') precio = d['value'];
 			if (d['key'] === 'currency' && typeof d['value'] === 'string') currency = d['value'];
 		}
-		if (esVenta() && (precio || currency)) showPrice = true;
+		if (esVentaAhora() && (precio || currency)) showPrice = true;
 		void cargarPlantilla(p.categoria);
 	}
 
@@ -426,7 +423,7 @@
 		onChange?.(view);
 	});
 
-	// Propósito: trae la plantilla al elegir modo (solo la venta la exige).
+	// Propósito: trae la plantilla de la categoría (solo la venta la exige).
 	const templates: Record<string, TemplateItem[]> = {};
 	const cargarPlantilla = async (slug: string): Promise<void> => {
 		const hit = templates[slug];
@@ -522,27 +519,20 @@
 </script>
 
 <form id="posta-form" onsubmit={publish} class="space-y-5">
-	<!-- 1 · Quién la ve: arriba, 4 con icono -->
+	<!-- 1 · Quién la ve: un botón recorre los 4 niveles -->
 	<fieldset>
 		<legend class="type-kicker mb-2">Quién la ve</legend>
-		<div class="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Quién la ve">
-			{#each VISIBILIDADES as o}
-				<button
-					type="button"
-					role="radio"
-					aria-checked={visibilidad === o.value}
-					aria-label={o.label}
-					title={o.label}
-					onclick={() => elegirVisibilidad(o.value)}
-					class="flex min-h-[48px] flex-col items-center justify-center gap-1 border px-2 py-2 {visibilidad === o.value
-						? 'border-ink-900 bg-ink-900 text-paper'
-						: 'border-ink-300 bg-paper text-ink-900'}"
-				>
-					<Icon name={o.icon as 'Earth'} tamano={20} decorativo />
-					<span class="text-caption font-semibold">{o.label}</span>
-				</button>
-			{/each}
-		</div>
+		<button
+			type="button"
+			onclick={ciclarVisibilidad}
+			title="Tocá para cambiar quién la ve"
+			aria-label={`Quién la ve: ${visibilidadActual().label}. Tocá para cambiar.`}
+			class="flex min-h-[48px] items-center gap-2 border border-ink-900 bg-ink-900 px-4 text-body font-semibold text-paper"
+		>
+			<Icon name={visibilidadActual().icon as 'Earth'} tamano={20} decorativo />
+			{visibilidadActual().label}
+			<span class="text-caption opacity-70">Tocá para cambiar</span>
+		</button>
 		{#if visibilidad === 'grupo'}
 			<div class="mt-2 border border-ink-300" role="radiogroup" aria-label="A qué grupo">
 				{#if loadingGroups}
@@ -621,28 +611,7 @@
 		{/if}
 	</fieldset>
 
-	<!-- 2 · Qué querés hacer: 4 con icono -->
-	<fieldset>
-		<legend class="type-kicker mb-2">Qué querés hacer</legend>
-		<div class="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Qué querés hacer">
-			{#each MODES as m}
-				<button
-					type="button"
-					role="radio"
-					aria-checked={modo === m.value}
-					onclick={() => elegirModo(m.value)}
-					class="flex min-h-[48px] items-center justify-center gap-2 border px-3 text-body font-semibold {modo === m.value
-						? 'border-ink-900 bg-ink-900 text-paper'
-						: 'border-ink-300 bg-paper text-ink-900'}"
-				>
-					<Icon name={m.icon as 'Banknote'} tamano={20} decorativo />
-					{m.label}
-				</button>
-			{/each}
-		</div>
-	</fieldset>
-
-	<!-- 3 · Barra arriba (alcance del pulgar, nunca tapa lo que escribís) + editor visual -->
+	<!-- 2 · Barra arriba (alcance del pulgar, nunca tapa lo que escribís) + editor visual -->
 	<div>
 		<span class="type-kicker mb-2 block" id="posta-texto-label">Contá qué pasa</span>
 		<div class="border border-ink-300">
@@ -685,7 +654,7 @@
 						/>
 					</label>
 				{/if}
-				{#if esVenta()}
+				{#if esVentaAhora()}
 					<button
 						type="button"
 						title="Precio"
@@ -732,8 +701,8 @@
 		{/if}
 	</div>
 
-	<!-- 4 · Precio: solo Vender -->
-	{#if esVenta() && showPrice}
+	<!-- 3 · Precio: solo al editar una venta vieja -->
+	{#if esVentaAhora() && showPrice}
 		<div class="grid grid-cols-2 gap-2">
 			<Input
 				label="Precio"
@@ -757,7 +726,7 @@
 		</label>
 	{/if}
 
-	<!-- 5 · Publicar: un solo botón -->
+	<!-- 4 · Publicar: un solo botón -->
 	{#if errorMsg}
 		<p class="border border-red-300 bg-red-50 px-3 py-2 text-body font-semibold text-red-700" role="alert">{errorMsg}</p>
 	{/if}
