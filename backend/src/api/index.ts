@@ -168,9 +168,9 @@ import { ChangeUserRoleContract, changeUserRole } from './modules/admin/change-u
 import { DeleteUserContract, deleteUser } from './modules/admin/delete-user.ts';
 import { RestoreUserContract, restoreUser, RestoreUserAliasContract, restoreUserAlias } from './modules/admin/restore-user.ts';
 import { ListReportsContract, listReports } from './modules/admin/list-reports.ts';
-import { UpdateReportContract, updateReport } from './modules/admin/update-report.ts';
+import { UpdateReportContract, updateReport } from './modules/admin/resolve-report.ts';
 import { ListQueueContract, listQueue } from './modules/admin/list-queue.ts';
-import { ModerateActContract, moderateAct } from './modules/admin/moderate-act.ts';
+import { ModerateActContract, moderateAct } from './modules/admin/resolve-report.ts';
 import { LiftSuspensionContract, liftSuspension } from './modules/admin/lift-suspension.ts';
 import { CreateCategoryContract, createCategory } from './modules/admin/create-category.ts';
 import { DeactivateCategoryContract, deactivateCategory } from './modules/admin/deactivate-category.ts';

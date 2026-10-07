@@ -302,17 +302,16 @@ export const changePasswordCredential = async (
 // Pide el cambio de email: verifica clave, exige unicidad y emite email_change.
 // Propósito: atar el email nuevo a un código enviado al destino nuevo.
 // Falla si: clave incorrecta (400), email duplicado (409).
+/** Verifica la clave actual del usuario (400 con campo password si no coincide). */
+/** Símbolo exportado `assertCurrentPassword`. */
+const assertCurrentPassword = async (userId: string, password: string): Promise<void> => {
+	await assertCurrentPassword(userId, password);
+};
+
 /** Símbolo exportado `requestEmailChangeCode`. */
 export const requestEmailChangeCode = async (userId: string, password: string, email: string): Promise<number> => {
 	const next = email.trim().toLowerCase();
-	const rows = await orm()
-		.select({ passHash: users.passHash })
-		.from(users)
-		.where(and(eq(users.id, userId), eq(users.deleted, false)))
-		.limit(1);
-	const found = rows[0];
-	const ok = found ? await Bun.password.verify(password, found.passHash) : false;
-	if (!ok) throw new HTTPException(400, { message: 'la clave actual no coincide', cause: { field: 'password' } });
+	await assertCurrentPassword(userId, password);
 	const clash = await orm()
 		.select({ id: users.id })
 		.from(users)
@@ -382,14 +381,7 @@ export const updatePhoneDirect = async (userId: string, phone: string): Promise<
 /** Símbolo exportado `requestPhoneChangeCode`. */
 export const requestPhoneChangeCode = async (userId: string, password: string, phone: string): Promise<number> => {
 	const next = phone.trim();
-	const rows = await orm()
-		.select({ passHash: users.passHash })
-		.from(users)
-		.where(and(eq(users.id, userId), eq(users.deleted, false)))
-		.limit(1);
-	const found = rows[0];
-	const ok = found ? await Bun.password.verify(password, found.passHash) : false;
-	if (!ok) throw new HTTPException(400, { message: 'la clave actual no coincide', cause: { field: 'password' } });
+	await assertCurrentPassword(userId, password);
 	const clash = await orm().select({ id: users.id }).from(users).where(eq(users.phone, next)).limit(1);
 	if (clash[0] && clash[0].id !== userId)
 		throw new HTTPException(409, { message: 'ese teléfono ya está en uso', cause: { field: 'phone' } });
