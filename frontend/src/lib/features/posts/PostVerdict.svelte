@@ -1,4 +1,4 @@
-<!-- Barra de veredicto de Laya: el juez opina, la UI muestra (nunca inventa). -->
+<!-- Barra de veredicto de la IA: el juez opina, la UI muestra (nunca inventa). -->
 <script lang="ts">
 	import { juicioApi } from '$lib/features/posts/api';
 
@@ -53,7 +53,7 @@
 {#if visible}
 	<section class="veredicto" aria-live="polite">
 		<button type="button" class="veredicto-boton" onclick={toggle} aria-expanded={open}>
-			<span class="veredicto-titulo">{title}</span>
+			<span class="veredicto-titulo"><span class="veredicto-ia">IA</span> {title}</span>
 			{#if votes != null && votes > 0}
 				<span class="veredicto-votos">{votes} {votes === 1 ? 'voz' : 'voces'}</span>
 			{/if}
@@ -105,6 +105,14 @@
 	.veredicto-titulo {
 		font-size: 0.875rem;
 		font-weight: 600;
+	}
+	.veredicto-ia {
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--color-brand);
+		border: 1px solid var(--color-brand);
+		padding: 0 0.25rem;
+		margin-right: 0.375rem;
 	}
 	.veredicto-votos {
 		font-size: 0.75rem;

@@ -9,7 +9,7 @@
  */
 export type Destino = {
 	/** Clave estable: la usan la barra lateral, la barra inferior y el menú de cuenta. */
-	key: 'feed' | 'guardados' | 'mensajes' | 'perfil' | 'admin';
+	key: 'feed' | 'guardados' | 'mensajes' | 'memoria' | 'ajustes' | 'admin';
 	/** Ruta base del destino. */
 	ruta: string;
 	/** Nombre del icono Lucide (p. ej. 'Map', 'Newspaper'). */
@@ -32,7 +32,8 @@ export const DESTINOS: readonly Destino[] = [
 	{ key: 'feed', ruta: '/feed', icono: 'Newspaper', label: 'Feed', visiblePara: 'visitante', prefijos: ['/feed', '/postas'] },
 	{ key: 'guardados', ruta: '/guardados', icono: 'Bookmark', label: 'Guardados', visiblePara: 'usuario', prefijos: ['/guardados'] },
 	{ key: 'mensajes', ruta: '/mensajes', icono: 'MessagesSquare', label: 'Mensajes', visiblePara: 'usuario', prefijos: ['/mensajes'] },
-	{ key: 'perfil', ruta: '/cuenta', icono: 'CircleUserRound', label: 'Perfil', visiblePara: 'usuario', prefijos: ['/cuenta', '/user', '/ajustes'] },
+	{ key: 'memoria', ruta: '/memoria', icono: 'Brain', label: 'Memoria', visiblePara: 'usuario', prefijos: ['/memoria'] },
+	{ key: 'ajustes', ruta: '/ajustes', icono: 'Settings', label: 'Ajustes', visiblePara: 'usuario', prefijos: ['/ajustes', '/cuenta', '/user'] },
 	{ key: 'admin', ruta: '/admin', icono: 'ShieldCheck', label: 'Admin', visiblePara: 'admin', prefijos: ['/admin'] }
 ];
 
@@ -57,7 +58,7 @@ export const destinosVisibles = (ctx: ContextoSesion): Destino[] => {
 
 /**
  * Clave del destino activo para una ruta: coincide por prefijo
- * (`/postas/…` marca Feed; `/user/yo` marca Perfil). `null` si ninguno.
+ * (`/postas/…` marca Feed; `/user/yo` marca Ajustes). `null` si ninguno.
  */
 export const destinoActivo = (ruta: string): Destino['key'] | null => {
 	const limpio = ruta.split('?')[0].split('#')[0];

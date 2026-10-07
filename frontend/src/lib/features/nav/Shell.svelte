@@ -11,10 +11,11 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	import {
 		Bell,
 		Bookmark,
-		CircleUserRound,
+		Brain,
 		MessagesSquare,
 		Newspaper,
 		Plus,
+		Settings,
 		ShieldCheck
 	} from '@lucide/svelte';
 	import { DESTINOS, destinoActivo, destinosVisibles, type Destino } from './destinos';
@@ -30,7 +31,8 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		feed: Newspaper,
 		guardados: Bookmark,
 		mensajes: MessagesSquare,
-		perfil: CircleUserRound,
+		memoria: Brain,
+		ajustes: Settings,
 		admin: ShieldCheck
 	};
 
@@ -126,6 +128,18 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		void goto('/feed');
 	}
 
+	const switchAccount = async () => {
+		menuAbierto = false;
+		try {
+			const { http } = await import('$lib/core/http');
+			await http.post('/logout', {});
+		} catch {
+			// Idempotente: aunque falle la red se sale igual en el cliente.
+		}
+		session.logout();
+		void goto('/login');
+	}
+
 	const publicar = () => {
 		void goto('/feed?publicar=1');
 	}
@@ -140,7 +154,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		{ key: 'guardados' },
 		null,
 		{ key: 'mensajes' },
-		{ key: 'perfil' }
+		{ key: 'ajustes' }
 	];
 	const destinoBarra = (key: Destino['key']): Destino & { habilitado: boolean } =>
 		barra.find((x) => x.key === key) ?? {
@@ -225,9 +239,9 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 								aria-label="Cuenta"
 								class="absolute right-0 z-menu mt-2 w-[220px] bg-paper-raised py-1 shadow-md"
 							>
-								<a href="/cuenta" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Mi perfil</a>
-								<a href="/guardados" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Guardados</a>
-								<a href="/ajustes" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Ajustes</a>
+								<a href="/cuenta" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Perfil</a>
+								<a href="/normas.pdf" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Ayuda</a>
+								<button type="button" onclick={switchAccount} class="block w-full px-4 py-2 text-left hover:bg-ink-100">Cambiar cuenta</button>
 								{#if session.getRole() === 'admin'}
 									<a href="/admin" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Panel admin</a>
 								{/if}
@@ -322,8 +336,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			</ul>
 			<!-- BI: pie del riel con hairline superior, aire simétrico. -->
 			<div class="mt-auto border-t border-ink-200 px-2 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-center">
-				<a href="/normas.pdf" class="block text-micro text-ink-600 hover:text-brand">Ayuda</a>
-				<p class="mt-1 text-micro text-ink-600">v0.0.1</p>
+				<p class="text-micro text-ink-600">v0.0.1</p>
 			</div>
 		</nav>
 

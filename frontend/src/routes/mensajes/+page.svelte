@@ -239,9 +239,9 @@
 			await mensajesApi.estado(activa, { laya: !layaOn });
 			layaOn = !layaOn;
 			menuAbierto = false;
-			toast.show('success', layaOn ? 'Laya prendida en este chat' : 'Laya apagada en este chat');
+			toast.show('success', layaOn ? 'IA prendida en este chat' : 'IA apagada en este chat');
 		} catch {
-			toast.show('error', caida('cambiar a Laya.'));
+			toast.show('error', caida('cambiar la IA.'));
 		}
 	}
 
@@ -445,7 +445,7 @@
 						{#if menuAbierto}
 							<ul class="absolute right-0 z-menu w-48 border border-ink-200 bg-paper-raised py-1 shadow">
 								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={mute}>{activaConv?.silenciada ? 'Dejar de silenciar' : 'Silenciar chat'}</button></li>
-								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={toggleLaya}>{layaOn ? 'Apagar a Laya' : 'Prender a Laya'}</button></li>
+								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={toggleLaya}>{layaOn ? 'Apagar la IA' : 'Prender la IA'}</button></li>
 								<li><a class="block px-3 py-2 text-body hover:bg-paper" href={`/user/${otro}`}>Ver perfil</a></li>
 								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={block}>Bloquear</button></li>
 								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={deleteConversation}>Borrar conversación</button></li>
@@ -494,7 +494,7 @@
 					{/if}
 					{#if layaOn && showDigest}
 						<div class="border-b border-ink-200 bg-brand-soft px-3 py-2 text-body">
-							<p class="font-bold">Resumen de Laya ({signals.total} mensajes{signals.since ? ` desde ${labelDia(signals.since)}` : ''})</p>
+							<p class="font-bold">Resumen de la IA ({signals.total} mensajes{signals.since ? ` desde ${labelDia(signals.since)}` : ''})</p>
 							{#if signals.alert}<p>Ojo: {signals.alert}</p>{/if}
 							{#if signals.deals.length > 0}
 								<ul class="mt-1 flex flex-col gap-1">

@@ -38,6 +38,7 @@ export type Settings = {
 	mostrar_foto: boolean;
 	mostrar_bio: boolean;
 	mostrar_reputacion: boolean;
+	mostrar_memoria: boolean;
 	visibilidad_default: DefaultVisibility;
 	avisos: Record<NoticeKey, boolean>;
 };
@@ -51,6 +52,7 @@ export const SETTINGS_DEFAULT: Settings = {
 	mostrar_foto: true,
 	mostrar_bio: true,
 	mostrar_reputacion: true,
+	mostrar_memoria: false,
 	visibilidad_default: 'publica',
 	avisos: {
 		seguidor_nuevo: true,
@@ -74,6 +76,7 @@ const CLAVES_TOP = new Set([
 	'mostrar_foto',
 	'mostrar_bio',
 	'mostrar_reputacion',
+	'mostrar_memoria',
 	'visibilidad_default',
 	'avisos'
 ]);

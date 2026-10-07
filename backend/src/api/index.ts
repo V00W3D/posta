@@ -121,6 +121,7 @@ import { UpdateBioContract, updateBio } from './modules/world/update-bio.ts';
 import { ReadBioContract, readBio } from './modules/world/read-bio.ts';
 import { ReadNamesContract, readNames } from './modules/world/read-names.ts';
 import { UpdateNamesContract, updateNames } from './modules/world/update-names.ts';
+import { GetMemoriaContract, getMemoria } from './modules/world/get-memoria.ts';
 import { ListOwnAttributesContract, listOwnAttributes } from './modules/world/list-own-attributes.ts';
 import { ReplaceAttributesContract, replaceAttributes } from './modules/world/replace-attributes.ts';
 import { UpsertAttributeContract, upsertAttribute, UpsertAttributeAliasContract, upsertAttributeAlias } from './modules/world/upsert-attribute.ts';
@@ -272,6 +273,7 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: ReadBioContract, app: readBio },
 	{ contract: ReadNamesContract, app: readNames },
 	{ contract: UpdateNamesContract, app: updateNames },
+	{ contract: GetMemoriaContract, app: getMemoria },
 	{ contract: ListOwnAttributesContract, app: listOwnAttributes },
 	{ contract: ReplaceAttributesContract, app: replaceAttributes },
 	{ contract: UpsertAttributeContract, app: upsertAttribute },

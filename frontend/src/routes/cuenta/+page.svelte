@@ -15,6 +15,7 @@
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { bajaConfirmada } from '$lib/features/settings/seguridad';
 	import { puedeDarDeBaja } from '$lib/features/settings/datos';
+	import MemoriaResumen from '$lib/features/world/MemoriaResumen.svelte';
 
 	let actual = $state('');
 	let nueva = $state('');
@@ -142,6 +143,8 @@
 
 <div class="mx-auto w-full max-w-xl px-3 py-4">
 	<h1 class="font-display text-xl font-bold text-ink-900">Mi cuenta</h1>
+
+	<div class="mt-4"><MemoriaResumen /></div>
 
 	<section class="mt-4 border border-ink-300 bg-paper-raised p-4">
 		<h2 class="font-bold text-ink-900">Cambiar key</h2>

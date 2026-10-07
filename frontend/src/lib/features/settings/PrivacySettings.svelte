@@ -15,6 +15,7 @@
 	type Ajustes = {
 		laya_off: boolean;
 		mostrar_reputacion: boolean;
+		mostrar_memoria: boolean;
 		cuenta_privada: boolean;
 		mensajes_de: 'todos' | 'seguidos' | 'nadie';
 		aparece_en_busqueda: boolean;
@@ -60,8 +61,9 @@
 		<p class="mt-1 text-body text-ink-600">Cargando tus ajustes…</p>
 	{:else if ajustes}
 		<div class="mt-3 flex flex-col gap-3 text-body">
-			<Switch bind:checked={ajustes.laya_off} label="Apagar a Laya en todos mis chats (compañera no obligatoria)" />
+			<Switch bind:checked={ajustes.laya_off} label="Apagar la IA en todos mis chats" />
 			<Switch bind:checked={ajustes.mostrar_reputacion} label="Mostrar mi reputación de trato en mi perfil" />
+			<Switch bind:checked={ajustes.mostrar_memoria} label="Prender la Memoria (veredictos y tratos que la IA guarda de vos)" />
 			<Switch bind:checked={ajustes.cuenta_privada} label="Cuenta privada (aprobar a quien te sigue)" />
 			<label class="flex flex-col gap-1">
 				¿Quién puede escribirme? (Todos, Gente que sigo, Nadie)
