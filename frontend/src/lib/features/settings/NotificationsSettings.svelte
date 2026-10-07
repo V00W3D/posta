@@ -1,8 +1,8 @@
 <script lang="ts">
 	/**
 	 * @component AvisosAjustes
-	 * @description Sección Avisos de /ajustes (UI-16): tabla de tipos por canal
-	 * (En la app, Email) con interruptores. Guarda en PATCH /me/ajustes.
+	 * @description Sección Avisos de /ajustes (UI-16): tipos con interruptor
+	 * en la app. Guarda en PATCH /me/ajustes.
 	 */
 	import { onMount } from 'svelte';
 	import { caida } from '$lib/voz/messages';
@@ -56,7 +56,6 @@
 				<tr class="text-left text-caption text-ink-600">
 					<th scope="col" class="py-1 pr-2 font-bold">Tipo</th>
 					<th scope="col" class="px-2 py-1 font-bold">En la app</th>
-					<th scope="col" class="px-2 py-1 font-bold">Email</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -75,23 +74,10 @@
 								onchange={(e) => void alCambiar(t.clave, e.currentTarget.checked)}
 							/>
 						</td>
-						<td class="px-2 py-2">
-							<label class="sr-only" for={`aviso-email-${t.clave}`}>{t.titulo} por email</label>
-							<input
-								id={`aviso-email-${t.clave}`}
-								type="checkbox"
-								role="switch"
-								aria-checked="false"
-								checked={false}
-								disabled
-								title="El envío por email todavía no está disponible"
-							/>
-						</td>
 					</tr>
 				{/each}
 			</tbody>
 		</table>
-		<p class="mt-2 text-caption text-ink-600">El envío por email todavía no está disponible; esos interruptores se activan cuando exista.</p>
 		{#if error}<p role="alert" class="mt-2 text-body text-red-700">{error}</p>{/if}
 		<div class="mt-2"><a class="font-bold underline" href="/notificaciones">Ver mis avisos</a></div>
 	{:else if error}

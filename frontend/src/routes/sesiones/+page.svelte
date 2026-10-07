@@ -13,7 +13,7 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
-	import { dateTime } from '$lib/utils/format';
+	import { timeAgo } from '$lib/utils/format';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 
@@ -82,7 +82,7 @@
 		}
 	}
 
-	const fecha = (iso: string): string => dateTime(iso);
+	const lastUse = (iso: string): string => timeAgo(iso);
 
 	onMount(() => {
 		if (session.getListo() && !session.getAutenticado()) {
@@ -128,20 +128,22 @@
 						{/if}
 					</p>
 					<p class="mt-1 text-caption text-ink-600">
-						IP {s.ip ?? 'desconocida'} · último uso {fecha(s.last_seen_at)}
+						{s.ip ? `IP ${s.ip}` : 'Conexión desconocida'} · último uso {lastUse(s.last_seen_at)}
 					</p>
+					{#if !s.actual}
 					<div class="mt-2 flex justify-end">
 						<Button
 							variant="secondary"
 							size="sm"
 							loading={cerrando === s.family_id}
 							disabled={!puedeCerrarSesion(s.actual) || cerrando !== null}
-							title={s.actual ? 'Es tu sesión actual: usá Cerrar sesión para salir' : 'Cerrar esta sesión'}
+							title="Cerrar esta sesión"
 							onclick={() => void cerrarUna(s)}
 						>
-							{s.actual ? 'Sesión actual' : 'Cerrar'}
+							Cerrar
 						</Button>
 					</div>
+					{/if}
 				</li>
 			{/each}
 		</ul>

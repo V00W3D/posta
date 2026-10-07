@@ -98,7 +98,7 @@
 			<input type="file" accept="image/jpeg,image/png,image/webp" multiple capture="environment" onchange={pick} disabled={uploading > 0} class="mt-1 block w-full text-body" aria-label="Elegir fotos del dispositivo" />
 		</label>
 		<div class="flex items-end gap-2">
-			<Input label="O pegá una URL (externa o propia)" bind:value={pasted} placeholder="https://… o /medios/…" inputmode="url" />
+			<Input label="O pegá una URL" bind:value={pasted} placeholder="https://…" inputmode="url" />
 			<Button variant="secondary" onclick={addPasted} disabled={!pasted.trim()}>Agregar</Button>
 		</div>
 	{/if}

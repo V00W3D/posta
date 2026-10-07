@@ -1,7 +1,7 @@
 <!--
 TYPE: Functional
 ROLE: Panel de administración — usuarios, reportes y auditoría en una pantalla
-RESPONSIBILITY: Una sola pantalla densa con tabs, filtros, tabla, detalle y actiones
+RESPONSIBILITY: Una sola pantalla densa con tabs, filtros, tabla, detalle y acciones
 MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+motivo
 -->
 <script lang="ts">
@@ -95,6 +95,16 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	let actuando = $state(false);
 	let errorModal = $state<string | null>(null);
 
+// Friendly label for the reported content kind (wire: posta, perfil, grupo, mensaje).
+	const OBJECT_LABEL: Record<string, string> = {
+		posta: 'Posta',
+		perfil: 'Perfil',
+		grupo: 'Grupo',
+		mensaje: 'Mensaje'
+	};
+	const objectLabel = (kind: string | null | undefined): string =>
+		(kind && OBJECT_LABEL[kind]) || 'Contenido';
+
 	const visibles = $derived(
 		pestana === 'usuarios' ? filtrarUsuariosLocal(usuarios, filtrosLocales) : []
 	);
@@ -129,6 +139,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 							(g) =>
 								g.objeto_id.toLowerCase().includes(query) ||
 								g.objeto_tipo.toLowerCase().includes(query) ||
+								objectLabel(g.objeto_tipo).toLowerCase().includes(query) ||
 								g.motivos.some((m) => m.toLowerCase().includes(query))
 						)
 					: todos;
@@ -251,8 +262,8 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		const destructiva = action !== 'descartar' && action !== 'restaurar';
 		const etiqueta = labelAccionReporte(action);
 		pedirAction({
-			titulo: `${etiqueta} — ${g.objeto_tipo}`,
-			consecuencia: `Se cierran los ${g.n_reportes} reportes de este objeto. Motivos: ${g.motivos.join(', ')}.`,
+			titulo: `${etiqueta} — ${objectLabel(g.objeto_tipo)}`,
+			consecuencia: `Se cierran los ${g.n_reportes} reportes de este contenido. Motivos: ${g.motivos.join(', ')}.`,
 			pideMotivo: destructiva,
 			okLabel: etiqueta,
 			danger: destructiva,
@@ -292,7 +303,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		pestana === 'usuarios'
 			? 'Buscar por usuario o email'
 			: pestana === 'reportes'
-				? 'Buscar por objeto o motivo'
+				? 'Buscar por contenido o motivo'
 				: 'La auditoría se filtra abajo'
 	);
 
@@ -372,11 +383,11 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 				{:else if pestana === 'auditoria'}
 					<label class="flex flex-col gap-1 text-caption text-ink-600">
 						Acción
-						<input type="text" bind:value={filtroAction} placeholder="rol_cambiado…" class="border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
+						<input type="text" bind:value={filtroAction} placeholder="Ej.: moderacion…" class="border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
 					</label>
 					<label class="flex flex-col gap-1 text-caption text-ink-600">
 						Actor (id)
-						<input type="text" bind:value={filtroActor} placeholder="uuid del admin…" class="border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
+						<input type="text" bind:value={filtroActor} placeholder="ID del admin…" class="border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
 					</label>
 					<label class="flex flex-col gap-1 text-caption text-ink-600">
 						Desde
@@ -387,7 +398,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 						<input type="date" bind:value={filtroHasta} class="border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
 					</label>
 				{:else}
-					<p class="text-caption text-ink-600">Los reportes se agrupan por objeto; usá el buscador de arriba.</p>
+					<p class="text-caption text-ink-600">Los reportes se agrupan por contenido; usá el buscador de arriba.</p>
 				{/if}
 				<div class="flex gap-2">
 					<Button variant="secondary" size="sm" onclick={() => buscar()}>Aplicar</Button>
@@ -428,7 +439,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 									<th class="px-3 py-2 font-medium">Tipo</th>
 									<th class="px-3 py-2 font-medium">Estado</th>
 									<th class="px-3 py-2 font-medium">Alta</th>
-									<th class="px-3 py-2 font-medium"><span class="sr-only">Actiones</span></th>
+									<th class="px-3 py-2 font-medium"><span class="sr-only">Acciones</span></th>
 								</tr>
 							</thead>
 							<tbody>
@@ -496,7 +507,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 						<table class="w-full border-collapse text-left text-body" aria-label="Reportes">
 							<thead class="sticky top-0 bg-paper-raised">
 								<tr class="border-b border-ink-300 text-caption text-ink-600">
-									<th class="px-3 py-2 font-medium">Objeto</th>
+									<th class="px-3 py-2 font-medium">Contenido</th>
 									<th class="px-3 py-2 font-medium">Vista previa</th>
 									<th class="px-3 py-2 font-medium">Motivo frecuente</th>
 									<th class="px-3 py-2 font-medium">Cantidad</th>
@@ -512,7 +523,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 										onclick={() => (detalleId = `${g.objeto_tipo}:${g.objeto_id}`)}
 										onkeydown={(e) => teclaTabla(e, groups.length)}
 									>
-										<td class="px-3 py-2 text-ink-900">{g.objeto_tipo} · {g.objeto_id.slice(0, 8)}</td>
+										<td class="px-3 py-2 text-ink-900">{objectLabel(g.objeto_tipo)} · {g.objeto_id.slice(0, 8)}</td>
 										<td class="px-3 py-2 text-ink-700">{g.reportes[0]?.detalle ?? g.reportes[0]?.motivo ?? '—'}</td>
 										<td class="px-3 py-2 text-ink-700">{g.motivos[0] ?? '—'}</td>
 										<td class="px-3 py-2 text-ink-700">{g.n_reportes}</td>
@@ -530,7 +541,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 									class="w-full border border-ink-200 bg-paper-raised px-4 py-3 text-left"
 									onclick={() => (detalleId = `${g.objeto_tipo}:${g.objeto_id}`)}
 								>
-									<p class="text-body font-medium text-ink-900">{g.objeto_tipo} · {g.n_reportes} reportes</p>
+									<p class="text-body font-medium text-ink-900">{objectLabel(g.objeto_tipo)} · {g.n_reportes} reportes</p>
 									<p class="text-caption text-ink-600">{g.motivos.join(', ')}</p>
 								</button>
 							</li>
@@ -551,7 +562,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 								<tr class="border-b border-ink-300 text-caption text-ink-600">
 									<th class="px-3 py-2 font-medium">Actor</th>
 									<th class="px-3 py-2 font-medium">Acción</th>
-									<th class="px-3 py-2 font-medium">Objeto</th>
+									<th class="px-3 py-2 font-medium">Contenido</th>
 									<th class="px-3 py-2 font-medium">IP</th>
 									<th class="px-3 py-2 font-medium">Fecha</th>
 								</tr>
@@ -567,7 +578,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 									>
 										<td class="px-3 py-2 text-ink-700">{a.actor_id?.slice(0, 8) ?? '—'}</td>
 										<td class="px-3 py-2 text-ink-900">{a.accion}</td>
-										<td class="px-3 py-2 text-ink-700">{a.objeto_tipo ?? '—'} {a.objeto_id?.slice(0, 8) ?? ''}</td>
+										<td class="px-3 py-2 text-ink-700">{objectLabel(a.objeto_tipo)} {a.objeto_id?.slice(0, 8) ?? ''}</td>
 										<td class="px-3 py-2 text-ink-700">{a.ip ?? '—'}</td>
 										<td class="px-3 py-2 text-ink-600">{safeFormatDate(a.created_at)}</td>
 									</tr>
@@ -661,12 +672,12 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					</div>
 				{:else if detalleGrupo}
 					{@const g = detalleGrupo}
-					<p class="text-body font-medium text-ink-900">{g.objeto_tipo} · {g.n_reportes} reportes</p>
+					<p class="text-body font-medium text-ink-900">{objectLabel(g.objeto_tipo)} · {g.n_reportes} reportes</p>
 					<p class="text-caption text-ink-600">Motivos: {g.motivos.join(', ')}</p>
 					<p class="text-caption text-ink-600">
-						Autor: {g.autor_id ?? '—'} · previos: {g.historial.reportes_previos}{g.historial
+						Autor: {g.autor_id?.slice(0, 8) ?? '—'} · reportes previos: {g.historial.reportes_previos}{g.historial
 							.suspendido_hasta
-							? ` · suspendido hasta ${g.historial.suspendido_hasta}`
+							? ` · suspendido hasta ${safeFormatDate(g.historial.suspendido_hasta)}`
 							: ''}
 					</p>
 					<ul class="mt-3 flex flex-col gap-2">
@@ -687,13 +698,17 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					{@const a = detalleAuditoria}
 					<p class="text-body font-medium text-ink-900">{a.accion}</p>
 					<dl class="mt-3 flex flex-col gap-1 text-body text-ink-700">
-						<div class="flex justify-between"><dt>Actor</dt><dd>{a.actor_id ?? '—'}</dd></div>
-						<div class="flex justify-between"><dt>Objeto</dt><dd>{a.objeto_tipo ?? '—'} {a.objeto_id ?? ''}</dd></div>
+						<div class="flex justify-between"><dt>Actor</dt><dd>{a.actor_id?.slice(0, 8) ?? '—'}</dd></div>
+						<div class="flex justify-between"><dt>Contenido</dt><dd>{objectLabel(a.objeto_tipo)} {a.objeto_id?.slice(0, 8) ?? ''}</dd></div>
 						<div class="flex justify-between"><dt>IP</dt><dd>{a.ip ?? '—'}</dd></div>
 						<div class="flex justify-between"><dt>Fecha</dt><dd>{safeFormatDate(a.created_at)}</dd></div>
 					</dl>
 					{#if a.detalle}
-						<pre class="mt-3 overflow-x-auto border border-ink-200 bg-paper px-3 py-2 text-caption text-ink-700">{JSON.stringify(a.detalle, null, 2)}</pre>
+						<dl class="mt-3 flex flex-col gap-1 text-caption text-ink-700">
+							{#each Object.entries(a.detalle) as [k, v] (k)}
+								<div class="flex justify-between gap-2"><dt>{k}</dt><dd class="text-right">{typeof v === 'object' ? JSON.stringify(v) : String(v ?? '—')}</dd></div>
+							{/each}
+						</dl>
 					{/if}
 				{/if}
 			</aside>

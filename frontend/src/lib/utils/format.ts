@@ -58,16 +58,6 @@ export const shortTime = (iso: string): string => {
 };
 
 /**
- * Fecha + hora corta para listas (sesiones, admin).
- * @param iso Fecha ISO-8601; @returns "4 oct, 14:30" o el ISO crudo si inválido.
- */
-export const dateTime = (iso: string): string => {
-	const d = new Date(iso);
-	if (isNaN(d.getTime())) return iso;
-	return `${shortDate(d)} ${shortTime(iso)}`;
-};
-
-/**
  * ISO-8601 a fecha corta DIS-33 ("4 oct" / "4 oct 2025").
  * @param iso Fecha ISO-8601; @returns Fecha corta; @throws {RangeError} Si es inválida (usá safeFormatDate en UI).
  */

@@ -2,8 +2,8 @@
 	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component MyData
-	 * @description Editor de datos propios: foto, bio de 280 y pares
-	 * clave/valor (el set completo va con PUT /cuenta/atributos).
+	 * @description Editor de datos propios: foto, bio de 280 y datos
+	 * extra (el set completo va con PUT /cuenta/atributos).
 	 * @prop {boolean} open - Modal abierto.
 	 * @prop {() => void} onclose - Cierra sin guardar.
 	 * @prop {() => void} onguardado - Tras guardar bien (recarga ciudad).
@@ -192,8 +192,8 @@
 				<fieldset class=" border border-ink-300 p-2">
 					<legend class="px-1 text-caption font-bold text-ink-700">Dato {i + 1}</legend>
 					<div class="grid grid-cols-2 gap-2">
-						<Input label="Clave" bind:value={f.clave} maxlength={ATTRIBUTE_LIMITS.clave.max} required placeholder="Ej.: comida favorita" />
-						<Input label="Valor" bind:value={f.valor} maxlength={ATTRIBUTE_LIMITS.valor.max} required placeholder="Ej.: guiso" />
+						<Input label="Dato" bind:value={f.clave} maxlength={ATTRIBUTE_LIMITS.clave.max} required placeholder="Ej.: comida favorita" />
+						<Input label="Respuesta" bind:value={f.valor} maxlength={ATTRIBUTE_LIMITS.valor.max} required placeholder="Ej.: guiso" />
 					</div>
 					<p class="mt-1 text-caption text-ink-600">{f.clave.trim().length}/30 · {f.valor.trim().length}/30</p>
 					<label class="mt-2 flex min-h-[44px] cursor-pointer items-center gap-2 text-body text-ink-700">

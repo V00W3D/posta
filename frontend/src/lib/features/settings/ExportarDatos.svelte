@@ -39,7 +39,7 @@
 <section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Descargar mis datos">
 	<h2 class="font-display text-lg font-bold text-ink-900">Descargar mis datos</h2>
 	<p class="mt-1 text-body text-ink-600">
-		Tu perfil, atributos, postas, mensajes, vínculos y guardados en un JSON. El enlace dura 24
+		Tu perfil, tus datos, postas, mensajes, contactos y guardados en un archivo. El enlace dura 24
 		horas y solo sirve para tu cuenta. Podés pedir una copia por día.
 	</p>
 	{#if enlace}
@@ -62,7 +62,7 @@
 				Contraseña actual
 				<input
 					id="datos-password"
-					class=" border border-ink-300 px-2 py-1 font-normal"
+					class="field-control w-full font-normal"
 					type="password"
 					autocomplete="current-password"
 					bind:value={password}

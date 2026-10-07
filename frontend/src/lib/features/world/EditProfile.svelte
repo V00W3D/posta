@@ -120,10 +120,10 @@
 			{:else}
 				<span class="flex h-14 w-14 items-center justify-center  bg-brand font-display text-2xl font-black text-white" aria-hidden="true">{inicial}</span>
 			{/if}
-			<p class="text-caption text-ink-600">Vista previa de cómo queda tu caja.</p>
+			<p class="text-caption text-ink-600">Vista previa de cómo queda tu perfil.</p>
 		</div>
 		<div class="mt-3 flex flex-col gap-3">
-			<Field label="Foto (subí un archivo o pegá una URL; vacía la borra)" error={errorPhoto ?? undefined}>
+			<Field label="Foto" ayuda="Subí un archivo o pegá una URL. Vacía la borra." error={errorPhoto ?? undefined}>
 				{#snippet children(id)}
 					<span id={id}>
 						<UploadPhoto value={photo} onchange={(u) => (photo = u)} />

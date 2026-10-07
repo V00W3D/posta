@@ -69,7 +69,7 @@
 			Elegí una imagen (JPEG/PNG/WebP, hasta 5 MB)
 			<input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onchange={elegir} disabled={subiendo} class="mt-1 block w-full text-body" aria-label="Elegir foto del dispositivo" />
 		</label>
-		<Input label="O pegá una URL (externa o propia)" value={value} oninput={(e) => onchange((e.currentTarget as HTMLInputElement | null)?.value ?? '')} placeholder="https://… o /medios/…" inputmode="url" />
+		<Input label="O pegá una URL" value={value} oninput={(e) => onchange((e.currentTarget as HTMLInputElement | null)?.value ?? '')} placeholder="https://…" inputmode="url" />
 		{#if subiendo}
 			<p class="text-caption text-ink-600" aria-live="polite">Subiendo…</p>
 		{/if}

@@ -18,6 +18,7 @@
 	import ExportarDatos from '$lib/features/settings/ExportarDatos.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import { session } from '$lib/stores/session.svelte';
 	import {
 		AJUSTES_SECCIONES,
 		AYUDA_AJUSTES,
@@ -39,6 +40,10 @@
 
 	const visibles = $derived(filtrarSecciones(q));
 	const ayuda = $derived(AYUDA_AJUSTES[seccion]);
+	// El atajo "Ver mi perfil" va al perfil real, no a /cuenta.
+	const helpHref = $derived(
+		seccion === 'perfil' && session.getUsername() ? `/user/${session.getUsername()}` : ayuda.enlace
+	);
 	const indice = $derived(AJUSTES_SECCIONES.findIndex((s) => s.id === seccion));
 
 	const ir = (id: AjusteSeccionId) => {
@@ -143,7 +148,7 @@
 					</section>
 					<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Mis datos">
 						<h2 class="font-display text-lg font-bold text-ink-900">Mis datos del perfil</h2>
-						<p class="mt-1 text-body text-ink-600">Tus pares clave–valor visibles en tu perfil.</p>
+						<p class="mt-1 text-body text-ink-600">Datos extra que se ven en tu perfil, como tu oficio o tu barrio.</p>
 						<div class="mt-2">
 							<Button variant="secondary" onclick={() => { datosAbiertos = true; previos.load(); }}>Editar mis datos</Button>
 						</div>
@@ -189,7 +194,7 @@
 		<aside class="hidden w-[280px] shrink-0 border border-ink-300 bg-paper-raised p-4 min-[1280px]:block" aria-label="Ayuda">
 			<h2 class="font-display text-base font-bold text-ink-900">{ayuda.titulo}</h2>
 			<p class="mt-1 text-body text-ink-600">{ayuda.texto}</p>
-			<a class="mt-2 inline-block font-bold underline" href={ayuda.enlace}>{ayuda.enlaceTexto}</a>
+			<a class="mt-2 inline-block font-bold underline" href={helpHref}>{ayuda.enlaceTexto}</a>
 		</aside>
 	</div>
 
