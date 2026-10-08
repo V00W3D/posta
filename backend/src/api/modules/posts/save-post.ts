@@ -10,6 +10,7 @@ import { markSaved } from './post-seen.ts';
 import { activePostById } from './feed-rows.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { canSee } from '../../visibility.ts';
 
 /**
  * The contract removes all doubt: session write, idempotent (201 new,
@@ -36,7 +37,6 @@ export const savePost = defineEndpoint(SavePostContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const r = await activePostById(String(ctx.params['id']));
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
-	const { canSee } = await import('../../visibility.ts');
 	const row = r as unknown as Record<string, string | null>;
 	const ok = await canSee(ctx.user.userId, {
 		authorId: String(row['author_id']),

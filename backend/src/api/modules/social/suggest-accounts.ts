@@ -15,6 +15,8 @@ import { orm } from '../../../db.ts';
 import { categories } from '../../../schema/posts.ts';
 import { links } from '../../../schema/social.ts';
 import { users } from '../../../schema/auth.ts';
+import { fetchSettingsFor } from '../auth/settings.ts';
+import { categoriesOfInteractions, categoriesByAuthors } from '../posts/feed-search.ts';
 
 /**
  * El contrato no deja dudas: lectura con sesión, sin paginado,
@@ -61,14 +63,12 @@ const rankSuggestions = async (meId: string): Promise<Suggestion[]> => {
 	// Fuera de búsqueda (aparece_en_busqueda=false) no se sugiere.
 	let hidden = new Set<string>();
 	try {
-		const { fetchSettingsFor } = await import('../auth/settings.ts');
 		const settingsMap = await fetchSettingsFor(alive.map((c) => c.id));
 		hidden = new Set([...settingsMap.entries()].filter(([, a]) => !a.aparece_en_busqueda).map(([id]) => id));
 	} catch { /* sin ajustes = aparece */ }
 	const visibleOnes = alive.filter((c) => !hidden.has(c.id));
 	if (visibleOnes.length === 0) return [];
 	// Mis categorías: donde guardé, adherí o reaccioné (agregado en posts/common, no listado).
-	const { categoriesOfInteractions, categoriesByAuthors } = await import('../posts/feed-search.ts');
 	const myCategories = await categoriesOfInteractions(meId);
 	const ids = [meId, ...visibleOnes.map((c) => c.id)];
 	const byUser = await visibleAttributesByUser(ids);

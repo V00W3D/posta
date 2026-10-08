@@ -21,6 +21,8 @@ import { roles, userAttributes, users } from '../../../schema/auth.ts';
 import { validateBody, editWithDeadline, deleteOwn } from '../../../api/modules/social/index.ts';
 import { userOf } from '../../middleware/auth.ts';
 import { visibleTo, type Viewer } from '../../visibility.ts';
+import { canActAs } from '../groups/group-membership.ts';
+import { userIsAdmin } from '../../middleware/auth.ts';
 
 // Propósito: autor o quien puede publicar por el grupo (GRUP-03).
 // GRUP-03: la posta de grupo se edita con puedeActuarComo('publicar'); la propia, el autor.
@@ -55,8 +57,6 @@ export const requireAuthorOrGroupRole = () => {
 			return;
 		}
 		if (f.groupId) {
-			const { canActAs } = await import('../groups/group-membership.ts');
-			const { userIsAdmin } = await import('../../middleware/auth.ts');
 			const isAdmin = await userIsAdmin(me.userId).catch(() => false);
 			if (await canActAs(me.userId, f.groupId, 'publicar', isAdmin)) {
 				await next();
@@ -80,9 +80,6 @@ export const requireAuthorOrGroupRole = () => {
 /** Símbolo exportado `viewerOf`. */
 export const viewerOf = async (userId: string | Viewer | null): Promise<string | Viewer> => {
 	if (!userId || typeof userId !== 'string') return userId;
-	const { orm } = await import('../../../db.ts');
-	const { roles, users } = await import('../../../schema/auth.ts');
-	const { and, eq } = await import('drizzle-orm');
 	const rows = await orm()
 		.select({ rol: roles.name })
 		.from(users)

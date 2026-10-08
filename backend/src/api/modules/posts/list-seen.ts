@@ -10,6 +10,7 @@ import { activePostById } from './feed-rows.ts';
 import { viewersOf } from './post-seen.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { blockedBetween } from '../social/blocks.ts';
 
 /**
  * The contract: the viewer list is author-only (rest get 403), blocked
@@ -43,7 +44,6 @@ export const listSeen = defineEndpoint(ListSeenContract, async (ctx) => {
 	const me = ctx.user.userId;
 	const activePost = await activePostById(String(ctx.params['id']));
 	if (!activePost) throw new HTTPException(404, { message: 'No encontrado' });
-	const { blockedBetween } = await import('../social/blocks.ts');
 	if (await blockedBetween(me, activePost.author_id))
 		throw new HTTPException(404, { message: 'No encontrado' });
 	// Propósito: quién vio lo ve SOLO el autor; el resto recibe 403 (la

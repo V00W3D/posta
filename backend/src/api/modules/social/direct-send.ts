@@ -13,6 +13,7 @@ import { validateBody } from './post-ops.ts';
 import { notify } from './notifications-svc.ts';
 import { resolveUser } from './resolve.ts';
 import { canWrite, conversacionDe, conversacionOCrear } from './direct-conv.ts';
+import { publish } from '../../../api/modules/events/index.ts';
 
 const validarCuerpoLocal = (raw: string): string => {
 	return validateBody(raw);
@@ -44,7 +45,6 @@ export const sendDirectMessage = async (originId: string, username: string, cuer
 	// Solicitud: si el destino no sigue al origen y el destino nunca respondió
 	// en esta conversación, queda como solicitud hasta que responde.
 	try {
-		const { links } = await import('../../../schema/social.ts');
 		const sigue = await orm()
 			.select({ id: links.id })
 			.from(links)
@@ -90,7 +90,6 @@ export const sendDirectMessage = async (originId: string, username: string, cuer
 	} catch { /* el mensaje ya quedó */ }
 	// INFRA-04: el aviso ya publica; el cuerpo del mensaje va directo también.
 	try {
-		const { publish } = await import('../../../api/modules/events/index.ts');
 		await publish(target.id, { type: 'mensaje', datos: { conversacion_id: conv.id, mensaje_id: msg.id, cuerpo: msg.cuerpo } });
 		// "escribiendo…" lo manda el cliente por HTTP normal (queda en el canal como tipo aparte si se usa).
 	} catch { /* el mensaje ya quedó */ }

@@ -15,6 +15,7 @@ import { users } from '../../../schema/auth.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { fetchSettings } from '../auth/settings.ts';
 
 /** Contrato: memoria propia; requiere sesión; apagada = {enabled:false}. */
 export const GetMemoriaContract = {
@@ -36,7 +37,6 @@ export const GetMemoriaContract = {
 export const getMemoria = defineEndpoint(GetMemoriaContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const me = ctx.user.userId;
-	const { fetchSettings } = await import('../auth/settings.ts');
 	const settings = (await fetchSettings(me)) as { mostrar_memoria?: boolean };
 	if (settings.mostrar_memoria !== true) return { enabled: false };
 

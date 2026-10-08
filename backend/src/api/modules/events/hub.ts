@@ -1,3 +1,4 @@
+import { pool } from '../../../db.ts';
 // TYPE: Functional
 // ROLE: Hub de eventos en tiempo real (WS) con fan-out local y LISTEN/NOTIFY.
 // RESPONSIBILITY: Publicar eventos propios por usuario con buffer para reconnect.
@@ -56,7 +57,6 @@ const ensureListen = async (): Promise<void> => {
 	if (listenStarted) return;
 	listenStarted = true;
 	try {
-		const { pool } = await import('../../../db.ts');
 		const sql = pool();
 		await sql`LISTEN posta_eventos`;
 		// postgres.js emite notifications via sql.listen en versiones nuevas;
@@ -100,7 +100,6 @@ export const publish = async (userId: string, event: HubEvent): Promise<number> 
 	deliverLocal(userId, g);
 	// Multi-instancia: NOTIFY best-effort (nunca rompe la petición).
 	try {
-		const { pool } = await import('../../../db.ts');
 		await pool()`SELECT pg_notify('posta_eventos', ${JSON.stringify({ userId, evento: g })})`;
 	} catch {
 		// Sin PG o fallo de red: el local ya se entregó.

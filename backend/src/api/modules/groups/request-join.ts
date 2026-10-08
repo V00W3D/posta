@@ -13,6 +13,7 @@ import { requestGroupEntry } from './group-membership.ts';
 import { groupContext } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { notify } from '../social/notifications-svc.ts';
 
 /**
  * The contract removes all doubt: session write (origin + session),
@@ -41,7 +42,6 @@ export const requestJoin = defineEndpoint(RequestJoinContract, async (ctx) => {
 	const { groupId } = await groupContext(slug, ctx.user.userId);
 	await requestGroupEntry(groupId, ctx.user.userId);
 	try {
-		const { notify } = await import('../social/notifications-svc.ts');
 		const g = await orm().select({ slug: groups.slug }).from(groups).where(eq(groups.id, groupId)).limit(1);
 		const mgrs = await orm().select({ userId: groupMembers.userId, rol: groupMembers.role }).from(groupMembers).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.status, 'activo')));
 		for (const m of mgrs) {

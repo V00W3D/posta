@@ -5,9 +5,10 @@
 // only the code speaks English.
 // MAIN OPERATION: counters() answers the active store (CONTADORES=pg or memory).
 
-/** A stored idempotent answer. DB columns stay Spanish; this shape does not. */
 import { nowMs as clockNow } from '../../time.ts';
+import { pool } from '../../db.ts';
 
+/** A stored idempotent answer. DB columns stay Spanish; this shape does not. */
 export type StoredAnswer = {
 	body: string;
 	location: string | null;
@@ -128,7 +129,6 @@ export const memoryCounters = (): Counters => ({
 /** Símbolo exportado `pgCounters`. */
 export const pgCounters = (): Counters => ({
 	count: async (name, key, windowSecs, max, nowMs = clockNow()) => {
-		const { pool } = await import('../../db.ts');
 		const windowMs = windowSecs * 1000;
 		const rows = await pool().begin(async (tx) => {
 			const cur = await tx`SELECT n, inicio_ms FROM rate_contadores WHERE nombre = ${name} AND clave = ${key} FOR UPDATE`;
@@ -148,16 +148,13 @@ export const pgCounters = (): Counters => ({
 		return (rows[0] as { wait: number } | undefined)?.wait ?? null;
 	},
 	clear: async (name, key) => {
-		const { pool } = await import('../../db.ts');
 		await pool()`DELETE FROM rate_contadores WHERE nombre = ${name} AND clave = ${key}`;
 	},
 	reset: async () => {
-		const { pool } = await import('../../db.ts');
 		await pool()`DELETE FROM rate_contadores`;
 		await pool()`DELETE FROM idem_claves`;
 	},
 	findAnswer: async (userId, key) => {
-		const { pool } = await import('../../db.ts');
 		const cur = await pool()`SELECT cuerpo, location, status, huella, creada_ms FROM idem_claves WHERE user_id = ${userId} AND key = ${key}`;
 		const e = cur[0] as { cuerpo: string; location: string | null; status: number; huella: string | null; creada_ms: string } | undefined;
 		if (!e) return null;
@@ -170,7 +167,6 @@ export const pgCounters = (): Counters => ({
 		return out;
 	},
 	saveAnswer: async (userId, key, v) => {
-		const { pool } = await import('../../db.ts');
 		const now = clockNow();
 		await pool()`DELETE FROM idem_claves WHERE ${now} - creada_ms >= ${IDEM_TTL_MS}`;
 		await pool()`INSERT INTO idem_claves (user_id, key, cuerpo, location, status, huella, creada_ms)

@@ -8,6 +8,7 @@ import { searchPosts } from '../posts/feed-search.ts';
 import { optionalUser } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract, OffsetPage } from '../../contract.ts';
+import { SEARCH_LIMITS } from '../../../contracts/index.ts';
 
 const RejectedZone = v.optional(
 	v.pipe(v.unknown(), v.check((x) => x === undefined, 'zona: campo desconocido: zona'))
@@ -57,7 +58,6 @@ export const feed = defineEndpoint(FeedContract, async (ctx, c) => {
 	// Llamador opcional: el feed es público, el servicio personaliza si lo conoce.
 	const page = ctx.page as OffsetPage;
 	const q = ctx.query as Record<string, string | undefined>;
-	const { SEARCH_LIMITS } = await import('../../../contracts/index.ts');
 	const slugs = `${q['categoria'] ?? ''},${q['categorias'] ?? ''}`.split(',').map((s) => s.trim()).filter((s) => s.length > 0 && s.length <= SEARCH_LIMITS.slugCategoria.max);
 	const PROP_TO_SLUGS: Record<string, string[]> = { 'mercado': ['venta_oferta', 'servicio'], 'ayuda': ['ayuda_mutua', 'objetos_perdidos'], 'aviso': ['alerta_reporte', 'lugares'], 'dialogo': ['propuesta'] };
 	const props = `${q['prop'] ?? ''},${q['props'] ?? ''}`.split(',').map((s) => s.trim()).filter((s) => s in PROP_TO_SLUGS);

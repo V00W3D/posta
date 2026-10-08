@@ -6,6 +6,10 @@
 import { log } from '../api/telemetry.ts';
 import postgres from 'postgres';
 import { env } from '../env.ts';
+import { orm, closePool } from '../db.ts';
+import { users } from '../schema/auth.ts';
+import { categories, posts, postItems } from '../schema/posts.ts';
+import { eq, and, sql } from 'drizzle-orm';
 
 // Upsert genérico por clave natural: inserta o actualiza columnas de datos.
 // WIRE: tabla/clave son identificadores SQL; se mantienen en ES.
@@ -139,10 +143,6 @@ const seedDemoUsers = async (sql: postgres.Sql): Promise<void> => {
 // Usa Drizzle (nombres en inglés) para no ensuciar el chequeo de idioma.
 const seedDemoPosts = async (): Promise<void> => {
 	if (process.env.SEED_DEMO_USERS !== '1') return;
-	const { orm } = await import('../db.ts');
-	const { users } = await import('../schema/auth.ts');
-	const { categories, posts, postItems } = await import('../schema/posts.ts');
-	const { eq, and } = await import('drizzle-orm');
 	const db = orm();
 	const author = await db.select({ id: users.id }).from(users).where(eq(users.username, 'anonimo')).limit(1);
 	const authorId = author[0]?.id;
@@ -165,7 +165,6 @@ const seedDemoPosts = async (): Promise<void> => {
 			const found = await db.select({ id: categories.id }).from(categories).where(eq(categories.slug, d.slug)).limit(1);
 			const categoryId = found[0]?.id;
 			if (!categoryId) continue;
-			const { sql } = await import('drizzle-orm');
 			const ins = await db.insert(posts).values({ authorId, categoryId, doc: sql`${JSON.stringify(doc)}::JSONB` }).returning({ id: posts.id });
 			postId = ins[0]?.id;
 			if (!postId) continue;
@@ -187,7 +186,6 @@ if (import.meta.main) {
 		log.error('falló db:seed', { causa: err instanceof Error ? err.message : String(err) });
 		process.exitCode = 1;
 	} finally {
-		const { closePool } = await import('../db.ts');
 		await closePool();
 		await sql.end();
 	}

@@ -13,6 +13,11 @@ import { validateBody, editWithDeadline, deleteOwn } from '../../../api/modules/
 import { postAuthorOf, requireVisiblePost, viewerOf, visible } from './guards.ts';
 import { postDetailById } from './feed-rows.ts';
 import { readMessage } from './meetup-detect.ts';
+import { canSee } from '../../visibility.ts';
+import { blockedBetween, notify } from '../../../api/modules/social/index.ts';
+import { publish } from '../../../api/modules/events/index.ts';
+import { touchPost } from './post-judge.ts';
+import { userIsAdmin } from '../../middleware/auth.ts';
 
 // Chat: lista paginada (más nuevos al final; limit/offset cargan hacia atrás).
 // Misma guarda que el detalle público: invisible o bloqueado con el autor →
@@ -34,7 +39,6 @@ export const listMessageRows = async (
 ): Promise<{ mensajes: Record<string, unknown>[]; total: number }> => {
 	const r = await postDetailById(id);
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
-	const { canSee } = await import('../../visibility.ts');
 	const visor = await viewerOf(userId);
 	const ok = await canSee(visor, {
 		authorId: (r as unknown as Record<string, string>).author_id,
@@ -48,7 +52,6 @@ export const listMessageRows = async (
 	if (userId) {
 		const autor = (r as unknown as Record<string, string>).author_id;
 		if (autor && autor !== userId) {
-			const { blockedBetween } = await import('../../../api/modules/social/index.ts');
 			if (await blockedBetween(userId, autor)) throw new HTTPException(404, { message: 'No encontrado' });
 		}
 	}
@@ -129,7 +132,6 @@ export const createMessageRow = async (
 	await requireVisiblePost(id);
 	const autor = await postAuthorOf(id);
 	if (autor && autor !== userId) {
-		const { blockedBetween } = await import('../../../api/modules/social/index.ts');
 		if (await blockedBetween(userId, autor)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
 	const cuerpo = validateBody(cuerpoRaw);
@@ -155,7 +157,6 @@ export const createMessageRow = async (
 	// SOC-06: avisa al autor y a cada participante del hilo, sin autoaviso
 	// (notify() ya filtra uno mismo, bloqueados y silenciados).
 	try {
-		const { notify } = await import('../../../api/modules/social/index.ts');
 		const hilos = await orm()
 			.select({ authorId: postMessages.authorId })
 			.from(postMessages)
@@ -167,13 +168,11 @@ export const createMessageRow = async (
 			await notify({ destinatario: d, type: 'mensaje_posta', actor: userId, objectType: 'posta', objectId: id, agrupaKey: `msg:${id}` });
 		// INFRA-04: el cuerpo del mensaje de posta también viaja (el aviso ya publicó).
 		try {
-			const { publish } = await import('../../../api/modules/events/index.ts');
 			for (const d of destinos)
 				await publish(d, { type: 'mensaje_posta', datos: { posta_id: id, mensaje_id: msg.id, cuerpo: msg.cuerpo } });
 		} catch { /* el mensaje ya quedó */ }
 	} catch { /* el mensaje ya quedó */ }
 	try {
-		const { touchPost } = await import('./post-judge.ts');
 		await touchPost(id);
 	} catch { /* el juicio no rompe el mensaje */ }
 	return { mensaje: msg as Record<string, unknown>, detecciones: readMessage(cuerpo) };
@@ -198,7 +197,6 @@ export const editMessageRow = async (
 	cuerpoRaw: string
 ): Promise<Record<string, unknown>> => {
 	await requireVisiblePost(id);
-	const { userIsAdmin } = await import('../../middleware/auth.ts');
 	const admin = await userIsAdmin(userId).catch(() => false);
 	return editWithDeadline(messageId, userId, cuerpoRaw, { contexto: 'posta', contextoId: id, ajeno: 403, admin });
 }
@@ -215,7 +213,6 @@ export const editMessageRow = async (
 /** Símbolo exportado `deleteMessageRow`. */
 export const deleteMessageRow = async (userId: string, id: string, messageId: string): Promise<void> => {
 	await requireVisiblePost(id);
-	const { userIsAdmin } = await import('../../middleware/auth.ts');
 	const admin = await userIsAdmin(userId).catch(() => false);
 	return deleteOwn(messageId, userId, { contexto: 'posta', contextoId: id, ajeno: 403, fisico: true, admin });
 }

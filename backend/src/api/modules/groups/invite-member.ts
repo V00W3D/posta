@@ -14,6 +14,7 @@ import { groupContext } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
+import { notify } from '../social/notifications-svc.ts';
 
 const InviteBody = v.object({ username: v.pipe(v.string(), v.minLength(1)) });
 const InviteParams = v.object({ slug: v.pipe(v.string(), v.minLength(1)) });
@@ -54,7 +55,6 @@ export const runInvite = async (slug: string, actorId: string, rawUsername: stri
 	const username = rawUsername.trim();
 	await inviteGroupMember(groupId, username, actorId);
 	try {
-		const { notify } = await import('../social/notifications-svc.ts');
 		const f = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${username})`).limit(1);
 		if (f[0]) await notify({ destinatario: f[0].id, type: 'invitacion_grupo', actor: actorId, objectType: 'grupo', objectId: slug, agrupaKey: `invitacion:${groupId}:${f[0].id}` });
 	} catch { /* la invitación ya quedó */ }

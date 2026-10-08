@@ -12,6 +12,8 @@ import { isResponseAmount, isResponseType, isCategoryVerb, RESPONSE_TYPES } from
 import { activePostById } from './feed-rows.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { blockedBetween } from '../social/blocks.ts';
+import { notify } from '../social/notifications-svc.ts';
 
 /**
  * The contract removes all doubt: session write with follow quota, verb must
@@ -72,14 +74,12 @@ export const joinPost = defineEndpoint(JoinPostContract, async (ctx) => {
 		throw new HTTPException(400, { message: 'Datos inválidos: monto solo vale con ofrecer' });
 	if (!isResponseAmount(monto))
 		throw new HTTPException(400, { message: 'Datos inválidos: monto decimal positivo de hasta 2 decimales' });
-	const { blockedBetween } = await import('../social/blocks.ts');
 	if (activa.author_id !== me && (await blockedBetween(me, activa.author_id)))
 		throw new HTTPException(404, { message: 'No encontrado' });
 	const id = String(ctx.params['id']);
 	const nuevo = await respond(me, id, type, monto);
 	if (nuevo && activa.author_id !== me) {
 		try {
-			const { notify } = await import('../social/notifications-svc.ts');
 			await notify({
 				destinatario: activa.author_id,
 				type: 'adhesion',

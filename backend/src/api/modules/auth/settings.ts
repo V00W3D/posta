@@ -7,6 +7,7 @@ import { eq } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
 import { userSettings } from '../../../schema/auth.ts';
 import { SETTINGS_DEFAULT, withDefaults, type Settings } from '../../../contracts/index.ts';
+import { inArray } from 'drizzle-orm';
 
 // Propósito: una sola lectura para servicios (seguir, mensajes, buscar, crear, avisos).
 // Si falla, devuelve defaults (fila ausente = defaults).
@@ -26,7 +27,6 @@ export const fetchSettingsFor = async (ids: string[]): Promise<Map<string, Setti
 	const out = new Map<string, Settings>();
 	if (!ids.length) return out;
 	try {
-		const { inArray } = await import('drizzle-orm');
 		const rows = await orm().select({ userId: userSettings.userId, values: userSettings.valores }).from(userSettings).where(inArray(userSettings.userId, ids));
 		for (const entry of rows) out.set(entry.userId, withDefaults(entry.values as unknown));
 	} catch { /* defaults abajo */ }

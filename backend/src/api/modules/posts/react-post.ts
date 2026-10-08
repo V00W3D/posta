@@ -12,6 +12,7 @@ import { activePostById } from './feed-rows.ts';
 import { react } from './post-react.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { blockedBetween } from '../social/blocks.ts';
 
 /** Contrato: escritura con sesión, emoji de lista cerrada (resto 400), idempotente 201/200. */
 export const ReactPostContract = {
@@ -56,7 +57,6 @@ export const reactPost = defineEndpoint(ReactPostContract, async (ctx) => {
 	const me = ctx.user.userId;
 	const activePost = await activePostById(String(ctx.params['id']));
 	if (!activePost) throw new HTTPException(404, { message: 'No encontrado' });
-	const { blockedBetween } = await import('../social/blocks.ts');
 	if (activePost.author_id !== me && (await blockedBetween(me, activePost.author_id)))
 		throw new HTTPException(404, { message: 'No encontrado' });
 	const id = String(ctx.params['id']);

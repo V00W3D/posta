@@ -10,6 +10,7 @@ import { conversations, conversationState, links } from '../../../schema/social.
 import { postMessages } from '../../../schema/posts.ts';
 import { editWithDeadline, deleteOwn } from './post-ops.ts';
 import { blockedBetween } from './blocks.ts';
+import { fetchSettings } from '../auth/settings.ts';
 
 // Propósito: un solo lugar para directos; comparte tabla mensajes con posta
 // (contexto_tipo directo, contexto_id = conversacion.id). Si falla, nada se guarda.
@@ -34,11 +35,9 @@ const par = (a: string, b: string): [string, string] => {
 export const canWrite = async (originId: string, destinationId: string): Promise<boolean> => {
 	if (originId === destinationId) return false;
 	if (await blockedBetween(originId, destinationId)) return false;
-	const { fetchSettings } = await import('../auth/settings.ts');
 	const aj = await fetchSettings(destinationId);
 	if (aj.mensajes_de === 'nadie') return false;
 	if (aj.mensajes_de === 'seguidos') {
-		const { links } = await import('../../../schema/social.ts');
 		const f = await orm()
 			.select({ id: links.id })
 			.from(links)

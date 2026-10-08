@@ -16,6 +16,13 @@ import { normalizeStyle } from './style.ts';
 import { log } from '../../../api/telemetry.ts';
 import { orm } from '../../../db.ts';
 import { validateItems, coerceBoolean, CreatePostRaw, validatePricePlace, validateVisibility, resolveOcultos } from './post-validation.ts';
+import { groupIdBySlug } from '../groups/group-crud.ts';
+import { canActAs } from '../groups/group-membership.ts';
+import { userIsAdmin } from '../../middleware/auth.ts';
+import { fetchSettings } from '../auth/settings.ts';
+import { isGroupPost } from '../../visibility.ts';
+import { markMediaUsage, ownMediaId } from '../media/common.ts';
+import { notify } from '../../../api/modules/social/index.ts';
 
 // Núcleo del alta (sin HTTP): valida, inserta, difunde creada y devuelve la posta en formato feed.
 // PRIV-02: visibilidad ausente = publica (lo define PRIV-03; sin lectura de ajustes).
@@ -59,9 +66,6 @@ export const createPostRow = async (
 	let groupId: string | null = null;
 	const groupSlug = (raw.grupo_slug ?? '').toString().trim() || (raw.grupo_id ?? '').toString().trim() ? ((raw.grupo_slug ?? raw.grupo_id ?? '') as string).trim() : '';
 	if (groupSlug) {
-		const { groupIdBySlug } = await import('../groups/group-crud.ts');
-		const { canActAs } = await import('../groups/group-membership.ts');
-		const { userIsAdmin } = await import('../../middleware/auth.ts');
 		const gid = /^[0-9a-f-]{36}$/i.test(groupSlug) ? groupSlug : await groupIdBySlug(groupSlug);
 		if (!gid) throw new HTTPException(404, { message: 'No encontrado' });
 		const isAdmin = await userIsAdmin(userId).catch(() => false);
@@ -85,13 +89,11 @@ export const createPostRow = async (
 	if (visRaw === undefined) {
 		let defecto = 'publica';
 		try {
-			const { fetchSettings } = await import('../auth/settings.ts');
 			defecto = (await fetchSettings(userId)).visibilidad_default ?? 'publica';
 		} catch { /* sin ajustes = publica */ }
 		visibilidad = validateVisibility(defecto);
 	} else visibilidad = validateVisibility(visRaw);
 	// PRIV-03: grupo exige pertenecer a un grupo (grupo_id presente); si no, 400.
-	const { isGroupPost } = await import('../../visibility.ts');
 	if (isGroupPost(visibilidad) && !groupId)
 		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: grupo pide publicar en un grupo', cause: { field: 'visibilidad' } });
 	if (categoria === 'venta_oferta') {
@@ -142,7 +144,6 @@ export const createPostRow = async (
 	log.info(JSON.stringify({ evento: 'posta creada', ...{ postId: (row as { id: string }).id } }));
 	// MED-01: cada foto con id propio se marca usada (INFRA-02 no la purga).
 	for (const photo of imageUrls(doc)) {
-		const { markMediaUsage, ownMediaId } = await import('../media/common.ts');
 		const mid = ownMediaId(photo);
 		if (mid) await markMediaUsage(mid, `posta:${(row as { id: string }).id}`);
 	}
@@ -235,7 +236,6 @@ export const editPost = async (
 	// PRIV-03: pasar a grupo sin grupo asociado es 400 (solo se puede editar visibilidad, no el grupo).
 	if (raw.visibilidad !== undefined) {
 		const v = validateVisibility(raw.visibilidad);
-		const { isGroupPost } = await import('../../visibility.ts');
 		if (isGroupPost(v)) {
 			const rows = await orm().select({ groupId: posts.groupId }).from(posts).where(and(eq(posts.id, id), eq(posts.deleted, false))).limit(1);
 			if (!rows[0]?.groupId)
@@ -312,10 +312,7 @@ export const deletePostRow = async (userId: string, id: string): Promise<void> =
  */
 export const notifyResolved = async (postId: string): Promise<void> => {
 	try {
-		const { postInteractions } = await import('../../../schema/social.ts');
-		const { posts: tablaPostas } = await import('../../../schema/posts.ts');
-		const { notify } = await import('../../../api/modules/social/index.ts');
-		const p = await orm().select({ authorId: tablaPostas.authorId }).from(tablaPostas).where(eq(tablaPostas.id, postId)).limit(1);
+		const p = await orm().select({ authorId: posts.authorId }).from(posts).where(eq(posts.id, postId)).limit(1);
 		const autor = p[0]?.authorId ?? null;
 		const rows = await orm().select({ userId: postInteractions.userId }).from(postInteractions).where(eq(postInteractions.postId, postId));
 		const vistos = new Set<string>();
@@ -360,12 +357,11 @@ export const resolvePostRow = async (userId: string, id: string): Promise<Record
 		});
 	let resolvedBy = userId;
 	if (est.reglaResolucion === 'claim') {
-		const { postInteractions: inter } = await import('../../../schema/social.ts');
 		const adh = await orm()
-			.select({ userId: inter.userId })
-			.from(inter)
-			.where(and(eq(inter.postId, id), like(inter.type, 'adhesion:%')))
-			.orderBy(asc(inter.createdAt))
+			.select({ userId: postInteractions.userId })
+			.from(postInteractions)
+			.where(and(eq(postInteractions.postId, id), like(postInteractions.type, 'adhesion:%')))
+			.orderBy(asc(postInteractions.createdAt))
 			.limit(1);
 		if (adh[0]?.userId) resolvedBy = adh[0].userId;
 	}

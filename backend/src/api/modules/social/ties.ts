@@ -11,6 +11,7 @@ import { links } from '../../../schema/social.ts';
 import { notify } from './notifications-svc.ts';
 import { blockedBetween } from './blocks.ts';
 import { resolveUser } from './resolve.ts';
+import { fetchSettings } from '../auth/settings.ts';
 
 // Propósito: seguir y marcar cercano con las mismas reglas; cercano exige
 // seguir previo y no notifica. Si falla, el vínculo no existe.
@@ -43,7 +44,6 @@ export const vincular = async (originId: string, username: string, type: 'sigue'
 		return { estado: 'sigue', cercano: true };
 	}
 	await orm().insert(links).values({ originId: originId, destinationId: target.id, type: 'sigue', status: 'aceptado' }).onConflictDoNothing();
-	const { fetchSettings } = await import('../auth/settings.ts');
 	const aj = await fetchSettings(target.id);
 	if (aj.cuenta_privada) {
 		await orm()

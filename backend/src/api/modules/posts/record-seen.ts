@@ -11,6 +11,7 @@ import { activePostById } from './feed-rows.ts';
 import { markSeen } from './post-seen.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { blockedBetween } from '../social/blocks.ts';
 
 /**
  * The contract: session write, idempotent (201/200), author never records
@@ -52,7 +53,6 @@ export const recordSeen = defineEndpoint(RecordSeenContract, async (ctx) => {
 	const activePost = await activePostById(String(ctx.params['id']));
 	if (!activePost) throw new HTTPException(404, { message: 'No encontrado' });
 	if (activePost.author_id === me) return { status: 200, body: { seen: false } };
-	const { blockedBetween } = await import('../social/blocks.ts');
 	if (await blockedBetween(me, activePost.author_id))
 		throw new HTTPException(404, { message: 'No encontrado' });
 	const id = String(ctx.params['id']);

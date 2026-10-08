@@ -9,6 +9,7 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
+import { changeAttributeVisibility } from './attributes.ts';
 
 const AttrKeyParams = v.object({ clave: v.pipe(v.string(), v.minLength(1, 'clave: requerida')) });
 const AttrVisibleBody = v.object({ visible: v.unknown() });
@@ -34,7 +35,6 @@ export const SetAttributeVisibilityContract = {
  */
 export const setAttributeVisibility = defineEndpoint(SetAttributeVisibilityContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const { changeAttributeVisibility } = await import('./attributes.ts');
 	return changeAttributeVisibility(ctx.user.userId, String(ctx.params['clave']), (ctx.body as { visible?: unknown }).visible);
 });
 

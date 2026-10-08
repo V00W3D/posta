@@ -8,9 +8,9 @@ import { orm } from '../../../db.ts';
 import type { ResponseType } from '../../../contracts/index.ts';
 import { postInteractions, type InteractionType } from '../../../schema/social.ts';
 import { users } from '../../../schema/auth.ts';
+import { touchPost } from './post-judge.ts';
 
 // ---- interacciones (era services/interacciones.ts) ----
-
 
 
 // Propósito: un solo vocabulario para guardar/adherir/reaccionar; el tipo
@@ -75,7 +75,6 @@ export const interact = async (
 		.values({ postId, userId, type, amount: amountFor(type, monto) } as never)
 		.onConflictDoNothing();
 	try {
-		const { touchPost } = await import('./post-judge.ts');
 		await touchPost(postId);
 	} catch { /* el juicio no rompe la interacción */ }
 	return true;
@@ -95,7 +94,6 @@ export const uninteract = async (
 	type: InteractionType
 ): Promise<void> => {
 	try {
-		const { touchPost } = await import('./post-judge.ts');
 		await touchPost(postId);
 	} catch { /* el juicio no rompe la interacción */ }
 	await orm()

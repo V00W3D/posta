@@ -8,6 +8,10 @@ import { orm } from "../../../db.ts";
 import { notifications } from '../../../schema/social.ts';
 import { posts } from '../../../schema/posts.ts';
 import { blockedBetween, mutedIds } from './blocks.ts';
+import { postDetailById } from '../posts/feed-rows.ts';
+import { canSee } from '../../visibility.ts';
+import { fetchSettings } from '../auth/settings.ts';
+import { publish } from '../../../api/modules/events/index.ts';
 
 // Propósito: avisar una sola vez por evento y juntar los parecidos en la
 // misma agrupa_clave. Si falla, el aviso no existe (el evento igual pasó).
@@ -69,8 +73,6 @@ export const notify = async (inp: NotifyInput): Promise<{ id: string } | null> =
 	// PRIV-01: no avisar sobre posts que el destinatario no puede ver.
 	if (inp.objectType === 'posta' && inp.objectId) {
 		try {
-			const { postDetailById } = await import('../posts/feed-rows.ts');
-			const { canSee } = await import('../../visibility.ts');
 			const r = await postDetailById(inp.objectId);
 			if (!r) return null;
 			const ok = await canSee(inp.destinatario, {
@@ -85,7 +87,6 @@ export const notify = async (inp: NotifyInput): Promise<{ id: string } | null> =
 		} catch { return null; }
 	}
 	// PRIV-02: respeta la preferencia de avisos del destinatario (false = no avisar).
-	const { fetchSettings } = await import('../auth/settings.ts');
 	try {
 		const aj = await fetchSettings(inp.destinatario);
 		if (aj.avisos[inp.type as keyof typeof aj.avisos] === false) return null;
@@ -121,7 +122,6 @@ export const notify = async (inp: NotifyInput): Promise<{ id: string } | null> =
 	const row = ins[0];
 	// INFRA-04: tiempo real best-effort (nunca rompe el aviso).
 	try {
-		const { publish } = await import('../../../api/modules/events/index.ts');
 		await publish(inp.destinatario, { type: 'aviso', datos: { aviso_id: row?.id ?? null, tipo: inp.type, actor: inp.actor ?? null, objeto_tipo: inp.objectType ?? null, objeto_id: inp.objectId ?? null } });
 	} catch { /* el aviso ya quedó */ }
 	return row ? { id: row.id } : null;

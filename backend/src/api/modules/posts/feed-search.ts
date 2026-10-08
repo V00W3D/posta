@@ -16,6 +16,9 @@ import { visibleTo, type Viewer } from '../../visibility.ts';
 import { type PostRow, baseFeedRows, normalizeRowExport, vigente, postDetailById, postJson, itemsOf, feedExtras } from './feed-rows.ts';
 import { SAVED_TYPE, mineReacts, mineResponds, reactCounts, respondCounts, savedSetOf } from './post-react.ts';
 import { enrichSocial, homeOf, recordView } from './post-seen.ts';
+import { blockedWith, mutedIds, blockedBetween } from '../../../api/modules/social/index.ts';
+import { canSee } from '../../visibility.ts';
+import { postOcultos } from '../../../schema/posts.ts';
 
 /** Filtros de búsqueda del feed. */
 export type PostFilters = {
@@ -65,7 +68,6 @@ export const searchPosts = async (
 		);
 	}
 	if (visor) {
-		const { blockedWith, mutedIds } = await import('../../../api/modules/social/index.ts');
 		const [b, s] = await Promise.all([blockedWith(visor), mutedIds(visor)]);
 		const excl = new Set([...b, ...s]);
 		if (excl.size > 0) {
@@ -215,7 +217,6 @@ export const viewPost = async (
 ): Promise<Record<string, unknown>> => {
 	const r = await postDetailById(id);
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
-	const { canSee } = await import('../../visibility.ts');
 	const visor = await viewerOf(userId);
 	const ok = await canSee(visor, {
 		authorId: (r as unknown as Record<string, string>).author_id,
@@ -228,7 +229,6 @@ export const viewPost = async (
 	if (!ok) throw new HTTPException(404, { message: 'No encontrado' });
 	const vid = typeof visor === 'string' ? visor : (visor?.id ?? null);
 	if (vid && vid !== (r as unknown as Record<string, string>).author_id) {
-		const { blockedBetween } = await import('../../../api/modules/social/index.ts');
 		if (await blockedBetween(vid, (r as unknown as Record<string, string>).author_id)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
 	const [counts, mine, homeVal, guardadas, reactionCounts, reactionMine] = await Promise.all([
@@ -244,8 +244,6 @@ export const viewPost = async (
 	// Solo el autor ve a quién excluyó (edición de la personalizada).
 	let ocultos: string[] = [];
 	if (vid && vid === (r as unknown as Record<string, string>).author_id) {
-		const { postOcultos } = await import('../../../schema/posts.ts');
-		const { users } = await import('../../../schema/auth.ts');
 		const rows = await orm()
 			.select({ username: users.username })
 			.from(postOcultos)

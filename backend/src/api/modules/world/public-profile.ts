@@ -9,6 +9,11 @@ import { orm } from '../../../db.ts';
 import { userNames, users } from '../../../schema/auth.ts';
 import { visibleAttributesByUser } from './attributes.ts';
 import { horarioValid } from './store-names.ts';
+import { blockedBetween } from '../social/blocks.ts';
+import { profileVisibleTo } from '../../visibility.ts';
+import { countNetwork } from '../social/network.ts';
+import { userReputation } from '../../../schema/social.ts';
+import { fetchSettings } from '../auth/settings.ts';
 
 /** Perfil público de un usuario. */
 export type PublicProfile = {
@@ -59,10 +64,8 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
 	const row = u[0];
 	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
 	if (viewerId && viewerId !== row.id) {
-		const { blockedBetween } = await import('../social/blocks.ts');
 		if (await blockedBetween(viewerId, row.id)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
-	const { profileVisibleTo } = await import('../../visibility.ts');
 	if (!(await profileVisibleTo(viewerId, { id: row.id, visibilidad: (row as unknown as Record<string, string>).visibilidad ?? 'publico' }))) {
 		return {
 			user_id: row.id, username: row.username, nombre: null, foto_url: null, bio: null, tipo_cuenta: row.accountType ?? 'persona',
@@ -71,7 +74,6 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
 		};
 	}
 	const visibles = await visibleAttributesByUser([row.id]);
-	const { countNetwork } = await import('../social/network.ts');
 	const cont = await countNetwork(username, viewerId).catch(() => ({ seguidores: 0, seguidos: 0 }));
 	const nomRows = await db.select().from(userNames).where(eq(userNames.userId, row.id));
 	const first = nomRows.filter((f) => f.kind === 'first').sort((a, b) => a.position - b.position).map((f) => f.name)[0] ?? '';
@@ -100,8 +102,6 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
  * por rubro (la calcula refreshReputation; nadie la edita a mano).
  */
 export const reputationOf = async (userId: string): Promise<Array<{ rubro: string; bien: number; mal: number }>> => {
-	const { userReputation } = await import('../../../schema/social.ts');
-	const { fetchSettings } = await import('../auth/settings.ts');
 	const settings = (await fetchSettings(userId)) as { mostrar_reputacion?: boolean };
 	if (settings.mostrar_reputacion === false) return [];
 	const rows = await orm()
@@ -110,7 +110,6 @@ export const reputationOf = async (userId: string): Promise<Array<{ rubro: strin
 		.where(eq(userReputation.userId, userId));
 	return rows;
 }
-
 
 
 // Propósito: aceptar horarios "día franja" legibles sin imponer un formato rígido.

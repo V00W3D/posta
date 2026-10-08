@@ -9,6 +9,7 @@ import { orm } from '../../../db.ts';
 import { groupMembers, groups } from '../../../schema/groups.ts';
 import { users } from '../../../schema/auth.ts';
 import { isGroupPrivate } from '../../visibility.ts';
+import { blockedBetween } from '../social/blocks.ts';
 
 /** Rol de un miembro dentro del grupo. */
 export type GroupRole = 'owner' | 'admin' | 'miembro';
@@ -135,7 +136,6 @@ export const joinGroupMember = async (groupId: string, userId: string, visibilit
 /** Símbolo exportado `requestGroupEntry`. */
 export const requestGroupEntry = async (groupId: string, userId: string): Promise<void> => {
 	if (await rowOf(groupId, userId)) throw new HTTPException(409, { message: 'Ya tenés un vínculo con este grupo' });
-	const { blockedBetween } = await import('../social/blocks.ts');
 	const managers = await orm()
 		.select({ userId: groupMembers.userId })
 		.from(groupMembers)
@@ -160,7 +160,6 @@ export const requestGroupEntry = async (groupId: string, userId: string): Promis
 export const inviteGroupMember = async (groupId: string, username: string, inviterId?: string): Promise<void> => {
 	const uid = await idByUsername(username);
 	if (inviterId && inviterId !== uid) {
-		const { blockedBetween } = await import('../social/blocks.ts');
 		if (await blockedBetween(inviterId, uid)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
 	if (await rowOf(groupId, uid)) throw new HTTPException(409, { message: 'Ya tiene un vínculo con este grupo' });

@@ -9,6 +9,7 @@ import { orm } from "../../../db.ts";
 import { users } from '../../../schema/auth.ts';
 import { links } from '../../../schema/social.ts';
 import { blockedBetween, blockedWith } from './blocks.ts';
+import { profileVisibleTo } from '../../visibility.ts';
 
 // SOC-03: listas y contadores. Propósito: exponer la red sigue/seguidos con
 // una sola consulta agrupada para contar y paginado para listar. Si falla la
@@ -32,7 +33,6 @@ const redVisiblePara = async (viewerId: string | null, objetivo: { id: string; v
 		if (await blockedBetween(viewerId, objetivo.id)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
 	if (viewerId === objetivo.id) return;
-	const { profileVisibleTo } = await import('../../visibility.ts');
 	if (!(await profileVisibleTo(viewerId, { id: objetivo.id, visibilidad: objetivo.visibilidad })))
 		throw new HTTPException(404, { message: 'No encontrado' });
 }

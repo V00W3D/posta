@@ -8,6 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { saveStore } from './store-names.ts';
 
 /**
  * The contract removes all doubt: session write (origin + session),
@@ -33,6 +34,5 @@ export const updateStore = defineEndpoint(UpdateStoreContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	// La regla empresa-vs-persona vive en el servicio a propósito: requiere juicio, no declaración.
-	const { saveStore } = await import('./store-names.ts');
 	return saveStore(ctx.user.userId, ctx.body as Record<string, unknown>);
 });
