@@ -11,8 +11,10 @@ import { users } from '../../../schema/auth.ts';
 import { searchCode, consume, emit, revokeUser, code6, mask } from './tokens.ts';
 import { revokeAllExcept } from './session-svc.ts';
 
-const EMAIL_CHANGE_SECS = 900;
-const PHONE_CHANGE_SECS = 900;
+/** Símbolo exportado `EMAIL_CHANGE_SECS`. */
+export const EMAIL_CHANGE_SECS = 900;
+/** Símbolo exportado `PHONE_CHANGE_SECS`. */
+export const PHONE_CHANGE_SECS = 900;
 
 const error400 = (msg: string): HTTPException => {
 	return new HTTPException(400, { message: msg });

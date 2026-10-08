@@ -13,7 +13,8 @@ import { searchLong, consume, emit } from './tokens.ts';
 import { nowMs } from '../../../time.ts';
 import { notify } from '../social/notifications-svc.ts';
 
-const DAY_SECS = 24 * 60 * 60;
+/** Símbolo exportado `DAY_SECS`. */
+export const DAY_SECS = 24 * 60 * 60;
 
 // Pide la copia: verifica la clave actual, limita a una por día y genera el
 // JSON al momento (sin job pesado: el enlace es la respuesta y vence en 24 h).

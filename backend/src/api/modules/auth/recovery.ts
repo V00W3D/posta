@@ -143,7 +143,8 @@ const hashPassword = async (plain: string): Promise<string> => {
 	return Bun.password.hash(plain, { algorithm: 'argon2id' });
 }
 
-const RECOVERY_SECS = 3600;
+/** Símbolo exportado `RECOVERY_SECS`. */
+export const RECOVERY_SECS = 3600;
 
 // Error único del reset: 400 con el mismo mensaje para token inválido,
 // vencido o reutilizado (sin oráculo; distinto del 401 de sesión).

@@ -138,7 +138,8 @@ export const confirmPhoneVerify = defineEndpoint(ConfirmPhoneVerifyContract, asy
 
 // Verificación de email/teléfono, antes en services/verify.ts.
 
-const VERIFY_SECS = 600;
+/** Símbolo exportado `VERIFY_SECS`. */
+export const VERIFY_SECS = 600;
 const RESEND_SECS = 60;
 
 /** Símbolo exportado `VerifyKind`. */

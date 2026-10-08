@@ -24,7 +24,8 @@ export type TokenKind =
 	| 'datos_export';
 
 // Kinds de un solo uso: emitir uno nuevo invalida los vigentes del mismo (user, kind).
-const SINGLE_USE: ReadonlySet<TokenKind> = new Set([
+/** Símbolo exportado `SINGLE_USE`. */
+export const SINGLE_USE: ReadonlySet<TokenKind> = new Set([
 	'email_verify',
 	'phone_verify',
 	'recovery',
