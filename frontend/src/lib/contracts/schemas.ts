@@ -155,6 +155,18 @@ export const checkPhoto = (raw: unknown): string | null => {
 	return val;
 }
 
+/** Falla de precio: formato (no es decimal positivo de hasta 2 decimales) o rango (cero o negativo). */
+export type PriceIssue = 'format' | 'range';
+
+/** Regla única del precio (backend y frontend): normaliza, exige decimal positivo ≤2 cifras y >0. @param raw Valor crudo. @returns null si vale, la falla si no. */
+export const priceIssue = (raw: unknown): PriceIssue | null => {
+	if (typeof raw !== 'string') return 'format';
+	const normalizado = raw.replace(/\s/g, '').replace(/\./g, '').replace(',', '.');
+	if (!/^\d+(\.\d{1,2})?$/.test(normalizado)) return 'format';
+	if (!Number.isFinite(Number(normalizado)) || Number(normalizado) <= 0) return 'range';
+	return null;
+}
+
 // @manual
 /** Primer mensaje de un esquema para un valor (el frontend lo muestra junto al campo). */
 export const messageOf = (schema: v.GenericSchema, value: unknown): string | null => {

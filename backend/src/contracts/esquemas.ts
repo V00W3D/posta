@@ -272,3 +272,15 @@ export const checkMapKey = (raw: unknown): string => {
 	if (!r.success) throw fieldError('clave', r.issues[0]?.message ?? 'clave inválida');
 	return c;
 }
+
+/** Falla de precio: formato (no es decimal positivo de hasta 2 decimales) o rango (cero o negativo). */
+export type PriceIssue = 'format' | 'range';
+
+/** Regla única del precio (backend y frontend): normaliza, exige decimal positivo ≤2 cifras y >0. @param raw Valor crudo. @returns null si vale, la falla si no. */
+export const priceIssue = (raw: unknown): PriceIssue | null => {
+	if (typeof raw !== 'string') return 'format';
+	const normalizado = raw.replace(/\s/g, '').replace(/\./g, '').replace(',', '.');
+	if (!/^\d+(\.\d{1,2})?$/.test(normalizado)) return 'format';
+	if (!Number.isFinite(Number(normalizado)) || Number(normalizado) <= 0) return 'range';
+	return null;
+}

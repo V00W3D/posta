@@ -17,6 +17,7 @@ export { MESSAGE_LIMITS } from '../contracts/limits.ts';
 
 import type { DocBlock } from '$lib/contracts/doc';
 import { imageUrls } from '$lib/contracts/doc';
+import { priceIssue } from '$lib/contracts/schemas';
 import { formatPrice } from '$lib/utils/format';
 import { verbsOf } from '../contracts/verbs.ts';
 
@@ -83,8 +84,11 @@ export const validarVenta = (s: PostFormState): string | null => {
 	if (imageUrls(s.doc).length === 0) return 'La venta pide al menos 1 foto';
 	const precio = (s.extras['precio'] ?? '').trim();
 	if (!precio) return 'La venta pide precio: escribí cuánto pedís';
-	const n = Number(precio.replace(/\./g, '').replace(',', '.'));
-	if (!Number.isFinite(n) || n <= 0) return 'El precio debe ser un número mayor a 0';
+	// Misma regla que el backend (priceIssue generado): formato y rango no
+	// se redeclaran acá; solo vive el mensaje instantáneo.
+	const falla = priceIssue(precio);
+	if (falla === 'format') return 'El precio es un número con hasta 2 decimales';
+	if (falla === 'range') return 'El precio debe ser un número mayor a 0';
 	const moneda = (s.extras['moneda'] ?? '').trim();
 	if (!moneda) return 'La venta pide moneda: elegí una del listado';
 	if (!(CURRENCIES as readonly string[]).includes(moneda))

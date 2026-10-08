@@ -6,7 +6,7 @@
 import { and, inArray, eq, sql } from "drizzle-orm";
 import * as v from 'valibot';
 import { HTTPException } from "hono/http-exception";
-import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, POST_VISIBILITY_LEVELS } from "../../../contracts/index.ts";
+import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, POST_VISIBILITY_LEVELS, priceIssue } from "../../../contracts/index.ts";
 import type { Doc } from "../../../contracts/doc.ts";
 import { users } from '../../../schema/auth.ts';
 import { links } from '../../../schema/social.ts';
@@ -61,12 +61,9 @@ export const validateItems = (
 			const key = (d['key'] as string).trim();
 			const val = String(d['value']).trim();
 			if (key === 'precio') {
-				const normalizado = val.replace(/\s/g, '').replace(/\./g, '').replace(',', '.');
-				if (!/^\d+(\.\d{1,2})?$/.test(normalizado)) campo(i, 'value', 'el precio es decimal positivo de hasta 2 decimales');
-				else {
-					const n = Number(normalizado);
-					if (!Number.isFinite(n) || n <= 0) campo(i, 'value', 'el precio debe ser un número mayor a 0');
-				}
+				const issue = priceIssue(val);
+				if (issue === 'format') campo(i, 'value', 'el precio es decimal positivo de hasta 2 decimales');
+				else if (issue === 'range') campo(i, 'value', 'el precio debe ser un número mayor a 0');
 			}
 			if (key === 'moneda') {
 				if (!(CURRENCIES as readonly string[]).includes(val))
