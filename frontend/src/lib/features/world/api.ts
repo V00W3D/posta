@@ -17,6 +17,20 @@ export type AccountSuggestion = {
 }
 
 /** Perfil público de un usuario (GET /usuarios/:username/perfil). */
+/** Vínculo completo con un usuario (REL-01). */
+/** Símbolo exportado `Tie`. */
+export type Tie = {
+	estado: string;
+	cercano: boolean;
+	reves: string;
+	admiracion: 'nada' | 'seguidor' | 'admirador' | 'fanatico';
+	suAdmiracion: 'nada' | 'seguidor' | 'admirador' | 'fanatico';
+	lazo: 'nada' | 'amigos' | 'mejores';
+	pareja: 'nada' | 'pendiente' | 'pareja';
+};
+
+/** Perfil público de un usuario. */
+/** Símbolo exportado `PerfilPublico`. */
 export type PerfilPublico = {
 	user_id: string;
 	username: string;
@@ -125,13 +139,13 @@ export const worldApi = {
 	perfilDe: (username: string): Promise<PerfilPublico> =>
 		http.get<PerfilPublico>(`/usuarios/${encodeURIComponent(username)}/perfil`),
 
-	/** Estado de mi vínculo con un usuario (sigue|pendiente|ninguno + cercano). */
-	vinculoDe: (username: string): Promise<{ estado: string; cercano: boolean }> =>
-		http.get<{ estado: string; cercano: boolean }>(`/usuarios/${encodeURIComponent(username)}/vinculo`),
+	/** Estado de mi vínculo con un usuario (REL-01: sigue + admiración + lazo + pareja). */
+	vinculoDe: (username: string): Promise<Tie> =>
+		http.get<Tie>(`/usuarios/${encodeURIComponent(username)}/vinculo`),
 
 	/** Seguir a un usuario (idempotente; 201 nuevo, 200 ya seguido). */
-	seguirA: (username: string): Promise<{ estado: string; cercano: boolean }> =>
-		http.post<{ estado: string; cercano: boolean }>(`/usuarios/${encodeURIComponent(username)}/seguir`, {}),
+	seguirA: (username: string): Promise<Tie> =>
+		http.post<Tie>(`/usuarios/${encodeURIComponent(username)}/seguir`, {}),
 
 	/** Dejar de seguir (idempotente, 204). */
 	dejarDeSeguir: (username: string): Promise<void> =>
@@ -286,5 +300,13 @@ export const worldApi = {
 
 	/** Quitar la marca de cercano (idempotente, 204). */
 	quitarCercano: (username: string): Promise<void> =>
-		http.del(`/usuarios/${encodeURIComponent(username)}/cercano`)
+		http.del(`/usuarios/${encodeURIComponent(username)}/cercano`),
+
+	/** Pedir pareja (handshake: aceptado cuando los dos piden). */
+	requestPartner: (username: string): Promise<Tie> =>
+		http.post<Tie>(`/usuarios/${encodeURIComponent(username)}/pareja`, {}),
+
+	/** Romper la pareja (ambos sentidos, idempotente). */
+	dropPartner: (username: string): Promise<Tie> =>
+		http.del<Tie>(`/usuarios/${encodeURIComponent(username)}/pareja`)
 };

@@ -1,0 +1,210 @@
+<script lang="ts">
+/**
+ * @component AuthorCard
+ * @description Tarjeta de autora (REL-01): foto, nombre, bio recortada,
+ * admiración, lazo y pareja, con acciones (seguir, mejor amigo, pareja,
+ * ver perfil, reportar a la persona). Reutiliza Modal.
+ *
+ * @prop {string} username - Dueña de la tarjeta.
+ * @prop {boolean} open - Apertura (bindeable).
+ */
+import { goto } from '$app/navigation';
+import { worldApi } from '$lib/features/world/api';
+import type { Tie, PerfilPublico } from '$lib/features/world/api';
+import { labelVinculo } from '$lib/features/world/vinculo';
+import { session } from '$lib/stores/session.svelte';
+import { toast } from '$lib/stores/toast.svelte';
+import { ReportModal as ReportPersonModal } from '$lib/features/posts';
+import Modal from '$lib/design-system/primitives/Modal.svelte';
+import Button from '$lib/design-system/primitives/Button.svelte';
+import Avatar from '$lib/design-system/primitives/Avatar.svelte';
+
+type Props = {
+	username: string;
+	open: boolean;
+};
+
+let { username, open = $bindable(false) }: Props = $props();
+
+let profile = $state<PerfilPublico | null>(null);
+let tie = $state<Tie | null>(null);
+let loading = $state(false);
+let busy = $state(false);
+let bioOpen = $state(false);
+let reportOpen = $state(false);
+
+const ownName = $derived(session.getAutenticado() ? session.getUsername().toLowerCase() : '');
+const isOwn = $derived(username.toLowerCase() === ownName);
+const followLabel = $derived(tie ? labelVinculo(tie.estado) : 'Seguir');
+
+// Propósito: la tarjeta carga perfil + vínculo al abrirse; sin sesión
+// muestra el perfil y manda a login en la primera acción.
+const load = async () => {
+	if (!open || !username) return;
+	loading = true;
+	profile = null;
+	tie = null;
+	bioOpen = false;
+	try {
+		const [p, t] = await Promise.all([
+			worldApi.perfilDe(username),
+			session.getAutenticado() ? worldApi.vinculoDe(username) : Promise.resolve(null)
+		]);
+		profile = p;
+		tie = t;
+	} catch {
+		profile = null;
+	} finally {
+		loading = false;
+	}
+};
+$effect(() => {
+	if (open) void load();
+});
+
+// Propósito: alternar seguir/dejar con el estado real del vínculo.
+const toggleFollow = async () => {
+	if (busy || !tie) return;
+	busy = true;
+	try {
+		if (tie.estado === 'ninguno') tie = await worldApi.seguirA(username);
+		else {
+			await worldApi.dejarDeSeguir(username);
+			tie = await worldApi.vinculoDe(username);
+		}
+	} catch (e) {
+		toast.error(e, 'seguir');
+	} finally {
+		busy = false;
+	}
+};
+
+// Propósito: marcar/quitar mejor amigo (requiere seguirlo).
+const toggleClose = async () => {
+	if (busy || !tie) return;
+	busy = true;
+	try {
+		if (tie.cercano) {
+			await worldApi.quitarCercano(username);
+			tie = await worldApi.vinculoDe(username);
+		} else {
+			await worldApi.marcarCercano(username);
+			tie = await worldApi.vinculoDe(username);
+		}
+	} catch (e) {
+		toast.error(e, 'marcar mejor amigo');
+	} finally {
+		busy = false;
+	}
+};
+
+// Propósito: pedir pareja (handshake) o romperla en ambos sentidos.
+const togglePartner = async () => {
+	if (busy || !tie) return;
+	busy = true;
+	try {
+		if (tie.pareja === 'nada') tie = await worldApi.requestPartner(username);
+		else tie = await worldApi.dropPartner(username);
+	} catch (e) {
+		toast.error(e, 'pareja');
+	} finally {
+		busy = false;
+	}
+};
+
+const goProfile = () => {
+	open = false;
+	void goto(`/user/${username}`);
+};
+</script>
+
+
+<Modal bind:open title="Perfil" onclose={() => (open = false)}>
+	{#if loading}
+		<p class="text-body text-ink-700">Cargando…</p>
+	{:else if !profile}
+		<p class="text-body text-ink-700">No se pudo cargar el perfil.</p>
+	{:else}
+		<div class="flex flex-col gap-3">
+			<div class="flex items-center gap-3">
+				<Avatar username={profile.username} fotoUrl={profile.foto_url} tamano={64} />
+				<div class="min-w-0">
+					<p class="truncate text-body font-bold text-ink-900">
+						{profile.nombre ?? `@${profile.username}`}
+					</p>
+					<p class="truncate text-caption text-ink-600">@{profile.username}</p>
+					{#if tie && !isOwn}
+						<div class="mt-1 flex flex-wrap gap-1" aria-label="Vínculo">
+							{#if tie.pareja === 'pareja'}
+								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">En pareja</span>
+							{:else if tie.lazo === 'mejores'}
+								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">Mejores amigos</span>
+							{:else if tie.lazo === 'amigos'}
+								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">Amigos</span>
+							{:else if tie.estado === 'pendiente'}
+								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">Solicitud pendiente</span>
+							{/if}
+							{#if tie.admiracion === 'fanatico'}
+								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption text-ink-700">Lo seguís como fanático</span>
+							{:else if tie.admiracion === 'admirador'}
+								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption text-ink-700">Lo seguís como admirador</span>
+							{/if}
+							{#if tie.suAdmiracion === 'fanatico'}
+								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption text-ink-700">Te sigue como fanático</span>
+							{:else if tie.suAdmiracion === 'admirador'}
+								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption text-ink-700">Te sigue como admirador</span>
+							{/if}
+						</div>
+					{/if}
+				</div>
+			</div>
+			{#if profile.bio?.trim()}
+				<div>
+					<p class="text-body break-words whitespace-pre-line text-ink-800 {bioOpen ? '' : 'line-clamp-3'}">
+						{profile.bio.trim()}
+					</p>
+					{#if profile.bio.trim().length > 140}
+						<button
+							type="button"
+							class="mt-0.5 text-caption font-semibold text-ink-700 underline"
+							onclick={() => (bioOpen = !bioOpen)}
+						>
+							{bioOpen ? 'Ver menos' : 'Ver más'}
+						</button>
+					{/if}
+				</div>
+			{/if}
+			{#if !isOwn}
+				<div class="flex flex-wrap gap-2">
+					{#if session.getAutenticado() && tie}
+						<Button variant="brand" disabled={busy} onclick={toggleFollow}>
+							{busy ? 'Guardando…' : followLabel}
+						</Button>
+						{#if tie.estado === 'sigue'}
+							<Button variant="ghost" disabled={busy} onclick={toggleClose}>
+								{tie.cercano ? 'Quitar mejor amigo' : 'Mejor amigo'}
+							</Button>
+						{/if}
+						<Button variant="ghost" disabled={busy} onclick={togglePartner}>
+							{tie.pareja === 'pareja' ? 'Terminar' : tie.pareja === 'pendiente' ? 'Cancelar pedido' : 'Pedir pareja'}
+						</Button>
+					{:else}
+						<Button variant="brand" onclick={goProfile}>Seguir</Button>
+					{/if}
+					<Button variant="ghost" onclick={goProfile}>Ver perfil</Button>
+					<Button variant="ghost" onclick={() => (reportOpen = true)}>Reportar</Button>
+				</div>
+			{:else}
+				<div class="flex flex-wrap gap-2">
+					<Button variant="ghost" onclick={goProfile}>Ver perfil</Button>
+				</div>
+			{/if}
+		</div>
+	{/if}
+</Modal>
+<ReportPersonModal
+	bind:open={reportOpen}
+	objectType="perfil"
+	objectId={profile?.user_id ?? ''}
+	titulo="Reportar a @{username}"
+/>

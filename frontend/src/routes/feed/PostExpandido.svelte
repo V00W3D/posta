@@ -39,6 +39,8 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import { classifyError } from '$lib/features/errores/clasificar';
 import { firstLine, extractText } from '$lib/domain/doc';
 import { CompartirModal } from '$lib/features/ventanas';
+import { AuthorCard } from '$lib/features/world';
+	let cardOpen = $state(false);
 
 	type Props = {
 		postId: string;
@@ -316,7 +318,7 @@ import { CompartirModal } from '$lib/features/ventanas';
 						onReport={() => reportRef?.abrir()}
 						onEdit={() => void goto(`/postas/${post.id}/editar`)}
 						onDelete={() => void deletePost()}
-						onAuthor={() => void goto(`/user/${post.author_username}`)}
+						onAuthor={() => (cardOpen = true)}
 						{reactionCounts}
 						{reactionMine}
 						reactionReactors={reactors}
@@ -398,6 +400,9 @@ import { CompartirModal } from '$lib/features/ventanas';
 					excerpt={post ? extractText(post.doc) : ''}
 					enlace={post ? shareUrl(post.id) : ''}
 				/>
+				{#if post}
+					<AuthorCard username={post.author_username} bind:open={cardOpen} />
+				{/if}
 			{/if}
 		</EstadoVista>
 	{/if}

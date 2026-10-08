@@ -3,11 +3,11 @@
 // RESPONSIBILITY: Operaciones que usan los endpoints de social y otros módulos (seguir, avisar, conversar).
 // MAIN OPERATION: vincular/followState/blockedBetween + notify + directos + validateBody/editWithDeadline/deleteOwn.
 
-import { and, asc, count, desc, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { MESSAGE_LIMITS } from "../../../contracts/index.ts";
 import { orm } from "../../../db.ts";
-import { conversations, conversationState, conversationReads, notifications, postMessages, users, links } from "../../../schema.ts";
+import { conversations, conversationState, conversationReads, notifications, postMessages, posts, postInteractions, messageReactions, users, links } from "../../../schema.ts";
 import { chatSignals, companionTouch } from "./laya.ts";
 
 // Propósito: una sola regla de cuerpo/edición/borrado para los tres contextos;
@@ -107,6 +107,7 @@ export const NOTIFICATION_TYPES = [
 	'invitacion_grupo',
 	'solicitud_grupo',
 	'moderacion',
+	'pareja',
 	'datos_listos'
 ] as const;
 
@@ -342,8 +343,98 @@ const isClose = async (originId: string, destinationId: string): Promise<boolean
  * @returns Estado y flag cercano.
  * @throws HTTPException 404 si el objetivo no existe o está dado de baja.
  */
+/** Nivel de admiración unilateral (REL-01): seguidor < admirador < fanático. */
+export type Admiration = 'nada' | 'seguidor' | 'admirador' | 'fanatico';
+/** Bond mutuo (REL-01): nada < amigos (sigue mutuo) < mejores (más cercano). */
+export type Bond = 'nada' | 'amigos' | 'mejores';
+/** Estado de pareja con handshake (REL-01). */
+export type Partner = 'nada' | 'pendiente' | 'pareja';
+
+/** Umbrales del score de admiración (interacciones de 90 días). */
+const THRESHOLD_ADMIRER = 5;
+const THRESHOLD_FANATIC = 20;
+
+/**
+ * Score de admiración A→B: reacciones en postas de B + reacciones en
+ * mensajes de B + mensajes de A en postas de B (ventana 90 días).
+ * @param fromId Quien admira.
+ * @param toId Quien recibe.
+ * @returns Nivel de admiración.
+ */
+/** Símbolo exportado `admirationOf`. */
+export const admirationOf = async (fromId: string, toId: string): Promise<Admiration> => {
+	const db = orm();
+	const since = sql`now() - interval '90 days'`;
+	const inPosts = await db
+		.select({ n: count() })
+		.from(postInteractions)
+		.innerJoin(posts, eq(postInteractions.postId, posts.id))
+		.where(and(eq(postInteractions.userId, fromId), eq(posts.authorId, toId), sql`${postInteractions.type} like 'reaccion:%'`, gt(postInteractions.createdAt, since)));
+	const inMessages = await db
+		.select({ n: count() })
+		.from(messageReactions)
+		.innerJoin(postMessages, eq(messageReactions.messageId, postMessages.id))
+		.where(and(eq(messageReactions.userId, fromId), eq(postMessages.authorId, toId), gt(messageReactions.createdAt, since)));
+	const bPosts = db.select({ id: posts.id }).from(posts).where(eq(posts.authorId, toId));
+	const comentarios = await db
+		.select({ n: count() })
+		.from(postMessages)
+		.where(and(eq(postMessages.authorId, fromId), eq(postMessages.contextType, 'posta'), inArray(postMessages.contextId, bPosts), gt(postMessages.createdAt, since)));
+	const score = Number(inPosts[0]?.n ?? 0) + Number(inMessages[0]?.n ?? 0) + Number(comentarios[0]?.n ?? 0);
+	if (score >= THRESHOLD_FANATIC) return 'fanatico';
+	if (score >= THRESHOLD_ADMIRER) return 'admirador';
+	return 'seguidor';
+};
+
+/**
+ * Pide pareja (REL-01): inserta 'pareja' pendiente; si ya existe el pedido
+ * en sentido contrario, ambos pasan a aceptado y se avisa una sola vez.
+ * @param originId Quien pide.
+ * @param username Destino por nombre.
+ * @returns Estado del vínculo actualizado.
+ * @throws HTTPException 400 a uno mismo, 404 si no existe o hay bloqueo.
+ */
+/** Símbolo exportado `requestPartner`. */
+export const requestPartner = async (originId: string, username: string) => {
+	const target = await targetByUsername(username);
+	if (target.id === originId) throw new HTTPException(400, { message: 'Datos inválidos: no podés pedirte pareja a vos mismo' });
+	if (await blockedBetween(originId, target.id)) throw new HTTPException(404, { message: 'No encontrado' });
+	await orm().insert(links).values({ originId: originId, destinationId: target.id, type: 'pareja', status: 'pendiente' }).onConflictDoNothing();
+	const vuelta = await orm()
+		.select({ id: links.id })
+		.from(links)
+		.where(and(eq(links.originId, target.id), eq(links.destinationId, originId), eq(links.type, 'pareja')))
+		.limit(1);
+	if (vuelta[0]) {
+		await orm().update(links).set({ status: 'aceptado' }).where(and(eq(links.originId, originId), eq(links.destinationId, target.id), eq(links.type, 'pareja')));
+		await orm().update(links).set({ status: 'aceptado' }).where(and(eq(links.originId, target.id), eq(links.destinationId, originId), eq(links.type, 'pareja')));
+		try {
+			await notify({ destinatario: target.id, type: 'pareja', actor: originId, agrupaKey: `par:${target.id}:${originId}` });
+		} catch { /* el vínculo ya quedó; el aviso es secundario */ }
+	}
+	return followState(originId, username);
+};
+
+/**
+ * Rompe la pareja (REL-01): borra el vínculo en ambos sentidos.
+ * @param originId Quien rompe.
+ * @param username Destino por nombre.
+ * @returns Estado del vínculo actualizado.
+ * @throws HTTPException 404 si el destino no existe.
+ */
+/** Símbolo exportado `dropPartner`. */
+export const dropPartner = async (originId: string, username: string) => {
+	const target = await targetByUsername(username);
+	await orm().delete(links).where(and(eq(links.originId, originId), eq(links.destinationId, target.id), eq(links.type, 'pareja')));
+	await orm().delete(links).where(and(eq(links.originId, target.id), eq(links.destinationId, originId), eq(links.type, 'pareja')));
+	return followState(originId, username);
+};
+
 /** Símbolo exportado `followState`. */
-export const followState = async (originId: string | null, username: string): Promise<{ estado: string; cercano: boolean }> => {
+export const followState = async (
+	originId: string | null,
+	username: string
+): Promise<{ estado: string; cercano: boolean; reves: string; admiracion: Admiration; suAdmiracion: Admiration; lazo: Bond; pareja: Partner }> => {
 	const rows = await orm()
 		.select({ id: users.id, deleted: users.deleted })
 		.from(users)
@@ -351,18 +442,32 @@ export const followState = async (originId: string | null, username: string): Pr
 		.limit(1);
 	const row = rows[0];
 	if (!row || row.deleted) throw new HTTPException(404, { message: 'No encontrado' });
-	if (!originId) return { estado: 'ninguno', cercano: false };
+	if (!originId) return { estado: 'ninguno', cercano: false, reves: 'nada', admiracion: 'nada', suAdmiracion: 'nada', lazo: 'nada', pareja: 'nada' };
 	const v = await orm()
 		.select({ tipo: links.type, estado: links.status })
 		.from(links)
 		.where(and(eq(links.originId, originId), eq(links.destinationId, row.id)));
 	let estado = 'ninguno';
 	let cercano = false;
+	let pareja: Partner = 'nada';
 	for (const r of v) {
 		if (r.tipo === 'sigue') estado = r.estado === 'pendiente' ? 'pendiente' : 'sigue';
 		if (r.tipo === 'cercano') cercano = true;
+		if (r.tipo === 'pareja') pareja = r.estado === 'pendiente' ? 'pendiente' : 'pareja';
 	}
-	return { estado, cercano };
+	const rev = await orm()
+		.select({ tipo: links.type, estado: links.status })
+		.from(links)
+		.where(and(eq(links.originId, row.id), eq(links.destinationId, originId), sql`${links.type} in ('sigue','pareja')`));
+	let reves = 'nada';
+	for (const r of rev) {
+		if (r.tipo === 'sigue') reves = r.estado === 'pendiente' ? 'pendiente' : 'sigue';
+	}
+	const mutuo = estado === 'sigue' && reves === 'sigue';
+	const lazo: Bond = mutuo && cercano ? 'mejores' : mutuo ? 'amigos' : 'nada';
+	const admiracion = estado === 'ninguno' ? ('nada' as Admiration) : await admirationOf(originId, row.id);
+	const suAdmiracion = reves === 'nada' ? ('nada' as Admiration) : await admirationOf(row.id, originId);
+	return { estado, cercano, reves, admiracion, suAdmiracion, lazo, pareja };
 }
 
 // Predicado único de bloqueo (SOC-02): true si hay vínculo bloqueo en

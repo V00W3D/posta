@@ -6,3 +6,4 @@ export { worldApi } from './api';
 export { default as EditProfile } from './EditProfile.svelte';
 export { default as MyData } from './MyData.svelte';
 export { default as AttributeList } from './AttributeList.svelte';
+export { default as AuthorCard } from './AuthorCard.svelte';

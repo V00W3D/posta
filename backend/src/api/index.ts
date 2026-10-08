@@ -140,6 +140,7 @@ import { UnfollowUserContract, unfollowUser } from './modules/social/unfollow-us
 import { GetTieContract, getTie } from './modules/social/get-tie.ts';
 import { AddCloseContract, addClose, AddCloseAliasContract, addCloseAlias } from './modules/social/add-close.ts';
 import { RemoveCloseContract, removeClose, RemoveCloseAliasContract, removeCloseAlias } from './modules/social/remove-close.ts';
+import { AskPartnerContract, askPartner, DropPartnerContract, dropPartner } from './modules/social/partner.ts';
 import { BlockUserContract, blockUser } from './modules/social/block-user.ts';
 import { UnblockUserContract, unblockUser } from './modules/social/unblock-user.ts';
 import { MuteUserContract, muteUser } from './modules/social/mute-user.ts';
@@ -302,6 +303,8 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: AddCloseContract, app: addClose },
 	{ contract: AddCloseAliasContract, app: addCloseAlias },
 	{ contract: RemoveCloseContract, app: removeClose },
+	{ contract: AskPartnerContract, app: askPartner },
+	{ contract: DropPartnerContract, app: dropPartner },
 	{ contract: RemoveCloseAliasContract, app: removeCloseAlias },
 	{ contract: BlockUserContract, app: blockUser },
 	{ contract: UnblockUserContract, app: unblockUser },

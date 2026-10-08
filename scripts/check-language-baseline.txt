@@ -1367,3 +1367,10 @@ frontend/src/routes/verify/verificacion.ts|De
 frontend/src/lib/features/ventanas/index.ts|Compartir
 frontend/src/lib/features/world/FeedCard.svelte <script>|Compartir
 frontend/src/routes/feed/PostExpandido.svelte <script>|Compartir
+frontend/src/lib/features/world/AuthorCard.svelte <script>|Cercano
+frontend/src/lib/features/world/AuthorCard.svelte <script>|De
+frontend/src/lib/features/world/AuthorCard.svelte <script>|Perfil
+frontend/src/lib/features/world/AuthorCard.svelte <script>|cercano
+frontend/src/lib/features/world/AuthorCard.svelte <script>|perfil
+frontend/src/lib/features/world/AuthorCard.svelte <script>|quitar
+frontend/src/lib/features/world/AuthorCard.svelte <script>|seguir

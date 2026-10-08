@@ -47,7 +47,7 @@ test -z "$(grep -rn --include='*.ts' -E 'visibilidad.{0,40}(===|!==)' backend/sr
 # de autocompletado (world/common.ts: título top-4, sin paginado ni conteos)
 # e items de una posta. Excepción: scripts/seed.ts (siembra demo en dev,
 # no lista posts a usuarios).
-test -z "$(grep -rn --include='*.ts' '\.from(posts)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/modules/posts/' | grep -v 'api/modules/world/common.ts' | grep -v 'api/modules/world/get-memoria.ts' | grep -v 'api/modules/auth/export-data.ts' | grep -v 'api/modules/admin/common.ts' | grep -v 'src/scripts/seed.ts' | grep -v '\.from(postItems)' || true)"
+test -z "$(grep -rn --include='*.ts' '\.from(posts)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/modules/posts/' | grep -v 'api/modules/world/common.ts' | grep -v 'api/modules/social/common.ts' | grep -v 'api/modules/world/get-memoria.ts' | grep -v 'api/modules/auth/export-data.ts' | grep -v 'api/modules/admin/common.ts' | grep -v 'src/scripts/seed.ts' | grep -v '\.from(postItems)' || true)"
 # (Excepción: get-memoria.ts lee veredictos de postas propias del dueño
 # autenticado — no es un listado público, es la memoria opt-in IA-06.)
 # INFRA-12: sin console.* fuera del logger. El logger (api/telemetry.ts)

@@ -20,6 +20,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { worldApi } from '$lib/features/world/api';
+	import AuthorCard from './AuthorCard.svelte';
 	import type { Post } from '$lib/domain/post';
 	import { PostNote, ReportModal as ReportarModal } from '$lib/features/posts';
 	import { SeenViewers, PostChat } from '$lib/features/posts';
@@ -158,8 +159,10 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		await toggle('ofrecer', monto.trim() || undefined);
 	};
 
+	let cardOpen = $state(false);
+
 	const irAutor = () => {
-		void goto(`/user/${post.author_username}`);
+		cardOpen = true;
 	};
 
 	// Propósito: el autor marca Disponible/No disponible (PATCH editar).
@@ -349,3 +352,4 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	excerpt={extractText(post.doc)}
 	enlace={shareUrl(post.id)}
 />
+<AuthorCard username={post.author_username} bind:open={cardOpen} />
