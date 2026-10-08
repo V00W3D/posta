@@ -27,6 +27,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	import PostForm from '$lib/features/posts/PostForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Menu from '$lib/design-system/primitives/Menu.svelte';
+	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
@@ -70,6 +71,11 @@ import { shortTitle } from '$lib/contracts/doc';
 		void cargarFeed(true);
 	});
 
+	// Propósito: tab Todo·Siguiendo sincronizada con ?origen (AC UI-07).
+	let tabOrigen = $state<'todo' | 'siguiendo'>(fq.origen === 'siguiendo' ? 'siguiendo' : 'todo');
+	$effect(() => {
+		tabOrigen = fq.origen === 'siguiendo' ? 'siguiendo' : 'todo';
+	});
 	// Propósito: cambia filtros/orden preservando el resto de la URL.
 	const irFeed = (parche: Record<string, string | undefined>) => {
 		void goto(buildFeedQuery(page.url.searchParams, parche));
@@ -254,7 +260,15 @@ import { shortTitle } from '$lib/contracts/doc';
 	<!-- AI · AC · AD -->
 	<div data-cabecera-contenido class="pt-4">
 		<h1 class="sr-only">Feed</h1>
-		<div class="flex items-stretch gap-1">
+		<div class="flex items-center gap-1">
+			<Tabs
+				tabs={[
+					{ id: 'todo', etiqueta: 'Todo' },
+					{ id: 'siguiendo', etiqueta: 'Siguiendo' }
+				]}
+				bind:activa={tabOrigen}
+				oncambio={(id) => irFeed({ origen: id === 'siguiendo' ? 'siguiendo' : undefined })}
+			/>
 			<div class="relative flex items-center">
 				<Menu
 					buttonLabel="Filtros del feed"
