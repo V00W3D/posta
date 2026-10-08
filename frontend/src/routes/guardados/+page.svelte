@@ -107,9 +107,10 @@ import { firstLine } from '$lib/contracts/doc';
 	}
 
 	// Propósito: la card también puede desguardar desde su menú; el toggle
-	// ya pasó en el servidor, así que solo se registra la ventana local.
+	// ya pasó en el servidor (FeedCard llama onguardar sin args), así que
+	// solo se registra la ventana local con la posta de la fila.
 	const trasGuardar = (p: Post) => {
-		if (!p.guardada) registrarQuitada(p);
+		registrarQuitada({ ...p, guardada: false });
 	}
 
 	// Propósito: Deshacer vuelve a guardar en el servidor y repone la
@@ -162,7 +163,7 @@ import { firstLine } from '$lib/contracts/doc';
 			<div data-cabecera-contenido class="rounded-none border-2 border-ink-700 bg-paper p-4">
 				<div class="flex flex-wrap items-center gap-3">
 					<h1 class="font-display text-lg font-bold text-ink-900">
-						GUARDADOS{#if session.getAutenticado() && !loading} ({list.length}{hayMas ? '+' : ''}){/if}
+						GUARDADOS {#if session.getAutenticado() && !loading}({list.length}{hayMas ? '+' : ''}){/if}
 					</h1>
 					{#if list.length > 0}
 					{#if list.length > 0}
