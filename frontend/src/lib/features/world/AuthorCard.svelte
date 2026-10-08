@@ -184,6 +184,7 @@ const btnReal = 'h-12 w-12 border border-ink-400 bg-paper-raised hover:bg-ink-10
 					{#if tie && !isOwn}
 						{@const lvl = tie.lazo === 'pareja' ? 3 : tie.lazo === 'mejores' ? 2 : tie.lazo === 'amigos' ? 1 : 0}
 						<div class="mt-2 flex items-center gap-1" aria-label="Cadena">
+							{#if lvl > 0}
 							{#each [{ icon: 'HandHeart', color: 'var(--color-success-soft)', ink: 'var(--color-success)' }, { icon: 'BadgeCheck', color: 'var(--color-warning-soft)', ink: 'var(--color-warning)' }, { icon: 'Heart', color: 'var(--color-danger-soft)', ink: 'var(--color-danger)' }] as s, i (s.icon)}
 								{#if i > 0}<span class="h-px w-4 {lvl >= i + 1 ? '' : 'opacity-40'}" style="background: {lvl >= i + 1 ? 'var(--color-ink-900)' : 'var(--color-ink-300)'}"></span>{/if}
 								<span
@@ -193,6 +194,7 @@ const btnReal = 'h-12 w-12 border border-ink-400 bg-paper-raised hover:bg-ink-10
 									<Icon name={s.icon as 'Heart'} tamano={20} decorativo />
 								</span>
 							{/each}
+							{/if}
 							{#if lvl > 0}
 								<span class="ml-1 text-caption font-bold text-ink-900">
 									{lvl === 3 ? 'Pareja' : lvl === 2 ? 'Mejores' : 'Amigos'}
