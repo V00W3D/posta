@@ -16,11 +16,12 @@ export const MENSAJE_AVISO = 800;
 /** Pestaña de la bandeja: chats o solicitudes. */
 export type Pestana = 'chats' | 'solicitudes';
 
-/** Propósito: la bandeja filtra por nombre o último mensaje y separa solicitudes. */
+/** Propósito: la bandeja filtra por nombre o último mensaje y separa solicitudes (las que yo pedí van en chats). */
 export const filtrarBandeja = (items: Conversacion[], text: string, pestana: Pestana): Conversacion[] => {
 	const q = text.trim().toLowerCase();
 	return items.filter((c) => {
-		if (pestana === 'solicitudes' ? !c.solicitud : c.solicitud) return false;
+		const esSolicitud = c.solicitud && !c.solicitada_por_mi;
+		if (pestana === 'solicitudes' ? !esSolicitud : esSolicitud) return false;
 		if (!q) return true;
 		const name = c.con?.username.toLowerCase() ?? '';
 		const ultimo = c.ultimo_mensaje?.cuerpo.toLowerCase() ?? '';

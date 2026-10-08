@@ -16,6 +16,7 @@ export type Conversacion = {
 	no_leidos: number;
 	silenciada: boolean;
 	solicitud: boolean;
+	solicitada_por_mi: boolean;
 	ultimo_mensaje_at: string;
 }
 

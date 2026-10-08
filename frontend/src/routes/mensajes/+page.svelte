@@ -70,7 +70,7 @@
 	let activaConv = $derived(conversations.find((c) => c.conversacion_id === activa) ?? null);
 	let otro = $derived(activaConv?.con?.username ?? page.url.searchParams.get('para') ?? '');
 	let visibles = $derived(filtrarBandeja(conversations, textoBusqueda, tab));
-	let nSolicitudes = $derived(conversations.filter((c) => c.solicitud).length);
+	let nSolicitudes = $derived(conversations.filter((c) => c.solicitud && !c.solicitada_por_mi).length);
 	let groups = $derived(groupByDay(messages));
 	let visto = $derived(vistoUltimoPropio(messages, session.getUserId() ?? ''));
 	let ultimoPropioId = $derived([...messages].reverse().find((m) => m.author_id === session.getUserId())?.id);

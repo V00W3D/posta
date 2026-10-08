@@ -73,8 +73,9 @@ export const fetchInbox = async (userId: string, limit = 20, antes?: string | nu
 			con: ou[0] ?? null,
 			ultimo_mensaje: ultimo[0] ?? null,
 			no_leidos: Number(nq[0]?.n ?? 0),
-			muted: est?.muted ?? false,
+			silenciada: est?.muted ?? false,
 			solicitud: (c as unknown as { requestedBy?: string | null }).requestedBy != null,
+			solicitada_por_mi: (c as unknown as { requestedBy?: string | null }).requestedBy === userId,
 			ultimo_mensaje_at: c.lastMessageAt
 		});
 	}
