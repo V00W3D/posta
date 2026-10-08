@@ -8,7 +8,7 @@ import { HTTPException } from "hono/http-exception";
 import { orm } from "../../../db.ts";
 import { posts } from '../../../schema/posts.ts';
 import { users } from '../../../schema/auth.ts';
-import { links } from '../../../schema/social.ts';
+import { conversations, conversationState, links } from '../../../schema/social.ts';
 import { resolveUser } from './resolve.ts';
 
 // Predicado único de bloqueo (SOC-02): true si hay vínculo bloqueo en
@@ -127,6 +127,11 @@ export const unblock = async (originId: string, username: string): Promise<void>
 	const rows = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${username})`).limit(1);
 	if (!rows[0]) throw new HTTPException(404, { message: 'No encontrado' });
 	await orm().delete(links).where(and(eq(links.originId, originId), eq(links.destinationId, rows[0].id), eq(links.type, 'bloqueo')));
+	// El bloqueo desde mensajes oculta el chat; al desbloquear se restaura.
+	const convs = await orm().select({ id: conversations.id }).from(conversations).where(
+		or(and(eq(conversations.aId, originId), eq(conversations.bId, rows[0].id)), and(eq(conversations.aId, rows[0].id), eq(conversations.bId, originId)))
+	).limit(1);
+	if (convs[0]) await orm().update(conversationState).set({ hidden: false }).where(and(eq(conversationState.conversationId, convs[0].id), eq(conversationState.userId, originId)));
 }
 
 /**
