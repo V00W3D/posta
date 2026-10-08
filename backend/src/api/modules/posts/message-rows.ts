@@ -172,9 +172,7 @@ export const createMessageRow = async (
 				await publish(d, { type: 'mensaje_posta', datos: { posta_id: id, mensaje_id: msg.id, cuerpo: msg.cuerpo } });
 		} catch { /* el mensaje ya quedó */ }
 	} catch { /* el mensaje ya quedó */ }
-	try {
-		await touchPost(id);
-	} catch { /* el juicio no rompe el mensaje */ }
+	await touchPost(id);
 	return { mensaje: msg as Record<string, unknown>, detecciones: readMessage(cuerpo) };
 }
 

@@ -10,6 +10,7 @@ import { messageReactions, postInteractions } from '../../../schema/social.ts';
 import { postJuicios, postVeredictos } from '../../../schema/moderation.ts';
 import { postMessages, posts } from '../../../schema/posts.ts';
 import { nowDate } from '../../../time.ts';
+import { log } from '../../telemetry.ts';
 
 /** Tipos de juicio sobre posts (del ejercicio de 200 casos). */
 export type PostJudgmentType = 'veredicto' | 'consenso' | 'resumen' | 'emparejamiento' | 'silencio';
@@ -244,12 +245,16 @@ export const collectVoices = async (postId: string): Promise<Voice[]> => {
 const sqlMsgIn = (msgIds: string[]) =>
 	sql`${messageReactions.messageId} IN (${sql.join(msgIds.map((id) => sql`${id}::uuid`), sql`, `)})`;
 
-/** Símbolo exportado `touchPost`. */
+/** Símbolo exportado `touchPost`. Nunca rompe: el juicio no tira la operación que lo tocó (A3). */
 export const touchPost = async (postId: string): Promise<void> => {
-	const [row] = await orm().select({ doc: posts.doc }).from(posts).where(eq(posts.id, postId)).limit(1);
-	const voices = await collectVoices(postId);
-	const { judgment, judge } = await judgeVoices(postId, extractText((row?.doc ?? []) as Doc), voices);
-	await saveJudgment(postId, judgment, judge);
+	try {
+		const [row] = await orm().select({ doc: posts.doc }).from(posts).where(eq(posts.id, postId)).limit(1);
+		const voices = await collectVoices(postId);
+		const { judgment, judge } = await judgeVoices(postId, extractText((row?.doc ?? []) as Doc), voices);
+		await saveJudgment(postId, judgment, judge);
+	} catch (e) {
+		log.warn('toque-juicio', { postId, error: e instanceof Error ? e.message : String(e) });
+	}
 };
 
 /**
@@ -257,13 +262,17 @@ export const touchPost = async (postId: string): Promise<void> => {
  * (para reacciones a comentarios: busca el contexto y toca si es posta).
  */
 export const touchMessagePost = async (messageId: string): Promise<void> => {
-	const rows = await orm()
-		.select({ contextType: postMessages.contextType, contextId: postMessages.contextId })
-		.from(postMessages)
-		.where(eq(postMessages.id, messageId))
-		.limit(1);
-	const row = rows[0];
-	if (row && row.contextType === 'posta') await touchPost(row.contextId);
+	try {
+		const rows = await orm()
+			.select({ contextType: postMessages.contextType, contextId: postMessages.contextId })
+			.from(postMessages)
+			.where(eq(postMessages.id, messageId))
+			.limit(1);
+		const row = rows[0];
+		if (row && row.contextType === 'posta') await touchPost(row.contextId);
+	} catch (e) {
+		log.warn('toque-juicio', { messageId, error: e instanceof Error ? e.message : String(e) });
+	}
 };
 
 /** Tipos de juicio sobre chats (lo que Laya puede decir de un mensaje directo). */

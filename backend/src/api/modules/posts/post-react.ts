@@ -74,9 +74,7 @@ export const interact = async (
 		.insert(postInteractions)
 		.values({ postId, userId, type, amount: amountFor(type, monto) } as never)
 		.onConflictDoNothing();
-	try {
-		await touchPost(postId);
-	} catch { /* el juicio no rompe la interacción */ }
+	await touchPost(postId);
 	return true;
 }
 
@@ -93,9 +91,7 @@ export const uninteract = async (
 	userId: string,
 	type: InteractionType
 ): Promise<void> => {
-	try {
-		await touchPost(postId);
-	} catch { /* el juicio no rompe la interacción */ }
+	await touchPost(postId);
 	await orm()
 		.delete(postInteractions)
 		.where(

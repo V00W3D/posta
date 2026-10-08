@@ -10,6 +10,7 @@ import { conversations, userReputation } from '../../../schema/social.ts';
 import { postMessages } from '../../../schema/posts.ts';
 import type { Judge } from './post-judge.ts';
 import { nowDate } from '../../../time.ts';
+import { log } from '../../telemetry.ts';
 
 /** Tipo de juicio de chat. */
 export type ChatJudgmentType = 'operacion' | 'alerta' | 'reputacion';
@@ -100,22 +101,26 @@ const askJudge = async (lines: ThreadLine[]): Promise<ThreadVerdict | null> => {
 
 /** Símbolo exportado `touchChat`. El juez ve el hilo y decide (el codigo solo guarda). */
 export const touchChat = async (conversationId: string, authorId: string, _body: string): Promise<void> => {
-	const { lines, otherOf } = await loadThread(conversationId);
-	if (lines.length === 0) return;
-	const verdict = await askJudge(lines);
-	if (!verdict) return;
-	if (verdict.scam) {
-		await saveChatJudgment('directo', conversationId, 'alerta', 'alta', { userId: authorId, text: lines[lines.length - 1]?.body.slice(0, 280) ?? '', judge: 'juez' }, 'juez');
-		return;
-	}
-	if (verdict.outcome === 'deal') {
-		await saveChatJudgment('directo', conversationId, 'operacion', 'info', { userId: authorId, text: lines[lines.length - 1]?.body.slice(0, 280) ?? '', judge: 'juez' }, 'juez');
-		return;
-	}
-	if (verdict.outcome === 'thanks' || verdict.outcome === 'complaint') {
-		const other = otherOf(authorId) ?? authorId;
-		const deal = verdict.outcome === 'thanks' ? 'good' : 'bad';
-		await saveChatJudgment('directo', conversationId, 'reputacion', 'info', { userId: other, deal, text: lines[lines.length - 1]?.body.slice(0, 280) ?? '', judge: 'juez' }, 'juez');
-		await refreshReputation(other);
+	try {
+		const { lines, otherOf } = await loadThread(conversationId);
+		if (lines.length === 0) return;
+		const verdict = await askJudge(lines);
+		if (!verdict) return;
+		if (verdict.scam) {
+			await saveChatJudgment('directo', conversationId, 'alerta', 'alta', { userId: authorId, text: lines[lines.length - 1]?.body.slice(0, 280) ?? '', judge: 'juez' }, 'juez');
+			return;
+		}
+		if (verdict.outcome === 'deal') {
+			await saveChatJudgment('directo', conversationId, 'operacion', 'info', { userId: authorId, text: lines[lines.length - 1]?.body.slice(0, 280) ?? '', judge: 'juez' }, 'juez');
+			return;
+		}
+		if (verdict.outcome === 'thanks' || verdict.outcome === 'complaint') {
+			const other = otherOf(authorId) ?? authorId;
+			const deal = verdict.outcome === 'thanks' ? 'good' : 'bad';
+			await saveChatJudgment('directo', conversationId, 'reputacion', 'info', { userId: other, deal, text: lines[lines.length - 1]?.body.slice(0, 280) ?? '', judge: 'juez' }, 'juez');
+			await refreshReputation(other);
+		}
+	} catch (e) {
+		log.warn('toque-juicio', { conversationId, error: e instanceof Error ? e.message : String(e) });
 	}
 };
