@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 #
-# dump.sh — genera un único markdown con todo el proyecto Posta, optimizado
-# para auditoría con IAs. Shell puro, sin Python.
+# dump.sh — genera un único markdown con el CÓDIGO FUENTE del proyecto Posta,
+# optimizado para auditoría con IAs. Shell puro, sin Python.
 #
-# Uso:  ./dump.sh          → genera ./dump.md
-#       ./dump.sh otro.md  → genera ./otro.md
+# Uso:  ./dump.sh              → genera ./dump.md (solo fuente)
+#       ./dump.sh otro.md      → genera ./otro.md (solo fuente)
+#       ./dump.sh --todo       → genera ./dump.md (todo lo trackeado)
+#       ./dump.sh otro.md --todo → genera ./otro.md (todo lo trackeado)
 #
 # FUENTE DE LISTADO: git ls-files — instantáneo y exacto (solo código
 # trackeado; nada de target/, node_modules/, .svelte-kit/, build/ ni .env,
@@ -13,7 +15,22 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
-OUT="${1:-dump.md}"
+
+MODO="fuente"
+OUT="dump.md"
+for arg in "$@"; do
+  if [ "$arg" = "--todo" ]; then
+    MODO="todo"
+  else
+    OUT="$arg"
+  fi
+done
+
+# Extensiones consideradas código fuente (el resto es docs/config).
+FUENTE_RE='\.(ts|tsx|js|mjs|cjs|svelte|sql|css|html|rs|py)$'
+
+# Archivos de más de este tamaño se listan pero no se vuelcan (ruido).
+MAX_BYTES=262144
 
 # bytes → texto compacto
 hr() {
@@ -23,13 +40,9 @@ hr() {
   else printf '%dB' "$b"; fi
 }
 
-# Ruta del binario compilado (métrica de "último build")
-BIN="backend/target/debug/posta-backend"
-ULTIMO_BUILD="sin compilado"
-[ -x "$BIN" ] && ULTIMO_BUILD=$(stat -c '%y' "$BIN" | cut -d. -f1)
-
 # --- Archivos incluidos (trackeados por git, sin binarios ni secretos) ---
-# .env.example SÍ entra (plantilla sin secretos); .env y *.local, nunca.
+# .env.example SÍ entra en modo --todo (plantilla sin secretos);
+# .env y *.local, nunca.
 mapfile -t RAW_FILES < <(
   git ls-files -z | tr '\0' '\n' \
     | grep -v -E '(^|/)\.env$' \
@@ -39,14 +52,26 @@ mapfile -t RAW_FILES < <(
     | grep -v -E '(^|/)tasks\.md$' \
     | grep -v -E '(^|/)split-tasks\.ts$' \
     | grep -v -E '(^|/)drizzle/meta/.*\.json$' \
+    | grep -v -E '^\.superpowers/' \
     | grep -v -E "^$OUT\$" \
     | grep -v -E '\.(png|jpe?g|gif|webp|bmp|avif|svg|ico|icns|pdf|woff2?|ttf|otf|eot|mp3|mp4|webm|ogg|wav|zip|gz|tar|db|sqlite)$' \
     | LC_ALL=C sort
 )
 
+# En modo fuente: solo extensiones de código (fuera docs, configs, scripts).
+if [ "$MODO" = "fuente" ]; then
+  mapfile -t RAW_FILES < <(printf '%s\n' "${RAW_FILES[@]}" | grep -E "$FUENTE_RE" || true)
+fi
+
 FILES=()
+GRANDES=()
 for f in "${RAW_FILES[@]}"; do
-  [ -f "$f" ] && FILES+=("$f")
+  [ -f "$f" ] || continue
+  if [ "$(wc -c < "$f")" -gt "$MAX_BYTES" ]; then
+    GRANDES+=("$f")
+  else
+    FILES+=("$f")
+  fi
 done
 
 TOTAL_FILES=${#FILES[@]}
@@ -63,28 +88,9 @@ for f in "${FILES[@]}"; do
   TOTAL_BYTES=$(( TOTAL_BYTES + b ))
 done
 
-PESO_TARGET=0
-if [ -d "backend/target" ]; then
-  PESO_TARGET=$(du -sb --exclude=node_modules backend/target 2>/dev/null | cut -f1 || echo 0)
-elif [ -d "target" ]; then
-  PESO_TARGET=$(du -sb --exclude=node_modules target 2>/dev/null | cut -f1 || echo 0)
-fi
-
-PESO_NODEMOD=0
-if [ -d "frontend/node_modules" ]; then
-  PESO_NODEMOD=$(du -sb --exclude=.git frontend/node_modules 2>/dev/null | cut -f1 || echo 0)
-fi
-
-PESO_GIT=0
-if [ -d ".git" ]; then
-  PESO_GIT=$(du -sb .git 2>/dev/null | cut -f1 || echo 0)
-fi
-
-PESO_PROYECTO=$(du -sb --exclude=node_modules --exclude=target --exclude=.git --exclude="$OUT" . 2>/dev/null | cut -f1 || echo "$TOTAL_BYTES")
-
 # --- Generar dump ---
 {
-echo "# posta — dump $(date '+%Y-%m-%d %H:%M') (auditoría)"
+echo "# posta — dump $(date '+%Y-%m-%d %H:%M') (auditoría, modo: $MODO)"
 echo
 echo "## ÍNDICE  (ID: c.a = carpeta c, archivo a dentro de la carpeta)"
 echo
@@ -101,13 +107,20 @@ for f in "${FILES[@]}"; do
   echo "$i.$file_num|${f##*/}|$(wc -l < "$f")|$(hr "$(wc -c < "$f")")|./$f"
 done
 echo
-echo "TOTAL archivos: $TOTAL_FILES | líneas: $TOTAL_LINES | peso incluido: $(hr "$TOTAL_BYTES") | peso proyecto (sin node_modules/target/.git): $(hr "$PESO_PROYECTO")"
+echo "TOTAL archivos: $TOTAL_FILES | líneas: $TOTAL_LINES | peso incluido: $(hr "$TOTAL_BYTES")"
 echo
-echo "## EXCLUIDOS (peso, sin contenido)"
-echo "target/ $(hr "$PESO_TARGET") · frontend/node_modules/ $(hr "$PESO_NODEMOD") · .git/ $(hr "$PESO_GIT") · .env/.env.local (secretos; .env.example SÍ incluido) · bun.lock / Cargo.lock / package-lock.json / .gitignore · tasks.md + split-tasks.ts (tablero vivo, no código) · drizzle/meta/*.json (snapshots generados) · $OUT"
-echo
-echo "## MÉTRICAS"
-echo "último build: $ULTIMO_BUILD | archivos dump: $TOTAL_FILES | target/: $(hr "$PESO_TARGET") | node_modules/: $(hr "$PESO_NODEMOD")"
+if [ "$MODO" = "fuente" ]; then
+  echo "## ALCANCE (modo fuente)"
+  echo "Solo extensiones ts/tsx/js/mjs/cjs/svelte/sql/css/html/rs/py. Docs (\*.md), configs (json/toml/yaml), scripts .sh y lockfiles quedan fuera. Pasá --todo para el dump completo."
+  echo
+fi
+if [ "${#GRANDES[@]}" -gt 0 ]; then
+  echo "## OMITIDOS POR TAMAÑO (>$((MAX_BYTES/1024))KB, solo listados)"
+  printf -- '- ./%s\n' "${GRANDES[@]}"
+  echo
+fi
+echo "## EXCLUIDOS (sin contenido)"
+echo "target/ · frontend/node_modules/ · .git/ · .env/.env.local (secretos) · binarios multimedia · $OUT"
 echo
 echo "## CONTENIDO"
 for f in "${FILES[@]}"; do
@@ -119,4 +132,4 @@ for f in "${FILES[@]}"; do
 done
 } > "$OUT"
 
-echo "✔ dump regenerado: $OUT ($(wc -l < "$OUT") líneas, $(hr "$(stat -c %s "$OUT")") )"
+echo "✔ dump regenerado [$MODO]: $OUT ($(wc -l < "$OUT") líneas, $(hr "$(stat -c %s "$OUT")") )"
