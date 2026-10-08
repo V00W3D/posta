@@ -1,8 +1,9 @@
 #!/bin/sh
 # TYPE: Functional
 # ROLE: Orquestador CI en paralelo (rápido sin recortar cobertura estática).
-# RESPONSIBILITY: Correr grupos independientes a la vez. Sin suites de test:
-# la verificación funcional es visual con browser-agent.
+# RESPONSIBILITY: Correr grupos independientes a la vez. Suite mínima de
+# invariantes (grupo tests, desacoplada de la DB); la verificación
+# funcional es visual con browser-agent.
 # MAIN OPERATION: Todos los grupos en paralelo (un log por grupo).
 set -eu
 mkdir -p /tmp/posta-ci
@@ -25,10 +26,11 @@ lanzar greps sh backend/scripts/ci-greps.sh
 lanzar checks sh -c 'bun scripts/check-style.ts && bun scripts/check-language.ts && bun scripts/check-design.ts && bun scripts/check-typography.ts && bun scripts/check-layout.ts && bun scripts/gen-contracts.ts --check && bun scripts/gen-client.ts --check'
 lanzar quality sh -c 'bun run quality:duplication && bun run quality:unused && bun run quality:imports'
 lanzar docs bun run docs:code
+lanzar tests bun --filter 'posta-backend' test
 falla=0
 while IFS= read -r trabajo || [ -n "$trabajo" ]; do
 	pid="${trabajo%%:*}"; nombre="${trabajo##*:}"
 	wait "$pid" || { echo "[ci] ROJO: $nombre (ver /tmp/posta-ci/$nombre.log)"; falla=1; }
 done < /tmp/posta-ci/jobs
 [ "$falla" -ne 0 ] && { echo "[ci] grupo ROJO"; exit 1; }
-echo "[ci] VERDE (estático; lo funcional se verifica con browser-agent)"
+echo "[ci] VERDE (estático + invariantes; lo funcional se verifica con browser-agent)"

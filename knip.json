@@ -7,9 +7,10 @@
 		},
 		"backend": {
 			// src/index.ts y src/db.ts: detectados por defecto (redundantes según hint).
-			// Sin tests en el repo (51d9d73: fuera hasta pulido final) → sin patrones tests/*.
+			// Suite mínima de invariantes (desacoplada de la DB) en tests/*.test.ts.
 			"entry": [
 				"src/scripts/*.ts",
+				"tests/*.test.ts",
 				"src/api/modules/legales/index.ts",
 				"src/api/modules/events/index.ts",
 				"src/api/modules/social/index.ts",

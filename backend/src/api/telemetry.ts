@@ -4,7 +4,7 @@
 // MAIN OPERATION: log.info/warn/error/debug — sanea y escribe; falla si (nunca tira).
 
 // Toda salida de log del backend pasa por acá. El resto de src tiene
-// prohibido `console.*` (lo verifica tests/infra06-logging.test.ts).
+// prohibido `console.*` (lo verifica backend/tests/telemetry.test.ts).
 // Los secretos jamás se registran: sanear() los reemplaza por '[oculto]'.
 
 const KEYS_SECRETAS = [
