@@ -22,6 +22,7 @@ const PLAN: Target[] = [
 	{ file: 'contracts/reacciones.ts', symbols: ['REACTION_EMOJIS', 'ReactionEmoji', 'isReactionEmoji'] },
 	{ file: 'contracts/settings.ts', symbols: ['MESSAGES_FROM', 'MessagesFrom', 'DEFAULT_VISIBILITY', 'DefaultVisibility', 'NOTICE_KEYS', 'NoticeKey', 'Settings', 'SETTINGS_DEFAULT'] },
 	{ file: 'contracts/currencies.ts', symbols: ['CURRENCIES'] },
+	{ file: 'contracts/visibility.ts', symbols: ['POST_VISIBILITY_LEVELS', 'PostVisibilityLevel'] },
 ];
 
 /** Origen backend de cada espejo (los límites/errores viven en otro file). */
@@ -35,6 +36,7 @@ const SOURCE_OF: Record<string, string> = {
 	'contracts/reacciones.ts': 'reacciones.ts',
 	'contracts/settings.ts': 'ajustes.ts',
 	'contracts/currencies.ts': 'post.ts',
+	'contracts/visibility.ts': 'post.ts',
 };
 
 /** Imports que necesita cada espejo para sus blocks generados. */

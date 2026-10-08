@@ -34,6 +34,7 @@
 		VISIBILIDADES,
 		defaultVisibilidad,
 		esVisibilidad,
+		labelVisibility,
 		validarVisibilidad,
 		type VisibilidadPosta
 	} from '$lib/features/posts/visibility';
@@ -406,7 +407,10 @@
 	}
 
 	const visibilidadActual = (): { label: string; icon: string } =>
-		VISIBILIDADES.find((o) => o.value === visibilidad) ?? VISIBILIDADES[0];
+		VISIBILIDADES.find((o) => o.value === visibilidad) ?? {
+			...VISIBILIDADES[0],
+			label: labelVisibility(visibilidad)
+		};
 
 	// Propósito: el botón "Guardar borrador" externo fuerza el guardado.
 	const guardarYa = () => {

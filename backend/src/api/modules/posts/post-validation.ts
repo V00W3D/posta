@@ -6,7 +6,7 @@
 import { and, inArray, eq, sql } from "drizzle-orm";
 import * as v from 'valibot';
 import { HTTPException } from "hono/http-exception";
-import { PhotoUrlSchema, CURRENCIES, POST_LIMITS } from "../../../contracts/index.ts";
+import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, POST_VISIBILITY_LEVELS } from "../../../contracts/index.ts";
 import type { Doc } from "../../../contracts/doc.ts";
 import { users } from '../../../schema/auth.ts';
 import { links } from '../../../schema/social.ts';
@@ -169,11 +169,11 @@ export const validatePricePlace = (nombre: string, v: unknown): string | null =>
 	return t;
 }
 
-// Niveles PRIV-01 (única lista: el predicado y los servicios la usan, nadie la copia).
+// Niveles PRIV-01 (única lista: vive en contracts/post.ts, nadie la copia).
 /**
  * Niveles de visibilidad de postas (lista única de PRIV-01).
  */
-export const VISIBILIDADES = ['publica', 'seguidores', 'cercanos', 'grupo', 'personalizada', 'solo_yo', 'amigos', 'mejores', 'pareja'] as const;
+export const VISIBILIDADES = POST_VISIBILITY_LEVELS;
 
 // Propósito: validar el nivel al crear/editar; si falla, 400 con campo.
 // PRIV-02 no existe: sin ajustes → default publica (comentario, no lectura).

@@ -3,15 +3,10 @@
 // RESPONSIBILITY: Catálogo de 7 niveles con icono y color, default de ajustes y regla de grupo/excluidos
 // MAIN OPERATION: Opciones + validación visibilidad/grupo/excluidos antes de publicar
 
-/** Nivel de visibilidad de una posta: quién puede verla. */
-export type VisibilidadPosta =
-	| 'publica'
-	| 'seguidores'
-	| 'amigos'
-	| 'mejores'
-	| 'pareja'
-	| 'grupo'
-	| 'personalizada';
+import { POST_VISIBILITY_LEVELS, type PostVisibilityLevel } from '$lib/contracts/visibility';
+
+/** Nivel de visibilidad: deriva del backend (9 de PRIV-01). */
+export type VisibilidadPosta = PostVisibilityLevel;
 
 /** Los 7 niveles con etiqueta, icono y color para el selector. */
 export const VISIBILIDADES: ReadonlyArray<{
@@ -32,7 +27,15 @@ export const VISIBILIDADES: ReadonlyArray<{
 
 /** Propósito: dice si el nivel es válido (lo que el backend acepta en `visibilidad`). */
 export const esVisibilidad = (v: unknown): v is VisibilidadPosta => {
-	return VISIBILIDADES.some((o) => o.value === v);
+	return (POST_VISIBILITY_LEVELS as readonly string[]).includes(v as string);
+}
+
+/**
+ * Etiqueta para un nivel fuera del selector (postas viejas `cercanos`/`solo_yo`):
+ * muestra el valor crudo en vez de mentir con otro.
+ */
+export const labelVisibility = (v: VisibilidadPosta): string => {
+	return VISIBILIDADES.find((o) => o.value === v)?.label ?? v;
 }
 
 /**
