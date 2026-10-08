@@ -72,9 +72,9 @@ import { shortTitle } from '$lib/contracts/doc';
 	});
 
 	// Propósito: tab Todo·Siguiendo sincronizada con ?origen (AC UI-07).
-	let tabOrigen = $state<'todo' | 'siguiendo'>(fq.origen === 'siguiendo' ? 'siguiendo' : 'todo');
+	let tabSource = $state<'todo' | 'siguiendo'>(fq.origen === 'siguiendo' ? 'siguiendo' : 'todo');
 	$effect(() => {
-		tabOrigen = fq.origen === 'siguiendo' ? 'siguiendo' : 'todo';
+		tabSource = fq.origen === 'siguiendo' ? 'siguiendo' : 'todo';
 	});
 	// Propósito: cambia filtros/orden preservando el resto de la URL.
 	const irFeed = (parche: Record<string, string | undefined>) => {
@@ -266,7 +266,7 @@ import { shortTitle } from '$lib/contracts/doc';
 					{ id: 'todo', etiqueta: 'Todo' },
 					{ id: 'siguiendo', etiqueta: 'Siguiendo' }
 				]}
-				bind:activa={tabOrigen}
+				bind:activa={tabSource}
 				oncambio={(id) => irFeed({ origen: id === 'siguiendo' ? 'siguiendo' : undefined })}
 			/>
 			<div class="relative flex items-center">

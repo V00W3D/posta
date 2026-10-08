@@ -1415,6 +1415,7 @@ frontend/src/routes/feed/+page.svelte {markup}|Filtros
 frontend/src/routes/feed/+page.svelte {markup}|Guardar
 frontend/src/routes/feed/+page.svelte {markup}|cargar
 frontend/src/routes/feed/+page.svelte {markup}|cerrar
+frontend/src/routes/feed/+page.svelte {markup}|etiqueta
 frontend/src/routes/feed/+page.svelte {markup}|limpiar
 frontend/src/routes/feed/+page.svelte {markup}|nuevas
 frontend/src/routes/feed/+page.svelte {markup}|orden
