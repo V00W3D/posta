@@ -7,6 +7,7 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
+import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 import { runUpsert } from './common.ts';
 
@@ -41,10 +42,7 @@ export const upsertAttribute = defineEndpoint(UpsertAttributeContract, async (ct
 export const UpsertAttributeAliasContract = { ...UpsertAttributeContract, path: '/me/atributos/:clave', summary: 'Upsert one owner attribute (alias).' } satisfies Contract;
 
 /**
- * Ready Hono app answering PUT /me/atributos/:clave.
+ * Compat alias answering 308 to PUT /me/atributos/:clave.
  * Mount it with `app.route('/', upsertAttributeAlias)`.
  */
-export const upsertAttributeAlias = defineEndpoint(UpsertAttributeAliasContract, async (ctx) => {
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return runUpsert(ctx.user.userId, String(ctx.params['clave']), ctx.body);
-});
+export const upsertAttributeAlias = aliasRedirect(UpsertAttributeAliasContract, '/cuenta/atributos/:clave');

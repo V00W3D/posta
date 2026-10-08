@@ -9,6 +9,7 @@ import { UsernameSchema } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { rejectFollowRequest } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
+import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 
 const RejectParams = v.object({ username: UsernameSchema });
@@ -46,12 +47,7 @@ export const rejectRequest = defineEndpoint(RejectRequestContract, async (ctx) =
 });
 
 /**
- * Ready Hono app answering POST /me/solicitudes/:username/rechazar.
+ * Compat alias answering 308 to POST /me/solicitudes/:username/rechazar.
  * Mount it with `app.route('/', rejectRequestAlias)`.
  */
-export const rejectRequestAlias = defineEndpoint(RejectRequestAliasContract, async (ctx) => {
-	// Session guard ran before: without a caller this line never executes.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await rejectFollowRequest(ctx.user.userId, String(ctx.params['username']));
-	return { status: 204 };
-});
+export const rejectRequestAlias = aliasRedirect(RejectRequestAliasContract, '/solicitudes/:username/rechazar');

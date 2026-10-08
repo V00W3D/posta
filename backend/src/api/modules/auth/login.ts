@@ -10,6 +10,7 @@ import { enforceOrigin, setSessionCookie, ipOf } from '../../middleware/auth.ts'
 import { limit } from '../../middleware/limits.ts';
 import { openSession } from './common.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
+import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Context } from 'hono';
 import type { Contract } from '../../contract.ts';
 // Contrato del login (identificador + clave), antes en contracts/login.ts.
@@ -97,8 +98,8 @@ export const runLogin = async (ctx: Ctx, c: Context): Promise<Record<string, unk
 export const login = defineEndpoint(LoginContract, async (ctx, c) => runLogin(ctx, c));
 
 /**
- * Ready Hono app answering POST /login.
+ * Compat alias answering 308 to POST /login.
  * Mount it with `app.route('/', loginAlias)`.
  */
-export const loginAlias = defineEndpoint(LoginAliasContract, async (ctx, c) => runLogin(ctx, c));
+export const loginAlias = aliasRedirect(LoginAliasContract, '/auth/login');
 

@@ -8,6 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { requireSession } from '../../middleware/auth.ts';
 import { fetchReceivedRequests } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
+import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 
 /**
@@ -53,11 +54,7 @@ export const listRequests = defineEndpoint(ListRequestsContract, async (ctx) => 
 });
 
 /**
- * Ready Hono app answering GET /me/solicitudes.
+ * Compat alias answering 308 to GET /me/solicitudes.
  * Mount it with `app.route('/', listRequestsAlias)`.
  */
-export const listRequestsAlias = defineEndpoint(ListRequestsAliasContract, async (ctx) => {
-	// Session guard ran before: without a caller this line never executes.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return runListRequests(ctx.user.userId);
-});
+export const listRequestsAlias = aliasRedirect(ListRequestsAliasContract, '/solicitudes');

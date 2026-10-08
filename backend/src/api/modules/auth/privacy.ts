@@ -14,6 +14,7 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { fetchSettings as fetchStoredSettings } from '../auth/settings.ts';
 import { requestDataCopy, downloadDataCopy } from '../auth/export-data.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
+import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 
 /** Password body guarding the data-copy request. */
@@ -161,10 +162,10 @@ export const downloadExport = defineEndpoint(DownloadExportContract, async (ctx,
 });
 
 /**
- * Ready Hono app answering POST /me/datos.
+ * Compat alias answering 308 to POST /me/datos.
  * Mount it with `app.route('/', requestDataAlias)`.
  */
-export const requestDataAlias = defineEndpoint(RequestDataAliasContract, async (ctx) => runExportRequest(ctx));
+export const requestDataAlias = aliasRedirect(RequestDataAliasContract, '/me/exportar');
 
 /**
  * Ready Hono app answering GET /me/datos.

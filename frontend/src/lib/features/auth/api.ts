@@ -61,7 +61,7 @@ export const authApi = {
 
 	/** Inicia sesión con username o email; 200 `{user_id,username,tipo_cuenta,rol}` + cookie. */
 	login: (identifier: string, password: string, recordarme: boolean): Promise<LoginResult> =>
-		http.post<LoginResult>(Rutas.LoginAlias.path(), { identifier, password, recordarme }),
+		http.post<LoginResult>(Rutas.Login.path(), { identifier, password, recordarme }),
 
 	/** Identidad de la sesión vigente; 401 sin sesión (visitante). */
 	me: (): Promise<MeResult> => http.get<MeResult>(Rutas.SessionMe.path()),

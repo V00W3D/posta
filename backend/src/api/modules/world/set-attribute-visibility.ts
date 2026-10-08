@@ -7,6 +7,7 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
+import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 
 const AttrKeyParams = v.object({ clave: v.pipe(v.string(), v.minLength(1, 'clave: requerida')) });
@@ -41,11 +42,7 @@ export const setAttributeVisibility = defineEndpoint(SetAttributeVisibilityContr
 export const SetAttributeVisibilityAliasContract = { ...SetAttributeVisibilityContract, path: '/me/atributos/:clave/visibilidad', summary: 'Change only the visibilidad flag (alias).' } satisfies Contract;
 
 /**
- * Ready Hono app answering PATCH /me/atributos/:clave/visibilidad.
+ * Compat alias answering 308 to PATCH /me/atributos/:clave/visibilidad.
  * Mount it with `app.route('/', setAttributeVisibilityAlias)`.
  */
-export const setAttributeVisibilityAlias = defineEndpoint(SetAttributeVisibilityAliasContract, async (ctx) => {
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const { changeAttributeVisibility } = await import('./common.ts');
-	return changeAttributeVisibility(ctx.user.userId, String(ctx.params['clave']), (ctx.body as { visible?: unknown }).visible);
-});
+export const setAttributeVisibilityAlias = aliasRedirect(SetAttributeVisibilityAliasContract, '/cuenta/atributos/:clave/visibilidad');

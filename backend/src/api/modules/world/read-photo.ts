@@ -7,6 +7,7 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
+import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 import { photoDef, runReadField } from './common.ts';
 
@@ -38,10 +39,7 @@ export const readPhoto = defineEndpoint(ReadPhotoContract, async (ctx) => {
 export const ReadPhotoAliasContract = { ...ReadPhotoContract, path: '/me/foto', summary: 'Read the owner photo (alias).' } satisfies Contract;
 
 /**
- * Ready Hono app answering GET /me/foto.
+ * Compat alias answering 308 to GET /me/foto.
  * Mount it with `app.route('/', readPhotoAlias)`.
  */
-export const readPhotoAlias = defineEndpoint(ReadPhotoAliasContract, async (ctx) => {
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return runReadField(ctx.user.userId, photoDef);
-});
+export const readPhotoAlias = aliasRedirect(ReadPhotoAliasContract, '/cuenta/foto');

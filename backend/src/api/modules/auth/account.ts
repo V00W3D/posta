@@ -11,6 +11,7 @@ import { orm } from '../../../db.ts';
 import { users } from '../../../schema.ts';
 import { enforceOrigin, requireSession, clearSessionCookie, ipOf } from '../../middleware/auth.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
+import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 import { ChangePasswordContract, RequestEmailChangeContract, RequestEmailChangeAliasContract, ConfirmEmailChangeContract, ChangePhoneContract, RequestPhoneChangeContract, ConfirmPhoneChangeContract, SelfDeleteContract, ChangePasswordInput, EmailChangeRequestInput, ConfirmEmailChangeInput, ChangePhoneInput, PhoneChangeRequestInput, ConfirmPhoneChangeInput, SelfDeleteInput } from './account-schemas.ts';
 import { changePasswordCredential, requestEmailChangeCode, confirmEmailChangeCode, updatePhoneDirect, requestPhoneChangeCode, confirmPhoneChangeCode, deleteOwnAccount } from './account-svc.ts';
@@ -45,12 +46,10 @@ export const changePassword = defineEndpoint(ChangePasswordContract, async (ctx)
 export const requestEmailChange = defineEndpoint(RequestEmailChangeContract, async (ctx) => runEmailChangeRequest(ctx));
 
 /**
- * Ready Hono app answering POST /me/email.
+ * Compat alias answering 308 to POST /me/email.
  * Mount it with `app.route('/', requestEmailChangeAlias)`.
  */
-export const requestEmailChangeAlias = defineEndpoint(RequestEmailChangeAliasContract, async (ctx) =>
-	runEmailChangeRequest(ctx)
-);
+export const requestEmailChangeAlias = aliasRedirect(RequestEmailChangeAliasContract, '/me/email/cambiar');
 
 /**
  * Ready Hono app answering POST /me/email/confirmar.

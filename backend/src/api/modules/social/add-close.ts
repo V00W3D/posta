@@ -10,6 +10,7 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { vincular } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
+import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 
 const CloseParams = v.object({ username: UsernameSchema });
@@ -49,11 +50,7 @@ export const addClose = defineEndpoint(AddCloseContract, async (ctx) => {
 });
 
 /**
- * Ready Hono app answering PUT /me/cercanos/:username.
+ * Compat alias answering 308 to PUT /me/cercanos/:username.
  * Mount it with `app.route('/', addCloseAlias)`.
  */
-export const addCloseAlias = defineEndpoint(AddCloseAliasContract, async (ctx) => {
-	// Session guard ran before: without a caller this line never executes.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return vincular(ctx.user.userId, String(ctx.params['username']), 'cercano');
-});
+export const addCloseAlias = aliasRedirect(AddCloseAliasContract, '/usuarios/:username/cercano');

@@ -7,6 +7,7 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
+import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 import { photoDef, runSaveField } from './common.ts';
 
@@ -40,10 +41,7 @@ export const updatePhoto = defineEndpoint(UpdatePhotoContract, async (ctx) => {
 export const UpdatePhotoAliasContract = { ...UpdatePhotoContract, path: '/me/foto', summary: 'Update the owner photo (alias).' } satisfies Contract;
 
 /**
- * Ready Hono app answering PATCH /me/foto.
+ * Compat alias answering 308 to PATCH /me/foto.
  * Mount it with `app.route('/', updatePhotoAlias)`.
  */
-export const updatePhotoAlias = defineEndpoint(UpdatePhotoAliasContract, async (ctx) => {
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return runSaveField(ctx.user.userId, photoDef, (ctx.body as Record<string, unknown>)['foto_url']);
-});
+export const updatePhotoAlias = aliasRedirect(UpdatePhotoAliasContract, '/cuenta/foto');

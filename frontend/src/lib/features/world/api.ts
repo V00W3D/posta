@@ -107,15 +107,15 @@ export const worldApi = {
 
 	/** Crea o edita un dato propio por clave (ruta canónica PERF-04). */
 	guardarAtributo: (key: string, value: string, visible?: boolean): Promise<Attribute> =>
-		http.put<Attribute>(Rutas.UpsertAttributeAlias.path({ key }), { valor: value, ...(visible === undefined ? {} : { visible }) }),
+		http.put<Attribute>(Rutas.UpsertAttribute.path({ key }), { valor: value, ...(visible === undefined ? {} : { visible }) }),
 
 	/** Quita un dato propio por clave (idempotente, inexistente → 200). */
 	quitarAtributo: (key: string): Promise<{ ok: true }> =>
-		http.del<{ ok: true }>(Rutas.DeleteAttributeAlias.path({ key })),
+		http.del<{ ok: true }>(Rutas.DeleteAttribute.path({ key })),
 
 	/** Cambia la visibilidad de un dato propio sin reenviar el valor (ruta canónica PERF-05). */
 	cambiarVisibilidadAtributo: (key: string, visible: boolean): Promise<Attribute> =>
-		http.patch<Attribute>(Rutas.SetAttributeVisibilityAlias.path({ key }), { visible }),
+		http.patch<Attribute>(Rutas.SetAttributeVisibility.path({ key }), { visible }),
 
 	/** Mi foto de perfil (URL http/https externa; vacía la borra). */
 	myPhoto: (): Promise<{ foto_url: string | null }> =>
@@ -285,15 +285,15 @@ export const worldApi = {
 
 	/** Mis solicitudes de seguimiento pendientes (ruta canónica SOC-03: GET /me/solicitudes). */
 	misSolicitudes: (): Promise<{ estado: string; pendientes: Array<{ username: string }> }> =>
-		http.get<{ estado: string; pendientes: Array<{ username: string }> }>(Rutas.ListRequestsAlias.path()),
+		http.get<{ estado: string; pendientes: Array<{ username: string }> }>(Rutas.ListRequests.path()),
 
 	/** Aceptar una solicitud de seguimiento (solo yo; actualiza contadores). */
 	aceptarSolicitud: (username: string): Promise<{ estado: string }> =>
-		http.post<{ estado: string }>(Rutas.AcceptRequestAlias.path({ username }), {}),
+		http.post<{ estado: string }>(Rutas.AcceptRequest.path({ username }), {}),
 
 	/** Rechazar una solicitud de seguimiento (solo yo; idempotente). */
 	rechazarSolicitud: (username: string): Promise<void> =>
-		http.post(Rutas.RejectRequestAlias.path({ username }), {}),
+		http.post(Rutas.RejectRequest.path({ username }), {}),
 
 	/** Marcar a un usuario como cercano (requiere seguirlo). */
 	marcarCercano: (username: string): Promise<{ estado: string; cercano: boolean }> =>

@@ -12,6 +12,7 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { inviteGroupMember } from './common.ts';
 import { groupContext } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
+import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 
 const InviteBody = v.object({ username: v.pipe(v.string(), v.minLength(1)) });
@@ -72,12 +73,7 @@ export const inviteMember = defineEndpoint(InviteMemberContract, async (ctx) => 
 });
 
 /**
- * Ready Hono app answering POST /groups/:slug/invitaciones.
+ * Compat alias answering 308 to POST /groups/:slug/invitaciones.
  * Mount it with `app.route('/', inviteMemberAlias)`.
  */
-export const inviteMemberAlias = defineEndpoint(InviteMemberAliasContract, async (ctx) => {
-	// Session guard ran before: without a caller this line never executes.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const out = await runInvite(String(ctx.params['slug']), ctx.user.userId, String(ctx.body['username']));
-	return { status: 201, body: out };
-});
+export const inviteMemberAlias = aliasRedirect(InviteMemberAliasContract, '/grupos/:slug/invitar');

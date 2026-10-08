@@ -8,6 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { removeAttribute } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
+import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 
 const AttrKeyParams = v.object({ clave: v.pipe(v.string(), v.minLength(1, 'clave: requerida')) });
@@ -40,10 +41,7 @@ export const deleteAttribute = defineEndpoint(DeleteAttributeContract, async (ct
 export const DeleteAttributeAliasContract = { ...DeleteAttributeContract, path: '/me/atributos/:clave', summary: 'Delete one owner attribute (alias).' } satisfies Contract;
 
 /**
- * Ready Hono app answering DELETE /me/atributos/:clave.
+ * Compat alias answering 308 to DELETE /me/atributos/:clave.
  * Mount it with `app.route('/', deleteAttributeAlias)`.
  */
-export const deleteAttributeAlias = defineEndpoint(DeleteAttributeAliasContract, async (ctx) => {
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return removeAttribute(ctx.user.userId, String(ctx.params['clave']));
-});
+export const deleteAttributeAlias = aliasRedirect(DeleteAttributeAliasContract, '/cuenta/atributos/:clave');

@@ -8,6 +8,7 @@ import { UsernameSchema } from '../../../contracts/index.ts';
 import { optionalUser } from '../../middleware/auth.ts';
 import { publicProfileOf } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
+import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 
 const UsernameParams = v.object({ username: UsernameSchema });
@@ -41,11 +42,7 @@ export const getPublicProfile = defineEndpoint(GetPublicProfileContract, async (
 export const GetPublicProfileAliasContract = { ...GetPublicProfileContract, path: '/users/:username', summary: 'Read the public profile of a user (alias).' } satisfies Contract;
 
 /**
- * Ready Hono app answering GET /users/:username.
+ * Compat alias answering 308 to GET /users/:username.
  * Mount it with `app.route('/', getPublicProfileAlias)`.
  */
-export const getPublicProfileAlias = defineEndpoint(GetPublicProfileAliasContract, async (ctx, c) => {
-	let viewer: string | null = null;
-	try { viewer = (await optionalUser(c))?.userId ?? null; } catch { viewer = null; }
-	return publicProfileOf(String(ctx.params['username']), viewer);
-});
+export const getPublicProfileAlias = aliasRedirect(GetPublicProfileAliasContract, '/usuarios/:username/perfil');
