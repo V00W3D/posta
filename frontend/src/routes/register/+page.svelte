@@ -58,6 +58,12 @@
 	let sugerencia = $state('');
 	/** Id del goto diferido tras el éxito (se limpia en onDestroy). */
 	let gotoId: ReturnType<typeof setTimeout> | null = null;
+
+	/** Quien ya tiene sesión no se registra de nuevo: va al feed (igual que /login).
+	 * Se exime el éxito recién creado: esos 1200ms pertenecen al goto a /verify. */
+	$effect(() => {
+		if (!exito && session.isReady() && session.isAuthenticated()) void goto('/feed');
+	});
 	onDestroy(() => {
 		if (gotoId !== null) clearTimeout(gotoId);
 	});
@@ -220,7 +226,10 @@
 			// y rebota a /login. Se hidrata antes de navegar.
 			await session.refresh();
 			if (gotoId !== null) clearTimeout(gotoId);
-			gotoId = setTimeout(() => goto('/verify'), 1200);
+			// Proposito: /verify precarga el destino desde ?email=; sin esto el
+			// usuario recien registrado debia reescribir su email para pedir el codigo.
+			const targetVerify = `/verify?email=${encodeURIComponent(email.trim())}`;
+			gotoId = setTimeout(() => goto(targetVerify), 1200);
 		} catch (e) {
 			// El formulario conserva lo escrito: solo se marcan errores, nunca se limpia.
 			const r = describirErrorRegistro(e);
