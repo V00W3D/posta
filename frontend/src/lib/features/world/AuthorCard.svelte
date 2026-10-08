@@ -250,7 +250,8 @@ const btnReal = 'h-12 w-12 border border-ink-400 bg-paper-raised hover:bg-ink-10
 						{:else}
 							<IconButton icon="Heart" tamano={20} extra={btnReal} bg="var(--color-danger)" color="var(--color-paper)" label="Pareja (tocá para terminar)" onclick={togglePartner} />
 						{/if}
-						{#if tie.lazo === 'mejores' || tie.pareja === 'pendiente'}
+						{#if tie.lazo === 'mejores' || tie.pareja === 'pendiente' || tie.askPartner}
+							<!-- Solo con lazo mejores: un seguidor nunca ve el corazón. -->
 							<IconButton icon="Heart" tamano={20} extra={btnReal} bg={tie.pareja === 'pendiente' || tie.askPartner ? 'var(--color-danger)' : undefined} color={tie.pareja === 'pendiente' || tie.askPartner ? 'var(--color-paper)' : 'var(--color-ink-900)'} label={tie.askPartner ? 'Aceptar pareja' : tie.pareja === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Pedir pareja'} onclick={togglePartner} />
 						{/if}
 					{:else}
