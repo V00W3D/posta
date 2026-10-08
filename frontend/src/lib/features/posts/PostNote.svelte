@@ -28,6 +28,7 @@ import { imageUrls, firstLine } from '$lib/contracts/doc';
 	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
 	import { formatNumber } from '$lib/utils/format';
 	import type { Post } from '$lib/domain/post';
+	import type { ReactionProps } from '$lib/features/posts/reaction-props';
 	import type { Snippet } from 'svelte';
 
 	type Row = {
@@ -65,13 +66,7 @@ import { imageUrls, firstLine } from '$lib/contracts/doc';
 		mostrarDisponible?: boolean;
 		onAuthor?: () => void;
 		onOpen?: () => void;
-		reactionCounts?: Record<string, number>;
-		reactionMine?: string[];
-		reactionReactors?: Record<string, { username: string; created_at: string }[]> | null;
-		reactionPostId?: string | null;
-		onToggleReaction?: (emoji: string) => void;
-		onComentarios?: () => void;
-	};
+	} & ReactionProps;
 
 	let {
 		post,

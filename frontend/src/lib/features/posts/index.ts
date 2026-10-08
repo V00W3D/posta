@@ -7,6 +7,8 @@ export { shareUrl, copiarAlPortapapeles } from './share';
 export { postsApi, responsesApi, reactionsApi, seenApi, messageApi } from './api';
 export { watchSeen, SEEN_DWELL_MS } from './seenObserver';
 export { createReactions } from './reaction-state.svelte';
+/** Props y mapa de reacciones compartidos (puerta de la feature). */
+export type { ReactionProps, Reactors } from './reaction-props';
 export { default as PostNote } from './PostNote.svelte';
 export { default as ReportModal } from './ReportModal.svelte';
 export { default as ReactionBar } from './ReactionBar.svelte';

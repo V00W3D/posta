@@ -8,6 +8,7 @@ MAIN OPERATION: Ninguna propia; toggles y navegación salen por callbacks.
 	import ReactionBar from '$lib/features/posts/ReactionBar.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import type { Post } from '$lib/domain/post';
+	import type { ReactionProps } from '$lib/features/posts/reaction-props';
 
 	type Props = {
 		post: Post;
@@ -16,13 +17,7 @@ MAIN OPERATION: Ninguna propia; toggles y navegación salen por callbacks.
 		myResponses?: string[];
 		verbLabels?: (t: string) => string;
 		isMine?: boolean;
-		reactionCounts?: Record<string, number>;
-		reactionMine?: string[];
-		reactionReactors?: Record<string, { username: string; created_at: string }[]> | null;
-		reactionPostId?: string | null;
-		onToggleReaction?: (emoji: string) => void;
-		onComentarios?: () => void;
-	};
+	} & ReactionProps;
 
 	let {
 		post,

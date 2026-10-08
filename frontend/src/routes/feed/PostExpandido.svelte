@@ -16,7 +16,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import { goto } from '$app/navigation';
 	import { createResource } from '$lib/core/async.svelte';
 	import { postsApi, responsesApi, reactionsApi, seenApi } from '$lib/features/posts/api';
-	import { createReactions } from '$lib/features/posts';
+	import { createReactions, type Reactors } from '$lib/features/posts';
 	import { watchSeen } from '$lib/features/posts/seenObserver';
 	import SeenViewers from '$lib/features/posts/SeenViewers.svelte';
 	import { VERB_LABELS, verboResolver, verbsForPost } from '$lib/domain/post';
@@ -68,7 +68,7 @@ import { AuthorCard } from '$lib/features/world';
 	});
 	const reactionCounts = $derived(reacciones.counts());
 	const reactionMine = $derived(reacciones.mias());
-	let reactors = $state<Record<string, { username: string; created_at: string }[]> | null>(null);
+	let reactors = $state<Reactors | null>(null);
 	let viewers = $state<string[] | null>(null);
 	let detailSection = $state<HTMLElement | null>(null);
 	let reportRef = $state<{ abrir: () => void } | null>(null);

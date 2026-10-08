@@ -10,7 +10,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	 * @description Adaptador fino: estado y acciones del feed sobre `Posta`.
 	 */
 	import { goto } from '$app/navigation';
-	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen, createReactions } from '$lib/features/posts';
+	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen, createReactions, type Reactors } from '$lib/features/posts';
 		import { cardDate } from '$lib/utils/format';
 	import { saveScroll } from '$lib/utils/scroll';
 	import { shareUrl } from '$lib/features/posts';
@@ -52,7 +52,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	);
 	const reactionCounts = $derived(reacciones.counts());
 	const reactionMine = $derived(reacciones.mias());
-	let reactors = $state<Record<string, { username: string; created_at: string }[]> | null>(null);
+	let reactors = $state<Reactors | null>(null);
 	let viewers = $state<string[] | null>(null);
 	let card = $state<HTMLElement | null>(null);
 	let reportModal = $state(false);
