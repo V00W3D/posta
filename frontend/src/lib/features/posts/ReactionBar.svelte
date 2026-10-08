@@ -20,7 +20,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import { REACTION_EMOJIS } from '$lib/contracts/reacciones';
-	import { EMOJI_CATEGORIES } from '$lib/contracts/all-emojis';
+	import type { CategoryEmoji } from '$lib/contracts/all-emojis';
 	import ReactionDetail from '$lib/features/posts/ReactionDetail.svelte';
 
 	type Props = {
@@ -41,9 +41,11 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	const HOLD_MS = 400;
 	let open = $state(false);
 	let showAll = $state(false);
-	let category = $state(EMOJI_CATEGORIES[0].id);
+	// Catálogo completo (3k líneas generadas): solo se baja al abrir el modal.
+	let catalog = $state<readonly CategoryEmoji[] | null>(null);
+	let category = $state('');
 	const currentCategory = $derived(
-		EMOJI_CATEGORIES.find((c) => c.id === category) ?? EMOJI_CATEGORIES[0]
+		catalog?.find((c) => c.id === category) ?? catalog?.[0] ?? null
 	);
 	const MAX_CIRCULOS = 5;
 	const emojisConteo = $derived(Object.entries(counts).filter(([, c]) => (c ?? 0) > 0));
@@ -88,9 +90,13 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		showAll = false;
 		onToggle?.(emoji);
 	};
-	const openModal = (): void => {
+	const openModal = async (): Promise<void> => {
 		closePopup();
-		category = EMOJI_CATEGORIES[0].id;
+		if (catalog === null) {
+			const mod = await import('$lib/contracts/all-emojis');
+			catalog = mod.EMOJI_CATEGORIES;
+		}
+		category = catalog[0].id;
 		showAll = true;
 	};
 	const onKey = (e: KeyboardEvent): void => {
@@ -266,8 +272,11 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 {/if}
 <ReactionDetail bind:this={detailRef} {postId} {loadDetail} {reactors} {counts} />
 <Modal bind:open={showAll} title="Elegí tu reacción">
+	{#if catalog === null || currentCategory === null}
+		<p class="mb-2 text-caption text-ink-600">Cargando emojis…</p>
+	{:else}
 	<div class="categorias" role="tablist" aria-label="Categorías de emojis">
-		{#each EMOJI_CATEGORIES as cat (cat.id)}
+		{#each catalog as cat (cat.id)}
 			<button
 				type="button"
 				role="tab"
@@ -290,6 +299,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 			><span aria-hidden="true">{emoji}</span></button>
 		{/each}
 	</div>
+	{/if}
 </Modal>
 
 <style>
