@@ -359,6 +359,12 @@ export type Partner = 'nada' | 'pendiente' | 'pareja';
 /** Umbrales del score de admiración (interacciones de 90 días). */
 const THRESHOLD_ADMIRER = 5;
 const THRESHOLD_FANATIC = 20;
+/** Peso fijo por interacción para la admiración (REL-03). */
+const WEIGHT_POST_REACTION = 1;
+/** Peso fijo por interacción para la admiración (REL-03). */
+const WEIGHT_MESSAGE_REACTION = 1;
+/** Peso fijo por interacción para la admiración (REL-03). */
+const WEIGHT_COMMENT = 3;
 
 /**
  * Score de admiración A→B: reacciones en postas de B + reacciones en
@@ -386,7 +392,7 @@ export const admirationOf = async (fromId: string, toId: string): Promise<Admira
 		.select({ n: count() })
 		.from(postMessages)
 		.where(and(eq(postMessages.authorId, fromId), eq(postMessages.contextType, 'posta'), inArray(postMessages.contextId, bPosts), gt(postMessages.createdAt, since)));
-	const score = Number(inPosts[0]?.n ?? 0) + Number(inMessages[0]?.n ?? 0) + Number(comentarios[0]?.n ?? 0);
+	const score = Number(inPosts[0]?.n ?? 0) * WEIGHT_POST_REACTION + Number(inMessages[0]?.n ?? 0) * WEIGHT_MESSAGE_REACTION + Number(comentarios[0]?.n ?? 0) * WEIGHT_COMMENT;
 	if (score >= THRESHOLD_FANATIC) return 'fanatico';
 	if (score >= THRESHOLD_ADMIRER) return 'admirador';
 	return 'seguidor';
@@ -396,7 +402,8 @@ export const admirationOf = async (fromId: string, toId: string): Promise<Admira
  * Pide un lazo bilateral (REL-02): inserta pendiente; si ya existe el pedido
  * en sentido contrario, ambos pasan a aceptado, se avisa una sola vez y se
  * borra el seguir en ambos sentidos (ya no son seguidores, son su x).
- * Mejores requiere amistad aceptada en ambos sentidos.
+ * Mejores requiere amistad aceptada en ambos sentidos; pareja requiere
+ * mejores aceptados en ambos sentidos (cadena estricta REL-03).
  * @param bond Lazo pedido (amistad, mejor o pareja).
  * @param originId Quien pide.
  * @param username Destino por nombre.
@@ -408,15 +415,16 @@ export const requestBond = async (bond: BondKind, originId: string, username: st
 	const target = await targetByUsername(username);
 	if (target.id === originId) throw new HTTPException(400, { message: 'Datos inválidos: no podés pedirte a vos mismo' });
 	if (await blockedBetween(originId, target.id)) throw new HTTPException(404, { message: 'No encontrado' });
-	if (bond === 'mejor') {
+	if (bond === 'mejor' || bond === 'pareja') {
+		const need = bond === 'mejor' ? 'amistad' : 'mejor';
 		const previa = await orm()
 			.select({ id: links.id })
 			.from(links)
 			.where(or(
-				and(eq(links.originId, originId), eq(links.destinationId, target.id), eq(links.type, 'amistad'), eq(links.status, 'aceptado')),
-				and(eq(links.originId, target.id), eq(links.destinationId, originId), eq(links.type, 'amistad'), eq(links.status, 'aceptado'))
+				and(eq(links.originId, originId), eq(links.destinationId, target.id), eq(links.type, need), eq(links.status, 'aceptado')),
+				and(eq(links.originId, target.id), eq(links.destinationId, originId), eq(links.type, need), eq(links.status, 'aceptado'))
 			));
-		if (previa.length < 2) throw new HTTPException(400, { message: 'Datos inválidos: primero sean amigos' });
+		if (previa.length < 2) throw new HTTPException(400, { message: bond === 'mejor' ? 'Datos inválidos: primero sean amigos' : 'Datos inválidos: primero sean mejores amigos' });
 	}
 	await orm().insert(links).values({ originId: originId, destinationId: target.id, type: bond, status: 'pendiente' }).onConflictDoNothing();
 	const vuelta = await orm()

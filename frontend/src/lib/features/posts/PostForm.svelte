@@ -1193,11 +1193,6 @@
 		else if (excluidos.length < 50) excluidos = [...excluidos, username];
 	}
 
-	// Propósito: un solo botón recorre los 4 niveles en orden.
-	const ciclarVisibilidad = () => {
-		const i = VISIBILIDADES.findIndex((o) => o.value === visibilidad);
-		elegirVisibilidad(VISIBILIDADES[(i + 1) % VISIBILIDADES.length].value);
-	}
 	const visibilidadActual = (): { label: string; icon: string } =>
 		VISIBILIDADES.find((o) => o.value === visibilidad) ?? VISIBILIDADES[0];
 
@@ -1424,19 +1419,29 @@
 </script>
 
 <form id="posta-form" onsubmit={publish} class="space-y-5">
-	<!-- 1 · Quién la ve: un botón recorre los 4 niveles -->
+	<!-- 1 · Quién la ve: grilla de 7 niveles con icono y color -->
 	<fieldset>
 		<legend class="type-kicker mb-2">Quién la ve</legend>
-		<button
-			type="button"
-			onclick={ciclarVisibilidad}
-			title="Tocá para cambiar quién la ve"
-			aria-label={`Quién la ve: ${visibilidadActual().label}. Tocá para cambiar.`}
-			class="flex min-h-[48px] items-center gap-2 border border-ink-900 bg-ink-900 px-4 text-body font-semibold text-paper"
-		>
-			<Icon name={visibilidadActual().icon as 'Earth'} tamano={20} decorativo />
-			{visibilidadActual().label}
-		</button>
+		<div class="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Quién la ve">
+			{#each VISIBILIDADES as o (o.value)}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={visibilidad === o.value}
+					title={o.label}
+					onclick={() => elegirVisibilidad(o.value)}
+					class="flex flex-col items-center gap-1 border px-1 py-2 transition-all active:scale-95 {visibilidad === o.value ? 'border-ink-900 bg-paper-raised' : 'border-ink-200 bg-paper'}"
+				>
+					<span
+						class="flex h-10 w-10 items-center justify-center"
+						style="background: {visibilidad === o.value ? o.color : o.soft}; color: {visibilidad === o.value ? 'var(--color-paper)' : o.color};"
+					>
+						<Icon name={o.icon} tamano={20} decorativo />
+					</span>
+					<span class="text-caption {visibilidad === o.value ? 'font-bold text-ink-900' : 'text-ink-600'}">{o.label}</span>
+				</button>
+			{/each}
+		</div>
 		{#if visibilidad === 'grupo'}
 			<div class="mt-2 border border-ink-300" role="radiogroup" aria-label="A qué grupo">
 				{#if loadingGroups}

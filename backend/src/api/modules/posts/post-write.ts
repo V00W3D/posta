@@ -183,7 +183,7 @@ const validatePricePlace = (nombre: string, v: unknown): string | null => {
 /**
  * Niveles de visibilidad de postas (lista única de PRIV-01).
  */
-export const VISIBILIDADES = ['publica', 'seguidores', 'cercanos', 'grupo', 'personalizada', 'solo_yo'] as const;
+export const VISIBILIDADES = ['publica', 'seguidores', 'cercanos', 'grupo', 'personalizada', 'solo_yo', 'amigos', 'mejores', 'pareja'] as const;
 
 // Propósito: validar el nivel al crear/editar; si falla, 400 con campo.
 // PRIV-02 no existe: sin ajustes → default publica (comentario, no lectura).
@@ -197,7 +197,7 @@ export const VISIBILIDADES = ['publica', 'seguidores', 'cercanos', 'grupo', 'per
 export const validateVisibility = (v: unknown): string => {
 	const s = typeof v === 'string' ? v.trim() : '';
 	if (!(VISIBILIDADES as readonly string[]).includes(s))
-		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: vale publica, seguidores, cercanos, grupo, personalizada o solo_yo', cause: { field: 'visibilidad' } });
+		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: vale publica, seguidores, cercanos, grupo, personalizada, solo_yo, amigos, mejores o pareja', cause: { field: 'visibilidad' } });
 	return s;
 }
 

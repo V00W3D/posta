@@ -49,6 +49,9 @@ export const visibleTo = (viewer: Viewer | string | null): SQL => {
 		OR "postas"."visibilidad" = 'cercanos' AND EXISTS (SELECT 1 FROM "vinculos" WHERE "vinculos"."origen_id" = ${v} AND "vinculos"."destino_id" = "postas"."author_id" AND "vinculos"."tipo" = 'cercano')
 		OR "postas"."visibilidad" = 'grupo' AND "postas"."grupo_id" IS NOT NULL AND EXISTS (SELECT 1 FROM "grupo_miembros" WHERE "grupo_miembros"."grupo_id" = "postas"."grupo_id" AND "grupo_miembros"."user_id" = ${v} AND "grupo_miembros"."estado" = 'activo')
 		OR "postas"."visibilidad" = 'personalizada' AND EXISTS (SELECT 1 FROM "vinculos" WHERE "vinculos"."origen_id" = ${v} AND "vinculos"."destino_id" = "postas"."author_id" AND "vinculos"."tipo" = 'sigue' AND "vinculos"."estado" = 'aceptado') AND NOT EXISTS (SELECT 1 FROM "post_ocultos" WHERE "post_ocultos"."post_id" = "postas"."id" AND "post_ocultos"."user_id" = ${v})
+		OR "postas"."visibilidad" = 'amigos' AND EXISTS (SELECT 1 FROM "vinculos" WHERE "vinculos"."origen_id" = ${v} AND "vinculos"."destino_id" = "postas"."author_id" AND "vinculos"."tipo" = 'amistad' AND "vinculos"."estado" = 'aceptado')
+		OR "postas"."visibilidad" = 'mejores' AND EXISTS (SELECT 1 FROM "vinculos" WHERE "vinculos"."origen_id" = ${v} AND "vinculos"."destino_id" = "postas"."author_id" AND "vinculos"."tipo" = 'mejor' AND "vinculos"."estado" = 'aceptado')
+		OR "postas"."visibilidad" = 'pareja' AND EXISTS (SELECT 1 FROM "vinculos" WHERE "vinculos"."origen_id" = ${v} AND "vinculos"."destino_id" = "postas"."author_id" AND "vinculos"."tipo" = 'pareja' AND "vinculos"."estado" = 'aceptado')
 	)`;
 }
 
@@ -128,6 +131,9 @@ export const canSee = async (
 	}
 	if (visibilidad === 'seguidores') return await isFollower(id, resource.authorId);
 	if (visibilidad === 'cercanos') return await isClose(id, resource.authorId);
+	if (visibilidad === 'amigos') return await isBond(id, resource.authorId, 'amistad');
+	if (visibilidad === 'mejores') return await isBond(id, resource.authorId, 'mejor');
+	if (visibilidad === 'pareja') return await isBond(id, resource.authorId, 'pareja');
 	return false;
 }
 
@@ -144,6 +150,23 @@ export const isFollower = async (viewerId: string, authorId: string): Promise<bo
 		.select({ id: links.id })
 		.from(links)
 		.where(and(eq(links.originId, viewerId), eq(links.destinationId, authorId), eq(links.type, 'sigue'), eq(links.status, 'aceptado')))
+		.limit(1);
+	return Boolean(rows[0]);
+}
+
+/**
+ * Dice si el visor tiene un lazo aceptado hacia el autor (amistad, mejor o pareja).
+ * @param viewerId Id del visor. @param authorId Id del autor. @param bond Lazo (amistad, mejor o pareja). @returns True si el lazo está aceptado (o es él mismo).
+ */
+export const isBond = async (viewerId: string, authorId: string, bond: 'amistad' | 'mejor' | 'pareja'): Promise<boolean> => {
+	if (viewerId === authorId) return true;
+	const { orm } = await import('../db.ts');
+	const { links } = await import('../schema.ts');
+	const { and, eq } = await import('drizzle-orm');
+	const rows = await orm()
+		.select({ id: links.id })
+		.from(links)
+		.where(and(eq(links.originId, viewerId), eq(links.destinationId, authorId), eq(links.type, bond), eq(links.status, 'aceptado')))
 		.limit(1);
 	return Boolean(rows[0]);
 }

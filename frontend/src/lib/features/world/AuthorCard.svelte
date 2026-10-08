@@ -18,6 +18,7 @@ import { ReportModal as ReportPersonModal } from '$lib/features/posts';
 import Modal from '$lib/design-system/primitives/Modal.svelte';
 import Button from '$lib/design-system/primitives/Button.svelte';
 import Avatar from '$lib/design-system/primitives/Avatar.svelte';
+import Icon from '$lib/design-system/primitives/Icon.svelte';
 
 type Props = {
 	username: string;
@@ -138,34 +139,36 @@ const goProfile = () => {
 			<div class="flex items-center gap-3">
 				<Avatar username={profile.username} fotoUrl={profile.foto_url} tamano={64} />
 				<div class="min-w-0">
-					<p class="truncate text-body font-bold text-ink-900">
+					<p class="font-display truncate text-display-sm font-semibold text-ink-900">
 						{profile.nombre ?? `@${profile.username}`}
 					</p>
 					<p class="truncate text-caption text-ink-600">@{profile.username}</p>
 					{#if tie && !isOwn}
-						<div class="mt-1 flex flex-wrap gap-1" aria-label="Vínculo">
-							{#if tie.lazo === 'pareja'}
-								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">Es tu pareja</span>
-							{:else if tie.lazo === 'mejores'}
-								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">Es tu mejor amigo</span>
-							{:else if tie.lazo === 'amigos'}
-								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">Es tu amigo</span>
+						{@const lvl = tie.lazo === 'pareja' ? 3 : tie.lazo === 'mejores' ? 2 : tie.lazo === 'amigos' ? 1 : 0}
+						<div class="mt-2 flex items-center gap-1" aria-label="Cadena">
+							{#each [{ icon: 'HandHeart', color: 'var(--color-success-soft)', ink: 'var(--color-success)' }, { icon: 'BadgeCheck', color: 'var(--color-warning-soft)', ink: 'var(--color-warning)' }, { icon: 'Heart', color: 'var(--color-danger-soft)', ink: 'var(--color-danger)' }] as s, i (s.icon)}
+								{#if i > 0}<span class="h-px w-4 {lvl >= i + 1 ? '' : 'opacity-40'}" style="background: {lvl >= i + 1 ? 'var(--color-ink-900)' : 'var(--color-ink-300)'}"></span>{/if}
+								<span
+									class="flex h-9 w-9 items-center justify-center"
+									style="background: {lvl >= i + 1 ? s.color : 'var(--color-ink-100)'}; color: {lvl >= i + 1 ? s.ink : 'var(--color-ink-400)'};"
+								>
+									<Icon name={s.icon as 'Heart'} tamano={20} decorativo />
+								</span>
+							{/each}
+							{#if lvl > 0}
+								<span class="ml-1 text-caption font-bold text-ink-900">
+									{lvl === 3 ? 'Pareja' : lvl === 2 ? 'Mejores' : 'Amigos'}
+								</span>
 							{:else if tie.pidenAmistad}
-								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">Te pidió amistad</span>
-							{:else if tie.amistad === 'pendiente'}
-								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">Pedido enviado</span>
-							{:else if tie.estado === 'pendiente'}
-								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">Solicitud pendiente</span>
-							{/if}
-							{#if tie.admiracion === 'fanatico'}
-								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption text-ink-700">Lo seguís como fanático</span>
+								<span class="ml-1 text-caption font-bold text-ink-900">Te pidió amistad</span>
+							{:else if tie.amistad === 'pendiente' || tie.best === 'pendiente' || tie.pareja === 'pendiente'}
+								<span class="ml-1 text-caption font-bold text-ink-900">Pedido enviado</span>
+							{:else if tie.admiracion === 'fanatico'}
+								<span class="ml-1 text-caption font-bold text-ink-900">Fanático</span>
 							{:else if tie.admiracion === 'admirador'}
-								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption text-ink-700">Lo seguís como admirador</span>
-							{/if}
-							{#if tie.suAdmiracion === 'fanatico'}
-								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption text-ink-700">Te sigue como fanático</span>
-							{:else if tie.suAdmiracion === 'admirador'}
-								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption text-ink-700">Te sigue como admirador</span>
+								<span class="ml-1 text-caption font-bold text-ink-900">Admirador</span>
+							{:else if tie.estado === 'sigue'}
+								<span class="ml-1 text-caption font-bold text-ink-900">Seguidor</span>
 							{/if}
 						</div>
 					{/if}
@@ -208,7 +211,7 @@ const goProfile = () => {
 						{:else}
 							<Button variant="ghost" disabled={busy} onclick={togglePartner}>Terminar</Button>
 						{/if}
-						{#if tie.lazo !== 'pareja'}
+						{#if tie.lazo === 'mejores' || tie.pareja === 'pendiente'}
 							<Button variant="ghost" disabled={busy} onclick={togglePartner}>
 								{tie.pareja === 'pendiente' ? 'Cancelar pedido' : 'Pedir pareja'}
 							</Button>
