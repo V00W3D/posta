@@ -86,6 +86,16 @@
 		}
 	}
 
+	// Propósito: tras seguir/dejar de seguir, los contadores se releen sin
+	// flash de carga (el botón ya gestiona su propio estado).
+	const refreshCounts = async () => {
+		try {
+			perfil = await worldApi.perfilDe(username);
+		} catch {
+		/* se mantiene el perfil visible; el contador se corrige al recargar */
+	}
+	};
+
 	// Propósito: las postas del autor salen de buscarPostas (?autor=) paginado.
 	const loadPosts = async () => {
 		loadingPosts = true;
@@ -211,7 +221,7 @@
 						<p class="mt-4 text-6xl" aria-hidden="true"><Icon name="Lock" tamano={24} /></p>
 						<p class="mt-2 text-body text-ink-700">Esta cuenta es privada. Seguila para ver sus postas.</p>
 						<div class="mt-4 flex justify-center">
-							<BotonSeguir username={perfil.username} />
+							<BotonSeguir username={perfil.username} onChange={() => void refreshCounts()} />
 						</div>
 					</section>
 				{:else}
@@ -356,7 +366,7 @@
 								<Button variant="brand" onclick={() => goto('/ajustes')}>Editar perfil</Button>
 							{:else}
 								<div class="grid grid-cols-2 gap-2">
-									<BotonSeguir username={perfil.username} />
+									<BotonSeguir username={perfil.username} onChange={() => void refreshCounts()} />
 									<Button variant="ghost" onclick={irAMensaje}>Mensaje</Button>
 								</div>
 							{/if}

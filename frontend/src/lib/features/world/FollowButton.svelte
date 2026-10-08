@@ -3,8 +3,8 @@
  * @component BotonSeguir
  * @description Botón Seguir/Siguiendo/Solicitado + Dejar de seguir para un perfil.
  * @prop {string} username - Dueño del perfil.
+ * @prop {() => void} [onChange] - Aviso tras seguir/dejar (para releer contadores).
  */
-import { onMount } from 'svelte';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import { worldApi } from '$lib/features/world/api';
@@ -14,9 +14,10 @@ import Button from '$lib/design-system/primitives/Button.svelte';
 
 type Props = {
 	username: string;
+	onChange?: () => void;
 };
 
-let { username }: Props = $props();
+let { username, onChange }: Props = $props();
 
 let status = $state('ninguno');
 let bond = $state('nada');
@@ -67,12 +68,17 @@ const alternar = async () => {
 			status = v.estado;
 			bond = v.lazo;
 		}
+		onChange?.();
 	} finally {
 		enviando = false;
 	}
 }
 
-onMount(() => void cargar());
+// Proposito: espera a que la sesion este lista (CA-UI-14 carrera onMount):
+// en frio el store arranca no-autenticado hasta que el layout refresca.
+$effect(() => {
+	if (!session.isLoading()) void cargar();
+});
 </script>
 
 {#if !esPropio}
