@@ -263,7 +263,8 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		pedirAction({
 			titulo: `${etiqueta} — ${objectLabel(g.objeto_tipo)}`,
 			consecuencia: `Se cierran los ${g.n_reportes} reportes de este contenido. Motivos: ${g.motivos.join(', ')}.`,
-			pideMotivo: destructiva,
+			// MOD-03: el backend exige motivo en toda acción, incluido descartar.
+			pideMotivo: true,
 			okLabel: etiqueta,
 			danger: destructiva,
 			muestraDias: action === 'suspender',
