@@ -70,6 +70,8 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 
 	let usuarios = $state<AdminUserRow[]>([]);
 	let groups = $state<GrupoModeracion[]>([]);
+	// Total real de la cola: el tab lo muestra aunque no esté cargado ni filtrado.
+	let totalReports = $state<number | null>(null);
 	let auditoria = $state<AuditoriaRow[]>([]);
 	let loading = $state(false);
 	let error = $state<string | null>(null);
@@ -132,6 +134,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 				hayMas = usuarios.length === byPage;
 			} else if (pestana === 'reportes') {
 				const todos = await adminApi.colaModeracion();
+				totalReports = todos.length;
 				const query = q.trim().toLowerCase();
 				groups = query
 					? todos.filter(
@@ -310,7 +313,15 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	// Carga reactiva: al montar y si la sesión resuelve después (un onMount
 	// de un solo disparo pierde esa carrera y deja el panel colgado).
 	$effect(() => {
-		if (session.isReady() && session.isAuthenticated()) cargar();
+		if (session.isReady() && session.isAuthenticated()) {
+			cargar();
+			// El contador del tab no espera a visitar Reportes (un GET liviano).
+			if (pestana !== 'reportes')
+				adminApi.colaModeracion().then(
+					(t) => (totalReports = t.length),
+					() => {}
+				);
+		}
 	});
 </script>
 
@@ -325,7 +336,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		<Tabs
 			tabs={[
 				{ id: 'usuarios', etiqueta: 'Usuarios' },
-				{ id: 'reportes', etiqueta: `Reportes (${groups.length})` },
+				{ id: 'reportes', etiqueta: totalReports === null ? 'Reportes' : `Reportes (${totalReports})` },
 				{ id: 'auditoria', etiqueta: 'Auditoría' }
 			]}
 			activa={pestana}
