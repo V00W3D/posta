@@ -358,7 +358,9 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	</div>
 
 	<div class="mt-6 flex flex-col gap-6 lg:flex-row">
-		<!-- CI: filtros verticales de 220 px (hoja en celular) -->
+		<!-- CI: filtros verticales de 220 px (hoja en celular). En reportes no hay
+		 * filtros: el buscador de arriba alcanza, así que la tarjeta se oculta. -->
+		{#if pestana !== 'reportes'}
 		<details class="border border-ink-200 bg-paper-raised lg:w-[220px] lg:shrink-0 lg:open">
 			<summary class="cursor-pointer px-4 py-2 text-body font-medium text-ink-900 lg:hidden">Filtros</summary>
 			<div class="flex flex-col gap-3 px-4 py-3">
@@ -421,6 +423,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 				</div>
 			</div>
 		</details>
+		{/if}
 
 		<!-- CC: tabla central -->
 		<div class="min-w-0 flex-1">
@@ -541,7 +544,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 										onkeydown={(e) => teclaTabla(e, groups.length)}
 									>
 										<td class="px-3 py-2 text-ink-900">{objectLabel(g.objeto_tipo)} · {g.objeto_id.slice(0, 8)}</td>
-										<td class="px-3 py-2 text-ink-700">{g.reports[0]?.details ?? g.reports[0]?.motivo ?? '—'}</td>
+										<td class="px-3 py-2 text-ink-700">{g.reports[0]?.details ?? '—'}</td>
 										<td class="px-3 py-2 text-ink-700">{g.motivos[0] ?? '—'}</td>
 										<td class="px-3 py-2 text-ink-700">{g.n_reportes}</td>
 										<td class="px-3 py-2 text-ink-600">{g.reports[0]?.createdAt ? safeFormatDate(g.reports[0].createdAt ?? '') : '—'}</td>
