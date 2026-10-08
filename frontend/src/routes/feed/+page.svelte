@@ -435,15 +435,4 @@ import { firstLine } from '$lib/contracts/doc';
 		background: var(--color-paper-raised);
 		padding: 12px;
 	}
-	.skel-foto, .skel-lin {
-		background: linear-gradient(90deg, var(--color-ink-200) 25%, var(--color-ink-100) 50%, var(--color-ink-200) 75%);
-		background-size: 200% 100%;
-		animation: skel-pulso 1.2s ease-in-out infinite;
-	}
-	.skel-foto { aspect-ratio: 4 / 3; }
-	.skel-lin { height: 12px; margin-top: 8px; }
-	.skel-lin.corta { width: 70%; }
-	@media (prefers-reduced-motion: reduce) {
-		.skel-foto, .skel-lin { animation: none; }
-	}
 </style>
