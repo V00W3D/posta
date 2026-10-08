@@ -15,7 +15,6 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	 *   completa. Cada modal destructivo pide motivo y muestra qué actor queda
 	 *   en la auditoría. Se carga diferido: solo el admin recibe este bundle.
 	 */
-	import { onMount } from 'svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import { page } from '$app/stores';
@@ -307,7 +306,11 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 				: 'La auditoría se filtra abajo'
 	);
 
-	onMount(cargar);
+	// Carga reactiva: al montar y si la sesión resuelve después (un onMount
+	// de un solo disparo pierde esa carrera y deja el panel colgado).
+	$effect(() => {
+		if (session.isReady() && session.isAuthenticated()) cargar();
+	});
 </script>
 
 <svelte:head><title>Administración — Posta</title></svelte:head>
@@ -422,8 +425,9 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 				</div>
 			{:else if pestana === 'usuarios'}
 				<EstadoVista
-					cargando={false}
-					error={null}
+					cargando={loading}
+					error={error}
+					onreintentar={() => cargar()}
 					vacio={visibles.length === 0}
 					titleVacio="Nada que revisar. Buen trabajo."
 					textVacio="No hay usuarios con esos filtros."
@@ -497,8 +501,9 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 				</EstadoVista>
 			{:else if pestana === 'reportes'}
 				<EstadoVista
-					cargando={false}
-					error={null}
+					cargando={loading}
+					error={error}
+					onreintentar={() => cargar()}
 					vacio={groups.length === 0}
 					titleVacio="Nada que revisar. Buen trabajo."
 					textVacio="No hay reportes pendientes."
@@ -524,10 +529,10 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 										onkeydown={(e) => teclaTabla(e, groups.length)}
 									>
 										<td class="px-3 py-2 text-ink-900">{objectLabel(g.objeto_tipo)} · {g.objeto_id.slice(0, 8)}</td>
-										<td class="px-3 py-2 text-ink-700">{g.reportes[0]?.detalle ?? g.reportes[0]?.motivo ?? '—'}</td>
+										<td class="px-3 py-2 text-ink-700">{g.reports[0]?.details ?? g.reports[0]?.motivo ?? '—'}</td>
 										<td class="px-3 py-2 text-ink-700">{g.motivos[0] ?? '—'}</td>
 										<td class="px-3 py-2 text-ink-700">{g.n_reportes}</td>
-										<td class="px-3 py-2 text-ink-600">{g.reportes[0]?.createdAt ? safeFormatDate(g.reportes[0].createdAt ?? '') : '—'}</td>
+										<td class="px-3 py-2 text-ink-600">{g.reports[0]?.createdAt ? safeFormatDate(g.reports[0].createdAt ?? '') : '—'}</td>
 									</tr>
 								{/each}
 							</tbody>
@@ -550,8 +555,9 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 				</EstadoVista>
 			{:else}
 				<EstadoVista
-					cargando={false}
-					error={null}
+					cargando={loading}
+					error={error}
+					onreintentar={() => cargar()}
 					vacio={auditoria.length === 0}
 					titleVacio="Nada que revisar. Buen trabajo."
 					textVacio="No hay registros de auditoría con esos filtros."
@@ -681,9 +687,9 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 							: ''}
 					</p>
 					<ul class="mt-3 flex flex-col gap-2">
-						{#each g.reportes as r, i (i)}
+						{#each g.reports as r, i (i)}
 							<li class="border border-ink-200 px-3 py-2 text-caption text-ink-700">
-								{r.motivo}{r.detalle ? ` — ${r.detalle}` : ''}{r.createdAt ? ` · ${safeFormatDate(r.createdAt)}` : ''}
+								{r.motivo}{r.details ? ` — ${r.details}` : ''}{r.createdAt ? ` · ${safeFormatDate(r.createdAt)}` : ''}
 							</li>
 						{/each}
 					</ul>

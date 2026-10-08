@@ -129,7 +129,7 @@ export type GrupoModeracion = {
 	objeto_id: string;
 	n_reportes: number;
 	motivos: string[];
-	reportes: { motivo: string; detalle: string | null; reporterId?: string; createdAt?: string }[];
+	reports: { motivo: string; details: string | null; reporterId?: string; createdAt?: string }[];
 	autor_id: string | null;
 	historial: { reportes_previos: number; suspendido_hasta: string | null; motivo?: string | null };
 }
