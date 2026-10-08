@@ -7,35 +7,9 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 <script lang="ts" module>
 	/**
 	 * @module Icon — nombres válidos de icono (vocabulario DIS-05).
+	 * NAMES_ICONO deriva de MAPA: un solo listado (F1), el tipo lo sigue.
 	 */
-	export const NAMES_ICONO = [
-		'Check', 'X', 'Ellipsis',
-		'ChevronDown', 'ChevronUp', 'ChevronLeft', 'ChevronRight',
-		'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowBigUp',
-		'Plus', 'Minus',
-		'LocateFixed', 'Lock', 'LockKeyhole',
-		'MessageCircle', 'Bookmark', 'BookmarkX',
-		'ImageOff', 'Tag', 'User', 'UserPlus',
-		'FileText', 'Flag', 'Scissors', 'Pencil',
-		'Search', 'Bell', 'Map', 'MapPin',
-		'Newspaper', 'MessagesSquare', 'ChartColumn', 'Heart', 'Rows3', 'ChartPie', 'CircleUserRound',
-		'ShieldCheck', 'ShieldAlert', 'Settings', 'Send',
-		'LogOut', 'LogIn', 'Info',
-		'CircleCheck', 'CircleX', 'Circle', 'TriangleAlert',
-		'Eye', 'EyeOff', 'KeyRound',
-		'BadgeCheck', 'Users', 'HandHeart', 'Lightbulb', 'Wrench',
-		'LoaderCircle', 'House', 'Dices', 'Maximize', 'Mars', 'Venus', 'VenusAndMars',
-		'Share2', 'Link2', 'Trash', 'Reply', 'LayoutGrid', 'SlidersHorizontal',
-		'Paperclip', 'Image',
-		'Heading', 'List', 'ListOrdered', 'Quote', 'Table', 'Video', 'Music', 'AudioLines', 'CalendarDays',
-		'Earth', 'UserCheck', 'UserX', 'Banknote', 'Megaphone',
-		'Bold', 'Italic', 'Heading1', 'Heading2'
-	] as const;
 
-	/** Símbolo `IconName` del componente. */
-	export type IconName = (typeof NAMES_ICONO)[number];
-</script>
-<script lang="ts">
 	/**
 	 * @component Icon
 	 * @description Puerta única a `@lucide/svelte` (DIS-05): trazo 1.75,
@@ -232,6 +206,13 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		ListOrdered
 	} as const;
 
+	/** Nombres válidos de icono (derivan de MAPA, no se editan a mano). */
+	export const NAMES_ICONO = Object.keys(MAPA) as (keyof typeof MAPA)[];
+
+	/** Símbolo `IconName` del componente. */
+	export type IconName = (typeof NAMES_ICONO)[number];
+</script>
+<script lang="ts">
 	type Props = {
 		name: IconName;
 		tamano?: 16 | 20 | 24;
