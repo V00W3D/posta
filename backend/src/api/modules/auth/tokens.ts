@@ -33,7 +33,7 @@ const SINGLE_USE: ReadonlySet<TokenKind> = new Set([
 ]);
 
 // Fallos tolerados antes de bloquear un código de 6 dígitos.
-/** Símbolo exportado `MAX_CODE_ATTEMPTS`. */
+/** Símbolo exportado `MAX_CODE_ATTEMPTS`. Intentos de código POR TOKEN (revoca el token; F2: no es el cupo `recovery` de limits, que frena spam por ip). */
 export const MAX_CODE_ATTEMPTS = 5;
 
 // AUTH-05: rotación tras 15 min de vida, gracia de 30 s para el token viejo

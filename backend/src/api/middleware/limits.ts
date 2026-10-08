@@ -29,7 +29,7 @@ export const POLICIES = {
 	login: { windowSecs: 15 * 60, max: 10, by: 'identificador' },
 	register: { windowSecs: 60 * 60, max: 20, by: 'ip' },
 	verify: { windowSecs: 15 * 60, max: 10, by: 'usuario' },
-	recovery: { windowSecs: 15 * 60, max: 5, by: 'ip' },
+	recovery: { windowSecs: 15 * 60, max: 5, by: 'ip' }, // F2: cupo de pedidos por ip (anti-spam); el anti-adivinanza por token vive en MAX_CODE_ATTEMPTS. Sin clear al éxito a propósito: recovery no perdona antes de la ventana.
 	posta_crear: { windowSecs: 60 * 60, max: 30, by: 'usuario' },
 	mapa_buscar: { windowSecs: 60, max: 120, by: 'ip' },
 	reportar: { windowSecs: 60 * 60, max: 10, by: 'usuario' },
