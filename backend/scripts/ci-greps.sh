@@ -84,3 +84,8 @@ test -z "$(grep -rln --include='*.svelte' 'rounded-full' frontend/src 2>/dev/nul
 test -z "$(grep -rn --include='*.svelte' 'border-radius' frontend/src/lib/features/posts/PostNote.svelte frontend/src/lib/features/posts/PostNoteHeader.svelte frontend/src/lib/features/posts/PostPaper.svelte 2>/dev/null | grep -v 'var(--radius-full)' || true)"
 # DIS-15 CA-04: el hover del papelito solo cambia box-shadow y translate.
 test -z "$(grep -rn --include='*.svelte' -A3 ':hover' frontend/src/lib/features/posts/PostNote.svelte frontend/src/lib/features/posts/PostPaper.svelte 2>/dev/null | grep -E 'rotate:|filter:|outline:|drop-shadow' | grep -v ': none' || true)"
+# H4-D4: schema por dominio sin barril (D4): ningún export * en schema/.
+test -z "$(grep -rn --include='*.ts' 'export \*' backend/src/schema/ 2>/dev/null || true)"
+# H4-D2: los alias compat usan aliasRedirect (308), no defineEndpoint,
+# salvo los 4 shape-changers documentados (D2: cambian forma, no redirigen).
+test -z "$(grep -rn --include='*.ts' 'defineEndpoint(.*Alias' backend/src 2>/dev/null | grep -v 'api/modules/auth/privacy.ts' | grep -v 'api/modules/social/mark-notification-read.ts' | grep -v 'api/modules/social/send-direct.ts' | grep -v 'api/modules/admin/restore-user.ts' || true)"

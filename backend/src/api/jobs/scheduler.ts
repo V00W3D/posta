@@ -2,6 +2,9 @@
 // ROLE: Planificador simple dentro del proceso (INFRA-05).
 // RESPONSIBILITY: Registrar tareas con intervalo y correrlas con lock único entre instancias.
 // MAIN OPERATION: programar registra; iniciarJobs agenda con setInterval y pg_advisory_lock.
+// E3: con N instancias cada timer dispara, pero solo la que toma el advisory lock
+// ejecuta (el resto es un intento barato, no trabajo N×). Sin evidencia de 2+
+// instancias hoy: no se mueve a líder externo.
 
 import { log } from '../../api/telemetry.ts';
 import { pool } from '../../db.ts';

@@ -40,7 +40,7 @@ destino | antes→después | riesgo | prioridad`.
 | B1 | Regla de visibilidad en 3 lugares: niveles (`contracts/post.ts`), SQL literal (`visibleTo`, `visibility.ts:36-55`), TS (`canSee`, `visibility.ts:63+`) | (observado, archivo y líneas exactas arriba) | Hoy coinciden; nada impide que diverjan; agregar un nivel = 3 ediciones | Tabla única nivel→predicado que genera ambos, o test de paridad sobre matriz 9 niveles × {anónimo, ajeno, seguidor, amigo, mejor, pareja, miembro, admin} | `visibility.ts` + `backend/tests/visibility.test.ts` | 3→1 + prueba | Medio-alto | P1 |
 | B2 | Chequeos de capacidad dispersos con vocabularios distintos | `canActAs` (grupos), `hasRole` (`message-react.ts:13`, ¡vive en reacciones de mensajes pero lo usan endpoints de posts!), `requireAuthorOrGroupRole` (`guards.ts`), chequeos inline de rol en `group-membership.ts` | Misma pregunta ("¿puede X hacer Y?") con 4 respuestas | Servicio único `capability(userId, acción, recurso)`; `hasRole` se muda a authz neutro | Módulo authz nuevo | 4→1 | Alto (seguridad) | P1 |
 | B3 | Transiciones de reporte en 2 módulos | `admin/moderation.ts:106-130` ↔ `posts/reports.ts:116-140` (medido jscpd: 7+15 líneas) | Admin actúa sobre cualquiera; usuario sobre lo propio | Máquina `report-transition.ts`: estados válidos + quién puede; ambos endpoints la llaman | Nuevo servicio | 2→1 | Medio (seguridad) | P1 |
-| B4 | `personalizada` = seguidores − ocultos, pero el oculto vive en otra tabla chequeada con `NOT EXISTS` por fila | `visibility.ts:49` (observado) | — | (inferido) A volumen, el `NOT EXISTS` por fila del feed es el primer candidato a medir (§5) antes de tocarlo; registrar el umbral | Medición, no cambio | — | Bajo | P2 (medir) |
+| B4 | `personalizada` = seguidores − ocultos (MEDIDO 2026-10-08: 10k postas + 1k ocultos, con ROLLBACK: el NOT EXISTS sale 2.7ms vs 1.7ms sin él porque el planificador usa Hash Anti Join, no N+1 por fila. Sin caso a 10× el volumen real (38 postas). Puerta: reabrir si el p95 del feed supera 500ms o el hash por visor deja de caber en memoria) | `visibility.ts:49` (observado) | — | (inferido) A volumen, el `NOT EXISTS` por fila del feed es el primer candidato a medir (§5) antes de tocarlo; registrar el umbral | Medición, no cambio | — | Bajo | P2 (medir) |
 
 ### C. Endpoints espejo (factorías, precedente existente)
 
@@ -99,7 +99,7 @@ destino | antes→después | riesgo | prioridad`.
 
 | id | concepto | ocurrencias | variaciones | verdad canónica | destino | antes→después | riesgo | prioridad |
 |---|---|---|---|---|---|---|---|---|
-| I1 | Baseline de 1742 entradas exacto pero sin quema de identificadores internos puros | `scripts/check-language-baseline.txt` (medido) | Wire/producto (no tocar, decisión I8) vs internos (`cargarFeed`, `cerrar`, `desdeCero`) | Pasadas puntuales por palabra completa con el checker como oráculo (solo `ident===palabra` en líneas de código, nunca strings/comentarios) | Por palabra | 1742→~1690 estimado | Bajo (reversible) | P3 |
+| I1 | Baseline de 1742 entradas exacto pero sin quema de identificadores internos puros (EVALUADO 2026-10-08: no viable. Piloto `cargar`×23: el matcher marca strings y comentarios (`caida('cargar el feed')`, `// ...recargar...`), que la doctrina exige en español; renombrar `cargarFeed`→`loadFeed` no quema la entrada del archivo. Solo arderían archivos donde la palabra viva SOLO como identificador, una minoría no medida. Se cierra sin quema: el freeze exacto + triage I8 ya es la protección) | `scripts/check-language-baseline.txt` (medido) | Wire/producto (no tocar, decisión I8) vs internos (`cargarFeed`, `cerrar`, `desdeCero`) | Pasadas puntuales por palabra completa con el checker como oráculo (solo `ident===palabra` en líneas de código, nunca strings/comentarios) | Por palabra | 1742→~1690 estimado | Bajo (reversible) | P3 |
 | I2 | `hasRole` vive en `message-react.ts` pero es authz genérico usado por posts | `message-react.ts:13` + import en `list-reactions.ts` (observado) | — | Mudar a módulo authz (ver B2) | Authz neutro | 1 reubicación | Bajo | P3 |
 
 ## Lo que NO se propone y por qué
@@ -131,6 +131,15 @@ destino | antes→después | riesgo | prioridad`.
 - F3/H3 hecho: `tokens.test.ts` fija kinds, SINGLE_USE y TTLs.
 - H2 hecho: `groupKey()` + `GroupPrefix` + `groupkey.test.ts` (11 formatos).
 - C4 hecho: evaluado irreducible (ver fila).
+- D3 hecho: `ESPERAS_MS`/`INTERVALO_MS` con unidades; conteos documentados sin unidades.
+- G4 hecho: fuente única (DB) documentada en `lib/events.ts`; el doble sondeo
+  (store + fallback) unificado en el fallback de events (el store conserva wake-ups).
+- E3 hecho: modelo N-instancias documentado en `scheduler.ts` (solo la ganadora ejecuta).
+- H4 hecho: D2 y D4 con contraparte ejecutable en `ci-greps.sh` (D1 superada por
+  la suite, D3 por gen-client --check, D5 por E7, D6 por telemetry.test).
+- I1 hecho: evaluado no viable (el matcher marca strings/comentarios, que la
+  doctrina exige en español; renombrar no quema entradas).
+- B4 hecho: medido sin caso (Hash Anti Join 2.7ms vs 1.7ms a 10k/1k, con ROLLBACK).
 
 ## Orden de ejecución sugerido (2º y 3er orden)
 
