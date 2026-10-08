@@ -1410,3 +1410,8 @@ frontend/src/routes/verify/+page.svelte <script>|Pedir
 frontend/src/routes/verify/+page.svelte <script>|salir
 frontend/src/routes/verify/+page.svelte <script>|Salir
 frontend/src/routes/verify/verificacion.ts|De
+backend/src/api/modules/auth/account-schemas.ts|actual
+backend/src/api/modules/auth/account-schemas.ts|baja
+backend/src/api/modules/auth/account-schemas.ts|nueva
+backend/src/api/modules/auth/account-schemas.ts|restaurar
+backend/src/api/modules/auth/account-svc.ts|codigo
