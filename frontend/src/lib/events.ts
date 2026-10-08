@@ -1,6 +1,9 @@
 /**
  * @module eventos
  * @description Cliente WS de /eventos con reconnect creciente y fallback a polling.
+ * G4: una sola fuente (la DB vía HTTP) y un solo transporte (el WS, que solo
+ * despierta). Tanto onEvento como onFallback llaman al mismo `actualizar` del
+ * consumidor: el polling no es otro sistema, es la misma lectura sin aviso.
  */
 import { browser } from '$app/environment';
 

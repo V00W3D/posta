@@ -8,8 +8,6 @@ import { browser } from '$app/environment';
 import { notificacionesApi } from '$lib/features/social/api';
 import { session } from '$lib/stores/session.svelte';
 
-// D3: sondeo de respaldo en ms.
-const INTERVALO_MS = 30_000;
 
 /** Store del contador de avisos: getters, arranque del vivo y refresco manual. */
 export type AvisosStore = {
@@ -24,7 +22,6 @@ export type AvisosStore = {
 
 const crearAvisos = (): AvisosStore => {
 	let sinLeer = $state(0);
-	let timer: ReturnType<typeof setInterval> | null = null;
 
 	/** Refresca solo con pestaña visible y sesión. */
 	const actualizar = async (): Promise<void> => {
@@ -41,12 +38,14 @@ const crearAvisos = (): AvisosStore => {
 		}
 	};
 
-	/** Arranca el vivo por SSE y el polling de respaldo; sin sesión no consulta. */
+	let empezado = false;
+
+	/** Arranca el vivo: el WS despierta y el fallback sondea (G4: un solo sondeo, en events). */
 	const iniciar = (): void => {
-		if (!browser || timer) return;
+		if (!browser || empezado) return;
+		empezado = true;
 		void actualizar();
-		timer = setInterval(() => void actualizar(), INTERVALO_MS);
-		// INFRA-04: SSE alcanza (un solo sentido); si falla, queda el polling.
+		// INFRA-04: SSE alcanza (un solo sentido); si falla, queda el polling de events.
 		void import('$lib/events').then(({ eventos }) => {
 			eventos.onEvento = () => void actualizar();
 			eventos.onFallback = () => void actualizar();
