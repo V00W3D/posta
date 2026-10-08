@@ -38,7 +38,7 @@
 		}
 	};
 
-	// Propósito: esperar a session.iniciar() del layout antes de decidir;
+	// Propósito: esperar a session.refresh() del layout antes de decidir;
 	// el polling con setTimeout parpadeaba y podía dejar loading colgado.
 	let sessionReady = $state(false);
 	$effect(() => {

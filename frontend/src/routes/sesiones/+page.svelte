@@ -19,7 +19,7 @@
 
 	const lastUse = (iso: string): string => timeAgo(iso);
 
-	// Propósito: esperar a session.iniciar() del layout antes de decidir;
+	// Propósito: esperar a session.refresh() del layout antes de decidir;
 	// el onMount con isReady() perdía la carrera si la sesión no estaba lista.
 	let sessionReady = $state(false);
 	$effect(() => {

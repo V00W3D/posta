@@ -63,7 +63,7 @@ const recargarRecursos = (): void => {
  * 401 = visitante: queda null sin redirigir (el 401 del arranque nunca
  * expulsa). Solo se llama una vez al arrancar y ante aviso de otra pestaña.
  */
-const iniciar = async (): Promise<void> => {
+const refresh = async (): Promise<void> => {
 	if (!browser) return;
 	try {
 		const { http } = await import('$lib/core/http');
@@ -85,7 +85,7 @@ const iniciar = async (): Promise<void> => {
 
 /**
  * Suscribe el canal entre pestañas. Devuelve void: la validación inicial
- * la dispara el layout con `iniciar()` para no ciclar session ↔ http.
+ * la dispara el layout con `refresh()` para no ciclar session ↔ http.
  */
 const init = (): void => {
 	if (!browser || typeof window === 'undefined') return;
@@ -96,7 +96,7 @@ const init = (): void => {
 				user = null;
 				recargarRecursos();
 			} else if (ev.data?.type === 'login') {
-				void iniciar().then(() => recargarRecursos());
+				void refresh().then(() => recargarRecursos());
 			}
 		};
 	} catch {
@@ -156,7 +156,7 @@ export const session = {
 	isEmailVerified: (): boolean => user?.email_verificado ?? false,
 
 	init,
-	iniciar,
+	refresh,
 	login,
 	logout,
 

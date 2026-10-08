@@ -45,7 +45,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	let autos = $state(0);
 	let pausado = $derived(hayMas && autos >= 3);
 
-	// Propósito: esperar a session.iniciar() del layout antes de decidir
+	// Propósito: esperar a session.refresh() del layout antes de decidir
 	// entre "anónimo" y cargar; si no, un refresh con sesión válida
 	// parpadea a "iniciar sesión" y nunca trae los guardados.
 	$effect(() => {

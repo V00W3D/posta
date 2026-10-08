@@ -10,7 +10,7 @@
 
 	let total = $state(0);
 
-	// Propósito: esperar a session.iniciar() del layout; el onMount sin
+	// Propósito: esperar a session.refresh() del layout; el onMount sin
 	// espera redirigía incluso con sesión válida en recarga directa.
 	let sessionReady = $state(false);
 	$effect(() => {

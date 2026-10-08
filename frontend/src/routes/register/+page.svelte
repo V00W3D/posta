@@ -218,7 +218,7 @@
 			// Propósito: /auth/register abre sesión con cookie pero el store
 			// local sigue en null; sin revalidar, /verify ve "sin sesión"
 			// y rebota a /login. Se hidrata antes de navegar.
-			await session.iniciar();
+			await session.refresh();
 			if (gotoId !== null) clearTimeout(gotoId);
 			gotoId = setTimeout(() => goto('/verify'), 1200);
 		} catch (e) {

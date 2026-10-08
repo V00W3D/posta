@@ -59,7 +59,7 @@
 		}
 	}
 
-	// Propósito: esperar a session.iniciar() del layout; el onMount directo
+	// Propósito: esperar a session.refresh() del layout; el onMount directo
 	// disparaba la carga sin sesión en recarga y caía a estado de error.
 	let sessionReady = $state(false);
 	$effect(() => {

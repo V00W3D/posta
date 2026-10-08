@@ -74,7 +74,7 @@
 		setTimeout(() => (vibrar = false), 250);
 	}
 
-	// Propósito: esperar a session.iniciar() del layout; el onMount directo
+	// Propósito: esperar a session.refresh() del layout; el onMount directo
 	// expulsaba a /login en recarga con sesión válida (misma carrera que
 	// el resto de páginas protegidas).
 	let sessionReady = $state(false);

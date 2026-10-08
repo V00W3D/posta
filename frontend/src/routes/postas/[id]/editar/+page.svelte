@@ -33,7 +33,7 @@ MAIN OPERATION: GET /postas/:id + session.esAutor; éxito o 404 van al detalle/f
 
 	// Propósito: sesión primero (para esAutor), después el detalle.
 	onMount(async () => {
-		await session.iniciar();
+		await session.refresh();
 		if (!session.isAuthenticated()) {
 			await goto(`/login?redirect=/postas/${id}/editar`);
 			return;

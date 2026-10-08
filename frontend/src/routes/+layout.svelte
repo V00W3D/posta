@@ -19,7 +19,7 @@
 	// redirige a /terminos?pendiente=1 hasta aceptar o salir.
 	if (browser) {
 		session.init();
-		void session.iniciar().then(() => {
+		void session.refresh().then(() => {
 			void avisos.iniciar();
 			if (
 				session.isAuthenticated() &&
