@@ -13,7 +13,7 @@ import { orm } from '../../../db.ts';
 import { users } from '../../../schema/auth.ts';
 import { PasswordSchema, EmailSchema } from '../../../contracts/index.ts';
 import { enforceOrigin, ipOf } from '../../middleware/auth.ts';
-import { recordAsync, limit } from '../../middleware/limits.ts';
+import { recordAsync, clearAsync, limit } from '../../middleware/limits.ts';
 import { searchLong, consume, emit, revokeUser } from './tokens.ts';
 import { notify } from '../../notify/channel.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
@@ -223,6 +223,9 @@ export const resetRecoveryService = async (
 		throw e;
 	}
 	const passHash = await hashPassword(newPassword);
+	// El éxito prueba la titularidad del email: el cupo se libera igual
+	// que en verify/login (antes nunca se limpiaba y la ventana quedaba consumida).
+	if (row.payload) await clearAsync('recovery', row.payload);
 	await orm().update(users).set({ passHash }).where(eq(users.id, row.userId));
 	if (closeSessions) await revokeUser(row.userId, 'session');
 	log.info(JSON.stringify({ evento: 'clave reseteada por recovery', ...{ userId: row.userId } }));

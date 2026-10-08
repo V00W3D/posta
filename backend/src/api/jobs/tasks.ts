@@ -22,17 +22,14 @@ const db = (external?: T): T => {
 };
 
 /**
- * Borra tokens vencidos/usados/revocados; delega en tokens.clear.
+ * Borra tokens vencidos; delega en tokens.cleanTokens con la base activa.
+ * Solo vencidos: las filas usadas/revocadas se conservan para la
+ * ventana de gracia y la detección de robo (ver searchRawSession).
  * Si falla, tira y el planificador lo aísla sin frenar las demás.
  */
+/** Símbolo exportado `cleanTokens`. */
 export const cleanTokens = async (external?: T): Promise<number> => {
-	if (external) {
-		const rows = await (external as Db).execute(
-			sql`DELETE FROM tokens WHERE expires_at < now() OR used_at IS NOT NULL OR revoked_at IS NOT NULL`
-		);
-		return (rows as unknown as { rowCount?: number }).rowCount ?? 0;
-	}
-	return cleanTokensBase();
+	return cleanTokensBase(db(external) as Db);
 };
 
 /**

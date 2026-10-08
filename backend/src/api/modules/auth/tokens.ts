@@ -6,7 +6,7 @@
 import { and, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { HTTPException } from 'hono/http-exception';
-import { orm } from '../../../db.ts';
+import { orm, type Db } from '../../../db.ts';
 import { env } from '../../../env.ts';
 import { tokens } from '../../../schema/auth.ts';
 import type { TokenKind as TokenKindBase } from '../../../contracts/index.ts';
@@ -240,8 +240,8 @@ export const revokeUser = async (userId: string, kind?: TokenKind): Promise<void
 
 // Limpia tokens vencidos (la llama un job); devuelve cuántos borró.
 /** Símbolo exportado `cleanTokens`. */
-export const cleanTokens = async (): Promise<number> => {
-	const rows = await orm()
+export const cleanTokens = async (d?: Db): Promise<number> => {
+	const rows = await (d ?? orm())
 		.delete(tokens)
 		.where(lt(tokens.expiresAt, sql`now()`))
 		.returning({ id: tokens.id });

@@ -140,6 +140,29 @@ destino | antes→después | riesgo | prioridad`.
 - I1 hecho: evaluado no viable (el matcher marca strings/comentarios, que la
   doctrina exige en español; renombrar no quema entradas).
 - B4 hecho: medido sin caso (Hash Anti Join 2.7ms vs 1.7ms a 10k/1k, con ROLLBACK).
+- A2 hecho: evaluado sin ciclos de runtime. El único ciclo estático es
+  `mount.ts`↔`middleware/validation.ts` y es `import type` (borrado en
+  runtime). Los 3 sospechosos del barrido eran artefactos de `await import`:
+  `guards.ts`→`social/index.ts`→`post-ops.ts` no vuelve a guards;
+  `laya.ts`→`chat-judge.ts`→`post-judge.ts` (solo tipo) no vuelve;
+  `notifications-svc.ts`→`feed-rows.ts`→`post-react.ts` no vuelve.
+  Verificado con DFS sobre el grafo de imports: 1 ciclo, type-only.
+- E1 hecho: `cleanTokens` unificado. La rama externa borraba
+  vencidos+usados+revocados por SQL crudo y la local solo vencidos
+  (divergencia silenciosa entre instancias: la externa rompía la ventana
+  de gracia y la detección de robo). Canónica = solo vencidos
+  (`tokens.cleanTokens`, dueño del módulo); ahora recibe `Db` y el job
+  delega siempre con `db(external)`.
+- F1 hecho: `recovery.ts` nunca limpiaba el cupo al éxito (verify/login
+  sí). Se agregó `clearAsync('recovery', row.payload)` tras el reset:
+  el éxito prueba titularidad del email, mismo criterio que verify/login.
+  `withQuota` genérico descartado: el doble-cupón de login (id+ip) no
+  calza en el molde de clave única; sería abstracción prematura (§1.5).
+- G3 cerrado: el único clon restante es auto-clon de 6 líneas en
+  `FeedCard.svelte` (fetch reactors vs fetch viewers). Conceptos
+  distintos (reacciones vs vistos) con paso extra propio (`sincronizar`);
+  unificarlos pide callbacks ≈ líneas ahorradas. DRY es conocimiento,
+  no texto (§1.1).
 
 ## Orden de ejecución sugerido (2º y 3er orden)
 
