@@ -11,10 +11,10 @@ import { postJuicios, postVeredictos } from '../../../schema/moderation.ts';
 import { users } from '../../../schema/auth.ts';
 import { optionalUser } from '../../middleware/auth.ts';
 import { postDetailById } from './feed-rows.ts';
-import { hasRole } from './message-react.ts';
 import { collectVoices } from './post-judge.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { siteAdmin } from '../../authz.ts';
 
 /** Contrato: veredicto público; `voces` solo autor o admin (resto 403). */
 export const GetVerdictContract = {
@@ -65,7 +65,7 @@ export const getVerdict = defineEndpoint(GetVerdictContract, async (ctx, c) => {
 	if (ctx.query['detalle'] === 'voces') {
 		const me = await optionalUser(c);
 		const vid = me?.userId ?? null;
-		const admin = vid ? await hasRole(vid, 'admin') : false;
+		const admin = vid ? await siteAdmin(vid) : false;
 		if (!vid || (vid !== r.author_id && !admin)) throw new HTTPException(403, { message: 'Prohibido' });
 		const voices = await collectVoices(id);
 		const ids = [...new Set(voices.map((voice) => voice.userId))];

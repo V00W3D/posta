@@ -22,7 +22,7 @@ import { validateBody, editWithDeadline, deleteOwn } from '../../../api/modules/
 import { userOf } from '../../middleware/auth.ts';
 import { visibleTo, type Viewer } from '../../visibility.ts';
 import { canActAs } from '../groups/group-membership.ts';
-import { userIsAdmin } from '../../middleware/auth.ts';
+import { siteAdmin } from '../../authz.ts';
 
 // Propósito: autor o quien puede publicar por el grupo (GRUP-03).
 // GRUP-03: la posta de grupo se edita con puedeActuarComo('publicar'); la propia, el autor.
@@ -57,7 +57,7 @@ export const requireAuthorOrGroupRole = () => {
 			return;
 		}
 		if (f.groupId) {
-			const isAdmin = await userIsAdmin(me.userId).catch(() => false);
+			const isAdmin = await siteAdmin(me.userId);
 			if (await canActAs(me.userId, f.groupId, 'publicar', isAdmin)) {
 				await next();
 				return;

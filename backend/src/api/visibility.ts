@@ -134,7 +134,7 @@ export const canSee = async (
 		if ((resource.autorVisibilidad ?? 'publico') === 'privado' && (!id || id !== resource.authorId)) {
 			// Perfil privado oculta hasta lo público salvo seguidores.
 			if (!id) return false;
-			return await isFollower(id, resource.authorId);
+			return await hasTie(id, resource.authorId, 'sigue', 'aceptado');
 		}
 		if (resource.grupoId && (resource.grupoVisibilidad ?? 'publico') === 'privado') {
 			if (!id) return false;
@@ -149,7 +149,7 @@ export const canSee = async (
 	}
 	if (!id) return false;
 	if (visibilidad === 'personalizada') {
-		if (!(await isFollower(id, resource.authorId))) return false;
+		if (!(await hasTie(id, resource.authorId, 'sigue', 'aceptado'))) return false;
 		if (!resource.postId) return true;
 		const rows = await orm()
 			.select({ postId: postOcultos.postId })
@@ -170,30 +170,6 @@ export const hasTie = async (viewerId: string, authorId: string, type: string, s
 	if (status) conds.push(eq(links.status, status));
 	const rows = await orm().select({ id: links.id }).from(links).where(and(...conds)).limit(1);
 	return Boolean(rows[0]);
-};
-
-/**
- * Dice si el visor sigue al autor (vínculo sigue aceptado).
- * @param viewerId Id del visor. @param authorId Id del autor. @returns True si lo sigue (o es él mismo).
- */
-export const isFollower = async (viewerId: string, authorId: string): Promise<boolean> => {
-	return await hasTie(viewerId, authorId, 'sigue', 'aceptado');
-};
-
-/**
- * Dice si el visor tiene un lazo aceptado hacia el autor (amistad, mejor o pareja).
- * @param viewerId Id del visor. @param authorId Id del autor. @param bond Lazo (amistad, mejor o pareja). @returns True si el lazo está aceptado (o es él mismo).
- */
-export const isBond = async (viewerId: string, authorId: string, bond: 'amistad' | 'mejor' | 'pareja'): Promise<boolean> => {
-	return await hasTie(viewerId, authorId, bond, 'aceptado');
-};
-
-/**
- * Dice si el visor es cercano del autor (vínculo cercano).
- * @param viewerId Id del visor. @param authorId Id del autor. @returns True si es cercano (o él mismo).
- */
-export const isClose = async (viewerId: string, authorId: string): Promise<boolean> => {
-	return await hasTie(viewerId, authorId, 'cercano');
 };
 
 // Grupo privado: solo el nivel 'privado' pide solicitud al unirse; el resto
@@ -261,5 +237,5 @@ export const profileVisibleTo = async (viewer: Viewer | string | null, profile: 
 	if (v === 'publico') return true;
 	if (!id) return false;
 	if (v === 'privado') return false;
-	return await isFollower(id, profile.id);
+	return await hasTie(id, profile.id, 'sigue', 'aceptado');
 }

@@ -7,18 +7,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
 import { messageReactions } from '../../../schema/social.ts';
 import { postMessages } from '../../../schema/posts.ts';
-import { roles, users } from '../../../schema/auth.ts';
 import { touchMessagePost } from './post-judge.ts';
-
-/** Dice si el usuario tiene el rol dado. */
-export const hasRole = async (userId: string, role: string): Promise<boolean> => {
-	const rows = await orm()
-		.select({ name: roles.name })
-		.from(users)
-		.innerJoin(roles, eq(roles.id, users.roleId))
-		.where(eq(users.id, userId));
-	return rows.some((r) => r.name === role);
-}
 
 /** Mensaje visible (no borrado) por id. */
 export const messageVisible = async (id: string) => {

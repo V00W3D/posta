@@ -1740,3 +1740,8 @@ frontend/src/routes/verify/+page.svelte {markup}|destino
 frontend/src/routes/verify/+page.svelte {markup}|pedir
 frontend/src/routes/verify/+page.svelte {markup}|salir
 frontend/src/routes/verify/verificacion.ts|De
+backend/src/api/visibility.ts|publica
+backend/src/api/visibility.ts|seguidores
+backend/src/api/visibility.ts|cercanos
+backend/tests/visibility.test.ts|seguidores
+backend/tests/visibility.test.ts|cercanos

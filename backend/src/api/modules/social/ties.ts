@@ -12,6 +12,7 @@ import { notify } from './notifications-svc.ts';
 import { blockedBetween } from './blocks.ts';
 import { resolveUser } from './resolve.ts';
 import { fetchSettings } from '../auth/settings.ts';
+import { hasTie } from '../../visibility.ts';
 
 // Propósito: seguir y marcar cercano con las mismas reglas; cercano exige
 // seguir previo y no notifica. Si falla, el vínculo no existe.
@@ -55,7 +56,7 @@ export const vincular = async (originId: string, username: string, type: 'sigue'
 		} catch { /* el vínculo ya quedó */ }
 		return { estado: 'pendiente', cercano: false };
 	}
-	return { estado: 'sigue', cercano: await isClose(originId, target.id) };
+	return { estado: 'sigue', cercano: await hasTie(originId, target.id, 'cercano') };
 }
 
 /**
@@ -82,14 +83,7 @@ export const desvincular = async (originId: string, username: string, type: 'sig
 	await orm().delete(links).where(and(eq(links.originId, originId), eq(links.destinationId, rows[0].id), eq(links.type, 'cercano')));
 }
 
-const isClose = async (originId: string, destinationId: string): Promise<boolean> => {
-	const rows = await orm()
-		.select({ id: links.id })
-		.from(links)
-		.where(and(eq(links.originId, originId), eq(links.destinationId, destinationId), eq(links.type, 'cercano')))
-		.limit(1);
-	return Boolean(rows[0]);
-}
+
 
 // Estado visible: sigue|pendiente|ninguno + flag cercano. Sin sesión o con
 // cuenta borrada → ninguno (baja oculta vínculos, sin borrar hasta la purga).

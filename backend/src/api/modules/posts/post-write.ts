@@ -18,7 +18,7 @@ import { orm } from '../../../db.ts';
 import { validateItems, coerceBoolean, CreatePostRaw, validatePricePlace, validateVisibility, resolveOcultos } from './post-validation.ts';
 import { groupIdBySlug } from '../groups/group-crud.ts';
 import { canActAs } from '../groups/group-membership.ts';
-import { userIsAdmin } from '../../middleware/auth.ts';
+import { siteAdmin } from '../../authz.ts';
 import { fetchSettings } from '../auth/settings.ts';
 import { isGroupPost } from '../../visibility.ts';
 import { markMediaUsage, ownMediaId } from '../media/common.ts';
@@ -68,7 +68,7 @@ export const createPostRow = async (
 	if (groupSlug) {
 		const gid = /^[0-9a-f-]{36}$/i.test(groupSlug) ? groupSlug : await groupIdBySlug(groupSlug);
 		if (!gid) throw new HTTPException(404, { message: 'No encontrado' });
-		const isAdmin = await userIsAdmin(userId).catch(() => false);
+		const isAdmin = await siteAdmin(userId);
 		if (!(await canActAs(userId, gid, 'publicar', isAdmin)))
 			throw new HTTPException(403, { message: 'Prohibido' });
 		groupId = gid;

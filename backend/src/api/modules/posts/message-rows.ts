@@ -17,7 +17,7 @@ import { canSee } from '../../visibility.ts';
 import { blockedBetween, notify } from '../../../api/modules/social/index.ts';
 import { publish } from '../../../api/modules/events/index.ts';
 import { touchPost } from './post-judge.ts';
-import { userIsAdmin } from '../../middleware/auth.ts';
+import { siteAdmin } from '../../authz.ts';
 
 // Chat: lista paginada (más nuevos al final; limit/offset cargan hacia atrás).
 // Misma guarda que el detalle público: invisible o bloqueado con el autor →
@@ -197,7 +197,7 @@ export const editMessageRow = async (
 	cuerpoRaw: string
 ): Promise<Record<string, unknown>> => {
 	await requireVisiblePost(id);
-	const admin = await userIsAdmin(userId).catch(() => false);
+	const admin = await siteAdmin(userId);
 	return editWithDeadline(messageId, userId, cuerpoRaw, { contexto: 'posta', contextoId: id, ajeno: 403, admin });
 }
 
@@ -213,7 +213,7 @@ export const editMessageRow = async (
 /** Símbolo exportado `deleteMessageRow`. */
 export const deleteMessageRow = async (userId: string, id: string, messageId: string): Promise<void> => {
 	await requireVisiblePost(id);
-	const admin = await userIsAdmin(userId).catch(() => false);
+	const admin = await siteAdmin(userId);
 	return deleteOwn(messageId, userId, { contexto: 'posta', contextoId: id, ajeno: 403, fisico: true, admin });
 }
 

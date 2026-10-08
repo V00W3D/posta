@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { optionalUser } from '../../middleware/auth.ts';
-import { countsMessage, messageVisible, mineMessage, hasRole } from './message-react.ts';
+import { countsMessage, messageVisible, mineMessage } from './message-react.ts';
 import { postDetailById } from './feed-rows.ts';
 import { orm } from '../../../db.ts';
 import { and, eq } from 'drizzle-orm';
@@ -14,6 +14,7 @@ import { messageReactions } from '../../../schema/social.ts';
 import { users } from '../../../schema/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { siteAdmin } from '../../authz.ts';
 
 /** Contrato: conteos públicos, `my_reactions` con sesión, `reactors` solo isAuthor del post o admin (resto 403). */
 export const ListMessageReactionsContract = {
@@ -60,7 +61,7 @@ export const listMessageReactions = defineEndpoint(ListMessageReactionsContract,
 			const r = await postDetailById(m.contextId);
 			isAuthor = !!r && r.author_id === vid;
 		}
-		const admin = vid ? await hasRole(vid, 'admin') : false;
+		const admin = vid ? await siteAdmin(vid) : false;
 		if (!vid || (!isAuthor && !admin)) throw new HTTPException(403, { message: 'Prohibido' });
 		const rows = await orm()
 			.select({ emoji: messageReactions.emoji, username: users.username, createdAt: messageReactions.createdAt })
