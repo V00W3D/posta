@@ -361,7 +361,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		<!-- CI: filtros verticales de 220 px (hoja en celular). En reportes no hay
 		 * filtros: el buscador de arriba alcanza, así que la tarjeta se oculta. -->
 		{#if pestana !== 'reportes'}
-		<details class="border border-ink-200 bg-paper-raised lg:w-[220px] lg:shrink-0 lg:open">
+		<details open class="border border-ink-200 bg-paper-raised lg:w-[220px] lg:shrink-0">
 			<summary class="cursor-pointer px-4 py-2 text-body font-medium text-ink-900 lg:hidden">Filtros</summary>
 			<div class="flex flex-col gap-3 px-4 py-3">
 				{#if pestana === 'usuarios'}
