@@ -14,6 +14,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { worldApi } from '$lib/features/world/api';
+	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { puedeHacer } from '../../grupos/adminGrupo';
 	import { goto } from '$app/navigation';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -64,15 +65,26 @@
 
 	// Propósito: item único "Quitar del grupo" (pestaña miembros y tab admin
 	// usan el mismo texto, peligro y recarga; K = 1).
+	// Propósito: expulsar con confirmación modal (destructivo sin Deshacer).
 	const itemRemove = (m: { username: string }) => ({
 		label: 'Quitar del grupo',
 		danger: true,
-		action: () =>
+		action: async () => {
+			const ok = await confirmDialog
+				.request({
+					title: 'Quitar del grupo',
+					message: `¿Quitar a @${m.username} del grupo? Podrá volver a pedir unirse.`,
+					okLabel: 'Quitar',
+					danger: true
+				})
+				.catch(() => false);
+			if (!ok) return;
 			detail.runAction(
 				() => worldApi.quitarDe(slug, m.username).then(() => detail.loadMembers()),
 				'Miembro quitadx',
 				caida('quitar')
-			)
+			);
+		}
 	});
 
 	let foto = $derived(safeUrl(detail.group()?.foto_url ?? null));
