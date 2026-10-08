@@ -248,7 +248,7 @@
 					>
 						<!-- CI: avatar + icono de tipo -->
 						<div class="relative shrink-0">
-							<Avatar username={n.actor_id ?? ''} tamano={40} />
+							<Avatar username={n.actor ?? ''} tamano={40} />
 							<span class="absolute -right-1 -bottom-1  bg-paper-raised p-0.5" aria-hidden="true">
 								<Icon name={nameIcono(iconFor(n.tipo))} />
 							</span>
