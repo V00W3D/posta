@@ -202,12 +202,38 @@ const walk = async (dir: string, acc: string[]): Promise<void> => {
   }
 };
 
+// Expresiones {..} del markup (fuera de script/style): props y lógica de la vista también son código.
+const braceExprs = (bare: string): string[] => {
+  const out: string[] = [];
+  let i = 0;
+  while (i < bare.length) {
+    if (bare[i] !== "{") { i++; continue; }
+    let j = i + 1, depth = 1, q: string | null = null;
+    while (j < bare.length && depth > 0) {
+      const c = bare[j];
+      if (q) {
+        if (c === "\\") j++;
+        else if (c === q) q = null;
+      } else if (c === '"' || c === "'" || c === "`") q = c;
+      else if (c === "{") depth++;
+      else if (c === "}") depth--;
+      j++;
+    }
+    if (depth === 0) out.push(bare.slice(i + 1, j - 1));
+    i = j;
+  }
+  return out;
+};
+
 const extractScripts = (file: string, raw: string): Array<[string, string]> => {
   if (!file.endsWith(".svelte")) return [[file, raw]];
   const parts: Array<[string, string]> = [];
   const rx = /<script[^>]*>([\s\S]*?)<\/script>/g;
   let m;
   while ((m = rx.exec(raw))) parts.push([file + " <script>", m[1]]);
+  const bare = raw.replace(/<script[\s\S]*?<\/script>/g, "\n").replace(/<style[\s\S]*?<\/style>/g, "\n");
+  const exprs = braceExprs(bare);
+  if (exprs.length > 0) parts.push([file + " {markup}", exprs.join("\n")]);
   return parts;
 };
 

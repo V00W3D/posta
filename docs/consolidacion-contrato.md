@@ -2,7 +2,7 @@
 
 > Rama `consolidacion-contrato`. Línea base: CI estático VERDE (2026-10-08).
 > Estado: 1=cliente tipado ☑ · 2=enums+reacciones ☑ · 3=alias ☑ · 4=barriles ☑
-> 5=schema ☑ · 6=reloj ☑ · 7=vocabulario ☐ · 8=logs ☐ · 9=emojis lazy ☐ · 10=este registro ☑
+> 5=schema ☑ · 6=reloj ☑ · 7=vocabulario ☑ · 8=logs ☐ · 9=emojis lazy ☐ · 10=este registro ☑
 
 ## Decisiones
 
