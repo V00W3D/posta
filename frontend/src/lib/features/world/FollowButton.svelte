@@ -19,6 +19,7 @@ type Props = {
 let { username }: Props = $props();
 
 let status = $state('ninguno');
+let bond = $state('nada');
 let loading = $state(true);
 let enviando = $state(false);
 
@@ -43,6 +44,7 @@ const cargar = async () => {
 	try {
 		const v = await worldApi.vinculoDe(username);
 		status = v.estado;
+		bond = v.lazo;
 	} catch {
 		status = 'ninguno';
 	} finally {
@@ -57,6 +59,7 @@ const alternar = async () => {
 		if (status === 'ninguno') {
 			const v = await worldApi.seguirA(username);
 			status = v.estado;
+			bond = v.lazo;
 		} else {
 			await worldApi.dejarDeSeguir(username);
 			status = 'ninguno';
@@ -74,6 +77,10 @@ onMount(() => void cargar());
 		<Button variant="brand" onclick={irALogin}>Seguir</Button>
 	{:else if loading}
 		<Button variant="brand" disabled>Cargando…</Button>
+	{:else if bond !== 'nada'}
+		<span class="border border-ink-200 bg-paper px-3 py-2 text-body font-semibold text-ink-900">
+			{bond === 'pareja' ? 'En pareja' : bond === 'mejores' ? 'Mejores amigos' : 'Amigos'}
+		</span>
 	{:else}
 		<Button variant="brand" disabled={enviando} onclick={alternar}>
 			{enviando ? 'Guardando…' : etiqueta}

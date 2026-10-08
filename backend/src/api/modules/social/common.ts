@@ -108,6 +108,8 @@ export const NOTIFICATION_TYPES = [
 	'solicitud_grupo',
 	'moderacion',
 	'pareja',
+	'amistad',
+	'mejor',
 	'datos_listos'
 ] as const;
 
@@ -345,8 +347,12 @@ const isClose = async (originId: string, destinationId: string): Promise<boolean
  */
 /** Nivel de admiración unilateral (REL-01): seguidor < admirador < fanático. */
 export type Admiration = 'nada' | 'seguidor' | 'admirador' | 'fanatico';
-/** Bond mutuo (REL-01): nada < amigos (sigue mutuo) < mejores (más cercano). */
-export type Bond = 'nada' | 'amigos' | 'mejores';
+/** Lazo bilateral (REL-02): camino propio, sin seguir. */
+export type Bond = 'nada' | 'amigos' | 'mejores' | 'pareja';
+/** Lazo bilateral pedido (REL-02): amistad, mejores o pareja. */
+export type BondKind = 'amistad' | 'mejor' | 'pareja';
+/** Estado de un lazo pedido (REL-02). */
+export type BondState = 'nada' | 'pendiente' | 'amigos' | 'mejores' | 'pareja';
 /** Estado de pareja con handshake (REL-01). */
 export type Partner = 'nada' | 'pendiente' | 'pareja';
 
@@ -387,46 +393,65 @@ export const admirationOf = async (fromId: string, toId: string): Promise<Admira
 };
 
 /**
- * Pide pareja (REL-01): inserta 'pareja' pendiente; si ya existe el pedido
- * en sentido contrario, ambos pasan a aceptado y se avisa una sola vez.
+ * Pide un lazo bilateral (REL-02): inserta pendiente; si ya existe el pedido
+ * en sentido contrario, ambos pasan a aceptado, se avisa una sola vez y se
+ * borra el seguir en ambos sentidos (ya no son seguidores, son su x).
+ * Mejores requiere amistad aceptada en ambos sentidos.
+ * @param bond Lazo pedido (amistad, mejor o pareja).
  * @param originId Quien pide.
  * @param username Destino por nombre.
  * @returns Estado del vínculo actualizado.
- * @throws HTTPException 400 a uno mismo, 404 si no existe o hay bloqueo.
+ * @throws HTTPException 400 a uno mismo o sin amistad previa, 404 si no existe o hay bloqueo.
  */
-/** Símbolo exportado `requestPartner`. */
-export const requestPartner = async (originId: string, username: string) => {
+/** Símbolo exportado `requestBond`. */
+export const requestBond = async (bond: BondKind, originId: string, username: string) => {
 	const target = await targetByUsername(username);
-	if (target.id === originId) throw new HTTPException(400, { message: 'Datos inválidos: no podés pedirte pareja a vos mismo' });
+	if (target.id === originId) throw new HTTPException(400, { message: 'Datos inválidos: no podés pedirte a vos mismo' });
 	if (await blockedBetween(originId, target.id)) throw new HTTPException(404, { message: 'No encontrado' });
-	await orm().insert(links).values({ originId: originId, destinationId: target.id, type: 'pareja', status: 'pendiente' }).onConflictDoNothing();
+	if (bond === 'mejor') {
+		const previa = await orm()
+			.select({ id: links.id })
+			.from(links)
+			.where(or(
+				and(eq(links.originId, originId), eq(links.destinationId, target.id), eq(links.type, 'amistad'), eq(links.status, 'aceptado')),
+				and(eq(links.originId, target.id), eq(links.destinationId, originId), eq(links.type, 'amistad'), eq(links.status, 'aceptado'))
+			));
+		if (previa.length < 2) throw new HTTPException(400, { message: 'Datos inválidos: primero sean amigos' });
+	}
+	await orm().insert(links).values({ originId: originId, destinationId: target.id, type: bond, status: 'pendiente' }).onConflictDoNothing();
 	const vuelta = await orm()
 		.select({ id: links.id })
 		.from(links)
-		.where(and(eq(links.originId, target.id), eq(links.destinationId, originId), eq(links.type, 'pareja')))
+		.where(and(eq(links.originId, target.id), eq(links.destinationId, originId), eq(links.type, bond)))
 		.limit(1);
 	if (vuelta[0]) {
-		await orm().update(links).set({ status: 'aceptado' }).where(and(eq(links.originId, originId), eq(links.destinationId, target.id), eq(links.type, 'pareja')));
-		await orm().update(links).set({ status: 'aceptado' }).where(and(eq(links.originId, target.id), eq(links.destinationId, originId), eq(links.type, 'pareja')));
+		await orm().update(links).set({ status: 'aceptado' }).where(and(eq(links.originId, originId), eq(links.destinationId, target.id), eq(links.type, bond)));
+		await orm().update(links).set({ status: 'aceptado' }).where(and(eq(links.originId, target.id), eq(links.destinationId, originId), eq(links.type, bond)));
+		await orm().delete(links).where(and(or(and(eq(links.originId, originId), eq(links.destinationId, target.id)), and(eq(links.originId, target.id), eq(links.destinationId, originId))), eq(links.type, 'sigue')));
 		try {
-			await notify({ destinatario: target.id, type: 'pareja', actor: originId, agrupaKey: `par:${target.id}:${originId}` });
+			await notify({ destinatario: target.id, type: bond, actor: originId, agrupaKey: `${bond}:${target.id}:${originId}` });
 		} catch { /* el vínculo ya quedó; el aviso es secundario */ }
 	}
 	return followState(originId, username);
 };
 
 /**
- * Rompe la pareja (REL-01): borra el vínculo en ambos sentidos.
+ * Rompe un lazo bilateral (REL-02): borra el vínculo en ambos sentidos.
+ * Romper la amistad arrastra mejores (sin amigos no hay mejores).
+ * @param bond Lazo a romper.
  * @param originId Quien rompe.
  * @param username Destino por nombre.
  * @returns Estado del vínculo actualizado.
  * @throws HTTPException 404 si el destino no existe.
  */
-/** Símbolo exportado `dropPartner`. */
-export const dropPartner = async (originId: string, username: string) => {
+/** Símbolo exportado `dropBond`. */
+export const dropBond = async (bond: BondKind, originId: string, username: string) => {
 	const target = await targetByUsername(username);
-	await orm().delete(links).where(and(eq(links.originId, originId), eq(links.destinationId, target.id), eq(links.type, 'pareja')));
-	await orm().delete(links).where(and(eq(links.originId, target.id), eq(links.destinationId, originId), eq(links.type, 'pareja')));
+	const kinds = bond === 'amistad' ? (['amistad', 'mejor'] as const) : ([bond] as const);
+	for (const kind of kinds) {
+		await orm().delete(links).where(and(eq(links.originId, originId), eq(links.destinationId, target.id), eq(links.type, kind)));
+		await orm().delete(links).where(and(eq(links.originId, target.id), eq(links.destinationId, originId), eq(links.type, kind)));
+	}
 	return followState(originId, username);
 };
 
@@ -434,7 +459,7 @@ export const dropPartner = async (originId: string, username: string) => {
 export const followState = async (
 	originId: string | null,
 	username: string
-): Promise<{ estado: string; cercano: boolean; reves: string; admiracion: Admiration; suAdmiracion: Admiration; lazo: Bond; pareja: Partner }> => {
+): Promise<{ estado: string; cercano: boolean; reves: string; admiracion: Admiration; suAdmiracion: Admiration; lazo: Bond; amistad: BondState; pidenAmistad: boolean; best: BondState; askBest: boolean; pareja: Partner }> => {
 	const rows = await orm()
 		.select({ id: users.id, deleted: users.deleted })
 		.from(users)
@@ -442,32 +467,40 @@ export const followState = async (
 		.limit(1);
 	const row = rows[0];
 	if (!row || row.deleted) throw new HTTPException(404, { message: 'No encontrado' });
-	if (!originId) return { estado: 'ninguno', cercano: false, reves: 'nada', admiracion: 'nada', suAdmiracion: 'nada', lazo: 'nada', pareja: 'nada' };
+	if (!originId) return { estado: 'ninguno', cercano: false, reves: 'nada', admiracion: 'nada', suAdmiracion: 'nada', lazo: 'nada', amistad: 'nada', pidenAmistad: false, best: 'nada', askBest: false, pareja: 'nada' };
 	const v = await orm()
 		.select({ tipo: links.type, estado: links.status })
 		.from(links)
 		.where(and(eq(links.originId, originId), eq(links.destinationId, row.id)));
 	let estado = 'ninguno';
 	let cercano = false;
+	let amistad: BondState = 'nada';
+	let best: BondState = 'nada';
 	let pareja: Partner = 'nada';
 	for (const r of v) {
 		if (r.tipo === 'sigue') estado = r.estado === 'pendiente' ? 'pendiente' : 'sigue';
 		if (r.tipo === 'cercano') cercano = true;
+		if (r.tipo === 'amistad') amistad = r.estado === 'pendiente' ? 'pendiente' : 'amigos';
+		if (r.tipo === 'mejor') best = r.estado === 'pendiente' ? 'pendiente' : 'mejores';
 		if (r.tipo === 'pareja') pareja = r.estado === 'pendiente' ? 'pendiente' : 'pareja';
 	}
 	const rev = await orm()
 		.select({ tipo: links.type, estado: links.status })
 		.from(links)
-		.where(and(eq(links.originId, row.id), eq(links.destinationId, originId), sql`${links.type} in ('sigue','pareja')`));
+		.where(and(eq(links.originId, row.id), eq(links.destinationId, originId), sql`${links.type} in ('sigue','amistad','mejor')`));
 	let reves = 'nada';
+	let pidenAmistad = false;
+	let askBest = false;
 	for (const r of rev) {
 		if (r.tipo === 'sigue') reves = r.estado === 'pendiente' ? 'pendiente' : 'sigue';
+		if (r.tipo === 'amistad' && r.estado === 'pendiente') pidenAmistad = true;
+		if (r.tipo === 'mejor' && r.estado === 'pendiente') askBest = true;
 	}
-	const mutuo = estado === 'sigue' && reves === 'sigue';
-	const lazo: Bond = mutuo && cercano ? 'mejores' : mutuo ? 'amigos' : 'nada';
-	const admiracion = estado === 'ninguno' ? ('nada' as Admiration) : await admirationOf(originId, row.id);
-	const suAdmiracion = reves === 'nada' ? ('nada' as Admiration) : await admirationOf(row.id, originId);
-	return { estado, cercano, reves, admiracion, suAdmiracion, lazo, pareja };
+	const lazo: Bond = pareja === 'pareja' ? 'pareja' : best === 'mejores' ? 'mejores' : amistad === 'amigos' ? 'amigos' : 'nada';
+	const sinSeguidores = lazo !== 'nada';
+	const admiracion = sinSeguidores || estado === 'ninguno' ? ('nada' as Admiration) : await admirationOf(originId, row.id);
+	const suAdmiracion = sinSeguidores || reves === 'nada' ? ('nada' as Admiration) : await admirationOf(row.id, originId);
+	return { estado, cercano, reves, admiracion, suAdmiracion, lazo, amistad, pidenAmistad, best, askBest, pareja };
 }
 
 // Predicado único de bloqueo (SOC-02): true si hay vínculo bloqueo en

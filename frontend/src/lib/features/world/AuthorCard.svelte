@@ -79,20 +79,29 @@ const toggleFollow = async () => {
 	}
 };
 
-// Propósito: marcar/quitar mejor amigo (requiere seguirlo).
-const toggleClose = async () => {
+// Propósito: pedir/aceptar amistad o terminarla (camino bilateral, sin seguir).
+const toggleFriend = async () => {
 	if (busy || !tie) return;
 	busy = true;
 	try {
-		if (tie.cercano) {
-			await worldApi.quitarCercano(username);
-			tie = await worldApi.vinculoDe(username);
-		} else {
-			await worldApi.marcarCercano(username);
-			tie = await worldApi.vinculoDe(username);
-		}
+		if (tie.amistad === 'nada') tie = await worldApi.requestFriend(username);
+		else tie = await worldApi.dropFriend(username);
 	} catch (e) {
-		toast.error(e, 'marcar mejor amigo');
+		toast.error(e, 'amistad');
+	} finally {
+		busy = false;
+	}
+};
+
+// Propósito: pedir/aceptar mejores o bajar a amigos (requiere amistad).
+const toggleBest = async () => {
+	if (busy || !tie) return;
+	busy = true;
+	try {
+		if (tie.best === 'mejores') tie = await worldApi.dropBest(username);
+		else tie = await worldApi.requestBest(username);
+	} catch (e) {
+		toast.error(e, 'mejores amigos');
 	} finally {
 		busy = false;
 	}
@@ -135,12 +144,16 @@ const goProfile = () => {
 					<p class="truncate text-caption text-ink-600">@{profile.username}</p>
 					{#if tie && !isOwn}
 						<div class="mt-1 flex flex-wrap gap-1" aria-label="Vínculo">
-							{#if tie.pareja === 'pareja'}
-								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">En pareja</span>
+							{#if tie.lazo === 'pareja'}
+								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">Es tu pareja</span>
 							{:else if tie.lazo === 'mejores'}
-								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">Mejores amigos</span>
+								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">Es tu mejor amigo</span>
 							{:else if tie.lazo === 'amigos'}
-								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">Amigos</span>
+								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">Es tu amigo</span>
+							{:else if tie.pidenAmistad}
+								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">Te pidió amistad</span>
+							{:else if tie.amistad === 'pendiente'}
+								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">Pedido enviado</span>
 							{:else if tie.estado === 'pendiente'}
 								<span class="border border-ink-200 bg-paper px-2 py-0.5 text-caption font-semibold text-ink-900">Solicitud pendiente</span>
 							{/if}
@@ -177,17 +190,29 @@ const goProfile = () => {
 			{#if !isOwn}
 				<div class="flex flex-wrap gap-2">
 					{#if session.getAutenticado() && tie}
-						<Button variant="brand" disabled={busy} onclick={toggleFollow}>
-							{busy ? 'Guardando…' : followLabel}
-						</Button>
-						{#if tie.estado === 'sigue'}
-							<Button variant="ghost" disabled={busy} onclick={toggleClose}>
-								{tie.cercano ? 'Quitar mejor amigo' : 'Mejor amigo'}
+						{#if tie.lazo === 'nada'}
+							<Button variant="brand" disabled={busy} onclick={toggleFollow}>
+								{busy ? 'Guardando…' : followLabel}
+							</Button>
+							<Button variant="ghost" disabled={busy} onclick={toggleFriend}>
+								{tie.pidenAmistad ? 'Aceptar amistad' : tie.amistad === 'pendiente' ? 'Cancelar pedido' : 'Pedir amistad'}
+							</Button>
+						{:else if tie.lazo === 'amigos'}
+							<Button variant="brand" disabled={busy} onclick={toggleBest}>
+								{tie.askBest ? 'Aceptar mejores' : tie.best === 'pendiente' ? 'Cancelar pedido' : 'Pedir mejores'}
+							</Button>
+							<Button variant="ghost" disabled={busy} onclick={toggleFriend}>Terminar amistad</Button>
+						{:else if tie.lazo === 'mejores'}
+							<Button variant="ghost" disabled={busy} onclick={toggleBest}>Bajar a amigos</Button>
+							<Button variant="ghost" disabled={busy} onclick={toggleFriend}>Terminar amistad</Button>
+						{:else}
+							<Button variant="ghost" disabled={busy} onclick={togglePartner}>Terminar</Button>
+						{/if}
+						{#if tie.lazo !== 'pareja'}
+							<Button variant="ghost" disabled={busy} onclick={togglePartner}>
+								{tie.pareja === 'pendiente' ? 'Cancelar pedido' : 'Pedir pareja'}
 							</Button>
 						{/if}
-						<Button variant="ghost" disabled={busy} onclick={togglePartner}>
-							{tie.pareja === 'pareja' ? 'Terminar' : tie.pareja === 'pendiente' ? 'Cancelar pedido' : 'Pedir pareja'}
-						</Button>
 					{:else}
 						<Button variant="brand" onclick={goProfile}>Seguir</Button>
 					{/if}

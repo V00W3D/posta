@@ -25,7 +25,11 @@ export type Tie = {
 	reves: string;
 	admiracion: 'nada' | 'seguidor' | 'admirador' | 'fanatico';
 	suAdmiracion: 'nada' | 'seguidor' | 'admirador' | 'fanatico';
-	lazo: 'nada' | 'amigos' | 'mejores';
+	lazo: 'nada' | 'amigos' | 'mejores' | 'pareja';
+	amistad: 'nada' | 'pendiente' | 'amigos';
+	pidenAmistad: boolean;
+	best: 'nada' | 'pendiente' | 'mejores';
+	askBest: boolean;
 	pareja: 'nada' | 'pendiente' | 'pareja';
 };
 
@@ -308,5 +312,21 @@ export const worldApi = {
 
 	/** Romper la pareja (ambos sentidos, idempotente). */
 	dropPartner: (username: string): Promise<Tie> =>
-		http.del<Tie>(`/usuarios/${encodeURIComponent(username)}/pareja`)
+		http.del<Tie>(`/usuarios/${encodeURIComponent(username)}/pareja`),
+
+	/** Pedir amistad (handshake: aceptado cuando los dos piden). */
+	requestFriend: (username: string): Promise<Tie> =>
+		http.post<Tie>(`/usuarios/${encodeURIComponent(username)}/amistad`, {}),
+
+	/** Terminar la amistad (arrastra mejores, idempotente). */
+	dropFriend: (username: string): Promise<Tie> =>
+		http.del<Tie>(`/usuarios/${encodeURIComponent(username)}/amistad`),
+
+	/** Pedir mejores amigos (requiere amistad, handshake). */
+	requestBest: (username: string): Promise<Tie> =>
+		http.post<Tie>(`/usuarios/${encodeURIComponent(username)}/mejor`, {}),
+
+	/** Bajar a amigos (idempotente). */
+	dropBest: (username: string): Promise<Tie> =>
+		http.del<Tie>(`/usuarios/${encodeURIComponent(username)}/mejor`)
 };
