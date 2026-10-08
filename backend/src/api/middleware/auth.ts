@@ -14,7 +14,7 @@ import { roles, users } from '../../schema/auth.ts';
 import { loadConfig, allowedOrigin } from '../../env.ts';
 import { env } from '../../env.ts';
 import { searchRawSession, markSeen, validInFamily, rotateSession, revokeFamily, ROTATION_SECS, GRACE_SECS } from '../modules/auth/tokens.ts';
-import { nowMs } from '../../time.ts';
+import { nowMs, msOf } from '../../time.ts';
 
 /** Usuario autenticado de la sesión (ids de usuario, sesión y familia). */
 export type AuthUser = {
@@ -47,7 +47,7 @@ const sessionOfCookie = async (c: Context, opts?: { rotate?: boolean }): Promise
 	// Token ya rotado: dentro de la gracia se resuelve al reemplazo vigente;
 	// fuera de ella es robo: se revoca la familia y 401 con cookie borrada.
 	if (row.usedAt != null) {
-		const usageAge = nowMs() - new Date(row.usedAt).getTime();
+		const usageAge = nowMs() - msOf(row.usedAt);
 		if (usageAge <= GRACE_SECS * 1000) {
 			const replacement = row.familyId ? await validInFamily(row.familyId) : null;
 			if (!replacement || replacement.kind !== 'session')
@@ -59,7 +59,7 @@ const sessionOfCookie = async (c: Context, opts?: { rotate?: boolean }): Promise
 			throw markTheft(new Error('robo'));
 		}
 	}
-	if (row.revokedAt != null || new Date(row.expiresAt).getTime() <= nowMs())
+	if (row.revokedAt != null || msOf(row.expiresAt) <= nowMs())
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const rows = await orm()
 		.select({ userId: users.id, suspendidoHasta: users.suspendedUntil })
@@ -69,16 +69,16 @@ const sessionOfCookie = async (c: Context, opts?: { rotate?: boolean }): Promise
 	if (!rows[0]) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	// MOD-02: suspendido con plazo vigente pierde la sesión viva (401 genérico,
 	// igual que borrado; el motivo solo se muestra al intentar entrar con clave).
-	const until = rows[0].suspendidoHasta ? new Date(rows[0].suspendidoHasta).getTime() : NaN;
+	const until = rows[0].suspendidoHasta ? msOf(rows[0].suspendidoHasta) : NaN;
 	if (!Number.isNaN(until) && until > nowMs())
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	// Rotación transparente: solo si el token tiene más de 15 min (tokens
 	// frescos de los tests no rotan y las 88+ suites no se enteran).
-	const age = nowMs() - new Date(row.createdAt!).getTime();
+	const age = nowMs() - msOf(row.createdAt!);
 	if (age > ROTATION_SECS * 1000 && row.familyId && opts?.rotate !== false) {
 		const ttlSecs = Math.max(
 			60,
-			Math.floor((new Date(row.expiresAt).getTime() - nowMs()) / 1000)
+			Math.floor((msOf(row.expiresAt) - nowMs()) / 1000)
 		);
 		const fresh = await rotateSession(row, ttlSecs);
 		// La rotación escribe el Set-Cookie ya: el header viaja en la respuesta

@@ -10,7 +10,7 @@ import { orm } from '../../../db.ts';
 import { env } from '../../../env.ts';
 import { tokens } from '../../../schema/auth.ts';
 import type { TokenKind as TokenKindBase } from '../../../contracts/index.ts';
-import { nowMs } from '../../../time.ts';
+import { nowMs, msOf } from '../../../time.ts';
 
 // Tokens: único lugar donde viven (sesión, verificación, recovery).
 // Núcleo FUND-01 (vive en shared: session|email_verify|phone_verify|recovery);
@@ -203,7 +203,7 @@ export const searchCode = async (
 // DB en tests): sin revocar, sin usar y sin vencer.
 const isValid = (row: TokenRow): boolean => {
 	if (row.revokedAt != null || row.usedAt != null) return false;
-	return new Date(row.expiresAt).getTime() > nowMs();
+	return msOf(row.expiresAt) > nowMs();
 }
 
 // Consume un token de un solo uso (marca used_at); el segundo uso falla con 401.
@@ -250,7 +250,7 @@ export const cleanTokens = async (): Promise<number> => {
 // Refresca last_seen_at como máximo una vez por minuto (sesiones).
 /** Símbolo exportado `markSeen`. */
 export const markSeen = async (id: string, seen: Date | null): Promise<void> => {
-	if (seen && nowMs() - new Date(seen).getTime() < SEEN_MS) return;
+	if (seen && nowMs() - msOf(seen) < SEEN_MS) return;
 	await orm().update(tokens).set({ lastSeenAt: sql`now()` }).where(eq(tokens.id, id));
 }
 
@@ -277,8 +277,8 @@ export const validInFamily = async (familyId: string): Promise<TokenRow | null> 
 		.from(tokens)
 		.where(and(eq(tokens.familyId, familyId), isNull(tokens.usedAt), isNull(tokens.revokedAt)))
 		.limit(10);
-	const alive = rows.filter((r) => new Date(r.expiresAt).getTime() > nowMs());
-	alive.sort((a, b) => +new Date(b.createdAt!) - +new Date(a.createdAt!));
+	const alive = rows.filter((r) => msOf(r.expiresAt) > nowMs());
+	alive.sort((a, b) => msOf(b.createdAt!) - msOf(a.createdAt!));
 	return alive[0] ?? null;
 }
 

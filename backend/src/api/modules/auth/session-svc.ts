@@ -11,7 +11,7 @@ import { roles, tokens, users } from '../../../schema/auth.ts';
 import { recordAsync, clearAsync } from '../../middleware/limits.ts';
 import { LEGAL_VERSION } from '../../../api/modules/legales/index.ts';
 import { emit, revokeFamily } from './tokens.ts';
-import { nowMs } from '../../../time.ts';
+import { nowMs, msOf } from '../../../time.ts';
 
 // Tiempos de vida de la sesión única (cookie posta_sid).
 /** Símbolo exportado `SESSION_HOURS`. */
@@ -85,8 +85,8 @@ export const listSessions = async (userId: string, currentFamily: string | null)
 				sql`${tokens.expiresAt} > now()`
 			)
 		);
-	const alive = rows.filter((r) => new Date(r.expiresAt).getTime() > nowMs() && r.familyId);
-	alive.sort((a, b) => +new Date(b.lastSeenAt!) - +new Date(a.lastSeenAt!));
+	const alive = rows.filter((r) => msOf(r.expiresAt) > nowMs() && r.familyId);
+	alive.sort((a, b) => msOf(b.lastSeenAt!) - msOf(a.lastSeenAt!));
 	const byFamily = new Map<string, (typeof alive)[number]>();
 	for (const r of alive) if (!byFamily.has(r.familyId!)) byFamily.set(r.familyId!, r);
 	return [...byFamily.values()].map((r) => {
@@ -231,7 +231,7 @@ export const openSession = async (
 	await clearAsync('login', `id:${lookup}`);
 	await clearAsync('login', `ip:${ip}`);
 	if (found.suspendidoHasta) {
-		const hasta = new Date(found.suspendidoHasta).getTime();
+		const hasta = msOf(found.suspendidoHasta);
 		if (!Number.isNaN(hasta) && hasta > nowMs()) {
 			const h = new Date(hasta).toISOString();
 			log.info(JSON.stringify({ evento: 'login suspendido', ...{ userId: found.id, ip } }));
@@ -243,7 +243,7 @@ export const openSession = async (
 	}
 	let restored = false;
 	if (found.deleted) {
-		const withinWindow = found.deletedAt != null && nowMs() - new Date(found.deletedAt).getTime() < 30 * 24 * 60 * 60 * 1000;
+		const withinWindow = found.deletedAt != null && nowMs() - msOf(found.deletedAt) < 30 * 24 * 60 * 60 * 1000;
 		if (found.bajaMotivo !== 'voluntaria' || !withinWindow) {
 			log.info(JSON.stringify({ evento: 'login fallido', ...{ ip } }));
 			throw new HTTPException(401, { message: 'Credenciales inválidas' });

@@ -29,6 +29,8 @@ test -z "$(grep -rn --include='*.ts' 'c\.req\.param' backend/src 2>/dev/null | g
 # (api/middleware/limits.ts) y la lógica de auth que afina por
 # identificador (common/recovery/verify vía recordAsync de limits).
 test -z "$(grep -rn --include='*.ts' -E 'memCount|memClear|recordAsync|[^_]record\(' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'v\.record(' | grep -v 'api/stores/counters.ts' | grep -v 'api/middleware/limits.ts' | grep -v 'api/modules/auth/common.ts' | grep -v 'api/modules/auth/session-svc.ts' | grep -v 'api/modules/auth/verify.ts' | grep -v 'api/modules/auth/recovery.ts' | grep -v 'api/modules/auth/login.ts' || true)"
+# E7: el único parseo fecha→ms vive en time.ts (msOf); nadie usa new Date().getTime().
+test -z "$(grep -rn --include='*.ts' -E 'new Date\([^)]*\)\.getTime|\+new Date' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'src/time.ts' || true)"
 # POST-12: el cliente no define verbos propios; la tabla única vive
 # en backend/src/contracts. El frontend solo duplica la tabla en
 # frontend/src/lib/contracts/verbs.ts (paridad con test). Tampoco hay «me gusta».

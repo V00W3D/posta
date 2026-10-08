@@ -16,7 +16,7 @@ import { searchCode, consume, emit, code6, mask, type TokenKind } from './tokens
 import { notify } from '../../notify/channel.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
-import { nowMs } from '../../../time.ts';
+import { nowMs, msOf } from '../../../time.ts';
 // Contratos de verificación, antes en contracts/verify.ts.
 const str = (min: number, max: number, msg: string) =>
 	v.pipe(v.string(), v.minLength(min, msg), v.maxLength(max, msg));
@@ -195,7 +195,7 @@ export const requestVerification = async (
 		.orderBy(desc(tokens.createdAt))
 		.limit(1);
 	if (previous[0]) {
-		const elapsedSecs = (nowMs() - new Date(previous[0].createdAt).getTime()) / 1000;
+		const elapsedSecs = (nowMs() - msOf(previous[0].createdAt)) / 1000;
 		if (elapsedSecs < RESEND_SECS) {
 			const waitSecs = Math.ceil(RESEND_SECS - elapsedSecs);
 			throw new HTTPException(429, {

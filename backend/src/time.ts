@@ -20,3 +20,13 @@ export const nowMs = (): number => {
 export const nowDate = (): Date => {
 	return new Date();
 };
+
+/**
+ * Ms desde época de un Date/ISO/epoch (único parseo fecha→ms).
+ * @param value Fecha, ISO o ms. @returns Ms desde época (NaN si inválido). @example msOf(row.expiresAt)
+ */
+export const msOf = (value: Date | string | number | null | undefined): number => {
+	if (value == null) return NaN;
+	if (typeof value === 'number') return value;
+	return new Date(value).getTime();
+};
