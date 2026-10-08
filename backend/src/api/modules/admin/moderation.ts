@@ -15,6 +15,7 @@ import { CATEGORY_LIMITS, MODERATION_LIMITS } from '../../../contracts/index.ts'
 import { revokeUser } from '../auth/tokens.ts';
 import { type ReportObject } from '../posts/reports.ts';
 import { audit, type AuditedObject } from './audit.ts';
+import { nowMs } from '../../../time.ts';
 
 /** Datos para dar de alta una categoría. */
 export type NewCategory = {
@@ -246,7 +247,7 @@ export const applyModeration = async (
 			await t.update(users).set({ suspendedUntil: null, suspensionReason: null }).where(eq(users.id, owner));
 		} else if (action === 'suspender') {
 			const days = opts?.dias ?? 7;
-			const until = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+			const until = new Date(nowMs() + days * 24 * 60 * 60 * 1000);
 			await t.update(users).set({ suspendedUntil: until, suspensionReason: reason }).where(eq(users.id, owner));
 		} else if (action === 'baja') {
 			await t

@@ -5,6 +5,7 @@
 
 import { log } from '../../api/telemetry.ts';
 import { pool } from '../../db.ts';
+import { nowMs } from '../../time.ts';
 
 /** Tarea registrada en el planificador con su intervalo en ms. */
 export type ScheduledTask = {
@@ -93,11 +94,11 @@ export const runTask = async (t: ScheduledTask): Promise<'ok' | 'saltada' | 'fal
 };
 
 const runWithLock = async (t: ScheduledTask): Promise<'ok' | 'saltada' | 'fallo'> => {
-	const t0 = Date.now();
+	const t0 = nowMs();
 	if (!(await acquireLock(`infra02:${t.nombre}`))) return 'saltada';
 	try {
 		await t.fn();
-		log.info('job', { tarea: t.nombre, estado: 'ok', ms: Date.now() - t0 });
+		log.info('job', { tarea: t.nombre, estado: 'ok', ms: nowMs() - t0 });
 		return 'ok';
 	} catch (e) {
 		log.error('job', { tarea: t.nombre, estado: 'fallo', causa: String((e as Error)?.message ?? e) });

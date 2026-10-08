@@ -4,6 +4,7 @@
 // MAIN OPERATION: estadoLiveness y estadoReadiness devuelven el cuerpo y el status de cada sonda.
 
 import { pool } from '../../../db.ts';
+import { nowMs } from '../../../time.ts';
 
 /**
  * Nombre del servicio en las sondas de salud.
@@ -13,10 +14,10 @@ export const SERVICE = 'posta-backend';
  * Versión del servicio en las sondas de salud.
  */
 export const VERSION = '0.1.0';
-const START = Date.now();
+const START = nowMs();
 
 const uptime = (): number => {
-	return Math.floor((Date.now() - START) / 1000);
+	return Math.floor((nowMs() - START) / 1000);
 }
 
 /** Liveness puro: proceso vivo, siempre 200 sin tocar la base. */
@@ -36,7 +37,7 @@ export const readinessState = async (): Promise<{
 	status: number;
 	body: Record<string, unknown>;
 }> => {
-	const start = Date.now();
+	const start = nowMs();
 	let dbStatus: { status: string; latency_ms: number | null; error: string | null };
 	try {
 		const res = await Promise.race([
@@ -44,7 +45,7 @@ export const readinessState = async (): Promise<{
 			new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2000))
 		]);
 		void res;
-		dbStatus = { status: 'ok', latency_ms: Date.now() - start, error: null };
+		dbStatus = { status: 'ok', latency_ms: nowMs() - start, error: null };
 	} catch (e) {
 		const msg = String((e as Error)?.message ?? '');
 		dbStatus = {

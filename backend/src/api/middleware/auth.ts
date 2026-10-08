@@ -13,7 +13,8 @@ import { orm } from '../../db.ts';
 import { roles, users } from '../../schema/auth.ts';
 import { loadConfig, allowedOrigin } from '../../env.ts';
 import { env } from '../../env.ts';
-import { searchRawSession, markSeen, validInFamily, rotateSession, revokeFamily, nowMs, ROTATION_SECS, GRACE_SECS } from '../modules/auth/tokens.ts';
+import { searchRawSession, markSeen, validInFamily, rotateSession, revokeFamily, ROTATION_SECS, GRACE_SECS } from '../modules/auth/tokens.ts';
+import { nowMs } from '../../time.ts';
 
 /** Usuario autenticado de la sesión (ids de usuario, sesión y familia). */
 export type AuthUser = {
@@ -69,7 +70,7 @@ const sessionOfCookie = async (c: Context, opts?: { rotate?: boolean }): Promise
 	// MOD-02: suspendido con plazo vigente pierde la sesión viva (401 genérico,
 	// igual que borrado; el motivo solo se muestra al intentar entrar con clave).
 	const until = rows[0].suspendidoHasta ? new Date(rows[0].suspendidoHasta).getTime() : NaN;
-	if (!Number.isNaN(until) && until > Date.now())
+	if (!Number.isNaN(until) && until > nowMs())
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	// Rotación transparente: solo si el token tiene más de 15 min (tokens
 	// frescos de los tests no rotan y las 88+ suites no se enteran).

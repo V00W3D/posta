@@ -8,6 +8,7 @@ import { HTTPException } from "hono/http-exception";
 import { MESSAGE_LIMITS } from "../../../contracts/index.ts";
 import { orm } from "../../../db.ts";
 import { postMessages } from '../../../schema/posts.ts';
+import { nowMs } from '../../../time.ts';
 
 /** Símbolo exportado `validateBody`. */
 export const validateBody = (raw: string): string => {
@@ -42,7 +43,7 @@ export const editWithDeadline = async (
 	if (op.contextoId && m.contextId !== op.contextoId) throw new HTTPException(404, { message: 'No encontrado' });
 	// Moderación (admin): edita ajeno sin plazo; el resto respeta autoría y 15 minutos.
 	if (m.authorId !== userId && !op.admin) throw new HTTPException(codigo, { message: codigo === 404 ? 'No encontrado' : 'Prohibido' });
-	if (!op.admin && Date.now() - new Date(m.createdAt).getTime() > 15 * 60 * 1000)
+	if (!op.admin && nowMs() - new Date(m.createdAt).getTime() > 15 * 60 * 1000)
 		throw new HTTPException(400, { message: 'Datos inválidos: fuera del plazo de edición (15 minutos)' });
 	const upd = await orm()
 		.update(postMessages)

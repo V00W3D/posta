@@ -6,6 +6,8 @@
 // MAIN OPERATION: counters() answers the active store (CONTADORES=pg or memory).
 
 /** A stored idempotent answer. DB columns stay Spanish; this shape does not. */
+import { nowMs as clockNow } from '../../time.ts';
+
 export type StoredAnswer = {
 	body: string;
 	location: string | null;
@@ -45,7 +47,7 @@ const memMap = (name: string): Map<string, { n: number; start: number }> => {
 };
 
 /** Sync memory core (kept for the old limites/idempotency API). */
-export const memCount = (name: string, key: string, windowSecs: number, max: number, nowMs = Date.now()): number | null => {
+export const memCount = (name: string, key: string, windowSecs: number, max: number, nowMs = clockNow()): number | null => {
 	const windowMs = windowSecs * 1000;
 	const m = memMap(name);
 	for (const [k, v] of m) {
@@ -84,7 +86,7 @@ export const memReset = (): void => {
 export const memFindAnswer = (userId: string, key: string): StoredAnswer | null => {
 	const e = memSaved.get(`${userId}:${key}`);
 	if (!e) return null;
-	if (Date.now() - e.created >= IDEM_TTL_MS) {
+	if (clockNow() - e.created >= IDEM_TTL_MS) {
 		memSaved.delete(`${userId}:${key}`);
 		return null;
 	}
@@ -98,15 +100,15 @@ export const memFindAnswer = (userId: string, key: string): StoredAnswer | null 
  */
 export const memSaveAnswer = (userId: string, key: string, v: StoredAnswer): void => {
 	for (const [k, e] of memSaved) {
-		if (Date.now() - e.created >= IDEM_TTL_MS) memSaved.delete(k);
+		if (clockNow() - e.created >= IDEM_TTL_MS) memSaved.delete(k);
 	}
-	memSaved.set(`${userId}:${key}`, { ...v, created: Date.now() });
+	memSaved.set(`${userId}:${key}`, { ...v, created: clockNow() });
 };
 
 /** In-process store: counts and answers from the maps above. */
 export const memoryCounters = (): Counters => ({
 	// Counts one event; over quota answers the seconds to wait.
-	count: async (name, key, windowSecs, max, nowMs = Date.now()) => memCount(name, key, windowSecs, max, nowMs),
+	count: async (name, key, windowSecs, max, nowMs = clockNow()) => memCount(name, key, windowSecs, max, nowMs),
 	clear: async (name, key) => {
 		memClear(name, key);
 	},
@@ -125,7 +127,7 @@ export const memoryCounters = (): Counters => ({
 // auth fails closed (429), the rest carries on (fail-open).
 /** Símbolo exportado `pgCounters`. */
 export const pgCounters = (): Counters => ({
-	count: async (name, key, windowSecs, max, nowMs = Date.now()) => {
+	count: async (name, key, windowSecs, max, nowMs = clockNow()) => {
 		const { pool } = await import('../../db.ts');
 		const windowMs = windowSecs * 1000;
 		const rows = await pool().begin(async (tx) => {
@@ -159,7 +161,7 @@ export const pgCounters = (): Counters => ({
 		const cur = await pool()`SELECT cuerpo, location, status, huella, creada_ms FROM idem_claves WHERE user_id = ${userId} AND key = ${key}`;
 		const e = cur[0] as { cuerpo: string; location: string | null; status: number; huella: string | null; creada_ms: string } | undefined;
 		if (!e) return null;
-		if (Date.now() - Number(e.creada_ms) >= IDEM_TTL_MS) {
+		if (clockNow() - Number(e.creada_ms) >= IDEM_TTL_MS) {
 			await pool()`DELETE FROM idem_claves WHERE user_id = ${userId} AND key = ${key}`;
 			return null;
 		}
@@ -169,7 +171,7 @@ export const pgCounters = (): Counters => ({
 	},
 	saveAnswer: async (userId, key, v) => {
 		const { pool } = await import('../../db.ts');
-		const now = Date.now();
+		const now = clockNow();
 		await pool()`DELETE FROM idem_claves WHERE ${now} - creada_ms >= ${IDEM_TTL_MS}`;
 		await pool()`INSERT INTO idem_claves (user_id, key, cuerpo, location, status, huella, creada_ms)
 			VALUES (${userId}, ${key}, ${v.body}, ${v.location}, ${v.status}, ${v.hash ?? null}, ${now})

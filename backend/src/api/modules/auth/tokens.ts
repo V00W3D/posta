@@ -10,6 +10,7 @@ import { orm } from '../../../db.ts';
 import { env } from '../../../env.ts';
 import { tokens } from '../../../schema/auth.ts';
 import type { TokenKind as TokenKindBase } from '../../../contracts/index.ts';
+import { nowMs } from '../../../time.ts';
 
 // Tokens: único lugar donde viven (sesión, verificación, recovery).
 // Núcleo FUND-01 (vive en shared: session|email_verify|phone_verify|recovery);
@@ -37,11 +38,6 @@ export const MAX_CODE_ATTEMPTS = 5;
 
 // AUTH-05: rotación tras 15 min de vida, gracia de 30 s para el token viejo
 // (pestañas en paralelo), last_seen_at máx 1/min.
-let clock: () => number = () => Date.now();
-/** Ahora (ms). */
-export const nowMs = (): number => {
-	return clock();
-}
 /** Símbolo exportado `ROTATION_SECS`. */
 export const ROTATION_SECS = 15 * 60;
 /** Símbolo exportado `GRACE_SECS`. */

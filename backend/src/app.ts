@@ -13,6 +13,7 @@ import { apiOpenApi } from './api/openapi.ts';
 import { mountApi } from './api/index.ts';
 import { loadConfig, isCorsOpen } from './env.ts';
 import { apiOpenApi as openApiDoc } from './api/openapi.ts';
+import { nowMs } from './time.ts';
 
 
 /** Arma la app Hono con middlewares, rutas y borde de errores. */
@@ -42,9 +43,9 @@ export const createApp = (): Hono<{ Variables: { requestId: string } }> => {
 
 	// Log único + métricas por request (sin PII: solo método, ruta, status y ms).
 	app.use('*', async (c, next) => {
-		const t0 = Date.now();
+		const t0 = nowMs();
 		await next();
-		const ms = Date.now() - t0;
+		const ms = nowMs() - t0;
 		const rid = c.get('requestId') as string | undefined;
 		let userId: unknown;
 		try {

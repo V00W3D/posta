@@ -16,6 +16,7 @@ import { openSession } from './session-svc.ts';
 import { LEGAL_VERSION } from '../../../api/modules/legales/index.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { nowDate } from '../../../time.ts';
 // Contrato del alta (validación + normalización), antes en contracts/register.ts.
 // Las reglas de cuenta (username, email, clave, teléfono, sexo, tipo) viven en
 // posta-shared (FUND-02): misma regla, mismo mensaje, mismo campo que el frontend (backend/src/contracts).
@@ -249,7 +250,7 @@ export const registerAccount = async (input: RegisterInput): Promise<string> => 
 				accountType: norm.tipo_cuenta ?? 'persona',
 				deleted: false,
 				termsVersion: LEGAL_VERSION,
-				termsAt: new Date(),
+				termsAt: nowDate(),
 				sexId
 			})
 			.returning({ id: users.id });

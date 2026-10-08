@@ -10,6 +10,7 @@ import { posts, postMessages } from '../../../schema/posts.ts';
 import { postInteractions, links } from '../../../schema/social.ts';
 import { tokens, userAttributes, userNames, users } from '../../../schema/auth.ts';
 import { searchLong, consume, emit } from './tokens.ts';
+import { nowMs } from '../../../time.ts';
 
 const DAY_SECS = 24 * 60 * 60;
 
@@ -47,7 +48,7 @@ export const requestDataCopy = async (userId: string, password: string): Promise
 		.limit(1);
 	const previousOne = previous[0]?.createdAt;
 	if (previousOne) {
-		const waitSecs = Math.max(1, Math.ceil((previousOne.getTime() + DAY_SECS * 1000 - Date.now()) / 1000));
+		const waitSecs = Math.max(1, Math.ceil((previousOne.getTime() + DAY_SECS * 1000 - nowMs()) / 1000));
 		throw new HTTPException(429, { message: 'ya pediste tu copia hoy', cause: { retryAfterSecs: waitSecs } });
 	}
 	const data = await buildExport(userId);

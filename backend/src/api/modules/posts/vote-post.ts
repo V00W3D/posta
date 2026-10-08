@@ -14,6 +14,7 @@ import type { Contract } from '../../contract.ts';
 import { orm } from '../../../db.ts';
 import { pollVotos } from '../../../schema/posts.ts';
 import { canSee } from '../../visibility.ts';
+import { nowMs } from '../../../time.ts';
 
 /** Voted options: indexes 0-7, max 8. */
 const OptionList = v.pipe(v.array(v.pipe(v.number(), v.minValue(0), v.maxValue(7))), v.minLength(1), v.maxLength(8));
@@ -83,7 +84,7 @@ const pollBlockOf = async (postId: string, bloqueId: string) => {
 	const b = doc.find((x) => x.id === bloqueId && x.type === 'poll');
 	if (!b) return null;
 	const options = (b.data['options'] as unknown[]) ?? [];
-	if (b.data['closesAt'] && new Date(String(b.data['closesAt'])).getTime() < Date.now()) return null;
+	if (b.data['closesAt'] && new Date(String(b.data['closesAt'])).getTime() < nowMs()) return null;
 	return { post, options: options.length, multiple: b.data['multiple'] === true };
 };
 

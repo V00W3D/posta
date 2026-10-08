@@ -9,6 +9,7 @@ import { chatJuicios } from '../../../schema/moderation.ts';
 import { conversations, userReputation } from '../../../schema/social.ts';
 import { postMessages } from '../../../schema/posts.ts';
 import type { Judge } from './post-judge.ts';
+import { nowDate } from '../../../time.ts';
 
 /** Tipo de juicio de chat. */
 export type ChatJudgmentType = 'operacion' | 'alerta' | 'reputacion';
@@ -29,7 +30,7 @@ export const refreshReputation = async (userId: string): Promise<void> => {
 		if (c['deal'] === 'good') good += 1;
 		if (c['deal'] === 'bad') bad += 1;
 	}
-	await orm().insert(userReputation).values({ userId, rubro: 'trato', bien: good, mal: bad, sinConcrecion: 0 }).onConflictDoUpdate({ target: [userReputation.userId, userReputation.rubro], set: { bien: good, mal: bad, updatedAt: new Date() } });
+	await orm().insert(userReputation).values({ userId, rubro: 'trato', bien: good, mal: bad, sinConcrecion: 0 }).onConflictDoUpdate({ target: [userReputation.userId, userReputation.rubro], set: { bien: good, mal: bad, updatedAt: nowDate() } });
 };
 
 /** El juez de chats es un modelo generativo (JUEZ_URL, Qwen 7B local): ve el

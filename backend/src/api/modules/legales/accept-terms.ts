@@ -13,6 +13,7 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { LEGAL_VERSION } from '../../../api/modules/legales/content.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { nowDate } from '../../../time.ts';
 
 /** Both checkboxes must arrive as true: partial acceptance is rejected. */
 const AcceptTermsBody = v.object({
@@ -62,7 +63,7 @@ export const acceptTerms = defineEndpoint(AcceptTermsContract, async (ctx) => {
 	// Drizzle nativo: sella versión vigente + fecha sobre el usuario de la sesión.
 	await orm()
 		.update(users)
-		.set({ termsVersion: LEGAL_VERSION, termsAt: new Date() })
+		.set({ termsVersion: LEGAL_VERSION, termsAt: nowDate() })
 		.where(eq(users.id, ctx.user.userId));
 	return { aceptado: true, version: LEGAL_VERSION };
 });

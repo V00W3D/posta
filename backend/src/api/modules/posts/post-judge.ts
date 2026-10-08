@@ -9,6 +9,7 @@ import { orm } from '../../../db.ts';
 import { messageReactions, postInteractions } from '../../../schema/social.ts';
 import { postJuicios, postVeredictos } from '../../../schema/moderation.ts';
 import { postMessages, posts } from '../../../schema/posts.ts';
+import { nowDate } from '../../../time.ts';
 
 /** Tipos de juicio sobre posts (del ejercicio de 200 casos). */
 export type PostJudgmentType = 'veredicto' | 'consenso' | 'resumen' | 'emparejamiento' | 'silencio';
@@ -176,7 +177,7 @@ export const refreshVerdict = async (postId: string): Promise<void> => {
 				percent: typeof content['percent'] === 'number' ? (content['percent'] as number) : null,
 				votes: typeof content['votes'] === 'number' ? (content['votes'] as number) : 0,
 				content: latest.content,
-				updatedAt: new Date()
+				updatedAt: nowDate()
 			}
 		});
 };

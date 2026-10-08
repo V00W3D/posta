@@ -10,7 +10,8 @@ import { orm } from '../../../db.ts';
 import { roles, tokens, users } from '../../../schema/auth.ts';
 import { recordAsync, clearAsync } from '../../middleware/limits.ts';
 import { LEGAL_VERSION } from '../../../api/modules/legales/index.ts';
-import { nowMs, emit, revokeFamily } from './tokens.ts';
+import { emit, revokeFamily } from './tokens.ts';
+import { nowMs } from '../../../time.ts';
 
 // Tiempos de vida de la sesión única (cookie posta_sid).
 /** Símbolo exportado `SESSION_HOURS`. */
@@ -231,7 +232,7 @@ export const openSession = async (
 	await clearAsync('login', `ip:${ip}`);
 	if (found.suspendidoHasta) {
 		const hasta = new Date(found.suspendidoHasta).getTime();
-		if (!Number.isNaN(hasta) && hasta > Date.now()) {
+		if (!Number.isNaN(hasta) && hasta > nowMs()) {
 			const h = new Date(hasta).toISOString();
 			log.info(JSON.stringify({ evento: 'login suspendido', ...{ userId: found.id, ip } }));
 			throw new HTTPException(403, {
@@ -242,7 +243,7 @@ export const openSession = async (
 	}
 	let restored = false;
 	if (found.deleted) {
-		const withinWindow = found.deletedAt != null && Date.now() - new Date(found.deletedAt).getTime() < 30 * 24 * 60 * 60 * 1000;
+		const withinWindow = found.deletedAt != null && nowMs() - new Date(found.deletedAt).getTime() < 30 * 24 * 60 * 60 * 1000;
 		if (found.bajaMotivo !== 'voluntaria' || !withinWindow) {
 			log.info(JSON.stringify({ evento: 'login fallido', ...{ ip } }));
 			throw new HTTPException(401, { message: 'Credenciales inválidas' });
