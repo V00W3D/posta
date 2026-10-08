@@ -21,7 +21,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
-import { firstLine } from '$lib/domain/doc';
+import { firstLine } from '$lib/contracts/doc';
 	import MemoriaResumen from '$lib/features/world/MemoriaResumen.svelte';
 	import PostExpandido from './PostExpandido.svelte';
 	import PostForm from '$lib/features/posts/PostForm.svelte';

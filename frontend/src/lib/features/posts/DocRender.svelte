@@ -1,6 +1,6 @@
 <!-- Render de solo lectura del documento de la posta (pieza 1 + bloques vivos). -->
 <script lang="ts">
-	import type { DocBlock, Span } from '$lib/domain/doc';
+	import type { DocBlock, Span } from '$lib/contracts/doc';
 	import PollBlock from '$lib/features/posts/PollBlock.svelte';
 	import { fontClassOf } from '$lib/domain/fonts';
 

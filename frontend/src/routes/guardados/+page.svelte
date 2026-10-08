@@ -16,7 +16,7 @@
 	import { categorias } from '$lib/stores/categories.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
-import { firstLine } from '$lib/domain/doc';
+import { firstLine } from '$lib/contracts/doc';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import { ERRORES, caida } from '$lib/voz/messages';

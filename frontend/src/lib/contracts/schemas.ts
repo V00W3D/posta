@@ -1,7 +1,6 @@
-// TYPE: Contract
-// ROLE: Esquemas de validación duplicados para UX temprana (fuente única: backend/src/contracts).
-// RESPONSIBILITY: Duplicar solo los esquemas y chequeos que el frontend usa para mensaje temprano (paridad con backend).
-// DEFINED: UsernameSchema, EmailSchema, PasswordSchema, PhoneValueSchema, BioSchema, PhotoUrlSchema, Attribute, checkBio, checkPhoto, checkAttributeSet, messageOf.
+// GENERADO por bun scripts/gen-contracts.ts — no editar a mano.
+// Fuente única: backend/src/contracts/esquemas.ts (blocks marcados para espejo).
+// Lo propio del frontend vive abajo, tras // @manual.
 
 import * as v from 'valibot';
 import { ACCOUNT_LIMITS, ATTRIBUTE_LIMITS } from './limits.ts';
@@ -24,15 +23,26 @@ export const EmailSchema = v.pipe(
 );
 
 /** Clave fuerte: 8+ con mayúscula, minúscula, dígito y especial. */
-const STRONG_KEY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+/** Constante de regla (viaja al espejo frontend). */
+export const STRONG_KEY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+
 export const PasswordSchema = v.pipe(
 	v.string(),
-	v.regex(STRONG_KEY, 'la contraseña pide 8 caracteres con mayúscula, minúscula, dígito y especial')
+	v.regex(STRONG_KEY, 'la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial')
 );
 
 /** Teléfono (valor no vacío): 7 a 20 caracteres del alfabeto permitido. */
 export const PHONE_RE = /^[+0-9\- ()]+$/;
-const PHONE_MSG = 'el teléfono pide 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis';
+
+/** Constante de regla (viaja al espejo frontend). */
+export const PHONE_MSG = 'el teléfono pide 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis';
+
+/** URL http/https absoluta de como mucho 500 caracteres, o URL propia
+ * relativa (/medios/<uuid>) o absoluta que la contenga (MED-01). Las
+ * externas se siguen aceptando para no romper fotos existentes. */
+/** Constante de regla (viaja al espejo frontend). */
+export const OWN_MEDIA_RE = /\/medios\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
 export const PhoneValueSchema = v.pipe(
 	v.string(),
 	v.minLength(ACCOUNT_LIMITS.telefono.min, PHONE_MSG),
@@ -46,8 +56,7 @@ export const BioSchema = v.pipe(
 	v.maxLength(ACCOUNT_LIMITS.bio.max, 'como mucho 280 caracteres')
 );
 
-/** URL http/https absoluta de como mucho 500 caracteres, o URL propia relativa. */
-const OWN_MEDIA_RE = /\/medios\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+/** Dice si la URL es http/https o un /medios propio (corta javascript:/data:). */
 export const isHttpUrl = (url: string): boolean => {
 	const t = url.trim();
 	if (t.startsWith('/medios/')) return t.length <= 500 && OWN_MEDIA_RE.test(t.split('?')[0]);
@@ -63,7 +72,7 @@ export const isHttpUrl = (url: string): boolean => {
 	if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
 	if (t.length > 500) return false;
 	return true;
-}
+};
 
 /** Valida la foto del PATCH: vacía/null la borra (null); si hay algo, URL http/https de hasta 500. */
 export const PhotoUrlSchema = v.pipe(
@@ -71,28 +80,6 @@ export const PhotoUrlSchema = v.pipe(
 	v.maxLength(ACCOUNT_LIMITS.foto.max, 'como mucho 500 caracteres'),
 	v.check(isHttpUrl, 'debe ser una URL http/https')
 );
-
-/** Valida la bio del PATCH: vacía/null la borra (null); si hay algo, 1–280 ya trimmeado. */
-export const checkBio = (raw: unknown): string | null => {
-	if (raw === null || raw === undefined) return null;
-	if (typeof raw !== 'string') throw fieldError('bio', 'debe ser un texto');
-	const val = raw.trim();
-	if (!val) return null;
-	const r = v.safeParse(BioSchema, val);
-	if (!r.success) throw fieldError('bio', r.issues[0]?.message ?? 'bio inválida');
-	return val;
-}
-
-/** Valida la foto del PATCH: vacía/null la borra (null); si hay algo, URL http/https de hasta 500. */
-export const checkPhoto = (raw: unknown): string | null => {
-	if (raw === null || raw === undefined) return null;
-	if (typeof raw !== 'string') throw fieldError('foto_url', 'debe ser una URL http/https');
-	const val = raw.trim();
-	if (!val) return null;
-	const r = v.safeParse(PhotoUrlSchema, val);
-	if (!r.success) throw fieldError('foto_url', r.issues[0]?.message ?? 'foto inválida');
-	return val;
-}
 
 /** Atributo libre del perfil ya normalizado (clave en minúsculas). */
 export type Attribute = {
@@ -146,6 +133,29 @@ export const checkAttributeSet = (items: unknown): Attribute[] => {
 	});
 }
 
+/** Valida la bio del PATCH: vacía/null la borra (null); si hay algo, 1–280 ya trimmeado. */
+export const checkBio = (raw: unknown): string | null => {
+	if (raw === null || raw === undefined) return null;
+	if (typeof raw !== 'string') throw fieldError('bio', 'debe ser un texto');
+	const val = raw.trim();
+	if (!val) return null;
+	const r = v.safeParse(BioSchema, val);
+	if (!r.success) throw fieldError('bio', r.issues[0]?.message ?? 'bio inválida');
+	return val;
+}
+
+/** Valida la foto del PATCH: vacía/null la borra (null); si hay algo, URL http/https de hasta 500. */
+export const checkPhoto = (raw: unknown): string | null => {
+	if (raw === null || raw === undefined) return null;
+	if (typeof raw !== 'string') throw fieldError('foto_url', 'debe ser una URL http/https');
+	const val = raw.trim();
+	if (!val) return null;
+	const r = v.safeParse(PhotoUrlSchema, val);
+	if (!r.success) throw fieldError('foto_url', r.issues[0]?.message ?? 'foto inválida');
+	return val;
+}
+
+// @manual
 /** Primer mensaje de un esquema para un valor (el frontend lo muestra junto al campo). */
 export const messageOf = (schema: v.GenericSchema, value: unknown): string | null => {
 	const r = v.safeParse(schema, value);

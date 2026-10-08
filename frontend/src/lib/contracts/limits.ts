@@ -1,15 +1,8 @@
-// TYPE: Contract
-// ROLE: Límites duplicados para UX temprana (fuente única: backend/src/contracts).
-// RESPONSIBILITY: Duplicar los topes que el frontend usa para recorte/mensaje temprano (paridad con backend).
-// DEFINED: POST_LIMITS, MESSAGE_LIMITS, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, GROUP_LIMITS, CATEGORY_LIMITS, REPORT_LIMITS, PAGINATION_LIMITS.
+// GENERADO por bun scripts/gen-contracts.ts — no editar a mano.
+// Fuente única: backend/src/contracts/limites.ts (blocks marcados para espejo).
+// Lo propio del frontend vive abajo, tras // @manual.
 
-// Fuente única: antes vivían duplicados en frontend/src/lib/domain/post.ts
-// (POST_LIMITS, MESSAGE_LIMITS), hardcodeados en los esquemas valibot del
-// backend (3/30/160/500/20), en backend/src/modules/world/{atributos,service}.ts,
-// en grupos/service.ts (80/160), categorias.ts (2/40/60), reportes.ts (200),
-// store.ts y editar.ts (120), mensajes.ts (200) y buscar-mapa.ts (30/80).
-// Los valores son los ya vigentes en ambos lados; cambiarlos es cambio de
-// contrato y va por unidad propia.
+import type {} from 'valibot';
 
 /** Límites del dominio (backend: CHECK + valibot; frontend: atributos HTML). */
 export const POST_LIMITS = {
@@ -67,6 +60,7 @@ export const MODERATION_LIMITS = {
 	motivo: { max: 200 }
 } as const;
 
+// @manual
 /** Paginación de los listados (feed del mundo, cartelera de postas y admin). */
 export const PAGINATION_LIMITS = {
 	feed: { defecto: 20, maximo: 50 },

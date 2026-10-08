@@ -9,7 +9,7 @@ MAIN OPERATION: Ninguna propia; se abre/cierra con bind:open del padre.
 	import GaleriaFotos from '$lib/features/posts/GaleriaFotos.svelte';
 	import DocRender from '$lib/features/posts/DocRender.svelte';
 	import PostDetails from '$lib/features/posts/PostDetails.svelte';
-	import { imageUrls, firstLine } from '$lib/domain/doc';
+	import { imageUrls, firstLine } from '$lib/contracts/doc';
 	import { safeFormatDate } from '$lib/utils/format';
 	import { verboResolver } from '$lib/domain/post';
 	import type { Post } from '$lib/domain/post';

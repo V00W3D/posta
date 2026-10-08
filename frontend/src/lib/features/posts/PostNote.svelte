@@ -23,7 +23,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		import CarruselFotos from '$lib/features/posts/CarruselFotos.svelte';
 	import PostVerdict from '$lib/features/posts/PostVerdict.svelte';
 import DocRender from '$lib/features/posts/DocRender.svelte';
-import { imageUrls, firstLine } from '$lib/domain/doc';
+import { imageUrls, firstLine } from '$lib/contracts/doc';
 	import { safeUrl } from '$lib/utils/format';
 	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
 	import { formatNumber } from '$lib/utils/format';

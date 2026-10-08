@@ -37,7 +37,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import { toast } from '$lib/stores/toast.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import { classifyError } from '$lib/features/errores/clasificar';
-import { firstLine, extractText } from '$lib/domain/doc';
+import { firstLine, extractText } from '$lib/contracts/doc';
 import { CompartirModal } from '$lib/features/ventanas';
 import { AuthorCard } from '$lib/features/world';
 	let cardOpen = $state(false);

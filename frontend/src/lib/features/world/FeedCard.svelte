@@ -14,7 +14,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		import { cardDate } from '$lib/utils/format';
 	import { saveScroll } from '$lib/utils/scroll';
 	import { shareUrl } from '$lib/features/posts';
-	import { firstLine, extractText } from '$lib/domain/doc';
+	import { firstLine, extractText } from '$lib/contracts/doc';
 	import { CompartirModal } from '$lib/features/ventanas';
 	import { verboResolver, VERB_LABELS } from '$lib/domain/post';
 	import { session } from '$lib/stores/session.svelte';

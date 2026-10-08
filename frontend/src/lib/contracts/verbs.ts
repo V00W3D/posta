@@ -1,7 +1,6 @@
-// TYPE: Contract
-// ROLE: Tabla de verbos duplicada para UX (fuente única: backend/src/contracts).
-// RESPONSIBILITY: Duplicar la tabla solo-lectura categoría/propiedad→verbos (paridad con backend).
-// DEFINED: ADHESION_TYPES, VERBS_BY_CATEGORY, VERB_LABELS, isCategoryVerb, verbsOf, isAdhesionAmount.
+// GENERADO por bun scripts/gen-contracts.ts — no editar a mano.
+// Fuente única: backend/src/contracts/verbos.ts (blocks marcados para espejo).
+// Lo propio del frontend vive abajo, tras // @manual.
 
 /** Los 13 verbos válidos (POST /postas/:id/adherir). Sin like genérico a propósito. */
 export const RESPONSE_TYPES = [
@@ -78,3 +77,4 @@ export const isResponseAmount = (monto: unknown): boolean => {
 	return Number(s) > 0;
 }
 
+// @manual

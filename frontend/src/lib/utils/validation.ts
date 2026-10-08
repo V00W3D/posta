@@ -7,8 +7,8 @@
  *              0–5 de la contraseña.
  */
 
-import type { DocBlock } from '$lib/domain/doc';
-import { audioUrls, extractText, imageUrls } from '$lib/domain/doc';
+import type { DocBlock } from '$lib/contracts/doc';
+import { audioUrls, extractText, imageUrls } from '$lib/contracts/doc';
 import { ACCOUNT_LIMITS } from '$lib/contracts/limits';
 import { isFieldError } from '$lib/contracts/errors';
 import {

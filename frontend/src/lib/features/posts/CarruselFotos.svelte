@@ -21,7 +21,7 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import PostChat from '$lib/features/posts/PostChat.svelte';
 import DocRender from '$lib/features/posts/DocRender.svelte';
-import { firstLine } from '$lib/domain/doc';
+import { firstLine } from '$lib/contracts/doc';
 	import { safeUrl } from '$lib/utils/format';
 	import type { Post } from '$lib/domain/post';
 

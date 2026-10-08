@@ -85,6 +85,8 @@ backend/src/api/modules/legales/get-rules.ts|aviso
 backend/src/api/modules/legales/get-rules.ts|titulo
 backend/src/api/modules/legales/get-terms.ts|aviso
 backend/src/api/modules/legales/get-terms.ts|titulo
+backend/src/api/modules/legales/make-legal-doc.ts|aviso
+backend/src/api/modules/legales/make-legal-doc.ts|titulo
 backend/src/api/modules/media/common.ts|alto
 backend/src/api/modules/media/common.ts|ancho
 backend/src/api/modules/media/common.ts|MEDIOS
@@ -328,9 +330,15 @@ frontend/src/lib/core/http.ts|segundos
 frontend/src/lib/core/http.ts|Sesion
 frontend/src/lib/core/http.ts|sugerencia
 frontend/src/lib/design-system/avatar-color.ts|De
+frontend/src/lib/design-system/primitives/Avatar.svelte <script>|cargando
 frontend/src/lib/design-system/primitives/Avatar.svelte <script>|De
 frontend/src/lib/design-system/primitives/Avatar.svelte <script>|foto
 frontend/src/lib/design-system/primitives/Avatar.svelte <script>|Propio
+frontend/src/lib/design-system/primitives/Botonera.svelte <script>|cargando
+frontend/src/lib/design-system/primitives/Botonera.svelte <script>|confirmar
+frontend/src/lib/design-system/primitives/Botonera.svelte <script>|Confirmar
+frontend/src/lib/design-system/primitives/Botonera.svelte <script>|tipo
+frontend/src/lib/design-system/primitives/Botonera.svelte <script>|titulo
 frontend/src/lib/design-system/primitives/Button.svelte <script>|texto
 frontend/src/lib/design-system/primitives/ConfirmHost.svelte <script>|texto
 frontend/src/lib/design-system/primitives/confirm.svelte.ts|texto
@@ -356,6 +364,7 @@ frontend/src/lib/design-system/primitives/Modal.svelte <script>|ancho
 frontend/src/lib/design-system/primitives/Modal.svelte <script>|cerrar
 frontend/src/lib/design-system/primitives/Modal.svelte <script>|disparador
 frontend/src/lib/design-system/primitives/PasswordField.svelte <script>|aviso
+frontend/src/lib/design-system/primitives/SettingsSection.svelte <script>|titulo
 frontend/src/lib/design-system/primitives/Tabs.svelte <script>|activa
 frontend/src/lib/design-system/primitives/Tabs.svelte <script>|etiqueta
 frontend/src/lib/design-system/primitives/Tarjeta.svelte|Tarjeta
@@ -718,11 +727,13 @@ frontend/src/lib/features/posts/PostForm.svelte <script>|Intento
 frontend/src/lib/features/posts/PostForm.svelte <script>|leer
 frontend/src/lib/features/posts/PostForm.svelte <script>|limpiar
 frontend/src/lib/features/posts/PostForm.svelte <script>|mensaje
+frontend/src/lib/features/posts/PostForm.svelte <script>|mis
 frontend/src/lib/features/posts/PostForm.svelte <script>|nueva
 frontend/src/lib/features/posts/PostForm.svelte <script>|Plantilla
 frontend/src/lib/features/posts/PostForm.svelte <script>|plantillas
 frontend/src/lib/features/posts/PostForm.svelte <script>|primer
 frontend/src/lib/features/posts/PostForm.svelte <script>|regla
+frontend/src/lib/features/posts/PostForm.svelte <script>|seguidos
 frontend/src/lib/features/posts/PostForm.svelte <script>|sucio
 frontend/src/lib/features/posts/PostForm.svelte <script>|titulo
 frontend/src/lib/features/posts/PostForm.svelte <script>|Titulo
@@ -730,8 +741,6 @@ frontend/src/lib/features/posts/PostForm.svelte <script>|Venta
 frontend/src/lib/features/posts/PostForm.svelte <script>|visibilidad
 frontend/src/lib/features/posts/PostForm.svelte <script>|Visibilidad
 frontend/src/lib/features/posts/PostForm.svelte <script>|vista
-frontend/src/lib/features/posts/PostForm.svelte <script>|mis
-frontend/src/lib/features/posts/PostForm.svelte <script>|seguidos
 frontend/src/lib/features/posts/PostNoteDetail.svelte <script>|Resolver
 frontend/src/lib/features/posts/PostNoteHeader.svelte <script>|Resolver
 frontend/src/lib/features/posts/PostNote.svelte <script>|detalle
@@ -845,6 +854,7 @@ frontend/src/lib/features/ventanas/CompartirModal.svelte <script>|compartir
 frontend/src/lib/features/ventanas/CompartirModal.svelte <script>|cuerpo
 frontend/src/lib/features/ventanas/CompartirModal.svelte <script>|titulo
 frontend/src/lib/features/ventanas/CompartirModal.svelte|Compartir
+frontend/src/lib/features/ventanas/index.ts|Compartir
 frontend/src/lib/features/ventanas/ventanas.ts|detalle
 frontend/src/lib/features/ventanas/ventanas.ts|motivo
 frontend/src/lib/features/ventanas/ventanas.ts|texto
@@ -886,6 +896,13 @@ frontend/src/lib/features/world/api.ts|silenciar
 frontend/src/lib/features/world/api.ts|sugerencias
 frontend/src/lib/features/world/api.ts|telefono
 frontend/src/lib/features/world/api.ts|transferir
+frontend/src/lib/features/world/AuthorCard.svelte <script>|cercano
+frontend/src/lib/features/world/AuthorCard.svelte <script>|Cercano
+frontend/src/lib/features/world/AuthorCard.svelte <script>|De
+frontend/src/lib/features/world/AuthorCard.svelte <script>|perfil
+frontend/src/lib/features/world/AuthorCard.svelte <script>|Perfil
+frontend/src/lib/features/world/AuthorCard.svelte <script>|quitar
+frontend/src/lib/features/world/AuthorCard.svelte <script>|seguir
 frontend/src/lib/features/world/BusinessBadge.svelte <script>|tipo
 frontend/src/lib/features/world/BusinessStore.svelte <script>|atributos
 frontend/src/lib/features/world/BusinessStore.svelte <script>|Direccion
@@ -906,6 +923,7 @@ frontend/src/lib/features/world/FeedCard.svelte <script>|adhesiones
 frontend/src/lib/features/world/FeedCard.svelte <script>|Autor
 frontend/src/lib/features/world/FeedCard.svelte <script>|borrar
 frontend/src/lib/features/world/FeedCard.svelte <script>|cambiar
+frontend/src/lib/features/world/FeedCard.svelte <script>|Compartir
 frontend/src/lib/features/world/FeedCard.svelte <script>|editar
 frontend/src/lib/features/world/FeedCard.svelte <script>|etiqueta
 frontend/src/lib/features/world/FeedCard.svelte <script>|guardada
@@ -1154,6 +1172,7 @@ frontend/src/routes/feed/PostExpandido.svelte <script>|adherir
 frontend/src/routes/feed/PostExpandido.svelte <script>|adhesiones
 frontend/src/routes/feed/PostExpandido.svelte <script>|Autor
 frontend/src/routes/feed/PostExpandido.svelte <script>|borrar
+frontend/src/routes/feed/PostExpandido.svelte <script>|Compartir
 frontend/src/routes/feed/PostExpandido.svelte <script>|encuentro
 frontend/src/routes/feed/PostExpandido.svelte <script>|Estado
 frontend/src/routes/feed/PostExpandido.svelte <script>|etiqueta
@@ -1364,20 +1383,3 @@ frontend/src/routes/verify/+page.svelte <script>|Pedir
 frontend/src/routes/verify/+page.svelte <script>|salir
 frontend/src/routes/verify/+page.svelte <script>|Salir
 frontend/src/routes/verify/verificacion.ts|De
-frontend/src/lib/features/ventanas/index.ts|Compartir
-frontend/src/lib/features/world/FeedCard.svelte <script>|Compartir
-frontend/src/routes/feed/PostExpandido.svelte <script>|Compartir
-frontend/src/lib/features/world/AuthorCard.svelte <script>|Cercano
-frontend/src/lib/features/world/AuthorCard.svelte <script>|De
-frontend/src/lib/features/world/AuthorCard.svelte <script>|Perfil
-frontend/src/lib/features/world/AuthorCard.svelte <script>|cercano
-frontend/src/lib/features/world/AuthorCard.svelte <script>|perfil
-frontend/src/lib/features/world/AuthorCard.svelte <script>|quitar
-frontend/src/lib/features/world/AuthorCard.svelte <script>|seguir
-frontend/src/lib/design-system/primitives/Avatar.svelte <script>|cargando
-frontend/src/lib/design-system/primitives/Botonera.svelte <script>|confirmar
-frontend/src/lib/design-system/primitives/Botonera.svelte <script>|Confirmar
-frontend/src/lib/design-system/primitives/Botonera.svelte <script>|tipo
-frontend/src/lib/design-system/primitives/Botonera.svelte <script>|titulo
-frontend/src/lib/design-system/primitives/Botonera.svelte <script>|cargando
-frontend/src/lib/design-system/primitives/SettingsSection.svelte <script>|titulo

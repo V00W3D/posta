@@ -6,7 +6,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 -->
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
-import { firstLine } from '$lib/domain/doc';
+import { firstLine } from '$lib/contracts/doc';
 	/**
 	 * @component PostChatMeetup
 	 * @description Acciones de la charla en ventas (encuentro, precio, cierre).

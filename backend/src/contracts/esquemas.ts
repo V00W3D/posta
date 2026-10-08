@@ -20,7 +20,8 @@ import { DocInput } from './doc.ts';
  *  (`Datos inválidos: {campo}: {mensaje}`) y el frontend muestra `mensaje`.
  *  Sin clase: fábrica + predicado (misma identidad por marca propia). */
 export type FieldError = Error & { field: string };
-const FIELD_MARK = 'isFieldError';
+/** Constante de regla (viaja al espejo frontend). */
+export const FIELD_MARK = 'isFieldError';
 /** Crea un error de regla con su campo.
  * @param field campo que falló.
  * @param message motivo en rioplatense.
@@ -39,7 +40,9 @@ const str = (min: number, max: number, msg: string) =>
 /** URL http/https absoluta de como mucho 500 caracteres, o URL propia
  * relativa (/medios/<uuid>) o absoluta que la contenga (MED-01). Las
  * externas se siguen aceptando para no romper fotos existentes. */
-const OWN_MEDIA_RE = /\/medios\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+/** Constante de regla (viaja al espejo frontend). */
+export const OWN_MEDIA_RE = /\/medios\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+/** Dice si la URL es http/https o un /medios propio (corta javascript:/data:). */
 export const isHttpUrl = (url: string): boolean => {
 	const t = url.trim();
 	if (t.startsWith('/medios/')) return t.length <= 500 && OWN_MEDIA_RE.test(t.split('?')[0]);
@@ -143,7 +146,8 @@ export const EmailSchema = v.pipe(
 );
 
 /** Clave fuerte: 8+ con mayúscula, minúscula, dígito y especial. */
-const STRONG_KEY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+/** Constante de regla (viaja al espejo frontend). */
+export const STRONG_KEY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 export const PasswordSchema = v.pipe(
 	v.string(),
 	v.regex(STRONG_KEY, 'la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial')
@@ -151,7 +155,8 @@ export const PasswordSchema = v.pipe(
 
 /** Teléfono (valor no vacío): 7 a 20 caracteres del alfabeto permitido. */
 export const PHONE_RE = /^[+0-9\- ()]+$/;
-const PHONE_MSG = 'el teléfono pide 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis';
+/** Constante de regla (viaja al espejo frontend). */
+export const PHONE_MSG = 'el teléfono pide 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis';
 export const PhoneValueSchema = v.pipe(
 	v.string(),
 	v.minLength(ACCOUNT_LIMITS.telefono.min, PHONE_MSG),

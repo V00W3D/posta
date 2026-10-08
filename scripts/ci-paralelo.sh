@@ -22,7 +22,7 @@ lanzar lint bun --filter 'frontend' lint
 lanzar build bun --filter 'frontend' build
 lanzar db sh -c "bun --filter 'posta-backend' db:migrate && bun --filter 'posta-backend' db:drift"
 lanzar greps sh backend/scripts/ci-greps.sh
-lanzar checks sh -c 'bun scripts/check-style.ts && bun scripts/check-language.ts && bun scripts/check-design.ts && bun scripts/check-typography.ts && bun scripts/check-layout.ts'
+lanzar checks sh -c 'bun scripts/check-style.ts && bun scripts/check-language.ts && bun scripts/check-design.ts && bun scripts/check-typography.ts && bun scripts/check-layout.ts && bun scripts/gen-contracts.ts --check'
 lanzar quality sh -c 'bun run quality:duplication && bun run quality:unused && bun run quality:imports'
 lanzar docs bun run docs:code
 falla=0

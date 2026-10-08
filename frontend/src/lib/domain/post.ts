@@ -15,8 +15,8 @@
 /** Límites del dominio: duplicados de $lib/contracts (fuente única: backend). */
 export { MESSAGE_LIMITS } from '../contracts/limits.ts';
 
-import type { DocBlock } from '$lib/domain/doc';
-import { imageUrls } from '$lib/domain/doc';
+import type { DocBlock } from '$lib/contracts/doc';
+import { imageUrls } from '$lib/contracts/doc';
 import { formatPrice } from '$lib/utils/format';
 import { verbsOf } from '../contracts/verbs.ts';
 
