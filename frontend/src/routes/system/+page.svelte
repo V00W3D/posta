@@ -1,32 +1,29 @@
 <!--
 TYPE: Functional
-ROLE: Página /system: una sola consola donde el proyecto se ve, se lee y se prueba.
-RESPONSIBILITY: Chips por flujo y Consola viva con diagrama, código, laboratorio y tribunal.
+ROLE: Página /system: monta la consola de tesis a viewport completo, sin scroll de página.
+RESPONSIBILITY: Chips por flujo y ThesisConsole viva con diagrama, componente real, código y sondas.
 -->
 <script lang="ts">
 	/**
 	 * @component SystemPage
-	 * @description Un flujo a la vez, entero: diagrama, código con marcas, sondas reales y Q&A.
+	 * @description Cromado mínimo: título, chips de flujo y la consola ocupando el resto.
 	 */
 	import { onMount } from 'svelte';
 	import { FLOWS } from '$lib/features/system/data';
 	import { fetchMap, type LiveEndpoint } from '$lib/features/system/api-viva';
-	import ConsoleView from '$lib/features/system/ConsoleView.svelte';
+	import ThesisConsole from '$lib/features/system/ThesisConsole.svelte';
 
 	let active = $state(FLOWS[0]!.id);
 	// Endpoints vivos por tag: el mapa de la API orientado al flujo.
 	let byTag = $state<Record<string, LiveEndpoint[]>>({});
-	let mapFail = $state(false);
 	const flow = $derived(FLOWS.find((f) => f.id === active) ?? FLOWS[0]!);
 	const endpoints = $derived(byTag[flow.tag] ?? []);
-	const totalEndpoints = $derived(Object.values(byTag).reduce((s, l) => s + l.length, 0));
 
 	onMount(async () => {
 		try {
-			const m = await fetchMap();
-			byTag = m.byTag;
+			byTag = (await fetchMap()).byTag;
 		} catch {
-			mapFail = true;
+			byTag = {};
 		}
 	});
 </script>
@@ -35,28 +32,24 @@ RESPONSIBILITY: Chips por flujo y Consola viva con diagrama, código, laboratori
 	<title>Sistema — Posta</title>
 </svelte:head>
 
-<main class="mx-auto max-w-5xl px-6 py-8">
-	<p class="text-caption uppercase tracking-widest text-ink-400">Prototipo · solo dev local</p>
-	<h1 class="font-display text-display mt-1 font-bold text-ink-900">Posta por dentro</h1>
-	<p class="mt-2 max-w-2xl text-body-lg text-ink-600">
-		Un flujo a la vez, entero: diagrama, código, prueba real y defensa. {totalEndpoints} endpoints vivos.
-	</p>
-	{#if mapFail}
-		<p class="mt-3 rounded-none bg-amber-50 px-4 py-2 text-body text-amber-800">Sin backend dev: el mapa vivo necesita :8081 corriendo.</p>
-	{/if}
-
-	<div class="mt-6 flex flex-wrap gap-2">
-		{#each FLOWS as f}
-			<button
-				class="rounded-none px-4 py-1.5 text-body {f.id === active ? 'bg-ink-900 text-white' : 'bg-ink-100 text-ink-700'}"
-				onclick={() => (active = f.id)}
-			>
-				{f.name}
-			</button>
-		{/each}
+<main class="mx-auto flex h-[var(--h-view)] max-w-6xl flex-col overflow-hidden px-6 py-4">
+	<div class="flex flex-wrap items-baseline gap-x-4">
+		<h1 class="font-display text-title font-bold text-ink-900">Posta por dentro</h1>
+		<div class="flex flex-wrap gap-2">
+			{#each FLOWS as f}
+				<button
+					class="rounded-none px-4 py-1.5 text-body {f.id === active ? 'bg-ink-900 text-white' : 'bg-ink-100 text-ink-700'}"
+					onclick={() => (active = f.id)}
+				>
+					{f.name}
+				</button>
+			{/each}
+		</div>
 	</div>
 
-	{#key flow.id}
-		<ConsoleView {flow} {endpoints} />
-	{/key}
+	<div class="mt-2 min-h-0 flex-1">
+		{#key flow.id}
+			<ThesisConsole {flow} {endpoints} />
+		{/key}
+	</div>
 </main>

@@ -101,13 +101,15 @@ export type Probe = { method: string; path: string };
 /** Pregunta de tribunal con su respuesta completa y corta. */
 export type QA = { q: string; a: string };
 
-/** Un paso: qué part does qué, por qué así, su file y su rama de fallo. */
+/** Un paso: qué part does qué, por qué así, su file, su carril y su rama de fallo. */
 export type Step = {
 	part: string;
 	does: string;
 	why: string;
 	file: string;
 	kind: 'act' | 'check' | 'store' | 'end';
+	lane: 'front' | 'back' | 'db';
+	live?: 'login' | 'postform' | 'feedcard' | 'follow';
 	marks?: string[];
 	probe?: Probe;
 	fail?: { label: string; note: string };
@@ -131,7 +133,9 @@ export const FLOWS: Flow[] = [
 				does: 'Pide identidad + clave, nada más.',
 				why: 'El mortal no gestiona tokens: el navegador stores la cookie.',
 				file: 'frontend/src/routes/login/+page.svelte',
-				kind: 'act'
+				kind: 'act',
+				lane: 'front',
+				live: 'login'
 			},
 			{
 				part: 'Contrato',
@@ -140,6 +144,7 @@ export const FLOWS: Flow[] = [
 				file: 'backend/src/api/modules/auth/login.ts',
 				kind: 'check',
 				marks: ['opaque', '401'],
+				lane: 'back',
 				probe: { method: 'POST', path: '/auth/login' },
 				fail: { label: '401 opaco', note: 'Mismo código y mensaje: imposible saber si existe el usuario.' }
 			},
@@ -150,6 +155,7 @@ export const FLOWS: Flow[] = [
 				file: 'backend/src/api/modules/auth/session-svc.ts',
 				kind: 'store',
 				marks: ['cookie', 'HttpOnly'],
+				lane: 'db',
 				probe: { method: 'GET', path: '/auth/me' },
 			},
 			{
@@ -157,7 +163,8 @@ export const FLOWS: Flow[] = [
 				does: 'Entrás a tu mundo, no a un dashboard.',
 				why: 'El producto es el feed, no la cuenta: la sesión es medio, no fin.',
 				file: 'frontend/src/routes/feed/+page.svelte',
-				kind: 'end'
+				kind: 'end',
+				lane: 'front'
 			}
 		],
 		qa: [
@@ -184,7 +191,9 @@ export const FLOWS: Flow[] = [
 				does: 'Componés bloques vivos: texto, foto, precio, encuesta.',
 				why: 'La posta es documento versionado, no formulario: cada bloque valida solo.',
 				file: 'frontend/src/lib/features/posts/PostForm.svelte',
-				kind: 'act'
+				kind: 'act',
+				lane: 'front',
+				live: 'postform'
 			},
 			{
 				part: 'Validación',
@@ -193,6 +202,7 @@ export const FLOWS: Flow[] = [
 				file: 'backend/src/api/modules/posts/post-validation.ts',
 				kind: 'check',
 				marks: ['priceIssue', '400'],
+				lane: 'back',
 				probe: { method: 'POST', path: '/postas' },
 				fail: { label: '400 + campo', note: 'Cada dato inválido nombra su campo: el cliente marca sin adivinar.' }
 			},
@@ -203,6 +213,7 @@ export const FLOWS: Flow[] = [
 				file: 'backend/src/api/modules/posts/post-write.ts',
 				kind: 'store',
 				marks: ['notify', 'media'],
+				lane: 'db',
 				probe: { method: 'GET', path: '/postas?limit=1' },
 			},
 			{
@@ -211,7 +222,8 @@ export const FLOWS: Flow[] = [
 				why: 'Sin agrupar, una posta popular spamea; groupKey colapsa el ruido.',
 				file: 'backend/src/api/modules/social/notifications-svc.ts',
 				kind: 'end',
-				marks: ['groupKey', 'agrupa']
+				marks: ['groupKey', 'agrupa'],
+				lane: 'back',
 			}
 		],
 		qa: [
@@ -238,7 +250,9 @@ export const FLOWS: Flow[] = [
 				does: 'Elegís emoji sobre la posta.',
 				why: 'Reaccionar es el gesto más barato: un toque, sin pantallas.',
 				file: 'frontend/src/lib/features/world/FeedCard.svelte',
-				kind: 'act'
+				kind: 'act',
+				lane: 'front',
+				live: 'feedcard'
 			},
 			{
 				part: 'Reacción',
@@ -247,6 +261,7 @@ export const FLOWS: Flow[] = [
 				file: 'backend/src/api/modules/social/post-react.ts',
 				kind: 'act',
 				marks: ['emoji', 'countsOf'],
+				lane: 'back',
 				probe: { method: 'GET', path: '/postas/{id}' },
 				fail: { label: 'ya reaccionó', note: 'Repetir el mismo emoji es idempotente: no suma dos veces.' }
 			},
@@ -257,6 +272,7 @@ export const FLOWS: Flow[] = [
 				file: 'backend/src/api/modules/posts/post-judge.ts',
 				kind: 'check',
 				marks: ['juicio', 'veredicto'],
+				lane: 'db',
 				fail: { label: 'sin juicio', note: 'Sin juicio abierto el toque solo suma: el camino feliz no paga el costo.' }
 			}
 		]
@@ -281,7 +297,9 @@ export const FLOWS: Flow[] = [
 				does: 'Pedís subir de nivel con alguien.',
 				why: 'El vínculo se pide, no se toma: siempre hay un aceptante.',
 				file: 'frontend/src/lib/features/world/FollowButton.svelte',
-				kind: 'act'
+				kind: 'act',
+				lane: 'front',
+				live: 'follow'
 			},
 			{
 				part: 'Cadena',
@@ -290,6 +308,7 @@ export const FLOWS: Flow[] = [
 				file: 'backend/src/api/modules/social/bonds-svc.ts',
 				kind: 'check',
 			marks: ['amistad', 'mutuo'],
+				lane: 'back',
 			probe: { method: 'GET', path: '/solicitudes' },
 				fail: { label: '422 eslabón', note: 'Falta el nivel previo: el error dice cuál, no solo “no”.' }
 			},
@@ -300,6 +319,7 @@ export const FLOWS: Flow[] = [
 				file: 'backend/src/api/modules/posts/visibility.ts',
 				kind: 'end',
 			marks: ['LEVEL_RULES', 'canSee'],
+				lane: 'db',
 			probe: { method: 'GET', path: '/feed' },
 			}
 		],
