@@ -9,6 +9,7 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { coverDate } from '$lib/utils/format';
 	import Masthead from '$lib/features/posts/Masthead.svelte';
+	import { TEXT_NOT_FOUND } from '$lib/features/errores/clasificar';
 	import { debeCargarPanel } from './logica';
 
 	const fecha = coverDate();
@@ -45,9 +46,9 @@
 			</div>
 		{:else if session.getRole() !== 'admin'}
 			<div class="mt-6 flex flex-col gap-3 border border-ink-200 bg-paper-raised px-4 py-6">
-				<h1 class="font-display text-2xl font-semibold text-ink-900">Esta página no existe</h1>
-				<p class="text-body text-ink-700">Puede que la hayan borrado o que ya no puedas verla.</p>
-				<a href="/feed" class="text-caption underline hover:text-brand">Volver al feed</a>
+				<h1 class="font-display text-2xl font-semibold text-ink-900">{TEXT_NOT_FOUND.titular}</h1>
+				<p class="text-body text-ink-700">{TEXT_NOT_FOUND.texto}</p>
+				<a href="/feed" class="text-caption underline hover:text-brand">Ir al feed</a>
 			</div>
 		{:else}
 			<div class="flex flex-col gap-2" aria-busy="true" aria-label="Cargando">
