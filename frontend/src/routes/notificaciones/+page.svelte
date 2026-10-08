@@ -207,7 +207,7 @@
 			<button type="button" class="min-h-[44px] text-body underline" onclick={marcarTodas}>
 				Marcar todo como leído
 			</button>
-			<a href="/ajustes?seccion=avisos" aria-label="Ajustes de avisos" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center">
+			<a href="/ajustes/avisos" aria-label="Ajustes de avisos" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center">
 				<Icon name="Settings" tamano={20} />
 			</a>
 		</div>
@@ -266,7 +266,7 @@
 							<summary class="flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center" aria-label="Más acciones"><Icon name="Ellipsis" /></summary>
 							<div class="absolute right-0 z-menu w-44 border border-ink-200 bg-paper-raised p-1 shadow-md">
 								<button type="button" class="block min-h-[44px] w-full px-2 text-left text-body" onclick={() => marcarUna(n)}>Marcar como leída</button>
-								<a href="/ajustes?seccion=avisos" class="block px-2 py-2 text-left text-body">Silenciar este tipo</a>
+								<a href="/ajustes/avisos" class="block px-2 py-2 text-left text-body">Silenciar este tipo</a>
 							</div>
 						</details>
 					</li>
