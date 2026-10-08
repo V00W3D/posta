@@ -20,6 +20,7 @@ export const WIRE_FIELDS = new Set([
   "veredicto", "juicio", "voces", "motivos", "reputacion", "ganador", "votos",
   "porcentaje", "juez", "confianza", "contenido", "rubro", "bien", "mal",
   "email_verificado", "phone_verificado", "grupoid",
+  "solicitada_por_mi",
 ]);
 
 // Identificadores de la lista «Se mantienen» del 97: nunca son violación.

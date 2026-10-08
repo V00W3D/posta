@@ -135,8 +135,8 @@ export const audioUrls = (doc: Doc): string[] => {
 export const firstLine = (doc: Doc): string =>
 	extractText(doc).split('\n')[0]?.slice(0, 120) ?? '';
 
-// Propósito: título legible para UI/aria; nunca vacío (posta solo-foto
-// o solo-tabla cae a 'esta posta').
+/** Título legible para UI/aria, nunca vacío (solo-foto/tabla cae al fallback).
+ * @param doc Documento de bloques. @returns Primera línea o el fallback. */
 export const shortTitle = (doc: Doc): string => firstLine(doc).trim() || 'esta posta';
 
 /** Tipos inferidos (merge con los schemas homónimos generados). */

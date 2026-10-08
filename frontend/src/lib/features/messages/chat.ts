@@ -20,8 +20,8 @@ export type Pestana = 'chats' | 'solicitudes';
 export const filtrarBandeja = (items: Conversacion[], text: string, pestana: Pestana): Conversacion[] => {
 	const q = text.trim().toLowerCase();
 	return items.filter((c) => {
-		const esSolicitud = c.solicitud && !c.solicitada_por_mi;
-		if (pestana === 'solicitudes' ? !esSolicitud : esSolicitud) return false;
+		const isRequest = c.solicitud && !c.solicitada_por_mi;
+		if (pestana === 'solicitudes' ? !isRequest : isRequest) return false;
 		if (!q) return true;
 		const name = c.con?.username.toLowerCase() ?? '';
 		const ultimo = c.ultimo_mensaje?.cuerpo.toLowerCase() ?? '';
