@@ -10,6 +10,7 @@
 	import { goto } from '$app/navigation';
 	import { onDestroy } from 'svelte';
 	import { authApi } from '$lib/features/auth/api';
+	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
@@ -214,6 +215,10 @@
 			);
 			exito = true;
 			toast.show('success', '¡Cuenta creada! Revisá tu email para verificarla.');
+			// Propósito: /auth/register abre sesión con cookie pero el store
+			// local sigue en null; sin revalidar, /verify ve "sin sesión"
+			// y rebota a /login. Se hidrata antes de navegar.
+			await session.iniciar();
 			if (gotoId !== null) clearTimeout(gotoId);
 			gotoId = setTimeout(() => goto('/verify'), 1200);
 		} catch (e) {
