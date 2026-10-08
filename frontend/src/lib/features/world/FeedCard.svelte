@@ -5,7 +5,6 @@ RESPONSIBILITY: Lógica de adhesiones/guardado/reporte y delega el dibujo a Post
 MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (tope 2) y navbar interno [Comentarios | Métricas] con iconos
 -->
 <script lang="ts">
-	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component FeedCard
 	 * @description Adaptador fino: estado y acciones del feed sobre `Posta`.
@@ -14,7 +13,9 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen, createReactions } from '$lib/features/posts';
 		import { cardDate } from '$lib/utils/format';
 	import { saveScroll } from '$lib/utils/scroll';
-	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts';
+	import { shareUrl } from '$lib/features/posts';
+	import { firstLine, extractText } from '$lib/domain/doc';
+	import { CompartirModal } from '$lib/features/ventanas';
 	import { verboResolver, VERB_LABELS } from '$lib/domain/post';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -204,17 +205,8 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		}
 	};
 
-	// Propósito: compartir copia el enlace canónico; si hay Web Share la usa.
-	const sharePost = async () => {
-		const url = shareUrl(post.id);
-		try {
-			if (typeof navigator.share === 'function') await navigator.share({ url });
-			else if (await copiarAlPortapapeles(url)) toast.show('success', 'Enlace copiado');
-			else toast.show('error', caida('copiar el enlace'));
-		} catch {
-			// El usuario cerró el diálogo: no es un error.
-		}
-	};
+	// Propósito: compartir abre el modal con vista previa, enlace y Copiar.
+	let shareOpen = $state(false);
 
 	// Propósito: borrar pide confirmación destructiva (UI-37) y pliega la tarjeta 180 ms.
 	const deletePost = async () => {
@@ -320,7 +312,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		onRespond={(t) => void toggle(t)}
 		onMore={() => void offerAmount()}
 		onSave={() => void savePost()}
-		onShare={() => void sharePost()}
+		onShare={() => (shareOpen = true)}
 		onReport={() => reportRef?.abrir()}
 		onEdit={editPost}
 		onDelete={() => void deletePost()}
@@ -350,4 +342,10 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	objectType="posta"
 	objectId={post.id}
 	titulo="Reportar posta"
+/>
+<CompartirModal
+	bind:open={shareOpen}
+	preview={firstLine(post.doc)}
+	excerpt={extractText(post.doc)}
+	enlace={shareUrl(post.id)}
 />

@@ -10,3 +10,4 @@ export {
 } from './ventanas';
 /** Tipos públicos de ventanas. */
 export type { ReportReasonUi } from './ventanas';
+export { default as CompartirModal } from './CompartirModal.svelte';

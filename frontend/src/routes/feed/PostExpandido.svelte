@@ -25,7 +25,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import { isCategoryVerb } from '$lib/domain/post';
 	import { session } from '$lib/stores/session.svelte';
 	import PostNote from '$lib/features/posts/PostNote.svelte';
-	import { ERRORES, caida, invalidVerbFor } from '$lib/voz/messages';
+	import { ERRORES, invalidVerbFor } from '$lib/voz/messages';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
@@ -33,11 +33,12 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import PostChat from '$lib/features/posts/PostChat.svelte';
 	import PostMetrics from '$lib/features/posts/PostMetrics.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
-	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts/share';
+	import { shareUrl } from '$lib/features/posts/share';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import { classifyError } from '$lib/features/errores/clasificar';
-import { firstLine } from '$lib/domain/doc';
+import { firstLine, extractText } from '$lib/domain/doc';
+import { CompartirModal } from '$lib/features/ventanas';
 
 	type Props = {
 		postId: string;
@@ -259,21 +260,8 @@ import { firstLine } from '$lib/domain/doc';
 		}
 	};
 
-	// Propósito: abrir el menú nativo (celular); si no existe, copia el enlace.
-	const shareNative = async () => {
-		if (!post) return;
-		const url = shareUrl(post.id);
-		if (typeof navigator.share === 'function') {
-			try {
-				await navigator.share({ title: firstLine(post.doc), url });
-			} catch {
-				// El usuario cerró el menú: no es un error, no se avisa nada.
-			}
-			return;
-		}
-		const ok = await copiarAlPortapapeles(url);
-		toast.show(ok ? 'success' : 'error', ok ? 'Enlace copiado' : 'No se pudo copiar');
-	};
+	// Propósito: compartir abre el modal con vista previa, enlace y Copiar.
+	let shareOpen = $state(false);
 </script>
 
 <section
@@ -323,7 +311,7 @@ import { firstLine } from '$lib/domain/doc';
 						onRespond={(t) => void toggleResponse(t)}
 						onMore={masVerbos}
 						onSave={() => void savePost()}
-						onShare={() => void shareNative()}
+						onShare={() => (shareOpen = true)}
 						onMute={() => void muteAuthor()}
 						onReport={() => reportRef?.abrir()}
 						onEdit={() => void goto(`/postas/${post.id}/editar`)}
@@ -403,6 +391,12 @@ import { firstLine } from '$lib/domain/doc';
 					objectType="posta"
 					objectId={post.id}
 					titulo="Reportar post"
+				/>
+				<CompartirModal
+					bind:open={shareOpen}
+					preview={post ? firstLine(post.doc) : ''}
+					excerpt={post ? extractText(post.doc) : ''}
+					enlace={post ? shareUrl(post.id) : ''}
 				/>
 			{/if}
 		</EstadoVista>

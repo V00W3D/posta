@@ -1364,3 +1364,6 @@ frontend/src/routes/verify/+page.svelte <script>|Pedir
 frontend/src/routes/verify/+page.svelte <script>|salir
 frontend/src/routes/verify/+page.svelte <script>|Salir
 frontend/src/routes/verify/verificacion.ts|De
+frontend/src/lib/features/ventanas/index.ts|Compartir
+frontend/src/lib/features/world/FeedCard.svelte <script>|Compartir
+frontend/src/routes/feed/PostExpandido.svelte <script>|Compartir

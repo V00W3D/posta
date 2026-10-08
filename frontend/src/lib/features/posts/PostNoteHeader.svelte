@@ -6,8 +6,6 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 -->
 <script lang="ts">
 	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
-	import { toast } from '$lib/stores/toast.svelte';
-	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts/share';
 	import { verboResolver, byExpiring } from '$lib/domain/post';
 	import { safeFullDate, cardDate } from '$lib/utils/format';
 	import type { Post } from '$lib/domain/post';
@@ -63,12 +61,6 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 			: null
 	);
 	let cardDateText = $derived(cardDate(post.created_at));
-	// Propósito: ítems del menú «…» con icono (D-33); copiar enlace siempre.
-	// Qué falla si: sin portapapeles (fallback en el helper). Efecto: toast.
-	const copiarEnlace = async (): Promise<void> => {
-		const ok = await copiarAlPortapapeles(shareUrl(post.id));
-		toast.show(ok ? 'success' : 'error', ok ? 'Enlace copiado' : 'No se pudo copiar');
-	};
 	let itemsMenu: ItemMenu[] = $derived(
 		(
 			[
@@ -86,7 +78,6 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 							action: () => onSave?.()
 						}
 					: null,
-				{ label: 'Copiar enlace', icon: 'Link2' as const, action: () => void copiarEnlace() },
 				onShare ? { label: 'Compartir', icon: 'Share2' as const, action: () => onShare?.() } : null,
 				onReport ? { label: 'Reportar', icon: 'Flag' as const, action: () => onReport?.() } : null,
 				!isMine && onMute
