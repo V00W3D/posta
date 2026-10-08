@@ -211,7 +211,21 @@ const esperar = (ms: number): Promise<void> => {
 	return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-const doFetch = async (path: string, init: RequestOptions, body?: unknown): Promise<Response> => {
+/** Genera el id de traza del pedido (el backend lo propaga a sus logs). */
+const newRequestId = (): string => {
+	try {
+		return crypto.randomUUID();
+	} catch {
+		return `${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
+	}
+}
+
+const doFetch = async (
+	path: string,
+	init: RequestOptions,
+	body?: unknown,
+	requestId: string = newRequestId()
+): Promise<Response> => {
 	// `query` es propio del cliente: se serializa a la URL y no se pasa a fetch.
 	const { query, signal, ...fetchInit } = init;
 	// Timeout propio + señal del llamador: si el llamador ya trae señal se
@@ -222,20 +236,22 @@ const doFetch = async (path: string, init: RequestOptions, body?: unknown): Prom
 		...fetchInit,
 		signal: combined,
 		credentials: 'include',
-		headers: { ...headers(body), ...fetchInit.headers },
+		headers: { ...headers(body), 'X-Request-Id': requestId, ...fetchInit.headers },
 		body: body === undefined ? undefined : JSON.stringify(body)
 	});
 }
 
 const request = async <T>(path: string, init: RequestOptions = {}, body?: unknown): Promise<T> => {
+	// Un solo id para el pedido lógico: los reintentos comparten la traza.
+	const requestId = newRequestId();
 	let res: Response;
 	try {
-		res = await doFetch(path, init, body);
+		res = await doFetch(path, init, body, requestId);
 	} catch {
 		if (esReintentableTransitorio(init.method ?? 'GET', 0)) {
 			await esperar(REINTENTO_TRANSITORIO_MS);
 			try {
-				res = await doFetch(path, init, body);
+				res = await doFetch(path, init, body, requestId);
 			} catch {
 				throw apiError(caida('conectar con el servidor'), 0);
 			}
@@ -247,7 +263,7 @@ const request = async <T>(path: string, init: RequestOptions = {}, body?: unknow
 	if (esReintentableTransitorio(init.method ?? 'GET', res.status) && res.status === 503) {
 		await esperar(REINTENTO_TRANSITORIO_MS);
 		try {
-			res = await doFetch(path, init, body);
+			res = await doFetch(path, init, body, requestId);
 		} catch {
 			throw apiError(caida('conectar con el servidor'), 0);
 		}
@@ -256,7 +272,7 @@ const request = async <T>(path: string, init: RequestOptions = {}, body?: unknow
 		if (retardo !== null) {
 			await esperar(retardo);
 			try {
-				res = await doFetch(path, init, body);
+				res = await doFetch(path, init, body, requestId);
 			} catch {
 				throw apiError(caida('conectar con el servidor'), 0);
 			}
