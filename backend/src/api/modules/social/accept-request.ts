@@ -25,8 +25,8 @@ export const AcceptRequestContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: AcceptParams }],
 	O: v.unknown(),
-	outcomes: { 200: 'Aceptada', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'acepta', answers: { estado: 'sigue' }, code: 200 }]
+	outcomes: { 200: 'Aceptada' },
+	examples: [{ title: 'acepta', answers: { estado: 'sigue' } }]
 } satisfies Contract;
 
 /** Same accept under the card canonical alias path. */

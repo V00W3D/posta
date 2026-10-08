@@ -24,8 +24,8 @@ export const SavePostContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
 	O: v.looseObject({ guardada: v.boolean() }),
-	outcomes: { 200: 'Ya guardada', 201: 'Guardada', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'save favorite', answers: { guardada: true }, code: 201 }]
+	outcomes: { 200: 'Ya guardada', 201: 'Guardada' },
+	examples: [{ title: 'save favorite', answers: { guardada: true } }]
 } satisfies Contract;
 
 /**

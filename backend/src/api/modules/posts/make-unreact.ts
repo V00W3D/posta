@@ -30,8 +30,8 @@ export const makeUnreact = (spec: UnreactSpec): { Contract: Contract; app: Retur
 				schema: v.object({ id: v.pipe(v.string(), v.uuid()), emoji: v.pipe(v.string(), v.minLength(1)) })
 			}
 		],
-		outcomes: { 204: 'Quitada', 401: 'Sin sesión', 404: 'No encontrado' },
-		examples: [{ title: 'remove reaction', answers: null, code: 204 }]
+		outcomes: { 204: 'Quitada' },
+		examples: [{ title: 'remove reaction', answers: null }]
 	};
 	const app = defineEndpoint(Contract, async (ctx) => {
 		// Session guard ran before: without a caller this line never executes.

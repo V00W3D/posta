@@ -28,12 +28,8 @@ export const DeactivateCategoryContract = {
 	O: v.unknown(),
 	outcomes: {
 		200: 'Desactivada',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		403: 'Sin permiso',
-		404: 'No encontrada'
 	},
-	examples: [{ title: 'desactiva', answers: { slug: 'trueque' }, code: 200 }]
+	examples: [{ title: 'desactiva', answers: { slug: 'trueque' } }]
 } satisfies Contract;
 
 /**

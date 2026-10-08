@@ -26,8 +26,8 @@ export const DeleteGroupContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
 	O: v.looseObject({ ok: v.boolean() }),
-	outcomes: { 200: 'OK', 401: 'Sin sesión', 403: 'Prohibido', 404: 'No encontrado' },
-	examples: [{ title: 'baja del dueño', answers: { ok: true }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'baja del dueño', answers: { ok: true } }]
 } satisfies Contract;
 
 /**
@@ -41,7 +41,7 @@ export const deleteGroup = defineEndpoint(DeleteGroupContract, async (ctx) => {
 	if (!groupId) throw new HTTPException(404, { message: 'No encontrado' });
 	// Solo el dueño da de baja (el admin no); editar sí admite admin.
 	const m = await orm().select({ rol: groupMembers.role }).from(groupMembers).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, ctx.user.userId), eq(groupMembers.status, 'activo'))).limit(1);
-	if (m[0]?.rol !== 'owner') throw new HTTPException(403, { message: 'Prohibido' });
+	if (m[0]?.rol !== 'owner') throw new HTTPException(403, { message: 'Sin permiso' });
 	await deactivateGroup(groupId);
 	return { ok: true };
 });

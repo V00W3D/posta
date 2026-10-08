@@ -25,8 +25,8 @@ export const SetAttributeVisibilityContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: AttrKeyParams }, { from: 'body', schema: AttrVisibleBody }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'visibilidad', sends: { visible: true }, answers: {}, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'visibilidad', sends: { visible: true }, answers: {} }]
 } satisfies Contract;
 
 /**

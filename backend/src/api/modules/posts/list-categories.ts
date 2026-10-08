@@ -38,7 +38,6 @@ export const ListCategoriesContract = {
 		{
 			title: 'catalog with the 7 categories',
 			answers: [{ slug: 'lugares', label_es: 'Lugares', accent_hex: '#2f6fed', icon: 'map-pin', active: true }],
-			code: 200
 		}
 	]
 } satisfies Contract;

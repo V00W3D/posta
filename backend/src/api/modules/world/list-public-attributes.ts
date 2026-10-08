@@ -23,7 +23,7 @@ export const ListPublicAttributesContract = {
 	I: [{ from: 'params', schema: UsernameParams }],
 	O: v.unknown(),
 	outcomes: { 200: 'OK' },
-	examples: [{ title: 'públicos', answers: [], code: 200 }]
+	examples: [{ title: 'públicos', answers: [] }]
 } satisfies Contract;
 
 /**

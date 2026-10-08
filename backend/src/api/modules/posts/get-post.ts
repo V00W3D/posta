@@ -22,12 +22,11 @@ export const GetPostContract = {
 	guards: [],
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 404: 'No encontrado' },
+	outcomes: { 200: 'OK' },
 	examples: [
 		{
 			title: 'live detail',
 			answers: { id: '0f3b2a1e-...' },
-			code: 200
 		}
 	]
 } satisfies Contract;

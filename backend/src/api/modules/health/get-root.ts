@@ -21,7 +21,7 @@ export const GetRootContract = {
 	O: v.unknown(),
 	cache: 'no-store',
 	outcomes: { 200: 'OK' },
-	examples: [{ title: 'vivo', answers: { status: 'ok' }, code: 200 }]
+	examples: [{ title: 'vivo', answers: { status: 'ok' } }]
 } satisfies Contract;
 
 /**

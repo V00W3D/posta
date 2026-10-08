@@ -26,8 +26,8 @@ export const ListMessagesContract = {
 	page: { kind: 'offset', def: 20, max: 50 },
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
 	O: v.array(v.unknown()),
-	outcomes: { 200: 'OK', 404: 'No encontrado' },
-	examples: [{ title: 'chat page', answers: [{ id: '0f3b2a1e-...' }], code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'chat page', answers: [{ id: '0f3b2a1e-...' }] }]
 } satisfies Contract;
 
 /**

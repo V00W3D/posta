@@ -26,12 +26,8 @@ export const CreateCategoryContract = {
 	O: v.unknown(),
 	outcomes: {
 		201: 'Creada',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		403: 'Sin permiso',
-		409: 'Duplicada'
 	},
-	examples: [{ title: 'categoría', sends: { slug: 'trueque', label_es: 'Trueque' }, answers: { slug: 'trueque' }, code: 201 }]
+	examples: [{ title: 'categoría', sends: { slug: 'trueque', label_es: 'Trueque' }, answers: { slug: 'trueque' } }]
 } satisfies Contract;
 
 /**

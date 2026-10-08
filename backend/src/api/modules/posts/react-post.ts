@@ -29,17 +29,12 @@ export const ReactPostContract = {
 	outcomes: {
 		200: 'Ya reaccionada',
 		201: 'Reaccionada',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		404: 'No encontrado',
-		429: 'Cupo agotado'
 	},
 	examples: [
 		{
 			title: 'react with heart',
 			sends: { emoji: '❤️' },
 			answers: { reacted: true, emoji: '❤️' },
-			code: 201
 		}
 	]
 } satisfies Contract;

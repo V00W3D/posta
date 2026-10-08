@@ -30,7 +30,7 @@ export const LogoutContract = {
 	I: [],
 	O: v.looseObject({ revoked: v.boolean() }),
 	outcomes: { 200: 'Sesión cerrada' },
-	examples: [{ title: 'salida', answers: { revoked: true }, code: 200 }]
+	examples: [{ title: 'salida', answers: { revoked: true } }]
 } satisfies Contract;
 
 /**
@@ -45,12 +45,11 @@ export const SessionMeContract = {
 	guards: [requireSession],
 	I: [],
 	O: v.looseObject({ user_id: v.string(), username: v.string() }),
-	outcomes: { 200: 'Identidad', 401: 'Sin sesión' },
+	outcomes: { 200: 'Identidad' },
 	examples: [
 		{
 			title: 'identidad',
 			answers: { user_id: '0f3b2a1e-...', username: 'juan' },
-			code: 200
 		}
 	]
 } satisfies Contract;

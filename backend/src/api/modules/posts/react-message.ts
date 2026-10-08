@@ -23,13 +23,12 @@ export const ReactMessageContract = {
 		{ from: 'body', schema: v.object({ emoji: v.pipe(v.string(), v.minLength(1)) }) }
 	],
 	O: v.unknown(),
-	outcomes: { 200: 'Ya estaba', 201: 'Creada', 401: 'Sin sesión', 404: 'No encontrado' },
+	outcomes: { 200: 'Ya estaba', 201: 'Creada' },
 	examples: [
 		{
 			title: 'react to comment',
 			sends: { emoji: '❤️' },
 			answers: { reacted: true, emoji: '❤️' },
-			code: 201
 		}
 	]
 } satisfies Contract;

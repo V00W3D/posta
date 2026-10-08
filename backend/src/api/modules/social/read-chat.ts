@@ -30,8 +30,8 @@ export const ReadChatContract = {
 		{ from: 'query', schema: ChatQuery }
 	],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'chat', answers: [], code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'chat', answers: [] }]
 } satisfies Contract;
 
 /**

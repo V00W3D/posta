@@ -27,8 +27,8 @@ export const UpdateGroupContract = {
 		{ from: 'body', schema: v.object({ nombre: v.optional(v.unknown()), bio: v.optional(v.unknown(), undefined), foto_url: v.optional(v.unknown(), undefined), visibilidad: v.optional(v.unknown(), undefined) }) }
 	],
 	O: v.looseObject({ slug: v.string() }),
-	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión', 403: 'Prohibido', 404: 'No encontrado' },
-	examples: [{ title: 'cambia nombre', sends: { nombre: 'Vecinos unidos' }, answers: { slug: 'vecinos' }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'cambia nombre', sends: { nombre: 'Vecinos unidos' }, answers: { slug: 'vecinos' } }]
 } satisfies Contract;
 
 /**
@@ -41,7 +41,7 @@ export const updateGroup = defineEndpoint(UpdateGroupContract, async (ctx) => {
 	const slug = String(ctx.params['slug']);
 	const groupId = await groupIdBySlug(slug);
 	if (!groupId) throw new HTTPException(404, { message: 'No encontrado' });
-	if (!(await canEditGroup(ctx.user.userId, groupId, await isAdmin(ctx.user.userId)))) throw new HTTPException(403, { message: 'Prohibido' });
+	if (!(await canEditGroup(ctx.user.userId, groupId, await isAdmin(ctx.user.userId)))) throw new HTTPException(403, { message: 'Sin permiso' });
 	await editGroup(groupId, ctx.body as { nombre?: string; bio?: string | null; foto_url?: string | null; visibilidad?: string });
 	return publicGroup(slug);
 });

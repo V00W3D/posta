@@ -39,13 +39,12 @@ export const UpdatePostContract = {
 		{ from: 'body', schema: EditPostBody }
 	],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión', 403: 'Sin permiso', 404: 'No encontrado' },
+	outcomes: { 200: 'OK' },
 	examples: [
 		{
 			title: 'title fix',
 			sends: { titulo: 'Bici encontrada' },
 			answers: { id: '0f3b2a1e-...' },
-			code: 200
 		}
 	]
 } satisfies Contract;

@@ -29,18 +29,12 @@ export const CreateMessageContract = {
 	O: v.unknown(),
 	outcomes: {
 		201: 'Creado',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		403: 'Sin permiso',
-		404: 'No encontrado',
-		429: 'Cupo agotado'
 	},
 	examples: [
 		{
 			title: 'chat line',
 			sends: { cuerpo: 'Paso mañana a la tarde' },
 			answers: { mensaje: { id: '0f3b2a1e-...' } },
-			code: 201
 		}
 	]
 } satisfies Contract;

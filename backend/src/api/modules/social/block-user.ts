@@ -22,8 +22,8 @@ export const BlockUserContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
 	O: v.unknown(),
-	outcomes: { 200: 'Bloqueado', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'bloquea', answers: { estado: 'bloqueado' }, code: 200 }]
+	outcomes: { 200: 'Bloqueado' },
+	examples: [{ title: 'bloquea', answers: { estado: 'bloqueado' } }]
 } satisfies Contract;
 
 /**

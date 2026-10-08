@@ -22,8 +22,8 @@ export const UpdateStoreContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: v.record(v.string(), v.unknown()) }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión', 403: 'Prohibido' },
-	examples: [{ title: 'tienda', sends: { rubro: 'pan' }, answers: {}, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'tienda', sends: { rubro: 'pan' }, answers: {} }]
 } satisfies Contract;
 
 /**

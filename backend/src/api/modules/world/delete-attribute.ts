@@ -24,8 +24,8 @@ export const DeleteAttributeContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: AttrKeyParams }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 401: 'Sin sesión' },
-	examples: [{ title: 'baja', answers: {}, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'baja', answers: {} }]
 } satisfies Contract;
 
 /**

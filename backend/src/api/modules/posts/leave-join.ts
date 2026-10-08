@@ -26,8 +26,8 @@ export const LeaveJoinContract = {
 			schema: v.object({ id: v.pipe(v.string(), v.uuid()), tipo: v.pipe(v.string(), v.minLength(1)) })
 		}
 	],
-	outcomes: { 204: 'Quitada', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'leave join', answers: null, code: 204 }]
+	outcomes: { 204: 'Quitada' },
+	examples: [{ title: 'leave join', answers: null }]
 } satisfies Contract;
 
 /**

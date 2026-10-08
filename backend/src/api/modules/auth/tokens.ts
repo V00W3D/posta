@@ -191,7 +191,7 @@ export const searchCode = async (
 					.update(tokens)
 					.set({ attempts, revokedAt: sql`now()` })
 					.where(eq(tokens.id, row.id));
-				throw new HTTPException(429, { message: 'Demasiados intentos' });
+				throw new HTTPException(429, { message: 'Cupo agotado' });
 			}
 			await orm().update(tokens).set({ attempts }).where(eq(tokens.id, row.id));
 		}

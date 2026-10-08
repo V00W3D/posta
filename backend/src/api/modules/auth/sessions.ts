@@ -27,8 +27,8 @@ export const ListSessionsContract = {
 	guards: [requireSession],
 	I: [],
 	O: v.array(v.looseObject({})),
-	outcomes: { 200: 'Sesiones', 401: 'Sin sesión' },
-	examples: [{ title: 'lista sesiones', answers: [], code: 200 }]
+	outcomes: { 200: 'Sesiones' },
+	examples: [{ title: 'lista sesiones', answers: [] }]
 } satisfies Contract;
 
 /**
@@ -43,8 +43,8 @@ export const CloseSessionContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: FamilyParams }],
 	O: v.looseObject({ cerrada: v.boolean(), actual: v.boolean() }),
-	outcomes: { 200: 'Cerrada', 401: 'Sin sesión', 404: 'No encontrada' },
-	examples: [{ title: 'cierra una', answers: { cerrada: true, actual: false }, code: 200 }]
+	outcomes: { 200: 'Cerrada' },
+	examples: [{ title: 'cierra una', answers: { cerrada: true, actual: false } }]
 } satisfies Contract;
 
 /** Closes every family of mine except the current one. */
@@ -56,8 +56,8 @@ export const CloseOtherSessionsContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [],
 	O: v.looseObject({ cerradas: v.number() }),
-	outcomes: { 200: 'Cerradas', 401: 'Sin sesión' },
-	examples: [{ title: 'cierra otras', answers: { cerradas: 2 }, code: 200 }]
+	outcomes: { 200: 'Cerradas' },
+	examples: [{ title: 'cierra otras', answers: { cerradas: 2 } }]
 } satisfies Contract;
 
 /**

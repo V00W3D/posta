@@ -20,11 +20,10 @@ export const CreateGroupContract = {
 	summary: 'Create a group with its own plot.',
 	tags: ['groups'],
 	guards: [enforceOrigin, requireSession],
-	idempotent: true,
 	I: [{ from: 'body', schema: v.object({ slug: v.string(), nombre: v.string(), bio: v.optional(v.unknown()), foto_url: v.optional(v.unknown()), tipo: v.optional(v.unknown()), visibilidad: v.optional(v.unknown(), undefined) }) }],
 	O: v.looseObject({ slug: v.string() }),
-	outcomes: { 201: 'Creado', 400: 'Datos inválidos', 401: 'Sin sesión', 409: 'Slug en uso', 422: 'Idempotency-Key reusada con otro contenido' },
-	examples: [{ title: 'grupo vecinal', sends: { slug: 'vecinos', nombre: 'Vecinos' }, answers: { slug: 'vecinos' }, code: 201 }]
+	outcomes: { 201: 'Creado', 409: 'Slug en uso' },
+	examples: [{ title: 'grupo vecinal', sends: { slug: 'vecinos', nombre: 'Vecinos' }, answers: { slug: 'vecinos' } }]
 } satisfies Contract;
 
 /**

@@ -21,8 +21,8 @@ export const UnmuteUserContract = {
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
-	outcomes: { 204: 'Desilenciado', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'desilencia', answers: null, code: 204 }]
+	outcomes: { 204: 'Desilenciado' },
+	examples: [{ title: 'desilencia', answers: null }]
 } satisfies Contract;
 
 /**

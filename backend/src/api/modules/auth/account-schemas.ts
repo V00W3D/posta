@@ -68,8 +68,8 @@ const accountContract = (
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema }],
 	O: answers,
-	outcomes: { 200: okMessage, 400: 'Datos inválidos', 401: 'Sin sesión', 409: 'En uso', 429: 'Demasiados intentos' },
-	examples: [{ title: 'cambio propio', answers: {}, code: 200 }]
+	outcomes: { 200: okMessage, 409: 'En uso' },
+	examples: [{ title: 'cambio propio', answers: {} }]
 });
 
 /** Changes the password checking the current one; keeps the current session. */

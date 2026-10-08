@@ -27,8 +27,8 @@ export const ListInboxContract = {
 	guards: [requireSession],
 	I: [{ from: 'query', schema: InboxQuery }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión' },
-	examples: [{ title: 'bandeja', answers: [], code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'bandeja', answers: [] }]
 } satisfies Contract;
 
 /**

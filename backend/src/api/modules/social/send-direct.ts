@@ -29,13 +29,8 @@ export const SendDirectContract = {
 	O: v.unknown(),
 	outcomes: {
 		201: 'Enviado',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		403: 'Sin permiso',
-		404: 'No encontrado',
-		429: 'Cupo agotado'
 	},
-	examples: [{ title: 'directo', sends: { cuerpo: 'Hola' }, answers: {}, code: 201 }]
+	examples: [{ title: 'directo', sends: { cuerpo: 'Hola' }, answers: {} }]
 } satisfies Contract;
 
 /** Same send under the card canonical alias path (destinatario in body). */
@@ -51,13 +46,8 @@ export const SendDirectAliasContract = {
 	O: v.unknown(),
 	outcomes: {
 		201: 'Enviado',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		403: 'Sin permiso',
-		404: 'No encontrado',
-		429: 'Cupo agotado'
 	},
-	examples: [{ title: 'directo alias', sends: { destinatario: 'juan', cuerpo: 'Hola' }, answers: {}, code: 201 }]
+	examples: [{ title: 'directo alias', sends: { destinatario: 'juan', cuerpo: 'Hola' }, answers: {} }]
 } satisfies Contract;
 
 /**

@@ -42,13 +42,12 @@ export const AcceptTermsContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: AcceptTermsBody }],
 	O: AcceptTermsOutput,
-	outcomes: { 200: 'Aceptados', 400: 'Datos inválidos', 401: 'Sin sesión', 403: 'Sin permiso' },
+	outcomes: { 200: 'Aceptados' },
 	examples: [
 		{
 			title: 'acceptance',
 			sends: { acepta_terminos: true, mayor_13: true },
 			answers: { aceptado: true, version: '1.0.0' },
-			code: 200
 		}
 	]
 } satisfies Contract;

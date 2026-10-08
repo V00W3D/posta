@@ -24,12 +24,11 @@ export const ListReactionsContract = {
 		{ from: 'query', schema: v.object({ detalle: v.optional(v.string()) }) }
 	],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 403: 'Prohibido', 404: 'No encontrado' },
+	outcomes: { 200: 'OK' },
 	examples: [
 		{
 			title: 'aggregate counts',
 			answers: { counts: { '❤️': 2 }, my_reactions: [] },
-			code: 200
 		}
 	]
 } satisfies Contract;

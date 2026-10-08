@@ -22,8 +22,8 @@ export const GetGroupContract = {
 	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
 	O: v.looseObject({ slug: v.string() }),
 	cache: 'public, max-age=60',
-	outcomes: { 200: 'OK', 404: 'No encontrado' },
-	examples: [{ title: 'card pública', answers: { slug: 'vecinos' }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'card pública', answers: { slug: 'vecinos' } }]
 } satisfies Contract;
 
 /**

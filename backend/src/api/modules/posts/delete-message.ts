@@ -26,8 +26,8 @@ export const DeleteMessageContract = {
 			schema: v.object({ id: v.pipe(v.string(), v.uuid()), mensajeId: v.pipe(v.string(), v.uuid()) })
 		}
 	],
-	outcomes: { 204: 'Borrado', 401: 'Sin sesión', 403: 'Sin permiso', 404: 'No encontrado' },
-	examples: [{ title: 'remove mine', answers: null, code: 204 }]
+	outcomes: { 204: 'Borrado' },
+	examples: [{ title: 'remove mine', answers: null }]
 } satisfies Contract;
 
 /**

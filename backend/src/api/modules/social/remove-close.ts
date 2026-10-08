@@ -24,8 +24,8 @@ export const RemoveCloseContract = {
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: UncloseParams }],
-	outcomes: { 204: 'Desmarcado', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'quita', answers: null, code: 204 }]
+	outcomes: { 204: 'Desmarcado' },
+	examples: [{ title: 'quita', answers: null }]
 } satisfies Contract;
 
 /** Same unmark under the card canonical alias path. */

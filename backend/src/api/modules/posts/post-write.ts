@@ -70,7 +70,7 @@ export const createPostRow = async (
 		if (!gid) throw new HTTPException(404, { message: 'No encontrado' });
 		const isAdmin = await siteAdmin(userId);
 		if (!(await canActAs(userId, gid, 'publicar', isAdmin)))
-			throw new HTTPException(403, { message: 'Prohibido' });
+			throw new HTTPException(403, { message: 'Sin permiso' });
 		groupId = gid;
 	}
 	validateItems(

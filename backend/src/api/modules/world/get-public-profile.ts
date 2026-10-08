@@ -24,8 +24,8 @@ export const GetPublicProfileContract = {
 	guards: [],
 	I: [{ from: 'params', schema: UsernameParams }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 404: 'No encontrado' },
-	examples: [{ title: 'perfil', answers: {}, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'perfil', answers: {} }]
 } satisfies Contract;
 
 /**

@@ -22,8 +22,8 @@ export const MuteUserContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
 	O: v.unknown(),
-	outcomes: { 200: 'Silenciado', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'silencia', answers: { estado: 'silenciado' }, code: 200 }]
+	outcomes: { 200: 'Silenciado' },
+	examples: [{ title: 'silencia', answers: { estado: 'silenciado' } }]
 } satisfies Contract;
 
 /**

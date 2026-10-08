@@ -210,7 +210,7 @@ export const openSession = async (
 		const wait = a ?? (await recordAsync('login', `ip:${ip}`));
 		if (wait != null)
 			throw new HTTPException(429, {
-				message: 'Demasiados intentos',
+				message: 'Cupo agotado',
 				cause: { retryAfterSecs: wait }
 			});
 		log.info(JSON.stringify({ evento: 'login fallido', ...{ ip } }));
@@ -221,7 +221,7 @@ export const openSession = async (
 		const wait = b ?? (await recordAsync('login', `ip:${ip}`));
 		if (wait != null)
 			throw new HTTPException(429, {
-				message: 'Demasiados intentos',
+				message: 'Cupo agotado',
 				cause: { retryAfterSecs: wait }
 			});
 		log.info(JSON.stringify({ evento: 'login fallido', ...{ userId: found.id, ip } }));

@@ -24,8 +24,8 @@ export const UpdatePhotoContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: PhotoBody }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión' },
-	examples: [{ title: 'foto', sends: { foto_url: null }, answers: { foto_url: null }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'foto', sends: { foto_url: null }, answers: { foto_url: null } }]
 } satisfies Contract;
 
 /**

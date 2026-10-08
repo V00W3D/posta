@@ -44,8 +44,8 @@ const sendContract = (path: string, summary: string): Contract => ({
 	guards: [enforceOrigin, requireSession, limit('verify')],
 	I: [{ from: 'body', schema: VerifyRequestInput }],
 	O: v.looseObject({ expires_in_secs: v.number() }),
-	outcomes: { 200: 'Código enviado', 400: 'Datos inválidos', 401: 'Sin sesión', 429: 'Demasiados intentos' },
-	examples: [{ title: 'pide código', sends: { value: 'j@x.com' }, answers: { expires_in_secs: 900 }, code: 200 }]
+	outcomes: { 200: 'Código enviado' },
+	examples: [{ title: 'pide código', sends: { value: 'j@x.com' }, answers: { expires_in_secs: 900 } }]
 });
 
 /**
@@ -63,10 +63,8 @@ const confirmContract = (path: string, summary: string): Contract => ({
 	outcomes: {
 		200: 'Verificado',
 		400: 'Código inválido',
-		401: 'Sin sesión',
-		429: 'Demasiados intentos'
 	},
-	examples: [{ title: 'confirma código', sends: { code: '123456' }, answers: { verified: true }, code: 200 }]
+	examples: [{ title: 'confirma código', sends: { code: '123456' }, answers: { verified: true } }]
 });
 
 /** Send-code contract for the email channel. */
@@ -240,7 +238,7 @@ export const confirmVerification = async (
 	const waitSecs = await recordAsync('verify', `${userId}:${kind}`);
 	if (waitSecs != null)
 		throw new HTTPException(429, {
-			message: 'Demasiados intentos',
+			message: 'Cupo agotado',
 			cause: { retryAfterSecs: waitSecs }
 		});
 	let row;

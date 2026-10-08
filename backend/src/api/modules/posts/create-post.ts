@@ -50,24 +50,16 @@ export const CreatePostContract = {
 	summary: 'Publish a posta as the session author.',
 	tags: ['posts'],
 	guards: [enforceOrigin, requireSession, limit('posta_crear')],
-	idempotent: true,
 	I: [{ from: 'body', schema: CreatePostBody }],
 	O: v.looseObject({ id: v.string() }),
 	outcomes: {
 		201: 'Creada',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		403: 'Sin permiso',
-		409: 'Duplicada',
-		422: 'Idempotency-Key reusada con otro contenido',
-		429: 'Cupo agotado'
 	},
 	examples: [
 		{
 			title: 'aviso simple',
 			sends: { categoria: 'avisos', titulo: 'Bicicleta perdida', cuerpo: 'En la plaza' },
 			answers: { id: '0f3b2a1e-...' },
-			code: 201
 		}
 	]
 } satisfies Contract;

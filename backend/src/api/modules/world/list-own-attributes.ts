@@ -21,8 +21,8 @@ export const ListOwnAttributesContract = {
 	guards: [requireSession],
 	I: [],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 401: 'Sin sesión' },
-	examples: [{ title: 'propios', answers: [], code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'propios', answers: [] }]
 } satisfies Contract;
 
 /**

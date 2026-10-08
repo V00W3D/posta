@@ -24,8 +24,8 @@ export const RejectRequestContract = {
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: RejectParams }],
-	outcomes: { 204: 'Rechazada', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'rechaza', answers: null, code: 204 }]
+	outcomes: { 204: 'Rechazada' },
+	examples: [{ title: 'rechaza', answers: null }]
 } satisfies Contract;
 
 /** Same reject under the card canonical alias path. */

@@ -28,8 +28,8 @@ export const ListNotificationsContract = {
 	page: { kind: 'offset', def: 20, max: 50 },
 	I: [],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 401: 'Sin sesión' },
-	examples: [{ title: 'avisos', answers: [], code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'avisos', answers: [] }]
 } satisfies Contract;
 
 /**

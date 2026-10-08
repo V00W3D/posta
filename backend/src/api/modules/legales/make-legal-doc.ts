@@ -48,7 +48,6 @@ export const makeLegalDoc = (spec: LegalDocSpec): { Contract: Contract; app: Ret
 					titulo: spec.sampleText,
 					cuerpo: '...'
 				},
-				code: 200
 			}
 		]
 	};

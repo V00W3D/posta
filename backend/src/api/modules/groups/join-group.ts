@@ -24,8 +24,8 @@ export const JoinGroupContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
 	O: v.looseObject({ ok: v.boolean(), estado: v.string() }),
-	outcomes: { 200: 'Ya dentro', 201: 'Dentro o solicitado', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'unirse a público', answers: { ok: true, estado: 'activo' }, code: 201 }]
+	outcomes: { 200: 'Ya dentro', 201: 'Dentro o solicitado' },
+	examples: [{ title: 'unirse a público', answers: { ok: true, estado: 'activo' } }]
 } satisfies Contract;
 
 /**

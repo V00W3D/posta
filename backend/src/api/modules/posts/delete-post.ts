@@ -23,8 +23,8 @@ export const DeletePostContract = {
 	guards: [enforceOrigin, requireSession, requireAuthorOrGroupRole()],
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
 	O: v.looseObject({ ok: v.boolean() }),
-	outcomes: { 200: 'OK', 401: 'Sin sesión', 403: 'Sin permiso', 404: 'No encontrado' },
-	examples: [{ title: 'archive mine', answers: { ok: true }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'archive mine', answers: { ok: true } }]
 } satisfies Contract;
 
 /**

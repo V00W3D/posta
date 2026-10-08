@@ -24,8 +24,8 @@ export const MarkAllReadContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [],
 	O: v.unknown(),
-	outcomes: { 200: 'Leídas', 401: 'Sin sesión' },
-	examples: [{ title: 'lee todas', answers: { ok: true }, code: 200 }]
+	outcomes: { 200: 'Leídas' },
+	examples: [{ title: 'lee todas', answers: { ok: true } }]
 } satisfies Contract;
 
 /** Same mark under the card canonical alias path. */

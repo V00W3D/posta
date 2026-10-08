@@ -29,16 +29,13 @@ export const UploadMediaContract = {
 	outcomes: {
 		201: 'Subido',
 		400: 'Archivo inválido',
-		401: 'Sin sesión',
 		413: 'Supera los 5 MB',
-		429: 'Cupo agotado'
 	},
 	examples: [
 		{
 			title: 'foto subida',
 			sends: '(multipart con campo archivo)',
 			answers: { id: '0f3b2a1e-...', url: '/medios/0f3b2a1e-...', url_mini: '/medios/0f3b2a1e-...?t=mini' },
-			code: 201
 		}
 	]
 } satisfies Contract;

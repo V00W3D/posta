@@ -25,7 +25,7 @@ export const GetReadinessContract = {
 		200: 'OK',
 		503: 'Degradado'
 	},
-	examples: [{ title: 'lista', answers: { status: 'ok' }, code: 200 }]
+	examples: [{ title: 'lista', answers: { status: 'ok' } }]
 } satisfies Contract;
 
 /**

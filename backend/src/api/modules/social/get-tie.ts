@@ -22,8 +22,8 @@ export const GetTieContract = {
 	guards: [],
 	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 404: 'No encontrado' },
-	examples: [{ title: 'estado', answers: { estado: 'nada' }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'estado', answers: { estado: 'nada' } }]
 } satisfies Contract;
 
 /**

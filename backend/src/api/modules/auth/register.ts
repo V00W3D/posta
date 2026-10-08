@@ -93,22 +93,16 @@ export const RegisterContract = {
 	summary: 'Create an account without opening a session.',
 	tags: ['auth'],
 	guards: [enforceOrigin, limit('register')],
-	idempotent: true,
 	I: [{ from: 'body', schema: RegisterInput }],
 	O: v.looseObject({ user_id: v.string() }),
 	outcomes: {
 		201: 'Creada',
-		400: 'Datos inválidos',
-		409: 'Duplicada',
-		422: 'Idempotency-Key reusada con otro contenido',
-		429: 'Demasiados intentos'
 	},
 	examples: [
 		{
 			title: 'alta mínima',
 			sends: { username: 'juan', email: 'j@x.com' },
 			answers: { user_id: '0f3b2a1e-...' },
-			code: 201
 		}
 	]
 } satisfies Contract;
@@ -127,16 +121,12 @@ export const RegisterWithSessionContract = {
 	O: v.looseObject({ user_id: v.string(), username: v.string() }),
 	outcomes: {
 		201: 'Creada',
-		400: 'Datos inválidos',
-		409: 'Duplicada',
-		429: 'Demasiados intentos'
 	},
 	examples: [
 		{
 			title: 'alta canónica',
 			sends: { username: 'juan', email: 'j@x.com' },
 			answers: { user_id: '0f3b2a1e-...', username: 'juan' },
-			code: 201
 		}
 	]
 } satisfies Contract;

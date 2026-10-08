@@ -25,8 +25,8 @@ export const ReplaceAttributesContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: AttrSetBody }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión' },
-	examples: [{ title: 'reemplazo', sends: { atributos: [] }, answers: [], code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'reemplazo', sends: { atributos: [] }, answers: [] }]
 } satisfies Contract;
 
 /**

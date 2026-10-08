@@ -21,8 +21,8 @@ export const GetTemplateContract = {
 	I: [{ from: 'params', schema: v.object({ categoria: v.pipe(v.string(), v.minLength(1)) }) }],
 	O: v.unknown(),
 	cache: 'public, max-age=300',
-	outcomes: { 200: 'OK', 404: 'No encontrado' },
-	examples: [{ title: 'sale template', answers: { categoria: 'venta_oferta' }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'sale template', answers: { categoria: 'venta_oferta' } }]
 } satisfies Contract;
 
 /**

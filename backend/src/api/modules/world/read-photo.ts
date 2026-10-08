@@ -22,8 +22,8 @@ export const ReadPhotoContract = {
 	guards: [requireSession],
 	I: [],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 401: 'Sin sesión' },
-	examples: [{ title: 'mi foto', answers: { foto_url: null }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'mi foto', answers: { foto_url: null } }]
 } satisfies Contract;
 
 /**

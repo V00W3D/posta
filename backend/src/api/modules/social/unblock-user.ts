@@ -21,8 +21,8 @@ export const UnblockUserContract = {
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
-	outcomes: { 204: 'Desbloqueado', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'desbloquea', answers: null, code: 204 }]
+	outcomes: { 204: 'Desbloqueado' },
+	examples: [{ title: 'desbloquea', answers: null }]
 } satisfies Contract;
 
 /**

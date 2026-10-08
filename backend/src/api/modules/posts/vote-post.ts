@@ -34,17 +34,12 @@ export const VotePollContract = {
 	O: v.looseObject({ conteo: v.array(v.number()), mias: v.array(v.number()), total: v.number() }),
 	outcomes: {
 		200: 'Voto registrado',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		404: 'No encontrado',
-		429: 'Cupo agotado'
 	},
 	examples: [
 		{
 			title: 'vote option 0',
 			sends: { block: 'b1', options: [0] },
 			answers: { conteo: [1, 0], mias: [0], total: 1 },
-			code: 200
 		}
 	]
 } satisfies Contract;
@@ -63,16 +58,12 @@ export const PollResultsContract = {
 	O: v.looseObject({ conteo: v.array(v.number()), mias: v.array(v.number()), total: v.number() }),
 	outcomes: {
 		200: 'Resultados',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		404: 'No encontrado'
 	},
 	examples: [
 		{
 			title: 'block results',
 			sends: { block: 'b1' },
 			answers: { conteo: [1, 0], mias: [0], total: 1 },
-			code: 200
 		}
 	]
 } satisfies Contract;

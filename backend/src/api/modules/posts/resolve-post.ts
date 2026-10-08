@@ -23,8 +23,8 @@ export const ResolvePostContract = {
 	guards: [enforceOrigin, requireSession, requireAuthorOrGroupRole()],
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión', 403: 'Sin permiso', 404: 'No encontrado' },
-	examples: [{ title: 'mark solved', answers: { id: '0f3b2a1e-...' }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'mark solved', answers: { id: '0f3b2a1e-...' } }]
 } satisfies Contract;
 
 /**

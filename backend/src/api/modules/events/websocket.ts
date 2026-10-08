@@ -26,14 +26,12 @@ export const EventsContract = {
 	I: [],
 	outcomes: {
 		101: 'Protocolo cambiado',
-		401: 'Sin sesión',
 		429: 'Demasiadas conexiones'
 	},
 	examples: [
 		{
 			title: 'aviso propio',
 			answers: { id: 7, tipo: 'aviso', datos: {} },
-			code: 101
 		}
 	]
 } satisfies Contract;

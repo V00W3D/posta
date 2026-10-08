@@ -27,11 +27,8 @@ export const DeleteUserContract = {
 	O: v.unknown(),
 	outcomes: {
 		204: 'Dado de baja',
-		401: 'Sin sesión',
-		403: 'Sin permiso',
-		404: 'No encontrado'
 	},
-	examples: [{ title: 'baja', answers: null, code: 204 }]
+	examples: [{ title: 'baja', answers: null }]
 } satisfies Contract;
 
 /**

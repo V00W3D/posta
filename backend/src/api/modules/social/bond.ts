@@ -34,8 +34,8 @@ export const bondAskContract = (kind: BondKind): Contract => ({
 	guards: [enforceOrigin, requireSession, limit('seguir')],
 	I: [{ from: 'params', schema: BondParams }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión', 404: 'No encontrado', 429: 'Cupo agotado' },
-	examples: [{ title: 'pedido', answers: { [kind]: 'pendiente' }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'pedido', answers: { [kind]: 'pendiente' } }]
 });
 
 /**
@@ -52,8 +52,8 @@ export const bondDropContract = (kind: BondKind): Contract => ({
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: BondParams }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'ruptura', answers: { [kind]: 'nada' }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'ruptura', answers: { [kind]: 'nada' } }]
 });
 
 /**

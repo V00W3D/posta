@@ -20,8 +20,8 @@ export const UnsavePostContract = {
 	tags: ['posts'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
-	outcomes: { 204: 'Quitada', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'unsave', answers: null, code: 204 }]
+	outcomes: { 204: 'Quitada' },
+	examples: [{ title: 'unsave', answers: null }]
 } satisfies Contract;
 
 /**

@@ -20,7 +20,7 @@ export const HeadRootContract = {
 	O: v.unknown(),
 	cache: 'no-store',
 	outcomes: { 200: 'OK' },
-	examples: [{ title: 'vivo', answers: null, code: 200 }]
+	examples: [{ title: 'vivo', answers: null }]
 } satisfies Contract;
 
 /**

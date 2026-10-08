@@ -26,12 +26,8 @@ export const LiftSuspensionContract = {
 	O: v.unknown(),
 	outcomes: {
 		200: 'Suspensión levantada',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		403: 'Sin permiso',
-		404: 'No encontrado'
 	},
-	examples: [{ title: 'levanta', sends: { user_id: '0f3b2a1e-...' }, answers: { id: '0f3b2a1e-...' }, code: 200 }]
+	examples: [{ title: 'levanta', sends: { user_id: '0f3b2a1e-...' }, answers: { id: '0f3b2a1e-...' } }]
 } satisfies Contract;
 
 /**

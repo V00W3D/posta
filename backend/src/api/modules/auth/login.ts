@@ -44,17 +44,15 @@ export const LoginContract = {
 	O: v.looseObject({ user_id: v.string(), username: v.string() }),
 	outcomes: {
 		200: 'Sesión abierta',
-		400: 'Datos inválidos',
 		401: 'Credenciales inválidas',
-		403: 'Suspendida',
-		429: 'Demasiados intentos'
+		403: 'Suspendida'
 	},
+	opaque: true, // el 4xx nunca dice qué credencial falló (anti-enumeración)
 	examples: [
 		{
 			title: 'login con usuario',
 			sends: { identifier: 'juan', password: 'secreta123' },
-			answers: { user_id: '0f3b2a1e-...', username: 'juan' },
-			code: 200
+			answers: { user_id: '0f3b2a1e-...', username: 'juan' }
 		}
 	]
 } satisfies Contract;

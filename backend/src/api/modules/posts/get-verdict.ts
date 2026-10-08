@@ -28,12 +28,11 @@ export const GetVerdictContract = {
 		{ from: 'query', schema: v.object({ detalle: v.optional(v.string()) }) }
 	],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 403: 'Prohibido', 404: 'No encontrado' },
+	outcomes: { 200: 'OK' },
 	examples: [
 		{
 			title: 'silencio (stub sin Laya)',
 			answers: { tipo: 'silencio' },
-			code: 200
 		}
 	]
 } satisfies Contract;

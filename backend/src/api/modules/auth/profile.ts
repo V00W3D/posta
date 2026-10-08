@@ -36,8 +36,8 @@ export const UpdateProfileContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: ProfileBody }],
 	O: v.looseObject({}),
-	outcomes: { 200: 'Perfil', 400: 'Datos inválidos', 401: 'Sin sesión' },
-	examples: [{ title: 'edita bio', sends: { bio: 'Hola' }, answers: { bio: 'Hola' }, code: 200 }]
+	outcomes: { 200: 'Perfil' },
+	examples: [{ title: 'edita bio', sends: { bio: 'Hola' }, answers: { bio: 'Hola' } }]
 } satisfies Contract;
 
 /**

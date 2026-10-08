@@ -39,17 +39,12 @@ export const CreateReportContract = {
 	outcomes: {
 		200: 'Ya reportado',
 		201: 'Reportado',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		404: 'No encontrado',
-		429: 'Cupo agotado'
 	},
 	examples: [
 		{
 			title: 'report a posta',
 			sends: { objeto_tipo: 'posta', objeto_id: '0f3b2a1e-...', motivo: 'spam' },
 			answers: { reportado: true },
-			code: 201
 		}
 	]
 } satisfies Contract;

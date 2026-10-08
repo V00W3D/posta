@@ -179,11 +179,11 @@ export const inviteGroupMember = async (groupId: string, username: string, invit
 /** Símbolo exportado `acceptGroupMember`. */
 export const acceptGroupMember = async (groupId: string, actorId: string, username: string | undefined, isManager: boolean): Promise<void> => {
 	const uid = username ? await idByUsername(username) : actorId;
-	if (username && !isManager) throw new HTTPException(403, { message: 'Prohibido' });
+	if (username && !isManager) throw new HTTPException(403, { message: 'Sin permiso' });
 	const f = await rowOf(groupId, uid);
 	if (!f) throw new HTTPException(404, { message: 'No encontrado' });
 	if (f.status === 'activo') throw new HTTPException(409, { message: 'Ya es miembro' });
-	if (!username && f.status !== 'invitado') throw new HTTPException(403, { message: 'Prohibido' });
+	if (!username && f.status !== 'invitado') throw new HTTPException(403, { message: 'Sin permiso' });
 	if (username && isManager && f.status !== 'solicitud' && f.status !== 'invitado')
 		throw new HTTPException(409, { message: 'Ya es miembro' });
 	await orm()
@@ -205,7 +205,7 @@ export const acceptGroupMember = async (groupId: string, actorId: string, userna
 /** Símbolo exportado `rejectGroupMember`. */
 export const rejectGroupMember = async (groupId: string, actorId: string, username: string | undefined, isManager: boolean): Promise<void> => {
 	const uid = username ? await idByUsername(username) : actorId;
-	if (username && !isManager) throw new HTTPException(403, { message: 'Prohibido' });
+	if (username && !isManager) throw new HTTPException(403, { message: 'Sin permiso' });
 	const f = await rowOf(groupId, uid);
 	if (!f) throw new HTTPException(404, { message: 'No encontrado' });
 	if (f.status === 'activo') throw new HTTPException(409, { message: 'Es miembro activo' });
@@ -263,7 +263,7 @@ export const removeActiveMember = async (groupId: string, username: string): Pro
  */
 /** Símbolo exportado `changeGroupRole`. */
 export const changeGroupRole = async (groupId: string, actorId: string, username: string, rol: GroupRole, actorIsOwner: boolean): Promise<void> => {
-	if (rol === 'owner' && !actorIsOwner) throw new HTTPException(403, { message: 'Prohibido' });
+	if (rol === 'owner' && !actorIsOwner) throw new HTTPException(403, { message: 'Sin permiso' });
 	const uid = await idByUsername(username);
 	const f = await rowOf(groupId, uid);
 	if (!f || f.status !== 'activo') throw new HTTPException(404, { message: 'No encontrado' });

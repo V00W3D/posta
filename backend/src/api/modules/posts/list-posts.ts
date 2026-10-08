@@ -30,7 +30,6 @@ export const ListPostsContract = {
 		{
 			title: 'first board page',
 			answers: [{ id: '0f3b2a1e-...' }],
-			code: 200
 		}
 	]
 } satisfies Contract;

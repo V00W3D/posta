@@ -37,11 +37,8 @@ export const ListAuditContract = {
 	O: v.array(v.unknown()),
 	outcomes: {
 		200: 'OK',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		403: 'Sin permiso'
 	},
-	examples: [{ title: 'auditoría', answers: [{ id: '0f3b2a1e-...' }], code: 200 }]
+	examples: [{ title: 'auditoría', answers: [{ id: '0f3b2a1e-...' }] }]
 } satisfies Contract;
 
 /**

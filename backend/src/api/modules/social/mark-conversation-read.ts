@@ -21,8 +21,8 @@ export const MarkConversationReadContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
 	O: v.unknown(),
-	outcomes: { 200: 'Leído', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'lee chat', answers: { ok: true }, code: 200 }]
+	outcomes: { 200: 'Leído' },
+	examples: [{ title: 'lee chat', answers: { ok: true } }]
 } satisfies Contract;
 
 /**

@@ -21,8 +21,8 @@ export const UnfollowUserContract = {
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
-	outcomes: { 204: 'Dejado de seguir', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'deja', answers: null, code: 204 }]
+	outcomes: { 204: 'Dejado de seguir' },
+	examples: [{ title: 'deja', answers: null }]
 } satisfies Contract;
 
 /**

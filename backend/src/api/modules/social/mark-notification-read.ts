@@ -25,8 +25,8 @@ export const MarkNotificationReadContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: ReadParams }],
 	O: v.unknown(),
-	outcomes: { 200: 'Leída', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'lee una', answers: { ok: true }, code: 200 }]
+	outcomes: { 200: 'Leída' },
+	examples: [{ title: 'lee una', answers: { ok: true } }]
 } satisfies Contract;
 
 /** Same mark under the card canonical alias method. */

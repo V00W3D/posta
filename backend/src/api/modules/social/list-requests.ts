@@ -23,8 +23,8 @@ export const ListRequestsContract = {
 	guards: [requireSession],
 	I: [],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 401: 'Sin sesión' },
-	examples: [{ title: 'solicitudes', answers: { estado: 'aceptado', pendientes: [] }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'solicitudes', answers: { estado: 'aceptado', pendientes: [] } }]
 } satisfies Contract;
 
 /** Same list under the card canonical alias path. */

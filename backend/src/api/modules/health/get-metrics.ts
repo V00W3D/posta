@@ -48,9 +48,8 @@ export const GetMetricsContract = {
 	cache: 'no-store',
 	outcomes: {
 		200: 'OK',
-		403: 'Prohibido'
 	},
-	examples: [{ title: 'métricas', answers: { total: 1 }, code: 200 }]
+	examples: [{ title: 'métricas', answers: { total: 1 } }]
 } satisfies Contract;
 
 /**
@@ -64,6 +63,6 @@ export const getMetrics = defineEndpoint(GetMetricsContract, async (_ctx, c) => 
 	const token = (c.req.header('x-metrics-token') ?? '').trim();
 	const secret = (env.METRICS_TOKEN ?? '').trim();
 	const okToken = secret.length > 0 && token.length > 0 && token === secret;
-	if (!isLoopback(ipOf(c)) && !okToken) throw new HTTPException(403, { message: 'Prohibido' });
+	if (!isLoopback(ipOf(c)) && !okToken) throw new HTTPException(403, { message: 'Sin permiso' });
 	return metricsSnapshot(cfg.poolMax);
 });

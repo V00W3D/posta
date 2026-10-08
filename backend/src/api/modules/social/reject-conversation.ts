@@ -20,8 +20,8 @@ export const RejectConversationContract = {
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ conversacion: v.pipe(v.string(), v.uuid()) }) }],
-	outcomes: { 204: 'Rechazada', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'rechaza chat', answers: null, code: 204 }]
+	outcomes: { 204: 'Rechazada' },
+	examples: [{ title: 'rechaza chat', answers: null }]
 } satisfies Contract;
 
 /**

@@ -60,8 +60,8 @@ export const ShareCardContract = {
 	tags: ['posts'],
 	guards: [],
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
-	outcomes: { 200: 'OK', 404: 'No encontrado' },
-	examples: [{ title: 'tarjeta pública', answers: '(html con og:*)', code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'tarjeta pública', answers: '(html con og:*)' }]
 } satisfies Contract;
 
 /**

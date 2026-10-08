@@ -21,16 +21,12 @@ export const LinkPreviewContract = {
 	O: v.looseObject({ url: v.string(), title: v.string(), image: v.string(), site: v.string(), description: v.string() }),
 	outcomes: {
 		200: 'Vista previa',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		429: 'Cupo agotado'
 	},
 	examples: [
 		{
 			title: 'preview a page',
 			sends: { url: 'https://example.com/nota' },
 			answers: { url: 'https://example.com/nota', title: 'Nota', image: '', site: 'example.com', description: '' },
-			code: 200
 		}
 	]
 } satisfies Contract;

@@ -42,7 +42,7 @@ export const editWithDeadline = async (
 	if (op.contexto && m.contextType !== op.contexto) throw new HTTPException(404, { message: 'No encontrado' });
 	if (op.contextoId && m.contextId !== op.contextoId) throw new HTTPException(404, { message: 'No encontrado' });
 	// Moderación (admin): edita ajeno sin plazo; el resto respeta autoría y 15 minutos.
-	if (m.authorId !== userId && !op.admin) throw new HTTPException(codigo, { message: codigo === 404 ? 'No encontrado' : 'Prohibido' });
+	if (m.authorId !== userId && !op.admin) throw new HTTPException(codigo, { message: codigo === 404 ? 'No encontrado' : 'Sin permiso' });
 	if (!op.admin && nowMs() - msOf(m.createdAt) > 15 * 60 * 1000)
 		throw new HTTPException(400, { message: 'Datos inválidos: fuera del plazo de edición (15 minutos)' });
 	const upd = await orm()
@@ -73,7 +73,7 @@ export const deleteOwn = async (
 	if (op.contexto && m.contextType !== op.contexto) throw new HTTPException(404, { message: 'No encontrado' });
 	if (op.contextoId && m.contextId !== op.contextoId) throw new HTTPException(404, { message: 'No encontrado' });
 	// Moderación (admin): borra ajeno; el resto solo lo propio.
-	if (m.authorId !== userId && !op.admin) throw new HTTPException(codigo, { message: codigo === 404 ? 'No encontrado' : 'Prohibido' });
+	if (m.authorId !== userId && !op.admin) throw new HTTPException(codigo, { message: codigo === 404 ? 'No encontrado' : 'Sin permiso' });
 	if (op.fisico)
 		await orm().delete(postMessages).where(eq(postMessages.id, mensajeId));
 	else

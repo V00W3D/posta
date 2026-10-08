@@ -24,8 +24,8 @@ export const LeaveGroupContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
 	O: v.looseObject({ ok: v.boolean() }),
-	outcomes: { 200: 'OK', 401: 'Sin sesión', 404: 'No encontrado', 409: 'Dueño sin transferir' },
-	examples: [{ title: 'sale miembro', answers: { ok: true }, code: 200 }]
+	outcomes: { 200: 'OK', 409: 'Dueño sin transferir' },
+	examples: [{ title: 'sale miembro', answers: { ok: true } }]
 } satisfies Contract;
 
 /**

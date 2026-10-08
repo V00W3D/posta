@@ -31,8 +31,8 @@ export const SuggestAccountsContract = {
 	guards: [requireSession],
 	I: [],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 401: 'Sin sesión' },
-	examples: [{ title: 'suggestions', answers: { suggestions: [] }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'suggestions', answers: { suggestions: [] } }]
 } satisfies Contract;
 
 type Suggestion = { username: string; photo_url: string | null; bio: string | null; reason: string };

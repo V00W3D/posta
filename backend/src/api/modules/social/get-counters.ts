@@ -21,8 +21,8 @@ export const GetCountersContract = {
 	guards: [],
 	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 404: 'No encontrado' },
-	examples: [{ title: 'contadores', answers: { seguidores: 0, seguidos: 0 }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'contadores', answers: { seguidores: 0, seguidos: 0 } }]
 } satisfies Contract;
 
 /**

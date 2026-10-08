@@ -24,8 +24,8 @@ export const UpdateConversationStateContract = {
 		{ from: 'body', schema: v.object({ silenciada: v.optional(v.boolean()), oculta: v.optional(v.boolean()), laya: v.optional(v.boolean()) }) }
 	],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'silencia chat', sends: { silenciada: true }, answers: { ok: true }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'silencia chat', sends: { silenciada: true }, answers: { ok: true } }]
 } satisfies Contract;
 
 /**

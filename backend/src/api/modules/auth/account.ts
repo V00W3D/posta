@@ -125,12 +125,11 @@ export const ContactInfoContract = {
 		phone: v.nullable(v.string()),
 		phone_verificado: v.boolean()
 	}),
-	outcomes: { 200: 'Contacto', 401: 'Sin sesión' },
+	outcomes: { 200: 'Contacto' },
 	examples: [
 		{
 			title: 'contacto propio',
 			answers: { email: 'juan@test.com', email_verificado: true, phone: null, phone_verificado: false },
-			code: 200
 		}
 	]
 } satisfies Contract;

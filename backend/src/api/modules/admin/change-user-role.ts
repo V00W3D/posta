@@ -31,12 +31,8 @@ export const ChangeUserRoleContract = {
 	O: v.unknown(),
 	outcomes: {
 		200: 'Rol cambiado',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		403: 'Sin permiso',
-		404: 'No encontrado'
 	},
-	examples: [{ title: 'hace admin', sends: { role: 'admin' }, answers: { id: '0f3b2a1e-...' }, code: 200 }]
+	examples: [{ title: 'hace admin', sends: { role: 'admin' }, answers: { id: '0f3b2a1e-...' } }]
 } satisfies Contract;
 
 /**

@@ -47,7 +47,7 @@ export const FeedContract = {
 	I: [{ from: 'query', schema: FeedQuery }],
 	O: v.array(v.unknown()),
 	outcomes: { 200: 'OK' },
-	examples: [{ title: 'primer feed', answers: [{ id: '0f3b2a1e-...' }], code: 200 }]
+	examples: [{ title: 'primer feed', answers: [{ id: '0f3b2a1e-...' }] }]
 } satisfies Contract;
 
 /**

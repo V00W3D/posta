@@ -21,8 +21,8 @@ export const ReadNamesContract = {
 	guards: [requireSession],
 	I: [],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 401: 'Sin sesión' },
-	examples: [{ title: 'mis nombres', answers: { first_name: '' }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'mis nombres', answers: { first_name: '' } }]
 } satisfies Contract;
 
 /**

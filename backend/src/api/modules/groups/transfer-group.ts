@@ -27,8 +27,8 @@ export const TransferGroupContract = {
 		{ from: 'body', schema: v.object({ username: v.pipe(v.string(), v.minLength(1)) }) }
 	],
 	O: v.looseObject({ ok: v.boolean() }),
-	outcomes: { 200: 'OK', 401: 'Sin sesión', 403: 'Prohibido', 404: 'No encontrado' },
-	examples: [{ title: 'transfiere dueño', sends: { username: 'juan' }, answers: { ok: true }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'transfiere dueño', sends: { username: 'juan' }, answers: { ok: true } }]
 } satisfies Contract;
 
 /**
@@ -39,7 +39,7 @@ export const transferGroup = defineEndpoint(TransferGroupContract, async (ctx) =
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const { groupId, own } = await groupContext(String(ctx.params['slug']), ctx.user.userId);
-	if (own?.rol !== 'owner') throw new HTTPException(403, { message: 'Prohibido' });
+	if (own?.rol !== 'owner') throw new HTTPException(403, { message: 'Sin permiso' });
 	await transferGroupOwner(groupId, ctx.user.userId, String(ctx.body['username']).trim());
 	return { ok: true };
 });

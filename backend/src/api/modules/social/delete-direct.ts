@@ -21,8 +21,8 @@ export const DeleteDirectContract = {
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
-	outcomes: { 204: 'Borrado', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'borra', answers: null, code: 204 }]
+	outcomes: { 204: 'Borrado' },
+	examples: [{ title: 'borra', answers: null }]
 } satisfies Contract;
 
 /**

@@ -27,8 +27,8 @@ export const AddCloseContract = {
 	guards: [enforceOrigin, requireSession, limit('seguir')],
 	I: [{ from: 'params', schema: CloseParams }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 401: 'Sin sesión', 404: 'No encontrado', 429: 'Cupo agotado' },
-	examples: [{ title: 'cercano', answers: { cercano: true }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'cercano', answers: { cercano: true } }]
 } satisfies Contract;
 
 /** Same mark under the card canonical alias path. */

@@ -35,8 +35,8 @@ export const InviteMemberContract = {
 		{ from: 'body', schema: InviteBody }
 	],
 	O: v.looseObject({ ok: v.boolean() }),
-	outcomes: { 201: 'Invitado', 401: 'Sin sesión', 403: 'Prohibido', 404: 'No encontrado' },
-	examples: [{ title: 'invita gestor', sends: { username: 'juan' }, answers: { ok: true }, code: 201 }]
+	outcomes: { 201: 'Invitado' },
+	examples: [{ title: 'invita gestor', sends: { username: 'juan' }, answers: { ok: true } }]
 } satisfies Contract;
 
 /** Same invite under the legacy alias path. */
@@ -52,7 +52,7 @@ export const InviteMemberAliasContract = {
  */
 export const runInvite = async (slug: string, actorId: string, rawUsername: string): Promise<{ ok: boolean }> => {
 	const { groupId, admin, isManager } = await groupContext(slug, actorId);
-	if (!isManager && !admin) throw new HTTPException(403, { message: 'Prohibido' });
+	if (!isManager && !admin) throw new HTTPException(403, { message: 'Sin permiso' });
 	const username = rawUsername.trim();
 	await inviteGroupMember(groupId, username, actorId);
 	try {

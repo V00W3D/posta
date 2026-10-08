@@ -34,12 +34,8 @@ export const FollowUserContract = {
 	outcomes: {
 		200: 'Ya lo seguía',
 		201: 'Seguido',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		404: 'No encontrado',
-		429: 'Cupo agotado'
 	},
-	examples: [{ title: 'sigue', answers: { estado: 'sigue' }, code: 201 }]
+	examples: [{ title: 'sigue', answers: { estado: 'sigue' } }]
 } satisfies Contract;
 
 /**

@@ -45,17 +45,12 @@ export const ModerateActContract = {
 	O: v.unknown(),
 	outcomes: {
 		200: 'Acción aplicada',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		403: 'Sin permiso',
-		404: 'No encontrado'
 	},
 	examples: [
 		{
 			title: 'oculta',
 			sends: { objeto_tipo: 'posta', objeto_id: '0f3b2a1e-...', accion: 'ocultar', motivo: 'spam' },
 			answers: { id: '0f3b2a1e-...' },
-			code: 200
 		}
 	]
 } satisfies Contract;
@@ -113,12 +108,8 @@ export const UpdateReportContract = {
 	O: v.unknown(),
 	outcomes: {
 		200: 'Resuelto',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		403: 'Sin permiso',
-		404: 'No encontrado'
 	},
-	examples: [{ title: 'revisa', sends: { estado: 'revisado' }, answers: { id: '0f3b2a1e-...' }, code: 200 }]
+	examples: [{ title: 'revisa', sends: { estado: 'revisado' }, answers: { id: '0f3b2a1e-...' } }]
 } satisfies Contract;
 
 /**

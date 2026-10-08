@@ -32,8 +32,8 @@ export const makeMemberDecision = (spec: MemberDecisionSpec): { Contract: Contra
 			{ from: 'body', schema: v.object({ username: v.optional(v.pipe(v.string(), v.minLength(1))) }) }
 		],
 		O: v.looseObject({ ok: v.boolean() }),
-		outcomes: { 200: 'OK', 401: 'Sin sesión', 403: 'Prohibido', 404: 'No encontrado' },
-		examples: [{ title: spec.exampleTitle, sends: {}, answers: { ok: true }, code: 200 }]
+		outcomes: { 200: 'OK' },
+		examples: [{ title: spec.exampleTitle, sends: {}, answers: { ok: true } }]
 	};
 	const app = defineEndpoint(Contract, async (ctx) => {
 		// Session guard ran before: without a caller this line never executes.

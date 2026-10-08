@@ -21,8 +21,8 @@ export const AcceptConversationContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ conversacion: v.pipe(v.string(), v.uuid()) }) }],
 	O: v.unknown(),
-	outcomes: { 200: 'Aceptada', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'acepta chat', answers: { ok: true }, code: 200 }]
+	outcomes: { 200: 'Aceptada' },
+	examples: [{ title: 'acepta chat', answers: { ok: true } }]
 } satisfies Contract;
 
 /**

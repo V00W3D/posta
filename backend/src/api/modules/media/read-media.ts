@@ -29,8 +29,8 @@ export const ReadMediaContract = {
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
 		{ from: 'query', schema: v.object({ t: v.optional(v.picklist(['mini'])) }) }
 	],
-	outcomes: { 200: 'OK', 404: 'No encontrado' },
-	examples: [{ title: 'foto normal', answers: '(bytes webp)', code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'foto normal', answers: '(bytes webp)' }]
 } satisfies Contract;
 
 /**

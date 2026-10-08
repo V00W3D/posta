@@ -25,8 +25,8 @@ export const ListFollowersContract = {
 	page: { kind: 'offset', def: 20, max: 50 },
 	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 404: 'No encontrado' },
-	examples: [{ title: 'seguidores', answers: [], code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'seguidores', answers: [] }]
 } satisfies Contract;
 
 /**

@@ -25,8 +25,8 @@ export const UpsertAttributeContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: AttrKeyParams }, { from: 'body', schema: AttrOneBody }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión' },
-	examples: [{ title: 'par', sends: { valor: 'x' }, answers: {}, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'par', sends: { valor: 'x' }, answers: {} }]
 } satisfies Contract;
 
 /**

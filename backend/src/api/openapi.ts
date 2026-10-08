@@ -8,6 +8,7 @@
 import { toJsonSchema } from '@valibot/to-json-schema';
 import { createRequire } from 'node:module';
 import type { Contract } from './contract.ts';
+import { voicedOutcomes } from './contract.ts';
 import { apiRoutes } from './index.ts';
 import { requireAdmin, requireSession } from './middleware/auth.ts';
 
@@ -153,11 +154,12 @@ const pathNamesOf = (path: string): string[] => {
  * contract params schemas refine the schema when available, else string.
  */
 const pathItemOf = (contract: Contract): Record<string, unknown> => {
-	const codes = Object.keys(contract.outcomes).map(Number);
+	const voiced = voicedOutcomes(contract.outcomes);
+	const codes = Object.keys(voiced).map(Number);
 	const ok = codes.find((x) => x >= 200 && x < 300) ?? 200;
 	const responses: Record<string, unknown> = {};
 	for (const code of codes) {
-		const msg = contract.outcomes[code] ?? (code < 400 ? 'OK' : 'Error');
+		const msg = voiced[code] ?? (code < 400 ? 'OK' : 'Error');
 		if (code === ok) {
 			responses[String(code)] = {
 				description: msg,

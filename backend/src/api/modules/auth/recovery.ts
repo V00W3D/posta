@@ -48,13 +48,12 @@ const requestContract = (path: string, summary: string): Contract => ({
 	guards: [enforceOrigin, limit('recovery')],
 	I: [{ from: 'body', schema: RecoveryRequestInput }],
 	O: v.looseObject({ expires_in_secs: v.number() }),
-	outcomes: { 200: 'Pedido tomado', 400: 'Datos inválidos', 429: 'Demasiados intentos' },
+	outcomes: { 200: 'Pedido tomado' },
 	examples: [
 		{
 			title: 'pide recupero',
 			sends: { email: 'j@x.com' },
 			answers: { expires_in_secs: 900 },
-			code: 200
 		}
 	]
 });
@@ -71,13 +70,12 @@ const resetContract = (path: string, summary: string): Contract => ({
 	guards: [enforceOrigin, limit('recovery')],
 	I: [{ from: 'body', schema: RecoveryResetInput }],
 	O: v.looseObject({ reset: v.boolean() }),
-	outcomes: { 200: 'Clave nueva', 400: 'Datos inválidos', 429: 'Demasiados intentos' },
+	outcomes: { 200: 'Clave nueva' },
 	examples: [
 		{
 			title: 'resetea clave',
 			sends: { token: 'abc', new_password: 'nueva12345' },
 			answers: { reset: true },
-			code: 200
 		}
 	]
 });
@@ -169,7 +167,7 @@ export const requestRecoveryService = async (email: string, ip: string): Promise
 	const espera = await recordAsync('recovery', mail);
 	if (espera != null)
 		throw new HTTPException(429, {
-			message: 'Demasiados intentos',
+			message: 'Cupo agotado',
 			cause: { retryAfterSecs: espera }
 		});
 	const rows = await orm()

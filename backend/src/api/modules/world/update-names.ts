@@ -31,8 +31,8 @@ export const UpdateNamesContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: NamesBody }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión' },
-	examples: [{ title: 'nombres', sends: { first_name: 'Juan', last_names: ['Pérez'] }, answers: { first_name: 'Juan' }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'nombres', sends: { first_name: 'Juan', last_names: ['Pérez'] }, answers: { first_name: 'Juan' } }]
 } satisfies Contract;
 
 /**

@@ -10,6 +10,7 @@ import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 import { ipOf, userOf, type AuthUser } from './middleware/auth.ts';
 import type { Contract } from './contract.ts';
+import { voicedOutcomes } from './contract.ts';
 import { normalizeThrow } from './errors/throws.ts';
 import { runIdempotent } from './idempotency.ts';
 import { readInputs, validatorsFor } from './middleware/validation.ts';
@@ -124,7 +125,8 @@ const answer = async <T>(c: Context, contract: Contract, out: Out<T>): Promise<R
 	// Plain data: the happy path. The code comes from the contract, not from the function.
 	// Self-policing: in dev/test the shape is checked against O before answering.
 	checkOutput(contract, out);
-	const code = Number(Object.keys(contract.outcomes).find((x) => Number(x) >= 200 && Number(x) < 300) ?? 200) as 200;
+	const voiced = voicedOutcomes(contract.outcomes);
+	const code = Number(Object.keys(voiced).find((x) => Number(x) >= 200 && Number(x) < 300) ?? 200) as 200;
 	return c.json(out as T, code);
 };
 
@@ -162,7 +164,12 @@ export const defineEndpoint = <T>(
 	const app = new Hono();
 	// Guards first: no point validating a caller the contract rejects.
 	// A handler taking no `next` still fits MiddlewareHandler (fewer params).
-	const steps: MiddlewareHandler[] = [...contract.guards, ...validatorsFor(contract.I)];
+	const voice: MiddlewareHandler = async (c, next) => {
+		(c.set as (k: string, v: unknown) => void)('outcomes', voicedOutcomes(contract.outcomes));
+		(c.set as (k: string, v: unknown) => void)('opaque', contract.opaque ?? false);
+		await next();
+	};
+	const steps: MiddlewareHandler[] = [voice, ...contract.guards, ...validatorsFor(contract.I)];
 	// Finally the function: validated inputs, resolved caller, JSON answer.
 	// The contract outcomes ride the context so the error edge can voice
 	// bare throws (empty message) with the declared human message.
@@ -177,7 +184,6 @@ export const defineEndpoint = <T>(
 		// The function runs inside the automatic catch: any throw leaves
 		// normalized (4xx with meaning or generic 500), never raw.
 		try {
-			(c.set as (k: string, v: unknown) => void)('outcomes', contract.outcomes);
 			const entered = await readInputs(c, contract.I);
 			// Pagination parses the raw query (no validator: manual parse gives
 			// 400 with field and never fights the endpoint's own query schema).

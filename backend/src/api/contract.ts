@@ -27,6 +27,30 @@ export type ContractInput = {
 };
 
 /**
+ * Mensajes canónicos por código: la única voz del sistema para cada fallo
+ * genérico. Un endpoint NUNCA redeclara estos literales: solo declara sus
+ * desvíos (2xx propios, 409/422 puntuales) y la fusión los completa.
+ * El detalle específico viaja en `cause` (campo, motivo), nunca en el mensaje.
+ * Excepción de seguridad: el login responde 401 opaco, sin campo ni detalle.
+ */
+/** Símbolo exportado `DEFAULT_OUTCOMES`. */
+export const DEFAULT_OUTCOMES: Record<number, string> = {
+	400: 'Datos inválidos',
+	401: 'Sin sesión',
+	403: 'Sin permiso',
+	404: 'No encontrado',
+	409: 'Duplicada',
+	422: 'Idempotency-Key reusada con otro contenido',
+	429: 'Cupo agotado'
+};
+
+/** Fusiona los desvíos del contrato sobre la voz canónica. */
+export const voicedOutcomes = (outcomes: Record<number, string>): Record<number, string> => ({
+	...DEFAULT_OUTCOMES,
+	...outcomes
+});
+
+/**
  * Contrato completo de un endpoint. Llama a sus guards en orden, declara cada entrada con su origen y documenta códigos, mensajes y ejemplos.
  */
 export type Contract = {
@@ -54,13 +78,17 @@ export type Contract = {
 	/** Literal Cache-Control for public responses (catalogs, share cards). */
 	cache?: string;
 	/**
-	 * Every outcome: HTTP code → human message in rioplatense.
-	 * Documents the contract (OpenAPI) AND answers automatically: throwing a
-	 * bare status (e.g. `throw new HTTPException(404)`) responds with the
-	 * message declared here; passing your own message always wins.
+	 * Desvíos sobre DEFAULT_OUTCOMES: solo lo que este endpoint dice distinto
+	 * (su 2xx, un 409/403 puntual). Lo genérico no se declara: la fusión en
+	 * `defineEndpoint` lo completa. Documents the contract (OpenAPI) AND
+	 * answers automatically: throwing a bare status (e.g. `throw new
+	 * HTTPException(404)`) responds with the voiced message; passing your
+	 * own message always wins.
 	 */
 	outcomes: Record<number, string>;
-	examples?: Array<{ title: string; sends?: unknown; answers: unknown; code: number }>;
+	examples?: Array<{ title: string; sends?: unknown; answers: unknown }>;
+	/** Opaco de seguridad: en este endpoint el 4xx nunca lleva campo ni detalle (login). */
+	opaque?: boolean;
 };
 
 /**

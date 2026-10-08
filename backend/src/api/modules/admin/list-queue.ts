@@ -24,10 +24,8 @@ export const ListQueueContract = {
 	O: v.array(v.unknown()),
 	outcomes: {
 		200: 'OK',
-		401: 'Sin sesión',
-		403: 'Sin permiso'
 	},
-	examples: [{ title: 'cola', answers: [{ objeto_tipo: 'posta' }], code: 200 }]
+	examples: [{ title: 'cola', answers: [{ objeto_tipo: 'posta' }] }]
 } satisfies Contract;
 
 /**

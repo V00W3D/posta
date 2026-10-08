@@ -24,12 +24,11 @@ export const ListSeenContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
 	O: v.looseObject({ viewers: v.array(v.string()) }),
-	outcomes: { 200: 'OK', 401: 'Sin sesión', 403: 'Prohibido', 404: 'No encontrado' },
+	outcomes: { 200: 'OK' },
 	examples: [
 		{
 			title: 'author lists viewers',
 			answers: { viewers: ['vecino'] },
-			code: 200
 		}
 	]
 } satisfies Contract;
@@ -48,6 +47,6 @@ export const listSeen = defineEndpoint(ListSeenContract, async (ctx) => {
 		throw new HTTPException(404, { message: 'No encontrado' });
 	// Propósito: quién vio lo ve SOLO el autor; el resto recibe 403 (la
 	// privacidad se decide acá, no en el cliente).
-	if (activePost.author_id !== me) throw new HTTPException(403, { message: 'Prohibido' });
+	if (activePost.author_id !== me) throw new HTTPException(403, { message: 'Sin permiso' });
 	return { viewers: await viewersOf(String(ctx.params['id'])) };
 });

@@ -21,8 +21,8 @@ export const GetUnreadCountContract = {
 	guards: [requireSession],
 	I: [],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 401: 'Sin sesión' },
-	examples: [{ title: 'contador', answers: { sin_leer: 0 }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'contador', answers: { sin_leer: 0 } }]
 } satisfies Contract;
 
 /**

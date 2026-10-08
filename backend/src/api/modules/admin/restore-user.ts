@@ -29,11 +29,8 @@ export const RestoreUserContract = {
 	O: v.unknown(),
 	outcomes: {
 		200: 'Restaurado',
-		401: 'Sin sesión',
-		403: 'Sin permiso',
-		404: 'No encontrado'
 	},
-	examples: [{ title: 'restaura', answers: { id: '0f3b2a1e-...' }, code: 200 }]
+	examples: [{ title: 'restaura', answers: { id: '0f3b2a1e-...' } }]
 } satisfies Contract;
 
 /** Same restore under the legacy POST alias path. */

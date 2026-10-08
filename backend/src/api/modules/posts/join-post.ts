@@ -35,17 +35,12 @@ export const JoinPostContract = {
 	outcomes: {
 		200: 'Ya adherida',
 		201: 'Adherida',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		404: 'No encontrado',
-		429: 'Cupo agotado'
 	},
 	examples: [
 		{
 			title: 'join as helper',
 			sends: { tipo: 'ayudar' },
 			answers: { adherida: true, tipo: 'ayudar' },
-			code: 201
 		}
 	]
 } satisfies Contract;

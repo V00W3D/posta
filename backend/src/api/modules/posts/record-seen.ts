@@ -28,16 +28,12 @@ export const RecordSeenContract = {
 	outcomes: {
 		200: 'Ya vista',
 		201: 'Vista',
-		401: 'Sin sesión',
-		404: 'No encontrado',
-		429: 'Cupo agotado'
 	},
 	examples: [
 		{
 			title: 'mark as seen',
 			sends: {},
 			answers: { seen: true },
-			code: 201
 		}
 	]
 } satisfies Contract;

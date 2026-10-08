@@ -33,8 +33,8 @@ export const ReadSettingsContract = {
 	guards: [requireSession],
 	I: [],
 	O: v.looseObject({}),
-	outcomes: { 200: 'Ajustes', 401: 'Sin sesión' },
-	examples: [{ title: 'lee ajustes', answers: {}, code: 200 }]
+	outcomes: { 200: 'Ajustes' },
+	examples: [{ title: 'lee ajustes', answers: {} }]
 } satisfies Contract;
 
 /**
@@ -49,8 +49,8 @@ export const WriteSettingsContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: v.looseObject({}) }],
 	O: v.looseObject({}),
-	outcomes: { 200: 'Guardados', 400: 'Datos inválidos', 401: 'Sin sesión' },
-	examples: [{ title: 'guarda ajuste', sends: {}, answers: {}, code: 200 }]
+	outcomes: { 200: 'Guardados' },
+	examples: [{ title: 'guarda ajuste', sends: {}, answers: {} }]
 } satisfies Contract;
 
 /** Asks for the data copy with the current password (canonical). */
@@ -62,8 +62,8 @@ export const RequestExportContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: PasswordBody }],
 	O: v.looseObject({ descarga_url: v.string(), expira_en_secs: v.number() }),
-	outcomes: { 200: 'Pedido tomado', 400: 'Datos inválidos', 401: 'Sin sesión', 403: 'Clave incorrecta', 429: 'Ya pedida hoy' },
-	examples: [{ title: 'pide copia', answers: { descarga_url: '/me/datos?token=abc', expira_en_secs: 86400 }, code: 200 }]
+	outcomes: { 200: 'Pedido tomado', 403: 'Clave incorrecta', 429: 'Ya pedida hoy' },
+	examples: [{ title: 'pide copia', answers: { descarga_url: '/me/datos?token=abc', expira_en_secs: 86400 } }]
 } satisfies Contract;
 
 /** Downloads the copy through the canonical link id (one use, 24 h). */
@@ -75,8 +75,8 @@ export const DownloadExportContract = {
 	guards: [requireSession],
 	I: [{ from: 'params', schema: LinkParams }],
 	O: v.looseObject({}),
-	outcomes: { 200: 'Copia', 401: 'Sin sesión', 404: 'No encontrada' },
-	examples: [{ title: 'descarga copia', answers: {}, code: 200 }]
+	outcomes: { 200: 'Copia' },
+	examples: [{ title: 'descarga copia', answers: {} }]
 } satisfies Contract;
 
 /** Same copy request under the compat alias path. */
@@ -95,8 +95,8 @@ export const DownloadDataAliasContract = {
 	guards: [requireSession],
 	I: [{ from: 'query', schema: TokenQuery }],
 	O: v.looseObject({}),
-	outcomes: { 200: 'Copia', 401: 'Sin sesión', 404: 'No encontrada' },
-	examples: [{ title: 'descarga copia', answers: {}, code: 200 }]
+	outcomes: { 200: 'Copia' },
+	examples: [{ title: 'descarga copia', answers: {} }]
 } satisfies Contract;
 
 /**

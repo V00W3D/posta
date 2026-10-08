@@ -28,17 +28,12 @@ export const SetMeetupContract = {
 	O: v.unknown(),
 	outcomes: {
 		201: 'Fijado',
-		400: 'Datos inválidos',
-		401: 'Sin sesión',
-		403: 'Sin permiso',
-		404: 'No encontrado'
 	},
 	examples: [
 		{
 			title: 'plaza meetup',
 			sends: { lugar: 'Plaza San Martín', cuando: '2030-05-01T15:00:00.000Z' },
 			answers: { id: '0f3b2a1e-...' },
-			code: 201
 		}
 	]
 } satisfies Contract;

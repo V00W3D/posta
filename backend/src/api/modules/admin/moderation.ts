@@ -186,14 +186,14 @@ export const applyModeration = async (
 ): Promise<Record<string, unknown>> => {
 	const owner = await ownerOfObject(objectType, objectId);
 	if (!owner) throw new HTTPException(404, { message: 'No encontrado' });
-	if (owner === adminId) throw new HTTPException(403, { message: 'Prohibido' });
+	if (owner === adminId) throw new HTTPException(403, { message: 'Sin permiso' });
 	const r = await orm()
 		.select({ rol: roles.name })
 		.from(users)
 		.innerJoin(roles, eq(roles.id, users.roleId))
 		.where(eq(users.id, owner))
 		.limit(1);
-	if (r[0]?.rol === 'admin') throw new HTTPException(403, { message: 'Prohibido' });
+	if (r[0]?.rol === 'admin') throw new HTTPException(403, { message: 'Sin permiso' });
 
 	const reason = (opts?.motivo ?? '').trim().slice(0, MODERATION_LIMITS.motivo.max) || null;
 	// MOD-03 CA-MOD-03-01: toda acción exige motivo (400 sin él).
@@ -275,7 +275,7 @@ export const applyModeration = async (
  */
 /** Símbolo exportado `liftUserSuspension`. */
 export const liftUserSuspension = async (adminId: string, ip: string, userId: string): Promise<Record<string, unknown>> => {
-	if (userId === adminId) throw new HTTPException(403, { message: 'Prohibido' });
+	if (userId === adminId) throw new HTTPException(403, { message: 'Sin permiso' });
 	const updated = await orm()
 		.update(users)
 		.set({ suspendedUntil: null, suspensionReason: null })

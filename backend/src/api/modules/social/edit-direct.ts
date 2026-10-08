@@ -26,8 +26,8 @@ export const EditDirectContract = {
 		{ from: 'body', schema: CreateMessageInput }
 	],
 	O: v.unknown(),
-	outcomes: { 200: 'Editado', 400: 'Datos inválidos', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'edita', sends: { cuerpo: 'Perdón, mañana' }, answers: {}, code: 200 }]
+	outcomes: { 200: 'Editado' },
+	examples: [{ title: 'edita', sends: { cuerpo: 'Perdón, mañana' }, answers: {} }]
 } satisfies Contract;
 
 /**

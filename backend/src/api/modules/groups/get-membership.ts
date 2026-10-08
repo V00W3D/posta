@@ -23,8 +23,8 @@ export const GetMembershipContract = {
 	guards: [requireSession],
 	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
 	O: v.looseObject({ membresia: v.unknown() }),
-	outcomes: { 200: 'OK', 401: 'Sin sesión', 404: 'No encontrado' },
-	examples: [{ title: 'soy miembro', answers: { membresia: { rol: 'miembro' } }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'soy miembro', answers: { membresia: { rol: 'miembro' } } }]
 } satisfies Contract;
 
 /**

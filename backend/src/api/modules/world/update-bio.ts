@@ -23,8 +23,8 @@ export const UpdateBioContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: BioBody }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión' },
-	examples: [{ title: 'bio', sends: { bio: 'Hola' }, answers: { bio: 'Hola' }, code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'bio', sends: { bio: 'Hola' }, answers: { bio: 'Hola' } }]
 } satisfies Contract;
 
 /**

@@ -64,7 +64,7 @@ export const requireAuthorOrGroupRole = () => {
 			}
 		}
 		throw new HTTPException(f.deleted ? 404 : 403, {
-			message: f.deleted ? 'No encontrado' : 'Prohibido'
+			message: f.deleted ? 'No encontrado' : 'Sin permiso'
 		});
 	};
 }

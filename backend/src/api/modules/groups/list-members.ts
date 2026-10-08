@@ -24,8 +24,8 @@ export const ListMembersContract = {
 	guards: [requireSession],
 	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
 	O: v.array(v.looseObject({ username: v.string() })),
-	outcomes: { 200: 'OK', 401: 'Sin sesión', 403: 'Prohibido', 404: 'No encontrado' },
-	examples: [{ title: 'lista gestores', answers: [{ username: 'juan' }], code: 200 }]
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'lista gestores', answers: [{ username: 'juan' }] }]
 } satisfies Contract;
 
 /**
@@ -36,6 +36,6 @@ export const listMembers = defineEndpoint(ListMembersContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const { groupId, admin, isManager } = await groupContext(String(ctx.params['slug']), ctx.user.userId);
-	if (!isManager && !admin) throw new HTTPException(403, { message: 'Prohibido' });
+	if (!isManager && !admin) throw new HTTPException(403, { message: 'Sin permiso' });
 	return listGroupMembers(groupId);
 });
