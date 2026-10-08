@@ -5,6 +5,7 @@
  */
 
 import { http } from '$lib/core/http';
+import { Rutas } from '$lib/core/rutas';
 
 /** Aviso tal cual lo devuelve GET /notificaciones. */
 export type Notificacion = {
@@ -20,15 +21,15 @@ export type Notificacion = {
 /** Cliente de avisos: lista, contador y marcar leídas (SOC-06). */
 export const notificacionesApi = {
 	listar(limit = 20, offset = 0): Promise<Notificacion[]> {
-		return http.get<Notificacion[]>('/notificaciones', { query: { limit, offset } });
+		return http.get<Notificacion[]>(Rutas.ListNotifications.path(), { query: { limit, offset } });
 	},
 	contador(): Promise<{ sin_leer: number }> {
-		return http.get<{ sin_leer: number }>('/notificaciones/contador');
+		return http.get<{ sin_leer: number }>(Rutas.GetUnreadCount.path());
 	},
 	marcarLeida(id: string): Promise<{ ok: boolean }> {
-		return http.patch<{ ok: boolean }>(`/notificaciones/${id}/leida`, {});
+		return http.patch<{ ok: boolean }>(Rutas.MarkNotificationRead.path({ id }), {});
 	},
 	marcarTodas(): Promise<{ ok: boolean }> {
-		return http.post<{ ok: boolean }>('/notificaciones/leer-todas', {});
+		return http.post<{ ok: boolean }>(Rutas.MarkAllRead.path(), {});
 	}
 };

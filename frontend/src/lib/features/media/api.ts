@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Subir un archivo y devolver {id, url, url_mini}.
 // MAIN OPERATION: subirMedio envía el FormData con credentials.
 import { apiError, BASE_URL } from '$lib/core/http';
+import { Rutas } from '$lib/core/rutas';
 import { caida } from '$lib/voz/messages';
 
 /** Símbolo exportado `MedioSubido`. */
@@ -23,7 +24,7 @@ export const subirMedio = async (archivo: File): Promise<MedioSubido> => {
 	form.append('archivo', archivo);
 	let res: Response;
 	try {
-		res = await fetch(`${BASE_URL}/medios`, { method: 'POST', body: form, credentials: 'include' });
+		res = await fetch(`${BASE_URL}${Rutas.UploadMedia.path()}`, { method: 'POST', body: form, credentials: 'include' });
 	} catch {
 		throw apiError(caida('conectar con el servidor'), 0);
 	}

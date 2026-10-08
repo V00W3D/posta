@@ -369,6 +369,7 @@ frontend/src/lib/core/http.ts|Publica
 frontend/src/lib/core/http.ts|segundos
 frontend/src/lib/core/http.ts|Sesion
 frontend/src/lib/core/http.ts|sugerencia
+frontend/src/lib/core/rutas.ts|Suspension
 frontend/src/lib/design-system/avatar-color.ts|De
 frontend/src/lib/design-system/primitives/Avatar.svelte <script>|cargando
 frontend/src/lib/design-system/primitives/Avatar.svelte <script>|De

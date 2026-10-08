@@ -5,6 +5,7 @@
 // MAIN OPERATION: worldApi (feed, atributos, grupos, sugerencias).
 
 import { http } from '$lib/core/http';
+import { Rutas } from '$lib/core/rutas';
 import type { Post } from '$lib/domain/post';
 import type { AttributeEdit } from '$lib/features/world/attributes';
 
@@ -89,80 +90,80 @@ export const worldApi = {
 			origen?: 'siguiendo';
 		}
 	): Promise<Post[]> =>
-		http.get<Post[]>('/feed', {
+		http.get<Post[]>(Rutas.Feed.path(), {
 			query: { limit, offset, ...filters }
 		}),
 
 	/** Mis guardadas, paginadas igual que el feed (requiere sesión). */
 	guardados: (limit = 20, offset = 0): Promise<Post[]> =>
-		http.get<Post[]>('/cuenta/guardados', { query: { limit, offset } }),
+		http.get<Post[]>(Rutas.ListSaved.path(), { query: { limit, offset } }),
 
 	/** Mis datos (todos, incluidos privados; requiere sesión). */
-	myAttributes: (): Promise<Attribute[]> => http.get<Attribute[]>('/cuenta/atributos'),
+	myAttributes: (): Promise<Attribute[]> => http.get<Attribute[]>(Rutas.ListOwnAttributes.path()),
 
 	/** Reemplaza mis datos con el set completo (máx 20, 1–30 c/u). */
 	saveAttributes: (atributos: AttributeEdit[]): Promise<Attribute[]> =>
-		http.put<Attribute[]>('/cuenta/atributos', { atributos }),
+		http.put<Attribute[]>(Rutas.ReplaceAttributes.path(), { atributos }),
 
 	/** Crea o edita un dato propio por clave (ruta canónica PERF-04). */
 	guardarAtributo: (key: string, value: string, visible?: boolean): Promise<Attribute> =>
-		http.put<Attribute>(`/me/atributos/${encodeURIComponent(key)}`, { valor: value, ...(visible === undefined ? {} : { visible }) }),
+		http.put<Attribute>(Rutas.UpsertAttributeAlias.path({ key }), { valor: value, ...(visible === undefined ? {} : { visible }) }),
 
 	/** Quita un dato propio por clave (idempotente, inexistente → 200). */
 	quitarAtributo: (key: string): Promise<{ ok: true }> =>
-		http.del<{ ok: true }>(`/me/atributos/${encodeURIComponent(key)}`),
+		http.del<{ ok: true }>(Rutas.DeleteAttributeAlias.path({ key })),
 
 	/** Cambia la visibilidad de un dato propio sin reenviar el valor (ruta canónica PERF-05). */
 	cambiarVisibilidadAtributo: (key: string, visible: boolean): Promise<Attribute> =>
-		http.patch<Attribute>(`/me/atributos/${encodeURIComponent(key)}/visibilidad`, { visible }),
+		http.patch<Attribute>(Rutas.SetAttributeVisibilityAlias.path({ key }), { visible }),
 
 	/** Mi foto de perfil (URL http/https externa; vacía la borra). */
 	myPhoto: (): Promise<{ foto_url: string | null }> =>
-		http.get<{ foto_url: string | null }>('/cuenta/foto').catch(() => ({ foto_url: null })),
+		http.get<{ foto_url: string | null }>(Rutas.ReadPhoto.path()).catch(() => ({ foto_url: null })),
 
 	/** Cambia mi foto de perfil (requiere sesión). */
 	savePhoto: (foto_url: string): Promise<{ foto_url: string | null }> =>
-		http.patch<{ foto_url: string | null }>('/cuenta/foto', { foto_url }),
+		http.patch<{ foto_url: string | null }>(Rutas.UpdatePhoto.path(), { foto_url }),
 
 	/** Mi bio (requiere sesión; null = sin bio). */
 	miBio: (): Promise<{ bio: string | null }> =>
-		http.get<{ bio: string | null }>('/cuenta/bio').catch(() => ({ bio: null })),
+		http.get<{ bio: string | null }>(Rutas.ReadBio.path()).catch(() => ({ bio: null })),
 
 	/** Cambia mi bio (máx 280; vacía la borra; requiere sesión). */
 	saveBio: (bio: string): Promise<{ bio: string | null }> =>
-		http.patch<{ bio: string | null }>('/cuenta/bio', { bio }),
+		http.patch<{ bio: string | null }>(Rutas.UpdateBio.path(), { bio }),
 
 	/** Mis nombres (requiere sesión). */
 	misNames: (): Promise<{ first_name: string; middle_names: string[]; last_names: string[] }> =>
-		http.get<{ first_name: string; middle_names: string[]; last_names: string[] }>('/cuenta/nombres'),
+		http.get<{ first_name: string; middle_names: string[]; last_names: string[] }>(Rutas.ReadNames.path()),
 
 	/** Cambia mis nombres (requiere sesión). */
 	guardarNames: (n: { first_name: string; middle_names: string[]; last_names: string[] }): Promise<unknown> =>
-		http.patch('/cuenta/nombres', n),
+		http.patch(Rutas.UpdateNames.path(), n),
 
 	/** Perfil público de un usuario (foto y visibles). */
 	perfilDe: (username: string): Promise<PerfilPublico> =>
-		http.get<PerfilPublico>(`/usuarios/${encodeURIComponent(username)}/perfil`),
+		http.get<PerfilPublico>(Rutas.GetPublicProfile.path({ username })),
 
 	/** Estado de mi vínculo con un usuario (REL-01: sigue + admiración + lazo + pareja). */
 	vinculoDe: (username: string): Promise<Tie> =>
-		http.get<Tie>(`/usuarios/${encodeURIComponent(username)}/vinculo`),
+		http.get<Tie>(Rutas.GetTie.path({ username })),
 
 	/** Seguir a un usuario (idempotente; 201 nuevo, 200 ya seguido). */
 	seguirA: (username: string): Promise<Tie> =>
-		http.post<Tie>(`/usuarios/${encodeURIComponent(username)}/seguir`, {}),
+		http.post<Tie>(Rutas.FollowUser.path({ username }), {}),
 
 	/** Dejar de seguir (idempotente, 204). */
 	dejarDeSeguir: (username: string): Promise<void> =>
-		http.del(`/usuarios/${encodeURIComponent(username)}/seguir`),
+		http.del(Rutas.UnfollowUser.path({ username })),
 
 	/** Datos visibles de un usuario (para su perfil). */
 	atributosDe: (username: string): Promise<Attribute[]> =>
-		http.get<Attribute[]>(`/usuarios/${encodeURIComponent(username)}/atributos`),
+		http.get<Attribute[]>(Rutas.ListPublicAttributes.path({ username })),
 
 	/** Cuentas afines para seguir (requiere sesión; sin sesión → []). */
 	sugerencias: (): Promise<AccountSuggestion[]> =>
-		http.get<{ suggestions: AccountSuggestion[] }>('/suggestions/cuentas', { sinExpulsar: true })
+		http.get<{ suggestions: AccountSuggestion[] }>(Rutas.SuggestAccounts.path(), { sinExpulsar: true })
 			.then((r) => r.suggestions ?? [])
 			.catch(() => []),
 
@@ -174,160 +175,156 @@ export const worldApi = {
 		foto_url?: string;
 		tipo?: string;
 		visibilidad?: string;
-	}): Promise<{ slug: string }> => http.post<{ slug: string }>('/grupos', input),
+	}): Promise<{ slug: string }> => http.post<{ slug: string }>(Rutas.CreateGroup.path(), input),
 
 	/** Grupo público por slug (reusa la vista de perfil). */
 	groupOf: (slug: string): Promise<PerfilPublico & { id?: string; slug: string; nombre: string; tipo?: string; visibilidad?: string }> =>
-		http.get(`/grupos/${encodeURIComponent(slug)}`),
+		http.get(Rutas.GetGroup.path({ slug })),
 
 	/** Mis grupos activos (selector de audiencia grupal). */
 	misGrupos: (): Promise<{ slug: string; nombre: string; foto: string | null }[]> =>
-		http.get<{ slug: string; nombre: string; foto: string | null }[]>('/grupos/mios'),
+		http.get<{ slug: string; nombre: string; foto: string | null }[]>(Rutas.ListMyGroups.path()),
 
 	/** Mi vínculo con el grupo (requiere sesión; null = sin vínculo). */
 	membresiaDe: (slug: string): Promise<{ membresia: { rol: string; estado: string } | null }> =>
-		http.get(`/grupos/${encodeURIComponent(slug)}/membresia`),
+		http.get(Rutas.GetMembership.path({ slug })),
 
 	/** Pedir entrar al grupo (requiere sesión). */
 	solicitarGrupo: (slug: string): Promise<{ ok: true }> =>
-		http.post(`/grupos/${encodeURIComponent(slug)}/solicitar`, {}),
+		http.post(Rutas.RequestJoin.path({ slug }), {}),
 
 	/** Salir del grupo (requiere sesión). */
 	salirGrupo: (slug: string): Promise<{ ok: true }> =>
-		http.del(`/grupos/${encodeURIComponent(slug)}/salir`),
+		http.del(Rutas.LeaveGroup.path({ slug })),
 
 	/** Miembros del grupo (solo gestores). */
 	miembrosDe: (slug: string): Promise<Array<{ username: string; rol: string; estado: string }>> =>
-		http.get(`/grupos/${encodeURIComponent(slug)}/miembros`),
+		http.get(Rutas.ListMembers.path({ slug })),
 
 	/** Invitar por username (solo gestores). */
 	invitarA: (slug: string, username: string): Promise<{ ok: true }> =>
-		http.post(`/grupos/${encodeURIComponent(slug)}/invitar`, { username }),
+		http.post(Rutas.InviteMember.path({ slug }), { username }),
 
 	/** Aceptar mi propia invitación (sin username). */
 	aceptarInvitacion: (slug: string): Promise<{ ok: true }> =>
-		http.post(`/grupos/${encodeURIComponent(slug)}/aceptar`, {}),
+		http.post(Rutas.AcceptMember.path({ slug }), {}),
 
 	/** Aceptar solicitud o invitación por username (solo gestores). */
 	aceptarA: (slug: string, username: string): Promise<{ ok: true }> =>
-		http.post(`/grupos/${encodeURIComponent(slug)}/aceptar`, { username }),
+		http.post(Rutas.AcceptMember.path({ slug }), { username }),
 
 	/** Rechazar solicitud o invitación por username (solo gestores). */
 	rechazarA: (slug: string, username: string): Promise<{ ok: true }> =>
-		http.post(`/grupos/${encodeURIComponent(slug)}/rechazar`, { username }),
+		http.post(Rutas.RejectMember.path({ slug }), { username }),
 
 	/** Quitar miembro activo por username (solo gestores). */
 	quitarDe: (slug: string, username: string): Promise<{ ok: true }> =>
-		http.del(`/grupos/${encodeURIComponent(slug)}/miembros/${encodeURIComponent(username)}`),
+		http.del(Rutas.RemoveMember.path({ slug, username })),
 
 	/** Cambiar rol de un miembro (solo gestores; owner solo lo da un owner). */
 	rolDe: (slug: string, username: string, rol: string): Promise<{ ok: true }> =>
-		http.patch(`/grupos/${encodeURIComponent(slug)}/miembros/${encodeURIComponent(username)}`, { rol }),
+		http.patch(Rutas.ChangeRole.path({ slug, username }), { rol }),
 
 	/** Transferir la propiedad a un miembro (solo el dueño). */
 	transferirGrupo: (slug: string, username: string): Promise<{ ok: true }> =>
-		http.post(`/grupos/${encodeURIComponent(slug)}/transferir`, { username }),
+		http.post(Rutas.TransferGroup.path({ slug }), { username }),
 
 	/** Cambiar la foto del grupo (solo gestores; acepta URL externa o propia). */
 	fotoGrupo: (slug: string, foto_url: string): Promise<{ ok: true }> =>
-		http.patch(`/grupos/${encodeURIComponent(slug)}`, { foto_url }),
+		http.patch(Rutas.UpdateGroup.path({ slug }), { foto_url }),
 
 	/** Editar datos del grupo (solo gestores; nombre, bio, visibilidad). */
 	editarGrupo: (
 		slug: string,
 		input: { nombre?: string; bio?: string; visibilidad?: string; foto_url?: string }
-	): Promise<{ ok: true }> => http.patch(`/grupos/${encodeURIComponent(slug)}`, input),
+	): Promise<{ ok: true }> => http.patch(Rutas.UpdateGroup.path({ slug }), input),
 
 	/** Dar de baja el grupo (solo el fundador). */
 	bajaGrupo: (slug: string): Promise<{ ok: true }> =>
-		http.del(`/grupos/${encodeURIComponent(slug)}`),
+		http.del(Rutas.DeleteGroup.path({ slug })),
 
 	/** Bloquear a un usuario (borra sigue+cercano ambos sentidos; sin notificar). */
 	bloquearA: (username: string): Promise<{ estado: string }> =>
-		http.post<{ estado: string }>(`/usuarios/${encodeURIComponent(username)}/bloquear`, {}),
+		http.post<{ estado: string }>(Rutas.BlockUser.path({ username }), {}),
 
 	/** Desbloquear (idempotente, 204). */
 	desbloquearA: (username: string): Promise<void> =>
-		http.del(`/usuarios/${encodeURIComponent(username)}/bloquear`),
+		http.del(Rutas.UnblockUser.path({ username })),
 
 	/** Silenciar (oculta sus postas y avisos solo para mí). */
 	silenciarA: (username: string): Promise<{ estado: string }> =>
-		http.post<{ estado: string }>(`/usuarios/${encodeURIComponent(username)}/silenciar`, {}),
+		http.post<{ estado: string }>(Rutas.MuteUser.path({ username }), {}),
 
 	/** Dejar de silenciar (idempotente, 204). */
 	desilenciarA: (username: string): Promise<void> =>
-		http.del(`/usuarios/${encodeURIComponent(username)}/silenciar`),
+		http.del(Rutas.UnmuteUser.path({ username })),
 
 	/** Mi lista de bloqueados (requiere sesión). */
 	misBloqueados: (): Promise<Array<{ username: string }>> =>
-		http.get<Array<{ username: string }>>('/cuenta/bloqueados'),
+		http.get<Array<{ username: string }>>(Rutas.ListBlocked.path()),
 
 	/** Mi lista de silenciados (requiere sesión). */
 	misSilenciados: (): Promise<Array<{ username: string }>> =>
-		http.get<Array<{ username: string }>>('/cuenta/silenciados'),
+		http.get<Array<{ username: string }>>(Rutas.ListMuted.path()),
 
 	/** Seguidores paginados (privado: solo seguidores; si no, 404). */
 	seguidoresDe: (username: string, limit = 20, offset = 0): Promise<RenglonRed[]> =>
-		http.get<RenglonRed[]>(`/usuarios/${encodeURIComponent(username)}/seguidores`, {
+		http.get<RenglonRed[]>(Rutas.ListFollowers.path({ username }), {
 			query: { limit, offset }
 		}),
 
 	/** Seguidos paginados (privado: solo seguidores; si no, 404). */
 	seguidosDe: (username: string, limit = 20, offset = 0): Promise<RenglonRed[]> =>
-		http.get<RenglonRed[]>(`/usuarios/${encodeURIComponent(username)}/seguidos`, {
+		http.get<RenglonRed[]>(Rutas.ListFollowing.path({ username }), {
 			query: { limit, offset }
 		}),
 
 	/** Contadores de la red (privado: solo seguidores; si no, 404). */
 	contadoresDe: (username: string): Promise<{ seguidores: number; seguidos: number }> =>
-		http.get<{ seguidores: number; seguidos: number }>(
-			`/usuarios/${encodeURIComponent(username)}/contadores`
-		),
+		http.get<{ seguidores: number; seguidos: number }>(Rutas.GetCounters.path({ username })),
 
 	/** Mis solicitudes de seguimiento pendientes (ruta canónica SOC-03: GET /me/solicitudes). */
 	misSolicitudes: (): Promise<{ estado: string; pendientes: Array<{ username: string }> }> =>
-		http.get<{ estado: string; pendientes: Array<{ username: string }> }>('/me/solicitudes'),
+		http.get<{ estado: string; pendientes: Array<{ username: string }> }>(Rutas.ListRequestsAlias.path()),
 
 	/** Aceptar una solicitud de seguimiento (solo yo; actualiza contadores). */
 	aceptarSolicitud: (username: string): Promise<{ estado: string }> =>
-		http.post<{ estado: string }>(`/me/solicitudes/${encodeURIComponent(username)}/aceptar`, {}),
+		http.post<{ estado: string }>(Rutas.AcceptRequestAlias.path({ username }), {}),
 
 	/** Rechazar una solicitud de seguimiento (solo yo; idempotente). */
 	rechazarSolicitud: (username: string): Promise<void> =>
-		http.post(`/me/solicitudes/${encodeURIComponent(username)}/rechazar`, {}),
+		http.post(Rutas.RejectRequestAlias.path({ username }), {}),
 
 	/** Marcar a un usuario como cercano (requiere seguirlo). */
 	marcarCercano: (username: string): Promise<{ estado: string; cercano: boolean }> =>
-		http.post<{ estado: string; cercano: boolean }>(
-			`/usuarios/${encodeURIComponent(username)}/cercano`,
-			{}
+		http.post<{ estado: string; cercano: boolean }>(Rutas.AddClose.path({ username }), {}
 		),
 
 	/** Quitar la marca de cercano (idempotente, 204). */
 	quitarCercano: (username: string): Promise<void> =>
-		http.del(`/usuarios/${encodeURIComponent(username)}/cercano`),
+		http.del(Rutas.RemoveClose.path({ username })),
 
 	/** Pedir pareja (handshake: aceptado cuando los dos piden). */
 	requestPartner: (username: string): Promise<Tie> =>
-		http.post<Tie>(`/usuarios/${encodeURIComponent(username)}/pareja`, {}),
+		http.post<Tie>(Rutas.BondAskPartner.path({ username }), {}),
 
 	/** Romper la pareja (ambos sentidos, idempotente). */
 	dropPartner: (username: string): Promise<Tie> =>
-		http.del<Tie>(`/usuarios/${encodeURIComponent(username)}/pareja`),
+		http.del<Tie>(Rutas.BondDropPartner.path({ username })),
 
 	/** Pedir amistad (handshake: aceptado cuando los dos piden). */
 	requestFriend: (username: string): Promise<Tie> =>
-		http.post<Tie>(`/usuarios/${encodeURIComponent(username)}/amistad`, {}),
+		http.post<Tie>(Rutas.BondAskFriend.path({ username }), {}),
 
 	/** Terminar la amistad (arrastra mejores, idempotente). */
 	dropFriend: (username: string): Promise<Tie> =>
-		http.del<Tie>(`/usuarios/${encodeURIComponent(username)}/amistad`),
+		http.del<Tie>(Rutas.BondDropFriend.path({ username })),
 
 	/** Pedir mejores amigos (requiere amistad, handshake). */
 	requestBest: (username: string): Promise<Tie> =>
-		http.post<Tie>(`/usuarios/${encodeURIComponent(username)}/mejor`, {}),
+		http.post<Tie>(Rutas.BondAskBest.path({ username }), {}),
 
 	/** Bajar a amigos (idempotente). */
 	dropBest: (username: string): Promise<Tie> =>
-		http.del<Tie>(`/usuarios/${encodeURIComponent(username)}/mejor`)
+		http.del<Tie>(Rutas.BondDropBest.path({ username }))
 };

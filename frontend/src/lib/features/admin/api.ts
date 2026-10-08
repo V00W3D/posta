@@ -5,6 +5,7 @@
 // MAIN OPERATION: adminApi (listar, cambiarRol, darDeBaja, reportes, moderación).
 
 import { http } from '$lib/core/http';
+import { Rutas } from '$lib/core/rutas';
 
 /** Fila de usuario que devuelve `GET /admin/users` (con rol, tipo y estado). */
 export type AdminUserRow = {
@@ -51,28 +52,28 @@ export type AdminFiltros = {
 export const adminApi = {
 	/** Lista usuarios con buscador, filtros y paginado (limit 1–100, default 20). */
 	listar: (limit = 20, offset = 0, filtros: AdminFiltros = {}): Promise<AdminUserRow[]> =>
-		http.get<AdminUserRow[]>('/admin/users', { query: { limit, offset, ...filtros } }),
+		http.get<AdminUserRow[]>(Rutas.ListUsers.path(), { query: { limit, offset, ...filtros } }),
 
 	/** Cambia el rol de un usuario y lo devuelve con su rol nuevo. */
 	cambiarRol: (id: string, role: AdminRole): Promise<AdminUserRow> =>
-		http.patch<AdminUserRow>(`/admin/users/${id}/rol`, { role }),
+		http.patch<AdminUserRow>(Rutas.ChangeUserRole.path({ id }), { role }),
 
 	/** Da de baja lógica un usuario — 204 sin cuerpo. */
-	darDeBaja: (id: string): Promise<void> => http.del<void>(`/admin/users/${id}`),
+	darDeBaja: (id: string): Promise<void> => http.del<void>(Rutas.DeleteUser.path({ id })),
 
 	/** Restaura un usuario dado de baja y lo devuelve. */
-	restaurar: (id: string): Promise<AdminUserRow> => http.patch<AdminUserRow>(`/admin/users/${id}/restaurar`, {}),
+	restaurar: (id: string): Promise<AdminUserRow> => http.patch<AdminUserRow>(Rutas.RestoreUser.path({ id }), {}),
 
 	/** Lista reportes pendientes (paginada con `items`). */
 	listarReportes: (limit = 20, offset = 0): Promise<ReportePage> =>
-		http.get<ReportePage>('/admin/reportes', { query: { limit, offset } }),
+		http.get<ReportePage>(Rutas.ListReports.path(), { query: { limit, offset } }),
 
 	/** Marca un reporte como revisado o descartado. */
 	resolverReporte: (id: string, estado: ReporteEstado): Promise<Reporte> =>
-		http.patch<Reporte>(`/admin/reportes/${id}`, { estado }),
+		http.patch<Reporte>(Rutas.UpdateReport.path({ id }), { estado }),
 
 	/** Cola de moderación: pendientes agrupados por objeto con historial. */
-	colaModeracion: (): Promise<GrupoModeracion[]> => http.get<GrupoModeracion[]>('/admin/moderacion'),
+	colaModeracion: (): Promise<GrupoModeracion[]> => http.get<GrupoModeracion[]>(Rutas.ListQueue.path()),
 
 	/** Aplica una acción sobre el objeto y cierra sus reportes. */
 	actuarModeracion: (input: {
@@ -82,15 +83,15 @@ export const adminApi = {
 		motivo?: string;
 		dias?: number;
 	}): Promise<{ objeto_tipo: string; objeto_id: string; accion: string }> =>
-		http.post<{ objeto_tipo: string; objeto_id: string; accion: string }>('/admin/moderacion/actuar', input),
+		http.post<{ objeto_tipo: string; objeto_id: string; accion: string }>(Rutas.ModerateAct.path(), input),
 
 	/** Levanta una suspensión antes del plazo. */
 	levantarSuspension: (user_id: string): Promise<{ user_id: string }> =>
-		http.post<{ user_id: string }>('/admin/moderacion/levantar', { user_id }),
+		http.post<{ user_id: string }>(Rutas.LiftSuspension.path(), { user_id }),
 
 	/** Lista la auditoría con filtros de acción, actor y fecha (paginada). */
 	listarAuditoria: (limit = 20, offset = 0, filtros: AuditoriaFiltros = {}): Promise<AuditoriaRow[]> =>
-		http.get<AuditoriaRow[]>('/admin/auditoria', { query: { limit, offset, ...filtros } })
+		http.get<AuditoriaRow[]>(Rutas.ListAudit.path(), { query: { limit, offset, ...filtros } })
 };
 
 /** Acción de `POST /admin/moderacion/actuar` (otra es 400). */

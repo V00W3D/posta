@@ -6,6 +6,7 @@
  */
 
 import { http } from '$lib/core/http';
+import { Rutas } from '$lib/core/rutas';
 
 /** Fila de bandeja tal cual la devuelve GET /mensajes. */
 export type Conversacion = {
@@ -38,35 +39,35 @@ export type LayaSignals = {
 /** Cliente de mensajes directos: bandeja, chat, envío, leído y estado. */
 export const mensajesApi = {
 	bandeja(limit = 20, antes?: string | null): Promise<{ conversaciones: Conversacion[]; tiene_mas: boolean }> {
-		return http.get<{ conversaciones: Conversacion[]; tiene_mas: boolean }>('/mensajes', {
+		return http.get<{ conversaciones: Conversacion[]; tiene_mas: boolean }>(Rutas.ListInbox.path(), {
 			query: { limit, antes: antes ?? undefined }
 		});
 	},
 	chat(id: string, limit = 50, antes?: string | null): Promise<{ mensajes: MensajeDirecto[]; tiene_mas: boolean; solicitud: boolean; solicitada_por_mi: boolean; con: string; laya_on: boolean; laya: LayaSignals }> {
-		return http.get(`/mensajes/directos/${id}`, { query: { limit, antes: antes ?? undefined } });
+		return http.get(Rutas.ReadChat.path({ id }), { query: { limit, antes: antes ?? undefined } });
 	},
 	enviar(username: string, cuerpo: string): Promise<{ conversacion_id: string }> {
-		return http.post<{ conversacion_id: string }>(`/mensajes/directos/${username}`, { cuerpo });
+		return http.post<{ conversacion_id: string }>(Rutas.SendDirect.path({ username }), { cuerpo });
 	},
 	editar(id: string, cuerpo: string): Promise<MensajeDirecto> {
-		return http.patch<MensajeDirecto>(`/mensajes/${id}`, { cuerpo });
+		return http.patch<MensajeDirecto>(Rutas.EditDirect.path({ id }), { cuerpo });
 	},
 	borrar(id: string): Promise<void> {
-		return http.del<void>(`/mensajes/${id}`);
+		return http.del<void>(Rutas.DeleteDirect.path({ id }));
 	},
 	marcarLeido(id: string): Promise<{ ok: boolean }> {
-		return http.post<{ ok: boolean }>(`/mensajes/directos/${id}/leido`, {});
+		return http.post<{ ok: boolean }>(Rutas.MarkConversationRead.path({ id }), {});
 	},
 	estado(id: string, parche: { silenciada?: boolean; oculta?: boolean; laya?: boolean }): Promise<{ ok: boolean }> {
-		return http.patch<{ ok: boolean }>(`/mensajes/directos/${id}/estado`, parche);
+		return http.patch<{ ok: boolean }>(Rutas.UpdateConversationState.path({ id }), parche);
 	},
 	aceptarSolicitud(convId: string): Promise<{ ok: boolean }> {
-		return http.post<{ ok: boolean }>(`/mensajes/${convId}/aceptar`, {});
+		return http.post<{ ok: boolean }>(Rutas.AcceptConversation.path({ conversation: convId }), {});
 	},
 	rechazarSolicitud(convId: string): Promise<void> {
-		return http.post<void>(`/mensajes/${convId}/rechazar`, {});
+		return http.post<void>(Rutas.RejectConversation.path({ conversation: convId }), {});
 	},
 	bloquear(username: string): Promise<{ estado: string }> {
-		return http.post<{ estado: string }>(`/usuarios/${username}/bloquear`, {});
+		return http.post<{ estado: string }>(Rutas.BlockUser.path({ username }), {});
 	}
 };

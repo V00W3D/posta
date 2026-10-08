@@ -5,6 +5,7 @@
 // MAIN OPERATION: authApi (register, login, me, logout), verifyApi y recoveryApi.
 
 import { http } from '$lib/core/http';
+import { Rutas } from '$lib/core/rutas';
 
 /** Datos para crear una cuenta (nombres tal cual los pide el backend). */
 export type RegisterInput = {
@@ -56,17 +57,17 @@ export type MeResult = {
 export const authApi = {
 	/** Crea la cuenta (canónica AUTH-01); el backend responde 201 con `{user_id}` (no loguea). */
 	register: (input: RegisterInput): Promise<RegisterResult> =>
-		http.post<RegisterResult>('/auth/register', input),
+		http.post<RegisterResult>(Rutas.RegisterWithSession.path(), input),
 
 	/** Inicia sesión con username o email; 200 `{user_id,username,tipo_cuenta,rol}` + cookie. */
 	login: (identifier: string, password: string, recordarme: boolean): Promise<LoginResult> =>
-		http.post<LoginResult>('/login', { identifier, password, recordarme }),
+		http.post<LoginResult>(Rutas.LoginAlias.path(), { identifier, password, recordarme }),
 
 	/** Identidad de la sesión vigente; 401 sin sesión (visitante). */
-	me: (): Promise<MeResult> => http.get<MeResult>('/auth/me'),
+	me: (): Promise<MeResult> => http.get<MeResult>(Rutas.SessionMe.path()),
 
 	/** Cierra la sesión: revoca y limpia la cookie en el backend. */
-	logout: (): Promise<{ revoked: boolean }> => http.post<{ revoked: boolean }>('/logout', {})
+	logout: (): Promise<{ revoked: boolean }> => http.post<{ revoked: boolean }>(Rutas.Logout.path(), {})
 };
 
 /** Una familia session vigente agrupada (navegador/SO del user_agent, IP, último uso). */
@@ -83,14 +84,14 @@ export type SessionActive = {
 /** Sesiones activas: lista por familia y cierre puntual o de las demás. */
 export const sessionsApi = {
 	/** Lista las familias session vigentes del usuario (la actual marcada). */
-	listar: (): Promise<SessionActive[]> => http.get<SessionActive[]>('/me/sesiones'),
+	listar: (): Promise<SessionActive[]> => http.get<SessionActive[]>(Rutas.ListSessions.path()),
 
 	/** Cierra una familia; si es la actual, el backend limpia la cookie (logout). */
 	cerrarUna: (familia: string): Promise<{ cerrada: boolean; actual: boolean }> =>
-		http.del<{ cerrada: boolean; actual: boolean }>(`/me/sesiones/${familia}`),
+		http.del<{ cerrada: boolean; actual: boolean }>(Rutas.CloseSession.path({ family: familia })),
 
 	/** Cierra todas las familias menos la actual. */
-	cerrarOtras: (): Promise<{ cerradas: number }> => http.del<{ cerradas: number }>('/me/sesiones')
+	cerrarOtras: (): Promise<{ cerradas: number }> => http.del<{ cerradas: number }>(Rutas.CloseOtherSessions.path())
 };
 
 /** Salida del pedido de código: segundos hasta que vence (15 min = 900). */
@@ -108,19 +109,19 @@ export type VerifyConfirmResult = {
 export const verifyApi = {
 	/** Pide código para el email (200, `{expires_in_secs}`). */
 	pedirEmail: (value: string): Promise<VerifyRequestResult> =>
-		http.post<VerifyRequestResult>('/auth/verify/email/send', { value }),
+		http.post<VerifyRequestResult>(Rutas.RequestEmailVerify.path(), { value }),
 
 	/** Confirma el código del email (200, `{verified}`). */
 	confirmarEmail: (code: string): Promise<VerifyConfirmResult> =>
-		http.post<VerifyConfirmResult>('/auth/verify/email/confirm', { code }),
+		http.post<VerifyConfirmResult>(Rutas.ConfirmEmailVerify.path(), { code }),
 
 	/** Pide código para el teléfono (200, `{expires_in_secs}`). */
 	pedirTelefono: (value: string): Promise<VerifyRequestResult> =>
-		http.post<VerifyRequestResult>('/auth/verify/phone/send', { value }),
+		http.post<VerifyRequestResult>(Rutas.RequestPhoneVerify.path(), { value }),
 
 	/** Confirma el código del teléfono (200, `{verified}`). */
 	confirmarTelefono: (code: string): Promise<VerifyConfirmResult> =>
-		http.post<VerifyConfirmResult>('/auth/verify/phone/confirm', { code })
+		http.post<VerifyConfirmResult>(Rutas.ConfirmPhoneVerify.path(), { code })
 };
 
 /** Cuenta propia: cambio de clave, email y teléfono (AUTH-11). */
@@ -131,30 +132,30 @@ export const accountApi = {
 		email_verificado: boolean;
 		phone: string | null;
 		phone_verificado: boolean;
-	}> => http.get<{ email: string; email_verificado: boolean; phone: string | null; phone_verificado: boolean }>('/me/contacto'),
+	}> => http.get<{ email: string; email_verificado: boolean; phone: string | null; phone_verificado: boolean }>(Rutas.ContactInfo.path()),
 	/** Cambia la clave verificando la actual; revoca las otras sesiones. */
 	cambiarKey: (actual: string, nueva: string): Promise<{ cambiada: boolean; cerradas: number }> =>
-		http.patch<{ cambiada: boolean; cerradas: number }>('/me/password', { actual, nueva }),
+		http.patch<{ cambiada: boolean; cerradas: number }>(Rutas.ChangePassword.path(), { actual, nueva }),
 
 	/** Pide el cambio de email: código al email nuevo. */
 	pedirEmail: (password: string, email: string): Promise<VerifyRequestResult> =>
-		http.post<VerifyRequestResult>('/me/email/cambiar', { password, email }),
+		http.post<VerifyRequestResult>(Rutas.RequestEmailChange.path(), { password, email }),
 
 	/** Confirma el cambio de email con el código. */
 	confirmarEmail: (code: string): Promise<{ email: string }> =>
-		http.post<{ email: string }>('/me/email/confirmar', { code }),
+		http.post<{ email: string }>(Rutas.ConfirmEmailChange.path(), { code }),
 
 	/** Pide el cambio de teléfono: pide clave actual, código al número nuevo. */
 	pedirTelefono: (password: string, phone: string): Promise<VerifyRequestResult> =>
-		http.post<VerifyRequestResult>('/me/telefono', { password, phone }),
+		http.post<VerifyRequestResult>(Rutas.RequestPhoneChange.path(), { password, phone }),
 
 	/** Confirma el cambio de teléfono con el código. */
 	confirmarTelefono: (code: string): Promise<{ phone: string }> =>
-		http.post<{ phone: string }>('/me/telefono/confirmar', { code }),
+		http.post<{ phone: string }>(Rutas.ConfirmPhoneChange.path(), { code }),
 
 	/** Baja voluntaria (AUTH-17): verifica la clave + confirmación BAJA, revoca todo y reserva la caja 30 días. */
 	darDeBaja: (password: string): Promise<{ baja: boolean; dias_restaurar: number }> =>
-		http.del<{ baja: boolean; dias_restaurar: number }>('/me', { password, confirmacion: 'BAJA' })
+		http.del<{ baja: boolean; dias_restaurar: number }>(Rutas.SelfDelete.path(), { password, confirmacion: 'BAJA' })
 };
 /** Salida del pedido de recovery: segundos hasta que vence (60 min = 3600). */
 export type RecoveryRequestResult = {
@@ -171,7 +172,7 @@ export type RecoveryResetResult = {
 export const recoveryApi = {
 	/** Pide token de recovery para el email (200, `{expires_in_secs}`). */
 	pedir: (email: string): Promise<RecoveryRequestResult> =>
-		http.post<RecoveryRequestResult>('/account-recovery', { email }),
+		http.post<RecoveryRequestResult>(Rutas.RequestAccountRecovery.path(), { email }),
 
 	/** Resetea la clave con el token (200, `{reset}`); clave fuerte como en registro. */
 	resetear: (
@@ -179,7 +180,7 @@ export const recoveryApi = {
 		new_password: string,
 		cerrarSesiones = true
 	): Promise<RecoveryResetResult> =>
-		http.post<RecoveryResetResult>('/account-recovery/reset', {
+		http.post<RecoveryResetResult>(Rutas.ResetAccountRecovery.path(), {
 			token,
 			new_password,
 			cerrar_sesiones: cerrarSesiones
