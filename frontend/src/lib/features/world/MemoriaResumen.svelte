@@ -25,13 +25,15 @@
 
 	const bien = $derived((memo?.reputacion ?? []).reduce((a, r) => a + r.bien, 0));
 	const mal = $derived((memo?.reputacion ?? []).reduce((a, r) => a + r.mal, 0));
+	const nVeredictos = $derived(memo?.veredictos?.length ?? 0);
+	const nAcuerdos = $derived(memo?.tratos?.length ?? 0);
 </script>
 
 {#if memo?.enabled}
 	<aside class="border border-ink-300 bg-paper-raised px-3 py-2" aria-label="Tu memoria con la IA">
 		<p class="text-body">
 			<span class="font-bold">Memoria</span>
-			<span class="text-ink-600"> · {bien} bien · {mal} mal · {memo?.veredictos?.length ?? 0} veredictos · {memo?.tratos?.length ?? 0} acuerdos</span>
+			<span class="text-ink-600"> · {bien} bien · {mal} mal · {nVeredictos} {nVeredictos === 1 ? 'veredicto' : 'veredictos'} · {nAcuerdos} {nAcuerdos === 1 ? 'acuerdo' : 'acuerdos'}</span>
 			<a href="/memoria" class="ml-2 font-semibold text-brand">Ver</a>
 		</p>
 	</aside>

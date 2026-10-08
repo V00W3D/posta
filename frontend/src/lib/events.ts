@@ -45,7 +45,7 @@ export const crearEventosCliente = (): EventosCliente => {
 	// Varios consumidores por pestaña (campana, lista de avisos, chat):
 	// el último que asignaba un callback pisaba a los demás. Fan-out real.
 	const oyentes = new Set<(e: EventoRecibido) => void>();
-	const avisosFallback = new Set<() => void>();
+	const notificationsFallback = new Set<() => void>();
 	cliente.subscribe = (fn) => {
 		oyentes.add(fn);
 		return () => {
@@ -53,18 +53,18 @@ export const crearEventosCliente = (): EventosCliente => {
 		};
 	};
 	cliente.subscribeFallback = (fn) => {
-		avisosFallback.add(fn);
+		notificationsFallback.add(fn);
 		return () => {
-			avisosFallback.delete(fn);
+			notificationsFallback.delete(fn);
 		};
 	};
 
 	const aPolling = (): void => {
 		if (polling) return;
 		polling = setInterval(() => {
-			for (const fn of avisosFallback) fn();
+			for (const fn of notificationsFallback) fn();
 		}, 30_000);
-		for (const fn of avisosFallback) fn();
+		for (const fn of notificationsFallback) fn();
 	};
 
 	const reconectar = (base: string): void => {

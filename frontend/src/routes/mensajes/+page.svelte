@@ -343,8 +343,8 @@
 	// Vivo compartido: un solo WS por pestaña (ver $lib/events). El cartel
 	// "Reconectando…" mentía clavado porque este segundo socket peleaba
 	// por los 3 lugares del hub y reintentaba sin fallback a sondeo.
-	let soltarVivo: (() => void) | null = null;
-	const alEventoVivo = (ev: { tipo: string; datos: Record<string, unknown> }): void => {
+	let releaseLive: (() => void) | null = null;
+	const handleLiveEvent = (ev: { tipo: string; datos: Record<string, unknown> }): void => {
 		if (ev.tipo === 'escribiendo' && typeof ev.datos?.conversacion_id === 'string' && ev.datos.conversacion_id === activa) {
 			avisarEscribiendo();
 		} else if (ev.tipo === 'mensaje' && typeof ev.datos?.conversacion_id === 'string') {
@@ -361,16 +361,16 @@
 		}
 	};
 	const openSource = () => {
-		void import('$lib/events').then(({ eventos }) => {
-			soltarVivo?.();
-			soltarVivo = eventos.subscribe(alEventoVivo);
+		void import('$lib/events').then(({ eventos: live }) => {
+			releaseLive?.();
+			releaseLive = live.subscribe(handleLiveEvent);
 		});
 	};
 
 	onMount(() => {
 		return () => {
-			soltarVivo?.();
-			soltarVivo = null;
+			releaseLive?.();
+			releaseLive = null;
 			if (escribiendoTimer) clearTimeout(escribiendoTimer);
 		};
 	});

@@ -16,7 +16,8 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		Newspaper,
 		Plus,
 		Settings,
-		ShieldCheck
+		ShieldCheck,
+		Users
 	} from '@lucide/svelte';
 	import { DESTINOS, destinoActivo, destinosVisibles, type Destino } from './destinos';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
@@ -33,6 +34,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		guardados: Bookmark,
 		mensajes: MessagesSquare,
 		memoria: Brain,
+		grupos: Users,
 		ajustes: Settings,
 		admin: ShieldCheck
 	};
@@ -238,6 +240,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 								class="absolute right-0 z-menu mt-2 w-[220px] bg-paper-raised py-1 shadow-md"
 							>
 								<a href="/cuenta" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Perfil</a>
+								<a href="/grupos" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Mis grupos</a>
 								<a href="/normas.pdf" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Ayuda</a>
 								<button type="button" onclick={switchAccount} class="block w-full px-4 py-2 text-left hover:bg-ink-100">Cambiar cuenta</button>
 								{#if session.getRole() === 'admin'}

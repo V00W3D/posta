@@ -9,7 +9,7 @@
  */
 export type Destino = {
 	/** Clave estable: la usan la barra lateral, la barra inferior y el menú de cuenta. */
-	key: 'feed' | 'guardados' | 'mensajes' | 'memoria' | 'ajustes' | 'admin';
+	key: 'feed' | 'guardados' | 'mensajes' | 'memoria' | 'grupos' | 'ajustes' | 'admin';
 	/** Ruta base del destino. */
 	ruta: string;
 	/** Nombre del icono Lucide (p. ej. 'Map', 'Newspaper'). */
@@ -33,6 +33,7 @@ export const DESTINOS: readonly Destino[] = [
 	{ key: 'guardados', ruta: '/guardados', icono: 'Bookmark', label: 'Guardados', visiblePara: 'usuario', prefijos: ['/guardados'] },
 	{ key: 'mensajes', ruta: '/mensajes', icono: 'MessagesSquare', label: 'Mensajes', visiblePara: 'usuario', prefijos: ['/mensajes'] },
 	{ key: 'memoria', ruta: '/memoria', icono: 'Brain', label: 'Memoria', visiblePara: 'usuario', prefijos: ['/memoria'] },
+	{ key: 'grupos', ruta: '/grupos', icono: 'Users', label: 'Grupos', visiblePara: 'usuario', prefijos: ['/grupos', '/grupo'] },
 	{ key: 'ajustes', ruta: '/ajustes', icono: 'Settings', label: 'Ajustes', visiblePara: 'usuario', prefijos: ['/ajustes', '/cuenta', '/user'] },
 	{ key: 'admin', ruta: '/admin', icono: 'ShieldCheck', label: 'Admin', visiblePara: 'admin', prefijos: ['/admin'] }
 ];

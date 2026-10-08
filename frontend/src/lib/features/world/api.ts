@@ -185,6 +185,10 @@ export const worldApi = {
 	misGrupos: (): Promise<{ slug: string; nombre: string; foto: string | null }[]> =>
 		http.get<{ slug: string; nombre: string; foto: string | null }[]>(Rutas.ListMyGroups.path()),
 
+	/** English alias of misGrupos (new code uses English identifiers). */
+	myGroups: (): Promise<{ slug: string; nombre: string; foto: string | null }[]> =>
+		http.get<{ slug: string; nombre: string; foto: string | null }[]>(Rutas.ListMyGroups.path()),
+
 	/** Mi vínculo con el grupo (requiere sesión; null = sin vínculo). */
 	membresiaDe: (slug: string): Promise<{ membresia: { rol: string; estado: string } | null }> =>
 		http.get(Rutas.GetMembership.path({ slug })),
