@@ -5,7 +5,6 @@
 	 * de tus postas, tratos de tus directos y tu reputación. Opt-in:
 	 * apagada muestra cómo prenderla desde Ajustes.
 	 */
-	import { onMount } from 'svelte';
 	import { http } from '$lib/core/http';
 	import { session } from '$lib/stores/session.svelte';
 	import ViewState from '$lib/design-system/primitives/ViewState.svelte';
@@ -39,23 +38,20 @@
 		}
 	};
 
-	onMount(() => {
-		let intentos = 0;
-		const esperar = () => {
-			if (!session.getListo() && intentos < 30) {
-				intentos += 1;
-				setTimeout(esperar, 100);
-				return;
-			}
-			if (!session.getAutenticado()) {
+	// Propósito: esperar a session.iniciar() del layout antes de decidir;
+	// el polling con setTimeout parpadeaba y podía dejar loading colgado.
+	let sessionReady = $state(false);
+	$effect(() => {
+		if (!session.getCargando() && !sessionReady) {
+			sessionReady = true;
+			if (session.getAutenticado()) void load();
+			else {
 				error = 'Iniciá sesión para ver tu memoria.';
 				loading = false;
-				return;
 			}
-			void load();
-		};
-		esperar();
+		}
 	});
+
 </script>
 
 <svelte:head><title>Memoria — Posta</title></svelte:head>

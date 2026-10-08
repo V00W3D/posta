@@ -74,11 +74,18 @@
 		setTimeout(() => (vibrar = false), 250);
 	}
 
-	onMount(() => {
-		if (!session.getAutenticado()) {
-			void goto('/login?redirect=/verify');
-			return;
+	// Propósito: esperar a session.iniciar() del layout; el onMount directo
+	// expulsaba a /login en recarga con sesión válida (misma carrera que
+	// el resto de páginas protegidas).
+	let sessionReady = $state(false);
+	$effect(() => {
+		if (!session.getCargando() && !sessionReady) {
+			sessionReady = true;
+			if (!session.getAutenticado()) void goto('/login?redirect=/verify');
 		}
+	});
+
+	onMount(() => {
 		intervalo = setInterval(() => {
 			if (cooldown > 0) cooldown -= 1;
 			if (venceEn > 0) {

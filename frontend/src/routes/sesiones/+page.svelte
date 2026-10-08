@@ -6,7 +6,6 @@
 	 * IP, último uso y cuál es la actual. Cierre puntual, de las demás
 	 * (con confirmación) y de la actual (equivale al logout).
 	 */
-	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { createSessions } from '$lib/features/auth';
 	import { session } from '$lib/stores/session.svelte';
@@ -20,12 +19,18 @@
 
 	const lastUse = (iso: string): string => timeAgo(iso);
 
-	onMount(() => {
-		if (session.getListo() && !session.getAutenticado()) {
-			void goto(`/login?redirect=${encodeURIComponent('/sesiones')}`);
-			return;
+	// Propósito: esperar a session.iniciar() del layout antes de decidir;
+	// el onMount con getListo() perdía la carrera si la sesión no estaba lista.
+	let sessionReady = $state(false);
+	$effect(() => {
+		if (!session.getCargando() && !sessionReady) {
+			sessionReady = true;
+			if (!session.getAutenticado()) {
+				void goto(`/login?redirect=${encodeURIComponent('/sesiones')}`);
+				return;
+			}
+			void st.load();
 		}
-		void st.load();
 	});
 </script>
 

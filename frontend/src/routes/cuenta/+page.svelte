@@ -5,7 +5,6 @@
 	 * @description Ajustes mínimos de la cuenta (AUTH-11 + AUTH-12): cambiar clave, email,
 	 * teléfono y baja voluntaria con restauración de 30 días. Sin PERF-05.
 	 */
-	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { accountApi } from '$lib/features/auth/api';
 	import { session } from '$lib/stores/session.svelte';
@@ -145,9 +144,15 @@
 		}
 	}
 
-	onMount(() => {
-		if (session.getListo() && !session.getAutenticado()) void goto('/login?redirect=/cuenta');
-		void loadContact();
+	// Propósito: esperar a session.iniciar() del layout antes de decidir;
+	// el onMount con getListo() perdía la carrera si la sesión no estaba lista.
+	let sessionReady = $state(false);
+	$effect(() => {
+		if (!session.getCargando() && !sessionReady) {
+			sessionReady = true;
+			if (!session.getAutenticado()) void goto('/login?redirect=/cuenta');
+			else void loadContact();
+		}
 	});
 </script>
 

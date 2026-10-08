@@ -4,15 +4,20 @@
 	 * @description Solicitudes de seguimiento a pantalla completa: Aceptar y
 	 * Rechazar actualizan el contador sin recargar.
 	 */
-	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import ListaSolicitudes from '$lib/features/world/ListaSolicitudes.svelte';
 	import { session } from '$lib/stores/session.svelte';
 
 	let total = $state(0);
 
-	onMount(() => {
-		if (!session.getAutenticado()) void goto('/login?redirect=/solicitudes');
+	// Propósito: esperar a session.iniciar() del layout; el onMount sin
+	// espera redirigía incluso con sesión válida en recarga directa.
+	let sessionReady = $state(false);
+	$effect(() => {
+		if (!session.getCargando() && !sessionReady) {
+			sessionReady = true;
+			if (!session.getAutenticado()) void goto('/login?redirect=/solicitudes');
+		}
 	});
 </script>
 

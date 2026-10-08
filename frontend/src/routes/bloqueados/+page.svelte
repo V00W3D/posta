@@ -4,7 +4,6 @@
 	 * @component BloqueadosPage
 	 * @description Listas propias de bloqueados y silenciados con deshacer y toast.
 	 */
-	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { worldApi } from '$lib/features/world/api';
 	import { session } from '$lib/stores/session.svelte';
@@ -38,19 +37,37 @@
 		}
 	}
 
+	// Propósito: solo se quita de la vista si el servidor confirma; si
+	// falla se mantiene en la lista y se avisa con reintento.
 	const deshacerBloqueo = async (username: string) => {
-		await worldApi.desbloquearA(username);
-		bloqueados = bloqueados.filter((x) => x.username.toLowerCase() !== username.toLowerCase());
-		toast.show('success', `Desbloqueaste a @${username}`);
+		try {
+			await worldApi.desbloquearA(username);
+			bloqueados = bloqueados.filter((x) => x.username.toLowerCase() !== username.toLowerCase());
+			toast.show('success', `Desbloqueaste a @${username}`);
+		} catch (e) {
+			toast.error(e, 'desbloquear');
+		}
 	}
 
 	const deshacerSilencio = async (username: string) => {
-		await worldApi.desilenciarA(username);
-		silenciados = silenciados.filter((x) => x.username.toLowerCase() !== username.toLowerCase());
-		toast.show('success', `Dejaste de silenciar a @${username}`);
+		try {
+			await worldApi.desilenciarA(username);
+			silenciados = silenciados.filter((x) => x.username.toLowerCase() !== username.toLowerCase());
+			toast.show('success', `Dejaste de silenciar a @${username}`);
+		} catch (e) {
+			toast.error(e, 'silenciar');
+		}
 	}
 
-	onMount(() => void cargar());
+	// Propósito: esperar a session.iniciar() del layout; el onMount directo
+	// disparaba la carga sin sesión en recarga y caía a estado de error.
+	let sessionReady = $state(false);
+	$effect(() => {
+		if (!session.getCargando() && !sessionReady) {
+			sessionReady = true;
+			void cargar();
+		}
+	});
 </script>
 
 <svelte:head><title>Bloqueados y silenciados — Posta</title></svelte:head>

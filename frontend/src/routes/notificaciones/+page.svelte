@@ -55,12 +55,21 @@
 	const filtrados = $derived(filtrarAvisos(items, pestana));
 	const groups = $derived(agruparAvisos(filtrados));
 
-	onMount(() => {
-		if (!session.getAutenticado() && !session.getCargando()) {
-			void goto('/login?redirect=/notificaciones');
-			return;
+	// Propósito: esperar a session.iniciar() del layout; el onMount directo
+	// disparaba la carga sin sesión en recarga y caía a estado de error.
+	let sessionReady = $state(false);
+	$effect(() => {
+		if (!session.getCargando() && !sessionReady) {
+			sessionReady = true;
+			if (!session.getAutenticado()) {
+				void goto('/login?redirect=/notificaciones');
+				return;
+			}
+			void cargar();
 		}
-		void cargar();
+	});
+
+	onMount(() => {
 		// En vivo: si llegan avisos nuevos se muestra la píldora sin mover la lista.
 		void import('$lib/events').then(({ eventos }) => {
 			eventos.onEvento = () => {
