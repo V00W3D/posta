@@ -9,7 +9,7 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { checkBio } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
-import { userNames, users } from '../../../schema.ts';
+import { userNames, users } from '../../../schema/auth.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { field400 } from '../world/attributes.ts';
 import { checkNames, namesOf } from '../world/store-names.ts';

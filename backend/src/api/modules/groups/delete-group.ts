@@ -7,7 +7,7 @@ import { and, eq } from 'drizzle-orm';
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
-import { groupMembers } from '../../../schema.ts';
+import { groupMembers } from '../../../schema/groups.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { deactivateGroup, groupIdBySlug } from './group-crud.ts';
 import { defineEndpoint } from '../../mount.ts';

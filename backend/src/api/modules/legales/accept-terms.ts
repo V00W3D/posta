@@ -8,7 +8,7 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { eq } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
-import { users } from '../../../schema.ts';
+import { users } from '../../../schema/auth.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { LEGAL_VERSION } from '../../../api/modules/legales/content.ts';
 import { defineEndpoint } from '../../mount.ts';

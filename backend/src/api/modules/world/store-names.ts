@@ -8,7 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { ATTRIBUTE_LIMITS, ACCOUNT_LIMITS, fieldError } from '../../../contracts/index.ts';
 import * as v from 'valibot';
 import { orm } from '../../../db.ts';
-import { userAttributes, userNames, users } from '../../../schema.ts';
+import { userAttributes, userNames, users } from '../../../schema/auth.ts';
 import { saveAttribute } from './attributes.ts';
 
 

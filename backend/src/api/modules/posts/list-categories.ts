@@ -7,7 +7,7 @@
 import * as v from 'valibot';
 import { asc, eq } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
-import { categories } from '../../../schema.ts';
+import { categories } from '../../../schema/posts.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

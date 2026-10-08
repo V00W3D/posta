@@ -7,7 +7,7 @@ import { and, desc, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 import { orm } from '../../../db.ts';
-import { roles, users } from '../../../schema.ts';
+import { roles, users } from '../../../schema/auth.ts';
 import { ROLE } from '../../../contracts/index.ts';
 import { revokeUser } from '../auth/tokens.ts';
 

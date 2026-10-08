@@ -7,7 +7,7 @@ import { HTTPException } from 'hono/http-exception';
 import { log } from '../../../api/telemetry.ts';
 import { and, eq, sql } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
-import { users } from '../../../schema.ts';
+import { users } from '../../../schema/auth.ts';
 import { searchCode, consume, emit, revokeUser, code6, mask } from './tokens.ts';
 import { revokeAllExcept } from './session-svc.ts';
 

@@ -5,7 +5,9 @@
 
 import { and, desc, eq } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
-import { chatJuicios, conversations, postMessages, userReputation } from '../../../schema.ts';
+import { chatJuicios } from '../../../schema/moderation.ts';
+import { conversations, userReputation } from '../../../schema/social.ts';
+import { postMessages } from '../../../schema/posts.ts';
 import type { Judge } from './post-judge.ts';
 
 /** Tipo de juicio de chat. */

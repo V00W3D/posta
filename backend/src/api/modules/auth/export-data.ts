@@ -6,16 +6,9 @@
 import { and, desc, eq, gt, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
-import {
-	posts,
-	postInteractions,
-	postMessages,
-	tokens,
-	userAttributes,
-	userNames,
-	users,
-	links
-} from '../../../schema.ts';
+import { posts, postMessages } from '../../../schema/posts.ts';
+import { postInteractions, links } from '../../../schema/social.ts';
+import { tokens, userAttributes, userNames, users } from '../../../schema/auth.ts';
 import { searchLong, consume, emit } from './tokens.ts';
 
 const DAY_SECS = 24 * 60 * 60;

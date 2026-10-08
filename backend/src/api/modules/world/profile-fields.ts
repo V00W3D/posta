@@ -6,7 +6,7 @@
 import { eq } from 'drizzle-orm';
 import { isFieldError, checkBio, checkPhoto } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
-import { users } from '../../../schema.ts';
+import { users } from '../../../schema/auth.ts';
 import { markMediaUsage } from '../media/common.ts';
 import { field400, saveAttribute } from './attributes.ts';
 

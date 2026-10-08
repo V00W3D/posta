@@ -6,7 +6,8 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
-import { groupMembers, groups, users } from '../../../schema.ts';
+import { groupMembers, groups } from '../../../schema/groups.ts';
+import { users } from '../../../schema/auth.ts';
 import { isGroupPrivate } from '../../visibility.ts';
 
 /** Rol de un miembro dentro del grupo. */

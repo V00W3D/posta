@@ -6,7 +6,8 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
-import { conversations, conversationState, postMessages, links } from '../../../schema.ts';
+import { conversations, conversationState, links } from '../../../schema/social.ts';
+import { postMessages } from '../../../schema/posts.ts';
 import { companionTouch } from './laya.ts';
 import { validateBody } from './post-ops.ts';
 import { notify } from './notifications-svc.ts';
@@ -43,7 +44,7 @@ export const sendDirectMessage = async (originId: string, username: string, cuer
 	// Solicitud: si el destino no sigue al origen y el destino nunca respondió
 	// en esta conversación, queda como solicitud hasta que responde.
 	try {
-		const { links } = await import('../../../schema.ts');
+		const { links } = await import('../../../schema/social.ts');
 		const sigue = await orm()
 			.select({ id: links.id })
 			.from(links)

@@ -10,7 +10,8 @@ import { countsMessage, messageVisible, mineMessage, hasRole } from './message-r
 import { postDetailById } from './feed-rows.ts';
 import { orm } from '../../../db.ts';
 import { and, eq } from 'drizzle-orm';
-import { messageReactions, users } from '../../../schema.ts';
+import { messageReactions } from '../../../schema/social.ts';
+import { users } from '../../../schema/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

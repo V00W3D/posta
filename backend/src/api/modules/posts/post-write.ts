@@ -7,7 +7,9 @@ import { and, asc, eq, gt, isNull, like, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { POST_LIMITS } from '../../../contracts/index.ts';
 import { audioUrls, hasContent, imageUrls, Doc } from '../../../contracts/doc.ts';
-import { categories, groups, postInteractions, postItems, postOcultos, posts } from '../../../schema.ts';
+import { categories, postItems, postOcultos, posts } from '../../../schema/posts.ts';
+import { groups } from '../../../schema/groups.ts';
+import { postInteractions } from '../../../schema/social.ts';
 import { activePostById, itemsOf, postDetailById, postJson } from './feed-rows.ts';
 import { templateSchemaOf } from './templates.ts';
 import { normalizeStyle } from './style.ts';
@@ -310,7 +312,8 @@ export const deletePostRow = async (userId: string, id: string): Promise<void> =
  */
 export const notifyResolved = async (postId: string): Promise<void> => {
 	try {
-		const { postInteractions, posts: tablaPostas } = await import('../../../schema.ts');
+		const { postInteractions } = await import('../../../schema/social.ts');
+		const { posts: tablaPostas } = await import('../../../schema/posts.ts');
 		const { notify } = await import('../../../api/modules/social/index.ts');
 		const p = await orm().select({ authorId: tablaPostas.authorId }).from(tablaPostas).where(eq(tablaPostas.id, postId)).limit(1);
 		const autor = p[0]?.authorId ?? null;
@@ -357,7 +360,7 @@ export const resolvePostRow = async (userId: string, id: string): Promise<Record
 		});
 	let resolvedBy = userId;
 	if (est.reglaResolucion === 'claim') {
-		const { postInteractions: inter } = await import('../../../schema.ts');
+		const { postInteractions: inter } = await import('../../../schema/social.ts');
 		const adh = await orm()
 			.select({ userId: inter.userId })
 			.from(inter)

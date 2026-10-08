@@ -5,7 +5,8 @@
 
 import { and, count, desc, eq, isNull } from "drizzle-orm";
 import { orm } from "../../../db.ts";
-import { notifications, posts } from "../../../schema.ts";
+import { notifications } from '../../../schema/social.ts';
+import { posts } from '../../../schema/posts.ts';
 import { blockedBetween, mutedIds } from './blocks.ts';
 
 // Propósito: avisar una sola vez por evento y juntar los parecidos en la

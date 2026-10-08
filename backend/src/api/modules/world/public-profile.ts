@@ -6,7 +6,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
-import { userNames, users } from '../../../schema.ts';
+import { userNames, users } from '../../../schema/auth.ts';
 import { visibleAttributesByUser } from './attributes.ts';
 import { horarioValid } from './store-names.ts';
 
@@ -100,7 +100,7 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
  * por rubro (la calcula refreshReputation; nadie la edita a mano).
  */
 export const reputationOf = async (userId: string): Promise<Array<{ rubro: string; bien: number; mal: number }>> => {
-	const { userReputation } = await import('../../../schema.ts');
+	const { userReputation } = await import('../../../schema/social.ts');
 	const { fetchSettings } = await import('../auth/settings.ts');
 	const settings = (await fetchSettings(userId)) as { mostrar_reputacion?: boolean };
 	if (settings.mostrar_reputacion === false) return [];

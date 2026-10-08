@@ -6,7 +6,7 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
-import { groupMembers, groups } from '../../../schema.ts';
+import { groupMembers, groups } from '../../../schema/groups.ts';
 import { isHttpUrl, ACCOUNT_LIMITS, GROUP_LIMITS } from '../../../contracts/index.ts';
 import { normalizeGroupVisibility, validateGroupVisibility } from '../../visibility.ts';
 import { canActAs } from './group-membership.ts';

@@ -6,7 +6,7 @@
 import { sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { orm } from "../../../db.ts";
-import { users } from "../../../schema.ts";
+import { users } from '../../../schema/auth.ts';
 
 /** Símbolo exportado `resolveUser`. */
 export const resolveUser = async (username: string): Promise<{ id: string }> => {

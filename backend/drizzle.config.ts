@@ -11,7 +11,7 @@ const db = process.env.PG_DB ?? '';
 const url = user && db ? `postgres://${user}${pass}@${host}:${port}/${db}` : '';
 
 export default defineConfig({
-	schema: './src/schema.ts',
+	schema: ['./src/schema/auth.ts', './src/schema/posts.ts', './src/schema/groups.ts', './src/schema/social.ts', './src/schema/moderation.ts', './src/schema/system.ts'],
 	out: './drizzle',
 	dialect: 'postgresql',
 	dbCredentials: { url }

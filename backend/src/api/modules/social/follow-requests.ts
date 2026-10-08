@@ -6,7 +6,8 @@
 import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { orm } from "../../../db.ts";
-import { users, links } from "../../../schema.ts";
+import { users } from '../../../schema/auth.ts';
+import { links } from '../../../schema/social.ts';
 import { notify } from './notifications-svc.ts';
 import { resolveUser } from './resolve.ts';
 

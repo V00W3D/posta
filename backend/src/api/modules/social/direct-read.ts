@@ -6,7 +6,9 @@
 import { and, asc, desc, eq, gt, lt, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
-import { conversations, conversationState, conversationReads, postMessages, users } from '../../../schema.ts';
+import { conversations, conversationState, conversationReads } from '../../../schema/social.ts';
+import { postMessages } from '../../../schema/posts.ts';
+import { users } from '../../../schema/auth.ts';
 import { chatSignals } from './laya.ts';
 import { exigirPropia } from './direct-conv.ts';
 

@@ -8,7 +8,7 @@ import { count, eq } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { requireSession } from '../../middleware/auth.ts';
 import { orm } from '../../../db.ts';
-import { notifications } from '../../../schema.ts';
+import { notifications } from '../../../schema/social.ts';
 import { fetchNotifications } from './notifications-svc.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract, OffsetPage } from '../../contract.ts';

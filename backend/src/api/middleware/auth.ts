@@ -10,7 +10,7 @@ import { HTTPException } from 'hono/http-exception';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { and, eq } from 'drizzle-orm';
 import { orm } from '../../db.ts';
-import { roles, users } from '../../schema.ts';
+import { roles, users } from '../../schema/auth.ts';
 import { loadConfig, allowedOrigin } from '../../env.ts';
 import { env } from '../../env.ts';
 import { searchRawSession, markSeen, validInFamily, rotateSession, revokeFamily, nowMs, ROTATION_SECS, GRACE_SECS } from '../modules/auth/tokens.ts';

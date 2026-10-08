@@ -8,7 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { ATTRIBUTE_LIMITS, isFieldError, fieldError, checkMapKey, AttributeValueSchema, type Attribute } from '../../../contracts/index.ts';
 import * as v from 'valibot';
 import { orm } from '../../../db.ts';
-import { userAttributes, users } from '../../../schema.ts';
+import { userAttributes, users } from '../../../schema/auth.ts';
 
 /** Claves de atributos de negocio (tienda). */
 export const BUSINESS_KEYS = ['rubro', 'direccion', 'horario', 'contacto'] as const;

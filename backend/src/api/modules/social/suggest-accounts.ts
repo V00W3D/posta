@@ -12,7 +12,9 @@ import { visibleAttributesByUser } from '../world/attributes.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import { orm } from '../../../db.ts';
-import { categories, links, users } from '../../../schema.ts';
+import { categories } from '../../../schema/posts.ts';
+import { links } from '../../../schema/social.ts';
+import { users } from '../../../schema/auth.ts';
 
 /**
  * El contrato no deja dudas: lectura con sesión, sin paginado,

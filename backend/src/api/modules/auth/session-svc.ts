@@ -7,7 +7,7 @@ import { and, eq, isNull, ne, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { log } from '../../../api/telemetry.ts';
 import { orm } from '../../../db.ts';
-import { roles, tokens, users } from '../../../schema.ts';
+import { roles, tokens, users } from '../../../schema/auth.ts';
 import { recordAsync, clearAsync } from '../../middleware/limits.ts';
 import { LEGAL_VERSION } from '../../../api/modules/legales/index.ts';
 import { nowMs, emit, revokeFamily } from './tokens.ts';

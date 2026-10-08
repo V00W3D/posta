@@ -5,7 +5,7 @@
 
 import { and, eq, sql } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
-import { userAttributes } from '../../../schema.ts';
+import { userAttributes } from '../../../schema/auth.ts';
 import { type Attribute } from '../world/attributes.ts';
 
 /** Atributos visibles por grupo (dueño → lista). */

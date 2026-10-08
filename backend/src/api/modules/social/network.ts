@@ -6,7 +6,8 @@
 import { and, count, eq, or, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { orm } from "../../../db.ts";
-import { users, links } from "../../../schema.ts";
+import { users } from '../../../schema/auth.ts';
+import { links } from '../../../schema/social.ts';
 import { blockedBetween, blockedWith } from './blocks.ts';
 
 // SOC-03: listas y contadores. Propósito: exponer la red sigue/seguidos con

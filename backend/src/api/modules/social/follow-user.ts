@@ -10,7 +10,7 @@ import { UsernameSchema } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { orm } from '../../../db.ts';
-import { users } from '../../../schema.ts';
+import { users } from '../../../schema/auth.ts';
 import { followState } from './bonds-svc.ts';
 import { notify } from './notifications-svc.ts';
 import { vincular } from './ties.ts';

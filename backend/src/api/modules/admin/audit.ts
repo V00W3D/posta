@@ -7,7 +7,7 @@ import { lt, sql } from 'drizzle-orm';
 import { log } from '../../../api/telemetry.ts';
 import { orm } from '../../../db.ts';
 import type { Db } from '../../../db.ts';
-import { auditLog } from '../../../schema.ts';
+import { auditLog } from '../../../schema/system.ts';
 
 /** Objeto afectado por una acción auditada (tipo e id). */
 export type AuditedObject = {

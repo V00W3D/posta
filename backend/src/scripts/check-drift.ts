@@ -1,11 +1,19 @@
 // TYPE: Functional
-// ROLE: Chequeo de drift entre schema.ts y las migraciones versionadas.
-// RESPONSIBILITY: Migrar drizzle/ en una DB temporal y comparar sus tablas/columnas con schema.ts; falla con código 1 si difieren.
+// ROLE: Chequeo de drift entre schema/ y las migraciones versionadas.
+// RESPONSIBILITY: Migrar drizzle/ en una DB temporal y comparar sus tablas/columnas con schema/; falla con código 1 si difieren.
 // MAIN OPERATION: checkDrift() crea posta_drift_tmp, aplica el migrador, difumina information_schema vs getTableConfig y borra la temporal.
 
 import { log } from '../api/telemetry.ts';
 import { env } from '../env.ts';
-import * as schema from '../schema.ts';
+import * as authSchema from '../schema/auth.ts';
+import * as postsSchema from '../schema/posts.ts';
+import * as groupsSchema from '../schema/groups.ts';
+import * as socialSchema from '../schema/social.ts';
+import * as moderationSchema from '../schema/moderation.ts';
+import * as systemSchema from '../schema/system.ts';
+
+/** Tablas de todos los dominios juntas (el drift compara el conjunto). */
+const schema = { ...authSchema, ...postsSchema, ...groupsSchema, ...socialSchema, ...moderationSchema, ...systemSchema };
 import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
@@ -45,7 +53,7 @@ const declared = (): Map<string, Map<string, string>> => {
 
 // Compara lo migrado con lo declarado; devuelve la lista de diferencias.
 /**
- * Compara drizzle/ migrado contra schema.ts declarado.
+ * Compara drizzle/ migrado contra schema/ declarado.
  * @returns Lista de diferencias (vacía si coinciden).
  */
 export const checkDrift = async (): Promise<string[]> => {
@@ -111,10 +119,10 @@ if (import.meta.main) {
 	try {
 		const differences = await checkDrift();
 		if (differences.length > 0) {
-			log.error('drift: schema.ts difiere de drizzle/', { differences });
+			log.error('drift: schema/ difiere de drizzle/', { differences });
 			process.exitCode = 1;
 		} else {
-			log.info('sin drift: schema.ts coincide con drizzle/');
+			log.info('sin drift: schema/ coincide con drizzle/');
 		}
 	} catch (err) {
 		log.error('falló db:drift', { causa: err instanceof Error ? err.message : String(err) });

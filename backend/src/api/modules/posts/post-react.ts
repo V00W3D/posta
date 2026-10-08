@@ -6,7 +6,8 @@
 import { and, eq, inArray, like, sql } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
 import type { ResponseType } from '../../../contracts/index.ts';
-import { postInteractions, users, type InteractionType } from '../../../schema.ts';
+import { postInteractions, type InteractionType } from '../../../schema/social.ts';
+import { users } from '../../../schema/auth.ts';
 
 // ---- interacciones (era services/interacciones.ts) ----
 

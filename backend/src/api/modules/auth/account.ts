@@ -8,7 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { log } from '../../../api/telemetry.ts';
 import { and, eq } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
-import { users } from '../../../schema.ts';
+import { users } from '../../../schema/auth.ts';
 import { enforceOrigin, requireSession, clearSessionCookie, ipOf } from '../../middleware/auth.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
 import { aliasRedirect } from '../../alias-redirect.ts';

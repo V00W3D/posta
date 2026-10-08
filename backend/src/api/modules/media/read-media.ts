@@ -10,7 +10,7 @@ import path from 'node:path';
 import { HTTPException } from 'hono/http-exception';
 import { eq } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
-import { media } from '../../../schema.ts';
+import { media } from '../../../schema/posts.ts';
 import { MEDIA_DIR } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

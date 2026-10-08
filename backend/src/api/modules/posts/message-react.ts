@@ -5,7 +5,9 @@
 
 import { and, eq, sql } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
-import { messageReactions, postMessages, roles, users } from '../../../schema.ts';
+import { messageReactions } from '../../../schema/social.ts';
+import { postMessages } from '../../../schema/posts.ts';
+import { roles, users } from '../../../schema/auth.ts';
 
 /** Dice si el usuario tiene el rol dado. */
 export const hasRole = async (userId: string, role: string): Promise<boolean> => {

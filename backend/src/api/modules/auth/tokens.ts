@@ -8,7 +8,7 @@ import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeE
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
 import { env } from '../../../env.ts';
-import { tokens } from '../../../schema.ts';
+import { tokens } from '../../../schema/auth.ts';
 import type { TokenKind as TokenKindBase } from '../../../contracts/index.ts';
 
 // Tokens: único lugar donde viven (sesión, verificación, recovery).

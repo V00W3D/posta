@@ -6,7 +6,9 @@
 import { and, eq, or, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { orm } from "../../../db.ts";
-import { posts, users, links } from "../../../schema.ts";
+import { posts } from '../../../schema/posts.ts';
+import { users } from '../../../schema/auth.ts';
+import { links } from '../../../schema/social.ts';
 import { resolveUser } from './resolve.ts';
 
 // Predicado único de bloqueo (SOC-02): true si hay vínculo bloqueo en

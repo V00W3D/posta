@@ -5,7 +5,11 @@
 
 import { and, asc, desc, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
-import { categories, groups, postVeredictos, postInteractions, postItems, postMessages, posts, users } from '../../../schema.ts';
+import { categories, postItems, postMessages, posts } from '../../../schema/posts.ts';
+import { groups } from '../../../schema/groups.ts';
+import { postVeredictos } from '../../../schema/moderation.ts';
+import { postInteractions } from '../../../schema/social.ts';
+import { users } from '../../../schema/auth.ts';
 import type { Doc } from '../../../contracts/doc.ts';
 import { SAVED_TYPE } from './post-react.ts';
 

@@ -6,7 +6,8 @@
 import { and, eq } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
-import { conversations, conversationState, postMessages, links } from '../../../schema.ts';
+import { conversations, conversationState, links } from '../../../schema/social.ts';
+import { postMessages } from '../../../schema/posts.ts';
 import { editWithDeadline, deleteOwn } from './post-ops.ts';
 import { blockedBetween } from './blocks.ts';
 
@@ -37,7 +38,7 @@ export const canWrite = async (originId: string, destinationId: string): Promise
 	const aj = await fetchSettings(destinationId);
 	if (aj.mensajes_de === 'nadie') return false;
 	if (aj.mensajes_de === 'seguidos') {
-		const { links } = await import('../../../schema.ts');
+		const { links } = await import('../../../schema/social.ts');
 		const f = await orm()
 			.select({ id: links.id })
 			.from(links)

@@ -140,7 +140,8 @@ const seedDemoUsers = async (sql: postgres.Sql): Promise<void> => {
 const seedDemoPosts = async (): Promise<void> => {
 	if (process.env.SEED_DEMO_USERS !== '1') return;
 	const { orm } = await import('../db.ts');
-	const { users, categories, posts, postItems } = await import('../schema.ts');
+	const { users } = await import('../schema/auth.ts');
+	const { categories, posts, postItems } = await import('../schema/posts.ts');
 	const { eq, and } = await import('drizzle-orm');
 	const db = orm();
 	const author = await db.select({ id: users.id }).from(users).where(eq(users.username, 'anonimo')).limit(1);

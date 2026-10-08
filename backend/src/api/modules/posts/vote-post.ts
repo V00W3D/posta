@@ -12,7 +12,7 @@ import { activePostById } from './feed-rows.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import { orm } from '../../../db.ts';
-import { pollVotos } from '../../../schema.ts';
+import { pollVotos } from '../../../schema/posts.ts';
 import { canSee } from '../../visibility.ts';
 
 /** Voted options: indexes 0-7, max 8. */

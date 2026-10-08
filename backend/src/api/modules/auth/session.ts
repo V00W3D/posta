@@ -8,7 +8,7 @@ import { and, eq } from 'drizzle-orm';
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
-import { roles, users } from '../../../schema.ts';
+import { roles, users } from '../../../schema/auth.ts';
 import { log } from '../../../api/telemetry.ts';
 import { enforceOrigin, requireSession, clearSessionCookie, rawSessionCookie, ipOf } from '../../middleware/auth.ts';
 import { searchRawSession, revokeFamily } from './tokens.ts';

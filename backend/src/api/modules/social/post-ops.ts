@@ -7,7 +7,7 @@ import { eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { MESSAGE_LIMITS } from "../../../contracts/index.ts";
 import { orm } from "../../../db.ts";
-import { postMessages } from "../../../schema.ts";
+import { postMessages } from '../../../schema/posts.ts';
 
 /** Símbolo exportado `validateBody`. */
 export const validateBody = (raw: string): string => {

@@ -7,7 +7,9 @@ import { and, eq, inArray, lt, sql } from 'drizzle-orm';
 import { createHmac } from 'node:crypto';
 import { orm } from '../../../db.ts';
 import { env } from '../../../env.ts';
-import { postInteractions, postViews, posts, userAttributes, users } from '../../../schema.ts';
+import { postInteractions } from '../../../schema/social.ts';
+import { postViews, posts } from '../../../schema/posts.ts';
+import { userAttributes, users } from '../../../schema/auth.ts';
 import { SAVED_TYPE, interact, uninteract, respondCounts, mineResponds, reactCounts, mineReacts } from './post-react.ts';
 
 /** Tipo de interacción para vistos. */

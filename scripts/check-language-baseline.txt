@@ -344,7 +344,7 @@ backend/src/contracts/verbos.ts|servicio
 backend/src/env.ts|campo
 backend/src/env.ts|detalle
 backend/src/env.ts|secreto
-backend/src/schema.ts|suspension
+backend/src/schema/auth.ts|suspension
 backend/src/scripts/check-drift.ts|tipo
 backend/src/scripts/check-drift.ts|valor
 backend/src/scripts/seed.ts|lugares

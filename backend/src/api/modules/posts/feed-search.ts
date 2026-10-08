@@ -7,7 +7,10 @@ import { and, asc, eq, gte, ilike, inArray, lte, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 import { orm } from '../../../db.ts';
-import { categories, groups, postInteractions, posts, userAttributes, users } from '../../../schema.ts';
+import { categories, posts } from '../../../schema/posts.ts';
+import { groups } from '../../../schema/groups.ts';
+import { postInteractions } from '../../../schema/social.ts';
+import { userAttributes, users } from '../../../schema/auth.ts';
 import { viewerOf } from './guards.ts';
 import { visibleTo, type Viewer } from '../../visibility.ts';
 import { type PostRow, baseFeedRows, normalizeRowExport, vigente, postDetailById, postJson, itemsOf, feedExtras } from './feed-rows.ts';
@@ -241,7 +244,8 @@ export const viewPost = async (
 	// Solo el autor ve a quién excluyó (edición de la personalizada).
 	let ocultos: string[] = [];
 	if (vid && vid === (r as unknown as Record<string, string>).author_id) {
-		const { postOcultos, users } = await import('../../../schema.ts');
+		const { postOcultos } = await import('../../../schema/posts.ts');
+		const { users } = await import('../../../schema/auth.ts');
 		const rows = await orm()
 			.select({ username: users.username })
 			.from(postOcultos)

@@ -86,7 +86,7 @@ export const canSee = async (
 		if (resource.esMiembro === false) return false;
 		if (!id) return false;
 		const { orm } = await import('../db.ts');
-		const { groupMembers } = await import('../schema.ts');
+		const { groupMembers } = await import('../schema/groups.ts');
 		const { and, eq } = await import('drizzle-orm');
 		const rows = await orm()
 			.select({ id: groupMembers.id })
@@ -104,7 +104,7 @@ export const canSee = async (
 		if (resource.grupoId && (resource.grupoVisibilidad ?? 'publico') === 'privado') {
 			if (!id) return false;
 			const { orm } = await import('../db.ts');
-			const { groupMembers } = await import('../schema.ts');
+			const { groupMembers } = await import('../schema/groups.ts');
 			const { and, eq } = await import('drizzle-orm');
 			const rows = await orm()
 				.select({ id: groupMembers.id })
@@ -120,7 +120,7 @@ export const canSee = async (
 		if (!(await isFollower(id, resource.authorId))) return false;
 		if (!resource.postId) return true;
 		const { orm } = await import('../db.ts');
-		const { postOcultos } = await import('../schema.ts');
+		const { postOcultos } = await import('../schema/posts.ts');
 		const { and, eq } = await import('drizzle-orm');
 		const rows = await orm()
 			.select({ postId: postOcultos.postId })
@@ -144,7 +144,7 @@ export const canSee = async (
 export const isFollower = async (viewerId: string, authorId: string): Promise<boolean> => {
 	if (viewerId === authorId) return true;
 	const { orm } = await import('../db.ts');
-	const { links } = await import('../schema.ts');
+	const { links } = await import('../schema/social.ts');
 	const { and, eq } = await import('drizzle-orm');
 	const rows = await orm()
 		.select({ id: links.id })
@@ -161,7 +161,7 @@ export const isFollower = async (viewerId: string, authorId: string): Promise<bo
 export const isBond = async (viewerId: string, authorId: string, bond: 'amistad' | 'mejor' | 'pareja'): Promise<boolean> => {
 	if (viewerId === authorId) return true;
 	const { orm } = await import('../db.ts');
-	const { links } = await import('../schema.ts');
+	const { links } = await import('../schema/social.ts');
 	const { and, eq } = await import('drizzle-orm');
 	const rows = await orm()
 		.select({ id: links.id })
@@ -178,7 +178,7 @@ export const isBond = async (viewerId: string, authorId: string, bond: 'amistad'
 export const isClose = async (viewerId: string, authorId: string): Promise<boolean> => {
 	if (viewerId === authorId) return true;
 	const { orm } = await import('../db.ts');
-	const { links } = await import('../schema.ts');
+	const { links } = await import('../schema/social.ts');
 	const { and, eq } = await import('drizzle-orm');
 	const rows = await orm()
 		.select({ id: links.id })

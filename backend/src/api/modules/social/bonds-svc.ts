@@ -6,7 +6,9 @@
 import { and, count, eq, gt, inArray, or, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { orm } from "../../../db.ts";
-import { postMessages, posts, postInteractions, messageReactions, users, links } from "../../../schema.ts";
+import { postMessages, posts } from '../../../schema/posts.ts';
+import { postInteractions, messageReactions, links } from '../../../schema/social.ts';
+import { users } from '../../../schema/auth.ts';
 import { notify } from './notifications-svc.ts';
 import { blockedBetween } from './blocks.ts';
 import { resolveUser } from './resolve.ts';

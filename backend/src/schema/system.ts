@@ -1,0 +1,58 @@
+// TYPE: Declarative/Data
+// ROLE: Tablas Drizzle del dominio system (rate-limit, idempotencia y auditoría).
+// RESPONSIBILITY: Declarar las tablas para tipar queries; el DDL versionado vive en drizzle/.
+// DEFINES: rateCounters, idemKeys, auditLog.
+
+import { bigint, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { users } from './auth.ts';
+
+// Contadores compartidos (INFRA-03, 0024): rate-limit e idempotencia entre instancias.
+// rate_contadores cuenta ventanas (nombre+clave); idem_claves guarda respuestas (user+key, 24h).
+// NOTA INFRA-06/D-19: ambas son UNLOGGED vía migración 0032 (Drizzle no expresa UNLOGGED).
+/**
+ * Contadores de rate-limit por ventana (nombre+clave).
+ */
+export const rateCounters = pgTable('rate_contadores', {
+	name: text('nombre').notNull(),
+	key: text('clave').notNull(),
+	n: integer('n').notNull().default(1),
+	windowStartMs: bigint('inicio_ms', { mode: 'number' }).notNull()
+});
+
+/**
+ * Claves de idempotencia con respuesta guardada (usuario+clave, 24h).
+ */
+export const idemKeys = pgTable('idem_claves', {
+	userId: text('user_id').notNull(),
+	key: text('key').notNull(),
+	body: text('cuerpo').notNull(),
+	location: text('location'),
+	status: integer('status').notNull(),
+	fingerprint: text('huella'),
+	createdMs: bigint('creada_ms', { mode: 'number' }).notNull()
+});
+
+// Auditoría de acciones administrativas (MOD-03): solo inserción, sin
+// endpoint de edición/borrado. Retención mínima 1 año (limpiarAuditoria en api/jobs/tasks.ts).
+/**
+ * Auditoría de acciones administrativas (solo inserción).
+ */
+export const auditLog = pgTable(
+	'auditoria',
+	{
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
+		actorId: uuid('actor_id').references(() => users.id, { onDelete: 'set null' }),
+		action: text('accion').notNull(),
+		objectType: text('objeto_tipo'),
+		objectId: text('objeto_id'),
+		detail: jsonb('detalle'),
+		ip: text('ip'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		index('idx_auditoria_accion_created').on(t.action, t.createdAt),
+		index('idx_auditoria_actor_created').on(t.actorId, t.createdAt),
+		index('idx_auditoria_created').on(t.createdAt)
+	]
+);

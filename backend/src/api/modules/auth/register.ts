@@ -9,7 +9,7 @@ import { HTTPException } from 'hono/http-exception';
 import { log } from '../../../api/telemetry.ts';
 import { eq, sql } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
-import { roles, sexes, userNames, users } from '../../../schema.ts';
+import { roles, sexes, userNames, users } from '../../../schema/auth.ts';
 import { enforceOrigin, setSessionCookie, ipOf } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { openSession } from './session-svc.ts';

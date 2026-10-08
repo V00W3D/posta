@@ -6,11 +6,9 @@
 
 import { and, desc, eq, sql } from "drizzle-orm";
 import { orm } from "../../../db.ts";
-import {
-	chatJuicios,
-	conversations,
-	postMessages
-} from "../../../schema.ts";
+import { chatJuicios } from '../../../schema/moderation.ts';
+import { conversations } from '../../../schema/social.ts';
+import { postMessages } from '../../../schema/posts.ts';
 import { fetchSettings } from "../auth/settings.ts";
 import { touchChat } from '../posts/chat-judge.ts';
 

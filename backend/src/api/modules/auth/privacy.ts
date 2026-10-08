@@ -9,7 +9,7 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { checkSettingsPatch, isFieldError } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
-import { userSettings } from '../../../schema.ts';
+import { userSettings } from '../../../schema/auth.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { fetchSettings as fetchStoredSettings } from '../auth/settings.ts';
 import { requestDataCopy, downloadDataCopy } from '../auth/export-data.ts';

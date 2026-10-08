@@ -6,7 +6,9 @@
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { extractText, type Doc } from '../../../contracts/doc.ts';
 import { orm } from '../../../db.ts';
-import { messageReactions, postInteractions, postJuicios, postMessages, postVeredictos, posts } from '../../../schema.ts';
+import { messageReactions, postInteractions } from '../../../schema/social.ts';
+import { postJuicios, postVeredictos } from '../../../schema/moderation.ts';
+import { postMessages, posts } from '../../../schema/posts.ts';
 
 /** Tipos de juicio sobre posts (del ejercicio de 200 casos). */
 export type PostJudgmentType = 'veredicto' | 'consenso' | 'resumen' | 'emparejamiento' | 'silencio';

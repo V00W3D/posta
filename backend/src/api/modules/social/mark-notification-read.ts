@@ -8,7 +8,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { orm } from '../../../db.ts';
-import { notifications } from '../../../schema.ts';
+import { notifications } from '../../../schema/social.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

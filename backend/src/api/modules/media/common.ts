@@ -10,7 +10,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { and, eq } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
-import { media } from '../../../schema.ts';
+import { media } from '../../../schema/posts.ts';
 
 /**
  * Límite de subida de medios (5 MB).

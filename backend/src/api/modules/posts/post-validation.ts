@@ -8,7 +8,8 @@ import * as v from 'valibot';
 import { HTTPException } from "hono/http-exception";
 import { PhotoUrlSchema, CURRENCIES, POST_LIMITS } from "../../../contracts/index.ts";
 import type { Doc } from "../../../contracts/doc.ts";
-import { users, links } from "../../../schema.ts";
+import { users } from '../../../schema/auth.ts';
+import { links } from '../../../schema/social.ts';
 import { orm } from "../../../db.ts";
 
 const ITEM_KINDS = ['date', 'url', 'image', 'attribute'];
@@ -199,7 +200,7 @@ export const resolveOcultos = async (authorId: string, raw: unknown): Promise<st
 	if (!Array.isArray(raw)) throw new HTTPException(400, { message: 'Datos inválidos: ocultos: lista de usuarios', cause: { field: 'ocultos' } });
 	const names = [...new Set(raw.map((u) => String(u).trim().toLowerCase()).filter(Boolean))];
 	if (names.length === 0) return [];
-	const { links } = await import('../../../schema.ts');
+	const { links } = await import('../../../schema/social.ts');
 	const found = await orm()
 		.select({ id: users.id, username: users.username })
 		.from(users)

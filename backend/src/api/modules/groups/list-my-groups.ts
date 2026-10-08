@@ -7,7 +7,7 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { requireSession } from '../../middleware/auth.ts';
 import { orm } from '../../../db.ts';
-import { groups, groupMembers } from '../../../schema.ts';
+import { groups, groupMembers } from '../../../schema/groups.ts';
 import { and, eq } from 'drizzle-orm';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

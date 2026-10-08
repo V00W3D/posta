@@ -8,7 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { and, desc, eq, gte, lte, sql } from 'drizzle-orm';
 import { requireRole } from '../../middleware/auth.ts';
 import { orm } from '../../../db.ts';
-import { auditLog } from '../../../schema.ts';
+import { auditLog } from '../../../schema/system.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import type { OffsetPage } from '../../contract.ts';

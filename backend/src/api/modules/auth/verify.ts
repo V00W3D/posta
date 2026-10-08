@@ -9,7 +9,7 @@ import { HTTPException } from 'hono/http-exception';
 import { log } from '../../../api/telemetry.ts';
 import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
-import { tokens, users } from '../../../schema.ts';
+import { tokens, users } from '../../../schema/auth.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { recordAsync, clearAsync, limit } from '../../middleware/limits.ts';
 import { searchCode, consume, emit, code6, mask, type TokenKind } from './tokens.ts';
