@@ -62,7 +62,10 @@ const alternar = async () => {
 			bond = v.lazo;
 		} else {
 			await worldApi.dejarDeSeguir(username);
-			status = 'ninguno';
+			// Relee: dejar de seguir no rompe amistad/pareja, el lazo puede seguir.
+			const v = await worldApi.vinculoDe(username);
+			status = v.estado;
+			bond = v.lazo;
 		}
 	} finally {
 		enviando = false;

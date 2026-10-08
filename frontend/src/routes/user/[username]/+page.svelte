@@ -246,15 +246,15 @@
 								{#snippet counters()}
 									<div class="mt-2 flex items-center justify-center gap-1 text-body sm:justify-start" role="group" aria-label="Contadores">
 										<button type="button" class="cursor-pointer px-1 font-bold hover:text-brand" onclick={() => { pestana = 'postas'; document.getElementById('postas')?.scrollIntoView(); }}>
-											{posts.length} postas
+											{posts.length} {posts.length === 1 ? 'posta' : 'postas'}
 										</button>
 										<span aria-hidden="true">·</span>
 										<button type="button" class="cursor-pointer px-1 hover:text-brand" onclick={() => (redAbierta = 'seguidores')}>
-											<strong>{perfil!.n_seguidores ?? 0}</strong> seguidores
+											<strong>{perfil!.n_seguidores ?? 0}</strong> {(perfil!.n_seguidores ?? 0) === 1 ? 'seguidor' : 'seguidores'}
 										</button>
 										<span aria-hidden="true">·</span>
 										<button type="button" class="cursor-pointer px-1 hover:text-brand" onclick={() => (redAbierta = 'seguidos')}>
-											<strong>{perfil!.n_seguidos ?? 0}</strong> seguidos
+											<strong>{perfil!.n_seguidos ?? 0}</strong> {(perfil!.n_seguidos ?? 0) === 1 ? 'seguido' : 'seguidos'}
 										</button>
 										{#if (perfil!.reputacion?.length ?? 0) > 0}
 											{@const rep = perfil!.reputacion!}

@@ -56,5 +56,6 @@ export const followUser = defineEndpoint(FollowUserContract, async (ctx) => {
 		} catch { /* el vínculo ya quedó; el aviso es secundario */ }
 	}
 	const code = antes.estado === 'sigue' || (r.estado === 'pendiente' && antes.estado === 'pendiente') ? 200 : 201;
-	return { status: code, body: r };
+	// Misma forma que GET vinculo: el frontend lee estado+lazo sin adivinar.
+	return { status: code, body: await followState(ctx.user.userId, username) };
 });
