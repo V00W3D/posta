@@ -109,6 +109,18 @@ export const extractText = (doc: Doc): string => {
 /** Símbolo exportado `hasContent`. */
 export const hasContent = (doc: Doc): boolean => extractText(doc).length > 0;
 
+/** URLs of audio blocks, so voice-only posts count as content. */
+/** Símbolo exportado `audioUrls`. */
+export const audioUrls = (doc: Doc): string[] => {
+	const out: string[] = [];
+	for (const b of doc)
+		if (b.type === 'audio') {
+			const u = (b.data as { url: string }).url;
+			if (u.trim()) out.push(u.trim());
+		}
+	return out;
+};
+
 /** URLs of image blocks, for sale rules and media usage. */
 /** Símbolo exportado `imageUrls`. */
 export const imageUrls = (doc: Doc): string[] => {

@@ -130,6 +130,28 @@
 		}
 	}
 
+	// Propósito: audio directo del dispositivo (mp3, ogg o wav, tope 5 MB).
+	const agregarAudios = async (archivos: File[]) => {
+		for (const archivo of archivos) {
+			if (!/^audio\/(mpeg|ogg|wav|x-wav)$/.test(archivo.type)) {
+				falla('Elegí audios MP3, OGG o WAV');
+				continue;
+			}
+			if (archivo.size > 5 * 1024 * 1024) {
+				falla('Un audio supera los 5 MB');
+				continue;
+			}
+			subiendo += 1;
+			const m = await subirMedio(archivo).catch((err) => {
+				toast.show('error', esApiError(err) ? err.message : caida('subir'));
+				return null;
+			});
+			subiendo -= 1;
+			if (!m) continue;
+			insertAudio(m.url);
+		}
+	}
+
 	// Propósito: el editor visual (contenteditable) es la fuente de verdad.
 	// El DOM se lee a marcas solo al publicar/guardar: jamás se re-renderiza
 	// ante cada tecla, así el cursor nunca salta.
@@ -286,6 +308,7 @@
 	const SVG_FULL = svgEl('<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>');
 	const SVG_MINI = svgEl('<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>');
 	const SVG_FILE = svgEl('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>');
+	const SVG_AUDIO = svgEl('<path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/>');
 	// Propósito: la app detecta URLs pegadas o escritas (http/https).
 	const URL_RE = /^https?:\/\/\S+$/i;
 	// Propósito: botón chico del bloque (siempre type button).
@@ -484,6 +507,21 @@
 		w.append(img, row);
 		placeWidget(w, false);
 	}
+	// Propósito: inserta o monta un audio como bloque al final del texto.
+	const insertAudio = (url: string, bid?: string): void => {
+		if (!editor || !url) return;
+		const w = shellEl('audio', bid ?? blockId());
+		const player = document.createElement('audio');
+		player.className = 'w-audio';
+		player.src = url;
+		player.controls = true;
+		player.preload = 'none';
+		const row = document.createElement('div');
+		row.className = 'w-row';
+		row.appendChild(actBtn('drop', '', 'Sacar audio', SVG_TRASH));
+		w.append(player, row);
+		placeWidget(w, false);
+	}
 	// Propósito: la app detecta la URL pegada y arma la tarjeta sola.
 	const onPasteLink = (e: ClipboardEvent): void => {
 		const text = e.clipboardData?.getData('text/plain').trim() ?? '';
@@ -555,6 +593,7 @@
 				{ title: String(d['title'] ?? ''), image: String(d['image'] ?? ''), site: String(d['site'] ?? ''), description: String(d['description'] ?? '') }
 			);
 		else if (b.type === 'image') insertPhoto(String(d['url'] ?? ''), b.id);
+		else if (b.type === 'audio') insertAudio(String(d['url'] ?? ''), b.id);
 	}
 	// Propósito: lee un bloque vivo del DOM (null si está incompleto).
 	const widgetToBlock = (w: HTMLElement): DocBlock | null => {
@@ -603,6 +642,11 @@
 			const src = (w.querySelector(':scope > img') as HTMLImageElement | null)?.currentSrc ?? '';
 			if (!src) return null;
 			return { id: bid, type: 'image', data: { url: src } };
+		}
+		if (kind === 'audio') {
+			const src = (w.querySelector(':scope > audio') as HTMLAudioElement | null)?.currentSrc ?? '';
+			if (!src) return null;
+			return { id: bid, type: 'audio', data: { url: src } };
 		}
 		return null;
 	}
@@ -1393,6 +1437,16 @@
 						/>
 					</label>
 				{/if}
+				<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90" title="Audio" aria-label="Audio">
+					<Icon name="AudioLines" tamano={20} decorativo />
+					<input
+						type="file"
+						accept="audio/mpeg,audio/ogg,audio/wav"
+						class="sr-only"
+						disabled={subiendo > 0}
+						onchange={(e) => void agregarAudios([...((e.currentTarget as HTMLInputElement | null)?.files ?? [])])}
+					/>
+				</label>
 				{#if esVentaAhora()}
 					<button
 						type="button"
@@ -1631,6 +1685,11 @@
 	.rich :global(.w-photo) {
 		display: block;
 		max-width: 100%;
+		margin-bottom: 0.5rem;
+	}
+	.rich :global(.w-audio) {
+		display: block;
+		width: 100%;
 		margin-bottom: 0.5rem;
 	}
 	.rich :global(.w-prev) {

@@ -155,7 +155,7 @@
 	.doc-tabla td { border: 1px solid var(--color-ink-200); padding: 0.25rem 0.5rem; }
 	.doc-foto-boton { border: none; background: none; padding: 0; cursor: pointer; }
 	.doc-foto { width: 100%; display: block; }
-	.doc-video, .doc-audio { width: 100%; }
+	.doc-video, .doc-audio { width: 100%; min-width: 12rem; }
 	.doc-archivo { font-size: 0.875rem; }
 	.doc-fecha { margin: 0; font-size: 0.875rem; opacity: 0.8; }
 	.doc-item { border: 1px solid var(--color-ink-200); padding: 0.75rem; display: flex; flex-direction: row; gap: 0.75rem; align-items: flex-start; }

@@ -24,7 +24,7 @@ export const MEDIA_DIR = process.env.MEDIOS_DIR ?? './uploads/media'; // WIRE: v
 /**
  * Tipo de imagen aceptado por firma mágica.
  */
-export type MediaType = 'jpeg' | 'png' | 'webp' | 'pdf';
+export type MediaType = 'jpeg' | 'png' | 'webp' | 'pdf' | 'mp3' | 'ogg' | 'wav';
 
 // Valida el tipo por firma mágica, no por extensión ni Content-Type.
 // Propósito: frenar el .exe renombrado a .jpg. Si la firma no cierra, 400.
@@ -49,6 +49,15 @@ export const typeFromSignature = (b: Uint8Array): MediaType | null => {
 	)
 		return 'webp';
 	if (b.length >= 5 && b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 && b[4] === 0x2d) return 'pdf';
+	if (b.length >= 3 && b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) return 'mp3';
+	if (b.length >= 2 && b[0] === 0xff && (b[1] & 0xe0) === 0xe0) return 'mp3';
+	if (b.length >= 4 && b[0] === 0x4f && b[1] === 0x67 && b[2] === 0x67 && b[3] === 0x53) return 'ogg';
+	if (
+		b.length >= 12 &&
+		b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
+		b[8] === 0x57 && b[9] === 0x41 && b[10] === 0x56 && b[11] === 0x45
+	)
+		return 'wav';
 	return null;
 }
 
@@ -88,8 +97,8 @@ export const processMedia = async (raw: Uint8Array, ownerId: string): Promise<Sa
 	if (raw.length > MAX_MEDIA_BYTES)
 		throw new HTTPException(413, { message: 'el archivo supera los 5 MB' });
 	const kind = typeFromSignature(raw);
-	if (!kind) throw new HTTPException(400, { message: 'el archivo no es una imagen JPEG, PNG, WebP ni un PDF válido' });
-	if (kind === 'pdf') return savePdf(raw, ownerId);
+	if (!kind) throw new HTTPException(400, { message: 'el archivo no es una imagen, PDF o audio válido' });
+	if (kind === 'pdf' || kind === 'mp3' || kind === 'ogg' || kind === 'wav') return saveRaw(raw, ownerId, kind);
 	const hash = hashMedia(raw);
 	const previous = await orm().select().from(media).where(eq(media.hash, hash)).limit(1);
 	// Si la fila existe pero los archivos se perdieron, se regeneran abajo.
@@ -134,16 +143,17 @@ export const processMedia = async (raw: Uint8Array, ownerId: string): Promise<Sa
 }
 
 /**
- * Guarda un PDF tal cual (sin reencode), con dedup por hash.
- * @param raw Bytes del PDF.
+ * Guarda un archivo tal cual (sin reencode), con dedup por hash.
+ * @param raw Bytes del archivo.
  * @param ownerId Dueño del medio.
+ * @param ext Extensión en disco (pdf, mp3, ogg o wav).
  * @returns Medio guardado (sin dimensiones ni mini).
  */
-/** Símbolo exportado `savePdf`. */
-export const savePdf = async (raw: Uint8Array, ownerId: string): Promise<SavedMedia> => {
+/** Símbolo exportado `saveRaw`. */
+export const saveRaw = async (raw: Uint8Array, ownerId: string, ext: 'pdf' | 'mp3' | 'ogg' | 'wav'): Promise<SavedMedia> => {
 	const hash = hashMedia(raw);
 	const previous = await orm().select().from(media).where(eq(media.hash, hash)).limit(1);
-	if (previous[0] && existsSync(path.join(MEDIA_DIR, `${previous[0].id}.pdf`))) {
+	if (previous[0] && existsSync(path.join(MEDIA_DIR, `${previous[0].id}.${ext}`))) {
 		const p = previous[0];
 		return { id: p.id, url: `/medios/${p.id}`, url_mini: `/medios/${p.id}`, ancho: 0, alto: 0, bytes: p.bytes };
 	}
@@ -154,8 +164,8 @@ export const savePdf = async (raw: Uint8Array, ownerId: string): Promise<SavedMe
 		.onConflictDoNothing({ target: media.hash })
 		.returning();
 	const row = rows[0] ?? (await orm().select().from(media).where(eq(media.hash, hash)).limit(1))[0]!;
-	if (!existsSync(path.join(MEDIA_DIR, `${row.id}.pdf`)))
-		await writeFile(path.join(MEDIA_DIR, `${row.id}.pdf`), Buffer.from(raw));
+	if (!existsSync(path.join(MEDIA_DIR, `${row.id}.${ext}`)))
+		await writeFile(path.join(MEDIA_DIR, `${row.id}.${ext}`), Buffer.from(raw));
 	return { id: row.id, url: `/medios/${row.id}`, url_mini: `/medios/${row.id}`, ancho: 0, alto: 0, bytes: row.bytes };
 }
 

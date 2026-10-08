@@ -8,7 +8,7 @@
  */
 
 import type { DocBlock } from '$lib/domain/doc';
-import { extractText, imageUrls } from '$lib/domain/doc';
+import { audioUrls, extractText, imageUrls } from '$lib/domain/doc';
 import { ACCOUNT_LIMITS } from '$lib/contracts/limits';
 import { isFieldError } from '$lib/contracts/errors';
 import {
@@ -22,14 +22,14 @@ import {
 } from '$lib/contracts/schemas';
 
 /**
- * Valida que el documento tenga algo: texto o al menos 1 imagen.
+ * Valida que el documento tenga algo: texto, imagen o audio.
  *
  * @param doc - Bloques del documento.
  * @returns `null` si hay contenido, string de error si está vacío.
  */
 /** Símbolo exportado `validateDoc`. */
 export const validateDoc = (doc: DocBlock[]): string | null => {
-	if (extractText(doc).trim() || imageUrls(doc).length > 0) return null;
+	if (extractText(doc).trim() || imageUrls(doc).length > 0 || audioUrls(doc).length > 0) return null;
 	return 'Contá algo, poné un título o agregá una foto';
 }
 

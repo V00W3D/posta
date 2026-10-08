@@ -43,23 +43,31 @@ export const readMedia = defineEndpoint(ReadMediaContract, async (ctx) => {
 	// Missing row and missing file answer the same 404: no oracle on existence.
 	const rows = await orm().select().from(media).where(eq(media.id, id)).limit(1);
 	if (!rows[0]) throw new HTTPException(404);
+	const RAWS: Record<string, string> = { pdf: 'application/pdf', mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav' };
 	let data: Uint8Array;
-	let pdf = false;
+	let mime = 'image/webp';
 	try {
 		data = new Uint8Array(await readFile(path.join(MEDIA_DIR, mini ? `${id}.mini.webp` : `${id}.webp`)));
 	} catch {
-		try {
-			data = new Uint8Array(await readFile(path.join(MEDIA_DIR, `${id}.pdf`)));
-			pdf = true;
-		} catch {
-			throw new HTTPException(404);
+		let found = false;
+		for (const [ext, type] of Object.entries(RAWS)) {
+			try {
+				data = new Uint8Array(await readFile(path.join(MEDIA_DIR, `${id}.${ext}`)));
+				mime = type;
+				found = true;
+				break;
+			} catch {
+				continue;
+			}
 		}
+		if (!found) throw new HTTPException(404);
+		data = data!;
 	}
 	return {
 		status: 200,
 		body: data,
 		headers: {
-			'Content-Type': pdf ? 'application/pdf' : 'image/webp',
+			'Content-Type': mime,
 			'Cache-Control': 'public, max-age=31536000, immutable',
 			'Access-Control-Allow-Origin': '*'
 		}

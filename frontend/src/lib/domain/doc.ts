@@ -65,6 +65,18 @@ export const imageUrls = (doc: DocBlock[]): string[] => {
 	return out;
 };
 
+/** URLs de bloques de audio, en orden (vacío si el doc no trae audio). */
+/** Símbolo exportado `audioUrls`. */
+export const audioUrls = (doc: DocBlock[]): string[] => {
+	const out: string[] = [];
+	for (const b of doc)
+		if (b.type === 'audio') {
+			const u = (b.data as { url: string }).url;
+			if (u.trim()) out.push(u.trim());
+		}
+	return out;
+};
+
 /** Primera línea de texto: título derivado para tarjetas y lector. */
 /** Símbolo exportado `firstLine`. */
 export const firstLine = (doc: DocBlock[]): string =>

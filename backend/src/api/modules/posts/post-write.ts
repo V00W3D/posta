@@ -19,7 +19,7 @@ import { activePostById, itemsOf, postDetailById, postJson } from './feed-query.
 import { requireAuthorOrGroupRole } from './guards.ts';
 import { templateSchemaOf } from './templates.ts';
 import { normalizeStyle } from './style.ts';
-import { hasContent, imageUrls, type Doc } from '../../../contracts/doc.ts';
+import { audioUrls, hasContent, imageUrls, type Doc } from '../../../contracts/doc.ts';
 import { userOf } from '../../middleware/auth.ts';
 import { visibleTo, type Viewer } from '../../visibility.ts';
 
@@ -251,7 +251,7 @@ export const createPostRow = async (
 	if (!categoria)
 		throw new HTTPException(400, { message: 'Datos inválidos: categoria: la categoría es obligatoria', cause: { field: 'categoria' } });
 	const doc = raw.doc;
-	if (!hasContent(doc))
+	if (!hasContent(doc) && audioUrls(doc).length === 0)
 		throw new HTTPException(400, { message: 'Datos inválidos: doc: la posta está vacía', cause: { field: 'doc' } });
 	const tag = raw.tag?.trim() || null;
 	const regla = raw.regla_resolucion?.trim() || 'expira';
@@ -436,7 +436,7 @@ export const editPost = async (
 	const cambios: Record<string, unknown> = {};
 	if (categoriaId !== null) cambios['categoryId'] = categoriaId;
 	if (raw.doc !== undefined) {
-		if (!hasContent(raw.doc))
+		if (!hasContent(raw.doc) && audioUrls(raw.doc).length === 0)
 			throw new HTTPException(400, { message: 'Datos inválidos: doc: la posta está vacía', cause: { field: 'doc' } });
 		cambios['doc'] = sql`${JSON.stringify(raw.doc)}::JSONB`;
 	}
