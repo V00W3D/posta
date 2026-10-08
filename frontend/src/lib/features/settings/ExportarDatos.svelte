@@ -7,6 +7,7 @@
 	 * válido por 24 horas. Sin duplicar formularios.
 	 */
 	import { http, BASE_URL, esApiError } from '$lib/core/http';
+	import { Rutas } from '$lib/core/rutas';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import SettingsSection from '$lib/design-system/primitives/SettingsSection.svelte';
 	import { AVISO_COPIA_DIARIA, esLimiteDiarioDeDatos } from '$lib/features/settings/datos';
@@ -23,7 +24,7 @@
 		pidiendo = true;
 		error = null;
 		try {
-			const r = await http.post<{ descarga_url: string }>('/me/datos', { password });
+			const r = await http.post<{ descarga_url: string }>(Rutas.RequestExport.path(), { password });
 			enlace = `${BASE_URL}${r.descarga_url}`;
 			password = '';
 		} catch (e) {

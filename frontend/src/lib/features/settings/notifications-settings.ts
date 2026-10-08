@@ -1,10 +1,9 @@
 /**
  * @module avisos-ajustes
- * @description Tabla de avisos de /ajustes/avisos (UI-16): los 10 tipos de
- *              SOC-13 con interruptor por canal (En la app, Email). El backend
- *              (PRIV-04) guarda un booleano por tipo que corta el aviso en la
- *              app; el canal Email todavía no existe atrás, así que su columna
- *              se muestra deshabilitada. Puro y testeable; el .svelte solo renderiza.
+ * @description Tabla de avisos de /ajustes/avisos (UI-16): los tipos de
+ *              SOC-13 con un interruptor (En la app). El backend (PRIV-04)
+ *              guarda un booleano por tipo que corta el aviso en la app.
+ *              Puro y testeable; el .svelte solo renderiza.
  */
 
 import { NOTICE_KEYS, type NoticeKey } from '$lib/contracts/settings';

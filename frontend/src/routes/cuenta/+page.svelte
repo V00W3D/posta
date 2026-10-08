@@ -180,6 +180,7 @@
 			<div class="mt-2 flex flex-col gap-2">
 				<Field label="Código de 6 dígitos"><input class="field-control w-full" bind:value={codigo} inputmode="numeric" maxlength="6" /></Field>
 				<Button variant="brand" loading={enviando === 'email2'} onclick={() => void confirmarEmail()}>Confirmar</Button>
+				<Button variant="ghost" onclick={() => { pasoEmail = 'pedir'; codigo = ''; }}>Volver y pedir otro código</Button>
 			</div>
 		{/if}
 	</section>
@@ -197,6 +198,7 @@
 			<div class="mt-2 flex flex-col gap-2">
 				<Field label="Código de 6 dígitos"><input class="field-control w-full" bind:value={codigoTel} inputmode="numeric" maxlength="6" /></Field>
 				<Button variant="brand" loading={enviando === 'tel2'} onclick={() => void confirmarTelefono()}>Confirmar</Button>
+				<Button variant="ghost" onclick={() => { pasoTel = 'pedir'; codigoTel = ''; }}>Volver y pedir otro código</Button>
 			</div>
 		{/if}
 	</section>

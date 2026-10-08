@@ -5,7 +5,6 @@
 	 * menú 220px, sección 560px en tarjetas, ayuda 280px y pie con versión.
 	 */
 	import { goto } from '$app/navigation';
-	import { browser } from '$app/environment';
 	import { EditProfile as EditarPerfil } from '$lib/features/world';
 	import { MyData } from '$lib/features/world';
 	import { AttributeList } from '$lib/features/world';
@@ -34,7 +33,6 @@
 
 	let q = $state('');
 	let datosAbiertos = $state(false);
-	let sucio = $derived(datosAbiertos);
 	// Vista previa de lectura: usa el mismo AttributeList que el perfil (UI-13).
 	const previos = createResource(worldApi.myAttributes);
 	let previosData = $derived(previos.getData());
@@ -70,15 +68,7 @@
 		document.getElementById(`tab-${AJUSTES_SECCIONES[n].id}`)?.focus();
 	}
 
-	const descartar = () => {
-		datosAbiertos = false;
-	}
 
-	if (browser) {
-		window.addEventListener('beforeunload', (e) => {
-			if (sucio) e.preventDefault();
-		});
-	}
 </script>
 
 <svelte:head><title>Ajustes — Posta</title></svelte:head>
@@ -97,15 +87,7 @@
 				class="w-full border border-ink-300 bg-paper-raised px-3 py-2 text-body"
 			/>
 		</div>
-		<div class="flex items-center gap-2 text-body" role="status" aria-live="polite">
-			{#if sucio}
-				<span class="font-bold text-amber-700">Cambios sin guardar</span>
-				<Button variant="secondary" onclick={descartar}>Descartar</Button>
-				<a href="/cuenta" class=" bg-brand px-3 py-2 font-bold text-white">Guardar</a>
-			{:else}
-				<span class="font-bold text-green-700"><Icon name="Check" /> Guardado</span>
-			{/if}
-		</div>
+
 	</div>
 
 	<div class="mt-4 flex items-start gap-6">

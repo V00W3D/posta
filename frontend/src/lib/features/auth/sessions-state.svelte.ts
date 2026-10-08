@@ -31,13 +31,25 @@ export const createSessions = () => {
 		}
 	};
 
-	// Propósito: cierre puntual con toast; la actual nunca se cierra desde
-	// la lista (CA-UI-14-01): se sale con Cerrar sesión del masthead.
+	// Propósito: cierre puntual con confirmación y toast; la actual nunca se
+	// cierra desde la lista (CA-UI-14-01): se sale con Cerrar sesión del masthead.
 	const closeOne = async (s: SessionActive): Promise<void> => {
 		if (!puedeCerrarSesion(s.actual)) {
 			toast.show('error', ERROR_SESSION_CURRENT);
 			return;
 		}
+		let ok = false;
+		try {
+			ok = await confirmDialog.request({
+				title: 'Cerrar esta sesión',
+				message: `${s.navegador} en ${s.sistema}. Ese dispositivo pierde el acceso.`,
+				okLabel: 'Cerrar sesión',
+				danger: true
+			});
+		} catch {
+			return;
+		}
+		if (!ok) return;
 		closing = s.family_id;
 		try {
 			await sessionsApi.cerrarUna(s.family_id);

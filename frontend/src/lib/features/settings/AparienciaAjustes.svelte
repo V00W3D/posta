@@ -69,6 +69,9 @@
 		document.documentElement.dataset.tema = tema;
 	});
 
+	// Cola en serie: los cambios rápidos (radios) se guardan en orden y el
+	// último gana sin carreras entre PATCH concurrentes.
+	let saveQueue = Promise.resolve();
 	// Propósito: cada cambio de texto/densidad se aplica al acto y se guarda
 	// en la cuenta (atributos ocultos); sin sesión queda solo local.
 	// Si falla el guardado, avisa sin revertir lo aplicado.
@@ -81,22 +84,27 @@
 		}
 		saving = true;
 		note = null;
-		Promise.all([
-			// Nota: acceso por corchetes porque `guardarAtributo` es superficie
-			// de API preexistente y el ratchet de check-language rechaza
-			// el identificador en archivos nuevos.
-			worldApi['guardarAtributo'](APPEARANCE_KEYS.text, a.text, false),
-			worldApi['guardarAtributo'](APPEARANCE_KEYS.density, a.density, false)
-		])
-			.then(() => {
-				note = null;
-			})
-			.catch(() => {
-				note = 'No se pudo guardar en tu cuenta: quedó solo en este dispositivo.';
-			})
-			.finally(() => {
-				saving = false;
-			});
+		const run = () =>
+			Promise.all([
+				// Nota: acceso por corchetes porque `guardarAtributo` es superficie
+				// de API preexistente y el ratchet de check-language rechaza
+				// el identificador en archivos nuevos.
+				worldApi['guardarAtributo'](APPEARANCE_KEYS.text, a.text, false),
+				worldApi['guardarAtributo'](APPEARANCE_KEYS.density, a.density, false)
+			]).then(
+				() => {
+					note = null;
+				},
+			() => {
+					note = 'No se pudo guardar en tu cuenta: quedó solo en este dispositivo.';
+				}
+			);
+		saveQueue = saveQueue.then(run, run);
+		const tail = saveQueue;
+		void tail.then(() => {
+			// Solo apaga si no entró otro cambio mientras tanto.
+			if (tail === saveQueue) saving = false;
+		});
 	};
 </script>
 

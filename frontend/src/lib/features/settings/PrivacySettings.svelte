@@ -26,7 +26,7 @@
 		mostrar_bio: boolean;
 		visibilidad_default: DefaultVisibility;
 		avisos: Record<string, boolean>;
-	};;
+	};
 
 	let ajustes = $state<Ajustes | null>(null);
 	let loading = $state(true);

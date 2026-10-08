@@ -52,7 +52,14 @@ export const changePasswordCredential = async (
 /** Verifica la clave actual del usuario (400 con campo password si no coincide). */
 /** Símbolo exportado `assertCurrentPassword`. */
 const assertCurrentPassword = async (userId: string, password: string): Promise<void> => {
-	await assertCurrentPassword(userId, password);
+	const rows = await orm()
+		.select({ passHash: users.passHash })
+		.from(users)
+		.where(and(eq(users.id, userId), eq(users.deleted, false)))
+		.limit(1);
+	const found = rows[0];
+	const ok = found ? await Bun.password.verify(password, found.passHash) : false;
+	if (!ok) throw new HTTPException(400, { message: 'la clave actual no coincide', cause: { field: 'password' } });
 };
 
 /** Símbolo exportado `requestEmailChangeCode`. */
