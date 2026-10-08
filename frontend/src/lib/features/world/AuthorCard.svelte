@@ -11,7 +11,6 @@
 import { goto } from '$app/navigation';
 import { worldApi } from '$lib/features/world/api';
 import type { Tie, PerfilPublico } from '$lib/features/world/api';
-import { labelVinculo } from '$lib/features/world/vinculo';
 import { session } from '$lib/stores/session.svelte';
 import { toast } from '$lib/stores/toast.svelte';
 import { ReportModal as ReportPersonModal } from '$lib/features/posts';
@@ -19,6 +18,7 @@ import Modal from '$lib/design-system/primitives/Modal.svelte';
 import Button from '$lib/design-system/primitives/Button.svelte';
 import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 import Icon from '$lib/design-system/primitives/Icon.svelte';
+import IconButton from '$lib/design-system/primitives/IconButton.svelte';
 
 type Props = {
 	username: string;
@@ -36,7 +36,6 @@ let reportOpen = $state(false);
 
 const ownName = $derived(session.getAutenticado() ? session.getUsername().toLowerCase() : '');
 const isOwn = $derived(username.toLowerCase() === ownName);
-const followLabel = $derived(tie ? labelVinculo(tie.estado) : 'Seguir');
 
 // Propósito: la tarjeta carga perfil + vínculo al abrirse; sin sesión
 // muestra el perfil y manda a login en la primera acción.
@@ -191,36 +190,44 @@ const goProfile = () => {
 				</div>
 			{/if}
 			{#if !isOwn}
-				<div class="flex flex-wrap gap-2">
+				<div class="flex flex-wrap items-center gap-1">
 					{#if session.getAutenticado() && tie}
 						{#if tie.lazo === 'nada'}
-							<Button variant="brand" disabled={busy} onclick={toggleFollow}>
-								{busy ? 'Guardando…' : followLabel}
-							</Button>
-							<Button variant="ghost" disabled={busy} onclick={toggleFriend}>
-								{tie.pidenAmistad ? 'Aceptar amistad' : tie.amistad === 'pendiente' ? 'Cancelar pedido' : 'Pedir amistad'}
-							</Button>
+							<span style="color: {tie.estado === 'sigue' ? 'var(--color-brand)' : 'var(--color-ink-600)'}">
+								<IconButton icon="UserPlus" label={busy ? 'Guardando…' : tie.estado === 'sigue' ? 'Siguiendo (tocá para dejar)' : tie.estado === 'pendiente' ? 'Solicitud pendiente (tocá para cancelar)' : 'Seguir'} onclick={toggleFollow} />
+							</span>
+							<span style="color: {tie.amistad === 'amigos' || tie.pidenAmistad ? 'var(--color-success)' : 'var(--color-ink-600)'}">
+								<IconButton icon="HandHeart" label={tie.pidenAmistad ? 'Aceptar amistad' : tie.amistad === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Añadir amigo'} onclick={toggleFriend} />
+							</span>
 						{:else if tie.lazo === 'amigos'}
-							<Button variant="brand" disabled={busy} onclick={toggleBest}>
-								{tie.askBest ? 'Aceptar mejores' : tie.best === 'pendiente' ? 'Cancelar pedido' : 'Pedir mejores'}
-							</Button>
-							<Button variant="ghost" disabled={busy} onclick={toggleFriend}>Terminar amistad</Button>
+							<span style="color: {tie.best !== 'nada' || tie.askBest ? 'var(--color-warning)' : 'var(--color-ink-600)'}">
+								<IconButton icon="BadgeCheck" label={tie.askBest ? 'Aceptar mejores' : tie.best === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Pedir mejores'} onclick={toggleBest} />
+							</span>
+							<span style="color: var(--color-success)">
+								<IconButton icon="HandHeart" label="Amigos (tocá para terminar)" onclick={toggleFriend} />
+							</span>
 						{:else if tie.lazo === 'mejores'}
-							<Button variant="ghost" disabled={busy} onclick={toggleBest}>Bajar a amigos</Button>
-							<Button variant="ghost" disabled={busy} onclick={toggleFriend}>Terminar amistad</Button>
+							<span style="color: var(--color-warning)">
+								<IconButton icon="BadgeCheck" label="Mejores (tocá para bajar a amigos)" onclick={toggleBest} />
+							</span>
+							<span style="color: var(--color-success)">
+								<IconButton icon="HandHeart" label="Amigos (tocá para terminar)" onclick={toggleFriend} />
+							</span>
 						{:else}
-							<Button variant="ghost" disabled={busy} onclick={togglePartner}>Terminar</Button>
+							<span style="color: var(--color-danger)">
+								<IconButton icon="Heart" label="Pareja (tocá para terminar)" onclick={togglePartner} />
+							</span>
 						{/if}
 						{#if tie.lazo === 'mejores' || tie.pareja === 'pendiente'}
-							<Button variant="ghost" disabled={busy} onclick={togglePartner}>
-								{tie.pareja === 'pendiente' ? 'Cancelar pedido' : 'Pedir pareja'}
-							</Button>
+							<span style="color: {tie.pareja === 'pendiente' ? 'var(--color-danger)' : 'var(--color-ink-600)'}">
+								<IconButton icon="Heart" label={tie.pareja === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Pedir pareja'} onclick={togglePartner} />
+							</span>
 						{/if}
 					{:else}
-						<Button variant="brand" onclick={goProfile}>Seguir</Button>
+						<IconButton icon="UserPlus" label="Seguir" onclick={goProfile} />
 					{/if}
 					<Button variant="ghost" onclick={goProfile}>Ver perfil</Button>
-					<Button variant="ghost" onclick={() => (reportOpen = true)}>Reportar</Button>
+					<IconButton icon="Flag" label="Reportar" onclick={() => (reportOpen = true)} />
 				</div>
 			{:else}
 				<div class="flex flex-wrap gap-2">
