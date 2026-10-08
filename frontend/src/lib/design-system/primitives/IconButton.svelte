@@ -11,18 +11,20 @@
 	label: string;
 		tamano?: 16 | 20 | 24;
 		color?: string;
+		bg?: string;
 		onclick?: (e: MouseEvent) => void;
 		extra?: string;
 	};
 
-	let { icon, label, tamano = 16, color, onclick, extra = '' }: Props = $props();
+	let { icon, label, tamano = 16, color, bg, onclick, extra = '' }: Props = $props();
+	const tint = $derived([color ? `color: ${color}` : '', bg ? `background: ${bg}` : ''].filter(Boolean).join('; ') || undefined);
 </script>
 
 <button
 	type="button"
 	class="boton-icono {extra}"
 	aria-label={label}
-	style={color ? `color: ${color}` : undefined}
+	style={tint}
 	onclick={(e) => onclick?.(e)}
 >
 	<Icon name={icon} tamano={tamano} decorativo />

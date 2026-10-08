@@ -31,6 +31,7 @@ export type Tie = {
 	best: 'nada' | 'pendiente' | 'mejores';
 	askBest: boolean;
 	pareja: 'nada' | 'pendiente' | 'pareja';
+	askPartner: boolean;
 };
 
 /** Perfil público de un usuario. */

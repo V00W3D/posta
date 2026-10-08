@@ -467,7 +467,7 @@ export const dropBond = async (bond: BondKind, originId: string, username: strin
 export const followState = async (
 	originId: string | null,
 	username: string
-): Promise<{ estado: string; cercano: boolean; reves: string; admiracion: Admiration; suAdmiracion: Admiration; lazo: Bond; amistad: BondState; pidenAmistad: boolean; best: BondState; askBest: boolean; pareja: Partner }> => {
+): Promise<{ estado: string; cercano: boolean; reves: string; admiracion: Admiration; suAdmiracion: Admiration; lazo: Bond; amistad: BondState; pidenAmistad: boolean; best: BondState; askBest: boolean; pareja: Partner; askPartner: boolean }> => {
 	const rows = await orm()
 		.select({ id: users.id, deleted: users.deleted })
 		.from(users)
@@ -475,7 +475,7 @@ export const followState = async (
 		.limit(1);
 	const row = rows[0];
 	if (!row || row.deleted) throw new HTTPException(404, { message: 'No encontrado' });
-	if (!originId) return { estado: 'ninguno', cercano: false, reves: 'nada', admiracion: 'nada', suAdmiracion: 'nada', lazo: 'nada', amistad: 'nada', pidenAmistad: false, best: 'nada', askBest: false, pareja: 'nada' };
+	if (!originId) return { estado: 'ninguno', cercano: false, reves: 'nada', admiracion: 'nada', suAdmiracion: 'nada', lazo: 'nada', amistad: 'nada', pidenAmistad: false, best: 'nada', askBest: false, pareja: 'nada', askPartner: false };
 	const v = await orm()
 		.select({ tipo: links.type, estado: links.status })
 		.from(links)
@@ -495,20 +495,22 @@ export const followState = async (
 	const rev = await orm()
 		.select({ tipo: links.type, estado: links.status })
 		.from(links)
-		.where(and(eq(links.originId, row.id), eq(links.destinationId, originId), sql`${links.type} in ('sigue','amistad','mejor')`));
+		.where(and(eq(links.originId, row.id), eq(links.destinationId, originId), sql`${links.type} in ('sigue','amistad','mejor','pareja')`));
 	let reves = 'nada';
 	let pidenAmistad = false;
 	let askBest = false;
+	let askPartner = false;
 	for (const r of rev) {
 		if (r.tipo === 'sigue') reves = r.estado === 'pendiente' ? 'pendiente' : 'sigue';
 		if (r.tipo === 'amistad' && r.estado === 'pendiente') pidenAmistad = true;
 		if (r.tipo === 'mejor' && r.estado === 'pendiente') askBest = true;
+		if (r.tipo === 'pareja' && r.estado === 'pendiente') askPartner = true;
 	}
 	const lazo: Bond = pareja === 'pareja' ? 'pareja' : best === 'mejores' ? 'mejores' : amistad === 'amigos' ? 'amigos' : 'nada';
 	const sinSeguidores = lazo !== 'nada';
 	const admiracion = sinSeguidores || estado === 'ninguno' ? ('nada' as Admiration) : await admirationOf(originId, row.id);
 	const suAdmiracion = sinSeguidores || reves === 'nada' ? ('nada' as Admiration) : await admirationOf(row.id, originId);
-	return { estado, cercano, reves, admiracion, suAdmiracion, lazo, amistad, pidenAmistad, best, askBest, pareja };
+	return { estado, cercano, reves, admiracion, suAdmiracion, lazo, amistad, pidenAmistad, best, askBest, pareja, askPartner };
 }
 
 // Predicado único de bloqueo (SOC-02): true si hay vínculo bloqueo en
