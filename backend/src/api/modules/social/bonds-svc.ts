@@ -9,7 +9,7 @@ import { orm } from "../../../db.ts";
 import { postMessages, posts } from '../../../schema/posts.ts';
 import { postInteractions, messageReactions, links } from '../../../schema/social.ts';
 import { users } from '../../../schema/auth.ts';
-import { notify } from './notifications-svc.ts';
+import { notify, groupKey } from './notifications-svc.ts';
 import { blockedBetween } from './blocks.ts';
 import { resolveUser } from './resolve.ts';
 
@@ -105,7 +105,7 @@ export const requestBond = async (bond: BondKind, originId: string, username: st
 		await orm().update(links).set({ status: 'aceptado' }).where(and(eq(links.originId, target.id), eq(links.destinationId, originId), eq(links.type, bond)));
 		await orm().delete(links).where(and(or(and(eq(links.originId, originId), eq(links.destinationId, target.id)), and(eq(links.originId, target.id), eq(links.destinationId, originId))), eq(links.type, 'sigue')));
 		try {
-			await notify({ destinatario: target.id, type: bond, actor: originId, agrupaKey: `${bond}:${target.id}:${originId}` });
+			await notify({ destinatario: target.id, type: bond, actor: originId, agrupaKey: groupKey(bond, target.id, originId) });
 		} catch { /* el vínculo ya quedó; el aviso es secundario */ }
 	}
 	return followState(originId, username);

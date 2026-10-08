@@ -55,6 +55,16 @@ export type NotifyInput = {
 	agrupaKey?: string | null;
 }
 
+/** Prefijos cerrados de agrupación (H2: el formato `prefijo:id…` vive acá, no en 11 plantillas). */
+export type GroupPrefix =
+	| 'seg' | 'sol' | 'amistad' | 'mejor' | 'pareja' | 'acep'
+	| 'dm' | 'moderacion' | 'invitacion' | 'solicitud'
+	| 'adhesion' | 'msg' | 'resuelta';
+
+/** Clave de agrupación con formato fijo: prefijo + ids unidos por `:` (H2). */
+export const groupKey = (prefijo: GroupPrefix | (string & {}), ...partes: string[]): string =>
+	`${prefijo}:${partes.join(':')}`;
+
 /**
  * Crea una notificación si corresponde (respeta bloqueo, silencio, visibilidad y ajustes).
  * @param inp Destinatario, tipo, actor y objeto/agrupación.

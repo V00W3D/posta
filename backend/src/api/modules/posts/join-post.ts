@@ -13,7 +13,7 @@ import { activePostById } from './feed-rows.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import { blockedBetween } from '../social/blocks.ts';
-import { notify } from '../social/notifications-svc.ts';
+import { notify, groupKey } from '../social/notifications-svc.ts';
 
 /**
  * The contract removes all doubt: session write with follow quota, verb must
@@ -86,7 +86,7 @@ export const joinPost = defineEndpoint(JoinPostContract, async (ctx) => {
 				actor: me,
 				objectType: 'posta',
 				objectId: id,
-				agrupaKey: `adhesion:${id}`
+				agrupaKey: groupKey('adhesion', id)
 			});
 		} catch {
 			// The join already landed; a missed bell never undoes it.

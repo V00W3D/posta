@@ -8,7 +8,7 @@ import { HTTPException } from "hono/http-exception";
 import { orm } from "../../../db.ts";
 import { users } from '../../../schema/auth.ts';
 import { links } from '../../../schema/social.ts';
-import { notify } from './notifications-svc.ts';
+import { notify, groupKey } from './notifications-svc.ts';
 import { blockedBetween } from './blocks.ts';
 import { resolveUser } from './resolve.ts';
 import { fetchSettings } from '../auth/settings.ts';
@@ -52,7 +52,7 @@ export const vincular = async (originId: string, username: string, type: 'sigue'
 			.values({ originId: originId, destinationId: target.id, type: 'sigue', status: 'pendiente' })
 			.onConflictDoUpdate({ target: [links.originId, links.destinationId, links.type], set: { status: 'pendiente' } });
 		try {
-			await notify({ destinatario: target.id, type: 'solicitud_seguimiento', actor: originId, agrupaKey: `sol:${target.id}:${originId}` });
+			await notify({ destinatario: target.id, type: 'solicitud_seguimiento', actor: originId, agrupaKey: groupKey('sol', target.id, originId) });
 		} catch { /* el vínculo ya quedó */ }
 		return { estado: 'pendiente', cercano: false };
 	}

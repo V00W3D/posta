@@ -8,7 +8,7 @@ import { HTTPException } from "hono/http-exception";
 import { orm } from "../../../db.ts";
 import { users } from '../../../schema/auth.ts';
 import { links } from '../../../schema/social.ts';
-import { notify } from './notifications-svc.ts';
+import { notify, groupKey } from './notifications-svc.ts';
 import { resolveUser } from './resolve.ts';
 
 // Solicitudes recibidas pendientes (cuenta privada: quien pide seguir espera aprobación).
@@ -44,7 +44,7 @@ export const acceptFollowRequest = async (ownerId: string, username: string): Pr
 		.returning({ id: links.id });
 	if (!r[0]) throw new HTTPException(404, { message: 'No encontrado' });
 	try {
-		await notify({ destinatario: target.id, type: 'solicitud_aceptada', actor: ownerId, agrupaKey: `acep:${target.id}` });
+		await notify({ destinatario: target.id, type: 'solicitud_aceptada', actor: ownerId, agrupaKey: groupKey('acep', target.id) });
 	} catch { /* el vínculo ya quedó */ }
 }
 

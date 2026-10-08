@@ -10,7 +10,7 @@ import { conversations, conversationState, links } from '../../../schema/social.
 import { postMessages } from '../../../schema/posts.ts';
 import { companionTouch } from './laya.ts';
 import { validateBody } from './post-ops.ts';
-import { notify } from './notifications-svc.ts';
+import { notify, groupKey } from './notifications-svc.ts';
 import { resolveUser } from './resolve.ts';
 import { canWrite, conversacionDe, conversacionOCrear } from './direct-conv.ts';
 import { publish } from '../../../api/modules/events/index.ts';
@@ -85,7 +85,7 @@ export const sendDirectMessage = async (originId: string, username: string, cuer
 			actor: originId,
 			objectType: 'conversacion',
 			objectId: conv.id,
-			agrupaKey: `dm:${conv.id}`
+			agrupaKey: groupKey('dm', conv.id)
 		});
 	} catch { /* el mensaje ya quedó */ }
 	// INFRA-04: el aviso ya publica; el cuerpo del mensaje va directo también.

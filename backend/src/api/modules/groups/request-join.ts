@@ -13,7 +13,7 @@ import { requestGroupEntry } from './group-membership.ts';
 import { groupContext } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
-import { notify } from '../social/notifications-svc.ts';
+import { notify, groupKey } from '../social/notifications-svc.ts';
 import { SlugParam } from '../../../contracts/index.ts';
 
 /**
@@ -47,7 +47,7 @@ export const requestJoin = defineEndpoint(RequestJoinContract, async (ctx) => {
 		const mgrs = await orm().select({ userId: groupMembers.userId, rol: groupMembers.role }).from(groupMembers).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.status, 'activo')));
 		for (const m of mgrs) {
 			if (!['owner', 'admin'].includes(m.rol)) continue;
-			await notify({ destinatario: m.userId, type: 'solicitud_grupo', actor: ctx.user.userId, objectType: 'grupo', objectId: g[0]?.slug ?? groupId, agrupaKey: `solicitud:${groupId}` });
+			await notify({ destinatario: m.userId, type: 'solicitud_grupo', actor: ctx.user.userId, objectType: 'grupo', objectId: g[0]?.slug ?? groupId, agrupaKey: groupKey('solicitud', groupId) });
 		}
 	} catch { /* la solicitud ya quedó */ }
 	return { status: 201, body: { ok: true } };

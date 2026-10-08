@@ -17,7 +17,7 @@ import { type ReportObject } from '../posts/reports.ts';
 import { ownerOfObject } from '../../../api/report-target.ts';
 import { audit, type AuditedObject } from './audit.ts';
 import { nowMs } from '../../../time.ts';
-import { notify } from '../social/notifications-svc.ts';
+import { notify, groupKey } from '../social/notifications-svc.ts';
 
 /** Datos para dar de alta una categoría. */
 export type NewCategory = {
@@ -254,7 +254,7 @@ export const applyModeration = async (
 	}
 	if (action === 'advertir' || action === 'suspender') {
 		try {
-			await notify({ destinatario: owner, type: 'moderacion', actor: adminId, objectType: objectType, objectId: objectId, agrupaKey: `moderacion:${action}:${owner}` });
+			await notify({ destinatario: owner, type: 'moderacion', actor: adminId, objectType: objectType, objectId: objectId, agrupaKey: groupKey('moderacion', action, owner) });
 		} catch (e) {
 			log.info(JSON.stringify({ evento: 'notify moderación falló', userId: owner, accion: action, error: String(e) }));
 		}

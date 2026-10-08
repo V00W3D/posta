@@ -14,7 +14,7 @@ import { postAuthorOf, requireVisiblePost, viewerOf, visible } from './guards.ts
 import { postDetailById } from './feed-rows.ts';
 import { readMessage } from './meetup-detect.ts';
 import { canSee } from '../../visibility.ts';
-import { blockedBetween, notify } from '../../../api/modules/social/index.ts';
+import { blockedBetween, notify, groupKey } from '../../../api/modules/social/index.ts';
 import { publish } from '../../../api/modules/events/index.ts';
 import { touchPost } from './post-judge.ts';
 import { siteAdmin } from '../../authz.ts';
@@ -165,7 +165,7 @@ export const createMessageRow = async (
 		if (autor && autor !== userId) destinos.add(autor);
 		for (const h of hilos) if (h.authorId !== userId) destinos.add(h.authorId);
 		for (const d of destinos)
-			await notify({ destinatario: d, type: 'mensaje_posta', actor: userId, objectType: 'posta', objectId: id, agrupaKey: `msg:${id}` });
+			await notify({ destinatario: d, type: 'mensaje_posta', actor: userId, objectType: 'posta', objectId: id, agrupaKey: groupKey('msg', id) });
 		// INFRA-04: el cuerpo del mensaje de posta también viaja (el aviso ya publicó).
 		try {
 			for (const d of destinos)

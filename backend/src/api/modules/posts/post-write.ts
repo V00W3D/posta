@@ -22,7 +22,7 @@ import { siteAdmin } from '../../authz.ts';
 import { fetchSettings } from '../auth/settings.ts';
 import { isGroupPost } from '../../visibility.ts';
 import { markMediaUsage, ownMediaId } from '../media/common.ts';
-import { notify } from '../../../api/modules/social/index.ts';
+import { notify, groupKey } from '../../../api/modules/social/index.ts';
 
 // Núcleo del alta (sin HTTP): valida, inserta, difunde creada y devuelve la posta en formato feed.
 // PRIV-02: visibilidad ausente = publica (lo define PRIV-03; sin lectura de ajustes).
@@ -319,7 +319,7 @@ export const notifyResolved = async (postId: string): Promise<void> => {
 		for (const f of rows) {
 			if (f.userId === autor || vistos.has(f.userId)) continue;
 			vistos.add(f.userId);
-			await notify({ destinatario: f.userId, type: 'resuelta', actor: autor, objectType: 'posta', objectId: postId, agrupaKey: `resuelta:${postId}` });
+			await notify({ destinatario: f.userId, type: 'resuelta', actor: autor, objectType: 'posta', objectId: postId, agrupaKey: groupKey('resuelta', postId) });
 		}
 	} catch { /* resolver ya quedó; el aviso es secundario */ }
 }

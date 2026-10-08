@@ -4,4 +4,6 @@
 // DEFINED: validación y edición de mensajes, notificaciones y vínculos de bloqueo/silencio.
 export { blockedBetween, blockedWith, mutedIds } from './blocks.ts';
 export { deleteOwn, editWithDeadline, validateBody } from './post-ops.ts';
-export { notify } from './notifications-svc.ts';
+export { notify, groupKey } from './notifications-svc.ts';
+/** Prefijos cerrados de agrupación (puerta del módulo). */
+export type { GroupPrefix } from './notifications-svc.ts';

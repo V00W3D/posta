@@ -12,7 +12,7 @@ import { limit } from '../../middleware/limits.ts';
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema/auth.ts';
 import { followState } from './bonds-svc.ts';
-import { notify } from './notifications-svc.ts';
+import { notify, groupKey } from './notifications-svc.ts';
 import { vincular } from './ties.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
@@ -56,7 +56,7 @@ export const followUser = defineEndpoint(FollowUserContract, async (ctx) => {
 		try {
 			// El aviso es secundario: el vínculo ya quedó aunque esto falle.
 			const f = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${username})`).limit(1);
-			if (f[0]) await notify({ destinatario: f[0].id, type: 'seguidor_nuevo', actor: ctx.user.userId, agrupaKey: `seg:${f[0].id}` });
+			if (f[0]) await notify({ destinatario: f[0].id, type: 'seguidor_nuevo', actor: ctx.user.userId, agrupaKey: groupKey('seg', f[0].id) });
 		} catch { /* el vínculo ya quedó; el aviso es secundario */ }
 	}
 	const code = antes.estado === 'sigue' || (r.estado === 'pendiente' && antes.estado === 'pendiente') ? 200 : 201;
