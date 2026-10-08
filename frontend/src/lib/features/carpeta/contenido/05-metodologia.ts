@@ -19,7 +19,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Se trabajó por iteraciones cortas entre el 16 y el 19/09/2026 (ver cronograma en la sección 7): cada unidad parte de un caso de uso definido por el autor, se investiga en el código real, se implementa en cambios pequeños y se verifica antes de cerrar. Un cambio no se considera terminado porque compila, sino cuando su necesidad, alcance, evidencia y verificación son conocidos; la no-modificación también es un resultado válido y queda registrada. [COMPLETAR: confirmar con el alumno qué corresponde declarar según la guía respecto al uso de asistentes de IA y revisiones de código; 2 auditorías externas aplicadas referidas: detallar herramienta/fecha si corresponde].'
+				'Se trabajó por iteraciones cortas entre el 16 y el 19/09/2026 (ver cronograma en la sección 7): cada unidad parte de un caso de uso definido por el autor, se investiga en el código real, se implementa en cambios pequeños y se verifica antes de cerrar. Un cambio no se considera terminado porque compila, sino cuando su necesidad, alcance, evidencia y verificación son conocidos; la no-modificación también es un resultado válido y queda registrada. Declaración de uso de IA: se usó un asistente de IA para codificación (agente de programación) bajo dirección del autor; cada cambio propuesto fue verificado contra la aplicación real antes de aceptarse y el historial Git registra las revisiones.'
 		},
 		{
 			tipo: 'parrafo',

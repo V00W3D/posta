@@ -33,13 +33,13 @@ MAIN OPERATION: Renderizar portada institucional (logo, título, subtítulo, tab
 	<table class="doc-datos">
 		<tbody>
 			<tr><th>Autor</th><td>{portada.autor}</td></tr>
-			<tr><th>Legajo</th><td>[COMPLETAR: legajo]</td></tr>
+			<tr><th>Legajo</th><td>61550</td></tr>
 			<tr><th>Carrera / Plan</th><td>{portada.carrera}</td></tr>
 			<tr><th>Materia</th><td>PPS-TFI</td></tr>
 			<tr><th>Institución</th><td>{portada.institucion}</td></tr>
 			<tr><th>Tutor/a</th><td>{portada.tutor}</td></tr>
 			<tr><th>Fecha</th><td>{portada.fecha}</td></tr>
-			<tr><th>Versión</th><td>[COMPLETAR: versión del documento]</td></tr>
+			<tr><th>Versión</th><td>1</td></tr>
 		</tbody>
 	</table>
 	<div class="doc-logos" aria-label="Tecnologías en uso">
