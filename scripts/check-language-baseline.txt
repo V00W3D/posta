@@ -68,11 +68,11 @@ backend/src/api/modules/auth/verify.ts|codigo
 backend/src/api/modules/events/hub.ts|datos
 backend/src/api/modules/events/websocket.ts|datos
 backend/src/api/modules/events/websocket.ts|vigente
-backend/src/api/modules/groups/common.ts|foto
-backend/src/api/modules/groups/common.ts|rol
-backend/src/api/modules/groups/common.ts|sugerencia
 backend/src/api/modules/groups/create-group.ts|foto
 backend/src/api/modules/groups/group-context.ts|visibilidad
+backend/src/api/modules/groups/group-crud.ts|foto
+backend/src/api/modules/groups/group-crud.ts|sugerencia
+backend/src/api/modules/groups/group-membership.ts|rol
 backend/src/api/modules/groups/invite-member.ts|agrupa
 backend/src/api/modules/groups/invite-member.ts|destinatario
 backend/src/api/modules/groups/join-group.ts|visibilidad
