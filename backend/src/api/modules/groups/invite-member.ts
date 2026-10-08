@@ -15,9 +15,10 @@ import { defineEndpoint } from '../../mount.ts';
 import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 import { notify } from '../social/notifications-svc.ts';
+import { SlugParam } from '../../../contracts/index.ts';
 
 const InviteBody = v.object({ username: v.pipe(v.string(), v.minLength(1)) });
-const InviteParams = v.object({ slug: v.pipe(v.string(), v.minLength(1)) });
+const InviteParams = v.object({ slug: SlugParam });
 
 /**
  * The contract removes all doubt: session write (origin + session),

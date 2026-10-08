@@ -7,6 +7,7 @@ import * as v from 'valibot';
 import { publicGroup } from './group-crud.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { SlugParam } from '../../../contracts/index.ts';
 
 /**
  * The contract removes all doubt: public read (no guards),
@@ -18,7 +19,7 @@ export const GetGroupContract = {
 	summary: 'Read the public card of a group.',
 	tags: ['groups'],
 	guards: [],
-	I: [{ from: 'params', schema: v.object({ slug: v.pipe(v.string(), v.minLength(1)) }) }],
+	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
 	O: v.looseObject({ slug: v.string() }),
 	cache: 'public, max-age=60',
 	outcomes: { 200: 'OK', 404: 'No encontrado' },

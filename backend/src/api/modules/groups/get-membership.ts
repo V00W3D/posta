@@ -9,6 +9,7 @@ import { requireSession } from '../../middleware/auth.ts';
 import { activeGroupId, myMembership } from './group-membership.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { SlugParam } from '../../../contracts/index.ts';
 
 /**
  * The contract removes all doubt: session read (session only, no origin),
@@ -20,7 +21,7 @@ export const GetMembershipContract = {
 	summary: 'Read my membership in a group.',
 	tags: ['groups'],
 	guards: [requireSession],
-	I: [{ from: 'params', schema: v.object({ slug: v.pipe(v.string(), v.minLength(1)) }) }],
+	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
 	O: v.looseObject({ membresia: v.unknown() }),
 	outcomes: { 200: 'OK', 401: 'Sin sesión', 404: 'No encontrado' },
 	examples: [{ title: 'soy miembro', answers: { membresia: { rol: 'miembro' } }, code: 200 }]

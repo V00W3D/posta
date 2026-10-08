@@ -10,6 +10,7 @@ import { removeActiveMember } from './group-membership.ts';
 import { groupContext } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { SlugParam } from '../../../contracts/index.ts';
 
 /**
  * The contract removes all doubt: session write (origin + session),
@@ -21,7 +22,7 @@ export const RemoveMemberContract = {
 	summary: 'Remove a member from the group.',
 	tags: ['groups'],
 	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'params', schema: v.object({ slug: v.pipe(v.string(), v.minLength(1)), username: v.pipe(v.string(), v.minLength(1)) }) }],
+	I: [{ from: 'params', schema: v.object({ slug: SlugParam, username: v.pipe(v.string(), v.minLength(1)) }) }],
 	O: v.looseObject({ ok: v.boolean() }),
 	outcomes: { 200: 'OK', 401: 'Sin sesión', 403: 'Prohibido', 404: 'No encontrado' },
 	examples: [{ title: 'echa gestor', answers: { ok: true }, code: 200 }]

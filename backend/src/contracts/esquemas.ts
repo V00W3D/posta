@@ -129,6 +129,9 @@ export const MeetupInput = v.object({
 // Antes en backend/src/modules/auth/contracts/register.ts con estos mismos
 // mensajes; el frontend validaba a mano con otros textos.
 
+/** Slug de grupo/categoría en params: no vacío (C3: 14 endpoints comparten forma). */
+export const SlugParam = v.pipe(v.string(), v.minLength(1));
+
 /** Username: recorta y pide 3 a 30 caracteres. */
 export const UsernameSchema = v.pipe(
 	v.string(),

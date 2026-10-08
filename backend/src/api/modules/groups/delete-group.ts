@@ -12,6 +12,7 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { deactivateGroup, groupIdBySlug } from './group-crud.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { SlugParam } from '../../../contracts/index.ts';
 
 /**
  * The contract removes all doubt: session write (origin + session),
@@ -23,7 +24,7 @@ export const DeleteGroupContract = {
 	summary: 'Close a group (owner only).',
 	tags: ['groups'],
 	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'params', schema: v.object({ slug: v.pipe(v.string(), v.minLength(1)) }) }],
+	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
 	O: v.looseObject({ ok: v.boolean() }),
 	outcomes: { 200: 'OK', 401: 'Sin sesión', 403: 'Prohibido', 404: 'No encontrado' },
 	examples: [{ title: 'baja del dueño', answers: { ok: true }, code: 200 }]

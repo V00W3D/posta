@@ -10,6 +10,7 @@ import { editGroup, groupIdBySlug, publicGroup, canEditGroup } from './group-cru
 import { isAdmin } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { SlugParam } from '../../../contracts/index.ts';
 
 /**
  * The contract removes all doubt: session write (origin + session),
@@ -22,7 +23,7 @@ export const UpdateGroupContract = {
 	tags: ['groups'],
 	guards: [enforceOrigin, requireSession],
 	I: [
-		{ from: 'params', schema: v.object({ slug: v.pipe(v.string(), v.minLength(1)) }) },
+		{ from: 'params', schema: v.object({ slug: SlugParam }) },
 		{ from: 'body', schema: v.object({ nombre: v.optional(v.unknown()), bio: v.optional(v.unknown(), undefined), foto_url: v.optional(v.unknown(), undefined), visibilidad: v.optional(v.unknown(), undefined) }) }
 	],
 	O: v.looseObject({ slug: v.string() }),

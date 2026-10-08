@@ -10,6 +10,7 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { groupContext } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { SlugParam } from '../../../contracts/index.ts';
 
 type MemberDecisionSpec = {
 	path: string;
@@ -27,7 +28,7 @@ export const makeMemberDecision = (spec: MemberDecisionSpec): { Contract: Contra
 		tags: ['groups'],
 		guards: [enforceOrigin, requireSession],
 		I: [
-			{ from: 'params', schema: v.object({ slug: v.pipe(v.string(), v.minLength(1)) }) },
+			{ from: 'params', schema: v.object({ slug: SlugParam }) },
 			{ from: 'body', schema: v.object({ username: v.optional(v.pipe(v.string(), v.minLength(1))) }) }
 		],
 		O: v.looseObject({ ok: v.boolean() }),

@@ -14,6 +14,7 @@ import { groupContext } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import { notify } from '../social/notifications-svc.ts';
+import { SlugParam } from '../../../contracts/index.ts';
 
 /**
  * The contract removes all doubt: session write (origin + session),
@@ -25,7 +26,7 @@ export const RequestJoinContract = {
 	summary: 'Ask to join a group.',
 	tags: ['groups'],
 	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'params', schema: v.object({ slug: v.pipe(v.string(), v.minLength(1)) }) }],
+	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
 	O: v.looseObject({ ok: v.boolean() }),
 	outcomes: { 201: 'Solicitado', 401: 'Sin sesión', 404: 'No encontrado', 409: 'Ya miembro' },
 	examples: [{ title: 'solicitud', answers: { ok: true }, code: 201 }]

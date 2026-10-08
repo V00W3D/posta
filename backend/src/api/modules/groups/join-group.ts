@@ -10,6 +10,7 @@ import { joinGroupMember } from './group-membership.ts';
 import { groupContext } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { SlugParam } from '../../../contracts/index.ts';
 
 /**
  * The contract removes all doubt: session write (origin + session),
@@ -21,7 +22,7 @@ export const JoinGroupContract = {
 	summary: 'Join a group (public) or ask (private).',
 	tags: ['groups'],
 	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'params', schema: v.object({ slug: v.pipe(v.string(), v.minLength(1)) }) }],
+	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
 	O: v.looseObject({ ok: v.boolean(), estado: v.string() }),
 	outcomes: { 200: 'Ya dentro', 201: 'Dentro o solicitado', 401: 'Sin sesión', 404: 'No encontrado' },
 	examples: [{ title: 'unirse a público', answers: { ok: true, estado: 'activo' }, code: 201 }]

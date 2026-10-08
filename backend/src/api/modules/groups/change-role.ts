@@ -10,6 +10,7 @@ import { changeGroupRole } from './group-membership.ts';
 import { groupContext } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { SlugParam } from '../../../contracts/index.ts';
 
 /**
  * The contract removes all doubt: session write (origin + session),
@@ -22,7 +23,7 @@ export const ChangeRoleContract = {
 	tags: ['groups'],
 	guards: [enforceOrigin, requireSession],
 	I: [
-		{ from: 'params', schema: v.object({ slug: v.pipe(v.string(), v.minLength(1)), username: v.pipe(v.string(), v.minLength(1)) }) },
+		{ from: 'params', schema: v.object({ slug: SlugParam, username: v.pipe(v.string(), v.minLength(1)) }) },
 		{ from: 'body', schema: v.object({ rol: v.picklist(['owner', 'admin', 'miembro']) }) }
 	],
 	O: v.looseObject({ ok: v.boolean() }),

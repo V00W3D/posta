@@ -10,6 +10,7 @@ import { listGroupMembers } from './group-membership.ts';
 import { groupContext } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { SlugParam } from '../../../contracts/index.ts';
 
 /**
  * The contract removes all doubt: session read (session only, no origin),
@@ -21,7 +22,7 @@ export const ListMembersContract = {
 	summary: 'List the members of a group.',
 	tags: ['groups'],
 	guards: [requireSession],
-	I: [{ from: 'params', schema: v.object({ slug: v.pipe(v.string(), v.minLength(1)) }) }],
+	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
 	O: v.array(v.looseObject({ username: v.string() })),
 	outcomes: { 200: 'OK', 401: 'Sin sesión', 403: 'Prohibido', 404: 'No encontrado' },
 	examples: [{ title: 'lista gestores', answers: [{ username: 'juan' }], code: 200 }]

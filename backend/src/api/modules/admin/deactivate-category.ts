@@ -10,8 +10,9 @@ import { deactivateCategoryRecord } from './moderation.ts';
 import { audit } from './audit.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
+import { SlugParam } from '../../../contracts/index.ts';
 
-const SlugParams = v.object({ slug: v.pipe(v.string(), v.minLength(1)) });
+const SlugParams = v.object({ slug: SlugParam });
 
 /**
  * The contract removes all doubt: admin-only write, slug param, deactivates
