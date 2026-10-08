@@ -151,6 +151,12 @@ backend/src/api/modules/posts/messages.ts|tiene
 backend/src/api/modules/posts/messages.ts|ú
 backend/src/api/modules/posts/messages.ts|ü
 backend/src/api/modules/posts/messages.ts|visor
+backend/src/api/modules/posts/post-validation.ts|campo
+backend/src/api/modules/posts/post-validation.ts|categoria
+backend/src/api/modules/posts/post-validation.ts|estilo
+backend/src/api/modules/posts/post-validation.ts|grupo
+backend/src/api/modules/posts/post-validation.ts|regla
+backend/src/api/modules/posts/post-validation.ts|tiene
 backend/src/api/modules/posts/post-write.ts|adhesiones
 backend/src/api/modules/posts/post-write.ts|agrupa
 backend/src/api/modules/posts/post-write.ts|autor
