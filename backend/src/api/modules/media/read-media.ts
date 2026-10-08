@@ -49,6 +49,21 @@ export const readMedia = defineEndpoint(ReadMediaContract, async (ctx) => {
 	try {
 		data = new Uint8Array(await readFile(path.join(MEDIA_DIR, mini ? `${id}.mini.webp` : `${id}.webp`)));
 	} catch {
+		// La mini de un PDF es su portada; si existe se sirve acá.
+		if (mini) try {
+			data = new Uint8Array(await readFile(path.join(MEDIA_DIR, `${id}.thumb.webp`)));
+			return {
+				status: 200,
+				body: data,
+				headers: {
+					'Content-Type': 'image/webp',
+					'Cache-Control': 'public, max-age=31536000, immutable',
+					'Access-Control-Allow-Origin': '*'
+				}
+			};
+		} catch {
+			// Sin portada: sigue el archivo original abajo.
+		}
 		let found = false;
 		for (const [ext, type] of Object.entries(RAWS)) {
 			try {

@@ -123,7 +123,7 @@
 </div>
 
 <style>
-	.poll { border: 1px solid var(--color-ink-200); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+	.poll { border: 1px solid var(--color-ink-200); padding: 0.625rem; display: flex; flex-direction: column; gap: 0.375rem; }
 	.poll-q { margin: 0; font-weight: 700; font-size: 1rem; }
 	.poll-mode { margin: 0; font-size: 0.875rem; opacity: 0.7; }
 	.poll-hint { margin: 0; font-size: 0.875rem; opacity: 0.7; }

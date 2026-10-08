@@ -71,6 +71,12 @@
  * elección guardada queda `claro` y la preferencia del sistema nunca
  * activa el oscuro por sí sola. */
 :root {
+	/* Familias del composer (lista cerrada en domain/fonts.ts). */
+	--font-serif: 'Roboto Slab', Georgia, serif;
+	--font-mono: 'Space Mono', ui-monospace, monospace;
+	--font-round: 'Quicksand', system-ui, sans-serif;
+	--font-hand: 'Caveat', cursive;
+	--font-heavy: 'Archivo Black', system-ui, sans-serif;
 	color-scheme: light;
 
 	/* --- Capas (z-index, DIS-04): nadie escribe un número suelto --- */
@@ -928,3 +934,10 @@ code {
 button:not(:disabled) {
 	cursor: pointer;
 }
+
+/* Tramos con fuente del doc (clases f-*; el id se valida en origen). */
+.f-serif { font-family: var(--font-serif); }
+.f-mono { font-family: var(--font-mono); }
+.f-round { font-family: var(--font-round); }
+.f-hand { font-family: var(--font-hand); }
+.f-heavy { font-family: var(--font-heavy); }

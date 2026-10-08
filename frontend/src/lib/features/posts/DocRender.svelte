@@ -2,6 +2,11 @@
 <script lang="ts">
 	import type { DocBlock, Span } from '$lib/domain/doc';
 	import PollBlock from '$lib/features/posts/PollBlock.svelte';
+	import { fontClassOf } from '$lib/domain/fonts';
+
+	/** Familia validada del tramo (lista cerrada, nada arbitrario). */
+	/** Clase f-* del tramo (lista cerrada, nada arbitrario). */
+	const fam = (s: Span): string => fontClassOf(s.font);
 
 	type Props = {
 		doc: DocBlock[];
@@ -33,7 +38,7 @@
 			<p class="doc-texto">
 				{#each (b.data as { spans: Span[] }).spans as s}
 					<span
-						class={mark(s)}
+						class={[mark(s), fam(s)].filter(Boolean).join(' ')}
 						style={s.color ? `color:${s.color}` : ''}>{s.text}</span
 					>
 				{/each}
@@ -94,8 +99,9 @@
 						<img class="doc-foto" src={item.photo} alt={item.title} loading="lazy" />
 					</button>
 				{:else if item.file}
-					<a class="doc-item-media doc-item-archivo" href={item.file.url} target="_blank" rel="noreferrer">
-						{ item.file.name ?? 'Archivo'}
+					<a class="doc-item-media doc-item-archivo" href={item.file.url} target="_blank" rel="noreferrer" aria-label="Abrir {item.file.name ?? 'archivo'}">
+						<img class="doc-item-portada" src="{item.file.url}?t=mini" alt="" loading="lazy" onerror={(e) => (e.currentTarget as HTMLImageElement | null)?.remove()} />
+						<span class="doc-item-archivo-nombre">{item.file.name ?? 'Archivo'}</span>
 					</a>
 				{/if}
 				<div class="doc-item-cuerpo">
@@ -142,33 +148,38 @@
 </div>
 
 <style>
-	.doc { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+	.doc { display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; }
 	.doc-titulo { font-size: 1.125rem; font-weight: 700; margin: 0; }
 	.doc-subtitulo { font-size: 1rem; font-weight: 700; margin: 0; }
 	.doc-texto { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 	.doc-texto .negrita { font-weight: 700; }
 	.doc-texto .cursiva { font-style: italic; }
-	.doc-lista { margin: 0; padding-left: 1.25rem; }
+	.doc-lista { margin: 0; padding-left: 1.5rem; }
+	.doc-lista li::marker { color: var(--color-ink-600); font-weight: 700; }
+	ul.doc-lista { list-style: disc; }
+	ol.doc-lista { list-style: decimal; }
 	.doc-cita { margin: 0; padding-left: 0.75rem; border-left: 3px solid var(--color-brand); font-size: 1rem; }
 	.doc-linea { border: none; border-top: 1px solid var(--color-ink-200); margin: 0.25rem 0; }
-	.doc-tabla { border-collapse: collapse; font-size: 0.875rem; }
+	.doc-tabla { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 	.doc-tabla td { border: 1px solid var(--color-ink-200); padding: 0.25rem 0.5rem; }
 	.doc-foto-boton { border: none; background: none; padding: 0; cursor: pointer; }
 	.doc-foto { width: 100%; display: block; }
 	.doc-video, .doc-audio { width: 100%; min-width: 12rem; }
 	.doc-archivo { font-size: 0.875rem; }
 	.doc-fecha { margin: 0; font-size: 0.875rem; opacity: 0.8; }
-	.doc-item { border: 1px solid var(--color-ink-200); padding: 0.75rem; display: flex; flex-direction: row; gap: 0.75rem; align-items: flex-start; }
+	.doc-item { border: 1px solid var(--color-ink-200); padding: 0.625rem; display: flex; flex-direction: row; gap: 0.625rem; align-items: flex-start; }
 	.doc-item-media { width: 5rem; height: 5rem; object-fit: cover; flex-shrink: 0; }
 	button.doc-item-media { padding: 0; }
-	a.doc-item-media { display: flex; align-items: center; justify-content: center; border: 1px solid var(--color-ink-300); font-size: 0.875rem; overflow-wrap: anywhere; text-decoration: none; color: inherit; }
+	.doc-item-portada { width: 100%; height: 100%; object-fit: cover; display: block; }
+	.doc-item-archivo-nombre { position: absolute; inset-inline: 0; bottom: 0; background: var(--color-scrim); color: var(--color-paper); font-size: 0.75rem; padding: 0.125rem 0.25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	a.doc-item-media { position: relative; display: flex; align-items: center; justify-content: center; border: 1px solid var(--color-ink-300); font-size: 0.875rem; overflow-wrap: anywhere; text-decoration: none; color: inherit; }
 	.doc-item-cuerpo { display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; flex: 1; }
 	.doc-item-titulo { margin: 0; font-weight: 700; font-size: 1rem; }
 	.doc-item-desc { margin: 0; font-size: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 	.doc-item-pares { margin: 0.25rem 0 0; align-self: flex-end; display: flex; flex-direction: column; gap: 0.125rem; text-align: right; }
 	.doc-item-par dt { margin: 0; font-size: 0.875rem; opacity: 0.7; }
 	.doc-item-par dd { margin: 0; font-weight: 700; font-size: 1.125rem; overflow-wrap: anywhere; }
-	.doc-link { display: flex; gap: 0.75rem; border: 1px solid var(--color-ink-200); padding: 0.625rem; text-decoration: none; color: inherit; align-items: center; }
+	.doc-link { display: flex; gap: 0.625rem; border: 1px solid var(--color-ink-200); padding: 0.625rem; text-decoration: none; color: inherit; align-items: center; }
 	.doc-link-img { width: 5rem; height: 5rem; object-fit: cover; flex-shrink: 0; }
 	.doc-link-cuerpo { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
 	.doc-link-titulo { font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }

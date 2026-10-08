@@ -4,7 +4,7 @@
 // MAIN OPERATION: procesarMedio(bytes, ownerId) valida, reencoda, deduplica y persiste.
 import { createHash } from 'node:crypto';
 import { HTTPException } from 'hono/http-exception';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -143,11 +143,33 @@ export const processMedia = async (raw: Uint8Array, ownerId: string): Promise<Sa
 }
 
 /**
+ * Portada de un PDF (primera página a WebP, 320 de ancho).
+ * @param id Id del medio (el PDF ya está en disco).
+ * @returns True si la portada quedó en disco.
+ */
+/** Símbolo exportado `makePdfCover`. */
+export const makePdfCover = async (id: string): Promise<boolean> => {
+	const tmp = path.join(MEDIA_DIR, `${id}.cover`);
+	try {
+		const proc = Bun.spawn(['pdftoppm', '-png', '-f', '1', '-l', '1', '-r', '40', path.join(MEDIA_DIR, `${id}.pdf`), tmp], { stdout: 'ignore', stderr: 'ignore' });
+		const code = await proc.exited;
+		if (code !== 0) return false;
+		const png = new Uint8Array(await readFile(`${tmp}-1.png`));
+		const cover = await sharp(png).resize({ width: 320, withoutEnlargement: true }).webp({ quality: 75 }).toBuffer();
+		await writeFile(path.join(MEDIA_DIR, `${id}.thumb.webp`), cover);
+		await rm(`${tmp}-1.png`, { force: true });
+		return true;
+	} catch {
+		return false;
+	}
+};
+
+/**
  * Guarda un archivo tal cual (sin reencode), con dedup por hash.
  * @param raw Bytes del archivo.
  * @param ownerId Dueño del medio.
  * @param ext Extensión en disco (pdf, mp3, ogg o wav).
- * @returns Medio guardado (sin dimensiones ni mini).
+ * @returns Medio guardado (la mini del PDF es su portada si se pudo).
  */
 /** Símbolo exportado `saveRaw`. */
 export const saveRaw = async (raw: Uint8Array, ownerId: string, ext: 'pdf' | 'mp3' | 'ogg' | 'wav'): Promise<SavedMedia> => {
@@ -155,7 +177,9 @@ export const saveRaw = async (raw: Uint8Array, ownerId: string, ext: 'pdf' | 'mp
 	const previous = await orm().select().from(media).where(eq(media.hash, hash)).limit(1);
 	if (previous[0] && existsSync(path.join(MEDIA_DIR, `${previous[0].id}.${ext}`))) {
 		const p = previous[0];
-		return { id: p.id, url: `/medios/${p.id}`, url_mini: `/medios/${p.id}`, ancho: 0, alto: 0, bytes: p.bytes };
+		if (ext === 'pdf' && !existsSync(path.join(MEDIA_DIR, `${p.id}.thumb.webp`)))
+			await makePdfCover(p.id);
+		return { id: p.id, url: `/medios/${p.id}`, url_mini: `/medios/${p.id}?t=mini`, ancho: 0, alto: 0, bytes: p.bytes };
 	}
 	if (!existsSync(MEDIA_DIR)) await mkdir(MEDIA_DIR, { recursive: true });
 	const rows = await orm()
@@ -166,7 +190,9 @@ export const saveRaw = async (raw: Uint8Array, ownerId: string, ext: 'pdf' | 'mp
 	const row = rows[0] ?? (await orm().select().from(media).where(eq(media.hash, hash)).limit(1))[0]!;
 	if (!existsSync(path.join(MEDIA_DIR, `${row.id}.${ext}`)))
 		await writeFile(path.join(MEDIA_DIR, `${row.id}.${ext}`), Buffer.from(raw));
-	return { id: row.id, url: `/medios/${row.id}`, url_mini: `/medios/${row.id}`, ancho: 0, alto: 0, bytes: row.bytes };
+	if (ext === 'pdf' && !existsSync(path.join(MEDIA_DIR, `${row.id}.thumb.webp`)))
+		await makePdfCover(row.id);
+	return { id: row.id, url: `/medios/${row.id}`, url_mini: `/medios/${row.id}?t=mini`, ancho: 0, alto: 0, bytes: row.bytes };
 }
 
 // Marca un medio como usado (lo adopta una foto de perfil/posta/grupo) para

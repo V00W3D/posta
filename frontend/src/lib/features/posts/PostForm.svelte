@@ -41,6 +41,7 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import { validateDoc } from '$lib/utils/validation';
 	import { imageUrls } from '$lib/domain/doc';
+	import { FONT_LIST, fontIdOf, fontIdOfClass, fontProbeOf, fontClassOf } from '$lib/domain/fonts';
 	import { subirMedio, MAX_FOTOS } from '$lib/features/media';
 	import { caida } from '$lib/voz/messages';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -171,9 +172,11 @@
 					const w = st.fontWeight.toLowerCase();
 					const it = st.fontStyle.toLowerCase() === 'italic' || st.fontStyle.toLowerCase() === 'oblique';
 					const bold = w === 'bold' || Number(w) >= 600;
+					const fid = fontIdOf(st.fontFamily || (c as HTMLElement).getAttribute('face') || '') || fontIdOfClass((c as HTMLElement).className);
 					let t = inner;
 					if (it) t = `_${t}_`;
 					if (bold) t = `*${t}*`;
+					if (fid) t = `<f:${fid}>${t}</f>`;
 					out += t;
 				} else out += inner;
 			}
@@ -182,6 +185,25 @@
 	}
 	// Propósito: el navegador anida bloques dentro de DIVs; se camina recursivo.
 	const BLOCKS = new Set(['UL', 'OL', 'H1', 'H2', 'BLOCKQUOTE', 'DIV', 'P', 'LI']);
+	/** Marca del propio elemento (walk baja al nodo y pierde su estilo). */
+	const selfMd = (el: HTMLElement): string => {
+		const inner = inlineMd(el);
+		const tag = el.tagName;
+		if (tag === 'STRONG' || tag === 'B') return `*${inner}*`;
+		if (tag === 'EM' || tag === 'I') return `_${inner}_`;
+		if (tag === 'SPAN' || tag === 'FONT') {
+			const st = el.style;
+			const w = st.fontWeight.toLowerCase();
+			const it = st.fontStyle.toLowerCase() === 'italic' || st.fontStyle.toLowerCase() === 'oblique';
+			const fid = fontIdOf(st.fontFamily || el.getAttribute('face') || '') || fontIdOfClass(el.className);
+			let t = inner;
+			if (it) t = `_${t}_`;
+			if (w === 'bold' || Number(w) >= 600) t = `*${t}*`;
+			if (fid) t = `<f:${fid}>${t}</f>`;
+			return t;
+		}
+		return inner;
+	};
 	const domToMarkdown = (root: HTMLElement): string => {
 		const lines: string[] = [];
 		let order = 0;
@@ -194,7 +216,13 @@
 			if (!(n instanceof HTMLElement)) return;
 			if (n.classList.contains('widget')) return;
 			const tag = n.tagName;
-			if (tag === 'H1') lines.push(`# ${inlineMd(n).trim()}`);
+			if (tag === 'TABLE') {
+				for (const tr of [...n.querySelectorAll('tr')]) {
+					const cells = [...tr.querySelectorAll('td, th')].map((c) => inlineMd(c).trim());
+					if (cells.some((c) => c !== '')) lines.push(`| ${cells.join(' | ')} |`);
+				}
+			}
+			else if (tag === 'H1') lines.push(`# ${inlineMd(n).trim()}`);
 			else if (tag === 'H2') lines.push(`## ${inlineMd(n).trim()}`);
 			else if (tag === 'BLOCKQUOTE') lines.push(`> ${inlineMd(n).trim()}`);
 			else if (tag === 'UL') for (const li of [...n.children]) lines.push(`- ${inlineMd(li).trim()}`);
@@ -209,7 +237,7 @@
 			else if ([...(n.childNodes ?? [])].some((c) => c instanceof HTMLElement && BLOCKS.has(c.tagName))) {
 				for (const c of [...(n.childNodes ?? [])]) walk(c);
 			} else {
-				const t = inlineMd(n);
+				const t = n instanceof HTMLElement && ['SPAN', 'FONT', 'STRONG', 'B', 'EM', 'I'].includes(n.tagName) ? selfMd(n) : inlineMd(n);
 				if (t.trim() !== '') lines.push(t.trim());
 			}
 			order = 0;
@@ -219,12 +247,25 @@
 	}
 	const escapeHtml = (s: string): string =>
 		s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-	const inlineHtml = (s: string): string =>
-		escapeHtml(s)
+	// Propósito: las fuentes viajan como <f:id>…</f> y se pintan con su familia.
+	const inlineHtml = (s: string): string => {
+		const kept: string[] = [];
+		const hidden = s.replace(/<f:([a-z]+)>(.+?)<\/f>/g, (_m: string, id: string, inner: string) => {
+			kept.push(`<span class="${fontClassOf(id)}">${inlineHtml(inner)}</span>`);
+			return `\u0001${kept.length - 1}\u0002`;
+		});
+		return escapeHtml(hidden)
 			.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-			.replace(/_([^_]+)_/g, '<em>$1</em>');
+			.replace(/_([^_]+)_/g, '<em>$1</em>')
+			.replace(/\u0001(\d+)\u0002/g, (_m: string, i: string) => kept[Number(i)] ?? '');
+	};
 	const markdownToHtml = (md: string): string => {
 		const out: string[] = [];
+		let inTbl = false;
+		const closeTbl = (): void => {
+			if (inTbl) out.push('</table>');
+			inTbl = false;
+		};
 		let list: 'ul' | 'ol' | null = null;
 		const close = () => {
 			if (list) out.push(list === 'ul' ? '</ul>' : '</ol>');
@@ -234,14 +275,18 @@
 			const line = raw.trim();
 			if (line.startsWith('# ')) {
 				close();
+				closeTbl();
 				out.push(`<h1>${inlineHtml(line.slice(2).trim())}</h1>`);
 			} else if (line.startsWith('## ')) {
 				close();
+				closeTbl();
 			out.push(`<h2>${inlineHtml(line.slice(3).trim())}</h2>`);
 			} else if (line.startsWith('> ')) {
 				close();
+				closeTbl();
 			out.push(`<blockquote>${inlineHtml(line.slice(2).trim())}</blockquote>`);
 			} else if (/^(-|•) /.test(line)) {
+			closeTbl();
 				if (list !== 'ul') {
 					close();
 				out.push('<ul>');
@@ -249,6 +294,7 @@
 				}
 				out.push(`<li>${inlineHtml(line.slice(2).trim())}</li>`);
 				} else if (/^\d+\. /.test(line)) {
+			closeTbl();
 				if (list !== 'ol') {
 					close();
 				out.push('<ol>');
@@ -257,12 +303,23 @@
 				out.push(`<li>${inlineHtml(line.replace(/^\d+\. /, '').trim())}</li>`);
 				} else if (line === '') {
 				close();
+				closeTbl();
+				} else if (line.startsWith('|') && line.endsWith('|') && line.length > 2) {
+				close();
+				if (!inTbl) {
+					out.push('<table class="rich-table">');
+					inTbl = true;
+				}
+				const cells = line.slice(1, -1).split('|').map((c) => `<td>${inlineHtml(c.trim())}</td>`).join('');
+				out.push(`<tr>${cells}</tr>`);
 				} else {
 				close();
+				closeTbl();
 				out.push(`<div>${inlineHtml(raw.trim())}</div>`);
 				}
 			}
 		close();
+		closeTbl();
 		return out.join('');
 	}
 	// Propósito: pinta el HTML inicial (borrador/edición) sin tocarlo después.
@@ -522,6 +579,31 @@
 		w.append(player, row);
 		placeWidget(w, false);
 	}
+	// Propósito: inserta o monta una tabla editable (celdas con texto).
+	const tableCell = (text = ''): HTMLTableCellElement => {
+		const td = document.createElement('td');
+		td.className = 'w-cell';
+		td.contentEditable = 'true';
+		td.textContent = text;
+		return td;
+	};
+	const tableRowEl = (cols: number, texts: string[] = []): HTMLTableRowElement => {
+		const tr = document.createElement('tr');
+		for (let i = 0; i < cols; i += 1) tr.appendChild(tableCell(texts[i] ?? ''));
+		return tr;
+	};
+	const insertTable = (rows: string[][] = [['', ''], ['', '']], bid?: string, focus = true): void => {
+		if (!editor) return;
+		const w = shellEl('table', bid ?? blockId());
+		const table = document.createElement('table');
+		table.className = 'w-table';
+		for (const r of rows) table.appendChild(tableRowEl(Math.max(2, r.length), r));
+		const bar = document.createElement('div');
+		bar.className = 'w-row';
+		bar.append(actBtn('add-row', '', 'Agregar fila', SVG_PLUS), actBtn('add-col', '', 'Agregar columna', SVG_PLUS), actBtn('drop', '', 'Sacar bloque', SVG_TRASH));
+		w.append(table, bar);
+		placeWidget(w, focus);
+	};
 	// Propósito: la app detecta la URL pegada y arma la tarjeta sola.
 	const onPasteLink = (e: ClipboardEvent): void => {
 		const text = e.clipboardData?.getData('text/plain').trim() ?? '';
@@ -594,6 +676,7 @@
 			);
 		else if (b.type === 'image') insertPhoto(String(d['url'] ?? ''), b.id);
 		else if (b.type === 'audio') insertAudio(String(d['url'] ?? ''), b.id);
+		else if (b.type === 'table') insertTable(((d['rows'] as string[][]) ?? []).map((r) => r.map(String)), b.id, false);
 	}
 	// Propósito: lee un bloque vivo del DOM (null si está incompleto).
 	const widgetToBlock = (w: HTMLElement): DocBlock | null => {
@@ -647,6 +730,15 @@
 			const src = (w.querySelector(':scope > audio') as HTMLAudioElement | null)?.currentSrc ?? '';
 			if (!src) return null;
 			return { id: bid, type: 'audio', data: { url: src } };
+		}
+		if (kind === 'table') {
+			const rows: string[][] = [];
+			for (const tr of [...((w.querySelector(':scope > table') as HTMLTableElement | null)?.rows ?? [])]) {
+				const cells = [...tr.cells].map(cleanText);
+				if (cells.some((c) => c !== '')) rows.push(cells);
+			}
+			if (rows.length === 0) return null;
+			return { id: bid, type: 'table', data: { rows } };
 		}
 		return null;
 	}
@@ -805,6 +897,21 @@
 			editor.focus();
 			return;
 		}
+		if (act === 'add-row') {
+			const table = w.querySelector(':scope > table') as HTMLTableElement | null;
+			if (!table) return;
+			const cols = table.rows[0]?.cells.length ?? 2;
+			table.appendChild(tableRowEl(Math.min(cols, 6)));
+			widgetRev += 1;
+			return;
+		}
+		if (act === 'add-col') {
+			const table = w.querySelector(':scope > table') as HTMLTableElement | null;
+			if (!table || (table.rows[0]?.cells.length ?? 0) >= 6) return;
+			for (const tr of [...table.rows]) tr.appendChild(tableCell());
+			widgetRev += 1;
+			return;
+		}
 		if (act === 'add-opt') {
 			const rows = w.querySelectorAll(':scope > .w-opt');
 			if (rows.length >= 8) return;
@@ -861,6 +968,20 @@
 		syncFromDom();
 		refreshFmt();
 	}
+	// Propósito: aplica la familia al tramo seleccionado (tramo con fuente).
+	const applyFont = (id: string): void => {
+		if (!editor || inWidget()) return;
+		editor.focus();
+		try {
+			document.execCommand('styleWithCSS', false);
+			const fam = fontProbeOf(id);
+			document.execCommand('fontName', false, id === 'base' ? 'inherit' : fam);
+		} catch {
+			// Sin fuente: el texto plano igual se guarda.
+		}
+		syncFromDom();
+		refreshFmt();
+	};
 	// Qué formato está activo bajo el cursor (para pintar los botones).
 	type FmtState = { bold: boolean; italic: boolean; h1: boolean; h2: boolean; ul: boolean; ol: boolean };
 	let fmt: FmtState = $state({ bold: false, italic: false, h1: false, h2: false, ul: false, ol: false });
@@ -1137,8 +1258,8 @@
 
 	// Propósito: precarga el composer con la posta a editar.
 	const precargar = (p: Post) => {
-		const living = (p.doc ?? []).filter((b) => b.type === 'poll' || b.type === 'item' || b.type === 'link' || b.type === 'image');
-		body = docToRichText((p.doc ?? []).filter((b) => b.type !== 'poll' && b.type !== 'item' && b.type !== 'link' && b.type !== 'image'));
+		const living = (p.doc ?? []).filter((b) => b.type === 'poll' || b.type === 'item' || b.type === 'link' || b.type === 'image' || b.type === 'table');
+		body = docToRichText((p.doc ?? []).filter((b) => b.type !== 'poll' && b.type !== 'item' && b.type !== 'link' && b.type !== 'image' && b.type !== 'table'));
 		pendingWidgets = [...living];
 		const v = (p.visibilidad as VisibilidadPosta) ?? 'publica';
 		visibilidad = esVisibilidad(v) ? v : 'publica';
@@ -1407,6 +1528,15 @@
 				onclick={() => rich('italic')} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {fmt.italic ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
 					<Icon name="Italic" tamano={20} decorativo />
 				</button>
+				<select
+					aria-label="Fuente"
+				title="Fuente"
+				class="h-11 max-w-24 cursor-pointer bg-paper px-1 text-ink-900"
+				onmousedown={(e) => e.preventDefault()}
+					onchange={(e) => applyFont((e.currentTarget as HTMLSelectElement | null)?.value ?? 'base')}
+				>
+					{#each FONT_LIST as f}<option value={f.id}>{f.label}</option>{/each}
+				</select>
 				<button type="button" title="Título" aria-label="Título" aria-pressed={fmt.h1} onmousedown={(e) => e.preventDefault()}
 				onclick={() => toggleBlock('h1')} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {fmt.h1 ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
 					<Icon name="Heading1" tamano={20} decorativo />
@@ -1459,6 +1589,10 @@
 						<Icon name="Banknote" tamano={20} decorativo />
 					</button>
 				{/if}
+				<button type="button" title="Tabla" aria-label="Agregar tabla" onmousedown={(e) => e.preventDefault()}
+				onclick={() => insertTable()} class="flex h-11 w-11 items-center justify-center text-ink-900 transition-all active:scale-90">
+					<Icon name="Table" tamano={20} decorativo />
+				</button>
 				<button type="button" title="Encuesta" aria-label="Agregar encuesta" onmousedown={(e) => e.preventDefault()}
 				onclick={() => insertPoll()} class="flex h-11 w-11 items-center justify-center text-ink-900 transition-all active:scale-90">
 					<Icon name="ChartColumn" tamano={20} decorativo />
@@ -1691,6 +1825,21 @@
 		display: block;
 		width: 100%;
 		margin-bottom: 0.5rem;
+	}
+	.rich :global(.w-table), .rich :global(.rich-table) {
+		width: 100%;
+		border-collapse: collapse;
+		margin-bottom: 0.5rem;
+		font-size: 0.875rem;
+	}
+	.rich :global(.w-table td), .rich :global(.rich-table td) {
+		border: 1px solid var(--color-ink-300);
+		padding: 0.25rem 0.5rem;
+		min-width: 3rem;
+	}
+	.rich :global(.w-table td:focus) {
+		outline: 2px solid var(--color-brand);
+		outline-offset: -2px;
 	}
 	.rich :global(.w-prev) {
 		border: 1px solid var(--color-ink-200);

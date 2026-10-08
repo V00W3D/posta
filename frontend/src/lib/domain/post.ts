@@ -280,8 +280,8 @@ export const blockId = (): string => {
  * Parte una línea con marcas de negrita y cursiva en tramos.
  * Puro: sin marcas devuelve un solo tramo de texto.
  */
-export const parseSpans = (line: string): { text: string; bold?: boolean; italic?: boolean }[] => {
-	const out: { text: string; bold?: boolean; italic?: boolean }[] = [];
+export const parseSpans = (line: string): { text: string; bold?: boolean; italic?: boolean; font?: string }[] => {
+	const out: { text: string; bold?: boolean; italic?: boolean; font?: string }[] = [];
 	const rx = /\*([^*\n]+)\*|_([^_\n]+)_/g;
 	let last = 0;
 	let m: RegExpExecArray | null;
@@ -292,6 +292,27 @@ export const parseSpans = (line: string): { text: string; bold?: boolean; italic
 		last = m.index + m[0].length;
 	}
 	if (last < line.length) out.push({ text: line.slice(last) });
+	return out.filter((s) => s.text.length > 0);
+}
+
+/** Etiqueta interna de fuente: <f:id>texto</f> (el id se valida al renderizar). */
+const FONT_RE = /<f:([a-z]+)>(.+?)<\/f>/g;
+
+/**
+ * Parte una línea con marcas de negrita, cursiva y fuente en tramos.
+ * Puro: sin marcas devuelve un solo tramo de texto.
+ */
+export const parseSpansFull = (line: string): { text: string; bold?: boolean; italic?: boolean; font?: string }[] => {
+	const out: { text: string; bold?: boolean; italic?: boolean; font?: string }[] = [];
+	let last = 0;
+	let m: RegExpExecArray | null;
+	FONT_RE.lastIndex = 0;
+	while ((m = FONT_RE.exec(line)) !== null) {
+		if (m.index > last) out.push(...parseSpans(line.slice(last, m.index)));
+		for (const s of parseSpans(m[2]!)) out.push({ ...s, font: m[1] });
+		last = m.index + m[0].length;
+	}
+	if (last < line.length) out.push(...parseSpans(line.slice(last)));
 	return out.filter((s) => s.text.length > 0);
 }
 
@@ -310,33 +331,49 @@ export const parseRichText = (text: string, photos: string[] = []): DocBlock[] =
 		pendingList = null;
 	};
 	const ORDERED_RE = /^\d+\. /;
+	const tableRows: string[][] = [];
+	const flushTable = (): void => {
+		if (tableRows.length > 0) blocks.push({ id: blockId(), type: 'table', data: { rows: tableRows.map((r) => [...r]) } });
+		tableRows.length = 0;
+	};
 	for (const raw of text.split('\n')) {
 		const line = raw.trim();
 		if (line.startsWith('# ')) {
 			flushList();
+			flushTable();
 			blocks.push({ id: blockId(), type: 'heading', data: { text: line.slice(2).trim() } });
 		} else if (line.startsWith('## ')) {
 			flushList();
+			flushTable();
 			blocks.push({ id: blockId(), type: 'subheading', data: { text: line.slice(3).trim() } });
 		} else if (line.startsWith('> ')) {
 			flushList();
+			flushTable();
 			blocks.push({ id: blockId(), type: 'quote', data: { text: line.slice(2).trim() } });
 		} else if (line.startsWith('- ') || line.startsWith('• ')) {
 			if (pendingList === 'ol') flushList();
+			flushTable();
 			listItems.push(line.slice(2).trim());
 			pendingList = 'ul';
 		} else if (ORDERED_RE.test(line)) {
 			if (pendingList === 'ul') flushList();
+			flushTable();
 			listItems.push(line.replace(ORDERED_RE, '').trim());
 			pendingList = 'ol';
 		} else if (line.length === 0) {
 			flushList();
+			flushTable();
+		} else if (line.startsWith('|') && line.endsWith('|') && line.length > 2) {
+			flushList();
+			tableRows.push(line.slice(1, -1).split('|').map((c) => c.trim()));
 		} else {
 			if (pendingList) flushList();
-			blocks.push({ id: blockId(), type: 'text', data: { spans: parseSpans(raw.trim()) } });
+			flushTable();
+			blocks.push({ id: blockId(), type: 'text', data: { spans: parseSpansFull(raw.trim()) } });
 		}
 	}
 	flushList();
+	flushTable();
 	for (const url of photos) blocks.push({ id: blockId(), type: 'image', data: { url } });
 	return blocks;
 }
@@ -347,8 +384,13 @@ export const parseRichText = (text: string, photos: string[] = []): DocBlock[] =
  */
 export const docToRichText = (doc: DocBlock[]): string => {
 	const lines: string[] = [];
-	const flat = (spans: { text: string; bold?: boolean; italic?: boolean }[]): string => {
-		return spans.map((s) => (s.bold ? `*${s.text}*` : s.italic ? `_${s.text}_` : s.text)).join('');
+	const flat = (spans: { text: string; bold?: boolean; italic?: boolean; font?: string }[]): string => {
+		return spans
+			.map((s) => {
+				const t = s.bold ? `*${s.text}*` : s.italic ? `_${s.text}_` : s.text;
+				return s.font ? `<f:${s.font}>${t}</f>` : t;
+			})
+			.join('');
 	};
 	for (const b of doc) {
 		if (b.type === 'heading') lines.push(`# ${b.data.text}`);
@@ -358,6 +400,7 @@ export const docToRichText = (doc: DocBlock[]): string => {
 			if (b.data.ordered) b.data.items.forEach((it, i) => lines.push(`${i + 1}. ${it}`));
 			else for (const it of b.data.items) lines.push(`- ${it}`);
 		else if (b.type === 'quote') lines.push(`> ${b.data.text}`);
+		else if (b.type === 'table') for (const r of b.data.rows) lines.push(`| ${r.join(' | ')} |`);
 	}
 	return lines.join('\n');
 }
