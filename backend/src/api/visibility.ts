@@ -34,6 +34,34 @@ import { links } from '../schema/social.ts';
 
 // Fragmento SQL para listados sobre posts + autor (users) + grupo.
 // Uso: .where(and(vigente(), visiblePara(visor))) — no comparar visibilidad fuera de acá.
+// One row per post level: which relationship grants visibility (K=1 for levels).
+// WIRE: tipo/estado replicate vinculos literals; keep in sync with the schema.
+/** One rule per post level: the tie (or condition) that grants visibility. */
+export const LEVEL_RULES: Record<string, { tie?: { type: string; status?: string }; member?: boolean; ocultos?: boolean; selfOnly?: boolean; publicOnly?: boolean }> = {
+	publica: { publicOnly: true },
+	seguidores: { tie: { type: 'sigue', status: 'aceptado' } },
+	cercanos: { tie: { type: 'cercano' } },
+	grupo: { member: true },
+	personalizada: { tie: { type: 'sigue', status: 'aceptado' }, ocultos: true },
+	solo_yo: { selfOnly: true },
+	amigos: { tie: { type: 'amistad', status: 'aceptado' } },
+	mejores: { tie: { type: 'mejor', status: 'aceptado' } },
+	pareja: { tie: { type: 'pareja', status: 'aceptado' } },
+};
+
+/** EXISTS fragment for one tie need (viewer holds the tie toward the author). */
+const tieExists = (v: SQL, tie: { type: string; status?: string }): SQL => {
+	const status = tie.status ? sql` AND "vinculos"."estado" = ${tie.status}` : sql``;
+	return sql`EXISTS (SELECT 1 FROM "vinculos" WHERE "vinculos"."origen_id" = ${v} AND "vinculos"."destino_id" = "postas"."author_id" AND "vinculos"."tipo" = ${tie.type}${status})`;
+};
+
+/** EXISTS fragment for group membership of the viewer in the post group. */
+const memberExists = (v: SQL): SQL => {
+	return sql`EXISTS (SELECT 1 FROM "grupo_miembros" WHERE "grupo_miembros"."grupo_id" = "postas"."grupo_id" AND "grupo_miembros"."user_id" = ${v} AND "grupo_miembros"."estado" = 'activo')`;
+};
+
+// Fragmento SQL para listados sobre posts + autor (users) + grupo.
+// Uso: .where(and(vigente(), visiblePara(visor))) — no comparar visibilidad fuera de acá.
 /**
  * Fragmento SQL de visibilidad para listados (lo invisible no sale).
  * @param viewer Visor (id, objeto o null anónimo). @returns Fragmento SQL para el WHERE.
@@ -46,19 +74,24 @@ export const visibleTo = (viewer: Viewer | string | null): SQL => {
 		return sql`("postas"."visibilidad" = 'publica' AND COALESCE("users"."visibilidad",'publico') = 'publico' AND ("postas"."grupo_id" IS NULL OR COALESCE("grupos"."visibilidad",'publico') = 'publico'))`;
 	}
 	const v = sql`${id}::uuid`;
-	return sql`(
-		"postas"."author_id" = ${v}
-		OR "postas"."visibilidad" = 'publica' AND COALESCE("users"."visibilidad",'publico') = 'publico' AND ("postas"."grupo_id" IS NULL OR COALESCE("grupos"."visibilidad",'publico') = 'publico')
-		OR "postas"."visibilidad" = 'solo_yo' AND "postas"."author_id" = ${v}
-		OR "postas"."visibilidad" = 'seguidores' AND EXISTS (SELECT 1 FROM "vinculos" WHERE "vinculos"."origen_id" = ${v} AND "vinculos"."destino_id" = "postas"."author_id" AND "vinculos"."tipo" = 'sigue' AND "vinculos"."estado" = 'aceptado')
-		OR "postas"."visibilidad" = 'cercanos' AND EXISTS (SELECT 1 FROM "vinculos" WHERE "vinculos"."origen_id" = ${v} AND "vinculos"."destino_id" = "postas"."author_id" AND "vinculos"."tipo" = 'cercano')
-		OR "postas"."visibilidad" = 'grupo' AND "postas"."grupo_id" IS NOT NULL AND EXISTS (SELECT 1 FROM "grupo_miembros" WHERE "grupo_miembros"."grupo_id" = "postas"."grupo_id" AND "grupo_miembros"."user_id" = ${v} AND "grupo_miembros"."estado" = 'activo')
-		OR "postas"."visibilidad" = 'personalizada' AND EXISTS (SELECT 1 FROM "vinculos" WHERE "vinculos"."origen_id" = ${v} AND "vinculos"."destino_id" = "postas"."author_id" AND "vinculos"."tipo" = 'sigue' AND "vinculos"."estado" = 'aceptado') AND NOT EXISTS (SELECT 1 FROM "post_ocultos" WHERE "post_ocultos"."post_id" = "postas"."id" AND "post_ocultos"."user_id" = ${v})
-		OR "postas"."visibilidad" = 'amigos' AND EXISTS (SELECT 1 FROM "vinculos" WHERE "vinculos"."origen_id" = ${v} AND "vinculos"."destino_id" = "postas"."author_id" AND "vinculos"."tipo" = 'amistad' AND "vinculos"."estado" = 'aceptado')
-		OR "postas"."visibilidad" = 'mejores' AND EXISTS (SELECT 1 FROM "vinculos" WHERE "vinculos"."origen_id" = ${v} AND "vinculos"."destino_id" = "postas"."author_id" AND "vinculos"."tipo" = 'mejor' AND "vinculos"."estado" = 'aceptado')
-		OR "postas"."visibilidad" = 'pareja' AND EXISTS (SELECT 1 FROM "vinculos" WHERE "vinculos"."origen_id" = ${v} AND "vinculos"."destino_id" = "postas"."author_id" AND "vinculos"."tipo" = 'pareja' AND "vinculos"."estado" = 'aceptado')
-	)`;
-}
+	const follower = tieExists(v, { type: 'sigue', status: 'aceptado' });
+	const member = memberExists(v);
+	const self = sql`"postas"."author_id" = ${v}`;
+	// Publica: perfil abierto (o seguidor) y grupo abierto (o miembro); igual que puedeVer.
+	const publica = sql`("postas"."visibilidad" = 'publica' AND (COALESCE("users"."visibilidad",'publico') = 'publico' OR ${follower}) AND ("postas"."grupo_id" IS NULL OR COALESCE("grupos"."visibilidad",'publico') = 'publico' OR ${member}))`;
+	const byLevel: Record<string, SQL> = {
+		seguidores: tieExists(v, LEVEL_RULES['seguidores'].tie!),
+		cercanos: tieExists(v, LEVEL_RULES['cercanos'].tie!),
+		grupo: sql`("postas"."grupo_id" IS NOT NULL AND ${member})`,
+		personalizada: sql`(${tieExists(v, LEVEL_RULES['personalizada'].tie!)} AND NOT EXISTS (SELECT 1 FROM "post_ocultos" WHERE "post_ocultos"."post_id" = "postas"."id" AND "post_ocultos"."user_id" = ${v}))`,
+		amigos: tieExists(v, LEVEL_RULES['amigos'].tie!),
+		mejores: tieExists(v, LEVEL_RULES['mejores'].tie!),
+		pareja: tieExists(v, LEVEL_RULES['pareja'].tie!),
+	};
+	const conds: SQL[] = [self, publica];
+	for (const [level, cond] of Object.entries(byLevel)) conds.push(sql`"postas"."visibilidad" = ${level} AND ${cond}`);
+	return sql`(${sql.join(conds, sql` OR `)})`;
+};
 
 // Chequeo unitario para un recurso ya cargado (detalle, perfil, notificación).
 // recurso: { authorId, visibilidad, grupoId?, autorVisibilidad?, grupoVisibilidad?, esMiembro?, postId? }
@@ -125,55 +158,43 @@ export const canSee = async (
 			.limit(1);
 		return !rows[0];
 	}
-	if (visibilidad === 'seguidores') return await isFollower(id, resource.authorId);
-	if (visibilidad === 'cercanos') return await isClose(id, resource.authorId);
-	if (visibilidad === 'amigos') return await isBond(id, resource.authorId, 'amistad');
-	if (visibilidad === 'mejores') return await isBond(id, resource.authorId, 'mejor');
-	if (visibilidad === 'pareja') return await isBond(id, resource.authorId, 'pareja');
+	const rule = LEVEL_RULES[visibilidad];
+	if (rule?.tie) return await hasTie(id, resource.authorId, rule.tie.type, rule.tie.status);
 	return false;
 }
+
+/** Single tie check behind every level rule (follower, close, bond). */
+export const hasTie = async (viewerId: string, authorId: string, type: string, status?: string): Promise<boolean> => {
+	if (viewerId === authorId) return true;
+	const conds = [eq(links.originId, viewerId), eq(links.destinationId, authorId), eq(links.type, type)];
+	if (status) conds.push(eq(links.status, status));
+	const rows = await orm().select({ id: links.id }).from(links).where(and(...conds)).limit(1);
+	return Boolean(rows[0]);
+};
 
 /**
  * Dice si el visor sigue al autor (vínculo sigue aceptado).
  * @param viewerId Id del visor. @param authorId Id del autor. @returns True si lo sigue (o es él mismo).
  */
 export const isFollower = async (viewerId: string, authorId: string): Promise<boolean> => {
-	if (viewerId === authorId) return true;
-	const rows = await orm()
-		.select({ id: links.id })
-		.from(links)
-		.where(and(eq(links.originId, viewerId), eq(links.destinationId, authorId), eq(links.type, 'sigue'), eq(links.status, 'aceptado')))
-		.limit(1);
-	return Boolean(rows[0]);
-}
+	return await hasTie(viewerId, authorId, 'sigue', 'aceptado');
+};
 
 /**
  * Dice si el visor tiene un lazo aceptado hacia el autor (amistad, mejor o pareja).
  * @param viewerId Id del visor. @param authorId Id del autor. @param bond Lazo (amistad, mejor o pareja). @returns True si el lazo está aceptado (o es él mismo).
  */
 export const isBond = async (viewerId: string, authorId: string, bond: 'amistad' | 'mejor' | 'pareja'): Promise<boolean> => {
-	if (viewerId === authorId) return true;
-	const rows = await orm()
-		.select({ id: links.id })
-		.from(links)
-		.where(and(eq(links.originId, viewerId), eq(links.destinationId, authorId), eq(links.type, bond), eq(links.status, 'aceptado')))
-		.limit(1);
-	return Boolean(rows[0]);
-}
+	return await hasTie(viewerId, authorId, bond, 'aceptado');
+};
 
 /**
  * Dice si el visor es cercano del autor (vínculo cercano).
  * @param viewerId Id del visor. @param authorId Id del autor. @returns True si es cercano (o él mismo).
  */
 export const isClose = async (viewerId: string, authorId: string): Promise<boolean> => {
-	if (viewerId === authorId) return true;
-	const rows = await orm()
-		.select({ id: links.id })
-		.from(links)
-		.where(and(eq(links.originId, viewerId), eq(links.destinationId, authorId), eq(links.type, 'cercano')))
-		.limit(1);
-	return Boolean(rows[0]);
-}
+	return await hasTie(viewerId, authorId, 'cercano');
+};
 
 // Grupo privado: solo el nivel 'privado' pide solicitud al unirse; el resto
 // entra directo. Centraliza la comparación para que ningún módulo decida
