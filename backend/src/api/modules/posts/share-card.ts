@@ -7,7 +7,7 @@
 import * as v from 'valibot';
 import { isPublicPost } from '../../visibility.ts';
 import { extractText, imageUrls, type Doc } from '../../../contracts/doc.ts';
-import { postDetailById } from './common.ts';
+import { postDetailById } from './feed-rows.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

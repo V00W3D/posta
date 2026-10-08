@@ -6,7 +6,8 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { optionalUser } from '../../middleware/auth.ts';
-import { countsMessage, messageVisible, mineMessage, postDetailById, hasRole } from './common.ts';
+import { countsMessage, messageVisible, mineMessage, hasRole } from './message-react.ts';
+import { postDetailById } from './feed-rows.ts';
 import { orm } from '../../../db.ts';
 import { and, eq } from 'drizzle-orm';
 import { messageReactions, users } from '../../../schema.ts';

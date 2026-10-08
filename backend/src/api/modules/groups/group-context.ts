@@ -6,7 +6,7 @@
 import { and, eq } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
 import { groupMembers, groups, roles, users } from '../../../schema.ts';
-import { activeGroupId, canActAs } from './common.ts';
+import { activeGroupId, canActAs } from './group-membership.ts';
 
 /** Admin role of a user (true only for site admins). */
 export type GroupContext = {

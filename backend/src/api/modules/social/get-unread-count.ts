@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { requireSession } from '../../middleware/auth.ts';
-import { countUnread } from './common.ts';
+import { countUnread } from './notifications-svc.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

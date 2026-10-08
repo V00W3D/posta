@@ -14,7 +14,7 @@ import { users } from '../../../schema.ts';
 import { PasswordSchema, EmailSchema } from '../../../contracts/index.ts';
 import { enforceOrigin, ipOf } from '../../middleware/auth.ts';
 import { recordAsync, limit } from '../../middleware/limits.ts';
-import { searchLong, consume, emit, revokeUser } from './common.ts';
+import { searchLong, consume, emit, revokeUser } from './tokens.ts';
 import { notify } from '../../notify/channel.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
 import type { Context } from 'hono';

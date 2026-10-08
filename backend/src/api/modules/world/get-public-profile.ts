@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { UsernameSchema } from '../../../contracts/index.ts';
 import { optionalUser } from '../../middleware/auth.ts';
-import { publicProfileOf } from './common.ts';
+import { publicProfileOf } from './public-profile.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';

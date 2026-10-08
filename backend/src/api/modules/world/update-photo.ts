@@ -9,7 +9,7 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
-import { photoDef, runSaveField } from './common.ts';
+import { photoDef, runSaveField } from './profile-fields.ts';
 
 const PhotoBody = v.object({ foto_url: v.optional(v.unknown(), null) });
 

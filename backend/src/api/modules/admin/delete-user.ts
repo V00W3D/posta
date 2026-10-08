@@ -6,8 +6,8 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, ipOf, requireRole } from '../../middleware/auth.ts';
-import { deactivateUser } from './common.ts';
-import { audit } from './common.ts';
+import { deactivateUser } from './users-admin.ts';
+import { audit } from './audit.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

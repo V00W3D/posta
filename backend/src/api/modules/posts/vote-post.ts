@@ -8,7 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { and, eq, sql } from 'drizzle-orm';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
-import { activePostById } from './common.ts';
+import { activePostById } from './feed-rows.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import { orm } from '../../../db.ts';
@@ -96,7 +96,7 @@ const assertVisible = async (me: string, post: { author_id: string } & Record<st
 	});
 	if (!ok) throw new HTTPException(404, { message: 'No encontrado' });
 	if (post.author_id !== me) {
-		const { blockedBetween } = await import('../social/common.ts');
+		const { blockedBetween } = await import('../social/blocks.ts');
 		if (await blockedBetween(me, post.author_id)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
 };

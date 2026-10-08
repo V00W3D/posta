@@ -68,7 +68,7 @@ export const notify = async (inp: NotifyInput): Promise<{ id: string } | null> =
 	// PRIV-01: no avisar sobre posts que el destinatario no puede ver.
 	if (inp.objectType === 'posta' && inp.objectId) {
 		try {
-			const { postDetailById } = await import('../posts/common.ts');
+			const { postDetailById } = await import('../posts/feed-rows.ts');
 			const { canSee } = await import('../../visibility.ts');
 			const r = await postDetailById(inp.objectId);
 			if (!r) return null;

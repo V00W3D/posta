@@ -13,7 +13,7 @@ import { orm } from '../../db.ts';
 import { roles, users } from '../../schema.ts';
 import { loadConfig, allowedOrigin } from '../../env.ts';
 import { env } from '../../env.ts';
-import { searchRawSession, markSeen, validInFamily, rotateSession, revokeFamily, nowMs, ROTATION_SECS, GRACE_SECS } from '../modules/auth/common.ts';
+import { searchRawSession, markSeen, validInFamily, rotateSession, revokeFamily, nowMs, ROTATION_SECS, GRACE_SECS } from '../modules/auth/tokens.ts';
 
 /** Usuario autenticado de la sesión (ids de usuario, sesión y familia). */
 export type AuthUser = {

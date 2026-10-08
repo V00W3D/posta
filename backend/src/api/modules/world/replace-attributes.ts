@@ -7,7 +7,7 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { isFieldError } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
-import { replaceAttributeSet } from './common.ts';
+import { replaceAttributeSet } from './attributes.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

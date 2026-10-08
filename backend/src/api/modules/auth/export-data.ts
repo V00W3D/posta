@@ -16,7 +16,7 @@ import {
 	users,
 	links
 } from '../../../schema.ts';
-import { searchLong, consume, emit } from './common.ts';
+import { searchLong, consume, emit } from './tokens.ts';
 
 const DAY_SECS = 24 * 60 * 60;
 
@@ -67,7 +67,7 @@ export const requestDataCopy = async (userId: string, password: string): Promise
 	// PRIV-05 paso 2 del flujo: la copia queda lista al momento y se avisa
 	// en la bandeja propia (best-effort: si el aviso falla, el enlace vale igual).
 	try {
-		const { notify } = await import('../social/common.ts');
+		const { notify } = await import('../social/notifications-svc.ts');
 		await notify({ destinatario: userId, type: 'datos_listos' });
 	} catch { /* el enlace ya quedó */ }
 	return { token: issued.raw, expiresInSecs: DAY_SECS };

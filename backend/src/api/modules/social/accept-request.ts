@@ -7,7 +7,7 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { UsernameSchema } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
-import { acceptFollowRequest } from './common.ts';
+import { acceptFollowRequest } from './follow-requests.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';

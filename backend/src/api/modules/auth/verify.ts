@@ -12,14 +12,7 @@ import { orm } from '../../../db.ts';
 import { tokens, users } from '../../../schema.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { recordAsync, clearAsync, limit } from '../../middleware/limits.ts';
-import {
-	searchCode,
-	consume,
-	emit,
-	code6,
-	mask,
-	type TokenKind
-} from './common.ts';
+import { searchCode, consume, emit, code6, mask, type TokenKind } from './tokens.ts';
 import { notify } from '../../notify/channel.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

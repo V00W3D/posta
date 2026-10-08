@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { requireRole } from '../../middleware/auth.ts';
-import { listReportRows } from '../posts/common.ts';
+import { listReportRows } from '../posts/reports.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import type { OffsetPage } from '../../contract.ts';

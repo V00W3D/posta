@@ -8,7 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { UsernameSchema } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
-import { vincular } from './common.ts';
+import { vincular } from './ties.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';

@@ -9,7 +9,7 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
-import { runUpsert } from './common.ts';
+import { runUpsert } from './profile-fields.ts';
 
 const AttrKeyParams = v.object({ clave: v.pipe(v.string(), v.minLength(1, 'clave: requerida')) });
 const AttrOneBody = v.object({ valor: v.unknown(), visible: v.optional(v.unknown()) });

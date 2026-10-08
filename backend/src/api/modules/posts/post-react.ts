@@ -74,7 +74,7 @@ export const interact = async (
 		.values({ postId, userId, type, amount: amountFor(type, monto) } as never)
 		.onConflictDoNothing();
 	try {
-		const { touchPost } = await import('./juicio.ts');
+		const { touchPost } = await import('./post-judge.ts');
 		await touchPost(postId);
 	} catch { /* el juicio no rompe la interacción */ }
 	return true;
@@ -94,7 +94,7 @@ export const uninteract = async (
 	type: InteractionType
 ): Promise<void> => {
 	try {
-		const { touchPost } = await import('./juicio.ts');
+		const { touchPost } = await import('./post-judge.ts');
 		await touchPost(postId);
 	} catch { /* el juicio no rompe la interacción */ }
 	await orm()

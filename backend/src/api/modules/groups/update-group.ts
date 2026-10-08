@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
-import { editGroup, groupIdBySlug, publicGroup, canEditGroup } from './common.ts';
+import { editGroup, groupIdBySlug, publicGroup, canEditGroup } from './group-crud.ts';
 import { isAdmin } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

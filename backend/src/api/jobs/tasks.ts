@@ -8,8 +8,8 @@ import { unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { orm, type Db } from '../../db.ts';
 import { media, notifications, posts, tokens, users } from '../../schema.ts';
-import { cleanTokens as cleanTokensBase } from '../modules/auth/common.ts';
-import { cleanAudit as cleanAuditBase } from '../modules/admin/common.ts';
+import { cleanTokens as cleanTokensBase } from '../modules/auth/tokens.ts';
+import { cleanAudit as cleanAuditBase } from '../modules/admin/audit.ts';
 import { MEDIA_DIR } from '../modules/media/common.ts';
 import { log } from '../../api/telemetry.ts';
 

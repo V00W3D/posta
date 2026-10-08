@@ -12,7 +12,7 @@ import {
 	postMessages
 } from "../../../schema.ts";
 import { fetchSettings } from "../auth/settings.ts";
-import { touchChat } from "../posts/juicio.ts";
+import { touchChat } from '../posts/chat-judge.ts';
 
 /** Señales del hilo para la UI: alerta vigente, acuerdos y extracto. */
 export type ChatSignals = { alert: string | null; deals: string[]; total: number; since: string | null };

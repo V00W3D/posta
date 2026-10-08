@@ -9,7 +9,7 @@ import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
 import { groupMembers } from '../../../schema.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
-import { deactivateGroup, groupIdBySlug } from './common.ts';
+import { deactivateGroup, groupIdBySlug } from './group-crud.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

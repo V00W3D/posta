@@ -6,7 +6,7 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
 import { userAttributes } from '../../../schema.ts';
-import type { Attribute } from '../world/common.ts';
+import { type Attribute } from '../world/attributes.ts';
 
 /** Atributos visibles por grupo (dueño → lista). */
 export const visibleAttributesByGroup = async (groupIds: string[]): Promise<Map<string, Attribute[]>> => {

@@ -9,7 +9,7 @@ import { requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
-import { photoDef, runReadField } from './common.ts';
+import { photoDef, runReadField } from './profile-fields.ts';
 
 /**
  * The contract removes all doubt: session read of the owner photo.

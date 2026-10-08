@@ -29,7 +29,7 @@ export const messageVisible = async (id: string) => {
 /** Agrega reacción a un mensaje (idempotente: true si se creó). */
 export const reactMessage = async (userId: string, messageId: string, emoji: string): Promise<boolean> => {
 	try {
-		const { touchMessagePost } = await import('./juicio.ts');
+		const { touchMessagePost } = await import('./post-judge.ts');
 		await touchMessagePost(messageId);
 	} catch { /* el juicio no rompe la reacción */ }
 	try {
@@ -43,7 +43,7 @@ export const reactMessage = async (userId: string, messageId: string, emoji: str
 /** Quita reacción a un mensaje (idempotente). */
 export const unreactMessage = async (userId: string, messageId: string, emoji: string): Promise<void> => {
 	try {
-		const { touchMessagePost } = await import('./juicio.ts');
+		const { touchMessagePost } = await import('./post-judge.ts');
 		await touchMessagePost(messageId);
 	} catch { /* el juicio no rompe la reacción */ }
 	await orm()

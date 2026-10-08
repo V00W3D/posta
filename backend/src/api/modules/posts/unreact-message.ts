@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Re-exportar el contrato y la app de la fábrica con el servicio de mensaje.
 // MAIN OPERATION: Ninguna; todo lo arma makeUnreact.
 
-import { unreactMessage } from './common.ts';
+import { unreactMessage } from './message-react.ts';
 import { makeUnreact } from './make-unreact.ts';
 
 const { Contract: UnreactMessageContract, app: unreactMessageEndpoint } = makeUnreact({

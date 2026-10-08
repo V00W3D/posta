@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { UsernameSchema } from '../../../contracts/index.ts';
-import { publicAttributes } from './common.ts';
+import { publicAttributes } from './attributes.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

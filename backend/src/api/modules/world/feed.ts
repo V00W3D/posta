@@ -4,7 +4,7 @@
 // MAIN OPERATION: feed is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { searchPosts } from '../posts/common.ts';
+import { searchPosts } from '../posts/feed-search.ts';
 import { optionalUser } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract, OffsetPage } from '../../contract.ts';

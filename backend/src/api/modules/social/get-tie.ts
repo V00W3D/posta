@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { UsernameSchema } from '../../../contracts/index.ts';
 import { optionalUser } from '../../middleware/auth.ts';
-import { followState } from './common.ts';
+import { followState } from './bonds-svc.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

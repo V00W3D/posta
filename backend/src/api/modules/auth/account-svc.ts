@@ -8,7 +8,8 @@ import { log } from '../../../api/telemetry.ts';
 import { and, eq, sql } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema.ts';
-import { searchCode, consume, emit, revokeAllExcept, revokeUser, code6, mask } from './common.ts';
+import { searchCode, consume, emit, revokeUser, code6, mask } from './tokens.ts';
+import { revokeAllExcept } from './session-svc.ts';
 
 const EMAIL_CHANGE_SECS = 900;
 const PHONE_CHANGE_SECS = 900;

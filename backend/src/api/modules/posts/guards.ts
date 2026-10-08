@@ -51,7 +51,7 @@ export const requireAuthorOrGroupRole = () => {
 			return;
 		}
 		if (f.groupId) {
-			const { canActAs } = await import('../groups/common.ts');
+			const { canActAs } = await import('../groups/group-membership.ts');
 			const { userIsAdmin } = await import('../../middleware/auth.ts');
 			const isAdmin = await userIsAdmin(me.userId).catch(() => false);
 			if (await canActAs(me.userId, f.groupId, 'publicar', isAdmin)) {

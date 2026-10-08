@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { SEARCH_LIMITS } from '../../../contracts/index.ts';
 import { requireRole } from '../../middleware/auth.ts';
-import { listUsersAdmin } from './common.ts';
+import { listUsersAdmin } from './users-admin.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import type { OffsetPage } from '../../contract.ts';

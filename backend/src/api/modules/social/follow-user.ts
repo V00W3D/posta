@@ -11,7 +11,9 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema.ts';
-import { followState, notify, vincular } from './common.ts';
+import { followState } from './bonds-svc.ts';
+import { notify } from './notifications-svc.ts';
+import { vincular } from './ties.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

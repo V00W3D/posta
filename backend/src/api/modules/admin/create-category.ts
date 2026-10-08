@@ -6,9 +6,9 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, ipOf, requireRole } from '../../middleware/auth.ts';
-import { NewCategoryInput } from './common.ts';
-import { createCategoryRecord } from './common.ts';
-import { audit } from './common.ts';
+import { NewCategoryInput } from './users-admin.ts';
+import { createCategoryRecord } from './moderation.ts';
+import { audit } from './audit.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

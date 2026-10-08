@@ -8,7 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { UsernameSchema } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
-import { requestBond, dropBond, type BondKind } from './common.ts';
+import { requestBond, dropBond, type BondKind } from './bonds-svc.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

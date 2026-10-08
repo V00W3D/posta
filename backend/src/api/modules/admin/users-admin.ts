@@ -9,7 +9,7 @@ import * as v from 'valibot';
 import { orm } from '../../../db.ts';
 import { roles, users } from '../../../schema.ts';
 import { ROLE } from '../../../contracts/index.ts';
-import { revokeUser } from '../auth/common.ts';
+import { revokeUser } from '../auth/tokens.ts';
 
 /** Entrada para cambiar el rol de un usuario (`admin` o `user`). */
 export const ChangeRoleInput = v.object({

@@ -7,14 +7,9 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
-import {
-	respond,
-	isResponseAmount,
-	isResponseType,
-	isCategoryVerb,
-	RESPONSE_TYPES
-} from './common.ts';
-import { activePostById } from './common.ts';
+import { respond } from './post-react.ts';
+import { isResponseAmount, isResponseType, isCategoryVerb, RESPONSE_TYPES } from '../../../contracts/index.ts';
+import { activePostById } from './feed-rows.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -77,14 +72,14 @@ export const joinPost = defineEndpoint(JoinPostContract, async (ctx) => {
 		throw new HTTPException(400, { message: 'Datos inválidos: monto solo vale con ofrecer' });
 	if (!isResponseAmount(monto))
 		throw new HTTPException(400, { message: 'Datos inválidos: monto decimal positivo de hasta 2 decimales' });
-	const { blockedBetween } = await import('../social/common.ts');
+	const { blockedBetween } = await import('../social/blocks.ts');
 	if (activa.author_id !== me && (await blockedBetween(me, activa.author_id)))
 		throw new HTTPException(404, { message: 'No encontrado' });
 	const id = String(ctx.params['id']);
 	const nuevo = await respond(me, id, type, monto);
 	if (nuevo && activa.author_id !== me) {
 		try {
-			const { notify } = await import('../social/common.ts');
+			const { notify } = await import('../social/notifications-svc.ts');
 			await notify({
 				destinatario: activa.author_id,
 				type: 'adhesion',

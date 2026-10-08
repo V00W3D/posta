@@ -6,7 +6,9 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { optionalUser } from '../../middleware/auth.ts';
-import { postDetailById, reactCounts, mineReacts, reactorsOf, hasRole } from './common.ts';
+import { postDetailById } from './feed-rows.ts';
+import { reactCounts, mineReacts, reactorsOf } from './post-react.ts';
+import { hasRole } from './message-react.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

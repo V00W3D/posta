@@ -10,7 +10,7 @@ import { HTTPException } from 'hono/http-exception';
 import { CreatePostInput } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
-import { createPostRow } from './common.ts';
+import { createPostRow } from './post-write.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

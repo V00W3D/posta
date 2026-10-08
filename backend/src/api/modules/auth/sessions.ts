@@ -7,8 +7,8 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession, clearSessionCookie } from '../../middleware/auth.ts';
-import { listSessions as fetchSessions, revokeOtherFamily, revokeAllExcept } from './common.ts';
-import { revokeFamily } from './common.ts';
+import { listSessions as fetchSessions, revokeOtherFamily, revokeAllExcept } from './session-svc.ts';
+import { revokeFamily } from './tokens.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

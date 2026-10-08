@@ -9,8 +9,8 @@ import { log } from '../../../api/telemetry.ts';
 import { orm } from '../../../db.ts';
 import { categories, groups, postMessages, posts, reports, roles, users } from '../../../schema.ts';
 import { CATEGORY_LIMITS, MODERATION_LIMITS } from '../../../contracts/index.ts';
-import { revokeUser } from '../auth/common.ts';
-import type { ReportObject } from '../posts/common.ts';
+import { revokeUser } from '../auth/tokens.ts';
+import { type ReportObject } from '../posts/reports.ts';
 import { audit, type AuditedObject } from './audit.ts';
 
 /** Datos para dar de alta una categoría. */
@@ -267,7 +267,7 @@ export const applyModeration = async (
 	}
 	if (action === 'advertir' || action === 'suspender') {
 		try {
-			const { notify } = await import('../social/common.ts');
+			const { notify } = await import('../social/notifications-svc.ts');
 			await notify({ destinatario: owner, type: 'moderacion', actor: adminId, objectType: objectType, objectId: objectId, agrupaKey: `moderacion:${action}:${owner}` });
 		} catch (e) {
 			log.info(JSON.stringify({ evento: 'notify moderación falló', userId: owner, accion: action, error: String(e) }));

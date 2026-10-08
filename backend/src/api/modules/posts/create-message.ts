@@ -8,7 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { CreateMessageInput } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
-import { createMessageRow } from './common.ts';
+import { createMessageRow } from './message-rows.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

@@ -134,7 +134,7 @@ export const joinGroupMember = async (groupId: string, userId: string, visibilit
 /** Símbolo exportado `requestGroupEntry`. */
 export const requestGroupEntry = async (groupId: string, userId: string): Promise<void> => {
 	if (await rowOf(groupId, userId)) throw new HTTPException(409, { message: 'Ya tenés un vínculo con este grupo' });
-	const { blockedBetween } = await import('../social/common.ts');
+	const { blockedBetween } = await import('../social/blocks.ts');
 	const managers = await orm()
 		.select({ userId: groupMembers.userId })
 		.from(groupMembers)
@@ -159,7 +159,7 @@ export const requestGroupEntry = async (groupId: string, userId: string): Promis
 export const inviteGroupMember = async (groupId: string, username: string, inviterId?: string): Promise<void> => {
 	const uid = await idByUsername(username);
 	if (inviterId && inviterId !== uid) {
-		const { blockedBetween } = await import('../social/common.ts');
+		const { blockedBetween } = await import('../social/blocks.ts');
 		if (await blockedBetween(inviterId, uid)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
 	if (await rowOf(groupId, uid)) throw new HTTPException(409, { message: 'Ya tiene un vínculo con este grupo' });

@@ -4,7 +4,7 @@
 // MAIN OPERATION: listPosts is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { listPostsPage } from './common.ts';
+import { listPostsPage } from './feed-search.ts';
 import { optionalUser } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

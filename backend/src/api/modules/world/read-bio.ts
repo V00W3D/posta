@@ -8,7 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
-import { bioDef, runReadField } from './common.ts';
+import { bioDef, runReadField } from './profile-fields.ts';
 
 /**
  * The contract removes all doubt: session read of the owner bio.

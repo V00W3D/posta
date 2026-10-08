@@ -84,26 +84,8 @@ import {
 	resetRecovery
 } from './modules/auth/recovery.ts';
 import { ListSessionsContract, listSessions, CloseSessionContract, closeSession, CloseOtherSessionsContract, closeOtherSessions } from './modules/auth/sessions.ts';
-import {
-	ChangePasswordContract,
-	changePassword,
-	RequestEmailChangeContract,
-	requestEmailChange,
-	RequestEmailChangeAliasContract,
-	requestEmailChangeAlias,
-	ConfirmEmailChangeContract,
-	confirmEmailChange,
-	ChangePhoneContract,
-	changePhone,
-	RequestPhoneChangeContract,
-	requestPhoneChange,
-	ConfirmPhoneChangeContract,
-	confirmPhoneChange,
-	ContactInfoContract,
-	contactInfo,
-	SelfDeleteContract,
-	selfDelete
-} from './modules/auth/account.ts';
+import { ChangePasswordContract, RequestEmailChangeContract, RequestEmailChangeAliasContract, ConfirmEmailChangeContract, ChangePhoneContract, RequestPhoneChangeContract, ConfirmPhoneChangeContract, SelfDeleteContract } from './modules/auth/account-schemas.ts';
+import { changePassword, requestEmailChange, requestEmailChangeAlias, confirmEmailChange, changePhone, requestPhoneChange, confirmPhoneChange, ContactInfoContract, contactInfo, selfDelete } from './modules/auth/account.ts';
 import { UpdateProfileContract, updateProfile } from './modules/auth/profile.ts';
 import {
 	ReadSettingsContract,

@@ -9,8 +9,8 @@ import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
 import { userNames } from '../../../schema.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
-import { field400 } from './common.ts';
-import { checkNames } from './common.ts';
+import { field400 } from './attributes.ts';
+import { checkNames } from './store-names.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

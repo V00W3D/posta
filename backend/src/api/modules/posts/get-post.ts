@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { ipOf, optionalUser } from '../../middleware/auth.ts';
-import { viewPost } from './common.ts';
+import { viewPost } from './feed-search.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

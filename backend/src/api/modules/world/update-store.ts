@@ -33,6 +33,6 @@ export const updateStore = defineEndpoint(UpdateStoreContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	// La regla empresa-vs-persona vive en el servicio a propósito: requiere juicio, no declaración.
-	const { saveStore } = await import('./common.ts');
+	const { saveStore } = await import('./store-names.ts');
 	return saveStore(ctx.user.userId, ctx.body as Record<string, unknown>);
 });

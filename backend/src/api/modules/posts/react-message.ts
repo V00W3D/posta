@@ -7,7 +7,7 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { isReactionEmoji } from '../../../contracts/reacciones.ts';
-import { messageVisible, reactMessage } from './common.ts';
+import { messageVisible, reactMessage } from './message-react.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

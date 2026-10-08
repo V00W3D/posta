@@ -8,7 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
-import { bioDef, runSaveField } from './common.ts';
+import { bioDef, runSaveField } from './profile-fields.ts';
 
 const BioBody = v.object({ bio: v.optional(v.unknown(), null) });
 

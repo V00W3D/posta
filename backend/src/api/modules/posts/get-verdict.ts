@@ -9,8 +9,9 @@ import { desc, eq, inArray } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
 import { postJuicios, postVeredictos, users } from '../../../schema.ts';
 import { optionalUser } from '../../middleware/auth.ts';
-import { postDetailById, hasRole } from './common.ts';
-import { collectVoices } from './juicio.ts';
+import { postDetailById } from './feed-rows.ts';
+import { hasRole } from './message-react.ts';
+import { collectVoices } from './post-judge.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

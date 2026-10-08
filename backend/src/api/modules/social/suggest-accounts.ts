@@ -7,8 +7,8 @@ import * as v from 'valibot';
 import { and, eq, ne } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { requireSession } from '../../middleware/auth.ts';
-import { blockedWith, mutedIds } from './common.ts';
-import { visibleAttributesByUser } from '../world/common.ts';
+import { blockedWith, mutedIds } from './blocks.ts';
+import { visibleAttributesByUser } from '../world/attributes.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import { orm } from '../../../db.ts';
@@ -66,7 +66,7 @@ const rankSuggestions = async (meId: string): Promise<Suggestion[]> => {
 	const visibleOnes = alive.filter((c) => !hidden.has(c.id));
 	if (visibleOnes.length === 0) return [];
 	// Mis categorías: donde guardé, adherí o reaccioné (agregado en posts/common, no listado).
-	const { categoriesOfInteractions, categoriesByAuthors } = await import('../posts/common.ts');
+	const { categoriesOfInteractions, categoriesByAuthors } = await import('../posts/feed-search.ts');
 	const myCategories = await categoriesOfInteractions(meId);
 	const ids = [meId, ...visibleOnes.map((c) => c.id)];
 	const byUser = await visibleAttributesByUser(ids);

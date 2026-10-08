@@ -6,8 +6,8 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
-import { requireAuthorOrGroupRole } from './common.ts';
-import { deletePostRow } from './common.ts';
+import { requireAuthorOrGroupRole } from './guards.ts';
+import { deletePostRow } from './post-write.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

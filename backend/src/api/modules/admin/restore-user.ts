@@ -6,8 +6,8 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, ipOf, requireRole } from '../../middleware/auth.ts';
-import { restoreDeletedUser } from './common.ts';
-import { audit } from './common.ts';
+import { restoreDeletedUser } from './users-admin.ts';
+import { audit } from './audit.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Ctx } from '../../mount.ts';
 import type { Context } from 'hono';

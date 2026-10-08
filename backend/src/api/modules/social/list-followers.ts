@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { UsernameSchema } from '../../../contracts/index.ts';
 import { optionalUser } from '../../middleware/auth.ts';
-import { countNetwork, listNetwork } from './common.ts';
+import { countNetwork, listNetwork } from './network.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract, OffsetPage } from '../../contract.ts';
 

@@ -7,13 +7,7 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
-import {
-	isReportObject,
-	reportObject,
-	validateDetail,
-	validateNewReason,
-	type ReportObject
-} from './common.ts';
+import { isReportObject, reportObject, validateDetail, validateNewReason, type ReportObject } from './reports.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

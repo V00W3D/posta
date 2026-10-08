@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { optionalUser } from '../../middleware/auth.ts';
-import { listMessageRows } from './common.ts';
+import { listMessageRows } from './message-rows.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import type { OffsetPage } from '../../contract.ts';

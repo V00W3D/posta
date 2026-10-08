@@ -8,7 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { POST_LIMITS } from '../../../contracts/index.ts';
 import { audioUrls, hasContent, imageUrls, Doc } from '../../../contracts/doc.ts';
 import { categories, groups, postInteractions, postItems, postOcultos, posts } from '../../../schema.ts';
-import { activePostById, itemsOf, postDetailById, postJson } from './feed-query.ts';
+import { activePostById, itemsOf, postDetailById, postJson } from './feed-rows.ts';
 import { templateSchemaOf } from './templates.ts';
 import { normalizeStyle } from './style.ts';
 import { log } from '../../../api/telemetry.ts';
@@ -57,8 +57,8 @@ export const createPostRow = async (
 	let groupId: string | null = null;
 	const groupSlug = (raw.grupo_slug ?? '').toString().trim() || (raw.grupo_id ?? '').toString().trim() ? ((raw.grupo_slug ?? raw.grupo_id ?? '') as string).trim() : '';
 	if (groupSlug) {
-		const { groupIdBySlug } = await import('../groups/common.ts');
-		const { canActAs } = await import('../groups/common.ts');
+		const { groupIdBySlug } = await import('../groups/group-crud.ts');
+		const { canActAs } = await import('../groups/group-membership.ts');
 		const { userIsAdmin } = await import('../../middleware/auth.ts');
 		const gid = /^[0-9a-f-]{36}$/i.test(groupSlug) ? groupSlug : await groupIdBySlug(groupSlug);
 		if (!gid) throw new HTTPException(404, { message: 'No encontrado' });

@@ -59,7 +59,7 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
 	const row = u[0];
 	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
 	if (viewerId && viewerId !== row.id) {
-		const { blockedBetween } = await import('../social/common.ts');
+		const { blockedBetween } = await import('../social/blocks.ts');
 		if (await blockedBetween(viewerId, row.id)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
 	const { profileVisibleTo } = await import('../../visibility.ts');
@@ -71,7 +71,7 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
 		};
 	}
 	const visibles = await visibleAttributesByUser([row.id]);
-	const { countNetwork } = await import('../social/common.ts');
+	const { countNetwork } = await import('../social/network.ts');
 	const cont = await countNetwork(username, viewerId).catch(() => ({ seguidores: 0, seguidos: 0 }));
 	const nomRows = await db.select().from(userNames).where(eq(userNames.userId, row.id));
 	const first = nomRows.filter((f) => f.kind === 'first').sort((a, b) => a.position - b.position).map((f) => f.name)[0] ?? '';

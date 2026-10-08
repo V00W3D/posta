@@ -8,7 +8,8 @@ import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { isReactionEmoji } from '../../../contracts/reacciones.ts';
-import { activePostById, react } from './common.ts';
+import { activePostById } from './feed-rows.ts';
+import { react } from './post-react.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -55,7 +56,7 @@ export const reactPost = defineEndpoint(ReactPostContract, async (ctx) => {
 	const me = ctx.user.userId;
 	const activePost = await activePostById(String(ctx.params['id']));
 	if (!activePost) throw new HTTPException(404, { message: 'No encontrado' });
-	const { blockedBetween } = await import('../social/common.ts');
+	const { blockedBetween } = await import('../social/blocks.ts');
 	if (activePost.author_id !== me && (await blockedBetween(me, activePost.author_id)))
 		throw new HTTPException(404, { message: 'No encontrado' });
 	const id = String(ctx.params['id']);

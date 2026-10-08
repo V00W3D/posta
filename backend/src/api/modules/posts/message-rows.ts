@@ -10,7 +10,7 @@ import { MESSAGE_LIMITS, fieldError } from '../../../contracts/index.ts';
 import { postItems, postMessages, posts, users } from '../../../schema.ts';
 import { validateBody, editWithDeadline, deleteOwn } from '../../../api/modules/social/index.ts';
 import { postAuthorOf, requireVisiblePost, viewerOf, visible } from './guards.ts';
-import { postDetailById } from './feed-query.ts';
+import { postDetailById } from './feed-rows.ts';
 import { readMessage } from './meetup-detect.ts';
 
 // Chat: lista paginada (más nuevos al final; limit/offset cargan hacia atrás).
@@ -172,7 +172,7 @@ export const createMessageRow = async (
 		} catch { /* el mensaje ya quedó */ }
 	} catch { /* el mensaje ya quedó */ }
 	try {
-		const { touchPost } = await import('./juicio.ts');
+		const { touchPost } = await import('./post-judge.ts');
 		await touchPost(id);
 	} catch { /* el juicio no rompe el mensaje */ }
 	return { mensaje: msg as Record<string, unknown>, detecciones: readMessage(cuerpo) };

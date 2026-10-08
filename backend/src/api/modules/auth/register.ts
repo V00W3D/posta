@@ -12,7 +12,7 @@ import { orm } from '../../../db.ts';
 import { roles, sexes, userNames, users } from '../../../schema.ts';
 import { enforceOrigin, setSessionCookie, ipOf } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
-import { openSession } from './common.ts';
+import { openSession } from './session-svc.ts';
 import { LEGAL_VERSION } from '../../../api/modules/legales/index.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

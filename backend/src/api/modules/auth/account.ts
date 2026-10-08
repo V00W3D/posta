@@ -15,8 +15,8 @@ import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 import { ChangePasswordContract, RequestEmailChangeContract, RequestEmailChangeAliasContract, ConfirmEmailChangeContract, ChangePhoneContract, RequestPhoneChangeContract, ConfirmPhoneChangeContract, SelfDeleteContract, ChangePasswordInput, EmailChangeRequestInput, ConfirmEmailChangeInput, ChangePhoneInput, PhoneChangeRequestInput, ConfirmPhoneChangeInput, SelfDeleteInput } from './account-schemas.ts';
 import { changePasswordCredential, requestEmailChangeCode, confirmEmailChangeCode, updatePhoneDirect, requestPhoneChangeCode, confirmPhoneChangeCode, deleteOwnAccount } from './account-svc.ts';
-export * from './account-schemas.ts';
-export * from './account-svc.ts';
+
+
 
 /** Pide el código de cambio de email y devuelve su vencimiento. */
 export const runEmailChangeRequest = async (ctx: Ctx): Promise<{ expires_in_secs: number }> => {
