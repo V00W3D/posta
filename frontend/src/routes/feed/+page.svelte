@@ -156,7 +156,6 @@ import { firstLine } from '$lib/contracts/doc';
 
 	const trasCrear = () => {
 		formAbierto = false;
-		toast.show('success', '¡Posta publicada!');
 		irFeed({ publicar: undefined });
 		void cargarFeed(true);
 	}

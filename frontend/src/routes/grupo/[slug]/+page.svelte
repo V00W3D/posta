@@ -224,10 +224,10 @@
 								{#snippet counters()}
 									<p class="mt-2 flex items-center justify-center gap-1 text-body sm:justify-start" role="g" aria-label="Contadores">
 										{#if detail.members().length > 0}
-											<strong>{detail.members().filter((m) => m.estado === 'activo').length}</strong> miembros
+											<strong>{detail.members().filter((m) => m.estado === 'activo').length}</strong> {detail.members().filter((m) => m.estado === 'activo').length === 1 ? 'miembro' : 'miembros'}
 											<span aria-hidden="true">·</span>
 										{/if}
-										<strong>{detail.posts().length}</strong> posts
+										<strong>{detail.posts().length}</strong> {detail.posts().length === 1 ? 'post' : 'posts'}
 									</p>
 								{/snippet}
 							</ProfileHeader>
@@ -582,7 +582,6 @@
 			grupoInicial={gm.slug}
 			onCreated={() => {
 				publicando = false;
-				toast.show('success', 'Posta publicada en el grupo');
 				void detail.loadPosts();
 			}}
 			onCancel={() => (publicando = false)}
