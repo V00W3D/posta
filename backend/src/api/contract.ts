@@ -41,8 +41,10 @@ export type Contract = {
 	/** Every input with its source. Empty means nothing enters. */
 	I: ContractInput[];
 	/**
-	 * Idempotent write (POST/PATCH/PUT/DELETE only): declares Idempotency-Key
-	 * handling (uuid v4, 24h, same key + other body → 422) without code.
+	 * Idempotency-Key handling (uuid v4, 24h, same key + other body → 422).
+	 * Default: ON for unsafe methods (POST/PATCH/PUT/DELETE), OFF for safe
+	 * ones. Set false only when replaying the stored answer is wrong
+	 * (cookie-issuing auth). No key on the wire = runs direct, as before.
 	 */
 	idempotent?: boolean;
 	/** Pagination mode (GETs only): offset with total or cursor without. */

@@ -38,6 +38,7 @@ export const LoginContract = {
 	method: 'POST',
 	summary: 'Open a session as an existing user.',
 	tags: ['auth'],
+	idempotent: false, // replay skips Set-Cookie/clear: auth must rerun
 	guards: [enforceOrigin, limit('login')],
 	I: [{ from: 'body', schema: LoginInput }],
 	O: v.looseObject({ user_id: v.string(), username: v.string() }),

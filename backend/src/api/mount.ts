@@ -190,7 +190,8 @@ export const defineEndpoint = <T>(
 			const ctx = { ...entered, page, user };
 		 // Idempotent writes replay the stored answer instead of rerunning.
 			// Scope is the caller (or the IP on public ones, same as limits).
-			if (!contract.idempotent) return answer<T>(c, contract, await fn(ctx, c));
+			const safe = contract.method === 'GET' || contract.method === 'HEAD';
+		if (!(contract.idempotent ?? !safe)) return answer<T>(c, contract, await fn(ctx, c));
 			const owner = user?.userId ?? `ip:${ipOf(c)}`;
 			return runIdempotent(c, owner, entered.body, async () => answer<T>(c, contract, await fn(ctx, c)));
 		} catch (e) {

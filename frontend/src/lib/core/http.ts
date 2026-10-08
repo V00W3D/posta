@@ -232,11 +232,19 @@ const doFetch = async (
 	// combina (cualquiera de las dos aborta); si no, rige solo el timeout.
 	const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
 	const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+	// Unsafe methods carry Idempotency-Key (backend default-on): retries
+	// of the same logical request share it; explicit call-site keys win.
+	const unsafeMethod = (fetchInit.method ?? 'GET').toUpperCase() !== 'GET' && (fetchInit.method ?? 'GET').toUpperCase() !== 'HEAD';
 	return fetch(buildUrl(path, query), {
 		...fetchInit,
 		signal: combined,
 		credentials: 'include',
-		headers: { ...headers(body), 'X-Request-Id': requestId, ...fetchInit.headers },
+		headers: {
+			...headers(body),
+			'X-Request-Id': requestId,
+			...(unsafeMethod ? { 'Idempotency-Key': requestId } : {}),
+			...fetchInit.headers
+		},
 		body: body === undefined ? undefined : JSON.stringify(body)
 	});
 }

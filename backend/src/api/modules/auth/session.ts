@@ -25,6 +25,7 @@ export const LogoutContract = {
 	method: 'POST',
 	summary: 'Close the current session.',
 	tags: ['auth'],
+	idempotent: false, // replay skips Set-Cookie/clear: auth must rerun
 	guards: [enforceOrigin],
 	I: [],
 	O: v.looseObject({ revoked: v.boolean() }),
