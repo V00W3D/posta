@@ -72,7 +72,10 @@
 		try {
 			perfil = await worldApi.perfilDe(username);
 			if (session.isAuthenticated() && session.getUsername().toLowerCase() === perfil.username.toLowerCase()) {
-				ocultos = (await worldApi.myAttributes().catch(() => [])).filter((a) => !a.visible);
+				// Las claves apariencia_* son ajustes (se editan en Ajustes), no datos
+			// de perfil: no se muestran ni siquiera como ocultos propios.
+			ocultos = (await worldApi.myAttributes().catch(() => []))
+				.filter((a) => !a.visible && !a.clave.startsWith('apariencia_'));
 			} else ocultos = [];
 
 		} catch (e) {

@@ -25,7 +25,6 @@
 	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import Menu from '$lib/design-system/primitives/Menu.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
-	import ResourceUnavailable from '$lib/features/errores/ResourceUnavailable.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import PostForm from '$lib/features/posts/PostForm.svelte';
@@ -139,7 +138,17 @@
 
 
 	{#if detail.notFound()}
-		<ResourceUnavailable />
+		<EstadoVista
+			cargando={false}
+			error={null}
+			vacio
+			titleVacio="Acá no hay ningún grupo"
+			textVacio="Puede que lo hayan dado de baja o que esté mal escrito. Revisá el nombre o recorré el feed."
+			etiquetaActionVacio="Recorrer el feed"
+			onactionVacio={() => goto('/feed')}
+		>
+			{#snippet children()}{/snippet}
+		</EstadoVista>
 	{:else}
 	<EstadoVista
 		cargando={detail.loading()}
@@ -281,7 +290,7 @@
 										<div class="flex flex-col gap-3">
 											{#each detail.posts() as p (p.id)}
 												<figure>
-													<FeedCard post={p} />
+													<FeedCard post={p} onresolver={() => void detail.loadPosts()} />
 													{#if p.author_username}
 														<figcaption class="mt-1 px-2 text-caption text-ink-600">
 															publicó @{p.author_username}
@@ -473,7 +482,7 @@
 									>
 										<label class="sr-only" for="transferir-nombre">Transferir propiedad a</label>
 										<input id="transferir-nombre" class="min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="transferir propiedad a…" bind:value={transferirName} />
-										<Button variant="secondary" disabled={detail.acting() || !transferirName.trim()}>Transferir</Button>
+										<Button type="submit" variant="secondary" disabled={detail.acting() || !transferirName.trim()}>Transferir</Button>
 									</form>
 									<form
 										class="mt-2 flex gap-2"
@@ -492,7 +501,7 @@
 									>
 										<label class="sr-only" for="baja-nombre">Confirmar baja con el @slug</label>
 										<input id="baja-nombre" class="min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="escribí el @slug para dar de baja" bind:value={bajaName} />
-										<Button variant="secondary" disabled={detail.acting() || bajaName.trim() !== slug}>Dar de baja</Button>
+										<Button type="submit" variant="secondary" disabled={detail.acting() || bajaName.trim() !== slug}>Dar de baja</Button>
 									</form>
 								{/if}
 								<div class="mt-2">

@@ -342,6 +342,19 @@
 	// Propósito: el WS en vivo solo existe con sesión (antes se abría hasta
 	// para el visitante y caía a 401 con cartel de reconexión espurio).
 	let fuente: WebSocket | null = null;
+	let socketAlive = true;
+	let socketRetry: ReturnType<typeof setTimeout> | null = null;
+	let socketDelayMs = 1000;
+	const SOCKET_DELAY_MAX = 10000;
+	const retrySocket = () => {
+		if (socketRetry || !socketAlive) return;
+		sinConexion = true;
+		socketRetry = setTimeout(() => {
+			socketRetry = null;
+			socketDelayMs = Math.min(socketDelayMs * 2, SOCKET_DELAY_MAX);
+			openSource();
+		}, socketDelayMs);
+	};
 	const openSource = () => {
 		try {
 			const u = new URL('/eventos', BASE_URL);
@@ -369,8 +382,9 @@
 					// Payload roto se ignora.
 				}
 			};
-			fuente.onerror = () => { sinConexion = true; };
-			fuente.onopen = () => { sinConexion = false; };
+			fuente.onerror = () => { retrySocket(); };
+			fuente.onclose = () => { retrySocket(); };
+			fuente.onopen = () => { sinConexion = false; socketDelayMs = 1000; };
 		} catch {
 			sinConexion = true;
 		}
@@ -378,7 +392,10 @@
 
 	onMount(() => {
 		return () => {
+			socketAlive = false;
 			try { fuente?.close(); } catch { /* cerrar nunca tira */ }
+			if (socketRetry) clearTimeout(socketRetry);
+			socketRetry = null;
 			if (escribiendoTimer) clearTimeout(escribiendoTimer);
 		};
 	});
