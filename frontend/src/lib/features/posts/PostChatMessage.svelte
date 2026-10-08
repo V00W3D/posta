@@ -138,7 +138,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		</div>
 	<div class="fit">
 	<div
-		class="min-w-0 w-fit border border-ink-200 px-3 py-1.5 {propio
+		class="min-w-0 w-fit border border-ink-200 px-2 py-1 {propio
 			? 'border-transparent bg-ink-100 text-ink-900'
 			: 'bg-paper text-ink-900'}"
 	>
@@ -181,6 +181,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 			</div>
 		{/if}
 	</div>
+	<div class="meta">
 	{#if rTotal > 0 || session.getAutenticado()}
 		<div class="reacciones-msg">
 			<ReactionBar
@@ -214,6 +215,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 			{:else}
 				<IconButton icon="Flag" label="Reportar este mensaje" onclick={onreportar} />
 			{/if}
+	</div>
 	</div>
 	</div>
 	<div class="hijas">{@render children?.()}</div>
@@ -272,11 +274,15 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		max-width: 100%;
 		min-width: 0;
 	}
-	.reacciones-msg {
+	.meta {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
 		margin-top: 0.125rem;
+		min-width: 0;
 	}
-	.fit > .acciones {
-		align-self: end;
+	.meta > .acciones {
+		margin-left: auto;
 	}
 	.hijas {
 		grid-column: 2;
@@ -285,11 +291,8 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 	.acciones {
 		display: flex;
 		align-items: center;
-		justify-content: flex-end;
 		gap: 0.125rem;
-		margin-top: 0.125rem;
 		width: fit-content;
-		justify-self: end;
 		opacity: 0;
 		transition: opacity 120ms ease-out;
 	}
