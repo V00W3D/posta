@@ -153,6 +153,7 @@ import { GetRootContract, getRoot } from './modules/health/get-root.ts';
 import { HeadRootContract, headRoot } from './modules/health/head-root.ts';
 import { GetReadinessContract, getReadiness } from './modules/health/get-readiness.ts';
 import { GetMetricsContract, getMetrics } from './modules/health/get-metrics.ts';
+import { ListTreeContract, ReadSourceContract, listTree, readSource } from './modules/system/get-source.ts';
 import { ListUsersContract, listUsers } from './modules/admin/list-users.ts';
 import { ChangeUserRoleContract, changeUserRole } from './modules/admin/change-user-role.ts';
 import { DeleteUserContract, deleteUser } from './modules/admin/delete-user.ts';
@@ -326,6 +327,8 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: HeadRootContract, app: headRoot },
 	{ contract: GetReadinessContract, app: getReadiness },
 	{ contract: GetMetricsContract, app: getMetrics },
+	{ contract: ListTreeContract, app: listTree },
+	{ contract: ReadSourceContract, app: readSource },
 	{ contract: ListUsersContract, app: listUsers },
 	{ contract: ChangeUserRoleContract, app: changeUserRole },
 	{ contract: DeleteUserContract, app: deleteUser },
