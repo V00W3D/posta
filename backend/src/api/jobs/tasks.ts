@@ -43,22 +43,17 @@ export const cleanTokens = async (external?: T): Promise<number> => {
 /** Símbolo exportado `purgeAccounts`. */
 export const purgeAccounts = async (external?: T): Promise<number> => {
 	const d = db(external);
-	const expired = await d
-		.select({ id: users.id })
-		.from(users)
+	const wiped = await d
+		.delete(users)
 		.where(
 			and(
 				eq(users.deleted, true),
 				eq(users.deactivationReason, 'voluntaria'),
 				lt(users.deletedAt, sql`now() - interval '30 days'`)
 			)
-		);
-	let n = 0;
-	for (const v of expired) {
-		await d.delete(users).where(eq(users.id, v.id));
-		n += 1;
-	}
-	return n;
+		)
+		.returning({ id: users.id });
+	return wiped.length;
 };
 
 /**
