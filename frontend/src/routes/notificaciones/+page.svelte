@@ -9,6 +9,7 @@
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { createResource } from '$lib/core/async.svelte';
 	import { notificacionesApi, type Notificacion } from '$lib/features/social/api';
 	import {
@@ -45,7 +46,18 @@
 
 	const PAGE = 20;
 	const recurso = createResource(() => notificacionesApi.listar(PAGE, 0));
-	let pestana = $state<Pestana>('todos');
+	// Propósito: ?tab=sin-leer enlazable (igual que ?orden= del feed); valor
+	// inválido cae a todos sin romper.
+	const tabInicial = (): Pestana => (page.url.searchParams.get('tab') === 'sin-leer' ? 'sin-leer' : 'todos');
+	let pestana = $state<Pestana>(tabInicial());
+	const changeTab = (id: string) => {
+		pestana = id as Pestana;
+		const params = new URLSearchParams(page.url.searchParams);
+		if (pestana === 'todos') params.delete('tab');
+		else params.set('tab', pestana);
+		const qs = params.toString();
+		void goto(`/notificaciones${qs ? `?${qs}` : ''}`, { replaceState: true, noScroll: true, keepFocus: true });
+	};
 	let nuevos = $state(0);
 	let referencia = $state(0);
 	let items = $state<Notificacion[]>([]);
@@ -188,7 +200,7 @@
 				{ id: 'sin-leer', etiqueta: 'Sin leer' }
 			]}
 			activa={pestana}
-			oncambio={(id) => (pestana = id as Pestana)}
+			oncambio={changeTab}
 		/>
 		{#if items.length > 0}
 		<div class="flex items-center gap-2">
