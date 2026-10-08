@@ -18,6 +18,8 @@ const PLAN: Target[] = [
 	{ file: 'contracts/schemas.ts', symbols: ['UsernameSchema', 'EmailSchema', 'STRONG_KEY', 'PasswordSchema', 'PHONE_RE', 'PHONE_MSG', 'OWN_MEDIA_RE', 'PhoneValueSchema', 'BioSchema', 'isHttpUrl', 'PhotoUrlSchema', 'Attribute', 'AttributeKeySchema', 'AttributeValueSchema', 'normalizeAttributeKey', 'checkAttributeSet', 'checkBio', 'checkPhoto'] },
 	{ file: 'contracts/errors.ts', symbols: ['FieldError', 'FIELD_MARK', 'fieldError', 'isFieldError'] },
 	{ file: 'contracts/doc.ts', symbols: ['Span', 'DocBlock', 'DocInput', 'Doc', 'extractText', 'imageUrls', 'audioUrls'] },
+	{ file: 'contracts/enums.ts', symbols: ['REPORT_REASON', 'ReportReason'] },
+	{ file: 'contracts/reacciones.ts', symbols: ['REACTION_EMOJIS', 'ReactionEmoji', 'isReactionEmoji'] },
 ];
 
 /** Origen backend de cada espejo (los límites/errores viven en otro file). */
@@ -27,6 +29,8 @@ const SOURCE_OF: Record<string, string> = {
 	'contracts/schemas.ts': 'esquemas.ts',
 	'contracts/errors.ts': 'esquemas.ts',
 	'contracts/doc.ts': 'doc.ts',
+	'contracts/enums.ts': 'enums.ts',
+	'contracts/reacciones.ts': 'reacciones.ts',
 };
 
 /** Imports que necesita cada espejo para sus blocks generados. */
@@ -36,6 +40,8 @@ const IMPORTS: Record<string, string> = {
 	'contracts/schemas.ts': `import * as v from 'valibot';\nimport { ACCOUNT_LIMITS, ATTRIBUTE_LIMITS } from './limits.ts';\nimport { fieldError } from './errors.ts';`,
 	'contracts/errors.ts': ``,
 	'contracts/doc.ts': `import * as v from 'valibot';`,
+	'contracts/enums.ts': ``,
+	'contracts/reacciones.ts': ``,
 };
 
 /**
