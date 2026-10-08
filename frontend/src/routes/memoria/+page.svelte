@@ -80,7 +80,7 @@
 			{:else}
 				<ul class="mt-1 flex flex-col gap-1">
 					{#each memo.reputacion as r}
-						<li class="border border-ink-300 bg-paper-raised px-3 py-2 text-body">{r.rubro}: {r.bien} bien · {r.mal} mal</li>
+						<li class="border border-ink-300 bg-paper-raised px-3 py-2 text-body"><span class="capitalize">{r.rubro}</span>: {r.bien} bien · {r.mal} mal</li>
 					{/each}
 				</ul>
 			{/if}
