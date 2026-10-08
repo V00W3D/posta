@@ -104,7 +104,7 @@ export const checkSettingsPatch = (raw: unknown): Partial<Settings> => {
 			throw fieldError('mensajes_de', 'vale todos, seguidos o nadie');
 		out.mensajes_de = r.mensajes_de as MessagesFrom;
 	}
-	for (const k of ['aparece_en_busqueda', 'mostrar_foto', 'mostrar_bio', 'mostrar_reputacion'] as const) {
+	for (const k of ['aparece_en_busqueda', 'mostrar_foto', 'mostrar_bio', 'mostrar_reputacion', 'mostrar_memoria'] as const) {
 		if (r[k] !== undefined) {
 			if (!esBool(r[k])) throw fieldError(k, 'vale true o false');
 			(out as Record<string, boolean>)[k] = r[k] as boolean;

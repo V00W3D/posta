@@ -70,7 +70,7 @@
 	{:else if memo && !memo.enabled}
 		<div class="mt-4 border border-ink-300 bg-paper-raised p-4">
 			<p class="text-body">La Memoria está apagada. <a href="/ajustes/privacidad" class="font-semibold text-brand">Prendela desde Ajustes</a> para ver lo que la IA registra de tu actividad.</p>
-			<a href="/ajustes" class="mt-2 inline-block bg-senal px-4 py-2 font-semibold text-on-senal">Ir a Ajustes</a>
+			<a href="/ajustes/privacidad" class="mt-2 inline-block bg-senal px-4 py-2 font-semibold text-on-senal">Ir a Ajustes</a>
 		</div>
 	{:else if memo?.enabled}
 		<section class="mt-4" aria-label="Tu reputación">
