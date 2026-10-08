@@ -12,4 +12,6 @@
 	});
 </script>
 
+<svelte:head><title>Mensajes — Posta</title></svelte:head>
+
 <p>Cargando conversación…</p>

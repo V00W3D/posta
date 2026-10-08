@@ -34,6 +34,8 @@
 	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
+	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
+	import BloquearModal from '$lib/features/ventanas/BloquearModal.svelte';
 	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 
 	let conversations = $state<Conversacion[]>([]);
@@ -184,7 +186,18 @@
 		}
 	}
 
+	// Propósito: borrar mensaje propio con confirmación (sin Deshacer,
+	// igual que borrar post: destructivo pide modal).
 	const deleteMessage = async (id: string) => {
+		const ok = await confirmDialog
+			.request({
+				title: 'Borrar mensaje',
+				message: '¿Borrar este mensaje? Esta acción no se puede deshacer.',
+				okLabel: 'Borrar',
+				danger: true
+			})
+			.catch(() => false);
+		if (!ok) return;
 		try {
 			await mensajesApi.borrar(id);
 			if (activa) await abrir(activa);
@@ -220,19 +233,18 @@
 		}
 	}
 
+	// Propósito: bloquear pasa por BloquearModal (UI-20) igual que en el
+	// perfil: decidir con información + alternativa de silenciar del menú.
+	// El modal ya avisa el éxito; acá solo se limpia el hilo.
+	let modalBloqueo = $state(false);
 	const block = async () => {
 		if (!otro) return;
-		try {
-			await mensajesApi.bloquear(otro);
-			if (activa) await mensajesApi.estado(activa, { oculta: true }).catch(() => {});
-			toast.show('success', 'Cuenta bloqueada');
-			activa = null;
-			mobileInChat = false;
-			menuAbierto = false;
-			await loadInbox();
-		} catch {
-			toast.show('error', caida('bloquear'));
-		}
+		await mensajesApi.bloquear(otro);
+		if (activa) await mensajesApi.estado(activa, { oculta: true }).catch(() => {});
+		activa = null;
+		mobileInChat = false;
+		menuAbierto = false;
+		await loadInbox();
 	}
 
 	const toggleLaya = async () => {
@@ -357,6 +369,8 @@
 	});
 </script>
 
+<svelte:head><title>Mensajes — Posta</title></svelte:head>
+
 <div class="vista-lienzo mx-auto flex max-w-6xl flex-col px-2 pt-2 sm:px-4">
 	{#if sinConexion}
 		<p role="status" class="mb-1 bg-ink-100 px-3 py-1 text-center text-caption text-ink-600">Reconectando…</p>
@@ -447,7 +461,7 @@
 								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={mute}>{activaConv?.silenciada ? 'Dejar de silenciar' : 'Silenciar chat'}</button></li>
 								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={toggleLaya}>{layaOn ? 'Apagar la IA' : 'Prender la IA'}</button></li>
 								<li><a class="block px-3 py-2 text-body hover:bg-paper" href={`/user/${otro}`}>Ver perfil</a></li>
-								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={block}>Bloquear</button></li>
+								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={() => { menuAbierto = false; modalBloqueo = true; }}>Bloquear</button></li>
 								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={deleteConversation}>Borrar conversación</button></li>
 							</ul>
 						{/if}
@@ -601,6 +615,15 @@
 		</div>
 	{/if}
 </div>
+
+	{#if modalBloqueo && otro}
+		<BloquearModal
+			bind:open={modalBloqueo}
+			username={otro}
+			fotoUrl={activaConv?.con?.foto_url}
+			onbloquear={block}
+		/>
+	{/if}
 
 <style>
 	.hidden { display: none; }

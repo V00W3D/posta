@@ -1558,6 +1558,8 @@ frontend/src/routes/login/login-ui.ts|segundos
 frontend/src/routes/mantenimiento/+page.svelte {markup}|texto
 frontend/src/routes/mensajes/+page.svelte <script>|Acepta
 frontend/src/routes/mensajes/+page.svelte <script>|Bandeja
+frontend/src/routes/mensajes/+page.svelte <script>|Bloquear
+frontend/src/routes/mensajes/+page.svelte <script>|Bloqueo
 frontend/src/routes/mensajes/+page.svelte <script>|Conversacion
 frontend/src/routes/mensajes/+page.svelte <script>|Estado
 frontend/src/routes/mensajes/+page.svelte <script>|Fondo
@@ -1591,6 +1593,7 @@ frontend/src/routes/mensajes/+page.svelte <script>|texto
 frontend/src/routes/mensajes/+page.svelte <script>|ultimo
 frontend/src/routes/mensajes/+page.svelte <script>|visibles
 frontend/src/routes/mensajes/+page.svelte {markup}|Acepta
+frontend/src/routes/mensajes/+page.svelte {markup}|Bloqueo
 frontend/src/routes/mensajes/+page.svelte {markup}|Hilo
 frontend/src/routes/mensajes/+page.svelte {markup}|MENSAJE
 frontend/src/routes/mensajes/+page.svelte {markup}|Solicitudes

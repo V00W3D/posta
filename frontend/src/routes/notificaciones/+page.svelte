@@ -176,6 +176,8 @@
 	}
 </script>
 
+<svelte:head><title>Avisos — Posta</title></svelte:head>
+
 <main class="mx-auto max-w-2xl px-4 py-6">
 	<!-- AI · AC · AD -->
 	<div class="masthead-rule flex flex-wrap items-center gap-3">
