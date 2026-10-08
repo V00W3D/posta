@@ -305,7 +305,10 @@ backend/src/api/telemetry.ts|resto
 backend/src/api/telemetry.ts|valor
 backend/src/api/visibility.ts|Miembro
 backend/src/api/visibility.ts|autor
+backend/src/api/visibility.ts|cercanos
 backend/src/api/visibility.ts|grupo
+backend/src/api/visibility.ts|publica
+backend/src/api/visibility.ts|seguidores
 backend/src/api/visibility.ts|visibilidad
 backend/src/contracts/ajustes.ts|adhesion
 backend/src/contracts/ajustes.ts|ajustes
@@ -323,6 +326,7 @@ backend/src/contracts/limites.ts|segundos
 backend/src/contracts/verbos.ts|lugares
 backend/src/contracts/verbos.ts|propuesta
 backend/src/contracts/verbos.ts|servicio
+backend/src/env.ts|MEDIOS
 backend/src/env.ts|campo
 backend/src/env.ts|detalle
 backend/src/env.ts|secreto
@@ -332,6 +336,10 @@ backend/src/scripts/check-drift.ts|valor
 backend/src/scripts/seed.ts|lugares
 backend/src/scripts/seed.ts|propuesta
 backend/src/scripts/seed.ts|servicio
+backend/tests/env.test.ts|MEDIOS
+backend/tests/tokens.test.ts|datos
+backend/tests/visibility.test.ts|cercanos
+backend/tests/visibility.test.ts|seguidores
 dir:backend/src/api/modules/legales|legales
 dir:backend/uploads/medios|medios
 dir:frontend/src/lib/assets/carpeta|carpeta
@@ -512,6 +520,10 @@ frontend/src/lib/features/auth/register.ts|etiqueta
 frontend/src/lib/features/auth/register.ts|mensaje
 frontend/src/lib/features/auth/register.ts|nivel
 frontend/src/lib/features/auth/register.ts|normalizar
+frontend/src/lib/features/auth/sessions-state.svelte.ts|actual
+frontend/src/lib/features/auth/sessions-state.svelte.ts|cerrar
+frontend/src/lib/features/auth/sessions-state.svelte.ts|listar
+frontend/src/lib/features/auth/sessions-state.svelte.ts|puede
 frontend/src/lib/features/auth/verify-codigo.ts|codigo
 frontend/src/lib/features/carpeta/Indice.svelte <script>|mapa
 frontend/src/lib/features/carpeta/Indice.svelte {markup}|numero
@@ -928,6 +940,8 @@ frontend/src/lib/features/settings/datos.ts|AVISO
 frontend/src/lib/features/settings/datos.ts|De
 frontend/src/lib/features/settings/datos.ts|datos
 frontend/src/lib/features/settings/datos.ts|puede
+frontend/src/lib/features/settings/index.ts|baja
+frontend/src/lib/features/settings/index.ts|puede
 frontend/src/lib/features/settings/notifications-settings.ts|AVISO
 frontend/src/lib/features/settings/notifications-settings.ts|Aviso
 frontend/src/lib/features/settings/notifications-settings.ts|Avisos
@@ -1439,6 +1453,7 @@ frontend/src/routes/grupo/[slug]/+page.svelte <script>|invitar
 frontend/src/routes/grupo/[slug]/+page.svelte <script>|pestana
 frontend/src/routes/grupo/[slug]/+page.svelte <script>|puede
 frontend/src/routes/grupo/[slug]/+page.svelte <script>|puedo
+frontend/src/routes/grupo/[slug]/+page.svelte <script>|quitar
 frontend/src/routes/grupo/[slug]/+page.svelte <script>|reportar
 frontend/src/routes/grupo/[slug]/+page.svelte <script>|transferir
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|Miembro
@@ -1740,11 +1755,3 @@ frontend/src/routes/verify/+page.svelte {markup}|destino
 frontend/src/routes/verify/+page.svelte {markup}|pedir
 frontend/src/routes/verify/+page.svelte {markup}|salir
 frontend/src/routes/verify/verificacion.ts|De
-backend/src/api/visibility.ts|publica
-backend/src/api/visibility.ts|seguidores
-backend/src/api/visibility.ts|cercanos
-backend/tests/visibility.test.ts|seguidores
-backend/tests/visibility.test.ts|cercanos
-backend/src/env.ts|MEDIOS
-backend/tests/env.test.ts|MEDIOS
-backend/tests/tokens.test.ts|datos

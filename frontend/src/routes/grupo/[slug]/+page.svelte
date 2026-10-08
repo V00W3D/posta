@@ -62,6 +62,19 @@
 	// con sesión trae además el vínculo propio.
 	let detail = $derived(createGroupDetail(slug));
 
+	// Propósito: item único "Quitar del grupo" (pestaña miembros y tab admin
+	// usan el mismo texto, peligro y recarga; K = 1).
+	const itemRemove = (m: { username: string }) => ({
+		label: 'Quitar del grupo',
+		danger: true,
+		action: () =>
+			detail.runAction(
+				() => worldApi.quitarDe(slug, m.username).then(() => detail.loadMembers()),
+				'Miembro quitadx',
+				caida('quitar')
+			)
+	});
+
 	let foto = $derived(safeUrl(detail.group()?.foto_url ?? null));
 	let esPrivado = $derived(
 		(detail.group() as { visibilidad?: string } | null)?.visibilidad === 'privado' ||
@@ -87,6 +100,23 @@
 </script>
 
 <svelte:head><title>Grupo {slug} — Posta</title></svelte:head>
+
+{#snippet decisionPair(m: { username: string })}
+	<Button
+		variant="brand"
+		disabled={detail.acting()}
+		onclick={() => detail.runAction(() => worldApi.aceptarA(slug, m.username).then(() => detail.loadMembers()), 'Aceptado', caida('aceptar'))}
+	>
+		Aceptar
+	</Button>
+	<Button
+		variant="ghost"
+		disabled={detail.acting()}
+		onclick={() => detail.runAction(() => worldApi.rechazarA(slug, m.username).then(() => detail.loadMembers()), 'Rechazado', caida('rechazar'))}
+	>
+		Rechazar
+	</Button>
+{/snippet}
 
 
 	{#if detail.notFound()}
@@ -288,34 +318,12 @@
 																			}
 																		]
 																	: []),
-																{
-																	label: 'Quitar del grupo',
-																	danger: true,
-																	action: () =>
-																		detail.runAction(
-																			() => worldApi.quitarDe(slug, m.username).then(() => detail.loadMembers()),
-																			'Miembro quitadx',
-																			caida('quitar')
-																		)
-																}
+																itemRemove(m)
 															]}
 														/>
 													{/if}
 													{#if gestiono && m.estado !== 'activo'}
-														<Button
-															variant="brand"
-															disabled={detail.acting()}
-															onclick={() => detail.runAction(() => worldApi.aceptarA(slug, m.username).then(() => detail.loadMembers()), 'Aceptado', caida('aceptar'))}
-														>
-															Aceptar
-														</Button>
-														<Button
-															variant="ghost"
-															disabled={detail.acting()}
-															onclick={() => detail.runAction(() => worldApi.rechazarA(slug, m.username).then(() => detail.loadMembers()), 'Rechazado', caida('rechazar'))}
-														>
-															Rechazar
-														</Button>
+														{@render decisionPair(m)}
 													{/if}
 												</li>
 											{/each}
@@ -497,7 +505,7 @@
 												buttonLabel="Opciones"
 												ariaLabel="Administrar a {m.username}"
 												items={puedeHacer(rolPropio, 'expulsar')
-													? [{ label: 'Quitar del grupo', danger: true, action: () => detail.runAction(() => worldApi.quitarDe(slug, m.username).then(() => detail.loadMembers()), 'Miembro quitadx', caida('quitar')) }]
+													? [itemRemove(m)]
 													: []}
 											/>
 										{/if}
@@ -511,8 +519,7 @@
 									<li class="flex flex-wrap items-center gap-2 border border-ink-200 bg-paper-raised px-3 py-2 text-body">
 										<span class="font-bold">{m.username}</span>
 										{#if puedeHacer(rolPropio, 'aceptarSolicitud')}
-											<Button variant="brand" disabled={detail.acting()} onclick={() => detail.runAction(() => worldApi.aceptarA(slug, m.username).then(() => detail.loadMembers()), 'Aceptado', caida('aceptar'))}>Aceptar</Button>
-											<Button variant="ghost" disabled={detail.acting()} onclick={() => detail.runAction(() => worldApi.rechazarA(slug, m.username).then(() => detail.loadMembers()), 'Rechazado', caida('rechazar'))}>Rechazar</Button>
+											{@render decisionPair(m)}
 										{/if}
 									</li>
 								{/each}

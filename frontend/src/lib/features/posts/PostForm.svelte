@@ -112,15 +112,20 @@
 	const ops = createWidgetOps({ getEditor: () => editor, touch: () => { widgetRev += 1; } });
 	const { inWidget, widgetCount, photoCount, cleanText, fieldEl, svgEl, SVG_STAR, SVG_X, SVG_PLUS, SVG_TRASH, SVG_MULTI, SVG_QUIZ, SVG_PHOTO, SVG_FULL, SVG_MINI, SVG_FILE, SVG_AUDIO, URL_RE, actBtn, shellEl, toggleBtn, paintToggles, optionRow, paintStars, placeWidget, insertPoll, insertItem, pairRow, insertLink, insertPhoto, insertAudio, tableCell, tableRowEl, insertTable, onPasteLink, URL_ANY, removeUrlText, scanBareUrls, mountWidget, widgetToBlock, collectWidgetBlocks, collectDoc, paintLinkPreview, paintLinkMode, doLinkFetch, widgetFile, onWidgetAction } = ops;
 
-	// Propósito: foto directo del dispositivo (sin pasar por URL).
-	const agregarFotos = async (archivos: File[]) => {
-		for (const archivo of archivos.slice(0, Math.max(0, MAX_FOTOS - photoCount()))) {
-			if (!/^image\/(jpeg|png|webp)$/.test(archivo.type)) {
-				falla('Elegí imágenes JPEG, PNG o WebP');
+	// Propósito: subida directa del dispositivo (foto o audio, tope 5 MB).
+	// Una sola vuelta valida tipo y peso, sube e inserta; cada medio aporta
+	// su filtro, sus textos y su inserción.
+	const addMedia = async (
+		archivos: File[],
+		spec: { mime: RegExp; typeMessage: string; sizeMessage: string; insert: (url: string) => void }
+	) => {
+		for (const archivo of archivos) {
+			if (!spec.mime.test(archivo.type)) {
+				falla(spec.typeMessage);
 				continue;
 			}
 			if (archivo.size > 5 * 1024 * 1024) {
-				falla('Una imagen supera los 5 MB');
+				falla(spec.sizeMessage);
 				continue;
 			}
 			subiendo += 1;
@@ -130,30 +135,28 @@
 			});
 			subiendo -= 1;
 			if (!m) continue;
-			insertPhoto(m.url);
+			spec.insert(m.url);
 		}
-	}
+	};
+
+	// Propósito: foto directo del dispositivo (sin pasar por URL).
+	const agregarFotos = async (archivos: File[]) => {
+		void addMedia(archivos.slice(0, Math.max(0, MAX_FOTOS - photoCount())), {
+			mime: /^image\/(jpeg|png|webp)$/,
+			typeMessage: 'Elegí imágenes JPEG, PNG o WebP',
+			sizeMessage: 'Una imagen supera los 5 MB',
+			insert: insertPhoto
+		});
+	};
 
 	// Propósito: audio directo del dispositivo (mp3, ogg o wav, tope 5 MB).
 	const agregarAudios = async (archivos: File[]) => {
-		for (const archivo of archivos) {
-			if (!/^audio\/(mpeg|ogg|wav|x-wav)$/.test(archivo.type)) {
-				falla('Elegí audios MP3, OGG o WAV');
-				continue;
-			}
-			if (archivo.size > 5 * 1024 * 1024) {
-				falla('Un audio supera los 5 MB');
-				continue;
-			}
-			subiendo += 1;
-			const m = await subirMedio(archivo).catch((err) => {
-				toast.show('error', esApiError(err) ? err.message : caida('subir'));
-				return null;
-			});
-			subiendo -= 1;
-			if (!m) continue;
-			insertAudio(m.url);
-		}
+		void addMedia(archivos, {
+			mime: /^audio\/(mpeg|ogg|wav|x-wav)$/,
+			typeMessage: 'Elegí audios MP3, OGG o WAV',
+			sizeMessage: 'Un audio supera los 5 MB',
+			insert: insertAudio
+		});
 	}
 
 	// Propósito: el editor visual (contenteditable) es la fuente de verdad.
@@ -412,18 +415,21 @@
 			label: labelVisibility(visibilidad)
 		};
 
+	// Propósito: foto única del borrador (guardado manual y autosave usan la misma).
+	const buildDraft = () => ({
+		categoria: categorySlug(),
+		body,
+		fotos: imageUrls(collectWidgetBlocks()),
+		visibilidad,
+		groupSlug,
+		ocultos: excluidos,
+		extra: collectWidgetBlocks() as BorradorPosta['extra']
+	});
+
 	// Propósito: el botón "Guardar borrador" externo fuerza el guardado.
 	const guardarYa = () => {
 		if (mode !== 'crear' || !borradorKey) return;
-		const snap = guardarBorrador(borradorKey, {
-			categoria: categorySlug(),
-			body,
-			fotos: imageUrls(collectWidgetBlocks()),
-			visibilidad,
-			groupSlug,
-			ocultos: excluidos,
-				extra: collectWidgetBlocks() as BorradorPosta['extra']
-		});
+		const snap = guardarBorrador(borradorKey, buildDraft());
 		onSaved?.(snap.guardadoEn);
 	}
 
@@ -518,15 +524,7 @@
 		if (primerCambio) {
 			primerCambio = false;
 		} else if (borradorKey && mode === 'crear' && sucio) {
-			const snap = guardarBorrador(borradorKey, {
-				categoria: categorySlug(),
-				body,
-				fotos: imageUrls(collectWidgetBlocks()),
-				visibilidad,
-				groupSlug,
-				ocultos: excluidos,
-				extra: collectWidgetBlocks() as BorradorPosta['extra']
-			});
+			const snap = guardarBorrador(borradorKey, buildDraft());
 			onSaved?.(snap.guardadoEn);
 		}
 		onChange?.(view);

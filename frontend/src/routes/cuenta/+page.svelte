@@ -13,7 +13,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
-	import { bajaConfirmada } from '$lib/features/settings/seguridad';
+	import { bajaConfirmada } from '$lib/features/settings';
 	import { puedeDarDeBaja } from '$lib/features/settings/datos';
 	import MemoriaResumen from '$lib/features/world/MemoriaResumen.svelte';
 

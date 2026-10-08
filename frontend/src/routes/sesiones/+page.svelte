@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida, ERROR_SESSION_CURRENT, ERROR_SESSIONS_LOAD, ERROR_SESSIONS_CLOSE } from '$lib/voz/messages';
+	import { ERROR_SESSIONS_LOAD } from '$lib/voz/messages';
 	/**
 	 * @component SesionesPage
 	 * @description Sesiones activas del usuario agrupadas por familia: navegador/SO,
@@ -8,79 +8,15 @@
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { sessionsApi, type SessionActive } from '$lib/features/auth/api';
-	import { puedeCerrarSesion } from '$lib/features/settings/seguridad';
+	import { createSessions } from '$lib/features/auth';
 	import { session } from '$lib/stores/session.svelte';
-	import { toast } from '$lib/stores/toast.svelte';
-	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { timeAgo } from '$lib/utils/format';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 
-	let sesiones = $state<SessionActive[]>([]);
-	let loading = $state(true);
-	let fallo = $state(false);
-	let cerrando = $state<string | null>(null);
-
 	// Propósito: lista propia con la actual marcada; sin sesión redirige a login.
-	// Si falla, muestra reintento sin romper el resto.
-	const cargar = async () => {
-		loading = true;
-		fallo = false;
-		try {
-			sesiones = await sessionsApi.listar();
-		} catch {
-			sesiones = [];
-			fallo = true;
-		} finally {
-			loading = false;
-		}
-	}
-
-	// Propósito: cerrar puntual con toast; la actual no se cierra desde la lista
-	// (CA-UI-14-01): se sale con Cerrar sesión del masthead, no desde acá.
-	const cerrarUna = async (s: SessionActive) => {
-		if (!puedeCerrarSesion(s.actual)) {
-			toast.show('error', ERROR_SESSION_CURRENT);
-			return;
-		}
-		cerrando = s.family_id;
-		try {
-			await sessionsApi.cerrarUna(s.family_id);
-			toast.show('success', 'Sesión cerrada');
-			sesiones = sesiones.filter((x) => x.family_id !== s.family_id);
-		} catch (e) {
-			toast.error(e, 'cerrar la sesión');
-		} finally {
-			cerrando = null;
-		}
-	}
-
-	// Propósito: cerrar las demás con confirmación; la actual nunca se toca.
-	const cerrarOtras = async () => {
-		let ok = false;
-		try {
-			ok = await confirmDialog.request({
-				title: 'Cerrar las demás sesiones',
-				message: 'Se cierran todas las sesiones menos esta. ¿Seguís?',
-				okLabel: 'Cerrar las demás',
-				danger: true
-			});
-		} catch {
-			return;
-		}
-		if (!ok) return;
-		cerrando = 'todas';
-		try {
-			await sessionsApi.cerrarOtras();
-			toast.show('success', 'Sesión cerrada');
-			sesiones = sesiones.filter((x) => x.actual);
-		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : ERROR_SESSIONS_CLOSE);
-		} finally {
-			cerrando = null;
-		}
-	}
+	// La carga y los cierres viven en el estado compartido (misma lógica que /ajustes).
+	const st = createSessions();
 
 	const lastUse = (iso: string): string => timeAgo(iso);
 
@@ -89,7 +25,7 @@
 			void goto(`/login?redirect=${encodeURIComponent('/sesiones')}`);
 			return;
 		}
-		void cargar();
+		void st.load();
 	});
 </script>
 
@@ -102,22 +38,22 @@
 	</p>
 
 	<EstadoVista
-		cargando={loading}
-		error={fallo ? ERROR_SESSIONS_LOAD : null}
-		vacio={sesiones.length === 0}
+		cargando={st.loading()}
+		error={st.failed() ? ERROR_SESSIONS_LOAD : null}
+		vacio={st.sessions().length === 0}
 		titleVacio="Sin sesiones"
 		textVacio="No hay sesiones abiertas."
-		onreintentar={() => cargar()}
+		onreintentar={() => st.load()}
 	>
-		{#if sesiones.filter((s) => !s.actual).length > 0}
+		{#if st.sessions().filter((s) => !s.actual).length > 0}
 			<div class="mt-4 flex justify-end">
-				<Button variant="secondary" size="sm" loading={cerrando === 'todas'} onclick={() => void cerrarOtras()}>
+				<Button variant="secondary" size="sm" loading={st.closing() === 'todas'} onclick={() => void st.closeOthers()}>
 					Cerrar las demás
 				</Button>
 			</div>
 		{/if}
 		<ul class="mt-3 flex flex-col gap-3">
-			{#each sesiones as s (s.family_id)}
+			{#each st.sessions() as s (s.family_id)}
 				<li class=" border border-ink-300 bg-paper-raised p-3">
 					<p class="font-bold text-ink-900">
 						{s.navegador} en {s.sistema}
@@ -135,10 +71,10 @@
 						<Button
 							variant="secondary"
 							size="sm"
-							loading={cerrando === s.family_id}
-							disabled={!puedeCerrarSesion(s.actual) || cerrando !== null}
+							loading={st.closing() === s.family_id}
+							disabled={s.actual || st.closing() !== null}
 							title="Cerrar esta sesión"
-							onclick={() => void cerrarUna(s)}
+							onclick={() => void st.closeOne(s)}
 						>
 							Cerrar
 						</Button>
