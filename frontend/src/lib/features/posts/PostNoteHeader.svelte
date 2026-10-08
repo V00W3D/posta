@@ -6,7 +6,6 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 -->
 <script lang="ts">
 	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
-	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts/share';
 	import { verboResolver, byExpiring } from '$lib/domain/post';
@@ -90,6 +89,13 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 				{ label: 'Copiar enlace', icon: 'Link2' as const, action: () => void copiarEnlace() },
 				onShare ? { label: 'Compartir', icon: 'Share2' as const, action: () => onShare?.() } : null,
 				onReport ? { label: 'Reportar', icon: 'Flag' as const, action: () => onReport?.() } : null,
+				!isMine && onMute
+					? {
+							label: `Silenciar a @${post.author_username}`,
+							icon: 'EyeOff' as const,
+							action: () => onMute?.()
+						}
+					: null,
 				isMine && onEdit
 					? { label: 'Editar', icon: 'Pencil' as const, action: () => onEdit?.() }
 					: null,
@@ -109,36 +115,7 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 			] as (ItemMenu | null)[]
 		).filter((x): x is ItemMenu => x !== null)
 	);
-	// Propósito: menú emergente del autor (UI-55): avatar+nombre disparan
-	// Ver perfil y Silenciar; Silenciar sale del "···" para no duplicar.
-	// Si falla, el menú cierra sin navegar.
-	let authorOpen = $state(false);
-	let authorItems: ItemMenu[] = $derived(
-		(
-			[
-				onAuthor
-					? {
-							label: 'Ver perfil',
-							icon: 'User' as const,
-							action: () => {
-								authorOpen = false;
-								onAuthor?.();
-							}
-						}
-					: null,
-				!isMine && onMute
-					? {
-							label: `Silenciar a @${post.author_username}`,
-							icon: 'EyeOff' as const,
-							action: () => {
-								authorOpen = false;
-								onMute?.();
-							}
-						}
-					: null
-			] as (ItemMenu | null)[]
-		).filter((x): x is ItemMenu => x !== null)
-	);
+
 	let sello = $derived(
 		post.resolved
 			? verboResolver(post.categoria).toUpperCase()
@@ -153,32 +130,15 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 </script>
 
 			<div class="fila-ac-ad cabecera">
-				<div
-					class="cab-zona cab-zona-autor bi-autor-wrap"
-					data-zona="autor"
-					onfocusout={(e) => {
-						if (
-							e.currentTarget instanceof Node &&
-							e.relatedTarget instanceof Node &&
-							e.currentTarget.contains(e.relatedTarget)
-						)
-							return;
-						authorOpen = false;
-					}}
-					onkeydown={(e) => {
-						if (e.key === 'Escape') authorOpen = false;
-					}}
-				>
+				<div class="cab-zona cab-zona-autor" data-zona="autor">
 					<button
 						type="button"
 						class="bi-autor cabecera-autor"
 						onclick={(e) => {
 							parar(e);
-							authorOpen = !authorOpen;
+							onAuthor?.();
 						}}
-						aria-haspopup="menu"
-						aria-expanded={authorOpen}
-						aria-label={`Acciones de ${post.author_username}`}
+						aria-label={`Ver perfil de ${post.author_username}`}
 					>
 						<span class="bi-avatar" data-ui="avatar" aria-hidden="true"
 							>{(post.author_username ?? '?').slice(0, 1).toUpperCase()}</span
@@ -187,34 +147,6 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 							>@{post.author_username}{placeInAuthor ? ` · ${placeInAuthor}` : ''}</span
 						>
 					</button>
-					{#if authorOpen && authorItems.length}
-						<ul
-							role="menu"
-							aria-label={`Acciones de ${post.author_username}`}
-							class="menu-autor border border-ink-300 bg-paper-raised py-1 shadow-md"
-						>
-							{#each authorItems as item (item.label)}
-								<li role="none">
-									<button
-										type="button"
-										role="menuitem"
-										class="flex min-h-[44px] w-full cursor-pointer items-center gap-2 px-4 text-left text-body text-ink-900 hover:bg-ink-200"
-										onclick={(e) => {
-											parar(e);
-											item.action();
-										}}
-										onkeydown={(e) => {
-											if (e.key === 'Escape') authorOpen = false;
-										}}
-										aria-label={item.label}
-									>
-										{#if item.icon}<Icon name={item.icon} />{/if}
-										{item.label}
-									</button>
-								</li>
-							{/each}
-						</ul>
-					{/if}
 				</div>
 				<span class="cab-zona cab-zona-iconos ad-estado" data-zona="iconos" data-ui="iconos">
 					{#if size !== 'mini'}
@@ -250,7 +182,7 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 		max-width: 100%;
 		min-height: var(--toque-min);
 		flex-wrap: wrap;
-		overflow: hidden;
+		/* Sin overflow: los menús absolutos deben salir del encabezado. */
 	}
 	.cab-zona {
 		min-width: 0;
@@ -325,20 +257,6 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 		font-size: var(--font-caption);
 		font-weight: 700;
 		padding: 0.1rem 0.4rem;
-	}
-	.bi-autor-wrap {
-		position: relative;
-		display: flex;
-		flex: 1 1 auto;
-		min-width: 0;
-	}
-	.menu-autor {
-		position: absolute;
-		top: 100%;
-		left: 0;
-		z-index: var(--z-menu);
-		width: 220px;
-		max-width: calc(100vw - 1rem);
 	}
 	.bi-autor {
 		display: flex;

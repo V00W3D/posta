@@ -41,7 +41,9 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 
 	// Propósito: el panel nunca sale del viewport horizontal; si se
 	// recorta a la izquierda se alinea al borde, y si se recorta a la
-	// derecha vuelve al lado por defecto. En celular es hoja inferior fija.
+	// derecha vuelve al lado por defecto. Si la tarjeta es más corta que
+	// el panel, abre hacia arriba para que no lo recorte su overflow.
+	// En celular es hoja inferior fija.
 	$effect(() => {
 		if (!abierto || !panel) return;
 		const el = panel;
@@ -49,6 +51,8 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 			if (matchMedia('(max-width: 639px)').matches) return;
 			el.style.left = '';
 			el.style.right = '';
+			el.style.top = '100%';
+			el.style.bottom = '';
 			const r = el.getBoundingClientRect();
 			if (r.left < 0) {
 				el.style.left = '0';
@@ -56,6 +60,11 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 			} else if (r.right > window.innerWidth) {
 				el.style.left = 'auto';
 				el.style.right = '0';
+			}
+			const card = el.closest('article');
+			if (card && r.bottom > card.getBoundingClientRect().bottom - 8) {
+				el.style.top = 'auto';
+				el.style.bottom = '100%';
 			}
 		});
 	});
@@ -181,6 +190,7 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 	}
 	.menu-panel {
 		position: absolute;
+		top: 100%;
 		right: 0;
 		z-index: var(--z-menu);
 		width: 220px;
