@@ -95,100 +95,195 @@ export const MODULES: Module[] = [
 	}
 ];
 
-/** Un paso de un flujo: qué part does qué, con su file como evidencia. */
-export type Step = { part: string; does: string; file: string };
+/** Pregunta de tribunal con su respuesta completa y corta. */
+export type QA = { q: string; a: string };
 
-/** Un flujo de punta a punta: la cadena que atraviesa el sistema. */
-export type Flow = { id: string; name: string; story: string; steps: Step[] };
+/** Un paso: qué part does qué, por qué así, su file y su rama de fallo. */
+export type Step = {
+	part: string;
+	does: string;
+	why: string;
+	file: string;
+	kind: 'act' | 'check' | 'store' | 'end';
+	fail?: { label: string; note: string };
+};
 
-/** Los flujos que explican cómo respira el proyecto. */
+/** Un flujo: cadena principal, veredicto y lo que el tribunal va a preguntar. */
+export type Flow = { id: string; name: string; story: string; verdict: string; steps: Step[]; qa: QA[] };
+
+/** Los flujos que explican cómo respira el proyecto, con defensa incluida. */
 export const FLOWS: Flow[] = [
 	{
 		id: 'login',
 		name: 'Entrar',
-		story: 'Tocás "entrar" y el sistema te reconoce sin jamás decirle a nadie quién falló.',
+		story: 'El sistema te reconoce sin decirle a nadie qué falló.',
+		verdict: 'Identidad probada, sesión única en cookie, error opaco.',
 		steps: [
 			{
+				part: 'App',
+				does: 'Pide identidad + clave, nada más.',
+				why: 'El mortal no gestiona tokens: el navegador stores la cookie.',
+				file: 'frontend/src/routes/login/+page.svelte',
+				kind: 'act'
+			},
+			{
 				part: 'Contrato',
-				does: 'Declara qué entra (identidad + clave) y responde opaco por seguridad.',
-				file: 'backend/src/api/modules/auth/login.ts'
+				does: 'Valida forma y responde opaco: 401 idéntico falle quien falle.',
+				why: 'Un 401 distinto por caso enumera cuentas; opaco cierra eso.',
+				file: 'backend/src/api/modules/auth/login.ts',
+				kind: 'check',
+				fail: { label: '401 opaco', note: 'Mismo código y mensaje: imposible saber si existe el usuario.' }
 			},
 			{
 				part: 'Sesión',
-				does: 'Verifica el hash, abre la sesión única y escribe la cookie.',
-				file: 'backend/src/api/modules/auth/session-svc.ts'
+				does: 'Verifica hash, abre sesión única, escribe cookie HttpOnly.',
+				why: 'Sesión única expulsa sesiones viejas: robo de cookie no convive.',
+				file: 'backend/src/api/modules/auth/session-svc.ts',
+				kind: 'store'
 			},
 			{
-				part: 'Borde',
-				does: 'Todo error sale con el mismo sobre: código, mensaje, request_id.',
-				file: 'backend/src/api/errors/on-error.ts'
+				part: 'Feed',
+				does: 'Entrás a tu mundo, no a un dashboard.',
+				why: 'El producto es el feed, no la cuenta: la sesión es medio, no fin.',
+				file: 'frontend/src/routes/feed/+page.svelte',
+				kind: 'end'
+			}
+		],
+		qa: [
+			{
+				q: '¿Por qué el error no dice si el usuario existe?',
+				a: 'Porque distinguir “no existe” de “clave mal” permite enumerar cuentas. El contrato login es opaco: 401 idéntico en ambos casos.'
+			},
+			{
+				q: '¿Por qué cookie y no token JWT en localStorage?',
+				a: 'HttpOnly la deja fuera del alcance de JS: un XSS no la roba. El usuario es mortal: cero gestión de tokens.'
 			}
 		]
 	},
 	{
 		id: 'publicar',
-		name: 'Publicar una posta',
-		story: 'Escribís, elegís quién la ve y nace: valida, stores, avisa y despierta.',
+		name: 'Publicar',
+		story: 'Escribís, elegís quién la ve y nace: valida, stores, avisa.',
+		verdict: 'Nada malformado llega al disco; nada nace sin avisar.',
 		steps: [
 			{
+				part: 'App',
+				does: 'Componés bloques vivos: texto, foto, precio, encuesta.',
+				why: 'La posta es documento versionado, no formulario: cada bloque valida solo.',
+				file: 'frontend/src/lib/features/posts/PostForm.svelte',
+				kind: 'act'
+			},
+			{
 				part: 'Validación',
-				does: 'Precio, visibilidad, ocultos: todo lo que puede estar mal se frena acá.',
-				file: 'backend/src/api/modules/posts/post-validation.ts'
+				does: 'Precio, visibilidad y ocultos se frenan antes de tocar disco.',
+				why: 'Validar en el contrato, no en el handler: el error sale con campo y 400 siempre.',
+				file: 'backend/src/api/modules/posts/post-validation.ts',
+				kind: 'check',
+				fail: { label: '400 + campo', note: 'Cada dato inválido nombra su campo: el cliente marca sin adivinar.' }
 			},
 			{
 				part: 'Escritura',
-				does: 'Guarda la posta, sus bloques vivos y marca el uso de medios.',
-				file: 'backend/src/api/modules/posts/post-write.ts'
+				does: 'Guarda posta + bloques y marca uso de medios, todo o nada.',
+				why: 'Idempotente por clave: reintentar publicar nunca duplica.',
+				file: 'backend/src/api/modules/posts/post-write.ts',
+				kind: 'store'
 			},
 			{
 				part: 'Aviso',
-				does: 'Notifica a quienes corresponde, agrupando para no spamear.',
-				file: 'backend/src/api/modules/social/notifications-svc.ts'
+				does: 'Notifica agrupando: un aviso por causa, no por evento.',
+				why: 'Sin agrupar, una posta popular spamea; groupKey colapsa el ruido.',
+				file: 'backend/src/api/modules/social/notifications-svc.ts',
+				kind: 'end'
+			}
+		],
+		qa: [
+			{
+				q: '¿Qué impide publicar dos veces con doble clic?',
+				a: 'La clave de idempotencia: el segundo POST con la misma clave devuelve la posta ya creada, no una nueva.'
+			},
+			{
+				q: '¿Dónde se decide quién puede verla?',
+				a: 'En LEVEL_RULES, una sola tabla: la misma regla corre en SQL (feed) y en TS (detalle). Hay test de paridad.'
 			}
 		]
 	},
 	{
 		id: 'reaccion',
-		name: 'Reaccionar y juzgar',
-		story: 'Tu reacción suma, y si la posta está en juicio tu toque también vota.',
+		name: 'Reaccionar',
+		story: 'Tu toque suma; si hay juicio abierto, también vota.',
+		verdict: 'Un toque, un efecto contado, cero doble voto.',
 		steps: [
 			{
-				part: 'Reacción',
-				does: 'Suma o resta tu emoji, cuenta y dice si es la tuya.',
-				file: 'backend/src/api/modules/social/post-react.ts'
+				part: 'App',
+				does: 'Elegís emoji sobre la posta.',
+				why: 'Reaccionar es el gesto más barato: un toque, sin pantallas.',
+				file: 'frontend/src/lib/features/world/FeedCard.svelte',
+				kind: 'act'
 			},
 			{
-				part: 'Juicio',
-				does: 'Si hay juicio abierto, tu toque queda registrado como voto.',
-				file: 'backend/src/api/modules/posts/post-judge.ts'
+				part: 'Reacción',
+				does: 'Suma o resta tu emoji con conteo exacto.',
+				why: 'El conteo sale de filas, no de caché: nunca deriva.',
+				file: 'backend/src/api/modules/social/post-react.ts',
+				kind: 'act',
+				fail: { label: 'ya reaccionó', note: 'Repetir el mismo emoji es idempotente: no suma dos veces.' }
+			},
+			{
+				part: '¿Juicio?',
+				does: 'Si hay juicio abierto, el toque se registra como voto.',
+				why: 'Votar donde ya estás (la posta) en vez de ir a una urna: participación real.',
+				file: 'backend/src/api/modules/posts/post-judge.ts',
+				kind: 'check',
+				fail: { label: 'sin juicio', note: 'Sin juicio abierto el toque solo suma: el camino feliz no paga el costo.' }
+			}
+		]
+		,
+		qa: [
+			{
+				q: '¿Un usuario puede votar dos veces?',
+				a: 'No: el voto es único por (juicio, usuario). El segundo toque cambia o quita, nunca duplica.'
 			}
 		]
 	},
 	{
 		id: 'vinculo',
-		name: 'Pedir un vínculo',
-		story: 'De seguir a amigos, a mejores, a pareja: cada nivel exige el anterior en ambos lados.',
+		name: 'Vínculo',
+		story: 'Cada nivel exige el anterior, en ambos lados.',
+		verdict: 'Sin atajos: seguir > amigos > mejores > pareja.',
 		steps: [
 			{
-				part: 'Lazos',
-				does: 'La cadena estricta: mejor exige amistad mutua, pareja exige mejor mutuo.',
-				file: 'backend/src/api/modules/social/bonds-svc.ts'
+				part: 'App',
+				does: 'Pedís subir de nivel con alguien.',
+				why: 'El vínculo se pide, no se toma: siempre hay un aceptante.',
+				file: 'frontend/src/lib/features/world/FollowButton.svelte',
+				kind: 'act'
+			},
+			{
+				part: 'Cadena',
+				does: 'Mejor exige amistad mutua; pareja exige mejor mutuo.',
+				why: 'Sin cadena estricta, cualquiera salta a “pareja” sin historia: el nivel pierde sentido.',
+				file: 'backend/src/api/modules/social/bonds-svc.ts',
+				kind: 'check',
+				fail: { label: '422 eslabón', note: 'Falta el nivel previo: el error dice cuál, no solo “no”.' }
 			},
 			{
 				part: 'Visibilidad',
-				does: 'Una sola tabla de reglas decide quién ve cada nivel, en SQL y en TS igual.',
-				file: 'backend/src/api/modules/posts/visibility.ts'
+				does: 'LEVEL_RULES decide quién ve cada nivel, igual en SQL y TS.',
+				why: 'Dos implementaciones que divergen filtran de más o de menos: la paridad se testea.',
+				file: 'backend/src/api/modules/posts/visibility.ts',
+				kind: 'end'
+			}
+		],
+		qa: [
+			{
+				q: '¿Por qué bilateral y no unilateral?',
+				a: 'Porque “mejores” o “pareja” de un solo lado es una etiqueta, no un vínculo. La bilateralidad lo hace mutuo y verificable.'
+			},
+			{
+				q: '¿Cómo garantizan que SQL y TS no divergen?',
+				a: 'Un test de paridad recorre los 9 niveles y exige el mismo veredicto en visibleTo (SQL) y canSee (TS).'
 			}
 		]
 	}
 ];
 
-/** Dominios de datos: cada file, qué stores. */
-export const DOMAINS: Array<{ file: string; stores: string }> = [
-	{ file: 'backend/src/schema/auth.ts', stores: 'Personas, nombres, sesiones y códigos.' },
-	{ file: 'backend/src/schema/posts.ts', stores: 'Postas, bloques, votos, vistos y mensajes.' },
-	{ file: 'backend/src/schema/social.ts', stores: 'Vínculos, conversaciones y notificaciones.' },
-	{ file: 'backend/src/schema/groups.ts', stores: 'Grupos y membresías con roles.' },
-	{ file: 'backend/src/schema/moderation.ts', stores: 'Reportes, sanciones y auditoría.' },
-	{ file: 'backend/src/schema/system.ts', stores: 'Contadores, idempotencia y catálogos.' }
-];
