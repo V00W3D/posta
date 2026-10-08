@@ -318,19 +318,31 @@
 		escribiendoTimer = setTimeout(() => (escribiendo = false), 4000);
 	}
 
-	onMount(() => {
-		if (!session.isAuthenticated()) {
-			void goto('/login?redirect=/mensajes');
-			return;
+	// Propósito: esperar a session.refresh() del layout; el onMount sin
+	// espera redirigía a /login incluso con sesión válida en recarga directa.
+	let sessionReady = $state(false);
+	$effect(() => {
+		if (!session.isLoading() && !sessionReady) {
+			sessionReady = true;
+			if (!session.isAuthenticated()) {
+				void goto('/login?redirect=/mensajes');
+				return;
+			}
+			void loadInbox();
+			const conversation = page.url.searchParams.get('conv');
+			if (conversation) void abrir(conversation);
+			else if (para) {
+				nuevoPara = para;
+				nuevoTexto = '';
+			}
+			openSource();
 		}
-		void loadInbox();
-		const conversation = page.url.searchParams.get('conv');
-		if (conversation) void abrir(conversation);
-		else if (para) {
-			nuevoPara = para;
-			nuevoTexto = '';
-		}
-		let fuente: WebSocket | null = null;
+	});
+
+	// Propósito: el WS en vivo solo existe con sesión (antes se abría hasta
+	// para el visitante y caía a 401 con cartel de reconexión espurio).
+	let fuente: WebSocket | null = null;
+	const openSource = () => {
 		try {
 			const u = new URL('/eventos', BASE_URL);
 			u.protocol = u.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -362,6 +374,9 @@
 		} catch {
 			sinConexion = true;
 		}
+	};
+
+	onMount(() => {
 		return () => {
 			try { fuente?.close(); } catch { /* cerrar nunca tira */ }
 			if (escribiendoTimer) clearTimeout(escribiendoTimer);
