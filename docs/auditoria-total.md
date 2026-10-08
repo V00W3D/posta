@@ -49,7 +49,7 @@ destino | antes→después | riesgo | prioridad`.
 | C1 | aceptar/rechazar miembro de grupo | `accept-member.ts` ↔ `reject-member.ts` (observado con diff: solo servicio + strings) | Mismo shape, distinto verbo | `make-membership-decision.ts` (precedente observado: `make-legal-doc`, `make-unreact`) | Nuevo factory | 2→1 | Bajo | P2 |
 | C2 | Trío de reacciones | `list-reactions.ts` ↔ `list-message-reactions.ts` (medido: 19 líneas) + `get-verdict.ts` ↔ ambos (12 líneas) | Fuente (`post-react` vs `message-react`) y política de `reactors` | Agregador común parametrizado por fuente + política `reactors` | Servicio común | 3→1 parcial | Medio (privacidad de `reactors`) | P2 |
 | C3 | `change-role.ts` vs `transfer-group.ts` + resto de endpoints de grupo | Params `slug`/`username` como `v.pipe(v.string(), v.minLength(1))` redeclarado por endpoint (observado en diff) | Idénticos | `SlugParam`, `UsernameParam`, `RolePicklist` en `contracts/`; los contratos los referencian | `contracts/` | N→3 | Bajo | P2 |
-| C4 | `delete-message.ts` ↔ `update-message.ts` (8 líneas), `delete-group.ts` ↔ `leave-group.ts` ↔ `request-join.ts` (6 líneas), `list-seen.ts` ↔ `record-seen.ts` | (medido jscpd) | Resolver + chequear + mutar, mismo esqueleto | Mismo patrón factory que C1, o aceptar como tamaño mínimo irreducible (documentar por qué no) | Evaluar por par | — | Bajo | P3 |
+| C4 | `delete-message.ts` ↔ `update-message.ts` (8 líneas), `delete-group.ts` ↔ `leave-group.ts` ↔ `request-join.ts` (6 líneas), `list-seen.ts` ↔ `record-seen.ts` | (medido jscpd) | Resolver + chequear + mutar, mismo esqueleto | EVALUADO 2026-10-08: irreducible. Par 1 comparte 2 líneas (guard + params) con distinto servicio/método/cuerpo. Par 2: delete exige owner, los otros solo `groupContext`. Par 3: el chequeo de autor diverge (list niega 403 a ajenos, record retorna visto:false al propio); un helper común pediría ramas = ceremonia | Ninguno (mínimo necesario) | 3 pares→3 pares | Bajo | P3 (cerrado) |
 
 ### D. Tiempo y constantes (extensión natural de la ronda 2)
 
@@ -109,6 +109,28 @@ destino | antes→después | riesgo | prioridad`.
 - Reescritura del planificador a líder externo (E3: sin evidencia de 2+ instancias hoy).
 - Tocar `panel.svelte`/feed por estética (sin medición §5).
 - Nuevas dependencias (cero, por doctrina; todo lo propuesto usa lo existente).
+
+## Registro de ejecución (2026-10-08, rama consolidacion-contrato)
+
+- A1 hecho: imports estáticos en 34 archivos (commit static imports).
+- B1/H1 hecho: LEVEL_RULES + test de paridad SQL↔TS.
+- B2/I2 hecho: `api/authz.ts` con `siteAdmin()`; `hasRole` eliminado.
+- B3 hecho: `api/report-target.ts` con `ownerOfObject()`.
+- E1 hecho: `msOf()` en `time.ts` + guardia E7.
+- F1 (Icon) hecho: NAMES_ICONO deriva de MAPA.
+- C1 hecho: `make-member-decision.ts`.
+- C2 hecho: `assertCanSeeWho` + `groupReactors` + `reactors.test.ts`.
+- D2 hecho: `aliveRows` en `time.ts`.
+- C3 hecho: `SlugParam` compartido.
+- D4 hecho: MEDIOS_DIR en `env.ts` + `env.test.ts`.
+- E2 hecho: `purgeAccounts` en un DELETE.
+- G2 hecho: shimmer en `app.css`.
+- G3 parcial hecho: `ReactionProps`/`Reactors` compartidos; el cableado FeedCard↔PostExpandido queda local (guardias distintas, renombrar templates = ceremonia).
+- A3 hecho: `touchPost`/`touchMessagePost`/`touchChat` nunca tiran (try/catch dentro con `log.warn`); 3 wrappers eliminados; 2 llamadas desnudas (message-react) ahora seguras.
+- F2 hecho: documentada la diferencia (MAX_CODE_ATTEMPTS por token vs cupo recovery por ip; recovery sin clear a propósito).
+- F3/H3 hecho: `tokens.test.ts` fija kinds, SINGLE_USE y TTLs.
+- H2 hecho: `groupKey()` + `GroupPrefix` + `groupkey.test.ts` (11 formatos).
+- C4 hecho: evaluado irreducible (ver fila).
 
 ## Orden de ejecución sugerido (2º y 3er orden)
 
