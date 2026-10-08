@@ -94,7 +94,7 @@
 					{#each memo.veredictos as v}
 						<li class="border border-ink-300 bg-paper-raised px-3 py-2 text-body">
 							<a href="/postas/{v.postId}" class="font-semibold text-brand">{v.title}</a>
-							<span class="text-ink-600"> — {v.kind}{v.winner ? `: ${v.winner}` : ''}{v.percent != null ? ` (${v.percent.toFixed(1)}%)` : ''}</span>
+							<span class="text-ink-600"> — {v.kind.charAt(0).toUpperCase() + v.kind.slice(1)}{v.winner ? `: ${v.winner}` : ''}{v.percent != null ? ` (${v.percent.toFixed(1)}%)` : ''}</span>
 						</li>
 					{/each}
 				</ul>
