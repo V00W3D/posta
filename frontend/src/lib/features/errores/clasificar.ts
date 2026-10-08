@@ -20,6 +20,12 @@ export const TEXT_UNAVAILABLE = {
 	texto: 'Puede que lo hayan borrado o que ya no puedas verlo.'
 } as const;
 
+/** Textos cuando la dirección no corresponde a ninguna página (ruta sin match). */
+export const TEXT_NOT_FOUND = {
+	titular: 'ESTA PÁGINA NO EXISTE',
+	texto: 'Revisá la dirección o volvé al feed.'
+} as const;
+
 /** Textos cuando algo se rompió del lado del servidor (500/503). */
 export const TEXT_SERVER = {
 	titular: 'ALGO SE ROMPIÓ DE NUESTRO LADO',
