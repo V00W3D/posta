@@ -67,10 +67,13 @@ const toggleFollow = async () => {
 	if (busy || !tie) return;
 	busy = true;
 	try {
-		if (tie.estado === 'ninguno') tie = await worldApi.seguirA(username);
-		else {
+		if (tie.estado === 'ninguno') {
+			tie = await worldApi.seguirA(username);
+			toast.show('success', tie.estado === 'pendiente' ? 'Solicitud enviada' : 'Ahora lo seguís');
+		} else {
 			await worldApi.dejarDeSeguir(username);
 			tie = await worldApi.vinculoDe(username);
+			toast.show('success', 'Dejaste de seguirlo');
 		}
 	} catch (e) {
 		toast.error(e, 'seguir');
@@ -83,9 +86,15 @@ const toggleFollow = async () => {
 const toggleFriend = async () => {
 	if (busy || !tie) return;
 	busy = true;
+	const accepting = tie.pidenAmistad;
 	try {
-		if (tie.amistad === 'nada') tie = await worldApi.requestFriend(username);
-		else tie = await worldApi.dropFriend(username);
+		if (tie.amistad === 'nada') {
+			tie = await worldApi.requestFriend(username);
+			toast.show('success', accepting ? 'Ahora son amigos' : 'Solicitud de amistad enviada');
+		} else {
+			tie = await worldApi.dropFriend(username);
+			toast.show('success', 'Amistad terminada');
+		}
 	} catch (e) {
 		toast.error(e, 'amistad');
 	} finally {
@@ -97,9 +106,15 @@ const toggleFriend = async () => {
 const toggleBest = async () => {
 	if (busy || !tie) return;
 	busy = true;
+	const accepting = tie.askBest;
 	try {
-		if (tie.best === 'mejores') tie = await worldApi.dropBest(username);
-		else tie = await worldApi.requestBest(username);
+		if (tie.best === 'mejores') {
+			tie = await worldApi.dropBest(username);
+			toast.show('success', 'Volvieron a ser amigos');
+		} else {
+			tie = await worldApi.requestBest(username);
+			toast.show('success', accepting ? 'Ahora son mejores amigos' : 'Pedido de mejores enviado');
+		}
 	} catch (e) {
 		toast.error(e, 'mejores amigos');
 	} finally {
@@ -112,8 +127,13 @@ const togglePartner = async () => {
 	if (busy || !tie) return;
 	busy = true;
 	try {
-		if (tie.pareja === 'nada') tie = await worldApi.requestPartner(username);
-		else tie = await worldApi.dropPartner(username);
+		if (tie.pareja === 'nada') {
+			tie = await worldApi.requestPartner(username);
+			toast.show('success', tie.lazo === 'pareja' ? 'Ahora son pareja' : 'Pedido de pareja enviado');
+		} else {
+			tie = await worldApi.dropPartner(username);
+			toast.show('success', 'Pareja terminada');
+		}
 	} catch (e) {
 		toast.error(e, 'pareja');
 	} finally {
@@ -208,40 +228,22 @@ const btnReal = 'h-12 w-12 border border-ink-400 bg-paper-raised hover:bg-ink-10
 				<div class="flex flex-wrap items-center gap-2 border-t border-ink-200 pt-4">
 					{#if session.getAutenticado() && tie}
 						{#if tie.lazo === 'nada'}
-							<span style="color: {tie.estado === 'sigue' ? 'var(--color-brand)' : 'var(--color-ink-900)'}">
-								<IconButton icon="UserPlus" tamano={20} extra={btnReal} label={busy ? 'Guardando…' : tie.estado === 'sigue' ? 'Siguiendo (tocá para dejar)' : tie.estado === 'pendiente' ? 'Solicitud pendiente (tocá para cancelar)' : 'Seguir'} onclick={toggleFollow} />
-							</span>
-							<span style="color: {tie.amistad === 'amigos' || tie.pidenAmistad ? 'var(--color-success)' : 'var(--color-ink-900)'}">
-								<IconButton icon="HandHeart" tamano={20} extra={btnReal} label={tie.pidenAmistad ? 'Aceptar amistad' : tie.amistad === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Añadir amigo'} onclick={toggleFriend} />
-							</span>
+							<IconButton icon="UserPlus" tamano={20} extra={btnReal} color={tie.estado !== 'ninguno' ? 'var(--color-brand)' : 'var(--color-ink-900)'} label={busy ? 'Guardando…' : tie.estado === 'sigue' ? 'Siguiendo (tocá para dejar)' : tie.estado === 'pendiente' ? 'Solicitud pendiente (tocá para cancelar)' : 'Seguir'} onclick={toggleFollow} />
+							<IconButton icon="HandHeart" tamano={20} extra={btnReal} color={tie.amistad !== 'nada' || tie.pidenAmistad ? 'var(--color-success)' : 'var(--color-ink-900)'} label={tie.pidenAmistad ? 'Aceptar amistad' : tie.amistad === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Añadir amigo'} onclick={toggleFriend} />
 						{:else if tie.lazo === 'amigos'}
-							<span style="color: {tie.best !== 'nada' || tie.askBest ? 'var(--color-warning)' : 'var(--color-ink-900)'}">
-								<IconButton icon="BadgeCheck" tamano={20} extra={btnReal} label={tie.askBest ? 'Aceptar mejores' : tie.best === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Pedir mejores'} onclick={toggleBest} />
-							</span>
-							<span style="color: var(--color-success)">
-								<IconButton icon="HandHeart" tamano={20} extra={btnReal} label="Amigos (tocá para terminar)" onclick={toggleFriend} />
-							</span>
+							<IconButton icon="BadgeCheck" tamano={20} extra={btnReal} color={tie.best !== 'nada' || tie.askBest ? 'var(--color-warning)' : 'var(--color-ink-900)'} label={tie.askBest ? 'Aceptar mejores' : tie.best === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Pedir mejores'} onclick={toggleBest} />
+							<IconButton icon="HandHeart" tamano={20} extra={btnReal} color="var(--color-success)" label="Amigos (tocá para terminar)" onclick={toggleFriend} />
 						{:else if tie.lazo === 'mejores'}
-							<span style="color: var(--color-warning)">
-								<IconButton icon="BadgeCheck" tamano={20} extra={btnReal} label="Mejores (tocá para bajar a amigos)" onclick={toggleBest} />
-							</span>
-							<span style="color: var(--color-success)">
-								<IconButton icon="HandHeart" tamano={20} extra={btnReal} label="Amigos (tocá para terminar)" onclick={toggleFriend} />
-							</span>
+							<IconButton icon="BadgeCheck" tamano={20} extra={btnReal} color="var(--color-warning)" label="Mejores (tocá para bajar a amigos)" onclick={toggleBest} />
+							<IconButton icon="HandHeart" tamano={20} extra={btnReal} color="var(--color-success)" label="Amigos (tocá para terminar)" onclick={toggleFriend} />
 						{:else}
-							<span style="color: var(--color-danger)">
-								<IconButton icon="Heart" tamano={20} extra={btnReal} label="Pareja (tocá para terminar)" onclick={togglePartner} />
-							</span>
+							<IconButton icon="Heart" tamano={20} extra={btnReal} color="var(--color-danger)" label="Pareja (tocá para terminar)" onclick={togglePartner} />
 						{/if}
 						{#if tie.lazo === 'mejores' || tie.pareja === 'pendiente'}
-							<span style="color: {tie.pareja === 'pendiente' ? 'var(--color-danger)' : 'var(--color-ink-900)'}">
-								<IconButton icon="Heart" tamano={20} extra={btnReal} label={tie.pareja === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Pedir pareja'} onclick={togglePartner} />
-							</span>
+							<IconButton icon="Heart" tamano={20} extra={btnReal} color={tie.pareja === 'pendiente' ? 'var(--color-danger)' : 'var(--color-ink-900)'} label={tie.pareja === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Pedir pareja'} onclick={togglePartner} />
 						{/if}
 					{:else}
-						<span style="color: var(--color-ink-900)">
-							<IconButton icon="UserPlus" tamano={20} extra={btnReal} label="Seguir" onclick={goProfile} />
-						</span>
+						<IconButton icon="UserPlus" tamano={20} extra={btnReal} color="var(--color-ink-900)" label="Seguir" onclick={goProfile} />
 					{/if}
 					<Button variant="secondary" size="lg" onclick={goProfile}>Ver perfil</Button>
 				</div>
