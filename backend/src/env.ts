@@ -165,14 +165,21 @@ export type Config = {
  * Arma la config desde el entorno parseado.
  * @returns Config lista para el arranque. @example loadConfig()
  */
-export const loadConfig = (): Config => ({
-	databaseUrl: env.PG_URL,
-	bindAddr: `127.0.0.1:${env.PORT}`,
-	port: env.PORT,
-	poolMax: env.POOL_MAX,
-	corsOrigins: [env.FRONTEND_URL, ...gemeloLoopback(env.FRONTEND_URL)],
-	logLevel: env.LOG_LEVEL
-});
+export const loadConfig = (): Config => {
+	const origins = [env.FRONTEND_URL, ...gemeloLoopback(env.FRONTEND_URL)];
+	// DX dev: con el default (Tauri 1420) también se acepta vite 5173 para
+	// no bloquear al dev que corre `bun run dev` sin FRONTEND_URL explícito.
+	if (env.BUN_MODE !== 'prod' && env.FRONTEND_URL === 'http://localhost:1420')
+		origins.push('http://localhost:5173', ...gemeloLoopback('http://localhost:5173'));
+	return {
+		databaseUrl: env.PG_URL,
+		bindAddr: `127.0.0.1:${env.PORT}`,
+		port: env.PORT,
+		poolMax: env.POOL_MAX,
+		corsOrigins: [...new Set(origins)],
+		logLevel: env.LOG_LEVEL
+	};
+};
 
 /**
  * Dice si el CORS está abierto a todos.
