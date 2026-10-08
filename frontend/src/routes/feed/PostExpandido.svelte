@@ -37,7 +37,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import { toast } from '$lib/stores/toast.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import { classifyError } from '$lib/features/errores/clasificar';
-import { firstLine, extractText } from '$lib/contracts/doc';
+import { shortTitle, extractText } from '$lib/contracts/doc';
 import { CompartirModal } from '$lib/features/ventanas';
 import { AuthorCard } from '$lib/features/world';
 	let cardOpen = $state(false);
@@ -233,7 +233,7 @@ import { AuthorCard } from '$lib/features/world';
 		const ok = await confirmDialog
 			.request({
 				title: 'Borrar post',
-				message: `¿Borrar «${firstLine(post.doc)}»? Esta acción no se puede deshacer.`,
+				message: `¿Borrar «${shortTitle(post.doc)}»? Esta acción no se puede deshacer.`,
 				okLabel: 'Borrar',
 				danger: true
 			})
@@ -394,7 +394,7 @@ import { AuthorCard } from '$lib/features/world';
 				/>
 				<CompartirModal
 					bind:open={shareOpen}
-					preview={post ? firstLine(post.doc) : ''}
+					preview={post ? shortTitle(post.doc) : ''}
 					excerpt={post ? extractText(post.doc) : ''}
 					enlace={post ? shareUrl(post.id) : ''}
 				/>

@@ -130,8 +130,14 @@ export const audioUrls = (doc: Doc): string[] => {
 
 // @manual
 /** Primera línea de texto: título derivado para tarjetas y lector. */
+// Propósito: primera línea del texto para etiquetas; las postas solo-foto
+// devuelven '' — los llamadores deben usar shortTitle para UI visible.
 export const firstLine = (doc: Doc): string =>
 	extractText(doc).split('\n')[0]?.slice(0, 120) ?? '';
+
+// Propósito: título legible para UI/aria; nunca vacío (posta solo-foto
+// o solo-tabla cae a 'esta posta').
+export const shortTitle = (doc: Doc): string => firstLine(doc).trim() || 'esta posta';
 
 /** Tipos inferidos (merge con los schemas homónimos generados). */
 export type Span = v.InferOutput<typeof Span>;

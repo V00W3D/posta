@@ -14,7 +14,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		import { cardDate } from '$lib/utils/format';
 	import { saveScroll } from '$lib/utils/scroll';
 	import { shareUrl } from '$lib/features/posts';
-	import { firstLine, extractText } from '$lib/contracts/doc';
+	import { shortTitle, extractText } from '$lib/contracts/doc';
 	import { CompartirModal } from '$lib/features/ventanas';
 	import { verboResolver, VERB_LABELS } from '$lib/domain/post';
 	import { session } from '$lib/stores/session.svelte';
@@ -348,7 +348,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 />
 <CompartirModal
 	bind:open={shareOpen}
-	preview={firstLine(post.doc)}
+	preview={shortTitle(post.doc)}
 	excerpt={extractText(post.doc)}
 	enlace={shareUrl(post.id)}
 />

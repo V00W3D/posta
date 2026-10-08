@@ -9,7 +9,7 @@ MAIN OPERATION: Ninguna propia; se abre/cierra con bind:open del padre.
 	import GaleriaFotos from '$lib/features/posts/GaleriaFotos.svelte';
 	import DocRender from '$lib/features/posts/DocRender.svelte';
 	import PostDetails from '$lib/features/posts/PostDetails.svelte';
-	import { imageUrls, firstLine } from '$lib/contracts/doc';
+	import { imageUrls, shortTitle } from '$lib/contracts/doc';
 	import { safeFormatDate } from '$lib/utils/format';
 	import { verboResolver } from '$lib/domain/post';
 	import type { Post } from '$lib/domain/post';
@@ -23,9 +23,9 @@ MAIN OPERATION: Ninguna propia; se abre/cierra con bind:open del padre.
 	let { post, open = $bindable(false), meetupText = null }: Props = $props();
 </script>
 
-	<Modal bind:open={open} title={firstLine(post.doc)}>
+	<Modal bind:open={open} title={shortTitle(post.doc)}>
 		<div class="flex flex-col gap-4" aria-label="Detalle de la posta">
-			<GaleriaFotos photos={imageUrls(post.doc)} title={firstLine(post.doc)} />
+			<GaleriaFotos photos={imageUrls(post.doc)} title={shortTitle(post.doc)} />
 			<DocRender doc={post.doc} postId={post.id} />
 			<PostDetails items={post.items ?? []} />
 			{#if meetupText}

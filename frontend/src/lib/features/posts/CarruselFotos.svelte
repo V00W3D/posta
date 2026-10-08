@@ -21,7 +21,7 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import PostChat from '$lib/features/posts/PostChat.svelte';
 import DocRender from '$lib/features/posts/DocRender.svelte';
-import { firstLine } from '$lib/contracts/doc';
+import { shortTitle } from '$lib/contracts/doc';
 	import { safeUrl } from '$lib/utils/format';
 	import type { Post } from '$lib/domain/post';
 
@@ -59,12 +59,12 @@ import { firstLine } from '$lib/contracts/doc';
 
 <svelte:window onkeydown={onKey} />
 
-<Modal bind:open title={firstLine(post.doc)} ancho="panoramica">
+<Modal bind:open title={shortTitle(post.doc)} ancho="panoramica">
 	<div class="carrusel" class:sin-fotos={urls.length === 0}>
 		<div class="fotos">
 			{#if urls.length > 0}
 				<div class="principal">
-					<img src={urls[i]} alt={`Foto ${i + 1} de ${urls.length} de «${firstLine(post.doc)}»`} />
+					<img src={urls[i]} alt={`Foto ${i + 1} de ${urls.length} de «${shortTitle(post.doc)}»`} />
 					{#if urls.length > 1}
 						<button type="button" class="flecha izq" aria-label="Foto anterior" onclick={() => go(i - 1)}><Icon name="ChevronLeft" tamano={24} /></button>
 						<button type="button" class="flecha der" aria-label="Foto siguiente" onclick={() => go(i + 1)}><Icon name="ChevronRight" tamano={24} /></button>

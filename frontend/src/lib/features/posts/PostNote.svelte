@@ -23,7 +23,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		import CarruselFotos from '$lib/features/posts/CarruselFotos.svelte';
 	import PostVerdict from '$lib/features/posts/PostVerdict.svelte';
 import DocRender from '$lib/features/posts/DocRender.svelte';
-import { imageUrls, firstLine } from '$lib/contracts/doc';
+import { imageUrls, shortTitle } from '$lib/contracts/doc';
 	import { safeUrl } from '$lib/utils/format';
 	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
 	import { formatNumber } from '$lib/utils/format';
@@ -171,7 +171,7 @@ import { imageUrls, firstLine } from '$lib/contracts/doc';
 {:else}
 	<PostPaper id={post.id} estilo={post.estilo}>
 		<article
-			aria-label={`Post de @${post.author_username}: ${firstLine(post.doc)}`}
+			aria-label={`Post de @${post.author_username}: ${shortTitle(post.doc)}`}
 			data-size={size}
 			class="post-zonas {isMine ? 'es-mia' : ''} {isDeleting ? 'borrandose' : ''} {post.resolved
 				? 'resuelta'
