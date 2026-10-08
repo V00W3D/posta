@@ -59,9 +59,9 @@ export const handleNotFound = (c: Context): Response => {
 const answerHttp = (e: HTTPException, c: Context, rid: string | undefined): Response => {
 	const codigo = codeOf(e.status);
 	// The caller logs with the real request id; the level comes from the status.
-	if (e.status >= 500) log.error('app error 5xx', { code: codigo, request_id: rid });
-	else if (e.status === 429) log.warn('app error 429', { code: codigo, request_id: rid });
-	else log.info('app error 4xx', { code: codigo, request_id: rid });
+	if (e.status >= 500) log.error('app error 5xx', { code: codigo });
+	else if (e.status === 429) log.warn('app error 429', { code: codigo });
+	else log.info('app error 4xx', { code: codigo });
 	// Contract voice: bare throws answer with the declared human message.
 	const outcomes = (c.get as (k: string) => unknown)('outcomes') as Record<number, string> | undefined;
 	const voiced = e.message === '' ? outcomes?.[e.status] : undefined;
@@ -91,7 +91,7 @@ export const handleError = (e: Error, c: Context): Response => {
 	if (e instanceof HTTPException) return answerHttp(e, c, rid);
 	// Unexpected: log with cause, then check the raw Drizzle error underneath;
 	// a mapped 4xx answers that, otherwise generic 500 with no details.
-	log.error('app error 5xx', { code: 'INTERNAL', causa: String((e as Error)?.message ?? e), request_id: rid });
+	log.error('app error 5xx', { code: 'INTERNAL', causa: String((e as Error)?.message ?? e) });
 	const mapped = fromDbError(e);
 	if (mapped.status >= 400 && mapped.status < 500) throw mapped;
 	return c.json({ error: { code: 'INTERNAL', message: 'Error interno del servidor', request_id: rid } }, 500);

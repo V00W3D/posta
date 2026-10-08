@@ -25,6 +25,19 @@ const KEYS_SECRETAS = [
 
 const NIVELES: Record<string, number> = { debug: 10, info: 20, warn: 30, error: 40 };
 
+// Request-id ambiente: el middleware lo fija por request y `escribir` lo
+// adhiere solo a cada línea. Los llamados nunca pasan request_id a mano.
+import { AsyncLocalStorage } from 'node:async_hooks';
+const als = new AsyncLocalStorage<{ requestId: string }>();
+
+/**
+ * Corre fn con el request-id ambiente para los logs (lo fija el middleware).
+ * @param requestId Id del request. @param fn Trabajo a correr. @returns Lo que devuelva fn.
+ */
+export const withRequestId = <T>(requestId: string, fn: () => T): T => {
+	return als.run({ requestId }, fn);
+};
+
 const nivelMinimo = (): number => {
 	const n = (process.env.LOG_LEVEL ?? 'info').trim().toLowerCase();
 	return NIVELES[n] ?? 20;
@@ -85,7 +98,13 @@ const escribir = (nivel: 'debug' | 'info' | 'warn' | 'error', evento: string, ca
 			// No era JSON: se emite tal cual.
 		}
 	}
-	const linea = JSON.stringify({ nivel, evento: name, ...(sanear({ ...extra, ...campos }) as Record<string, unknown>) });
+	const ambiente = als.getStore();
+	const linea = JSON.stringify({
+		nivel,
+		evento: name,
+		...(ambiente ? { request_id: ambiente.requestId } : {}),
+		...(sanear({ ...extra, ...campos }) as Record<string, unknown>)
+	});
 	try {
 		if (nivel === 'error' || nivel === 'warn') process.stderr.write(linea + '\n');
 		else process.stdout.write(linea + '\n');

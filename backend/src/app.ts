@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Armar la app con request-id, logger único, métricas y envelope.
 // MAIN OPERATION: createApp compone middlewares + salud + dominios + OpenAPI.
 
-import { log } from './api/telemetry.ts';
+import { log, withRequestId } from './api/telemetry.ts';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { timeout } from 'hono/timeout';
@@ -26,7 +26,7 @@ export const createApp = (): Hono<{ Variables: { requestId: string } }> => {
 		const incoming = c.req.header('X-Request-Id');
 		const id = incoming?.trim() || crypto.randomUUID();
 		c.set('requestId', id);
-		await next();
+		await withRequestId(id, () => next());
 		c.header('X-Request-Id', id);
 	});
 
@@ -46,7 +46,6 @@ export const createApp = (): Hono<{ Variables: { requestId: string } }> => {
 		const t0 = nowMs();
 		await next();
 		const ms = nowMs() - t0;
-		const rid = c.get('requestId') as string | undefined;
 		let userId: unknown;
 		try {
 			userId = (c.get as (k: string) => unknown)('user') as { userId?: unknown; id?: unknown } | undefined;
@@ -57,7 +56,6 @@ export const createApp = (): Hono<{ Variables: { requestId: string } }> => {
 			userId = undefined;
 		}
 		log.request(c.req.path, c.req.method, c.res.status, ms, {
-			request_id: rid,
 			user_id: userId ?? null
 		});
 	});
