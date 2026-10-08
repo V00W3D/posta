@@ -482,7 +482,7 @@
 						<p role="alert" class="border-b border-ink-200 px-3 py-2 text-body">{ERROR_DM_BLOCKED}</p>
 					{/if}
 					{#if layaOn && signals.alert}
-						<p role="alert" class="border-b border-red-700 bg-paper px-3 py-2 text-body text-red-700">Se detectaron señales de estafa en esta conversación: {signals.alert}</p>
+						<p role="alert" class="border-b border-danger bg-paper px-3 py-2 text-body text-danger">Se detectaron señales de estafa en esta conversación: {signals.alert}</p>
 					{/if}
 					{#if layaOn && signals.deals.length > 0}
 						<details class="border-b border-ink-200 bg-paper px-3 py-2 text-body">
@@ -544,7 +544,7 @@
 							<p class="mt-1 text-right text-micro text-ink-600">Visto</p>
 						{/if}
 						{#each fallidos as f, i}
-							<p role="alert" class="mt-1 border border-red-700 bg-paper px-2 py-1 text-body text-red-700">
+							<p role="alert" class="mt-1 border border-danger bg-paper px-2 py-1 text-body text-danger">
 								No se envió: {f.body} <button type="button" class="font-bold underline" onclick={() => reintentarFallido(i)}>Reintentar</button>
 							</p>
 						{/each}

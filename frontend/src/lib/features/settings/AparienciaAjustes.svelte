@@ -6,6 +6,7 @@
 	 */
 	import { browser } from '$app/environment';
 	import Switch from '$lib/design-system/primitives/Switch.svelte';
+	import SettingsSection from '$lib/design-system/primitives/SettingsSection.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { worldApi } from '$lib/features/world';
 	import {
@@ -99,8 +100,7 @@
 	};
 </script>
 
-<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Apariencia">
-	<h2 class="font-display text-lg font-bold text-ink-900">Apariencia</h2>
+<SettingsSection titulo="Apariencia">
 	<fieldset class="mt-3 flex flex-col gap-2 text-body">
 		<legend class="font-bold">Tema</legend>
 		<label class="flex min-h-[44px] items-center gap-2"><input type="radio" name="tema" value="claro" bind:group={tema} />Claro</label>
@@ -128,4 +128,4 @@
 	{:else}
 		<p class="mt-2 text-caption text-ink-600">El tema queda en este dispositivo; texto y densidad en tu cuenta.</p>
 	{/if}
-</section>
+</SettingsSection>

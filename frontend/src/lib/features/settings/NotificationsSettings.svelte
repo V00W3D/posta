@@ -9,6 +9,7 @@
 	import { http } from '$lib/core/http';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { TIPOS_AVISO, patchAvisos, type MapaAvisos } from '$lib/features/settings/notifications-settings';
+	import SettingsSection from '$lib/design-system/primitives/SettingsSection.svelte';
 
 	let avisos = $state<MapaAvisos | null>(null);
 	let loading = $state(true);
@@ -46,8 +47,7 @@
 	}
 </script>
 
-<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Avisos">
-	<h2 class="font-display text-lg font-bold text-ink-900">Avisos</h2>
+<SettingsSection titulo="Avisos">
 	{#if loading}
 		<p class="mt-1 text-body text-ink-600">Cargando tus avisos…</p>
 	{:else if avisos}
@@ -78,9 +78,9 @@
 				{/each}
 			</tbody>
 		</table>
-		{#if error}<p role="alert" class="mt-2 text-body text-red-700">{error}</p>{/if}
+		{#if error}<p role="alert" class="mt-2 text-body text-danger">{error}</p>{/if}
 		<div class="mt-2"><a class="font-bold underline" href="/notificaciones">Ver mis avisos</a></div>
 	{:else if error}
-		<p role="alert" class="mt-1 text-body text-red-700">{error}</p>
+		<p role="alert" class="mt-1 text-body text-danger">{error}</p>
 	{/if}
-</section>
+</SettingsSection>

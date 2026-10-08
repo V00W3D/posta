@@ -48,7 +48,7 @@
 	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Select from '$lib/design-system/primitives/Select.svelte';
-	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 	import { onMount } from 'svelte';
 	import { guardarBorrador, leerBorrador, limpiarBorrador, type BorradorPosta } from '$lib/features/posts/borrador';
 	import type { DocBlock } from '$lib/domain/doc';
@@ -1520,14 +1520,13 @@
 		<span class="sr-only" id="posta-texto-label">Contá qué pasa</span>
 		<div class="border border-ink-300 transition-colors focus-within:border-ink-900">
 			<div class="flex items-center border-b border-ink-200 bg-paper" role="toolbar" aria-label="Formato">
-				<button type="button" title="Negrita" aria-label="Negrita" aria-pressed={fmt.bold} onmousedown={(e) => e.preventDefault()}
-				onclick={() => rich('bold')} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {fmt.bold ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
-					<Icon name="Bold" tamano={20} decorativo />
+			{#snippet fmtBtn(etiqueta: string, activo: boolean, icono: IconName, alTocar: () => void)}
+				<button type="button" title={etiqueta} aria-label={etiqueta} aria-pressed={activo} onmousedown={(e) => e.preventDefault()} onclick={alTocar} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {activo ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
+					<Icon name={icono} tamano={20} decorativo />
 				</button>
-				<button type="button" title="Cursiva" aria-label="Cursiva" aria-pressed={fmt.italic} onmousedown={(e) => e.preventDefault()}
-				onclick={() => rich('italic')} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {fmt.italic ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
-					<Icon name="Italic" tamano={20} decorativo />
-				</button>
+			{/snippet}
+				{@render fmtBtn('Negrita', fmt.bold, 'Bold', () => rich('bold'))}
+				{@render fmtBtn('Cursiva', fmt.italic, 'Italic', () => rich('italic'))}
 				<select
 					aria-label="Fuente"
 				title="Fuente"
@@ -1537,22 +1536,10 @@
 				>
 					{#each FONT_LIST as f}<option value={f.id}>{f.label}</option>{/each}
 				</select>
-				<button type="button" title="Título" aria-label="Título" aria-pressed={fmt.h1} onmousedown={(e) => e.preventDefault()}
-				onclick={() => toggleBlock('h1')} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {fmt.h1 ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
-					<Icon name="Heading1" tamano={20} decorativo />
-				</button>
-				<button type="button" title="Subtítulo" aria-label="Subtítulo" aria-pressed={fmt.h2} onmousedown={(e) => e.preventDefault()}
-				onclick={() => toggleBlock('h2')} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {fmt.h2 ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
-					<Icon name="Heading2" tamano={20} decorativo />
-				</button>
-				<button type="button" title="Lista con viñetas" aria-label="Lista con viñetas" aria-pressed={fmt.ul} onmousedown={(e) => e.preventDefault()}
-				onclick={() => rich('insertUnorderedList')} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {fmt.ul ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
-					<Icon name="List" tamano={20} decorativo />
-				</button>
-				<button type="button" title="Lista numerada" aria-label="Lista numerada" aria-pressed={fmt.ol} onmousedown={(e) => e.preventDefault()}
-				onclick={() => rich('insertOrderedList')} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {fmt.ol ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
-					<Icon name="ListOrdered" tamano={20} decorativo />
-				</button>
+				{@render fmtBtn('Título', fmt.h1, 'Heading1', () => toggleBlock('h1'))}
+				{@render fmtBtn('Subtítulo', fmt.h2, 'Heading2', () => toggleBlock('h2'))}
+				{@render fmtBtn('Lista con viñetas', fmt.ul, 'List', () => rich('insertUnorderedList'))}
+				{@render fmtBtn('Lista numerada', fmt.ol, 'ListOrdered', () => rich('insertOrderedList'))}
 				{#if photoCount() < MAX_FOTOS}
 					<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90" title="Foto" aria-label="Foto">
 						<Icon name="Image" tamano={20} decorativo />
@@ -1674,7 +1661,7 @@
 
 	<!-- 5 · Publicar: un solo botón -->
 	{#if errorMsg}
-		<p class="border border-red-300 bg-red-50 px-3 py-2 text-body font-semibold text-red-700" role="alert">{errorMsg}</p>
+		<p class="border border-danger bg-danger-soft px-3 py-2 text-body font-semibold text-danger" role="alert">{errorMsg}</p>
 	{/if}
 	<div class="border-t border-ink-200 pt-4">
 		<Botonera

@@ -738,7 +738,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		</label>
 	{/if}
 	{#if errorModal}
-		<p class="mt-2 text-caption text-red-700" role="alert">{errorModal}</p>
+		<p class="mt-2 text-caption text-danger" role="alert">{errorModal}</p>
 	{/if}
 	{#snippet pie()}
 		<Button variant="secondary" size="sm" onclick={() => (modal = null)}>Cancelar</Button>

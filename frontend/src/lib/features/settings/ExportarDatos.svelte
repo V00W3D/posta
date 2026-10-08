@@ -8,6 +8,7 @@
 	 */
 	import { http, BASE_URL, esApiError } from '$lib/core/http';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import SettingsSection from '$lib/design-system/primitives/SettingsSection.svelte';
 	import { AVISO_COPIA_DIARIA, esLimiteDiarioDeDatos } from '$lib/features/settings/datos';
 
 	let password = $state('');
@@ -36,8 +37,7 @@
 	}
 </script>
 
-<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Descargar mis datos">
-	<h2 class="font-display text-lg font-bold text-ink-900">Descargar mis datos</h2>
+<SettingsSection titulo="Descargar mis datos">
 	<p class="mt-1 text-body text-ink-600">
 		Tu perfil, tus datos, postas, mensajes, contactos y guardados en un archivo. El enlace dura 24
 		horas y solo sirve para tu cuenta. Podés pedir una copia por día.
@@ -69,7 +69,7 @@
 				/>
 			</label>
 			{#if error}
-				<p class="text-body font-bold text-red-700" role="alert">{error}</p>
+				<p class="text-body font-bold text-danger" role="alert">{error}</p>
 			{/if}
 			<div>
 				<Button type="submit" disabled={!password || pidiendo}>
@@ -78,4 +78,4 @@
 			</div>
 		</form>
 	{/if}
-</section>
+</SettingsSection>

@@ -26,6 +26,7 @@
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import ResourceUnavailable from '$lib/features/errores/ResourceUnavailable.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import Menu from '$lib/design-system/primitives/Menu.svelte';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import BloquearModal from '$lib/features/ventanas/BloquearModal.svelte';
 	import { session } from '$lib/stores/session.svelte';
@@ -46,7 +47,6 @@
 	let loadingMore = $state(false);
 	let pestana: PestanaPerfil = $state('postas');
 	let bioAbierta = $state(false);
-	let menuAbierto = $state(false);
 	let modalReporte = $state(false);
 	let modalBloqueo = $state(false);
 	let reportarRef = $state<{ abrir: () => void } | null>(null);
@@ -122,7 +122,6 @@
 	}
 	// Propósito: compartir copia el enlace; si falla, avisa sin romper nada.
 	const compartir = async () => {
-		menuAbierto = false;
 		const url = `${window.location.origin}/user/${perfil?.username ?? username}`;
 		try {
 			await navigator.clipboard.writeText(url);
@@ -135,7 +134,6 @@
 	// Propósito: silenciar directo desde el [icono: Ellipsis]; bloquear pasa por la
 	// ventana UI-39 (BloquearModal) para decidir con información.
 	const actionar = async (action: 'silenciar' | 'bloquear') => {
-		menuAbierto = false;
 		if (action === 'bloquear') {
 			if (!session.getAutenticado()) {
 				void goto('/login');
@@ -191,32 +189,19 @@
 					>
 						<Icon name="ArrowLeft" /> Volver
 					</button>
-						<div class="flex items-center gap-2">
-						<div class="relative">
-						<button
-							type="button"
-							class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center  text-xl font-black hover:bg-ink-100"
-							aria-label="Opciones del perfil"
-							aria-expanded={menuAbierto}
-							onclick={() => (menuAbierto = !menuAbierto)}
-						>
-							<Icon name="Ellipsis" />
-						</button>
-						{#if menuAbierto}
-							<div
-								class="absolute right-0 z-flotante mt-1 w-52 border border-ink-300 bg-paper-raised p-1 shadow-lg"
-								role="menu"
-							>
-								{#if !esPropio}
-									<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer px-3 py-2 text-left text-body hover:bg-ink-100" onclick={() => actionar('silenciar')}>Silenciar</button>
-									<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer px-3 py-2 text-left text-body hover:bg-ink-100" onclick={() => actionar('bloquear')}>Bloquear</button>
-									<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer px-3 py-2 text-left text-body hover:bg-ink-100" onclick={() => { menuAbierto = false; reportarRef?.abrir(); }}>Reportar</button>
-								{/if}
-								<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer px-3 py-2 text-left text-body hover:bg-ink-100" onclick={compartir}>Compartir perfil</button>
-							</div>
-						{/if}
-						</div>
-						</div>
+						<Menu
+							buttonLabel="Opciones del perfil"
+							items={[
+								...(!esPropio
+									? [
+											{ label: 'Silenciar', action: () => actionar('silenciar') },
+											{ label: 'Bloquear', action: () => actionar('bloquear') },
+											{ label: 'Reportar', action: () => reportarRef?.abrir() }
+										]
+									: []),
+								{ label: 'Compartir perfil', action: compartir }
+							]}
+						/>
 				</div>
 
 				{#if perfil.privado && !esPropio}

@@ -17,7 +17,7 @@ import { ReportModal as ReportPersonModal } from '$lib/features/posts';
 import Modal from '$lib/design-system/primitives/Modal.svelte';
 import Button from '$lib/design-system/primitives/Button.svelte';
 import Avatar from '$lib/design-system/primitives/Avatar.svelte';
-import Icon from '$lib/design-system/primitives/Icon.svelte';
+import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 import IconButton from '$lib/design-system/primitives/IconButton.svelte';
 
 type Props = {
@@ -166,7 +166,11 @@ const btnReal = 'h-12 w-12 border border-ink-400 bg-paper-raised hover:bg-ink-10
 </script>
 
 
+	{#snippet accion(icono: IconName, etiqueta: string, alTocar: (e: MouseEvent) => void, fondo?: string, tinta?: string)}
+		<IconButton icon={icono} label={etiqueta} tamano={20} extra={btnReal} bg={fondo} color={tinta} onclick={alTocar} />
+	{/snippet}
 <Modal bind:open onclose={() => (open = false)}>
+
 	{#if loading}
 		<p class="text-body text-ink-700">Cargando…</p>
 	{:else if !profile}
@@ -214,11 +218,12 @@ const btnReal = 'h-12 w-12 border border-ink-400 bg-paper-raised hover:bg-ink-10
 					{/if}
 				</div>
 			</div>
+
 			<div class="flex shrink-0 items-center gap-2">
 					{#if !isOwn}
-						<IconButton icon="Flag" label="Reportar" tamano={20} extra={btnReal} onclick={() => (reportOpen = true)} />
+						{@render accion('Flag', 'Reportar', () => (reportOpen = true))}
 					{/if}
-					<IconButton icon="X" label="Cerrar" tamano={20} extra={btnReal} onclick={closeCard} />
+					{@render accion('X', "Cerrar", closeCard, undefined, undefined)}
 			</div>
 			</div>
 			{#if profile.bio?.trim()}
@@ -241,23 +246,23 @@ const btnReal = 'h-12 w-12 border border-ink-400 bg-paper-raised hover:bg-ink-10
 				<div class="flex flex-wrap items-center gap-2 border-t border-ink-200 pt-4">
 					{#if session.getAutenticado() && tie}
 						{#if tie.lazo === 'nada'}
-							<IconButton icon="HandHeart" tamano={20} extra={btnReal} bg={tie.estado !== 'ninguno' ? 'var(--color-brand)' : undefined} color={tie.estado !== 'ninguno' ? 'var(--color-paper)' : 'var(--color-ink-900)'} label={busy ? 'Guardando…' : tie.estado === 'sigue' ? 'Siguiendo (tocá para dejar)' : tie.estado === 'pendiente' ? 'Solicitud pendiente (tocá para cancelar)' : 'Seguir'} onclick={toggleFollow} />
-							<IconButton icon="UserPlus" tamano={20} extra={btnReal} bg={tie.amistad !== 'nada' || tie.pidenAmistad ? 'var(--color-success)' : undefined} color={tie.amistad !== 'nada' || tie.pidenAmistad ? 'var(--color-paper)' : 'var(--color-ink-900)'} label={tie.pidenAmistad ? 'Aceptar amistad' : tie.amistad === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Añadir amigo'} onclick={toggleFriend} />
+							{@render accion('HandHeart', busy ? 'Guardando…' : tie.estado === 'sigue' ? 'Siguiendo (tocá para dejar)' : tie.estado === 'pendiente' ? 'Solicitud pendiente (tocá para cancelar)' : 'Seguir', toggleFollow, tie.estado !== 'ninguno' ? 'var(--color-brand)' : undefined, tie.estado !== 'ninguno' ? 'var(--color-paper)' : 'var(--color-ink-900)')}
+							{@render accion('UserPlus', tie.pidenAmistad ? 'Aceptar amistad' : tie.amistad === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Añadir amigo', toggleFriend, tie.amistad !== 'nada' || tie.pidenAmistad ? 'var(--color-success)' : undefined, tie.amistad !== 'nada' || tie.pidenAmistad ? 'var(--color-paper)' : 'var(--color-ink-900)')}
 						{:else if tie.lazo === 'amigos'}
-							<IconButton icon="BadgeCheck" tamano={20} extra={btnReal} bg={tie.best !== 'nada' || tie.askBest ? 'var(--color-warning)' : undefined} color={tie.best !== 'nada' || tie.askBest ? 'var(--color-paper)' : 'var(--color-ink-900)'} label={tie.askBest ? 'Aceptar mejores' : tie.best === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Pedir mejores'} onclick={toggleBest} />
-							<IconButton icon="UserPlus" tamano={20} extra={btnReal} bg="var(--color-success)" color="var(--color-paper)" label="Amigos (tocá para terminar)" onclick={toggleFriend} />
+							{@render accion('BadgeCheck', tie.askBest ? 'Aceptar mejores' : tie.best === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Pedir mejores', toggleBest, tie.best !== 'nada' || tie.askBest ? 'var(--color-warning)' : undefined, tie.best !== 'nada' || tie.askBest ? 'var(--color-paper)' : 'var(--color-ink-900)')}
+							{@render accion('UserPlus', "Amigos (tocá para terminar)", toggleFriend, "var(--color-success)", "var(--color-paper)")}
 						{:else if tie.lazo === 'mejores'}
-							<IconButton icon="BadgeCheck" tamano={20} extra={btnReal} bg="var(--color-warning)" color="var(--color-paper)" label="Mejores (tocá para bajar a amigos)" onclick={toggleBest} />
-							<IconButton icon="UserPlus" tamano={20} extra={btnReal} bg="var(--color-success)" color="var(--color-paper)" label="Amigos (tocá para terminar)" onclick={toggleFriend} />
+							{@render accion('BadgeCheck', "Mejores (tocá para bajar a amigos)", toggleBest, "var(--color-warning)", "var(--color-paper)")}
+							{@render accion('UserPlus', "Amigos (tocá para terminar)", toggleFriend, "var(--color-success)", "var(--color-paper)")}
 						{:else}
-							<IconButton icon="Heart" tamano={20} extra={btnReal} bg="var(--color-danger)" color="var(--color-paper)" label="Pareja (tocá para terminar)" onclick={togglePartner} />
+							{@render accion('Heart', "Pareja (tocá para terminar)", togglePartner, "var(--color-danger)", "var(--color-paper)")}
 						{/if}
 						{#if tie.lazo === 'mejores' || tie.pareja === 'pendiente' || tie.askPartner}
 							<!-- Solo con lazo mejores: un seguidor nunca ve el corazón. -->
-							<IconButton icon="Heart" tamano={20} extra={btnReal} bg={tie.pareja === 'pendiente' || tie.askPartner ? 'var(--color-danger)' : undefined} color={tie.pareja === 'pendiente' || tie.askPartner ? 'var(--color-paper)' : 'var(--color-ink-900)'} label={tie.askPartner ? 'Aceptar pareja' : tie.pareja === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Pedir pareja'} onclick={togglePartner} />
+							{@render accion('Heart', tie.askPartner ? 'Aceptar pareja' : tie.pareja === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Pedir pareja', togglePartner, tie.pareja === 'pendiente' || tie.askPartner ? 'var(--color-danger)' : undefined, tie.pareja === 'pendiente' || tie.askPartner ? 'var(--color-paper)' : 'var(--color-ink-900)')}
 						{/if}
 					{:else}
-						<IconButton icon="HandHeart" tamano={20} extra={btnReal} color="var(--color-ink-900)" label="Seguir" onclick={goProfile} />
+						{@render accion('HandHeart', "Seguir", goProfile, undefined, "var(--color-ink-900)")}
 					{/if}
 					<Button variant="secondary" size="lg" onclick={goProfile}>Ver perfil</Button>
 				</div>

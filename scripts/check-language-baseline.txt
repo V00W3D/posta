@@ -1380,3 +1380,4 @@ frontend/src/lib/design-system/primitives/Botonera.svelte <script>|Confirmar
 frontend/src/lib/design-system/primitives/Botonera.svelte <script>|tipo
 frontend/src/lib/design-system/primitives/Botonera.svelte <script>|titulo
 frontend/src/lib/design-system/primitives/Botonera.svelte <script>|cargando
+frontend/src/lib/design-system/primitives/SettingsSection.svelte <script>|titulo

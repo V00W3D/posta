@@ -17,6 +17,7 @@
 	import AparienciaAjustes from '$lib/features/settings/AparienciaAjustes.svelte';
 	import ExportarDatos from '$lib/features/settings/ExportarDatos.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import SettingsSection from '$lib/design-system/primitives/SettingsSection.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import {
@@ -126,7 +127,7 @@
 						href={urlSeccion(s.id)}
 						class="flex min-h-[56px] items-center justify-between border-l-[3px] px-3 py-2 text-body font-bold {seccion === s.id
 							? 'border-brand bg-brand-soft text-ink-900'
-							: 'border-transparent text-ink-700'} {s.peligro ? 'mt-4 text-red-700' : ''}"
+							: 'border-transparent text-ink-700'} {s.peligro ? 'mt-4 text-danger' : ''}"
 					>
 						{s.titulo}<Icon name="ChevronRight" />
 					</a>
@@ -142,12 +143,10 @@
 			<a href="/ajustes" class="mb-2 inline-block font-bold underline lg:hidden"><Icon name="ArrowLeft" /> Ajustes</a>
 			<div class="flex flex-col gap-4">
 				{#if seccion === 'perfil'}
-					<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Perfil">
-						<h2 class="font-display text-lg font-bold text-ink-900">Perfil</h2>
+					<SettingsSection titulo="Perfil">
 						<div class="mt-3"><EditarPerfil /></div>
-					</section>
-					<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Mis datos">
-						<h2 class="font-display text-lg font-bold text-ink-900">Mis datos del perfil</h2>
+					</SettingsSection>
+					<SettingsSection titulo="Mis datos">
 						<p class="mt-1 text-body text-ink-600">Datos extra que se ven en tu perfil, como tu oficio o tu zona.</p>
 						<div class="mt-2">
 							<Button variant="secondary" onclick={() => { datosAbiertos = true; previos.load(); }}>Editar mis datos</Button>
@@ -156,7 +155,7 @@
 							<h3 class="mt-4 font-display text-base font-bold text-ink-900">Cómo se ve</h3>
 							<div class="mt-2"><AttributeList attributes={previosData.filter((a) => a.visible)} label="Vista previa de tus datos" /></div>
 						{/if}
-					</section>
+					</SettingsSection>
 					<MyData open={datosAbiertos} onclose={() => (datosAbiertos = false)} onguardado={() => (datosAbiertos = false)} />
 				{:else if seccion === 'seguridad'}
 					<SeguridadResumen />
@@ -165,27 +164,24 @@
 				{:else if seccion === 'avisos'}
 					<AvisosAjustes />
 				{:else if seccion === 'bloqueados'}
-					<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Bloqueados">
-						<h2 class="font-display text-lg font-bold text-ink-900">Bloqueados y silenciados</h2>
+					<SettingsSection titulo="Bloqueados">
 						<p class="mt-1 text-body text-ink-600">Gestioná tu lista de bloqueos y silencios.</p>
 						<div class="mt-2"><a class="font-bold underline" href="/bloqueados">Abrir bloqueados</a></div>
-					</section>
+					</SettingsSection>
 				{:else if seccion === 'apariencia'}
 					<AparienciaAjustes />
 				{:else if seccion === 'datos'}
 					<ExportarDatos />
-					<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Mi cuenta">
-						<h2 class="font-display text-lg font-bold text-ink-900">Mi cuenta</h2>
+					<SettingsSection titulo="Mi cuenta">
 						<p class="mt-1 text-body text-ink-600">Contraseña, email, teléfono y verificación, todo junto en <a class="font-bold underline" href="/cuenta">Mi cuenta</a>.</p>
-					</section>
+					</SettingsSection>
 				{:else}
-					<section class=" border border-red-700 bg-paper-raised p-4" aria-label="Zona de peligro">
-						<h2 class="font-display text-lg font-bold text-red-700">Zona de peligro</h2>
+					<SettingsSection titulo="Zona de peligro">
 						<ul class="mt-2 flex flex-col gap-2 text-body">
 							<li><a class="font-bold underline" href="/sesiones">Cerrar todas las sesiones</a> — pide confirmación.</li>
 							<li><a class="font-bold underline" href="/cuenta">Dar de baja mi cuenta</a> — te explica los 30 días y te pide tu contraseña y «BAJA».</li>
 						</ul>
-					</section>
+					</SettingsSection>
 				{/if}
 			</div>
 		</div>

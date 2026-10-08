@@ -10,6 +10,7 @@
 	import { http } from '$lib/core/http';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import SettingsSection from '$lib/design-system/primitives/SettingsSection.svelte';
 	import Switch from '$lib/design-system/primitives/Switch.svelte';
 
 	type Ajustes = {
@@ -55,8 +56,7 @@
 	}
 </script>
 
-<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Privacidad">
-	<h2 class="font-display text-lg font-bold text-ink-900">Privacidad</h2>
+<SettingsSection titulo="Privacidad">
 	{#if loading}
 		<p class="mt-1 text-body text-ink-600">Cargando tus ajustes…</p>
 	{:else if ajustes}
@@ -141,13 +141,13 @@
 				</ul>
 			</div>
 			<p class="text-body text-ink-600">Los avisos se configuran en <a class="underline" href="/ajustes/avisos">Avisos</a>.</p>
-			{#if error}<p role="alert" class="text-body text-red-700">{error}</p>{/if}
+			{#if error}<p role="alert" class="text-body text-danger">{error}</p>{/if}
 			<div><Button onclick={guardar} disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar'}</Button></div>
 		</div>
 		<div class="mt-4">
 			<a class="font-bold underline" href="/bloqueados">Ver bloqueados y silenciados</a>
 		</div>
 	{:else if error}
-		<p role="alert" class="mt-1 text-body text-red-700">{error}</p>
+		<p role="alert" class="mt-1 text-body text-danger">{error}</p>
 	{/if}
-</section>
+</SettingsSection>
