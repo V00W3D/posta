@@ -28,13 +28,13 @@ MAIN OPERATION: GET /postas/:id + session.esAutor; éxito o 404 van al detalle/f
 	// Propósito: 404 único — no existe, vencida o sin permiso (sin oráculo).
 	// Con grupo el backend decide: el cliente deja intentar el editor.
 	let sinPermiso = $derived(
-		!detalle.getLoading() && (!post || (post && session.getAutenticado() && !puedeEditarEnCliente(post, session.getUserId())))
+		!detalle.getLoading() && (!post || (post && session.isAuthenticated() && !puedeEditarEnCliente(post, session.getUserId())))
 	);
 
 	// Propósito: sesión primero (para esAutor), después el detalle.
 	onMount(async () => {
 		await session.iniciar();
-		if (!session.getAutenticado()) {
+		if (!session.isAuthenticated()) {
 			await goto(`/login?redirect=/postas/${id}/editar`);
 			return;
 		}

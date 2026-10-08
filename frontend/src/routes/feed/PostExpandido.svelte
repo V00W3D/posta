@@ -121,7 +121,7 @@ import { AuthorCard } from '$lib/features/world';
 
 	// Propósito: exige sesión para actuar; sin sesión va a /login con redirect al inline.
 	const requireSession = async (): Promise<boolean> => {
-		if (session.getAutenticado() || !post) return true;
+		if (session.isAuthenticated() || !post) return true;
 		await goto(loginRedirect(post.id));
 		return false;
 	};

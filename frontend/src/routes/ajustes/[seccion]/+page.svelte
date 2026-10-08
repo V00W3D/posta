@@ -16,9 +16,9 @@
 	// lista (redirectLogin devuelve null con !listo y nunca se reevaluaba).
 	let sessionReady = $state(false);
 	$effect(() => {
-		if (!session.getCargando() && !sessionReady) {
+		if (!session.isLoading() && !sessionReady) {
 			sessionReady = true;
-			const r = redirectLogin(session.getListo(), session.getAutenticado(), `/ajustes/${page.params.seccion}`);
+			const r = redirectLogin(session.isReady(), session.isAuthenticated(), `/ajustes/${page.params.seccion}`);
 			if (r) void goto(r);
 			else if (!AJUSTES_SECCIONES.some((s) => s.id === page.params.seccion)) void goto('/ajustes');
 		}

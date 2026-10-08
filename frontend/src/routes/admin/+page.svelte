@@ -18,7 +18,7 @@
 	// Reactivo (no solo al montar): en una recarga directa la sesión se valida
 	// después del primer render y hay que importar cuando llegue el rol.
 	$effect(() => {
-		if (debeCargarPanel(session.getAutenticado(), session.getRole()) && !Panel) {
+		if (debeCargarPanel(session.isAuthenticated(), session.getRole()) && !Panel) {
 			void import('./panel.svelte').then((m) => {
 				Panel = m.default;
 			});
@@ -33,12 +33,12 @@
 {:else}
 	<Masthead {fecha} />
 	<main class="mx-auto max-w-5xl px-4 py-8">
-		{#if !session.getListo()}
+		{#if !session.isReady()}
 			<div class="flex flex-col gap-2" aria-busy="true" aria-label="Cargando">
 				<div class="h-12 animate-pulse bg-ink-100" aria-hidden="true"></div>
 				<div class="h-12 animate-pulse bg-ink-100" aria-hidden="true"></div>
 			</div>
-		{:else if !session.getAutenticado()}
+		{:else if !session.isAuthenticated()}
 			<div class="mt-6 flex flex-col gap-3 border border-ink-200 bg-paper-raised px-4 py-6">
 				<p class="text-body text-ink-700">Entrá con una cuenta de administración para ver esta página.</p>
 				<a href="/login?redirect=/admin" class="text-caption underline hover:text-brand">Ir a Entrar</a>

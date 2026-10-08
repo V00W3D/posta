@@ -145,12 +145,12 @@
 	}
 
 	// Propósito: esperar a session.iniciar() del layout antes de decidir;
-	// el onMount con getListo() perdía la carrera si la sesión no estaba lista.
+	// el onMount con isReady() perdía la carrera si la sesión no estaba lista.
 	let sessionReady = $state(false);
 	$effect(() => {
-		if (!session.getCargando() && !sessionReady) {
+		if (!session.isLoading() && !sessionReady) {
 			sessionReady = true;
-			if (!session.getAutenticado()) void goto('/login?redirect=/cuenta');
+			if (!session.isAuthenticated()) void goto('/login?redirect=/cuenta');
 			else void loadContact();
 		}
 	});

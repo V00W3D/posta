@@ -82,7 +82,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		}
 	};
 	const toggleR = async (emoji: string): Promise<void> => {
-		if (!session.getAutenticado()) {
+		if (!session.isAuthenticated()) {
 			toast.show('error', 'Tenés que entrar para reaccionar');
 			return;
 		}
@@ -177,7 +177,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		{/if}
 	</div>
 	<div class="meta">
-	{#if rTotal > 0 || session.getAutenticado()}
+	{#if rTotal > 0 || session.isAuthenticated()}
 		<div class="reacciones-msg">
 			<ReactionBar
 				postId={m.id}

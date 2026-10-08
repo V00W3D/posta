@@ -79,9 +79,9 @@
 	// el resto de páginas protegidas).
 	let sessionReady = $state(false);
 	$effect(() => {
-		if (!session.getCargando() && !sessionReady) {
+		if (!session.isLoading() && !sessionReady) {
 			sessionReady = true;
-			if (!session.getAutenticado()) void goto('/login?redirect=/verify');
+			if (!session.isAuthenticated()) void goto('/login?redirect=/verify');
 		}
 	});
 

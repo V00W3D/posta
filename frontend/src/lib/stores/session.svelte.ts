@@ -127,13 +127,13 @@ export const session = {
 	getUserId: (): string => user?.id ?? '',
 
 	/** true si hay usuario validado en memoria. */
-	getAutenticado: (): boolean => user !== null,
+	isAuthenticated: (): boolean => user !== null,
 
 	/** true cuando ya se resolvió el /auth/me inicial. */
-	getListo: (): boolean => ready,
+	isReady: (): boolean => ready,
 
 	/** true mientras /auth/me inicial no responde (alias de !ready, anti-parpadeo). */
-	getCargando: (): boolean => !ready,
+	isLoading: (): boolean => !ready,
 
 	/** Nombre del usuario logueado ('' sin sesión). */
 	getUsername: (): string => user?.username ?? '',
@@ -145,15 +145,15 @@ export const session = {
 	getTipoCuenta: (): string => user?.tipo_cuenta ?? '',
 
 	/** UI-40: false cuando hay que reaceptar términos (undefined = sin dato). */
-	getTerminosAceptados: (): boolean | undefined => user?.terminos_aceptados,
+	getTermsAccepted: (): boolean | undefined => user?.terminos_aceptados,
 
 	/** UI-40: marca los términos como aceptados tras POST /me/terminos. */
-	marcarTerminos(): void {
+	markTerms(): void {
 		if (user) user.terminos_aceptados = true;
 	},
 
 	/** true si el email está verificado (false sin sesión). */
-	getEmailVerificado: (): boolean => user?.email_verificado ?? false,
+	isEmailVerified: (): boolean => user?.email_verificado ?? false,
 
 	init,
 	iniciar,

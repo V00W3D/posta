@@ -12,9 +12,9 @@
 	// lista (redirectLogin devuelve null con !listo y nunca se reevaluaba).
 	let sessionReady = $state(false);
 	$effect(() => {
-		if (!session.getCargando() && !sessionReady) {
+		if (!session.isLoading() && !sessionReady) {
 			sessionReady = true;
-			const r = redirectLogin(session.getListo(), session.getAutenticado(), '/ajustes');
+			const r = redirectLogin(session.isReady(), session.isAuthenticated(), '/ajustes');
 			if (r) void goto(r);
 		}
 	});

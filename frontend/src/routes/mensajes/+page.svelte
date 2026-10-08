@@ -307,7 +307,7 @@
 	}
 
 	onMount(() => {
-		if (!session.getAutenticado()) {
+		if (!session.isAuthenticated()) {
 			void goto('/login?redirect=/mensajes');
 			return;
 		}

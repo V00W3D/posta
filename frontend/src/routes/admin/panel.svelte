@@ -117,7 +117,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 
 	// Propósito: lista la pestaña activa; 403 no llega acá (el gate ya filtró rol).
 	const cargar = async () => {
-		if (!session.getAutenticado()) return;
+		if (!session.isAuthenticated()) return;
 		loading = true;
 		error = null;
 		foco = -1;

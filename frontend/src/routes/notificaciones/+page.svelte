@@ -59,9 +59,9 @@
 	// disparaba la carga sin sesión en recarga y caía a estado de error.
 	let sessionReady = $state(false);
 	$effect(() => {
-		if (!session.getCargando() && !sessionReady) {
+		if (!session.isLoading() && !sessionReady) {
 			sessionReady = true;
-			if (!session.getAutenticado()) {
+			if (!session.isAuthenticated()) {
 				void goto('/login?redirect=/notificaciones');
 				return;
 			}

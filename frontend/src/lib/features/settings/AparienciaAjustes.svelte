@@ -41,7 +41,7 @@
 		text = local.text;
 		density = local.density;
 		applyAppearance(local);
-		if (!session.getAutenticado()) return;
+		if (!session.isAuthenticated()) return;
 		worldApi
 			.myAttributes()
 			.then((attrs) => {
@@ -78,7 +78,7 @@
 	const saveAppearance = () => {
 		const a = normalizeAppearance(text, density);
 		applyAppearance(a);
-		if (!session.getAutenticado()) {
+		if (!session.isAuthenticated()) {
 			note = 'Sin sesión: se guarda solo en este dispositivo.';
 			return;
 		}

@@ -45,7 +45,7 @@
 	// Efecto: resetea motivo, detalle, error y éxito en cada apertura.
 	/** Símbolo `abrir` del componente. */
 	export const abrir = () => {
-		if (!session.getAutenticado()) {
+		if (!session.isAuthenticated()) {
 			void goto('/login');
 			return;
 		}

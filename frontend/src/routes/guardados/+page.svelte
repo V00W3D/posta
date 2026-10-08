@@ -49,9 +49,9 @@ import { firstLine } from '$lib/contracts/doc';
 	// entre "anónimo" y cargar; si no, un refresh con sesión válida
 	// parpadea a "iniciar sesión" y nunca trae los guardados.
 	$effect(() => {
-		if (!session.getCargando() && !sessionReady) {
+		if (!session.isLoading() && !sessionReady) {
 			sessionReady = true;
-			if (session.getAutenticado()) void cargar(true);
+			if (session.isAuthenticated()) void cargar(true);
 			else loading = false;
 		}
 	});
@@ -163,7 +163,7 @@ import { firstLine } from '$lib/contracts/doc';
 			<div data-cabecera-contenido class="rounded-none border-2 border-ink-700 bg-paper p-4">
 				<div class="flex flex-wrap items-center gap-3">
 					<h1 class="font-display text-lg font-bold text-ink-900">
-						GUARDADOS {#if session.getAutenticado() && !loading}({list.length}{hayMas ? '+' : ''}){/if}
+						GUARDADOS {#if session.isAuthenticated() && !loading}({list.length}{hayMas ? '+' : ''}){/if}
 					</h1>
 					{#if list.length > 0}
 					{#if list.length > 0}
@@ -189,7 +189,7 @@ import { firstLine } from '$lib/contracts/doc';
 				</div>
 			</div>
 
-			{#if !session.getAutenticado() && !loading}
+			{#if !session.isAuthenticated() && !loading}
 				<EstadoVista
 					cargando={false}
 					error={null}

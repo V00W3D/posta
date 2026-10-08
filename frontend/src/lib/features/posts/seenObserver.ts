@@ -25,14 +25,14 @@ export const watchSeen = (element: Element, postId: string): (() => void) => {
 		if (done) return;
 		// La sesión hidrata async (/auth/me): hasta `listo` no se sabe si hay
 		// sesión; reintenta en vez de descartar. Tope ~55s.
-		if (!session.getListo()) {
+		if (!session.isReady()) {
 			intentos += 1;
 			if (intentos <= 55) timer = setTimeout(fire, 1000);
 			else done = true;
 			return;
 		}
 		// Anónimo: nada que POSTear (el +1 lo cuenta el GET del detalle).
-		if (!session.getAutenticado()) {
+		if (!session.isAuthenticated()) {
 			done = true;
 			return;
 		}

@@ -42,9 +42,9 @@
 	// el polling con setTimeout parpadeaba y podía dejar loading colgado.
 	let sessionReady = $state(false);
 	$effect(() => {
-		if (!session.getCargando() && !sessionReady) {
+		if (!session.isLoading() && !sessionReady) {
 			sessionReady = true;
-			if (session.getAutenticado()) void load();
+			if (session.isAuthenticated()) void load();
 			else {
 				error = 'Iniciá sesión para ver tu memoria.';
 				loading = false;

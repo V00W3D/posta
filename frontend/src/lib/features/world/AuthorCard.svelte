@@ -34,7 +34,7 @@ let busy = $state(false);
 let bioOpen = $state(false);
 let reportOpen = $state(false);
 
-const ownName = $derived(session.getAutenticado() ? session.getUsername().toLowerCase() : '');
+const ownName = $derived(session.isAuthenticated() ? session.getUsername().toLowerCase() : '');
 const isOwn = $derived(username.toLowerCase() === ownName);
 
 // Propósito: la tarjeta carga perfil + vínculo al abrirse; sin sesión
@@ -48,7 +48,7 @@ const load = async () => {
 	try {
 		const [p, t] = await Promise.all([
 			worldApi.perfilDe(username),
-			session.getAutenticado() ? worldApi.vinculoDe(username) : Promise.resolve(null)
+			session.isAuthenticated() ? worldApi.vinculoDe(username) : Promise.resolve(null)
 		]);
 		profile = p;
 		tie = t;
@@ -244,7 +244,7 @@ const btnReal = 'h-12 w-12 border border-ink-400 bg-paper-raised hover:bg-ink-10
 			{/if}
 			{#if !isOwn}
 				<div class="flex flex-wrap items-center gap-2 border-t border-ink-200 pt-4">
-					{#if session.getAutenticado() && tie}
+					{#if session.isAuthenticated() && tie}
 						{#if tie.lazo === 'nada'}
 							{@render accion('HandHeart', busy ? 'Guardando…' : tie.estado === 'sigue' ? 'Siguiendo (tocá para dejar)' : tie.estado === 'pendiente' ? 'Solicitud pendiente (tocá para cancelar)' : 'Seguir', toggleFollow, tie.estado !== 'ninguno' ? 'var(--color-brand)' : undefined, tie.estado !== 'ninguno' ? 'var(--color-paper)' : 'var(--color-ink-900)')}
 							{@render accion('UserPlus', tie.pidenAmistad ? 'Aceptar amistad' : tie.amistad === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Añadir amigo', toggleFriend, tie.amistad !== 'nada' || tie.pidenAmistad ? 'var(--color-success)' : undefined, tie.amistad !== 'nada' || tie.pidenAmistad ? 'var(--color-paper)' : 'var(--color-ink-900)')}

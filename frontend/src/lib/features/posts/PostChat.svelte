@@ -156,7 +156,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		const optimista: PostMessage = {
 			id: `tmp-${Date.now()}`,
 			posta_id: post.id,
-			author_id: session.getAutenticado() ? (session.getUserId() ?? 'yo') : 'yo',
+			author_id: session.isAuthenticated() ? (session.getUserId() ?? 'yo') : 'yo',
 			cuerpo: body,
 			parent_id: replyTo?.id ?? null,
 			created_at: new Date().toISOString(),
@@ -421,7 +421,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 						onborrar={() => void borrar(n.message)}
 						onreintentar={() => void reintentar(n.message.id)}
 						onresponder={() => {
-							if (!session.getAutenticado()) {
+							if (!session.isAuthenticated()) {
 								errorEnvio = 'Tenés que entrar para responder';
 								return;
 							}
@@ -452,7 +452,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 			<p class="mt-3 border border-ink-200 bg-paper px-3 py-2 text-body text-ink-600" role="status">
 				Esta posta ya está resuelta
 			</p>
-		{:else if !session.getAutenticado()}
+		{:else if !session.isAuthenticated()}
 			<p class="mt-3 text-body text-ink-700">
 				Tenés que <a href="/login" class="text-brand hover:underline">entrar</a> para participar en la charla.
 			</p>

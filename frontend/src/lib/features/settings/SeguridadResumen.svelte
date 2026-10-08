@@ -34,7 +34,7 @@
 <SettingsSection titulo="Email">
 	<p class="mt-1 text-body font-bold text-ink-900">{contact?.email ?? '…'}</p>
 	<p class="mt-1 text-body text-ink-600">
-		{#if (contact?.email_verificado ?? session.getEmailVerificado())}<span class="font-bold text-green-700"><Icon name="Check" /> Verificado</span>{:else}<a class="font-bold underline" href="/verify">Verificar</a>{/if}
+		{#if (contact?.email_verificado ?? session.isEmailVerified())}<span class="font-bold text-green-700"><Icon name="Check" /> Verificado</span>{:else}<a class="font-bold underline" href="/verify">Verificar</a>{/if}
 		· <a class="font-bold underline" href="/cuenta">Cambiar</a>
 	</p>
 </SettingsSection>

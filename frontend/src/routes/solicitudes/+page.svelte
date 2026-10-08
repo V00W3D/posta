@@ -14,9 +14,9 @@
 	// espera redirigía incluso con sesión válida en recarga directa.
 	let sessionReady = $state(false);
 	$effect(() => {
-		if (!session.getCargando() && !sessionReady) {
+		if (!session.isLoading() && !sessionReady) {
 			sessionReady = true;
-			if (!session.getAutenticado()) void goto('/login?redirect=/solicitudes');
+			if (!session.isAuthenticated()) void goto('/login?redirect=/solicitudes');
 		}
 	});
 </script>

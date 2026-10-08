@@ -23,7 +23,7 @@ MAIN OPERATION: Redirige a /login?redirect=/postas/nueva sin sesión
 	// Propósito: solo con sesión; el visitante va a login y vuelve acá.
 	onMount(async () => {
 		await session.iniciar();
-		if (!session.getAutenticado()) await goto('/login?redirect=/postas/nueva');
+		if (!session.isAuthenticated()) await goto('/login?redirect=/postas/nueva');
 		else listo = true;
 	});
 </script>

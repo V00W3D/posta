@@ -26,7 +26,7 @@ const crearAvisos = (): AvisosStore => {
 	/** Refresca solo con pestaña visible y sesión. */
 	const actualizar = async (): Promise<void> => {
 		if (!browser || document.visibilityState !== 'visible') return;
-		if (!session.getAutenticado()) {
+		if (!session.isAuthenticated()) {
 			sinLeer = 0;
 			return;
 		}

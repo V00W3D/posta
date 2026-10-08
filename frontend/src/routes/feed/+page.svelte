@@ -161,7 +161,7 @@ import { firstLine } from '$lib/contracts/doc';
 	}
 
 	const publicar = async () => {
-		if (!session.getAutenticado()) {
+		if (!session.isAuthenticated()) {
 			saveScroll(sessionStorage, window.scrollY);
 			await goto('/login?redirect=/feed');
 			return;
@@ -210,11 +210,11 @@ import { firstLine } from '$lib/contracts/doc';
 	// Propósito: ?publicar=1 abre el modal también al navegar sin recargar
 	// (el botón Publicar del header hace goto a la misma ruta; onMount no repite).
 	$effect(() => {
-		if (page.url.searchParams.get('publicar') === '1' && session.getAutenticado()) formAbierto = true;
+		if (page.url.searchParams.get('publicar') === '1' && session.isAuthenticated()) formAbierto = true;
 	});
 
 	onMount(() => {
-		if (page.url.searchParams.get('publicar') === '1' && session.getAutenticado()) formAbierto = true;
+		if (page.url.searchParams.get('publicar') === '1' && session.isAuthenticated()) formAbierto = true;
 		const alScroll = () => {
 			mostrarArriba = window.scrollY > window.innerHeight * 1.5;
 		};
@@ -301,7 +301,7 @@ import { firstLine } from '$lib/contracts/doc';
 						<div class="post-skel" aria-hidden="true"><div class="skel-foto"></div><div class="skel-lin"></div><div class="skel-lin corta"></div></div>
 					{/each}
 				</div>
-			{:else if fq.origen === 'siguiendo' && !session.getAutenticado()}
+			{:else if fq.origen === 'siguiendo' && !session.isAuthenticated()}
 				<div class="border border-ink-300 bg-paper-raised p-8 text-center">
 					<Icon name="Lock" tamano={24} />
 					<p class="mt-2 font-display text-lg font-bold text-ink-900">Ingresá para ver lo de tu gente.</p>

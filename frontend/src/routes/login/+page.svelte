@@ -71,7 +71,7 @@
 
 	/** Quien ya tiene sesión no entra al form: vuelve al destino o a /feed. */
 	$effect(() => {
-		if (session.getListo() && session.getAutenticado()) {
+		if (session.isReady() && session.isAuthenticated()) {
 			void goto(destinoSeguro(redirect));
 		}
 	});

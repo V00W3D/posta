@@ -99,7 +99,7 @@ export const createGroupDetail = (slug: string) => {
 		try {
 			group = await worldApi.groupOf(slug);
 			photo = group.foto_url ?? '';
-			if (session.getAutenticado()) await loadMembership();
+			if (session.isAuthenticated()) await loadMembership();
 			void loadPosts();
 		} catch (e) {
 			group = null;
@@ -127,7 +127,7 @@ export const createGroupDetail = (slug: string) => {
 
 	// Acción principal según vínculo (unirse / aceptar / salir).
 	const mainAction = (): void => {
-		if (!session.getAutenticado()) {
+		if (!session.isAuthenticated()) {
 			void goto(`/login?redirect=/grupo/${slug}`);
 			return;
 		}

@@ -26,7 +26,7 @@
 	let enviando = $state(false);
 
 	let esPropio = $derived(
-		session.getAutenticado() && session.getUsername().toLowerCase() === fila.username.toLowerCase()
+		session.isAuthenticated() && session.getUsername().toLowerCase() === fila.username.toLowerCase()
 	);
 	// Propósito: una sola acción de menú por vez; el error se avisa con toast
 	// y el menú se cierra igual. Si falla, la fila queda como estaba.
@@ -91,7 +91,7 @@
 	{:else}
 		{#if !esPropio}
 			<BotonSeguir username={fila.username} />
-			{#if session.getAutenticado()}
+			{#if session.isAuthenticated()}
 				<div class="relative shrink-0">
 					<button
 						type="button"

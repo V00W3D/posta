@@ -20,7 +20,7 @@
 	// Propósito: trae ambas listas con sesión; sin sesión redirige a login.
 	// Si falla la red, muestra reintento.
 	const cargar = async () => {
-		if (!session.getAutenticado() && !session.getCargando()) {
+		if (!session.isAuthenticated() && !session.isLoading()) {
 			await goto('/login?redirect=/bloqueados');
 			return;
 		}
@@ -63,7 +63,7 @@
 	// disparaba la carga sin sesión en recarga y caía a estado de error.
 	let sessionReady = $state(false);
 	$effect(() => {
-		if (!session.getCargando() && !sessionReady) {
+		if (!session.isLoading() && !sessionReady) {
 			sessionReady = true;
 			void cargar();
 		}

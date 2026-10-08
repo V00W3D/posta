@@ -20,7 +20,7 @@
 	let pestana = $state<'seguidores' | 'seguidos' | 'solicitudes'>('seguidores');
 
 	let esPropia = $derived(
-		session.getAutenticado() && session.getUsername().toLowerCase() === username.toLowerCase()
+		session.isAuthenticated() && session.getUsername().toLowerCase() === username.toLowerCase()
 	);
 	let title = $derived(
 		pestana === 'seguidores' ? 'SEGUIDORES' : pestana === 'seguidos' ? 'SEGUIDOS' : 'SOLICITUDES'

@@ -99,7 +99,7 @@
 		aceptando = true;
 		try {
 			await legalesApi.aceptar();
-			session.marcarTerminos();
+			session.markTerms();
 			toast.show('success', '¡Gracias! Ya aceptaste los términos vigentes.');
 			await goto(destino);
 		} catch {
@@ -138,7 +138,7 @@
 		<!-- AI · AC · AD -->
 		<div data-cabecera-contenido class="legal-cabecera">
 			<a
-				href={session.getAutenticado() ? '/feed' : '/'}
+				href={session.isAuthenticated() ? '/feed' : '/'}
 				aria-label="Posta, inicio"
 				class="legal-logo"
 			>
@@ -150,7 +150,7 @@
 			</div>
 			<div class="legal-acciones">
 				<button type="button" class="legal-boton" onclick={imprimir}>Imprimir</button>
-				{#if session.getAutenticado()}
+				{#if session.isAuthenticated()}
 					<a href="/feed" class="legal-boton legal-boton--fuerte">Volver a la app</a>
 				{:else}
 					<a href="/login" class="legal-boton legal-boton--fuerte">Ingresar</a>

@@ -53,7 +53,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		if (typeof document !== 'undefined') document.body.dataset.ruta = routeKey;
 	});
 	let destinos = $derived(
-		destinosVisibles({ autenticado: session.getAutenticado(), rol: session.getRole() })
+		destinosVisibles({ autenticado: session.isAuthenticated(), rol: session.getRole() })
 	);
 	/** Una sola interfaz: mismos destinos en escritorio y móvil; lo protegido
 	 * sin sesión se muestra deshabilitado en vez de ocultarse o redirigir.
@@ -64,7 +64,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			habilitado: destinos.some((x) => x.key === d.key)
 		}))
 	);
-	let sinLeer = $derived(session.getAutenticado() ? avisos.getSinLeer() : 0);
+	let sinLeer = $derived(session.isAuthenticated() ? avisos.getSinLeer() : 0);
 
 	// Buscador global (AC): en /feed filtra en vivo (?q=);
 	// desde cualquier otra ruta, Enter lleva a /feed?q=….
@@ -195,7 +195,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 				</div>
 			</div>
 			<div class="ml-auto flex shrink-0 items-center gap-2 sm:ml-0 lg:ml-auto">
-				{#if session.getAutenticado()}
+				{#if session.isAuthenticated()}
 					<button
 						type="button"
 						onclick={publicar}
@@ -358,10 +358,10 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 						<button
 							type="button"
 							onclick={publicar}
-							disabled={!session.getAutenticado()}
-							aria-label={session.getAutenticado() ? 'Publicar' : 'Publicar (requiere cuenta)'}
-							title={session.getAutenticado() ? undefined : 'Iniciá sesión para publicar'}
-							class="absolute -top-3 flex h-14 w-14 items-center justify-center rounded-full shadow-md {session.getAutenticado() ? 'bg-senal text-on-senal' : 'cursor-not-allowed bg-ink-200 text-ink-400'}"
+							disabled={!session.isAuthenticated()}
+							aria-label={session.isAuthenticated() ? 'Publicar' : 'Publicar (requiere cuenta)'}
+							title={session.isAuthenticated() ? undefined : 'Iniciá sesión para publicar'}
+							class="absolute -top-3 flex h-14 w-14 items-center justify-center rounded-full shadow-md {session.isAuthenticated() ? 'bg-senal text-on-senal' : 'cursor-not-allowed bg-ink-200 text-ink-400'}"
 						>
 							<Plus size={24} strokeWidth={1.75} aria-hidden="true" />
 						</button>

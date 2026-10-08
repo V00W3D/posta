@@ -151,7 +151,7 @@ import { firstLine } from '$lib/contracts/doc';
 
 {#if esVenta}
 	<div class="mt-3 flex flex-wrap items-center gap-2 border-b border-ink-200 pb-3">
-		{#if !soyAutor && session.getAutenticado()}
+		{#if !soyAutor && session.isAuthenticated()}
 			<Button variant="secondary" size="sm" loading={preguntando} onclick={() => void ask()}>
 				Preguntar
 			</Button>

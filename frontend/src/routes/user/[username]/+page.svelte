@@ -54,7 +54,7 @@
 	let redAbierta: 'seguidores' | 'seguidos' | null = $state(null);
 
 	let esPropio = $derived(
-		perfil !== null && session.getAutenticado() && session.getUsername().toLowerCase() === perfil.username.toLowerCase()
+		perfil !== null && session.isAuthenticated() && session.getUsername().toLowerCase() === perfil.username.toLowerCase()
 	);
 	let foto = $derived(safeUrl(perfil?.foto_url ?? null));
 	let verificado = $derived(Boolean(perfil?.email_verificado || perfil?.telefono_verificado));
@@ -71,7 +71,7 @@
 		falloRed = false;
 		try {
 			perfil = await worldApi.perfilDe(username);
-			if (session.getAutenticado() && session.getUsername().toLowerCase() === perfil.username.toLowerCase()) {
+			if (session.isAuthenticated() && session.getUsername().toLowerCase() === perfil.username.toLowerCase()) {
 				ocultos = (await worldApi.myAttributes().catch(() => [])).filter((a) => !a.visible);
 			} else ocultos = [];
 
@@ -114,7 +114,7 @@
 	}
 
 	const irAMensaje = () => {
-		if (!session.getAutenticado()) {
+		if (!session.isAuthenticated()) {
 			void goto(`/login?redirect=${encodeURIComponent(`/user/${perfil?.username ?? username}`)}`);
 			return;
 		}
@@ -135,14 +135,14 @@
 	// ventana UI-39 (BloquearModal) para decidir con información.
 	const actionar = async (action: 'silenciar' | 'bloquear') => {
 		if (action === 'bloquear') {
-			if (!session.getAutenticado()) {
+			if (!session.isAuthenticated()) {
 				void goto('/login');
 				return;
 			}
 			modalBloqueo = true;
 			return;
 		}
-		if (!session.getAutenticado()) {
+		if (!session.isAuthenticated()) {
 			void goto('/login');
 			return;
 		}

@@ -23,7 +23,7 @@ let bond = $state('nada');
 let loading = $state(true);
 let enviando = $state(false);
 
-let esPropio = $derived(session.getAutenticado() && session.getUsername().toLowerCase() === username.toLowerCase());
+let esPropio = $derived(session.isAuthenticated() && session.getUsername().toLowerCase() === username.toLowerCase());
 let etiqueta = $derived(labelVinculo(status));
 
 // Propósito: visitante va a /login con retorno (CU-UI-45-01); el resto
@@ -36,7 +36,7 @@ const irALogin = () => {
 // Propósito: el estado sale de GET vinculo; visitante ve Seguir y va a login.
 // Si falla, queda en ninguno y el click reintenta.
 const cargar = async () => {
-	if (!session.getAutenticado() || esPropio) {
+	if (!session.isAuthenticated() || esPropio) {
 		loading = false;
 		return;
 	}
@@ -76,7 +76,7 @@ onMount(() => void cargar());
 </script>
 
 {#if !esPropio}
-	{#if !session.getAutenticado()}
+	{#if !session.isAuthenticated()}
 		<Button variant="brand" onclick={irALogin}>Seguir</Button>
 	{:else if loading}
 		<Button variant="brand" disabled>Cargando…</Button>

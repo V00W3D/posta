@@ -20,12 +20,12 @@
 	const lastUse = (iso: string): string => timeAgo(iso);
 
 	// Propósito: esperar a session.iniciar() del layout antes de decidir;
-	// el onMount con getListo() perdía la carrera si la sesión no estaba lista.
+	// el onMount con isReady() perdía la carrera si la sesión no estaba lista.
 	let sessionReady = $state(false);
 	$effect(() => {
-		if (!session.getCargando() && !sessionReady) {
+		if (!session.isLoading() && !sessionReady) {
 			sessionReady = true;
-			if (!session.getAutenticado()) {
+			if (!session.isAuthenticated()) {
 				void goto(`/login?redirect=${encodeURIComponent('/sesiones')}`);
 				return;
 			}

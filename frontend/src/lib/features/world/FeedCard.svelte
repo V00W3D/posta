@@ -43,7 +43,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		() => post.id,
 		{
 			requireSession: async () => {
-				if (session.getAutenticado()) return true;
+				if (session.isAuthenticated()) return true;
 				await goto('/login');
 				return false;
 			},
@@ -75,7 +75,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	$effect(() => {
 		const id = post.id;
 		const soy = session.esAutor(post.author_id) || session.getRole() === 'admin';
-		if (!soy || !session.getAutenticado() || reactors) return;
+		if (!soy || !session.isAuthenticated() || reactors) return;
 		void reactionsApi
 			.reactors(id)
 			.then((r) => {
@@ -126,7 +126,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	// Propósito: toggle de adhesión con sesión; sin sesión va a /login.
 	// Efecto: actualiza el conteo local y avisa al padre.
 	const toggle = async (type: string, montoVal?: string) => {
-		if (!session.getAutenticado()) {
+		if (!session.isAuthenticated()) {
 			await goto('/login');
 			return;
 		}
@@ -194,7 +194,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 
 	// Propósito: guardar es idempotente; sin sesión manda a /login.
 	const savePost = async () => {
-		if (!session.getAutenticado()) {
+		if (!session.isAuthenticated()) {
 			await goto('/login');
 			return;
 		}
@@ -239,7 +239,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 
 	// Propósito: silenciar al autor (no propio); sin sesión va a /login.
 	const muteAuthor = async () => {
-		if (!session.getAutenticado()) {
+		if (!session.isAuthenticated()) {
 			await goto('/login');
 			return;
 		}
@@ -278,7 +278,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	$effect(() => {
 		const id = post.id;
 		const soy = session.esAutor(post.author_id) || session.getRole() === 'admin';
-		if (!soy || !session.getAutenticado() || viewers) return;
+		if (!soy || !session.isAuthenticated() || viewers) return;
 		void seenApi
 			.viewers(id)
 			.then((r) => {

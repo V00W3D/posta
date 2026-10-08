@@ -22,8 +22,8 @@
 		void session.iniciar().then(() => {
 			void avisos.iniciar();
 			if (
-				session.getAutenticado() &&
-				session.getTerminosAceptados() === false &&
+				session.isAuthenticated() &&
+				session.getTermsAccepted() === false &&
 				exigeTerminos(page.url.pathname, false)
 			) {
 				void goto(urlAceptacionTerminos(page.url.pathname));
@@ -31,9 +31,9 @@
 		});
 		$effect(() => {
 			if (
-				session.getListo() &&
-				session.getAutenticado() &&
-				session.getTerminosAceptados() === false &&
+				session.isReady() &&
+				session.isAuthenticated() &&
+				session.getTermsAccepted() === false &&
 				exigeTerminos(page.url.pathname, false)
 			) {
 				void goto(urlAceptacionTerminos(page.url.pathname));

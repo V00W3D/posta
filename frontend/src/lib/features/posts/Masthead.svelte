@@ -53,7 +53,7 @@
 			</p>
 		</div>
 		<div class="flex items-center gap-2 pb-1">
-			{#if session.getAutenticado()}
+			{#if session.isAuthenticated()}
 				<span
 					class="flex h-7 w-7 items-center justify-center bg-brand text-button-sm font-semibold text-on-brand"
 					title={session.getUsername() || session.getUserId()}
@@ -64,7 +64,7 @@
 				{#if session.getUsername()}
 					<span class="hidden text-caption text-ink-600 sm:inline">Hola, {session.getUsername()}</span>
 				{/if}
-				{#if !session.getEmailVerificado()}
+				{#if !session.isEmailVerified()}
 					<a href="/verify" class="text-caption underline hover:text-brand">Verificar</a>
 				{/if}
 				{#if session.getRole() === 'admin'}

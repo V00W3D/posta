@@ -32,7 +32,7 @@
 
 	let visibles = $derived(filtrarRed(rows, consulta));
 	let esPropia = $derived(
-		session.getAutenticado() && session.getUsername().toLowerCase() === username.toLowerCase()
+		session.isAuthenticated() && session.getUsername().toLowerCase() === username.toLowerCase()
 	);
 
 	// Propósito: trae un lote y lo suma; un 404 significa red privada ajena y

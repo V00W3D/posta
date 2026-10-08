@@ -65,7 +65,7 @@
 		e.preventDefault();
 		error = null;
 		sugerencia = null;
-		if (!session.getAutenticado()) {
+		if (!session.isAuthenticated()) {
 			void goto('/login?redirect=/grupos/nuevo');
 			return;
 		}
