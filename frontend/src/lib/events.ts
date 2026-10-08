@@ -29,8 +29,8 @@ const wsUrl = (base: string, desde: string | null): string => {
 export type EventosCliente = {
 	conectar: (base: string) => void;
 	cerrar: () => void;
-	onEvento: (e: EventoRecibido) => void;
-	onFallback: () => void;
+	subscribe: (fn: (e: EventoRecibido) => void) => () => void;
+	subscribeFallback: (fn: () => void) => () => void;
 };
 
 /** Símbolo exportado `crearEventosCliente`. */
@@ -42,18 +42,42 @@ export const crearEventosCliente = (): EventosCliente => {
 	let cerrado = false;
 
 	const cliente = {} as EventosCliente;
-	cliente.onEvento = () => {};
-	cliente.onFallback = () => {};
+	// Varios consumidores por pestaña (campana, lista de avisos, chat):
+	// el último que asignaba un callback pisaba a los demás. Fan-out real.
+	const oyentes = new Set<(e: EventoRecibido) => void>();
+	const avisosFallback = new Set<() => void>();
+	cliente.subscribe = (fn) => {
+		oyentes.add(fn);
+		return () => {
+			oyentes.delete(fn);
+		};
+	};
+	cliente.subscribeFallback = (fn) => {
+		avisosFallback.add(fn);
+		return () => {
+			avisosFallback.delete(fn);
+		};
+	};
 
 	const aPolling = (): void => {
 		if (polling) return;
-		polling = setInterval(() => cliente.onFallback(), 30_000);
-		cliente.onFallback();
+		polling = setInterval(() => {
+			for (const fn of avisosFallback) fn();
+		}, 30_000);
+		for (const fn of avisosFallback) fn();
 	};
 
 	const reconectar = (base: string): void => {
 		ws = null;
 		if (cerrado) return;
+		// Si el sondeo ya cubre, reintentar el vivo despacio: los reintentos
+		// agresivos saturaron el hub (1013) y espamearon el log del backend.
+		if (polling) {
+			setTimeout(() => {
+				if (!cerrado) cliente.conectar(base);
+			}, 60_000);
+			return;
+		}
 		const espera = ESPERAS_MS[Math.min(intento, ESPERAS_MS.length - 1)] ?? 30000;
 		intento++;
 		if (intento >= 3) aPolling();
@@ -84,7 +108,8 @@ export const crearEventosCliente = (): EventosCliente => {
 					return;
 				}
 				if (p.id != null) ultimoId = String(p.id);
-				cliente.onEvento({ tipo: p.tipo, datos: p.datos ?? {}, id: ultimoId ?? '' });
+				const sal = { tipo: p.tipo, datos: p.datos ?? {}, id: ultimoId ?? '' };
+				for (const fn of oyentes) fn(sal);
 			} catch {
 				// Payload roto se ignora.
 			}

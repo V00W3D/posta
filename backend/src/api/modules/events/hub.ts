@@ -20,14 +20,14 @@ type Listener = (e: StoredEvent) => void;
 
 // D3: conteos (eventos por usuario, conexiones por usuario), sin unidades.
 const MAX_BUFFER = 50;
-const MAX_CONEXIONES = 3;
+const MAX_CONEXIONES = 10;
 
 const buffers = new Map<string, StoredEvent[]>();
 const listeners = new Map<string, Set<Listener>>();
 const seq = new Map<string, number>();
 let listenStarted = false;
 
-/** Suscribe un listener a los eventos propios; devuelve desuscribir. Límite 3 por usuario. */
+/** Suscribe un listener a los eventos propios; devuelve desuscribir. Límite 10 por usuario. */
 export const subscribe = (userId: string, fn: Listener): (() => void) => {
 	let set = listeners.get(userId);
 	if (!set) {

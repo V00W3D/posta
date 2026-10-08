@@ -47,8 +47,8 @@ const crearAvisos = (): AvisosStore => {
 		void actualizar();
 		// INFRA-04: SSE alcanza (un solo sentido); si falla, queda el polling de events.
 		void import('$lib/events').then(({ eventos }) => {
-			eventos.onEvento = () => void actualizar();
-			eventos.onFallback = () => void actualizar();
+			eventos.subscribe(() => void actualizar());
+			eventos.subscribeFallback(() => void actualizar());
 			void import('$lib/core/http').then(({ BASE_URL }) => eventos.conectar(BASE_URL));
 		});
 	};

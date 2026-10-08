@@ -83,12 +83,18 @@
 
 	onMount(() => {
 		// En vivo: si llegan avisos nuevos se muestra la píldora sin mover la lista.
+		const soltar: Array<() => void> = [];
 		void import('$lib/events').then(({ eventos }) => {
-			eventos.onEvento = () => {
-				nuevos += 1;
-				void avisos.actualizar();
-			};
+			soltar.push(
+				eventos.subscribe(() => {
+					nuevos += 1;
+					void avisos.actualizar();
+				})
+			);
 		});
+		return () => {
+			for (const fn of soltar) fn();
+		};
 	});
 
 	const cargar = async (): Promise<void> => {

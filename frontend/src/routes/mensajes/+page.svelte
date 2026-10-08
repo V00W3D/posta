@@ -16,7 +16,7 @@
 	import { goto } from '$app/navigation';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
-	import { esApiError, BASE_URL } from '$lib/core/http';
+	import { esApiError } from '$lib/core/http';
 	import { mensajesApi, type Conversacion, type LayaSignals, type MensajeDirecto } from '$lib/features/messages/api';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import {
@@ -58,7 +58,6 @@
 	let nuevoPara = $state('');
 	let nuevoTexto = $state('');
 	let escribiendo = $state(false);
-	let sinConexion = $state(false);
 	let fallidos = $state<{ body: string }[]>([]);
 	let mobileInChat = $state(false);
 	let hiloEl = $state<HTMLElement | null>(null);
@@ -341,61 +340,37 @@
 
 	// Propósito: el WS en vivo solo existe con sesión (antes se abría hasta
 	// para el visitante y caía a 401 con cartel de reconexión espurio).
-	let fuente: WebSocket | null = null;
-	let socketAlive = true;
-	let socketRetry: ReturnType<typeof setTimeout> | null = null;
-	let socketDelayMs = 1000;
-	const SOCKET_DELAY_MAX = 10000;
-	const retrySocket = () => {
-		if (socketRetry || !socketAlive) return;
-		sinConexion = true;
-		socketRetry = setTimeout(() => {
-			socketRetry = null;
-			socketDelayMs = Math.min(socketDelayMs * 2, SOCKET_DELAY_MAX);
-			openSource();
-		}, socketDelayMs);
+	// Vivo compartido: un solo WS por pestaña (ver $lib/events). El cartel
+	// "Reconectando…" mentía clavado porque este segundo socket peleaba
+	// por los 3 lugares del hub y reintentaba sin fallback a sondeo.
+	let soltarVivo: (() => void) | null = null;
+	const alEventoVivo = (ev: { tipo: string; datos: Record<string, unknown> }): void => {
+		if (ev.tipo === 'escribiendo' && typeof ev.datos?.conversacion_id === 'string' && ev.datos.conversacion_id === activa) {
+			avisarEscribiendo();
+		} else if (ev.tipo === 'mensaje' && typeof ev.datos?.conversacion_id === 'string') {
+			const cid = ev.datos.conversacion_id as string;
+			if (cid === activa) {
+				const baja = debeBajarAlRecibir(cercaDelFondo());
+				void mensajesApi.chat(cid, 50).then((r) => {
+					messages = r.mensajes;
+					void mensajesApi.marcarLeido(cid).catch(() => {});
+					if (baja) void bajar();
+				}).catch(() => {});
+			}
+			void loadInbox();
+		}
 	};
 	const openSource = () => {
-		try {
-			const u = new URL('/eventos', BASE_URL);
-			u.protocol = u.protocol === 'https:' ? 'wss:' : 'ws:';
-			fuente = new WebSocket(u.toString());
-			fuente.onmessage = (ev: MessageEvent) => {
-				try {
-					const p = JSON.parse(String(ev.data)) as { tipo: string; datos?: Record<string, unknown> };
-					if (p.tipo === 'ping' || p.tipo === 'pong') return;
-					if (p.tipo === 'escribiendo' && typeof p.datos?.conversacion_id === 'string' && p.datos.conversacion_id === activa) {
-						avisarEscribiendo();
-					} else if (p.tipo === 'mensaje' && typeof p.datos?.conversacion_id === 'string') {
-						const cid = p.datos.conversacion_id as string;
-						if (cid === activa) {
-							const baja = debeBajarAlRecibir(cercaDelFondo());
-							void mensajesApi.chat(cid, 50).then((r) => {
-								messages = r.mensajes;
-								void mensajesApi.marcarLeido(cid).catch(() => {});
-								if (baja) void bajar();
-							}).catch(() => {});
-						}
-						void loadInbox();
-					}
-				} catch {
-					// Payload roto se ignora.
-				}
-			};
-			fuente.onerror = () => { retrySocket(); };
-			fuente.onclose = () => { retrySocket(); };
-			fuente.onopen = () => { sinConexion = false; socketDelayMs = 1000; };
-		} catch {
-			sinConexion = true;
-		}
+		void import('$lib/events').then(({ eventos }) => {
+			soltarVivo?.();
+			soltarVivo = eventos.subscribe(alEventoVivo);
+		});
 	};
 
 	onMount(() => {
 		return () => {
-			socketAlive = false;
-			try { fuente?.close(); } catch { /* cerrar nunca tira */ }
-			if (socketRetry) clearTimeout(socketRetry);
-			socketRetry = null;
+			soltarVivo?.();
+			soltarVivo = null;
 			if (escribiendoTimer) clearTimeout(escribiendoTimer);
 		};
 	});
@@ -404,9 +379,6 @@
 <svelte:head><title>Mensajes — Posta</title></svelte:head>
 
 <div class="vista-lienzo mx-auto flex max-w-6xl flex-col px-2 pt-2 sm:px-4">
-	{#if sinConexion}
-		<p role="status" class="mb-1 bg-ink-100 px-3 py-1 text-center text-caption text-ink-600">Reconectando…</p>
-	{/if}
 	<div class="grid min-h-0 flex-1 gap-2 md:grid-cols-[340px_1fr]">
 		<!-- CI · bandeja -->
 		<section aria-label="Bandeja" class="flex min-h-0 flex-col border border-ink-200 bg-paper-raised" class:hidden={mobileInChat} class:md:flex={true}>
