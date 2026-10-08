@@ -3,10 +3,11 @@
 // RESPONSIBILITY: Alta y edición de grupos sin nada de HTTP.
 // MAIN OPERATION: createGroupRecord, publicGroup, editGroup, deactivateGroup.
 
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
 import { groupMembers, groups } from '../../../schema/groups.ts';
+import { notifications } from '../../../schema/social.ts';
 import { isHttpUrl, ACCOUNT_LIMITS, GROUP_LIMITS } from '../../../contracts/index.ts';
 import { normalizeGroupVisibility, validateGroupVisibility } from '../../visibility.ts';
 import { canActAs } from './group-membership.ts';
@@ -148,6 +149,11 @@ export const deactivateGroup = async (groupId: string): Promise<void> => {
 	const db = orm();
 	await db.transaction(async (t) => {
 		await t.update(groups).set({ deleted: true, deletedAt: sql`now()` }).where(eq(groups.id, groupId));
+		// Sin botones muertos: las solicitudes/invitaciones del grupo borrado se purgan
+		// (objectId puede ser el slug o el id según el emisor).
+		const slugRow = await t.select({ slug: groups.slug }).from(groups).where(eq(groups.id, groupId)).limit(1);
+		const slug = slugRow[0]?.slug;
+		await t.delete(notifications).where(and(eq(notifications.objectType, 'grupo'), slug ? or(eq(notifications.objectId, groupId), eq(notifications.objectId, slug)) : eq(notifications.objectId, groupId)));
 	});
 }
 
