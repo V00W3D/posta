@@ -10,7 +10,7 @@ import { postDetailById } from './feed-rows.ts';
 import { reactCounts, mineReacts, reactorsOf } from './post-react.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
-import { siteAdmin } from '../../authz.ts';
+import { assertCanSeeWho } from '../../authz.ts';
 
 /** Contrato: conteos públicos, `my_reactions` con sesión, `reactors` solo isAuthor o admin (resto 403). */
 export const ListReactionsContract = {
@@ -55,8 +55,7 @@ export const listReactions = defineEndpoint(ListReactionsContract, async (ctx, c
 	// Propósito: quién reaccionó lo ven SOLO el autor o un admin; el resto pide
 	// detalle y recibe 403 (la privacidad se decide acá, no en el cliente).
 	if (ctx.query['detalle'] === 'reactors') {
-		const admin = vid ? await siteAdmin(vid) : false;
-		if (!vid || (vid !== r.author_id && !admin)) throw new HTTPException(403, { message: 'Prohibido' });
+		await assertCanSeeWho(vid, vid === r.author_id);
 		body['reactors'] = await reactorsOf(id);
 	}
 	return body;

@@ -14,7 +14,7 @@ import { postDetailById } from './feed-rows.ts';
 import { collectVoices } from './post-judge.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
-import { siteAdmin } from '../../authz.ts';
+import { assertCanSeeWho } from '../../authz.ts';
 
 /** Contrato: veredicto público; `voces` solo autor o admin (resto 403). */
 export const GetVerdictContract = {
@@ -65,8 +65,7 @@ export const getVerdict = defineEndpoint(GetVerdictContract, async (ctx, c) => {
 	if (ctx.query['detalle'] === 'voces') {
 		const me = await optionalUser(c);
 		const vid = me?.userId ?? null;
-		const admin = vid ? await siteAdmin(vid) : false;
-		if (!vid || (vid !== r.author_id && !admin)) throw new HTTPException(403, { message: 'Prohibido' });
+		await assertCanSeeWho(vid, vid === r.author_id);
 		const voices = await collectVoices(id);
 		const ids = [...new Set(voices.map((voice) => voice.userId))];
 		const names =

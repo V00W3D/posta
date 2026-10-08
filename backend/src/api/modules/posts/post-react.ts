@@ -321,9 +321,18 @@ export const mineReacts = async (
 /** Detalle de una reacción: quién y cuándo (ISO). */
 export type ReactorDetail = { username: string; created_at: string };
 
+/** Agrupa filas {emoji, username, createdAt} por emoji con fecha ISO, ordenadas (C2). */
+export const groupReactors = (rows: { emoji: string; username: string; createdAt: Date | string }[]): Record<string, ReactorDetail[]> => {
+	const out: Record<string, ReactorDetail[]> = {};
+	for (const f of rows) {
+		(out[f.emoji] ??= []).push({ username: f.username, created_at: f.createdAt instanceof Date ? f.createdAt.toISOString() : String(f.createdAt) });
+	}
+	for (const k of Object.keys(out)) out[k]!.sort((x, y) => (x.created_at < y.created_at ? -1 : 1));
+	return out;
+};
+
 /** Quién reaccionó por emoji con fecha (solo autor o admin; el resto recibe 403). */
 export const reactorsOf = async (postId: string): Promise<Record<string, ReactorDetail[]>> => {
-	const out: Record<string, ReactorDetail[]> = {};
 	const rows = await orm()
 		.select({ type: postInteractions.type, username: users.username, createdAt: postInteractions.createdAt })
 		.from(postInteractions)
@@ -334,12 +343,7 @@ export const reactorsOf = async (postId: string): Promise<Record<string, Reactor
 				like(postInteractions.type, 'reaccion:%')
 			)
 		);
-	for (const f of rows) {
-		const emoji = f.type.slice('reaccion:'.length);
-		(out[emoji] ??= []).push({ username: f.username, created_at: f.createdAt instanceof Date ? f.createdAt.toISOString() : String(f.createdAt) });
-	}
-	for (const k of Object.keys(out)) out[k]!.sort((x, y) => (x.created_at < y.created_at ? -1 : 1));
-	return out;
+	return groupReactors(rows.map((f) => ({ emoji: f.type.slice('reaccion:'.length), username: f.username, createdAt: f.createdAt })));
 }
 
 /** true si el usuario tiene el rol dado (p. ej. 'admin'). */
