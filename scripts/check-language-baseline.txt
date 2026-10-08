@@ -341,6 +341,12 @@ dir:frontend/src/lib/features/legales|legales
 dir:frontend/src/lib/voz|voz
 frontend/src/lib/contracts/limits.ts|segundos
 frontend/src/lib/contracts/schemas.ts|medios
+frontend/src/lib/contracts/settings.ts|adhesion
+frontend/src/lib/contracts/settings.ts|cuenta
+frontend/src/lib/contracts/settings.ts|foto
+frontend/src/lib/contracts/settings.ts|moderacion
+frontend/src/lib/contracts/settings.ts|resuelta
+frontend/src/lib/contracts/settings.ts|visibilidad
 frontend/src/lib/contracts/verbs.ts|lugares
 frontend/src/lib/contracts/verbs.ts|propuesta
 frontend/src/lib/contracts/verbs.ts|servicio
@@ -927,7 +933,11 @@ frontend/src/lib/features/settings/notifications-settings.ts|Aviso
 frontend/src/lib/features/settings/notifications-settings.ts|Avisos
 frontend/src/lib/features/settings/notifications-settings.ts|Mapa
 frontend/src/lib/features/settings/notifications-settings.ts|Tipo
+frontend/src/lib/features/settings/notifications-settings.ts|adhesion
 frontend/src/lib/features/settings/notifications-settings.ts|avisos
+frontend/src/lib/features/settings/notifications-settings.ts|clave
+frontend/src/lib/features/settings/notifications-settings.ts|moderacion
+frontend/src/lib/features/settings/notifications-settings.ts|resuelta
 frontend/src/lib/features/settings/notifications-settings.ts|titulo
 frontend/src/lib/features/settings/notifications-settings.ts|valor
 frontend/src/lib/features/settings/secciones.ts|AJUSTES
@@ -1730,13 +1740,3 @@ frontend/src/routes/verify/+page.svelte {markup}|destino
 frontend/src/routes/verify/+page.svelte {markup}|pedir
 frontend/src/routes/verify/+page.svelte {markup}|salir
 frontend/src/routes/verify/verificacion.ts|De
-frontend/src/lib/features/settings/notifications-settings.ts|adhesion
-frontend/src/lib/features/settings/notifications-settings.ts|resuelta
-frontend/src/lib/features/settings/notifications-settings.ts|moderacion
-frontend/src/lib/features/settings/notifications-settings.ts|clave
-frontend/src/lib/contracts/settings.ts|cuenta
-frontend/src/lib/contracts/settings.ts|foto
-frontend/src/lib/contracts/settings.ts|visibilidad
-frontend/src/lib/contracts/settings.ts|adhesion
-frontend/src/lib/contracts/settings.ts|resuelta
-frontend/src/lib/contracts/settings.ts|moderacion
