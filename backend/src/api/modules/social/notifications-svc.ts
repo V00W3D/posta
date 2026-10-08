@@ -6,6 +6,7 @@
 import { and, count, desc, eq, isNull } from "drizzle-orm";
 import { orm } from "../../../db.ts";
 import { notifications } from '../../../schema/social.ts';
+import { users } from '../../../schema/auth.ts';
 import { posts } from '../../../schema/posts.ts';
 import { blockedBetween, mutedIds } from './blocks.ts';
 import { postDetailById } from '../posts/feed-rows.ts';
@@ -165,12 +166,14 @@ export const fetchNotifications = async (userId: string, limit: number, offset: 
 			id: notifications.id,
 			tipo: notifications.type,
 			actor_id: notifications.actorId,
+			actor: users.username,
 			objeto_tipo: notifications.objectType,
 			objeto_id: notifications.objectId,
 			leida: notifications.readAt,
 			created_at: notifications.createdAt
 		})
 		.from(notifications)
+		.leftJoin(users, eq(users.id, notifications.actorId))
 		.where(eq(notifications.userId, userId))
 		.orderBy(desc(notifications.createdAt))
 		.limit(limit)

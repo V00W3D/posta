@@ -12,6 +12,7 @@ export type Notificacion = {
 	id: string;
 	tipo: string;
 	actor_id: string | null;
+	actor: string | null;
 	objeto_tipo: string | null;
 	objeto_id: string | null;
 	leida: string | null;

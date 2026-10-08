@@ -133,7 +133,7 @@
 	}
 
 	const titulo = (n: Notificacion): string => {
-		const actor = n.actor_id ? '@usuario' : 'Alguien';
+		const actor = n.actor ? `@${n.actor}` : n.actor_id ? '@usuario' : 'Alguien';
 		switch (n.tipo) {
 			case 'seguidor_nuevo':
 				return `${actor} empezó a seguirte`;
