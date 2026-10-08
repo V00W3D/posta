@@ -44,16 +44,22 @@ export const readMedia = defineEndpoint(ReadMediaContract, async (ctx) => {
 	const rows = await orm().select().from(media).where(eq(media.id, id)).limit(1);
 	if (!rows[0]) throw new HTTPException(404);
 	let data: Uint8Array;
+	let pdf = false;
 	try {
 		data = new Uint8Array(await readFile(path.join(MEDIA_DIR, mini ? `${id}.mini.webp` : `${id}.webp`)));
 	} catch {
-		throw new HTTPException(404);
+		try {
+			data = new Uint8Array(await readFile(path.join(MEDIA_DIR, `${id}.pdf`)));
+			pdf = true;
+		} catch {
+			throw new HTTPException(404);
+		}
 	}
 	return {
 		status: 200,
 		body: data,
 		headers: {
-			'Content-Type': 'image/webp',
+			'Content-Type': pdf ? 'application/pdf' : 'image/webp',
 			'Cache-Control': 'public, max-age=31536000, immutable',
 			'Access-Control-Allow-Origin': '*'
 		}

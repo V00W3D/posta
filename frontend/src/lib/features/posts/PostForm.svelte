@@ -285,6 +285,7 @@
 	const SVG_PHOTO = svgEl('<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>');
 	const SVG_FULL = svgEl('<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>');
 	const SVG_MINI = svgEl('<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>');
+	const SVG_FILE = svgEl('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>');
 	// Propósito: la app detecta URLs pegadas o escritas (http/https).
 	const URL_RE = /^https?:\/\/\S+$/i;
 	// Propósito: botón chico del bloque (siempre type button).
@@ -387,8 +388,9 @@
 		if (quiz) paintStars(w);
 		placeWidget(w, focus);
 	}
-	// Propósito: inserta o monta un ítem con foto y precio opcionales.
-	const insertItem = (data?: { title: string; description: string; price: string; currency: string; photo: string }, bid?: string, focus = true): void => {
+	// Propósito: inserta o monta un ítem genérico: título, descripción,
+	// una media (foto o archivo) y pares libres que salen en grande.
+	const insertItem = (data?: { title: string; description: string; photo: string; file?: { url: string; name?: string }; fields?: { key: string; value: string }[] }, bid?: string, focus = true): void => {
 		if (!editor) return;
 		const w = shellEl('item', bid ?? blockId());
 		const img = document.createElement('img');
@@ -397,34 +399,61 @@
 		img.alt = '';
 		if (data?.photo) img.src = data.photo;
 		else img.hidden = true;
+		const chip = document.createElement('div');
+		chip.className = 'w-filechip';
+		chip.dataset['item'] = 'filechip';
+		if (data?.file?.url) {
+			chip.dataset['url'] = data.file.url;
+			chip.textContent = data.file.name || 'Archivo';
+		} else chip.hidden = true;
 		const title = fieldEl('Qué es…', data?.title ?? '');
 		title.dataset['item'] = 'title';
 		const desc = fieldEl('Descripción (opcional)…', data?.description ?? '');
 		desc.dataset['item'] = 'description';
-		const price = fieldEl('Precio', data?.price ?? '');
-		price.dataset['item'] = 'price';
-		const currency = fieldEl('$', data?.currency ?? '');
-		currency.dataset['item'] = 'currency';
-		const money = document.createElement('div');
-		money.className = 'w-money';
-		money.append(price, currency);
-		const pick = document.createElement('label');
-		pick.className = 'w-btn';
-		pick.innerHTML = SVG_PHOTO;
-		pick.title = 'Agregar foto del ítem';
-		pick.setAttribute('aria-label', 'Agregar foto del ítem');
-		const file = document.createElement('input');
-		file.type = 'file';
-		file.accept = 'image/jpeg,image/png,image/webp';
-		file.dataset['wphoto'] = '1';
-		file.hidden = true;
-		pick.appendChild(file);
+		const pairs = document.createElement('div');
+		pairs.className = 'w-pairs';
+		pairs.dataset['item'] = 'pairs';
+		for (const f of (data?.fields ?? [])) pairs.appendChild(pairRow(f.key, f.value));
+		const pickPhoto = document.createElement('label');
+		pickPhoto.className = 'w-btn';
+		pickPhoto.innerHTML = SVG_PHOTO;
+		pickPhoto.title = 'Agregar foto del ítem';
+		pickPhoto.setAttribute('aria-label', 'Agregar foto del ítem');
+		const photoInput = document.createElement('input');
+		photoInput.type = 'file';
+		photoInput.accept = 'image/jpeg,image/png,image/webp';
+		photoInput.dataset['wphoto'] = '1';
+		photoInput.hidden = true;
+		pickPhoto.appendChild(photoInput);
+		const pickFile = document.createElement('label');
+		pickFile.className = 'w-btn';
+		pickFile.innerHTML = SVG_FILE;
+		pickFile.title = 'Agregar archivo (PDF) del ítem';
+		pickFile.setAttribute('aria-label', 'Agregar archivo del ítem');
+		const fileInput = document.createElement('input');
+		fileInput.type = 'file';
+		fileInput.accept = 'application/pdf';
+		fileInput.dataset['wfile'] = '1';
+		fileInput.hidden = true;
+		pickFile.appendChild(fileInput);
 		const row = document.createElement('div');
 		row.className = 'w-row';
-		row.append(pick, actBtn('drop', '', 'Sacar bloque', SVG_TRASH));
-		w.append(img, title, desc, money, row);
+		row.append(pickPhoto, pickFile, actBtn('add-pair', '', 'Agregar par', SVG_PLUS), actBtn('drop', '', 'Sacar bloque', SVG_TRASH));
+		w.append(img, chip, title, desc, pairs, row);
 		placeWidget(w, focus);
 	}
+	// Propósito: fila clave:valor del ítem (el valor sale en grande al publicar).
+	const pairRow = (key = '', value = ''): HTMLDivElement => {
+		const row = document.createElement('div');
+		row.className = 'w-pair';
+		const k = fieldEl('Dato…', key);
+		k.dataset['pair'] = 'key';
+		const v = fieldEl('Valor…', value);
+		v.dataset['pair'] = 'value';
+		row.append(k, v, actBtn('del-pair', '', 'Sacar par', SVG_X));
+		return row;
+	}
+
 	// Propósito: inserta o monta un enlace; la tarjeta se busca sola.
 	const insertLink = (url: string, bid?: string, focus = false, known?: { title: string; image: string; site: string; description: string }): void => {
 		if (!editor) return;
@@ -506,9 +535,17 @@
 			);
 		else if (b.type === 'item')
 			insertItem(
-				{ title: String(d['title'] ?? ''), description: String(d['description'] ?? ''), price: String(d['price'] ?? ''), currency: String(d['currency'] ?? ''), photo: String(d['photo'] ?? '') },
+				{
+					title: String(d['title'] ?? ''),
+					description: String(d['description'] ?? ''),
+					photo: String(d['photo'] ?? ''),
+					...((d['file'] as { url?: string; name?: string } | undefined)?.url
+						? { file: { url: String((d['file'] as { url: string }).url), name: String((d['file'] as { name?: string }).name ?? '') } }
+						: {}),
+					fields: (((d['fields'] as { key: string; value: string }[]) ?? []).map((f) => ({ key: String(f.key), value: String(f.value) })))
+				},
 				b.id,
-			false
+				false
 			);
 		else if (b.type === 'link')
 			insertLink(
@@ -536,10 +573,26 @@
 			const title = cleanText(w.querySelector('[data-item="title"]'));
 			if (!title) return null;
 			const description = cleanText(w.querySelector('[data-item="description"]'));
-			const price = cleanText(w.querySelector('[data-item="price"]'));
-			const currency = cleanText(w.querySelector('[data-item="currency"]'));
 			const photo = (w.querySelector('[data-item="photo"]') as HTMLImageElement | null)?.currentSrc ?? '';
-			return { id: bid, type: 'item', data: { title, ...(description ? { description } : {}), ...(price ? { price } : {}), ...(currency ? { currency } : {}), ...(photo ? { photo } : {}) } };
+			const chip = w.querySelector('[data-item="filechip"]') as HTMLElement | null;
+			const fileUrl = chip && !chip.hidden ? (chip.dataset['url'] ?? '') : '';
+			const fields: { key: string; value: string }[] = [];
+			for (const row of w.querySelectorAll('[data-item="pairs"] > .w-pair')) {
+				const key = cleanText(row.querySelector('[data-pair="key"]'));
+				const value = cleanText(row.querySelector('[data-pair="value"]'));
+				if (key && value) fields.push({ key, value });
+			}
+			return {
+				id: bid,
+				type: 'item',
+				data: {
+					title,
+					...(description ? { description } : {}),
+					...(photo ? { photo } : {}),
+					...(fileUrl ? { file: { url: fileUrl, name: chip?.textContent?.trim() || 'Archivo' } } : {}),
+					...(fields.length > 0 ? { fields } : {})
+				}
+			};
 		}
 		if (kind === 'link') {
 			const url = w.dataset['url'] ?? '';
@@ -644,23 +697,41 @@
 			paintLinkPreview(w, { title: '', image: '', site: '', description: '' });
 		}
 	}
-	// Propósito: sube la foto del ítem directo al bloque.
+	// Propósito: sube la media del ítem (foto o PDF) directo al bloque.
 	const widgetFile = async (input: HTMLInputElement): Promise<void> => {
 		const file = input.files?.[0];
 		input.value = '';
 		if (!file) return;
 		const w = input.closest('.widget') as HTMLElement | null;
 		if (!w) return;
+		const isPdf = input.dataset['wfile'] === '1';
 		try {
 			const done = await subirMedio(file);
 			const img = w.querySelector('[data-item="photo"]') as HTMLImageElement | null;
-			if (img) {
-				img.src = done.url;
-			img.hidden = false;
+			const chip = w.querySelector('[data-item="filechip"]') as HTMLElement | null;
+			if (isPdf) {
+				if (chip) {
+					chip.dataset['url'] = done.url;
+					chip.textContent = file.name || 'Archivo';
+					chip.hidden = false;
+				}
+				if (img) {
+					img.removeAttribute('src');
+					img.hidden = true;
+				}
+			} else {
+				if (img) {
+					img.src = done.url;
+					img.hidden = false;
+				}
+				if (chip) {
+					delete chip.dataset['url'];
+					chip.hidden = true;
+				}
 			}
 			widgetRev += 1;
 		} catch {
-			toast.show('error', 'No se pudo subir la foto');
+			toast.show('error', isPdf ? 'No se pudo subir el archivo' : 'No se pudo subir la foto');
 		}
 	}
 	// Propósito: un solo oído para todos los botones del bloque.
@@ -671,6 +742,19 @@
 		const w = btn.closest('.widget') as HTMLElement | null;
 		if (!w) return;
 		const act = btn.dataset['act'];
+		if (act === 'add-pair') {
+			const box = w.querySelector('[data-item="pairs"]');
+			if (!box || box.querySelectorAll(':scope > .w-pair').length >= 4) return;
+			box.appendChild(pairRow());
+			widgetRev += 1;
+			(box.querySelector(':scope > .w-pair:last-child .w-field') as HTMLElement | null)?.focus();
+			return;
+		}
+		if (act === 'del-pair') {
+			btn.closest('.w-pair')?.remove();
+			widgetRev += 1;
+			return;
+		}
 		if (act === 'drop') {
 			w.remove();
 			widgetRev += 1;
@@ -1360,7 +1444,7 @@
 				}}
 				onchange={(e) => {
 					const input = e.target as HTMLInputElement | null;
-					if (input?.dataset?.['wphoto']) void widgetFile(input);
+					if (input?.dataset?.['wphoto'] || input?.dataset?.['wfile']) void widgetFile(input);
 					else widgetRev += 1;
 				}}
 
@@ -1518,12 +1602,31 @@
 	.rich :global(.w-btn svg) {
 		display: block;
 	}
-	.rich :global(.w-money) {
+	.rich :global(.w-pairs) {
 		display: flex;
+		flex-direction: column;
+		gap: 0.375rem;
+		margin-top: 0.5rem;
+	}
+	.rich :global(.w-pair) {
+		display: flex;
+		align-items: center;
 		gap: 0.5rem;
 	}
-	.rich :global(.w-money .w-field) {
+	.rich :global(.w-pair .w-field) {
 		flex: 1;
+	}
+	.rich :global(.w-pair .w-field[data-pair="value"]) {
+		font-weight: 700;
+	}
+	.rich :global(.w-filechip) {
+		display: inline-block;
+		max-width: 100%;
+		margin-bottom: 0.5rem;
+		padding: 0.375rem 0.625rem;
+		border: 1px solid var(--color-ink-300);
+		font-size: 0.875rem;
+		overflow-wrap: anywhere;
 	}
 	.rich :global(.w-photo) {
 		display: block;

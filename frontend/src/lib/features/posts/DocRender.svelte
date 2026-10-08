@@ -82,23 +82,36 @@
 				{(b.data as { label?: string }).label ?? ''} · {(b.data as { at: string }).at}
 			</p>
 		{:else if b.type === 'item'}
-			{@const item = b.data as { title: string; description?: string; price?: string; currency?: string; photo?: string }}
+			{@const item = b.data as { title: string; description?: string; photo?: string; file?: { url: string; name?: string }; fields?: { key: string; value: string }[] }}
 			<div class="doc-item">
 				{#if item.photo}
 					<button
 						type="button"
-						class="doc-foto-boton"
+						class="doc-item-media doc-foto-boton"
 						onclick={() => onPhoto?.([item.photo as string], 0)}
 						aria-label="Abrir foto del ítem"
 					>
 						<img class="doc-foto" src={item.photo} alt={item.title} loading="lazy" />
 					</button>
+				{:else if item.file}
+					<a class="doc-item-media doc-item-archivo" href={item.file.url} target="_blank" rel="noreferrer">
+						{ item.file.name ?? 'Archivo'}
+					</a>
 				{/if}
-				<p class="doc-item-titulo">{item.title}</p>
-				{#if item.description}<p class="doc-item-desc">{item.description}</p>{/if}
-				{#if item.price}
-					<p class="doc-item-precio">{item.currency ? `${item.currency} ` : ''}{item.price}</p>
-				{/if}
+				<div class="doc-item-cuerpo">
+					<p class="doc-item-titulo">{item.title}</p>
+					{#if item.description}<p class="doc-item-desc">{item.description}</p>{/if}
+					{#if item.fields?.length}
+						<dl class="doc-item-pares">
+							{#each item.fields as f}
+								<div class="doc-item-par">
+									<dt>{f.key}</dt>
+									<dd>{f.value}</dd>
+								</div>
+							{/each}
+						</dl>
+					{/if}
+				</div>
 			</div>
 		{:else if b.type === 'poll'}
 			{@const poll = b.data as { question: string; options: string[]; multiple?: boolean; correct?: number }}
@@ -145,10 +158,16 @@
 	.doc-video, .doc-audio { width: 100%; }
 	.doc-archivo { font-size: 0.875rem; }
 	.doc-fecha { margin: 0; font-size: 0.875rem; opacity: 0.8; }
-	.doc-item { border: 1px solid var(--color-ink-200); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.375rem; }
+	.doc-item { border: 1px solid var(--color-ink-200); padding: 0.75rem; display: flex; flex-direction: row; gap: 0.75rem; align-items: flex-start; }
+	.doc-item-media { width: 5rem; height: 5rem; object-fit: cover; flex-shrink: 0; }
+	button.doc-item-media { padding: 0; }
+	a.doc-item-media { display: flex; align-items: center; justify-content: center; border: 1px solid var(--color-ink-300); font-size: 0.875rem; overflow-wrap: anywhere; text-decoration: none; color: inherit; }
+	.doc-item-cuerpo { display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; flex: 1; }
 	.doc-item-titulo { margin: 0; font-weight: 700; font-size: 1rem; }
 	.doc-item-desc { margin: 0; font-size: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-	.doc-item-precio { margin: 0; font-weight: 700; font-size: 1.125rem; color: var(--color-brand-ink); }
+	.doc-item-pares { margin: 0.25rem 0 0; align-self: flex-end; display: flex; flex-direction: column; gap: 0.125rem; text-align: right; }
+	.doc-item-par dt { margin: 0; font-size: 0.875rem; opacity: 0.7; }
+	.doc-item-par dd { margin: 0; font-weight: 700; font-size: 1.125rem; overflow-wrap: anywhere; }
 	.doc-link { display: flex; gap: 0.75rem; border: 1px solid var(--color-ink-200); padding: 0.625rem; text-decoration: none; color: inherit; align-items: center; }
 	.doc-link-img { width: 5rem; height: 5rem; object-fit: cover; flex-shrink: 0; }
 	.doc-link-cuerpo { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }

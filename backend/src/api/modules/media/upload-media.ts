@@ -21,7 +21,7 @@ import type { Contract } from '../../contract.ts';
 export const UploadMediaContract = {
 	path: '/medios',
 	method: 'POST',
-	summary: 'Upload an image (multipart) as the session author.',
+	summary: 'Upload an image or PDF (multipart) as the session author.',
 	tags: ['media'],
 	guards: [enforceOrigin, requireSession, limit('subir')],
 	I: [{ from: 'form', schema: v.looseObject({ archivo: v.unknown() }) }],

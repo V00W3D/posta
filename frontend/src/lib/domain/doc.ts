@@ -27,7 +27,7 @@ export type DocBlock =
 	| { id: string; type: 'file'; data: { url: string; name?: string; size?: number } }
 	| { id: string; type: 'audio'; data: { url: string; seconds?: number } }
 	| { id: string; type: 'date'; data: { at: string; label?: string } }
-	| { id: string; type: 'item'; data: { title: string; description?: string; price?: string; currency?: string; photo?: string } }
+	| { id: string; type: 'item'; data: { title: string; description?: string; photo?: string; file?: { url: string; name?: string }; fields?: { key: string; value: string }[] } }
 	| { id: string; type: 'poll'; data: { question: string; options: string[]; multiple?: boolean; correct?: number; closesAt?: string } }
 	| { id: string; type: 'link'; data: { url: string; title?: string; image?: string; site?: string; description?: string } };
 
@@ -45,6 +45,8 @@ export const extractText = (doc: DocBlock[]): string => {
 		else if (b.type === 'item') {
 			if (typeof d['title'] === 'string') parts.push(d['title']);
 			if (typeof d['description'] === 'string') parts.push(d['description']);
+			for (const f of ((d['fields'] as { key: string; value: string }[]) ?? []))
+				parts.push(`${f.key}: ${f.value}`);
 		} else if (b.type === 'link' && typeof d['title'] === 'string') parts.push(d['title']);
 		else if (b.type === 'date' && typeof d['label'] === 'string') parts.push(d['label']);
 	}

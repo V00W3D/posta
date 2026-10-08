@@ -37,9 +37,15 @@ export const DocBlock = v.variant('type', [
 		data: v.object({
 			title: v.pipe(v.string(), v.minLength(1), v.maxLength(120)),
 			description: v.optional(v.pipe(v.string(), v.maxLength(500))),
-			price: v.optional(v.pipe(v.string(), v.maxLength(32))),
-			currency: v.optional(v.pipe(v.string(), v.maxLength(8))),
-			photo: v.optional(v.pipe(v.string(), v.maxLength(2048)))
+			photo: v.optional(v.pipe(v.string(), v.maxLength(2048))),
+			file: v.optional(v.object({
+				url: v.pipe(v.string(), v.minLength(1), v.maxLength(2048)),
+				name: v.optional(v.pipe(v.string(), v.maxLength(120)))
+			})),
+			fields: v.optional(v.pipe(v.array(v.object({
+				key: v.pipe(v.string(), v.minLength(1), v.maxLength(24)),
+				value: v.pipe(v.string(), v.minLength(1), v.maxLength(32))
+			})), v.maxLength(4)))
 		})
 	}),
 	v.object({
@@ -90,6 +96,8 @@ export const extractText = (doc: Doc): string => {
 		else if (b.type === 'item') {
 			if (typeof d['title'] === 'string') parts.push(d['title']);
 			if (typeof d['description'] === 'string') parts.push(d['description']);
+			for (const f of ((d['fields'] as { key: string; value: string }[]) ?? []))
+				parts.push(`${f.key}: ${f.value}`);
 		}
 		else if (b.type === 'link' && typeof d['title'] === 'string') parts.push(d['title']);
 		else if (b.type === 'date' && typeof d['label'] === 'string') parts.push(d['label']);

@@ -24,7 +24,7 @@ export const MEDIA_DIR = process.env.MEDIOS_DIR ?? './uploads/media'; // WIRE: v
 /**
  * Tipo de imagen aceptado por firma mágica.
  */
-export type MediaType = 'jpeg' | 'png' | 'webp';
+export type MediaType = 'jpeg' | 'png' | 'webp' | 'pdf';
 
 // Valida el tipo por firma mágica, no por extensión ni Content-Type.
 // Propósito: frenar el .exe renombrado a .jpg. Si la firma no cierra, 400.
@@ -48,6 +48,7 @@ export const typeFromSignature = (b: Uint8Array): MediaType | null => {
 		b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50
 	)
 		return 'webp';
+	if (b.length >= 5 && b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 && b[4] === 0x2d) return 'pdf';
 	return null;
 }
 
@@ -85,9 +86,10 @@ export type SavedMedia = {
 /** Símbolo exportado `processMedia`. */
 export const processMedia = async (raw: Uint8Array, ownerId: string): Promise<SavedMedia> => {
 	if (raw.length > MAX_MEDIA_BYTES)
-		throw new HTTPException(413, { message: 'la imagen supera los 5 MB' });
+		throw new HTTPException(413, { message: 'el archivo supera los 5 MB' });
 	const kind = typeFromSignature(raw);
-	if (!kind) throw new HTTPException(400, { message: 'el archivo no es una imagen JPEG, PNG ni WebP válida' });
+	if (!kind) throw new HTTPException(400, { message: 'el archivo no es una imagen JPEG, PNG, WebP ni un PDF válido' });
+	if (kind === 'pdf') return savePdf(raw, ownerId);
 	const hash = hashMedia(raw);
 	const previous = await orm().select().from(media).where(eq(media.hash, hash)).limit(1);
 	// Si la fila existe pero los archivos se perdieron, se regeneran abajo.
@@ -129,6 +131,32 @@ export const processMedia = async (raw: Uint8Array, ownerId: string): Promise<Sa
 		await writeFile(path.join(MEDIA_DIR, `${row.id}.mini.webp`), mini);
 	}
 	return { id: row.id, url: `/medios/${row.id}`, url_mini: `/medios/${row.id}?t=mini`, ancho: row.width, alto: row.height, bytes: row.bytes };
+}
+
+/**
+ * Guarda un PDF tal cual (sin reencode), con dedup por hash.
+ * @param raw Bytes del PDF.
+ * @param ownerId Dueño del medio.
+ * @returns Medio guardado (sin dimensiones ni mini).
+ */
+/** Símbolo exportado `savePdf`. */
+export const savePdf = async (raw: Uint8Array, ownerId: string): Promise<SavedMedia> => {
+	const hash = hashMedia(raw);
+	const previous = await orm().select().from(media).where(eq(media.hash, hash)).limit(1);
+	if (previous[0] && existsSync(path.join(MEDIA_DIR, `${previous[0].id}.pdf`))) {
+		const p = previous[0];
+		return { id: p.id, url: `/medios/${p.id}`, url_mini: `/medios/${p.id}`, ancho: 0, alto: 0, bytes: p.bytes };
+	}
+	if (!existsSync(MEDIA_DIR)) await mkdir(MEDIA_DIR, { recursive: true });
+	const rows = await orm()
+		.insert(media)
+		.values({ ownerId, hash, bytes: raw.length, width: 0, height: 0, usedBy: '' })
+		.onConflictDoNothing({ target: media.hash })
+		.returning();
+	const row = rows[0] ?? (await orm().select().from(media).where(eq(media.hash, hash)).limit(1))[0]!;
+	if (!existsSync(path.join(MEDIA_DIR, `${row.id}.pdf`)))
+		await writeFile(path.join(MEDIA_DIR, `${row.id}.pdf`), Buffer.from(raw));
+	return { id: row.id, url: `/medios/${row.id}`, url_mini: `/medios/${row.id}`, ancho: 0, alto: 0, bytes: row.bytes };
 }
 
 // Marca un medio como usado (lo adopta una foto de perfil/posta/grupo) para
