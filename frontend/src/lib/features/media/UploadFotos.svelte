@@ -28,6 +28,7 @@
 
 	let uploading = $state(0);
 	let pasted = $state('');
+	let fileInput: HTMLInputElement | null = $state(null);
 
 	// Propósito: valida tipo y tamaño en el cliente, sube y agrega las URLs
 	// propias en orden. Si falla alguna, muestra el motivo y sigue con el resto.
@@ -93,10 +94,9 @@
 		</ul>
 	{/if}
 	{#if values.length < MAX_FOTOS}
-		<label class="text-caption text-ink-600">
-			Elegí imágenes (JPEG/PNG/WebP, hasta 5 MB, máx {MAX_FOTOS})
-			<input type="file" accept="image/jpeg,image/png,image/webp" multiple capture="environment" onchange={pick} disabled={uploading > 0} class="mt-1 block w-full text-body" aria-label="Elegir fotos del dispositivo" />
-		</label>
+		<label class="text-caption text-ink-600" for="fotos-archivos">Elegí imágenes (JPEG/PNG/WebP, hasta 5 MB, máx {MAX_FOTOS})</label>
+		<div><Button variant="secondary" onclick={() => fileInput?.click()} disabled={uploading > 0}>Elegir imágenes</Button></div>
+		<input id="fotos-archivos" type="file" accept="image/jpeg,image/png,image/webp" multiple capture="environment" onchange={pick} disabled={uploading > 0} class="sr-only" bind:this={fileInput} aria-label="Elegir fotos del dispositivo" />
 		<div class="flex items-end gap-2">
 			<Input label="O pegá una URL" bind:value={pasted} placeholder="https://…" inputmode="url" />
 			<Button variant="secondary" onclick={addPasted} disabled={!pasted.trim()}>Agregar</Button>

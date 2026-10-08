@@ -24,6 +24,8 @@
 
 	let subiendo = $state(false);
 	let previousLocal = $state<string | null>(null);
+	let fileInput: HTMLInputElement | null = $state(null);
+	let fileName = $state('');
 
 	let mostrable = $derived(displayablePhotoUrl(previousLocal ?? value));
 
@@ -42,6 +44,7 @@
 			return;
 		}
 		previousLocal = URL.createObjectURL(archivo);
+		fileName = archivo.name;
 		subiendo = true;
 		try {
 			const m = await subirMedio(archivo);
@@ -57,6 +60,7 @@
 
 	const removeFile = () => {
 		previousLocal = null;
+		fileName = '';
 		onchange('');
 	}
 </script>
@@ -64,10 +68,12 @@
 <div class="flex items-center gap-3">
 	<Avatar username={username} fotoUrl={mostrable} tamano={64} />
 	<div class="flex flex-1 flex-col gap-2">
-		<label class="text-caption text-ink-600">
-			Elegí una imagen (JPEG/PNG/WebP, hasta 5 MB)
-			<input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onchange={elegir} disabled={subiendo} class="mt-1 block w-full text-body" aria-label="Elegir foto del dispositivo" />
-		</label>
+		<label class="text-caption text-ink-600" for="foto-archivo">Elegí una imagen (JPEG/PNG/WebP, hasta 5 MB)</label>
+		<div class="flex flex-wrap items-center gap-2">
+			<Button variant="secondary" onclick={() => fileInput?.click()} disabled={subiendo}>Elegir imagen</Button>
+			{#if fileName}<span class="text-caption text-ink-600">{fileName}</span>{/if}
+		</div>
+		<input id="foto-archivo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onchange={elegir} disabled={subiendo} class="sr-only" bind:this={fileInput} aria-label="Elegir foto del dispositivo" />
 		<Input label="O pegá una URL" value={value} oninput={(e) => onchange((e.currentTarget as HTMLInputElement | null)?.value ?? '')} placeholder="https://…" inputmode="url" />
 		{#if subiendo}
 			<p class="text-caption text-ink-600" aria-live="polite">Subiendo…</p>
