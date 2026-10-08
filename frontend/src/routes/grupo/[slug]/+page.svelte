@@ -108,6 +108,13 @@
 		}
 	}
 
+	// Propósito: en recarga directa el store arranca sin sesión y load()
+	// salta la membresía (el dueño veía "Unirme"); se relee al estar lista.
+	$effect(() => {
+		if (!session.isLoading() && detail.group() && !detail.membershipTried() && session.isAuthenticated())
+				void detail.loadMembership();
+	});
+
 	onMount(() => void detail.load());
 </script>
 

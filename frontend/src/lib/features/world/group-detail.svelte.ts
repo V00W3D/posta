@@ -32,6 +32,7 @@ export const createGroupDetail = (slug: string) => {
 	let notFound = $state(false);
 	let netError = $state(false);
 	let membership = $state<Membership>(null);
+	let membershipTried = $state(false);
 	let members = $state<Member[]>([]);
 	let membersForbidden = $state(false);
 	let posts = $state<Post[]>([]);
@@ -48,6 +49,8 @@ export const createGroupDetail = (slug: string) => {
 			membership = r.membresia;
 		} catch {
 			membership = null;
+		} finally {
+			membershipTried = true;
 		}
 		if (canManageGroup(membership, session.getRole() === 'admin')) await loadMembers();
 	};
@@ -172,6 +175,7 @@ export const createGroupDetail = (slug: string) => {
 		notFound: () => notFound,
 		netError: () => netError,
 		membership: () => membership,
+		membershipTried: () => membershipTried,
 		members: () => members,
 		membersForbidden: () => membersForbidden,
 		posts: () => posts,
