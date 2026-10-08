@@ -1745,3 +1745,5 @@ backend/src/api/visibility.ts|seguidores
 backend/src/api/visibility.ts|cercanos
 backend/tests/visibility.test.ts|seguidores
 backend/tests/visibility.test.ts|cercanos
+backend/src/env.ts|MEDIOS
+backend/tests/env.test.ts|MEDIOS

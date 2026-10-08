@@ -11,15 +11,17 @@ import sharp from 'sharp';
 import { and, eq } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
 import { media } from '../../../schema/posts.ts';
+import { env } from '../../../env.ts';
 
 /**
  * Límite de subida de medios (5 MB).
  */
 export const MAX_MEDIA_BYTES = 5 * 1024 * 1024;
+
 /**
- * Directorio de medios en disco (var de entorno MEDIOS_DIR).
+ * Directorio de medios en disco (D4: sale de env(), no de process.env directo).
  */
-export const MEDIA_DIR = process.env.MEDIOS_DIR ?? './uploads/media'; // WIRE: var de entorno MEDIOS_DIR, no renombrar.
+export const MEDIA_DIR = env.MEDIOS_DIR;
 
 /**
  * Tipo de imagen aceptado por firma mágica.

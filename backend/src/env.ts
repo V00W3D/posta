@@ -35,7 +35,8 @@ const BaseSchema = v.object({
 	LOG_LEVEL: v.optional(v.string(), 'info'),
 	TOKEN_SECRET: v.optional(v.string(), 'posta-dev-secret'),
 	SESSION_SECRET: v.optional(v.string(), ''),
-	METRICS_TOKEN: v.optional(v.string(), '')
+	METRICS_TOKEN: v.optional(v.string(), ''),
+	MEDIOS_DIR: v.optional(v.string(), './uploads/media')
 });
 
 /** Entorno validado del backend (puertos, PG, cookies, CORS, secretos). */
@@ -55,6 +56,8 @@ export type Env = {
 	TOKEN_SECRET: string;
 	/** Secreto de GET /metricas (header X-Metrics-Token); vacío = solo loopback. */
 	METRICS_TOKEN: string;
+	/** Directorio de medios en disco (D4: antes se leía directo en media/common). */
+	MEDIOS_DIR: string;
 	/** postgres://user:pass@host:port/db con el password encodeado. */
 	PG_URL: string;
 };
@@ -95,7 +98,8 @@ export const parseEnv = (raw: Record<string, string | undefined>): Env => {
 			LOG_LEVEL: raw.LOG_LEVEL,
 			TOKEN_SECRET: raw.TOKEN_SECRET,
 			SESSION_SECRET: raw.SESSION_SECRET,
-			METRICS_TOKEN: raw.METRICS_TOKEN
+			METRICS_TOKEN: raw.METRICS_TOKEN,
+			MEDIOS_DIR: raw.MEDIOS_DIR
 		});
 	} catch (e) {
 		throw new Error(`Entorno inválido: ${detalleValibot(e)}`);
@@ -132,6 +136,7 @@ export const parseEnv = (raw: Record<string, string | undefined>): Env => {
 		LOG_LEVEL: base.LOG_LEVEL,
 		TOKEN_SECRET: secretoCrudoLimpio || (base.TOKEN_SECRET ?? 'posta-dev-secret'),
 		METRICS_TOKEN: (raw.METRICS_TOKEN ?? '').trim(),
+		MEDIOS_DIR: (base.MEDIOS_DIR ?? './uploads/media').trim() || './uploads/media',
 		PG_URL: `postgres://${encodeURIComponent(base.PG_USER)}${pass}@${base.PG_HOST}:${base.PG_PORT}/${base.PG_DB}`
 	};
 }
