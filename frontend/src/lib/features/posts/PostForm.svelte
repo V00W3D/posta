@@ -15,9 +15,9 @@
 	import { worldApi } from '$lib/features/world';
 	import { session } from '$lib/stores/session.svelte';
 	import { nuevaKey } from '$lib/features/posts/idempotencia';
+	import { CURRENCIES } from '$lib/contracts/currencies';
 	import {
 		DEFAULT_RULE,
-		CURRENCIES,
 		esVenta,
 		parseRichText,
 		docToRichText,
@@ -38,6 +38,7 @@
 		type VisibilidadPosta
 	} from '$lib/features/posts/visibility';
 	import { http, esApiError } from '$lib/core/http';
+	import { Rutas } from '$lib/core/rutas';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { validateDoc } from '$lib/utils/validation';
 	import { imageUrls } from '$lib/contracts/doc';
@@ -452,7 +453,7 @@
 		window.addEventListener('posta-guardar-borrador', guardarYa);
 		if (mode === 'crear' && !grupoInicial) {
 			http
-				.get<{ visibilidad_default?: unknown }>('/me/ajustes')
+				.get<{ visibilidad_default?: unknown }>(Rutas.ReadSettings.path())
 				.then((a) => {
 					if (visibilidad === 'publica') visibilidad = defaultVisibilidad(a);
 				})

@@ -1730,3 +1730,13 @@ frontend/src/routes/verify/+page.svelte {markup}|destino
 frontend/src/routes/verify/+page.svelte {markup}|pedir
 frontend/src/routes/verify/+page.svelte {markup}|salir
 frontend/src/routes/verify/verificacion.ts|De
+frontend/src/lib/features/settings/notifications-settings.ts|adhesion
+frontend/src/lib/features/settings/notifications-settings.ts|resuelta
+frontend/src/lib/features/settings/notifications-settings.ts|moderacion
+frontend/src/lib/features/settings/notifications-settings.ts|clave
+frontend/src/lib/contracts/settings.ts|cuenta
+frontend/src/lib/contracts/settings.ts|foto
+frontend/src/lib/contracts/settings.ts|visibilidad
+frontend/src/lib/contracts/settings.ts|adhesion
+frontend/src/lib/contracts/settings.ts|resuelta
+frontend/src/lib/contracts/settings.ts|moderacion

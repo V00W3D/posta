@@ -8,6 +8,8 @@
 	 */
 	import { onMount } from 'svelte';
 	import { http } from '$lib/core/http';
+	import { Rutas } from '$lib/core/rutas';
+	import type { MessagesFrom, DefaultVisibility } from '$lib/contracts/settings';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import SettingsSection from '$lib/design-system/primitives/SettingsSection.svelte';
@@ -18,11 +20,11 @@
 		mostrar_reputacion: boolean;
 		mostrar_memoria: boolean;
 		cuenta_privada: boolean;
-		mensajes_de: 'todos' | 'seguidos' | 'nadie';
+		mensajes_de: MessagesFrom;
 		aparece_en_busqueda: boolean;
 		mostrar_foto: boolean;
 		mostrar_bio: boolean;
-		visibilidad_default: 'publica' | 'seguidores';
+		visibilidad_default: DefaultVisibility;
 		avisos: Record<string, boolean>;
 	};;
 
@@ -33,7 +35,7 @@
 
 	onMount(async () => {
 		try {
-			ajustes = await http.get<Ajustes>('/me/ajustes');
+			ajustes = await http.get<Ajustes>(Rutas.ReadSettings.path());
 		} catch {
 			error = 'No se pudieron cargar tus ajustes. Reintentá.';
 		} finally {
@@ -46,7 +48,7 @@
 		guardando = true;
 		error = null;
 		try {
-			ajustes = await http.patch<Ajustes>('/me/ajustes', $state.snapshot(ajustes));
+			ajustes = await http.patch<Ajustes>(Rutas.WriteSettings.path(), $state.snapshot(ajustes));
 			toast.show('success', 'Ajustes guardados');
 		} catch (e) {
 			error = e instanceof Error ? e.message : caida('guardar. Reintentá.');

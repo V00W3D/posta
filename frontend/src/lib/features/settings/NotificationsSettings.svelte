@@ -7,6 +7,7 @@
 	import { onMount } from 'svelte';
 	import { caida } from '$lib/voz/messages';
 	import { http } from '$lib/core/http';
+	import { Rutas } from '$lib/core/rutas';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { TIPOS_AVISO, patchAvisos, type MapaAvisos } from '$lib/features/settings/notifications-settings';
 	import SettingsSection from '$lib/design-system/primitives/SettingsSection.svelte';
@@ -18,7 +19,7 @@
 
 	onMount(async () => {
 		try {
-			const r = await http.get<{ avisos: MapaAvisos }>('/me/ajustes');
+			const r = await http.get<{ avisos: MapaAvisos }>(Rutas.ReadSettings.path());
 			avisos = r.avisos;
 		} catch {
 			error = caida('cargar tus avisos. Reintentá.');
@@ -35,7 +36,7 @@
 		guardando = key;
 		error = null;
 		try {
-			const r = await http.patch<{ avisos: MapaAvisos }>('/me/ajustes', patchAvisos(avisos, key, valor));
+			const r = await http.patch<{ avisos: MapaAvisos }>(Rutas.WriteSettings.path(), patchAvisos(avisos, key, valor));
 			avisos = r.avisos;
 		} catch {
 			avisos = { ...avisos, [key]: anterior };

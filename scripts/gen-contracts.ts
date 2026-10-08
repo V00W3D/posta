@@ -20,6 +20,8 @@ const PLAN: Target[] = [
 	{ file: 'contracts/doc.ts', symbols: ['Span', 'DocBlock', 'DocInput', 'Doc', 'extractText', 'imageUrls', 'audioUrls'] },
 	{ file: 'contracts/enums.ts', symbols: ['REPORT_REASON', 'ReportReason'] },
 	{ file: 'contracts/reacciones.ts', symbols: ['REACTION_EMOJIS', 'ReactionEmoji', 'isReactionEmoji'] },
+	{ file: 'contracts/settings.ts', symbols: ['MESSAGES_FROM', 'MessagesFrom', 'DEFAULT_VISIBILITY', 'DefaultVisibility', 'NOTICE_KEYS', 'NoticeKey', 'Settings', 'SETTINGS_DEFAULT'] },
+	{ file: 'contracts/currencies.ts', symbols: ['CURRENCIES'] },
 ];
 
 /** Origen backend de cada espejo (los límites/errores viven en otro file). */
@@ -31,6 +33,8 @@ const SOURCE_OF: Record<string, string> = {
 	'contracts/doc.ts': 'doc.ts',
 	'contracts/enums.ts': 'enums.ts',
 	'contracts/reacciones.ts': 'reacciones.ts',
+	'contracts/settings.ts': 'ajustes.ts',
+	'contracts/currencies.ts': 'post.ts',
 };
 
 /** Imports que necesita cada espejo para sus blocks generados. */
@@ -91,12 +95,13 @@ export const main = async (check: boolean): Promise<boolean> => {
 			blocks.push(b);
 		}
 		const target = new URL(file, FRONTEND);
-		const current = await Bun.file(target).text();
+		const current = await Bun.file(target).text().catch(() => '');
 		const marker = '\n// @manual\n';
 		const customTail = current.includes(marker)
 			? '// @manual\n' + current.slice(current.indexOf(marker) + marker.length)
 			: '// @manual\n';
-		const next = `${HEADER(SOURCE_OF[file])}\n${IMPORTS[file] ? IMPORTS[file] + '\n\n' : ''}${blocks.join('\n\n')}\n\n${customTail}`;
+		const imp = IMPORTS[file] ?? '';
+		const next = `${HEADER(SOURCE_OF[file])}\n${imp ? imp + '\n\n' : ''}${blocks.join('\n\n')}\n\n${customTail}`;
 		if (next !== current) {
 			if (check) { console.error(`gen-contracts: drift en ${file}`); alDia = false; }
 			else await Bun.write(target, next);

@@ -7,25 +7,30 @@
  *              se muestra deshabilitada. Puro y testeable; el .svelte solo renderiza.
  */
 
+import { NOTICE_KEYS, type NoticeKey } from '$lib/contracts/settings';
+
 /** Tipo de aviso con clave del backend y título rioplatense. */
 export type TipoAviso = {
-	clave: string;
+	clave: NoticeKey;
 	titulo: string;
 }
 
-/** Los 10 tipos de SOC-13, en el mismo orden que el backend. */
-export const TIPOS_AVISO: TipoAviso[] = [
-	{ clave: 'seguidor_nuevo', titulo: 'Nuevo seguidor' },
-	{ clave: 'solicitud_seguimiento', titulo: 'Solicitud de seguimiento' },
-	{ clave: 'solicitud_aceptada', titulo: 'Solicitud aceptada' },
-	{ clave: 'adhesion', titulo: 'Adhesiones' },
-	{ clave: 'mensaje_posta', titulo: 'Mensajes en mis postas' },
-	{ clave: 'mensaje_directo', titulo: 'Mensajes directos' },
-	{ clave: 'resuelta', titulo: 'Posta resuelta' },
-	{ clave: 'invitacion_grupo', titulo: 'Invitación a grupo' },
-	{ clave: 'solicitud_grupo', titulo: 'Solicitud de grupo' },
-	{ clave: 'moderacion', titulo: 'Moderación' }
-];
+/** Títulos rioplatenses por clave (lo propio del frontend; las claves y el orden vienen del backend). */
+const TITULOS: Record<NoticeKey, string> = {
+	seguidor_nuevo: 'Nuevo seguidor',
+	solicitud_seguimiento: 'Solicitud de seguimiento',
+	solicitud_aceptada: 'Solicitud aceptada',
+	adhesion: 'Adhesiones',
+	mensaje_posta: 'Mensajes en mis postas',
+	mensaje_directo: 'Mensajes directos',
+	resuelta: 'Posta resuelta',
+	invitacion_grupo: 'Invitación a grupo',
+	solicitud_grupo: 'Solicitud de grupo',
+	moderacion: 'Moderación'
+};
+
+/** Los tipos de SOC-13: claves y orden del backend, títulos del frontend. */
+export const TIPOS_AVISO: TipoAviso[] = NOTICE_KEYS.map((clave) => ({ clave, titulo: TITULOS[clave] }));
 
 /** Mapa de avisos: clave del tipo → habilitado o no. */
 export type MapaAvisos = Record<string, boolean>;

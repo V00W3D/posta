@@ -36,8 +36,7 @@ export const DEFAULT_RULE: ResolutionRule = 'expira';
 /** Slug de la categoría de venta (única con foto obligatoria). */
 export const SALE_SLUG = 'venta_oferta';
 
-/** Monedas aceptadas para la venta (renglón `moneda` de la plantilla). */
-export const CURRENCIES = ['ARS', 'USD', 'UYU', 'CLP', 'PEN', 'MXN', 'BRL', 'EUR'] as const;
+import { CURRENCIES } from '$lib/contracts/currencies';
 
 /**
  * Extrae precio+moneda de los items del detalle: busca attribute con
