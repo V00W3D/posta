@@ -137,7 +137,7 @@ export const reportObject = async (
 	const dueno = await ownerOfObject(objectType, objectId, { hideDeleted: true });
 	if (!dueno) throw new HTTPException(404, { message: 'No encontrado' });
 	if (dueno === reporterId)
-		throw new HTTPException(400, { message: 'Datos inválidos: no podés reportObject lo propio' });
+		throw new HTTPException(400, { message: 'Datos inválidos: no podés reportar lo propio' });
 	const existe = await orm()
 		.select({ id: reports.id })
 		.from(reports)
