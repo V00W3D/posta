@@ -18,6 +18,7 @@ type StoredEvent = HubEvent & {
 
 type Listener = (e: StoredEvent) => void;
 
+// D3: conteos (eventos por usuario, conexiones por usuario), sin unidades.
 const MAX_BUFFER = 50;
 const MAX_CONEXIONES = 3;
 

@@ -8,7 +8,8 @@ import { browser } from '$app/environment';
 import { notificacionesApi } from '$lib/features/social/api';
 import { session } from '$lib/stores/session.svelte';
 
-const INTERVALO = 30_000;
+// D3: sondeo de respaldo en ms.
+const INTERVALO_MS = 30_000;
 
 /** Store del contador de avisos: getters, arranque del vivo y refresco manual. */
 export type AvisosStore = {
@@ -44,7 +45,7 @@ const crearAvisos = (): AvisosStore => {
 	const iniciar = (): void => {
 		if (!browser || timer) return;
 		void actualizar();
-		timer = setInterval(() => void actualizar(), INTERVALO);
+		timer = setInterval(() => void actualizar(), INTERVALO_MS);
 		// INFRA-04: SSE alcanza (un solo sentido); si falla, queda el polling.
 		void import('$lib/events').then(({ eventos }) => {
 			eventos.onEvento = () => void actualizar();

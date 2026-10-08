@@ -11,7 +11,8 @@ export type EventoRecibido = {
 	id: string;
 }
 
-const ESPERAS = [1000, 2000, 5000, 10000, 30000];
+// D3: backoff de reconexión en ms (convención: temporal en ms con _MS o comentario).
+const ESPERAS_MS = [1000, 2000, 5000, 10000, 30000];
 
 /** ws(s):// del http(s):// base (mismo origen, la cookie viaja sola). */
 const wsUrl = (base: string, desde: string | null): string => {
@@ -50,7 +51,7 @@ export const crearEventosCliente = (): EventosCliente => {
 	const reconectar = (base: string): void => {
 		ws = null;
 		if (cerrado) return;
-		const espera = ESPERAS[Math.min(intento, ESPERAS.length - 1)] ?? 30000;
+		const espera = ESPERAS_MS[Math.min(intento, ESPERAS_MS.length - 1)] ?? 30000;
 		intento++;
 		if (intento >= 3) aPolling();
 		setTimeout(() => {
