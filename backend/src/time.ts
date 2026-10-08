@@ -30,3 +30,13 @@ export const msOf = (value: Date | string | number | null | undefined): number =
 	if (typeof value === 'number') return value;
 	return new Date(value).getTime();
 };
+
+/**
+ * Filas vivas (no vencidas) ordenadas por fecha desc (D2: tokens y sesiones comparten forma).
+ * @param rows Filas. @param opts expiresOf/lastOf/extra opcionales. @returns Vivas ordenadas. @example aliveRows(rows, { expiresOf: (r) => msOf(r.expiresAt) })
+ */
+export const aliveRows = <R>(rows: R[], opts: { expiresOf: (r: R) => number; latestOf: (r: R) => number; extra?: (r: R) => boolean }): R[] => {
+	const alive = rows.filter((r) => opts.expiresOf(r) > nowMs() && (opts.extra ? opts.extra(r) : true));
+	alive.sort((a, b) => opts.latestOf(b) - opts.latestOf(a));
+	return alive;
+};

@@ -10,7 +10,7 @@ import { orm } from '../../../db.ts';
 import { env } from '../../../env.ts';
 import { tokens } from '../../../schema/auth.ts';
 import type { TokenKind as TokenKindBase } from '../../../contracts/index.ts';
-import { nowMs, msOf } from '../../../time.ts';
+import { nowMs, msOf, aliveRows } from '../../../time.ts';
 
 // Tokens: único lugar donde viven (sesión, verificación, recovery).
 // Núcleo FUND-01 (vive en shared: session|email_verify|phone_verify|recovery);
@@ -277,8 +277,7 @@ export const validInFamily = async (familyId: string): Promise<TokenRow | null> 
 		.from(tokens)
 		.where(and(eq(tokens.familyId, familyId), isNull(tokens.usedAt), isNull(tokens.revokedAt)))
 		.limit(10);
-	const alive = rows.filter((r) => msOf(r.expiresAt) > nowMs());
-	alive.sort((a, b) => msOf(b.createdAt!) - msOf(a.createdAt!));
+	const alive = aliveRows(rows, { expiresOf: (r) => msOf(r.expiresAt), latestOf: (r) => msOf(r.createdAt!) });
 	return alive[0] ?? null;
 }
 

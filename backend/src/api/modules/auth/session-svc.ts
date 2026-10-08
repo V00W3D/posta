@@ -11,7 +11,7 @@ import { roles, tokens, users } from '../../../schema/auth.ts';
 import { recordAsync, clearAsync } from '../../middleware/limits.ts';
 import { LEGAL_VERSION } from '../../../api/modules/legales/index.ts';
 import { emit, revokeFamily } from './tokens.ts';
-import { nowMs, msOf } from '../../../time.ts';
+import { nowMs, msOf, aliveRows } from '../../../time.ts';
 
 // Tiempos de vida de la sesión única (cookie posta_sid).
 /** Símbolo exportado `SESSION_HOURS`. */
@@ -85,8 +85,7 @@ export const listSessions = async (userId: string, currentFamily: string | null)
 				sql`${tokens.expiresAt} > now()`
 			)
 		);
-	const alive = rows.filter((r) => msOf(r.expiresAt) > nowMs() && r.familyId);
-	alive.sort((a, b) => msOf(b.lastSeenAt!) - msOf(a.lastSeenAt!));
+	const alive = aliveRows(rows, { expiresOf: (r) => msOf(r.expiresAt), latestOf: (r) => msOf(r.lastSeenAt!), extra: (r) => Boolean(r.familyId) });
 	const byFamily = new Map<string, (typeof alive)[number]>();
 	for (const r of alive) if (!byFamily.has(r.familyId!)) byFamily.set(r.familyId!, r);
 	return [...byFamily.values()].map((r) => {
