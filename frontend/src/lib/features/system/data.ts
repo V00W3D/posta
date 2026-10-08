@@ -95,6 +95,9 @@ export const MODULES: Module[] = [
 	}
 ];
 
+/** Sonda ejecutable: un request real contra el backend dev. {id} se resuelve del feed. */
+export type Probe = { method: string; path: string };
+
 /** Pregunta de tribunal con su respuesta completa y corta. */
 export type QA = { q: string; a: string };
 
@@ -105,11 +108,13 @@ export type Step = {
 	why: string;
 	file: string;
 	kind: 'act' | 'check' | 'store' | 'end';
+	marks?: string[];
+	probe?: Probe;
 	fail?: { label: string; note: string };
 };
 
 /** Un flujo: cadena principal, veredicto y lo que el tribunal va a preguntar. */
-export type Flow = { id: string; name: string; story: string; verdict: string; steps: Step[]; qa: QA[] };
+export type Flow = { id: string; name: string; story: string; verdict: string; moduleId: string; tag: string; steps: Step[]; qa: QA[] };
 
 /** Los flujos que explican cómo respira el proyecto, con defensa incluida. */
 export const FLOWS: Flow[] = [
@@ -118,6 +123,8 @@ export const FLOWS: Flow[] = [
 		name: 'Entrar',
 		story: 'El sistema te reconoce sin decirle a nadie qué falló.',
 		verdict: 'Identidad probada, sesión única en cookie, error opaco.',
+		moduleId: 'auth',
+		tag: 'auth',
 		steps: [
 			{
 				part: 'App',
@@ -132,6 +139,8 @@ export const FLOWS: Flow[] = [
 				why: 'Un 401 distinto por caso enumera cuentas; opaco cierra eso.',
 				file: 'backend/src/api/modules/auth/login.ts',
 				kind: 'check',
+				marks: ['opaque', '401'],
+				probe: { method: 'POST', path: '/auth/login' },
 				fail: { label: '401 opaco', note: 'Mismo código y mensaje: imposible saber si existe el usuario.' }
 			},
 			{
@@ -139,7 +148,9 @@ export const FLOWS: Flow[] = [
 				does: 'Verifica hash, abre sesión única, escribe cookie HttpOnly.',
 				why: 'Sesión única expulsa sesiones viejas: robo de cookie no convive.',
 				file: 'backend/src/api/modules/auth/session-svc.ts',
-				kind: 'store'
+				kind: 'store',
+				marks: ['cookie', 'HttpOnly'],
+				probe: { method: 'GET', path: '/auth/me' },
 			},
 			{
 				part: 'Feed',
@@ -165,6 +176,8 @@ export const FLOWS: Flow[] = [
 		name: 'Publicar',
 		story: 'Escribís, elegís quién la ve y nace: valida, stores, avisa.',
 		verdict: 'Nada malformado llega al disco; nada nace sin avisar.',
+			moduleId: 'posts',
+		tag: 'posts',
 		steps: [
 			{
 				part: 'App',
@@ -179,6 +192,8 @@ export const FLOWS: Flow[] = [
 				why: 'Validar en el contrato, no en el handler: el error sale con campo y 400 siempre.',
 				file: 'backend/src/api/modules/posts/post-validation.ts',
 				kind: 'check',
+				marks: ['priceIssue', '400'],
+				probe: { method: 'POST', path: '/postas' },
 				fail: { label: '400 + campo', note: 'Cada dato inválido nombra su campo: el cliente marca sin adivinar.' }
 			},
 			{
@@ -186,14 +201,17 @@ export const FLOWS: Flow[] = [
 				does: 'Guarda posta + bloques y marca uso de medios, todo o nada.',
 				why: 'Idempotente por clave: reintentar publicar nunca duplica.',
 				file: 'backend/src/api/modules/posts/post-write.ts',
-				kind: 'store'
+				kind: 'store',
+				marks: ['notify', 'media'],
+				probe: { method: 'GET', path: '/postas?limit=1' },
 			},
 			{
 				part: 'Aviso',
 				does: 'Notifica agrupando: un aviso por causa, no por evento.',
 				why: 'Sin agrupar, una posta popular spamea; groupKey colapsa el ruido.',
 				file: 'backend/src/api/modules/social/notifications-svc.ts',
-				kind: 'end'
+				kind: 'end',
+				marks: ['groupKey', 'agrupa']
 			}
 		],
 		qa: [
@@ -212,6 +230,8 @@ export const FLOWS: Flow[] = [
 		name: 'Reaccionar',
 		story: 'Tu toque suma; si hay juicio abierto, también vota.',
 		verdict: 'Un toque, un efecto contado, cero doble voto.',
+			moduleId: 'social',
+		tag: 'posts',
 		steps: [
 			{
 				part: 'App',
@@ -226,6 +246,8 @@ export const FLOWS: Flow[] = [
 				why: 'El conteo sale de filas, no de caché: nunca deriva.',
 				file: 'backend/src/api/modules/social/post-react.ts',
 				kind: 'act',
+				marks: ['emoji', 'countsOf'],
+				probe: { method: 'GET', path: '/postas/{id}' },
 				fail: { label: 'ya reaccionó', note: 'Repetir el mismo emoji es idempotente: no suma dos veces.' }
 			},
 			{
@@ -234,6 +256,7 @@ export const FLOWS: Flow[] = [
 				why: 'Votar donde ya estás (la posta) en vez de ir a una urna: participación real.',
 				file: 'backend/src/api/modules/posts/post-judge.ts',
 				kind: 'check',
+				marks: ['juicio', 'veredicto'],
 				fail: { label: 'sin juicio', note: 'Sin juicio abierto el toque solo suma: el camino feliz no paga el costo.' }
 			}
 		]
@@ -250,6 +273,8 @@ export const FLOWS: Flow[] = [
 		name: 'Vínculo',
 		story: 'Cada nivel exige el anterior, en ambos lados.',
 		verdict: 'Sin atajos: seguir > amigos > mejores > pareja.',
+			moduleId: 'social',
+		tag: 'social',
 		steps: [
 			{
 				part: 'App',
@@ -264,6 +289,8 @@ export const FLOWS: Flow[] = [
 				why: 'Sin cadena estricta, cualquiera salta a “pareja” sin historia: el nivel pierde sentido.',
 				file: 'backend/src/api/modules/social/bonds-svc.ts',
 				kind: 'check',
+			marks: ['amistad', 'mutuo'],
+			probe: { method: 'GET', path: '/solicitudes' },
 				fail: { label: '422 eslabón', note: 'Falta el nivel previo: el error dice cuál, no solo “no”.' }
 			},
 			{
@@ -271,7 +298,9 @@ export const FLOWS: Flow[] = [
 				does: 'LEVEL_RULES decide quién ve cada nivel, igual en SQL y TS.',
 				why: 'Dos implementaciones que divergen filtran de más o de menos: la paridad se testea.',
 				file: 'backend/src/api/modules/posts/visibility.ts',
-				kind: 'end'
+				kind: 'end',
+			marks: ['LEVEL_RULES', 'canSee'],
+			probe: { method: 'GET', path: '/feed' },
 			}
 		],
 		qa: [

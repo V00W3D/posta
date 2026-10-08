@@ -4,9 +4,6 @@ import { BASE_URL } from '$lib/core/http';
 /** Un endpoint vivo: método, path, summary y sus códigos. */
 export type LiveEndpoint = { method: string; path: string; summary: string; codes: number[] };
 
-/** Una entrada del árbol con sus líneas y sus paths de contrato. */
-export type LiveEntry = { path: string; lines: number; kind: string; routes?: string[] };
-
 /** Trae el mapa de la API desde el openapi que sirve el propio backend. */
 export const fetchMap = async (): Promise<{ tags: string[]; byTag: Record<string, LiveEndpoint[]> }> => {
 	const r = await fetch(`${BASE_URL}/openapi.json`);
@@ -28,13 +25,6 @@ export const fetchMap = async (): Promise<{ tags: string[]; byTag: Record<string
 	}
 	for (const list of Object.values(byTag)) list.sort((a, b) => (a.path < b.path ? -1 : 1));
 	return { tags: Object.keys(byTag).sort(), byTag };
-};
-
-/** Trae el árbol del código (solo dev local; falla fuera). */
-export const fetchTree = async (): Promise<LiveEntry[]> => {
-	const r = await fetch(`${BASE_URL}/system/tree`);
-	if (!r.ok) throw new Error(`arbol ${r.status}`);
-	return ((await r.json()) as { files: LiveEntry[] }).files;
 };
 
 /** Trae el content de un archivo (solo dev local). */
