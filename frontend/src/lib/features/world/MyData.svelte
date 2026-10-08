@@ -19,7 +19,9 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
+	import { session } from '$lib/stores/session.svelte';
 
 	type Props = {
 		open: boolean;
@@ -132,12 +134,9 @@
 					inputmode="url"
 				/>
 				{#if photoPreview}
-					<img
-						src={photoPreview}
-						alt="Vista previa de tu foto"
-						class="mt-2 h-16 w-16  border border-ink-300 object-cover"
-						loading="lazy"
-					/>
+					<div class="mt-2">
+						<Avatar username={session.getUsername()} fotoUrl={photoPreview} tamano={64} />
+					</div>
 				{/if}
 				<Button
 					variant="secondary"

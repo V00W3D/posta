@@ -31,6 +31,8 @@
 		vistoUltimoPropio
 	} from '$lib/features/messages/chat';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
+	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 
@@ -398,9 +400,7 @@
 									class="flex h-[72px] w-full items-center gap-2 border-b border-ink-100 px-3 text-left hover:bg-paper"
 									class:bg-brand-soft={activa === c.conversacion_id}
 								>
-									<span aria-hidden="true" class="flex h-10 w-10 shrink-0 items-center justify-center  bg-brand-soft text-body font-bold text-brand-ink">
-										{(c.con?.username ?? '?').slice(0, 1).toUpperCase()}
-									</span>
+									<Avatar username={c.con?.username ?? '?'} fotoUrl={c.con?.foto_url} tamano={40} />
 									<span class="min-w-0 flex-1">
 										<span class="flex items-baseline justify-between gap-2">
 											<strong class="truncate text-body" class:font-bold={c.no_leidos > 0}>{c.con?.username ?? '¿?'}</strong>
@@ -431,7 +431,7 @@
 				<!-- AC · cabecera -->
 				<div class="flex items-center gap-2 border-b border-ink-200 px-3 py-2">
 					<button type="button" class=" px-2 py-1 md:hidden" aria-label="Volver a la bandeja" onclick={() => (mobileInChat = false)}><Icon name="ArrowLeft" /></button>
-					<span aria-hidden="true" class="flex h-10 w-10 items-center justify-center  bg-brand-soft font-bold text-brand-ink">{otro.slice(0, 1).toUpperCase()}</span>
+					<Avatar username={otro || '?'} fotoUrl={activaConv?.con?.foto_url} tamano={40} />
 					<div class="min-w-0 flex-1">
 						<p class="truncate font-bold text-body">{otro || '…'}</p>
 						{#if otro}<p class="truncate text-caption text-ink-600">@{otro}{activaConv?.silenciada ? ' · silenciado' : ''}</p>{/if}
@@ -590,10 +590,13 @@
 				<input id="nuevo-para" bind:value={nuevoPara} autocomplete="off" class="mt-1 w-full border border-ink-200 bg-paper px-2 py-1 text-body" />
 				<label class="mt-2 block text-body" for="nuevo-texto">Mensaje</label>
 				<textarea id="nuevo-texto" bind:value={nuevoTexto} maxlength={MENSAJE_MAX} rows={3} class="mt-1 w-full border border-ink-200 bg-paper px-2 py-1 text-body"></textarea>
-				<div class="mt-3 flex justify-end gap-2">
-					<Button variant="ghost" size="sm" onclick={() => (nuevoAbierto = false)}>Cancelar</Button>
-					<Button type="submit" variant="brand" size="sm" disabled={!nuevoPara.trim() || !nuevoTexto.trim() || enviando}>Enviar</Button>
-				</div>
+				<Botonera
+					varianteCancelar="ghost"
+					oncancelar={() => (nuevoAbierto = false)}
+					confirmar="Enviar"
+					tipoConfirmar="submit"
+					deshabilitado={!nuevoPara.trim() || !nuevoTexto.trim() || enviando}
+				/>
 			</form>
 		</div>
 	{/if}

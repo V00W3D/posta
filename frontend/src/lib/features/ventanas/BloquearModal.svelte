@@ -15,7 +15,8 @@
 	 */
 	import { toast } from '$lib/stores/toast.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
-	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
+	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 
 	type Props = {
 		open: boolean;
@@ -69,18 +70,21 @@
 </script>
 
 <Modal bind:open title="Bloquear a @{username}" bloqueante={enviando} onclose={cerrar}>
+	{#snippet pie()}
+		<Botonera
+			autofocoCancelar
+			deshabilitarCancelar={enviando}
+			oncancelar={cerrar}
+			confirmar="Bloquear"
+			confirmarOcupado="Bloqueando…"
+			varianteConfirmar="danger"
+			cargando={enviando}
+			onconfirmar={() => void bloquear()}
+		/>
+	{/snippet}
 	<div class="flex flex-col gap-4">
 		<div class="flex items-center gap-3">
-			{#if fotoUrl}
-				<img src={fotoUrl} alt="Foto de @{username}" class="h-12 w-12  object-cover" />
-			{:else}
-				<span
-					class="flex h-12 w-12 items-center justify-center  bg-ink-300 text-body font-bold text-ink-700"
-					aria-hidden="true"
-				>
-					{username.slice(0, 1).toUpperCase()}
-				</span>
-			{/if}
+			<Avatar username={username} fotoUrl={fotoUrl} tamano={48} />
 			<p class="text-body font-bold text-ink-900">@{username}</p>
 		</div>
 		<ul class="flex list-disc flex-col gap-1 pl-4 text-body text-ink-700">
@@ -101,13 +105,5 @@
 				</button>
 			</p>
 		{/if}
-		<div class="flex justify-end gap-2">
-			<Button variant="secondary" size="sm" autofocus disabled={enviando} onclick={cerrar}>
-				Cancelar
-			</Button>
-			<Button variant="danger" size="sm" loading={enviando} disabled={enviando} onclick={() => void bloquear()}>
-				{enviando ? 'Bloqueando…' : 'Bloquear'}
-			</Button>
-		</div>
 	</div>
 </Modal>

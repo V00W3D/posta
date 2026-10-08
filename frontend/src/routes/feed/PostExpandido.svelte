@@ -27,7 +27,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import PostNote from '$lib/features/posts/PostNote.svelte';
 	import { ERRORES, invalidVerbFor } from '$lib/voz/messages';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
-	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import ResourceUnavailable from '$lib/features/errores/ResourceUnavailable.svelte';
 	import PostChat from '$lib/features/posts/PostChat.svelte';
@@ -296,9 +296,7 @@ import { AuthorCard } from '$lib/features/world';
 			onreintentar={() => detail.reload()}
 		>
 			{#if post}
-				<div class="flex justify-end">
-					<Button variant="ghost" size="sm" onclick={onClose}>Colapsar</Button>
-				</div>
+				<Botonera varianteCancelar="ghost" cancelar="Colapsar" confirmar={null} oncancelar={onClose} />
 				<article class="mx-auto w-full" aria-label="Posta completa">
 					<PostNote
 						{post}

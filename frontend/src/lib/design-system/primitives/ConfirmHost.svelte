@@ -11,7 +11,7 @@
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { textoConfirmacionOk } from '$lib/features/ventanas/ventanas';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
-	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 
 	const pending = $derived(confirmDialog.getCurrent());
 	let escrito = $state('');
@@ -43,20 +43,14 @@
 				/>
 			</label>
 		{/if}
-		<div class="flex justify-end gap-2">
-			<!-- Propósito: Cancelar es el primer foco (autofocus): ninguna
-			 acción destructiva arranca con el foco en el botón danger. -->
-			<Button variant="secondary" size="sm" autofocus onclick={confirmDialog.cancel}>
-				{pending.cancelLabel}
-			</Button>
-			<Button
-				variant={pending.danger ? 'danger' : 'brand'}
-				size="sm"
-				disabled={!habilitado}
-				onclick={confirmDialog.accept}
-			>
-				{pending.okLabel}
-			</Button>
-		</div>
+		<Botonera
+			cancelar={pending.cancelLabel}
+			autofocoCancelar
+			oncancelar={confirmDialog.cancel}
+			confirmar={pending.okLabel}
+			varianteConfirmar={pending.danger ? 'danger' : 'brand'}
+			deshabilitado={!habilitado}
+			onconfirmar={confirmDialog.accept}
+		/>
 	{/if}
 </Modal>

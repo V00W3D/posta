@@ -10,6 +10,7 @@
 	import BotonSeguir from '$lib/features/world/FollowButton.svelte';
 	import EmpresaBadge from '$lib/features/world/BusinessBadge.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { session } from '$lib/stores/session.svelte';
 
@@ -27,8 +28,6 @@
 	let esPropio = $derived(
 		session.getAutenticado() && session.getUsername().toLowerCase() === fila.username.toLowerCase()
 	);
-	let inicial = $derived(fila.username.slice(0, 1).toUpperCase());
-
 	// Propósito: una sola acción de menú por vez; el error se avisa con toast
 	// y el menú se cierra igual. Si falla, la fila queda como estaba.
 	const actionar = async (fn: () => Promise<unknown>, ok: string, mal: string) => {
@@ -61,16 +60,7 @@
 </script>
 
 <li class="flex items-center gap-2 border border-ink-300 bg-paper-raised p-2">
-	{#if fila.foto_url}
-		<img src={fila.foto_url} alt="" class="h-10 w-10 shrink-0  object-cover" loading="lazy" />
-	{:else}
-		<span
-			aria-hidden="true"
-			class="flex h-10 w-10 shrink-0 items-center justify-center  bg-brand-soft text-body font-bold text-brand"
-		>
-			{inicial}
-		</span>
-	{/if}
+<Avatar username={fila.username} fotoUrl={fila.foto_url} tamano={40} esPropio={esPropio} insignia={fila.tipo_cuenta === 'empresa' ? 'empresa' : null} />
 	<div class="min-w-0 flex-1">
 		<p class="flex min-w-0 items-center gap-1 truncate text-body font-bold text-ink-900">
 			<a href="/user/{fila.username}" class="truncate underline hover:text-brand">{fila.username}</a>

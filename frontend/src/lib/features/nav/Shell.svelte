@@ -19,6 +19,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		ShieldCheck
 	} from '@lucide/svelte';
 	import { DESTINOS, destinoActivo, destinosVisibles, type Destino } from './destinos';
+	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import SearchField from '$lib/design-system/primitives/SearchField.svelte';
 	import Logo from '$lib/design-system/primitives/Logo.svelte';
 	import { FranjaSinConexion } from '$lib/features/errores';
@@ -144,9 +145,6 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		void goto('/feed?publicar=1');
 	}
 
-	const iniciales = (name: string): string => {
-		return (name.trim().slice(0, 1) || '?').toUpperCase();
-	}
 
 	/** Pestañas móviles: mismos destinos que el escritorio + publicar al centro. */
 	const TABS: ({ key: Destino['key'] } | null)[] = [
@@ -230,9 +228,9 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 							aria-haspopup="menu"
 							aria-expanded={menuAbierto}
 							aria-label="Menú de cuenta"
-							class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-soft font-semibold text-brand"
+							class="flex h-9 w-9 items-center justify-center"
 						>
-							{iniciales(session.getUsername())}
+							<span class="pointer-events-none flex"><Avatar username={session.getUsername()} tamano={36} /></span>
 						</button>
 						{#if menuAbierto}
 							<nav
@@ -357,27 +355,16 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			{#each TABS as celda, i (i)}
 				{#if celda === null}
 					<li class="relative flex items-start justify-center">
-						{#if session.getAutenticado()}
 						<button
 							type="button"
 							onclick={publicar}
-							aria-label="Publicar"
-							class="absolute -top-3 flex h-14 w-14 items-center justify-center rounded-full bg-senal text-on-senal shadow-md"
+							disabled={!session.getAutenticado()}
+							aria-label={session.getAutenticado() ? 'Publicar' : 'Publicar (requiere cuenta)'}
+							title={session.getAutenticado() ? undefined : 'Iniciá sesión para publicar'}
+							class="absolute -top-3 flex h-14 w-14 items-center justify-center rounded-full shadow-md {session.getAutenticado() ? 'bg-senal text-on-senal' : 'cursor-not-allowed bg-ink-200 text-ink-400'}"
 						>
 							<Plus size={24} strokeWidth={1.75} aria-hidden="true" />
 						</button>
-						{:else}
-						<button
-							type="button"
-							disabled
-							aria-disabled="true"
-							aria-label="Publicar (requiere cuenta)"
-							title="Iniciá sesión para publicar"
-							class="absolute -top-3 flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-full bg-ink-200 text-ink-400 shadow-md"
-						>
-							<Plus size={24} strokeWidth={1.75} aria-hidden="true" />
-						</button>
-						{/if}
 					</li>
 				{:else}
 					{@const d = destinoBarra(celda.key)}

@@ -19,6 +19,7 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import { createGroupDetail } from '$lib/features/world/group-detail.svelte';
 	import { session } from '$lib/stores/session.svelte';
+	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import Menu from '$lib/design-system/primitives/Menu.svelte';
@@ -62,7 +63,6 @@
 	let detail = $derived(createGroupDetail(slug));
 
 	let foto = $derived(safeUrl(detail.group()?.foto_url ?? null));
-	let inicial = $derived((detail.group()?.nombre ?? slug).trim().charAt(0).toUpperCase() || '?');
 	let esPrivado = $derived(
 		(detail.group() as { visibilidad?: string } | null)?.visibilidad === 'privado' ||
 			(detail.group() as { visibilidad?: string } | null)?.visibilidad === 'private'
@@ -88,34 +88,12 @@
 
 <svelte:head><title>Grupo {slug} — Posta</title></svelte:head>
 
-{#if detail.loading()}
-	<!-- Esqueleto de cabecera + 2 postas (UI-15). -->
-	<main class="mx-auto w-full max-w-5xl animate-pulse px-3 py-4" aria-label="Cargando grupo">
-		<div class="flex items-center justify-between">
-			<div class="h-5 w-20 bg-ink-200"></div>
-			<div class="flex gap-2">
-				<div class="h-9 w-24 bg-ink-200"></div>
-				<div class="h-9 w-9  bg-ink-200"></div>
-			</div>
-		</div>
-		<div class="mt-4 flex items-center gap-4">
-			<div class="h-24 w-24 shrink-0  bg-ink-200"></div>
-			<div class="flex-1 space-y-2">
-				<div class="h-6 w-2/3 bg-ink-200"></div>
-				<div class="h-4 w-1/3 bg-ink-200"></div>
-			</div>
-		</div>
-		<div class="mx-auto mt-6 max-w-reading space-y-3">
-			<div class="h-40 bg-ink-200"></div>
-			<div class="h-40 bg-ink-200"></div>
-		</div>
-	</main>
-{:else}
+
 	{#if detail.notFound()}
 		<ResourceUnavailable />
 	{:else}
 	<EstadoVista
-		cargando={false}
+		cargando={detail.loading()}
 		error={detail.netError() ? caida('cargar el grupo. Revisá tu conexión y probá de nuevo.') : null}
 		vacio={!detail.group()}
 		titleVacio="Acá no hay ningún grupo"
@@ -201,8 +179,6 @@
 							<!-- CI: cabecera del grupo -->
 							<ProfileHeader
 								photo={foto}
-								altPhoto={`Foto de ${g.nombre}`}
-								inicial={inicial}
 								name={g.nombre}
 								handle={g.slug}
 								label="Cabecera del grupo"
@@ -288,9 +264,7 @@
 										<ul class="flex flex-col gap-2">
 											{#each detail.members() as m (m.username)}
 												<li class="flex flex-wrap items-center gap-2 border border-ink-200 bg-paper-raised px-3 py-2 text-body">
-													<span class="flex h-9 w-9 shrink-0 items-center justify-center  bg-ink-900 font-bold text-caption text-white" aria-hidden="true">
-														{m.username.trim().charAt(0).toUpperCase()}
-													</span>
+													<Avatar username={m.username} tamano={36} />
 													<span class="font-bold">{m.username}</span>
 													<span class=" bg-ink-100 px-2 py-0.5 text-caption font-bold text-ink-700">{labelRol(m.rol)}</span>
 													{#if gestiono && m.username !== session.getUsername() && m.estado === 'activo'}
@@ -389,9 +363,7 @@
 									<h2 class="font-display text-lg font-bold text-ink-900">Miembros</h2>
 									<div class="mt-2 flex -space-x-2" aria-hidden="true">
 										{#each destacados as d (d.username)}
-											<span class="flex h-9 w-9 items-center justify-center  border-2 border-paper-raised bg-brand font-bold text-caption text-white" title={d.username}>
-												{d.username.trim().charAt(0).toUpperCase()}
-											</span>
+											<Avatar username={d.username} tamano={36} anillo="marco" />
 										{/each}
 									</div>
 									<button
@@ -594,7 +566,6 @@
 		{/if}
 	</EstadoVista>
 	{/if}
-{/if}
 
 <!-- Publicar como grupo: formulario modal con el grupo fijo. -->
 {#if detail.group() && puedoPublicar}

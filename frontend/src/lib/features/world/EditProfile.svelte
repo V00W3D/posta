@@ -10,6 +10,7 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import { esApiError } from '$lib/core/http';
 	import { displayablePhotoUrl, UploadPhoto } from '$lib/features/media';
+	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
@@ -30,7 +31,6 @@
 
 	let vistaPrevia = $derived(displayablePhotoUrl(photo.trim() ? photo.trim() : null));
 	let restantes = $derived(ACCOUNT_LIMITS.bio.max - bio.length);
-	let inicial = $derived(name.trim().charAt(0).toUpperCase() || '?');
 
 	const esPhotoOk = (u: string): boolean => {
 		const t = u.trim();
@@ -115,11 +115,7 @@
 		<p class="mt-2 text-body text-ink-600">Cargando…</p>
 	{:else}
 		<div class="mt-3 flex items-center gap-3">
-			{#if vistaPrevia}
-				<img src={vistaPrevia} alt="Vista previa de tu foto" class="h-14 w-14  border border-ink-300 object-cover" />
-			{:else}
-				<span class="flex h-14 w-14 items-center justify-center  bg-brand font-display text-2xl font-black text-white" aria-hidden="true">{inicial}</span>
-			{/if}
+			<Avatar username={name.trim() || '?'} fotoUrl={vistaPrevia} tamano={64} />
 			<p class="text-caption text-ink-600">Vista previa de cómo queda tu perfil.</p>
 		</div>
 		<div class="mt-3 flex flex-col gap-3">

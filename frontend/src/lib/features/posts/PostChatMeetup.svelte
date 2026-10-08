@@ -22,6 +22,7 @@ import { firstLine } from '$lib/domain/doc';
 	} from '$lib/domain/post';
 	import { hasMinDateTime } from '$lib/utils/format';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
 
 	type Props = {
@@ -232,14 +233,13 @@ import { firstLine } from '$lib/domain/doc';
 			/>
 		</label>
 		{#if errorEncuentro}<ErrorBanner message={errorEncuentro} />{/if}
-		<div class="flex justify-end gap-2">
-			<Button variant="ghost" size="sm" onclick={() => (encuentroAbierto = false)}
-				>Cancelar</Button
-			>
-			<Button variant="brand" size="sm" loading={fijando} onclick={() => void fijarEncuentro()}>
-				Confirmar encuentro
-			</Button>
-		</div>
+		<Botonera
+			varianteCancelar="ghost"
+			oncancelar={() => (encuentroAbierto = false)}
+			confirmar="Confirmar encuentro"
+			cargando={fijando}
+			onconfirmar={() => void fijarEncuentro()}
+		/>
 	</form>
 {/if}
 

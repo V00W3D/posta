@@ -57,7 +57,6 @@
 		perfil !== null && session.getAutenticado() && session.getUsername().toLowerCase() === perfil.username.toLowerCase()
 	);
 	let foto = $derived(safeUrl(perfil?.foto_url ?? null));
-	let inicial = $derived((perfil?.username ?? username).trim().charAt(0).toUpperCase() || '?');
 	let verificado = $derived(Boolean(perfil?.email_verificado || perfil?.telefono_verificado));
 	let bio = $derived(recortarBio(perfil?.bio ?? null));
 	let bioVisible = $derived(bioAbierta || !bio.recortada ? (perfil?.bio?.trim() ?? null) : bio.visible);
@@ -167,32 +166,12 @@
 
 <svelte:head><title>{username} — Posta</title></svelte:head>
 
-{#if loading}
-	<!-- Esqueleto de cabecera + 2 tarjetas (UI-10). -->
-	<main class="mx-auto w-full max-w-5xl animate-pulse px-3 py-4" aria-label="Cargando perfil">
-		<div class="flex items-center justify-between">
-			<div class="h-5 w-20 bg-ink-200"></div>
-			<div class="h-8 w-8  bg-ink-200"></div>
-		</div>
-		<div class="mt-4 flex items-center gap-4">
-			<div class="h-24 w-24 shrink-0  bg-ink-200"></div>
-			<div class="flex-1 space-y-2">
-				<div class="h-6 w-2/3 bg-ink-200"></div>
-				<div class="h-4 w-1/3 bg-ink-200"></div>
-				<div class="h-4 w-full bg-ink-200"></div>
-			</div>
-		</div>
-		<div class="mx-auto mt-6 max-w-reading space-y-3">
-			<div class="h-40 bg-ink-200"></div>
-			<div class="h-40 bg-ink-200"></div>
-		</div>
-	</main>
-{:else}
+
 	{#if noExiste}
 		<ResourceUnavailable />
 	{:else}
 	<EstadoVista
-		cargando={false}
+		cargando={loading}
 		error={falloRed ? caida('cargar el perfil. Revisá tu conexión y probá de nuevo.') : null}
 		vacio={!perfil}
 		titleVacio="Acá no hay ninguna casa"
@@ -256,8 +235,6 @@
 							<!-- CI: cabecera del perfil -->
 							<ProfileHeader
 								photo={foto}
-								altPhoto={`Foto de ${perfil!.username}`}
-								inicial={inicial}
 								name={perfil!.username}
 								handle={perfil!.username}
 								label="Cabecera del perfil"
@@ -423,4 +400,3 @@
 		{/if}
 	</EstadoVista>
 	{/if}
-{/if}

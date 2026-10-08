@@ -1374,3 +1374,9 @@ frontend/src/lib/features/world/AuthorCard.svelte <script>|cercano
 frontend/src/lib/features/world/AuthorCard.svelte <script>|perfil
 frontend/src/lib/features/world/AuthorCard.svelte <script>|quitar
 frontend/src/lib/features/world/AuthorCard.svelte <script>|seguir
+frontend/src/lib/design-system/primitives/Avatar.svelte <script>|cargando
+frontend/src/lib/design-system/primitives/Botonera.svelte <script>|confirmar
+frontend/src/lib/design-system/primitives/Botonera.svelte <script>|Confirmar
+frontend/src/lib/design-system/primitives/Botonera.svelte <script>|tipo
+frontend/src/lib/design-system/primitives/Botonera.svelte <script>|titulo
+frontend/src/lib/design-system/primitives/Botonera.svelte <script>|cargando

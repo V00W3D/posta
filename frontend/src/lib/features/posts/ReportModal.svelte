@@ -23,6 +23,7 @@
 		canSendReport
 	} from '$lib/features/ventanas';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
+	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 
 	type Props = {
@@ -136,14 +137,15 @@
 			{#if error}
 				<p class="text-body font-bold text-danger" role="alert">{error}</p>
 			{/if}
-			<div class="flex justify-end gap-2">
-				<Button variant="secondary" size="sm" type="button" disabled={enviando} onclick={cerrar}>
-					Cancelar
-				</Button>
-				<Button variant="brand" size="sm" type="submit" loading={enviando} disabled={!canSendReport(motivo, enviando)}>
-					{enviando ? 'Enviando…' : 'Enviar reporte'}
-				</Button>
-			</div>
+			<Botonera
+				oncancelar={cerrar}
+				deshabilitarCancelar={enviando}
+				confirmar="Enviar reporte"
+				confirmarOcupado="Enviando…"
+				tipoConfirmar="submit"
+				cargando={enviando}
+				deshabilitado={!canSendReport(motivo, enviando)}
+			/>
 		</form>
 	{/if}
 </Modal>

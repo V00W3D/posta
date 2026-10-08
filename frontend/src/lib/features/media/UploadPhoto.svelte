@@ -9,15 +9,18 @@
 	import { subirMedio, displayablePhotoUrl } from '$lib/features/media/api';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { esApiError } from '$lib/core/http';
+	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 
 	type Props = {
 		value: string;
 		onchange: (url: string) => void;
+		/** Nombre para las iniciales del avatar cuando no hay foto. */
+		username?: string;
 	};
 
-	let { value, onchange }: Props = $props();
+	let { value, onchange, username = '?' }: Props = $props();
 
 	let subiendo = $state(false);
 	let previousLocal = $state<string | null>(null);
@@ -59,11 +62,7 @@
 </script>
 
 <div class="flex items-center gap-3">
-	{#if mostrable}
-		<img src={mostrable} alt="Vista preview de la foto" class="h-14 w-14  border border-ink-300 object-cover" crossorigin="anonymous" />
-	{:else}
-		<span class="flex h-14 w-14 items-center justify-center  bg-brand font-display text-2xl font-black text-white" aria-hidden="true">?</span>
-	{/if}
+	<Avatar username={username} fotoUrl={mostrable} tamano={64} />
 	<div class="flex flex-1 flex-col gap-2">
 		<label class="text-caption text-ink-600">
 			Elegí una imagen (JPEG/PNG/WebP, hasta 5 MB)

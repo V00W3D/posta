@@ -44,7 +44,8 @@
 	import { FONT_LIST, fontIdOf, fontIdOfClass, fontProbeOf, fontClassOf } from '$lib/domain/fonts';
 	import { subirMedio, MAX_FOTOS } from '$lib/features/media';
 	import { caida } from '$lib/voz/messages';
-	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
+	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Select from '$lib/design-system/primitives/Select.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
@@ -1459,13 +1460,7 @@
 									onclick={() => (groupSlug = g.slug)}
 									class="flex w-full items-center gap-3 px-3 py-2 text-left {groupSlug === g.slug ? 'bg-ink-100' : ''}"
 								>
-									{#if g.foto}
-										<img src={g.foto} alt="" class="h-10 w-10 object-cover" />
-									{:else}
-										<span class="flex h-10 w-10 items-center justify-center bg-ink-200">
-											<Icon name="Users" tamano={20} decorativo />
-										</span>
-									{/if}
+									<Avatar username={g.nombre} fotoUrl={g.foto} tamano={40} insignia="grupo" />
 									<span class="text-body font-semibold text-ink-900">{g.nombre}</span>
 									{#if groupSlug === g.slug}
 										<span class="ml-auto"><Icon name="Check" tamano={20} decorativo /></span>
@@ -1681,17 +1676,17 @@
 	{#if errorMsg}
 		<p class="border border-red-300 bg-red-50 px-3 py-2 text-body font-semibold text-red-700" role="alert">{errorMsg}</p>
 	{/if}
-	<div class="flex justify-end gap-2 border-t border-ink-200 pt-4">
-		<Button variant="ghost" onclick={onCancel} disabled={publishAction.getPending()}>Cancelar</Button>
-		<Button
-			variant="brand"
-			type="submit"
-			loading={publishAction.getPending()}
-			disabled={!listo()}
-			title={!listo() ? 'Escribí algo o agregá una foto' : mode === 'editar' ? 'Guardar cambios' : 'Publicar la posta'}
-		>
-			{publishAction.getPending() ? (mode === 'editar' ? 'Guardando…' : 'Publicando…') : mode === 'editar' ? 'Guardar cambios' : 'Publicar'}
-		</Button>
+	<div class="border-t border-ink-200 pt-4">
+		<Botonera
+			varianteCancelar="ghost"
+			oncancelar={onCancel}
+			deshabilitarCancelar={publishAction.getPending()}
+			confirmar={publishAction.getPending() ? (mode === 'editar' ? 'Guardando…' : 'Publicando…') : mode === 'editar' ? 'Guardar cambios' : 'Publicar'}
+			tipoConfirmar="submit"
+			cargando={publishAction.getPending()}
+			deshabilitado={!listo()}
+			tituloConfirmar={!listo() ? 'Escribí algo o agregá una foto' : mode === 'editar' ? 'Guardar cambios' : 'Publicar la posta'}
+		/>
 	</div>
 </form>
 

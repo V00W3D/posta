@@ -5,6 +5,7 @@ RESPONSIBILITY: Menú del autor + menú «···» con copiar/enlace/guardar/rep
 MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 -->
 <script lang="ts">
+	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
 	import { verboResolver, byExpiring } from '$lib/domain/post';
 	import { safeFullDate, cardDate } from '$lib/utils/format';
@@ -131,9 +132,7 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 						}}
 						aria-label={`Ver perfil de ${post.author_username}`}
 					>
-						<span class="bi-avatar" data-ui="avatar" aria-hidden="true"
-							>{(post.author_username ?? '?').slice(0, 1).toUpperCase()}</span
-						>
+						<Avatar username={post.author_username ?? '?'} tamano={32} />
 						<span class="cabecera-usuario" data-ui="usuario"
 							>@{post.author_username}{placeInAuthor ? ` · ${placeInAuthor}` : ''}</span
 						>
@@ -258,14 +257,4 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 		min-height: var(--toque-min);
 		padding-block: 0.5rem;
 	}
-	.bi-avatar {
-		display: inline-flex;
-		flex: none;
-		align-items: center;
-		justify-content: center;
-		width: 32px;
-		height: 32px;
-		border-radius: var(--radius-full);
-		background: var(--color-ink-300);
-		font-weight: 700;
-	}</style>
+</style>

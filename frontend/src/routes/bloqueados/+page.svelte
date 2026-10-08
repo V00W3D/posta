@@ -9,6 +9,7 @@
 	import { worldApi } from '$lib/features/world/api';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
+	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 
@@ -64,41 +65,25 @@
 		textVacio="No bloqueaste ni silenciaste a nadie."
 		onreintentar={() => cargar()}
 	>
-		<h2 class="mt-4 font-display text-lg font-bold text-ink-900">Bloqueados ({bloqueados.length})</h2>
-		{#if bloqueados.length === 0}
-			<p class="mt-1 text-body text-ink-600">No bloqueaste a nadie.</p>
-		{:else}
-			<ul class="mt-2 flex flex-col gap-2">
-				{#each bloqueados as b (b.username)}
-					<li class="flex items-center justify-between border border-ink-300 bg-paper-raised p-2">
-						<a href={`/user/${b.username}`} class="flex items-center gap-2 font-bold underline">
-							<span aria-hidden="true" class="flex h-8 w-8 items-center justify-center  bg-ink-300 font-display text-sm text-ink-900 uppercase">
-								{b.username.slice(0, 1)}
-							</span>
-							@{b.username}</a
-						>
-						<Button variant="ghost" onclick={() => deshacerBloqueo(b.username)}>Deshacer</Button>
-					</li>
-				{/each}
-			</ul>
-		{/if}
-		<h2 class="mt-4 font-display text-lg font-bold text-ink-900">Silenciados ({silenciados.length})</h2>
-		{#if silenciados.length === 0}
-			<p class="mt-1 text-body text-ink-600">No silenciaste a nadie.</p>
-		{:else}
-			<ul class="mt-2 flex flex-col gap-2">
-				{#each silenciados as s (s.username)}
-					<li class="flex items-center justify-between border border-ink-300 bg-paper-raised p-2">
-						<a href={`/user/${s.username}`} class="flex items-center gap-2 font-bold underline">
-							<span aria-hidden="true" class="flex h-8 w-8 items-center justify-center  bg-ink-300 font-display text-sm text-ink-900 uppercase">
-								{s.username.slice(0, 1)}
-							</span>
-							@{s.username}</a
-						>
-						<Button variant="ghost" onclick={() => deshacerSilencio(s.username)}>Deshacer</Button>
-					</li>
-				{/each}
-			</ul>
-		{/if}
+		{@render listaCuentas('Bloqueados', bloqueados, 'No bloqueaste a nadie.', deshacerBloqueo)}
+		{@render listaCuentas('Silenciados', silenciados, 'No silenciaste a nadie.', deshacerSilencio)}
 	</EstadoVista>
+	{#snippet listaCuentas(titulo: string, cuentas: Array<{ username: string }>, vacio: string, ondeshacer: (u: string) => void)}
+			<h2 class="mt-4 font-display text-lg font-bold text-ink-900">{titulo} ({cuentas.length})</h2>
+			{#if cuentas.length === 0}
+				<p class="mt-1 text-body text-ink-600">{vacio}</p>
+			{:else}
+				<ul class="mt-2 flex flex-col gap-2">
+					{#each cuentas as c (c.username)}
+						<li class="flex items-center justify-between border border-ink-300 bg-paper-raised p-2">
+							<a href={`/user/${c.username}`} class="flex items-center gap-2 font-bold underline">
+								<Avatar username={c.username} tamano={32} />
+								@{c.username}</a
+							>
+							<Button variant="ghost" onclick={() => ondeshacer(c.username)}>Deshacer</Button>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		{/snippet}
 </main>

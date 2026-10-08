@@ -14,6 +14,7 @@
 	import { copiarAlPortapapeles } from '$lib/features/posts';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
+	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 
 	type Props = {
@@ -48,6 +49,17 @@
 </script>
 
 <Modal bind:open title="Compartir" onclose={() => (open = false)}>
+	{#snippet pie()}
+		<Botonera oncancelar={() => (open = false)} confirmar="Copiar" onconfirmar={() => void copiar()}>
+			{#snippet extra()}
+				{#if nativoDisponible}
+					<Button variant="secondary" size="sm" onclick={() => void compartirNativo()}>
+						Más opciones…
+					</Button>
+				{/if}
+			{/snippet}
+		</Botonera>
+	{/snippet}
 	<div class="flex flex-col gap-3">
 		<blockquote class=" border border-ink-300 bg-paper px-3 py-2">
 			<p class="text-body font-bold text-ink-900">{preview}</p>
@@ -64,14 +76,6 @@
 				class="min-h-[44px] border border-ink-300 bg-paper px-3 text-body font-normal text-ink-900"
 			/>
 		</label>
-		<div class="flex justify-end gap-2">
-			<Button variant="secondary" size="sm" onclick={() => (open = false)}>Cancelar</Button>
-			{#if nativoDisponible}
-				<Button variant="secondary" size="sm" onclick={() => void compartirNativo()}>
-					Más opciones…
-				</Button>
-			{/if}
-			<Button variant="brand" size="sm" onclick={() => void copiar()}>Copiar</Button>
-		</div>
+
 	</div>
 </Modal>

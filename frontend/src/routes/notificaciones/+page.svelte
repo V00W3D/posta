@@ -23,6 +23,7 @@
 	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { timeAgo } from '$lib/utils/format';
+	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 
@@ -218,9 +219,7 @@
 					>
 						<!-- CI: avatar + icono de tipo -->
 						<div class="relative shrink-0">
-							<span class="flex h-10 w-10 items-center justify-center  bg-paper text-body font-bold" aria-hidden="true">
-								{n.actor_id ? n.actor_id.slice(0, 1).toUpperCase() : '·'}
-							</span>
+							<Avatar username={n.actor_id ?? ''} tamano={40} />
 							<span class="absolute -right-1 -bottom-1  bg-paper-raised p-0.5" aria-hidden="true">
 								<Icon name={nameIcono(iconFor(n.tipo))} />
 							</span>

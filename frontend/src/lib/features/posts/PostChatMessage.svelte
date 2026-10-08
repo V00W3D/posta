@@ -15,6 +15,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 	import { MESSAGE_LIMITS, type PostMessage } from '$lib/domain/post';
 	import { visualDepth } from '$lib/features/posts/thread';
 	import { cardDate } from '$lib/utils/format';
+	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import ReactionBar from '$lib/features/posts/ReactionBar.svelte';
 	import { messageApi } from '$lib/features/posts/api';
@@ -68,7 +69,6 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 	// Propósito: propio → "Vos", ajeno → "La otra persona" (sin username).
 	const propio = $derived(session.esAutor(m.author_id));
 	const label = $derived(propio ? 'Vos' : `@${m.author_username || '¿?'}`);
-	const inicial = $derived(propio ? 'V' : (m.author_username?.slice(0, 1) ?? '?').toUpperCase());
 	let rCounts = $state<Record<string, number>>({});
 	let rMine = $state<string[]>([]);
 	const rTotal = $derived(Object.values(rCounts).reduce((a, b) => a + (b ?? 0), 0));
@@ -126,12 +126,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 >
 	<div class="fila">
 		<div class="col-avatar flex w-6 shrink-0 flex-col items-center">
-			<span
-				class="mt-0.5 flex h-6 w-6 items-center justify-center bg-ink-200 text-caption font-semibold text-ink-700"
-				aria-hidden="true"
-			>
-				{inicial}
-			</span>
+			<span class="mt-0.5 flex"><Avatar username={propio ? 'Vos' : (m.author_username ?? '?')} tamano={24} /></span>
 			{#if conHijas}
 				<span class="cola" aria-hidden="true"></span>
 			{/if}
