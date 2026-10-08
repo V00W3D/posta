@@ -22,6 +22,7 @@ import { validateBody, editWithDeadline, deleteOwn } from '../../../api/modules/
 import { extractText, type Doc } from '../../../contracts/doc.ts';
 import { userOf } from '../../middleware/auth.ts';
 import { visibleTo, type Viewer } from '../../visibility.ts';
+import { ownerOfObject } from '../../../api/report-target.ts';
 
 // ---- reports (era services/reports.ts) ----
 
@@ -109,27 +110,6 @@ export const validateDetail = (raw: unknown): string | null => {
 	return t;
 }
 
-// Dueño de cada objeto para el anti-autorreporte: posta su autor, perfil
-// el propio usuario, grupo su creador, mensaje su autor (aunque el objeto
-// esté oculto preventivo/manual: los reportes siguen contando en la cola).
-// Solo ausente de verdad es null (404 sin oráculo).
-const reportOwnerOf = async (objectType: ReportObject, objectId: string): Promise<string | null> => {
-	if (objectType === 'posta') {
-		const f = await orm().select({ a: posts.authorId }).from(posts).where(eq(posts.id, objectId)).limit(1);
-		return f[0]?.a ?? null;
-	}
-	if (objectType === 'perfil') {
-		const f = await orm().select({ a: users.id }).from(users).where(and(eq(users.id, objectId), eq(users.deleted, false))).limit(1);
-		return f[0]?.a ?? null;
-	}
-	if (objectType === 'grupo') {
-		const f = await orm().select({ a: groups.createdBy }).from(groups).where(and(eq(groups.id, objectId), eq(groups.deleted, false))).limit(1);
-		return f[0]?.a ?? null;
-	}
-	const f = await orm().select({ a: postMessages.authorId }).from(postMessages).where(eq(postMessages.id, objectId)).limit(1);
-	return f[0]?.a ?? null;
-}
-
 // Reporta idempotente en la tabla única: si ya reportó devuelve false (200),
 // si no true (201). Lo propio es 400; objeto ausente es 404.
 // MOD-02/D-15: tras insertar, si hay ≥3 reporteros distintos con cuenta de
@@ -154,7 +134,7 @@ export const reportObject = async (
 	motivo: ReportReason,
 	detalle: string | null
 ): Promise<boolean> => {
-	const dueno = await reportOwnerOf(objectType, objectId);
+	const dueno = await ownerOfObject(objectType, objectId, { hideDeleted: true });
 	if (!dueno) throw new HTTPException(404, { message: 'No encontrado' });
 	if (dueno === reporterId)
 		throw new HTTPException(400, { message: 'Datos inválidos: no podés reportObject lo propio' });

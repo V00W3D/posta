@@ -14,6 +14,7 @@ import { roles, users } from '../../../schema/auth.ts';
 import { CATEGORY_LIMITS, MODERATION_LIMITS } from '../../../contracts/index.ts';
 import { revokeUser } from '../auth/tokens.ts';
 import { type ReportObject } from '../posts/reports.ts';
+import { ownerOfObject } from '../../../api/report-target.ts';
 import { audit, type AuditedObject } from './audit.ts';
 import { nowMs } from '../../../time.ts';
 import { notify } from '../social/notifications-svc.ts';
@@ -102,25 +103,6 @@ export const isModAction = (a: unknown): a is ModAction => {
 	return typeof a === 'string' && (MOD_ACTIONS as readonly string[]).includes(a);
 }
 
-// Dueño del objeto: a quién afecta la acción (posta su autor, perfil el
-// propio usuario, grupo su creador, mensaje su autor). Ausente es null.
-const ownerOf = async (objectType: ReportObject, objectId: string): Promise<string | null> => {
-	if (objectType === 'posta') {
-		const f = await orm().select({ a: posts.authorId }).from(posts).where(eq(posts.id, objectId)).limit(1);
-		return f[0]?.a ?? null;
-	}
-	if (objectType === 'perfil') {
-		const f = await orm().select({ a: users.id }).from(users).where(eq(users.id, objectId)).limit(1);
-		return f[0]?.a ?? null;
-	}
-	if (objectType === 'grupo') {
-		const f = await orm().select({ a: groups.createdBy }).from(groups).where(eq(groups.id, objectId)).limit(1);
-		return f[0]?.a ?? null;
-	}
-	const f = await orm().select({ a: postMessages.authorId }).from(postMessages).where(eq(postMessages.id, objectId)).limit(1);
-	return f[0]?.a ?? null;
-}
-
 // La cola agrupa reports pendientes por objeto: contenido, motivos, cantidad
 // y autor con su historial (reports previos contra él y suspensiones).
 // Propósito: el admin decide con contexto en una sola llamada.
@@ -151,7 +133,7 @@ export const fetchQueue = async (): Promise<Record<string, unknown>[]> => {
 	const output: Record<string, unknown>[] = [];
 	for (const [key, entries] of byObject) {
 		const [objectType, objectId] = key.split(':') as [ReportObject, string];
-		const owner = await ownerOf(objectType, objectId);
+		const owner = await ownerOfObject(objectType, objectId);
 		let history: Record<string, unknown> = { reportes_previos: 0, suspendido_hasta: null };
 		if (owner) {
 			const previous = await orm()
@@ -202,7 +184,7 @@ export const applyModeration = async (
 	action: ModAction,
 	opts?: { motivo?: string; dias?: number }
 ): Promise<Record<string, unknown>> => {
-	const owner = await ownerOf(objectType, objectId);
+	const owner = await ownerOfObject(objectType, objectId);
 	if (!owner) throw new HTTPException(404, { message: 'No encontrado' });
 	if (owner === adminId) throw new HTTPException(403, { message: 'Prohibido' });
 	const r = await orm()
