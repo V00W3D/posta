@@ -425,7 +425,7 @@
 											<time class="shrink-0 text-micro text-ink-600">{c.ultimo_mensaje ? shortTime(c.ultimo_mensaje.created_at) : ''}</time>
 										</span>
 										<span class="flex items-center justify-between gap-2">
-											<span class="truncate text-caption text-ink-600" class:font-bold={c.no_leidos > 0}>{c.solicitud ? 'Te escribió por primera vez' : (c.ultimo_mensaje?.cuerpo ?? '(vacía)')}</span>
+											<span class="truncate text-caption text-ink-600" class:font-bold={c.no_leidos > 0}>{c.solicitud ? 'Te escribió por primera vez' : (c.ultimo_mensaje?.cuerpo ?? 'Todavía no hay mensajes')}</span>
 											{#if c.no_leidos > 0}
 												<span class="flex h-5 min-w-5 shrink-0 items-center justify-center  bg-brand px-1 text-micro text-white">{c.no_leidos}</span>
 											{/if}
