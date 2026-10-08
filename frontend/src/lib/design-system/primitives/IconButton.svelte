@@ -9,11 +9,12 @@
 	type Props = {
 		icon: IconName;
 	label: string;
+		tamano?: 16 | 20 | 24;
 		onclick?: (e: MouseEvent) => void;
 		extra?: string;
 	};
 
-	let { icon, label, onclick, extra = '' }: Props = $props();
+	let { icon, label, tamano = 16, onclick, extra = '' }: Props = $props();
 </script>
 
 <button
@@ -22,7 +23,7 @@
 	aria-label={label}
 	onclick={(e) => onclick?.(e)}
 >
-	<Icon name={icon} tamano={16} decorativo />
+	<Icon name={icon} tamano={tamano} decorativo />
 </button>
 
 <style>

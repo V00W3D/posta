@@ -125,17 +125,25 @@ const goProfile = () => {
 	open = false;
 	void goto(`/user/${username}`);
 };
+
+const closeCard = () => {
+	open = false;
+};
+
+/** Botones-icono reales: 48px, fondo y borde como cualquier botón. */
+const btnReal = 'h-12 w-12 border border-ink-400 bg-paper-raised hover:bg-ink-100';
 </script>
 
 
-<Modal bind:open title="Perfil" onclose={() => (open = false)}>
+<Modal bind:open onclose={() => (open = false)}>
 	{#if loading}
 		<p class="text-body text-ink-700">Cargando…</p>
 	{:else if !profile}
 		<p class="text-body text-ink-700">No se pudo cargar el perfil.</p>
 	{:else}
-		<div class="flex flex-col gap-3">
-			<div class="flex items-center gap-3">
+		<div class="flex flex-col gap-4">
+			<div class="flex items-start justify-between gap-3">
+				<div class="flex items-center gap-3">
 				<Avatar username={profile.username} fotoUrl={profile.foto_url} tamano={64} />
 				<div class="min-w-0">
 					<p class="font-display truncate text-display-sm font-semibold text-ink-900">
@@ -148,8 +156,8 @@ const goProfile = () => {
 							{#each [{ icon: 'HandHeart', color: 'var(--color-success-soft)', ink: 'var(--color-success)' }, { icon: 'BadgeCheck', color: 'var(--color-warning-soft)', ink: 'var(--color-warning)' }, { icon: 'Heart', color: 'var(--color-danger-soft)', ink: 'var(--color-danger)' }] as s, i (s.icon)}
 								{#if i > 0}<span class="h-px w-4 {lvl >= i + 1 ? '' : 'opacity-40'}" style="background: {lvl >= i + 1 ? 'var(--color-ink-900)' : 'var(--color-ink-300)'}"></span>{/if}
 								<span
-									class="flex h-9 w-9 items-center justify-center"
-									style="background: {lvl >= i + 1 ? s.color : 'var(--color-ink-100)'}; color: {lvl >= i + 1 ? s.ink : 'var(--color-ink-400)'};"
+									class="flex h-9 w-9 items-center justify-center border"
+									style="background: {lvl >= i + 1 ? s.color : 'var(--color-paper-raised)'}; color: {lvl >= i + 1 ? s.ink : 'var(--color-ink-400)'}; border-color: {lvl >= i + 1 ? s.ink : 'var(--color-ink-300)'};"
 								>
 									<Icon name={s.icon as 'Heart'} tamano={20} decorativo />
 								</span>
@@ -173,6 +181,13 @@ const goProfile = () => {
 					{/if}
 				</div>
 			</div>
+			<div class="flex shrink-0 items-center gap-2">
+					{#if !isOwn}
+						<IconButton icon="Flag" label="Reportar" tamano={20} extra={btnReal} onclick={() => (reportOpen = true)} />
+					{/if}
+					<IconButton icon="X" label="Cerrar" tamano={20} extra={btnReal} onclick={closeCard} />
+			</div>
+			</div>
 			{#if profile.bio?.trim()}
 				<div>
 					<p class="text-body break-words whitespace-pre-line text-ink-800 {bioOpen ? '' : 'line-clamp-3'}">
@@ -190,48 +205,49 @@ const goProfile = () => {
 				</div>
 			{/if}
 			{#if !isOwn}
-				<div class="flex flex-wrap items-center gap-1">
+				<div class="flex flex-wrap items-center gap-2 border-t border-ink-200 pt-4">
 					{#if session.getAutenticado() && tie}
 						{#if tie.lazo === 'nada'}
-							<span style="color: {tie.estado === 'sigue' ? 'var(--color-brand)' : 'var(--color-ink-600)'}">
-								<IconButton icon="UserPlus" label={busy ? 'Guardando…' : tie.estado === 'sigue' ? 'Siguiendo (tocá para dejar)' : tie.estado === 'pendiente' ? 'Solicitud pendiente (tocá para cancelar)' : 'Seguir'} onclick={toggleFollow} />
+							<span style="color: {tie.estado === 'sigue' ? 'var(--color-brand)' : 'var(--color-ink-900)'}">
+								<IconButton icon="UserPlus" tamano={20} extra={btnReal} label={busy ? 'Guardando…' : tie.estado === 'sigue' ? 'Siguiendo (tocá para dejar)' : tie.estado === 'pendiente' ? 'Solicitud pendiente (tocá para cancelar)' : 'Seguir'} onclick={toggleFollow} />
 							</span>
-							<span style="color: {tie.amistad === 'amigos' || tie.pidenAmistad ? 'var(--color-success)' : 'var(--color-ink-600)'}">
-								<IconButton icon="HandHeart" label={tie.pidenAmistad ? 'Aceptar amistad' : tie.amistad === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Añadir amigo'} onclick={toggleFriend} />
+							<span style="color: {tie.amistad === 'amigos' || tie.pidenAmistad ? 'var(--color-success)' : 'var(--color-ink-900)'}">
+								<IconButton icon="HandHeart" tamano={20} extra={btnReal} label={tie.pidenAmistad ? 'Aceptar amistad' : tie.amistad === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Añadir amigo'} onclick={toggleFriend} />
 							</span>
 						{:else if tie.lazo === 'amigos'}
-							<span style="color: {tie.best !== 'nada' || tie.askBest ? 'var(--color-warning)' : 'var(--color-ink-600)'}">
-								<IconButton icon="BadgeCheck" label={tie.askBest ? 'Aceptar mejores' : tie.best === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Pedir mejores'} onclick={toggleBest} />
+							<span style="color: {tie.best !== 'nada' || tie.askBest ? 'var(--color-warning)' : 'var(--color-ink-900)'}">
+								<IconButton icon="BadgeCheck" tamano={20} extra={btnReal} label={tie.askBest ? 'Aceptar mejores' : tie.best === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Pedir mejores'} onclick={toggleBest} />
 							</span>
 							<span style="color: var(--color-success)">
-								<IconButton icon="HandHeart" label="Amigos (tocá para terminar)" onclick={toggleFriend} />
+								<IconButton icon="HandHeart" tamano={20} extra={btnReal} label="Amigos (tocá para terminar)" onclick={toggleFriend} />
 							</span>
 						{:else if tie.lazo === 'mejores'}
 							<span style="color: var(--color-warning)">
-								<IconButton icon="BadgeCheck" label="Mejores (tocá para bajar a amigos)" onclick={toggleBest} />
+								<IconButton icon="BadgeCheck" tamano={20} extra={btnReal} label="Mejores (tocá para bajar a amigos)" onclick={toggleBest} />
 							</span>
 							<span style="color: var(--color-success)">
-								<IconButton icon="HandHeart" label="Amigos (tocá para terminar)" onclick={toggleFriend} />
+								<IconButton icon="HandHeart" tamano={20} extra={btnReal} label="Amigos (tocá para terminar)" onclick={toggleFriend} />
 							</span>
 						{:else}
 							<span style="color: var(--color-danger)">
-								<IconButton icon="Heart" label="Pareja (tocá para terminar)" onclick={togglePartner} />
+								<IconButton icon="Heart" tamano={20} extra={btnReal} label="Pareja (tocá para terminar)" onclick={togglePartner} />
 							</span>
 						{/if}
 						{#if tie.lazo === 'mejores' || tie.pareja === 'pendiente'}
-							<span style="color: {tie.pareja === 'pendiente' ? 'var(--color-danger)' : 'var(--color-ink-600)'}">
-								<IconButton icon="Heart" label={tie.pareja === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Pedir pareja'} onclick={togglePartner} />
+							<span style="color: {tie.pareja === 'pendiente' ? 'var(--color-danger)' : 'var(--color-ink-900)'}">
+								<IconButton icon="Heart" tamano={20} extra={btnReal} label={tie.pareja === 'pendiente' ? 'Pedido enviado (tocá para cancelar)' : 'Pedir pareja'} onclick={togglePartner} />
 							</span>
 						{/if}
 					{:else}
-						<IconButton icon="UserPlus" label="Seguir" onclick={goProfile} />
+						<span style="color: var(--color-ink-900)">
+							<IconButton icon="UserPlus" tamano={20} extra={btnReal} label="Seguir" onclick={goProfile} />
+						</span>
 					{/if}
-					<Button variant="ghost" onclick={goProfile}>Ver perfil</Button>
-					<IconButton icon="Flag" label="Reportar" onclick={() => (reportOpen = true)} />
+					<Button variant="secondary" size="lg" onclick={goProfile}>Ver perfil</Button>
 				</div>
 			{:else}
-				<div class="flex flex-wrap gap-2">
-					<Button variant="ghost" onclick={goProfile}>Ver perfil</Button>
+				<div class="flex flex-wrap items-center gap-2 border-t border-ink-200 pt-4">
+					<Button variant="secondary" size="lg" onclick={goProfile}>Ver perfil</Button>
 				</div>
 			{/if}
 		</div>
