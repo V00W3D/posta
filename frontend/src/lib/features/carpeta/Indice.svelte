@@ -1,11 +1,11 @@
 <!-- TYPE: Functional
-ROLE: Índice paginado con puntos guía y listas de figuras y tablas.
-RESPONSIBILITY: Listar secciones con destino de página y catálogos numerados automáticamente.
-MAIN OPERATION: Renderizar índice con puntos guía y target-counter para páginas reales.
+ROLE: Índice paginado con jerarquía y listas de figuras y tablas tituladas.
+RESPONSIBILITY: Listar secciones, figuras y tablas; los números de página los inyecta +page.svelte tras paginar.
+MAIN OPERATION: Renderizar entradas con puntos guía y span.doc-pag-num vacío que el JS rellena.
 -->
 <script lang="ts">
 	import type { Seccion } from '$lib/features/carpeta/contenido/tipos';
-	import { mapaNumeracion } from '$lib/features/carpeta/contenido/numeracion';
+	import { leyendaDe, mapaNumeracion } from '$lib/features/carpeta/contenido/numeracion';
 	type Props = {
 		secciones: Seccion[];
 	};
@@ -16,16 +16,20 @@ MAIN OPERATION: Renderizar índice con puntos guía y target-counter para págin
 
 <nav class="doc-indice" aria-label="Índice">
 	<h2>Índice</h2>
-	<ol>
+	<ol class="doc-indice-secciones">
 		{#each secciones as s (s.id)}
 			<li>
-				<a href="#{s.id}"><span>{s.numero}. {s.title}</span><span class="doc-puntos"></span></a>
+				<a href="#{s.id}"
+					><span class="doc-indice-titulo">{s.numero}. {s.title}</span><span class="doc-puntos"></span
+					><span class="doc-pag-num"></span></a
+				>
 				{#if s.subsecciones}
 					<ol>
 						{#each s.subsecciones as sub (sub.id)}
 							<li>
 								<a href="#{sub.id}"
-									><span>{sub.numero} {sub.title}</span><span class="doc-puntos"></span></a
+									><span>{sub.numero} {sub.title}</span><span class="doc-puntos"></span
+									><span class="doc-pag-num"></span></a
 								>
 							</li>
 						{/each}
@@ -38,13 +42,19 @@ MAIN OPERATION: Renderizar índice con puntos guía y target-counter para págin
 		<h3>Lista de figuras</h3>
 		<ol>
 			{#each [...nums.figuras.entries()] as [id, n] (id)}<li>
-					<a href="#{id}">Figura {n}</a>
+					<a href="#{id}"
+						><span>Figura {n} — {leyendaDe(id)}</span><span class="doc-puntos"></span
+						><span class="doc-pag-num"></span></a
+					>
 				</li>{/each}
 		</ol>
 		<h3>Lista de tablas</h3>
 		<ol>
 			{#each [...nums.tablas.entries()] as [id, n] (id)}<li>
-					<a href="#{id}">Tabla {n}</a>
+					<a href="#{id}"
+						><span>Tabla {n} — {leyendaDe(id)}</span><span class="doc-puntos"></span
+						><span class="doc-pag-num"></span></a
+					>
 				</li>{/each}
 		</ol>
 	</div>

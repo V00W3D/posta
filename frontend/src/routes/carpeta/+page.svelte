@@ -39,6 +39,23 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 		if (impresionBloqueada) return;
 		window.print();
 	}
+	// Propósito: números de página del índice sin target-counter (Paged.js no lo
+	// resuelve en este flujo); recorre las hojas una vez y rellena cada entrada.
+	const completarIndice = (destino: Element): void => {
+		const hojas = Array.from(destino.querySelectorAll('.pagedjs_page'));
+		const pageOf = new Map<string, number>();
+		hojas.forEach((hoja, i) => {
+			for (const el of Array.from(hoja.querySelectorAll('[id]'))) {
+				const id = (el as HTMLElement).id;
+				if (id && !pageOf.has(id)) pageOf.set(id, i + 1);
+			}
+		});
+		for (const a of Array.from(destino.querySelectorAll('.doc-indice a[href^="#"]'))) {
+			const id = (a.getAttribute('href') ?? '').slice(1);
+			const slot = a.querySelector('.doc-pag-num');
+			if (slot) slot.textContent = String(pageOf.get(id) ?? '');
+		}
+	};
 	// Propósito: encabezado/pie como texto DOM real por hoja (extraíble por
 	// pdftotext); las cajas @page nativas no sirven: Chromium las ubica fuera
 	// del área de texto y su `content:` no se extrae. La portada (hoja 1) queda limpia.
@@ -97,6 +114,7 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 			// Test en contenido.test.ts compara size + márgenes (no-frágil).
 			await new Previewer().preview(limpio, [{ inline: AT_PAGE_CARPETA }], destino);
 			inyectarEncabezadoPie(destino);
+			completarIndice(destino);
 			paginado = true;
 			document.body.dataset.carpetaLista = 'true';
 		} catch {

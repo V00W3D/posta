@@ -52,6 +52,15 @@ export const labelFigura = (id: string): string => {
 	return `Figura ${n}`;
 }
 
+/** Símbolo exportado `leyendaDe`. */
+export const leyendaDe = (id: string): string => {
+	for (const b of enOrden()) {
+		if ((b.tipo === 'tabla' || b.tipo === 'figura' || b.tipo === 'captura') && b.id === id)
+			return b.leyenda;
+	}
+	throw new Error(`Leyenda inexistente: ${id}`);
+}
+
 /** Resuelve {{tabla:id}} y {{figura:id}} dentro de un texto; lanza si falta el destino. */
 export const resolverTexto = (texto: string): string => {
 	return texto

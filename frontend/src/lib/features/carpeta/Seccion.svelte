@@ -44,7 +44,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			{@const twin = (bloque.columns ?? 1) === 2}
 			{@const half = Math.ceil(bloque.rows.length / 2)}
 			{@const halves = twin ? [bloque.rows.slice(0, half), bloque.rows.slice(half)] : [bloque.rows]}
-			<div class="doc-tabla" class:doc-apaisada={wide} class:doc-columnas={twin}>
+			<div class="doc-tabla" id={bloque.id} class:doc-apaisada={wide} class:doc-columnas={twin}>
 				<p class="doc-tabla-leyenda">Tabla {numTabla(bloque.id)} — {bloque.leyenda}</p>
 				{#each halves as halfRows, mi (mi)}<table>
 				{#if bloque.cabeza.length}<colgroup
@@ -74,14 +74,14 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 				>
 			</table>{/each}
 			</div>
-		{:else if bloque.tipo === 'figura'}<figure aria-labelledby="cap-{bloque.id}">
+		{:else if bloque.tipo === 'figura'}<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
 				{@html FIGURAS[bloque.svg] ?? ''}
 				<figcaption id="cap-{bloque.id}">
 					Figura {numFigura(bloque.id)} — {bloque.leyenda}{#if bloque.fuente}
 						<span class="doc-fuente">Fuente: {bloque.fuente}</span>{/if}
 				</figcaption>
 			</figure>
-		{:else if bloque.tipo === 'captura'}<figure aria-labelledby="cap-{bloque.id}">
+		{:else if bloque.tipo === 'captura'}<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
 				<img
 					src={bloque.src}
 					alt={bloque.leyenda}
