@@ -28,14 +28,14 @@
 	</script>
 
 <SettingsSection titulo="Contraseña">
-	<p class="mt-1 text-body text-ink-600">La cambiás desde <a class="font-bold underline" href="/cuenta">Mi cuenta</a>.</p>
+	<p class="mt-1 text-body text-ink-600">La cambiás desde <a class="font-bold underline" href="/ajustes/datos">Mi cuenta</a>.</p>
 </SettingsSection>
 
 <SettingsSection titulo="Email">
 	<p class="mt-1 text-body font-bold text-ink-900">{contact?.email ?? '…'}</p>
 	<p class="mt-1 text-body text-ink-600">
 		{#if (contact?.email_verificado ?? session.isEmailVerified())}<span class="font-bold text-green-700"><Icon name="Check" /> Verificado</span>{:else}<a class="font-bold underline" href="/verify">Verificar</a>{/if}
-		· <a class="font-bold underline" href="/cuenta">Cambiar</a>
+		· <a class="font-bold underline" href="/ajustes/datos">Cambiar</a>
 	</p>
 </SettingsSection>
 
@@ -44,7 +44,7 @@
 	<p class="mt-1 text-body text-ink-600">
 		{#if contact?.phone && contact.phone_verificado}<span class="font-bold text-green-700"><Icon name="Check" /> Verificado</span>
 			{:else if contact?.phone}<a class="font-bold underline" href="/verify">Verificar</a>{/if}
-		{#if contact?.phone} · {/if}<a class="font-bold underline" href="/cuenta">{(contact?.phone ? 'Cambiar' : 'Agregar')}</a>
+		{#if contact?.phone} · {/if}<a class="font-bold underline" href="/ajustes/datos">{(contact?.phone ? 'Cambiar' : 'Agregar')}</a>
 	</p>
 </SettingsSection>
 

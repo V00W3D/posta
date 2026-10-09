@@ -250,7 +250,8 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores/theme.svelte';
 								aria-label="Cuenta"
 								class="absolute right-0 z-menu mt-2 w-[220px] bg-paper-raised py-1 shadow-md"
 							>
-								<a href="/cuenta" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Perfil</a>
+								<a href={`/user/${session.getUsername()}`} onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Perfil</a>
+								<a href="/ajustes/datos" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Mi cuenta</a>
 								<a href="/grupos" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Mis grupos</a>
 								<a href="/normas.pdf" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Ayuda</a>
 								<button type="button" onclick={switchAccount} class="block w-full px-4 py-2 text-left hover:bg-ink-100">Cambiar cuenta</button>
