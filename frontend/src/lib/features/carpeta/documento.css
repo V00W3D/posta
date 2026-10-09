@@ -116,7 +116,7 @@
 /* Tipografía en pt + control de viudas/huérfanas. */
 .doc-carpeta .doc-portada-titulo {
 	font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-	font-size: 80pt;
+	font-size: 100pt;
 	line-height: 1;
 	font-weight: 700;
 	text-transform: uppercase;
@@ -129,9 +129,11 @@
 }
 .doc-carpeta .doc-portada-sub {
 	font-family: 'Barlow', system-ui, sans-serif;
-	font-size: 12.5pt;
+	font-size: 11pt;
 	font-weight: 500;
-	letter-spacing: 1.5pt;
+	text-transform: uppercase;
+	letter-spacing: 2.5pt;
+	margin-right: -2.5pt;
 	color: var(--doc-tinta-2);
 	margin: 12pt 0 0;
 }
@@ -156,7 +158,7 @@
 	content: '';
 	display: block;
 	width: 56pt;
-	border-top: 1pt solid var(--doc-tinta);
+	border-top: 1.5pt solid #f06001;
 	margin: 0 auto 14pt;
 }
 .doc-carpeta .doc-portada-autor {
@@ -267,13 +269,28 @@
 	font-size: 44pt;
 	font-weight: 600;
 	line-height: 1;
-	color: var(--doc-tinta-2);
+	color: #f06001;
 	margin: 10pt 0 12pt;
 }
 .doc-carpeta .doc-marca-posta {
-	height: 150pt;
+	height: 160pt;
 	width: auto;
 	display: block;
+}
+.doc-carpeta .doc-portada-bloque {
+	position: relative;
+	text-align: center;
+}
+.doc-carpeta .doc-portada-grafo {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 340pt;
+	height: auto;
+	transform: translate(-50%, -52%);
+	color: var(--doc-tinta);
+	opacity: 0.1;
+	pointer-events: none;
 }
 .doc-carpeta .doc-indice {
 	break-after: page;
