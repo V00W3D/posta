@@ -150,15 +150,17 @@
 	text-align: center;
 }
 .doc-carpeta .doc-portada-faja {
-	position: absolute;
-	left: 0;
-	right: 0;
-	bottom: -7mm;
+	align-self: stretch;
 	background: var(--doc-tinta);
+	box-shadow: 0 14mm 0 16mm var(--doc-tinta);
 	color: #fff;
 	text-align: center;
 	padding: 10pt 12pt 12pt;
+	margin: 54mm 0 0;
 	break-inside: avoid;
+}
+.doc-carpeta .doc-portada-faja p {
+	text-align: center;
 }
 .doc-carpeta .doc-portada-faja::before {
 	content: '';
@@ -247,12 +249,12 @@
 .doc-carpeta .doc-portada {
 	page: portada;
 	break-after: page;
-	position: relative;
-	min-height: 250mm;
+	min-height: 254mm;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	padding-top: 18pt;
+	padding-bottom: 0;
 }
 .doc-carpeta .doc-portada::before {
 	content: '';
