@@ -13,7 +13,7 @@
 	 * @description Lista de chats + solicitudes (CI): buscador,
 	 * tabs Chats·Solicitudes y filas con no-leídos. Sin lógica de red.
 	 */
-	interface Props {
+	type Props = {
 		items: Conversacion[];
 		cargando: boolean;
 		fallo: boolean;
@@ -25,7 +25,7 @@
 		onnuevo: () => void;
 		onreintentar: () => void;
 		ontab: (t: 'chats' | 'solicitudes') => void;
-	}
+	};
 	let {
 		items,
 		cargando,
