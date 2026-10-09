@@ -379,9 +379,9 @@
 <svelte:head><title>Mensajes — Posta</title></svelte:head>
 
 <div class="vista-lienzo flex flex-col">
-	<div class="grid min-h-0 flex-1 md:grid-cols-[320px_1fr]">
+	<div class="grid min-h-0 flex-1 md:grid-cols-[1fr_320px]">
 		<!-- CI · bandeja -->
-		<section aria-label="Bandeja" class="flex min-h-0 flex-col border-r border-ink-200 bg-paper-raised" class:hidden={mobileInChat} class:md:flex={true}>
+		<section aria-label="Bandeja" class="flex min-h-0 flex-col border-l-2 border-ink-700 bg-paper-raised md:order-2" class:hidden={mobileInChat} class:md:flex={true}>
 			<Bandeja
 				items={visibles}
 				{loading}
@@ -398,7 +398,7 @@
 		</section>
 
 		<!-- CC · hilo -->
-		<section aria-label="Conversación" class="min-h-0 flex-col bg-paper-raised" class:hidden={!mobileInChat} class:flex={true} class:md:flex={true}>
+		<section aria-label="Conversación" class="min-h-0 flex-col bg-paper-raised md:order-1" class:hidden={!mobileInChat} class:flex={true} class:md:flex={true}>
 			{#if !activa && !para}
 				<div class="flex flex-1 items-center justify-center p-6 text-center text-body text-ink-600">
 					<p>Elegí una conversación.</p>
