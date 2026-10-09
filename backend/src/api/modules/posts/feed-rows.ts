@@ -235,6 +235,27 @@ export const itemsOf = async (postId: string): Promise<Record<string, unknown>[]
 	return rows.map((it) => ({ ...it, data: JSON.parse(it.data) }));
 }
 
+/** Items de varias postas en una sola query, agrupados por id. */
+export const itemsMap = async (ids: string[]): Promise<Record<string, Record<string, unknown>[]>> => {
+	const out: Record<string, Record<string, unknown>[]> = {};
+	for (const id of ids) out[id] = [];
+	if (!ids.length) return out;
+	const rows = await orm()
+		.select({
+			postId: postItems.postId,
+			kind: postItems.kind,
+			label: postItems.label,
+			data: sql<string>`${postItems.data}::TEXT`.as('data'),
+			position: postItems.position
+		})
+		.from(postItems)
+		.where(inArray(postItems.postId, ids))
+		.orderBy(asc(postItems.position));
+	for (const it of rows)
+		(out[it.postId] ??= []).push({ kind: it.kind, label: it.label, data: JSON.parse(it.data) });
+	return out;
+};
+
 /** Símbolo exportado `feedExtras`. */
 export const feedExtras = async (ids: string[]): Promise<Record<string, Record<string, unknown>>> => {
 	const out: Record<string, Record<string, unknown>> = {};

@@ -21,6 +21,7 @@ MAIN OPERATION: Lee ?canal&q&origen de la URL, pagina el feed y preserva el scro
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
+	import MarketCard from './MarketCard.svelte';
 import { shortTitle } from '$lib/contracts/doc';
 	import PostExpandido from './PostExpandido.svelte';
 	import PostForm from '$lib/features/posts/PostForm.svelte';
@@ -365,7 +366,7 @@ import { shortTitle } from '$lib/contracts/doc';
 								<PostExpandido postId={postExpandido} onClose={colapsar} onChange={() => cargarFeed(true)} />
 							</div>
 						{/if}
-						<div class="muro">
+						<div class="muro" class:mercado={fq.canal === 'mercado'}>
 							{#each feed as p (p.id)}
 								<article class="muro-item" data-post-id={p.id}>
 									<button type="button" class="sr-only whitespace-normal break-all" onclick={() => irDetalle(p.id)}>Abrir el post «{shortTitle(p.doc)}»</button>
@@ -373,6 +374,8 @@ import { shortTitle } from '$lib/contracts/doc';
 										<div class="detalle-reserva">
 											<PostExpandido postId={p.id} onClose={colapsar} onChange={() => cargarFeed(true)} />
 										</div>
+									{:else if fq.canal === 'mercado'}
+										<MarketCard post={p} onOpen={(id: string) => irDetalle(id)} />
 									{:else}
 										<FeedCard post={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
 									{/if}
@@ -446,6 +449,17 @@ import { shortTitle } from '$lib/contracts/doc';
 		padding: 24px;
 		max-width: 54rem;
 		margin-inline: auto;
+	}
+	.muro.mercado {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 12px;
+		padding: 12px;
+	}
+	@media (min-width: 768px) {
+		.muro.mercado {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
 	}
 	.muro-item {
 		/* UI-56: ancla estable al expandir sin scrollIntoView (no salta). */

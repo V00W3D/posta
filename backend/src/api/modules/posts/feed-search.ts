@@ -14,7 +14,7 @@ import { postInteractions } from '../../../schema/social.ts';
 import { userAttributes, users } from '../../../schema/auth.ts';
 import { viewerOf } from './guards.ts';
 import { visibleTo, type Viewer } from '../../visibility.ts';
-import { type PostRow, baseFeedRows, normalizeRowExport, vigente, postDetailById, postJson, itemsOf, feedExtras } from './feed-rows.ts';
+import { type PostRow, baseFeedRows, normalizeRowExport, vigente, postDetailById, postJson, itemsOf, itemsMap, feedExtras } from './feed-rows.ts';
 import { SAVED_TYPE, mineReacts, mineResponds, reactCounts, respondCounts, savedSetOf } from './post-react.ts';
 import { enrichSocial, homeOf, recordView } from './post-seen.ts';
 import { blockedWith, mutedIds, blockedBetween } from '../../../api/modules/social/index.ts';
@@ -202,8 +202,9 @@ export const searchPosts = async (
 	}
 	const normalizadas = (rows as Record<string, unknown>[]).map((r) => normalizeRowExport(r));
 	const ids = normalizadas.map((r) => (r as PostRow).id);
-	const [extras, social, guardadasSet] = await Promise.all([
+	const [extras, items, social, guardadasSet] = await Promise.all([
 		feedExtras(ids),
+		itemsMap(ids),
 		enrichSocial(normalizadas as unknown as Parameters<typeof enrichSocial>[0], visor),
 		visor && ids.length ? savedSetOf(visor, ids) : Promise.resolve(new Set<string>())
 	]);
@@ -217,7 +218,7 @@ export const searchPosts = async (
 			const ex = { ...(extras[row.id] ?? {}) };
 			if (visor !== (row as unknown as Record<string, unknown>).author_id) ex.n_guardados = 0;
 			return {
-				...postJson(row),
+				...postJson(row, items[row.id] ?? []),
 				...ex,
 				...(social[row.id] ?? {}),
 				guardada: visor ? guardadasSet.has(row.id) : false
