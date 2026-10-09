@@ -5,7 +5,7 @@ MAIN OPERATION: Renderizar entradas con puntos guía y span.doc-pag-num vacío q
 -->
 <script lang="ts">
 	import type { Seccion } from '$lib/features/carpeta/contenido/tipos';
-	import { leyendaDe, mapaNumeracion } from '$lib/features/carpeta/contenido/numeracion';
+	import { captionOf, mapaNumeracion } from '$lib/features/carpeta/contenido/numeracion';
 	type Props = {
 		secciones: Seccion[];
 	};
@@ -43,7 +43,7 @@ MAIN OPERATION: Renderizar entradas con puntos guía y span.doc-pag-num vacío q
 		<ol>
 			{#each [...nums.figuras.entries()] as [id, n] (id)}<li>
 					<a href="#{id}"
-						><span>Figura {n} — {leyendaDe(id)}</span><span class="doc-puntos"></span
+						><span>Figura {n} — {captionOf(id)}</span><span class="doc-puntos"></span
 						><span class="doc-pag-num"></span></a
 					>
 				</li>{/each}
@@ -52,7 +52,7 @@ MAIN OPERATION: Renderizar entradas con puntos guía y span.doc-pag-num vacío q
 		<ol>
 			{#each [...nums.tablas.entries()] as [id, n] (id)}<li>
 					<a href="#{id}"
-						><span>Tabla {n} — {leyendaDe(id)}</span><span class="doc-puntos"></span
+						><span>Tabla {n} — {captionOf(id)}</span><span class="doc-puntos"></span
 						><span class="doc-pag-num"></span></a
 					>
 				</li>{/each}

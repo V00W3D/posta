@@ -52,8 +52,8 @@ export const labelFigura = (id: string): string => {
 	return `Figura ${n}`;
 }
 
-/** Símbolo exportado `leyendaDe`. */
-export const leyendaDe = (id: string): string => {
+/** Símbolo exportado `captionOf`. */
+export const captionOf = (id: string): string => {
 	for (const b of enOrden()) {
 		if ((b.tipo === 'tabla' || b.tipo === 'figura' || b.tipo === 'captura') && b.id === id)
 			return b.leyenda;
