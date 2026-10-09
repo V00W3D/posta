@@ -1,14 +1,14 @@
 <!--
 TYPE: Functional
 ROLE: Feed UI-07 — tablón AI AC AD / CC CD / BC
-RESPONSIBILITY: Layout del feed: masthead, tabs+orden, tablón masonry 2×360px, columna 320px, fin/flotante y estados
-MAIN OPERATION: Lee ?canal&q&orden&origen de la URL, pagina el feed y preserva el scroll
+RESPONSIBILITY: Layout del feed: masthead, tabs, tablón masonry 2×360px, columna 320px, fin/flotante y estados
+MAIN OPERATION: Lee ?canal&q&origen de la URL, pagina el feed y preserva el scroll
 -->
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component Page
-	 * @description Feed UI-07: AI título+regla, AC Todo·Siguiendo+orden, AD
+	 * @description Feed UI-07: AI título+regla, AC Todo·Siguiendo, AD
 	 * Publicar de cabecera; CC tablón masonry con píldora de nuevas; CD
 	 * Filtros/Zonas/Cajas; BC fin o spinner + flotante ↑; hoja Filtros en
 	 * celular, sugerencias tras la 5.ª, scroll preservado, fotos con
@@ -53,7 +53,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	let autos = $state(0);
 	let pausado = $derived(hayMas && autos >= 3);
 
-	// Propósito: ?canal=&q=&orden=&origen=&autor=&grupo=&desde=&hasta=
+	// Propósito: ?canal=&q=&origen=&autor=&grupo=&desde=&hasta=
 	// &con_foto=&precio_min=&precio_max= filtran en el backend
 	// (buscarPostas); ?publicar=1 abre el modal (botón de la cabecera).
 	let fq = $derived(parseFeedQuery(page.url.searchParams));
@@ -63,10 +63,10 @@ import { shortTitle } from '$lib/contracts/doc';
 	let filterKey = $state('');
 
 	$effect(() => {
-		// Propósito: recarga solo cuando cambian los filtros/orden reales;
+		// Propósito: recarga solo cuando cambian los filtros reales;
 		// ?post= (expandir/colapsar inline, POST-10) no recarga la lista
 		// ni toca el scroll (antes recargaba por identidad nueva del objeto).
-		const key = `${fq.canal}|${fq.q}|${fq.orden}|${fq.origen}|${fq.author}|${fq.group}|${fq.since}|${fq.until}|${fq.withPhoto}|${fq.precioMin}|${fq.precioMax}`;
+		const key = `${fq.canal}|${fq.q}|${fq.origen}|${fq.author}|${fq.group}|${fq.since}|${fq.until}|${fq.withPhoto}|${fq.precioMin}|${fq.precioMax}`;
 		if (key === filterKey) return;
 		filterKey = key;
 		void cargarFeed(true);
@@ -83,7 +83,7 @@ import { shortTitle } from '$lib/contracts/doc';
 		else if (id === 'siguiendo') irFeed({ origen: 'siguiendo' });
 		else irFeed({ canal: id });
 	};
-	// Propósito: cambia filtros/orden preservando el resto de la URL.
+	// Propósito: cambia filtros preservando el resto de la URL.
 	const irFeed = (parche: Record<string, string | undefined>) => {
 		void goto(buildFeedQuery(page.url.searchParams, parche));
 	}
@@ -92,7 +92,6 @@ import { shortTitle } from '$lib/contracts/doc';
 	const limpiarFiltros = () => {
 		irFeed({
 			q: undefined,
-			orden: undefined,
 			autor: undefined,
 			grupo: undefined,
 			desde: undefined,
@@ -127,7 +126,7 @@ import { shortTitle } from '$lib/contracts/doc';
 					await tick();
 					requestAnimationFrame(() => window.scrollTo(0, guardado));
 				} else {
-					// Cambio de filtro/orden: vuelta al inicio de la lista (CA-UI-07-02).
+					// Cambio de filtro: vuelta al inicio de la lista (CA-UI-07-02).
 					window.scrollTo(0, 0);
 				}
 			}
@@ -276,7 +275,6 @@ import { shortTitle } from '$lib/contracts/doc';
 				tabs={[
 					{ id: 'todo', etiqueta: 'Todo' },
 					{ id: 'siguiendo', etiqueta: 'Siguiendo' },
-					{ id: 'global', etiqueta: 'Global' },
 					{ id: 'mercado', etiqueta: 'Mercado' },
 					{ id: 'eventos', etiqueta: 'Eventos' },
 					{ id: 'ayuda', etiqueta: 'Ayuda' },

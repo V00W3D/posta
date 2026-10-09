@@ -37,7 +37,10 @@ export type PostFilters = {
 	/** Precio mínimo/máximo del ítem `precio` (canal mercado). */
 	precioMin?: number | null;
 	precioMax?: number | null;
-	orden?: 'nuevas' | 'vencen-pronto' | 'vencen_pronto';
+	/** Operación de mercado (`compra|venta|permuta|servicio|trabajo`). */
+	operacion?: string | null;
+	/** Lugar del aviso o encuentro (atributo `lugar`, parcial). */
+	lugar?: string | null;
 	guardadasPor?: string | null;
 	origen?: 'siguiendo' | null;
 }
@@ -116,6 +119,14 @@ export const searchPosts = async (
 			);
 		conds.push(sql`EXISTS (SELECT 1 FROM "posta_items" WHERE ${sql.join(rango, sql` AND `)})`);
 	}
+	if (f.operacion?.trim()) {
+		const op = f.operacion.trim().toLowerCase();
+		conds.push(sql`EXISTS (SELECT 1 FROM "posta_items" WHERE "posta_items"."posta_id" = "postas"."id" AND "posta_items"."kind" = 'attribute' AND "posta_items"."data"->>'key' = 'operacion' AND lower("posta_items"."data"->>'value') = ${op})`);
+	}
+	if (f.lugar?.trim()) {
+		const lug = `%${f.lugar.trim()}%`;
+		conds.push(sql`EXISTS (SELECT 1 FROM "posta_items" WHERE "posta_items"."posta_id" = "postas"."id" AND "posta_items"."kind" = 'attribute' AND "posta_items"."data"->>'key' = 'lugar' AND "posta_items"."data"->>'value' ILIKE ${lug})`);
+	}
 	if (f.text) {
 		const q = `%${f.text.trim()}%`;
 		conds.push(
@@ -138,13 +149,9 @@ export const searchPosts = async (
 		) as typeof q;
 	// Filtro por atributo visible del autor: EXISTS sobre user_atributos.
 	const tieneFiltroAtributo = !!(f.atributoKey?.trim());
-	const ordenVencen = f.orden === 'vencen-pronto' || f.orden === 'vencen_pronto';
-	const ordenSql =
-		f.guardadasPor
-			? sql`"posta_interacciones"."created_at" DESC`
-			: ordenVencen
-				? sql`"postas"."expires_at" ASC NULLS LAST, "postas"."created_at" DESC`
-				: sql`"postas"."created_at" DESC`;
+	const ordenSql = f.guardadasPor
+		? sql`"posta_interacciones"."created_at" DESC`
+		: sql`"postas"."created_at" DESC`;
 	const condsFinal = [filtro];
 	if (f.guardadasPor) condsFinal.push(eq(postInteractions.userId, f.guardadasPor));
 	if (tieneFiltroAtributo) {

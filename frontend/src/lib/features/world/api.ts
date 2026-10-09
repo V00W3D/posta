@@ -71,7 +71,7 @@ export type Attribute = {
 }
 /** Cliente de la feature world: feed, guardados y datos propios. */
 export const worldApi = {
-	/** Feed global paginado vía buscarPostas (filtros + orden nuevas|vencen-pronto).
+	/** Feed global paginado vía buscarPostas (filtros; siempre lo más nuevo primero).
 	 *  Sin total en body: hay más mientras el lote venga lleno. */
 	feed: (
 		limit = 20,
@@ -86,7 +86,8 @@ export const worldApi = {
 			hasta?: string;
 			atributo_key?: string;
 			atributo_valor?: string;
-			orden?: 'nuevas' | 'vencen-pronto';
+			operacion?: string;
+			lugar?: string;
 			origen?: 'siguiendo';
 			foto?: boolean;
 			precio_min?: string;

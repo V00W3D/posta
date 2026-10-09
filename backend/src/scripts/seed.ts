@@ -111,19 +111,36 @@ const seedDemoUsers = async (sql: postgres.Sql): Promise<void> => {
 // Posts demo para ver el feed con contenido (decisión del dueño).
 // Opt-in: mismo flag que los usuarios demo. Idempotente por título.
 // Usa Drizzle (nombres en inglés) para no ensuciar el chequeo de idioma.
+type DemoItem = { kind: 'attribute' | 'date'; key: string; value: string };
+type DemoPost = { by: string; canal: string; heading: string; lines: string[]; place: string | null; items: DemoItem[] };
+
+// Posts demo: uno o más por canal para probar tabs y filtros por canal.
+// Opt-in: mismo flag que los usuarios demo. Idempotente por título.
+// Usa Drizzle (nombres en inglés) para no ensuciar el chequeo de idioma.
 const seedDemoPosts = async (): Promise<void> => {
 	if (process.env.SEED_DEMO_USERS !== '1') return;
 	const db = orm();
-	const author = await db.select({ id: users.id }).from(users).where(eq(users.username, 'anonimo')).limit(1);
-	const authorId = author[0]?.id;
-	if (!authorId) return;
-	const demos = [
-		{ canal: 'mercado', heading: 'Demo mercado: bicicleta', lines: ['Bici usada en buen estado, se retira por el centro.'], items: [{ key: 'precio', value: '15000' }, { key: 'moneda', value: 'ARS' }] },
-		{ canal: 'ayuda', heading: 'Demo ayuda: mano con la mudanza', lines: ['Busco dos manos el sábado a la mañana.'], items: [] },
-		{ canal: 'alertas', heading: 'Demo aviso: corte de luz', lines: ['Corte programado en el centro hasta las 18.'], items: [] },
-		{ canal: 'global', heading: 'Demo diálogo: plaza con más árboles', lines: ['¿Plantamos diez árboles en la plaza este otoño?'], items: [] }
+	const ids = await db.select({ id: users.id, username: users.username }).from(users);
+	const byName = new Map(ids.map((u) => [u.username, u.id]));
+	const anonimo = byName.get('anonimo');
+	const admin = byName.get('admin');
+	if (!anonimo || !admin) return;
+	const demos: DemoPost[] = [
+		{ by: 'anonimo', canal: 'global', heading: 'Plaza con más árboles', lines: ['¿Plantamos diez árboles en la plaza este otoño?'], place: null, items: [] },
+		{ by: 'anonimo', canal: 'global', heading: 'Mateada del domingo', lines: ['Traigan mate y reposera, el atardecer se pone largo.'], place: null, items: [] },
+		{ by: 'anonimo', canal: 'mercado', heading: 'Vendo bici usada', lines: ['Bici en buen estado, se retira por el centro.'], place: 'B° Centro', items: [{ kind: 'attribute', key: 'precio', value: '15000' }, { kind: 'attribute', key: 'moneda', value: 'ARS' }, { kind: 'attribute', key: 'operacion', value: 'venta' }] },
+		{ by: 'anonimo', canal: 'mercado', heading: 'Compro libro de historia', lines: ['Busco manual de historia argentina, pago bien.'], place: null, items: [{ kind: 'attribute', key: 'precio', value: '5000' }, { kind: 'attribute', key: 'moneda', value: 'ARS' }, { kind: 'attribute', key: 'operacion', value: 'compra' }] },
+		{ by: 'anonimo', canal: 'mercado', heading: 'Plomero a domicilio', lines: ['Arreglo canillas y destapo caños, presupuesto sin cargo.'], place: 'Toda la zona', items: [{ kind: 'attribute', key: 'precio', value: '8000' }, { kind: 'attribute', key: 'moneda', value: 'ARS' }, { kind: 'attribute', key: 'operacion', value: 'servicio' }] },
+		{ by: 'anonimo', canal: 'eventos', heading: 'Peña del sábado', lines: ['Folclore en vivo y empanadas, entrada libre.'], place: 'Club Central', items: [{ kind: 'date', key: 'fecha', value: 'Sábado 20 h' }, { kind: 'attribute', key: 'lugar', value: 'Club Central' }] },
+		{ by: 'anonimo', canal: 'eventos', heading: 'Feria del barrio', lines: ['Puestos de comida desde las 10, música a las 16.'], place: 'Plaza principal', items: [{ kind: 'date', key: 'fecha', value: 'Domingo 10 h' }, { kind: 'attribute', key: 'lugar', value: 'Plaza principal' }] },
+		{ by: 'anonimo', canal: 'ayuda', heading: 'Mano con la mudanza', lines: ['Busco dos manos el sábado a la mañana.'], place: null, items: [] },
+		{ by: 'anonimo', canal: 'ayuda', heading: '¿Alguien tiene escalera?', lines: ['Necesito una escalera alta por una tarde.'], place: null, items: [] },
+		{ by: 'anonimo', canal: 'alertas', heading: 'Corte de luz programado', lines: ['Corte en el centro hasta las 18.'], place: 'B° Centro', items: [{ kind: 'attribute', key: 'lugar', value: 'B° Centro' }] },
+		{ by: 'anonimo', canal: 'alertas', heading: 'Perro perdido', lines: ['Se perdió Roco cerca de la plaza, tiene collar rojo.'], place: 'Plaza principal', items: [{ kind: 'attribute', key: 'lugar', value: 'Plaza principal' }] },
+		{ by: 'admin', canal: 'sistema', heading: 'Mantenimiento del domingo', lines: ['La red pausa el domingo de 2 a 4 de la mañana.'], place: null, items: [] }
 	];
 	for (const d of demos) {
+		const authorId = d.by === 'admin' ? admin : anonimo;
 		const doc = [
 			{ id: 'a1', type: 'heading', data: { text: d.heading } },
 			{ id: 'a2', type: 'text', data: { spans: d.lines.map((text) => ({ text })) } }
@@ -132,14 +149,15 @@ const seedDemoPosts = async (): Promise<void> => {
 		const match = rows.find((r) => JSON.stringify(r.doc).includes(d.heading));
 		let postId = match?.id;
 		if (!postId) {
-			const ins = await db.insert(posts).values({ authorId, canal: d.canal, doc: sql`${JSON.stringify(doc)}::JSONB` }).returning({ id: posts.id });
+			const ins = await db.insert(posts).values({ authorId, canal: d.canal, place: d.place, doc: sql`${JSON.stringify(doc)}::JSONB` }).returning({ id: posts.id });
 			postId = ins[0]?.id;
 			if (!postId) continue;
 		}
 		// Idempotencia total: se regeneran los renglones (position arranca en 1).
 		await db.delete(postItems).where(eq(postItems.postId, postId));
 		for (const [i, it] of d.items.entries()) {
-			await db.insert(postItems).values({ postId, kind: 'attribute', label: it.key, data: { key: it.key, value: it.value }, position: i + 1 });
+			const data = it.kind === 'date' ? { key: it.key, start: it.value } : { key: it.key, value: it.value };
+			await db.insert(postItems).values({ postId, kind: it.kind, label: it.key, data, position: i + 1 });
 		}
 	}
 }

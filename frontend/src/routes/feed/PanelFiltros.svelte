@@ -1,12 +1,13 @@
 <!--
 TYPE: Functional
 ROLE: Panel lateral de filtros del feed (UI-07).
-RESPONSIBILITY: Borrador local de todos los filtros; se aplica con un solo botón.
+RESPONSIBILITY: Borrador local de los filtros del canal activo; cada canal
+  tiene su propio conjunto. Se aplica con un solo botón.
 MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 -->
 <script lang="ts">
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import type { FeedQuery } from './filtros';
+	import { OPERACIONES, type FeedQuery } from './filtros';
 
 	type Props = {
 		query: FeedQuery;
@@ -20,7 +21,6 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 
 	// Propósito: borrador local; se aplica con Aplicar, no por tecla.
 	let draftQ = $state(query.q);
-	let draftSort = $state(query.orden);
 	let draftAuthor = $state(query.author);
 	let draftGroup = $state(query.group);
 	let draftSince = $state(query.since);
@@ -28,9 +28,10 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 	let draftWithPhoto = $state(query.withPhoto);
 	let draftPriceMin = $state(query.precioMin);
 	let draftPriceMax = $state(query.precioMax);
+	let draftDeal = $state(query.operacion);
+	let draftPlace = $state(query.lugar);
 	$effect(() => {
 		draftQ = query.q;
-		draftSort = query.orden;
 		draftAuthor = query.author;
 		draftGroup = query.group;
 		draftSince = query.since;
@@ -38,6 +39,8 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 		draftWithPhoto = query.withPhoto;
 		draftPriceMin = query.precioMin;
 		draftPriceMax = query.precioMax;
+		draftDeal = query.operacion;
+		draftPlace = query.lugar;
 	});
 
 	const sinArroba = (v: string) => v.trim().replace(/^@+/, '');
@@ -46,20 +49,22 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 		e.preventDefault();
 		onPatch({
 			q: draftQ.trim() || undefined,
-			orden: draftSort === 'nuevas' ? undefined : draftSort,
 			autor: sinArroba(draftAuthor) || undefined,
 			grupo: sinArroba(draftGroup) || undefined,
 			desde: draftSince || undefined,
 			hasta: draftUntil || undefined,
 			foto: draftWithPhoto ? '1' : undefined,
 			precio_min: draftPriceMin.trim() || undefined,
-			precio_max: draftPriceMax.trim() || undefined
+			precio_max: draftPriceMax.trim() || undefined,
+			operacion: draftDeal || undefined,
+			lugar: draftPlace.trim() || undefined
 		});
 	};
 
 	const inputCls =
 		'min-h-[44px] w-full rounded-none border-2 border-ink-300 bg-paper px-3 py-1 text-body text-ink-900 placeholder:text-ink-500 focus:border-brand focus:outline-none';
 	const labelCls = 'text-caption font-bold tracking-wide text-ink-600 uppercase';
+	const canal = query.canal;
 </script>
 
 <aside
@@ -93,81 +98,29 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 				class="mt-2 {inputCls}"
 			/>
 		</div>
-		<fieldset class="mt-4">
-			<legend class={labelCls}>Orden</legend>
-			<div class="mt-2 flex gap-2">
-				<label
-					class="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center border-2 px-3 {draftSort ===
-					'nuevas'
-						? 'border-brand bg-brand/10 font-semibold'
-						: 'border-ink-300 bg-paper'}"
-				>
-					<input
-						type="radio"
-						name="filtro-orden"
-						class="sr-only"
-						checked={draftSort === 'nuevas'}
-						onchange={() => (draftSort = 'nuevas')}
-					/>
-					Recientes
-				</label>
-				<label
-					class="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center border-2 px-3 {draftSort ===
-					'vencen-pronto'
-						? 'border-brand bg-brand/10 font-semibold'
-						: 'border-ink-300 bg-paper'}"
-				>
-					<input
-						type="radio"
-						name="filtro-orden"
-						class="sr-only"
-						checked={draftSort === 'vencen-pronto'}
-						onchange={() => (draftSort = 'vencen-pronto')}
-					/>
-					Vencen pronto
-				</label>
-			</div>
-		</fieldset>
-		<div class="mt-4">
-			<label for="filtro-autor" class={labelCls}>De la persona</label>
-			<input
-				id="filtro-autor"
-				type="text"
-				bind:value={draftAuthor}
-				placeholder="@usuario"
-				autocomplete="off"
-				class="mt-2 {inputCls}"
-			/>
-		</div>
-		<div class="mt-4">
-			<label for="filtro-grupo" class={labelCls}>Del grupo</label>
-			<input
-				id="filtro-grupo"
-				type="text"
-				bind:value={draftGroup}
-				placeholder="@slug-del-grupo"
-				autocomplete="off"
-				class="mt-2 {inputCls}"
-			/>
-		</div>
-		<fieldset class="mt-4">
-			<legend class={labelCls}>Fecha</legend>
-			<div class="mt-2 flex gap-2">
-				<label class="min-w-0 flex-1">
-					<span class="sr-only">Desde</span>
-					<input type="date" bind:value={draftSince} max={draftUntil || undefined} class={inputCls} />
-				</label>
-				<label class="min-w-0 flex-1">
-					<span class="sr-only">Hasta</span>
-					<input type="date" bind:value={draftUntil} min={draftSince || undefined} class={inputCls} />
-				</label>
-			</div>
-		</fieldset>
-		<label class="mt-4 flex min-h-[44px] cursor-pointer items-center gap-3">
-			<input type="checkbox" bind:checked={draftWithPhoto} class="h-5 w-5 accent-[var(--color-brand)]" />
-			<span class="text-body font-semibold text-ink-900">Solo con fotos</span>
-		</label>
-		{#if query.canal === 'mercado'}
+		{#if canal === 'mercado'}
+			<fieldset class="mt-4">
+				<legend class={labelCls}>Operación</legend>
+				<div class="mt-2 flex flex-col gap-2">
+					{#each [{ id: '', label: 'Todas' }, ...OPERACIONES.map((op) => ({ id: op, label: op[0]!.toUpperCase() + op.slice(1) }))] as op (op.label)}
+						{@const active = draftDeal === op.id}
+						<label
+							class="flex min-h-[44px] cursor-pointer items-center gap-3 border-2 px-3 {active
+								? 'border-brand bg-brand/10 font-semibold'
+								: 'border-ink-300 bg-paper'}"
+						>
+							<input
+								type="radio"
+								name="filtro-operacion"
+								class="sr-only"
+								checked={active}
+								onchange={() => (draftDeal = op.id)}
+							/>
+							{op.label}
+						</label>
+					{/each}
+				</div>
+			</fieldset>
 			<fieldset class="mt-4">
 				<legend class={labelCls}>Precio</legend>
 				<div class="mt-2 flex items-center gap-2">
@@ -196,6 +149,111 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 					</label>
 				</div>
 			</fieldset>
+			<div class="mt-4">
+				<label for="filtro-autor" class={labelCls}>De la persona</label>
+				<input
+					id="filtro-autor"
+					type="text"
+					bind:value={draftAuthor}
+					placeholder="@usuario"
+					autocomplete="off"
+					class="mt-2 {inputCls}"
+				/>
+			</div>
+		{:else if canal === 'eventos' || canal === 'alertas'}
+			<div class="mt-4">
+				<label for="filtro-lugar" class={labelCls}>Lugar</label>
+				<input
+					id="filtro-lugar"
+					type="text"
+					bind:value={draftPlace}
+					placeholder="¿Dónde?"
+					autocomplete="off"
+					class="mt-2 {inputCls}"
+				/>
+			</div>
+			{#if canal === 'eventos'}
+				<div class="mt-4">
+					<label for="filtro-grupo" class={labelCls}>Del grupo</label>
+					<input
+						id="filtro-grupo"
+						type="text"
+						bind:value={draftGroup}
+						placeholder="@slug-del-grupo"
+						autocomplete="off"
+						class="mt-2 {inputCls}"
+					/>
+				</div>
+			{/if}
+			<fieldset class="mt-4">
+				<legend class={labelCls}>Fecha</legend>
+				<div class="mt-2 flex gap-2">
+					<label class="min-w-0 flex-1">
+						<span class="sr-only">Desde</span>
+						<input type="date" bind:value={draftSince} max={draftUntil || undefined} class={inputCls} />
+					</label>
+					<label class="min-w-0 flex-1">
+						<span class="sr-only">Hasta</span>
+						<input type="date" bind:value={draftUntil} min={draftSince || undefined} class={inputCls} />
+					</label>
+				</div>
+			</fieldset>
+		{:else if canal === 'ayuda'}
+			<div class="mt-4">
+				<label for="filtro-autor" class={labelCls}>De la persona</label>
+				<input
+					id="filtro-autor"
+					type="text"
+					bind:value={draftAuthor}
+					placeholder="@usuario"
+					autocomplete="off"
+					class="mt-2 {inputCls}"
+				/>
+			</div>
+			<label class="mt-4 flex min-h-[44px] cursor-pointer items-center gap-3">
+				<input type="checkbox" bind:checked={draftWithPhoto} class="h-5 w-5 accent-[var(--color-brand)]" />
+				<span class="text-body font-semibold text-ink-900">Solo con fotos</span>
+			</label>
+		{:else if canal !== 'sistema'}
+			<div class="mt-4">
+				<label for="filtro-autor" class={labelCls}>De la persona</label>
+				<input
+					id="filtro-autor"
+					type="text"
+					bind:value={draftAuthor}
+					placeholder="@usuario"
+					autocomplete="off"
+					class="mt-2 {inputCls}"
+				/>
+			</div>
+			<div class="mt-4">
+				<label for="filtro-grupo" class={labelCls}>Del grupo</label>
+				<input
+					id="filtro-grupo"
+					type="text"
+					bind:value={draftGroup}
+					placeholder="@slug-del-grupo"
+					autocomplete="off"
+					class="mt-2 {inputCls}"
+				/>
+			</div>
+			<fieldset class="mt-4">
+				<legend class={labelCls}>Fecha</legend>
+				<div class="mt-2 flex gap-2">
+					<label class="min-w-0 flex-1">
+						<span class="sr-only">Desde</span>
+						<input type="date" bind:value={draftSince} max={draftUntil || undefined} class={inputCls} />
+					</label>
+					<label class="min-w-0 flex-1">
+						<span class="sr-only">Hasta</span>
+						<input type="date" bind:value={draftUntil} min={draftSince || undefined} class={inputCls} />
+					</label>
+				</div>
+			</fieldset>
+			<label class="mt-4 flex min-h-[44px] cursor-pointer items-center gap-3">
+				<input type="checkbox" bind:checked={draftWithPhoto} class="h-5 w-5 accent-[var(--color-brand)]" />
+				<span class="text-body font-semibold text-ink-900">Solo con fotos</span>
+			</label>
 		{/if}
 		<button
 			type="submit"

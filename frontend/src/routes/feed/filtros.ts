@@ -1,17 +1,19 @@
 // TYPE: Functional
-// ROLE: Lógica pura de filtros/orden del feed UI-07 (URL + derivados).
-// RESPONSIBILITY: Parsear y construir la query del feed y sus derivados.
-// MAIN OPERATION: parseFeedQuery + buildFeedQuery + contarFiltros.
+// ROLE: Lógica pura de filtros del feed UI-07 (URL + derivados).
+// RESPONSIBILITY: Parsear y construir la query del feed (?canal&q&origen&...) y sus derivados.
+// MAIN OPERATION: parseFeedQuery + buildFeedQuery + contarFiltros + toApiFilters.
 
-/** Canales del muro (CANAL-01). */
+/** Canales del muro (CANAL-01). `global` es el canal de Todo: no tiene tab propia. */
 export const VALID_CANALES = ['global', 'mercado', 'eventos', 'ayuda', 'alertas', 'sistema'] as const;
 export type Canal = (typeof VALID_CANALES)[number];
+
+/** Operaciones del canal mercado. */
+export const OPERACIONES = ['compra', 'venta', 'permuta', 'servicio', 'trabajo'] as const;
 
 /** Query del feed UI-07. `canal` y `origen` viven en las tabs; el resto en el panel. */
 export type FeedQuery = {
 	canal: Canal | null;
 	q: string;
-	orden: 'nuevas' | 'vencen-pronto';
 	origen: 'todo' | 'siguiendo';
 	author: string;
 	group: string;
@@ -20,21 +22,20 @@ export type FeedQuery = {
 	withPhoto: boolean;
 	precioMin: string;
 	precioMax: string;
+	operacion: string;
+	lugar: string;
 };
 
-export const VALID_ORDERS = ['nuevas', 'vencen-pronto'] as const;
-
-/** Propósito: leer la URL (?canal=&q=&orden=&origen=&autor=&grupo=&desde=&hasta=&foto=&precio_min=&precio_max=). */
+/** Propósito: leer la URL (?canal=&q=&origen=&autor=&grupo=&desde=&hasta=&foto=&precio_min=&precio_max=&operacion=&lugar=). */
 export const parseFeedQuery = (params: URLSearchParams): FeedQuery => {
 	const raw = params.get('canal')?.trim() ?? '';
 	const canal: Canal | null = (VALID_CANALES as readonly string[]).includes(raw)
 		? (raw as Canal)
 		: null;
-	const sortParam = params.get('orden');
+	const rawOp = params.get('operacion')?.trim().toLowerCase() ?? '';
 	return {
 		canal,
 		q: params.get('q')?.trim() ?? '',
-		orden: sortParam === 'vencen-pronto' ? 'vencen-pronto' : 'nuevas',
 		origen: params.get('origen') === 'siguiendo' ? 'siguiendo' : 'todo',
 		author: params.get('autor')?.trim() ?? '',
 		group: params.get('grupo')?.trim() ?? '',
@@ -42,7 +43,9 @@ export const parseFeedQuery = (params: URLSearchParams): FeedQuery => {
 		until: params.get('hasta')?.trim() ?? '',
 		withPhoto: ['1', 'true', 'si', 'sí'].includes((params.get('foto') ?? '').toLowerCase()),
 		precioMin: params.get('precio_min')?.trim() ?? '',
-		precioMax: params.get('precio_max')?.trim() ?? ''
+		precioMax: params.get('precio_max')?.trim() ?? '',
+		operacion: (OPERACIONES as readonly string[]).includes(rawOp) ? rawOp : '',
+		lugar: params.get('lugar')?.trim() ?? ''
 	};
 };
 
@@ -56,11 +59,9 @@ export const buildFeedQuery = (
 		if (value) query.set(key, value);
 		else query.delete(key);
 	}
-	// Legado: nunca escribir `cat`, `categoria`, `prop` ni `zona`, solo `canal`.
-	query.delete('cat');
-	query.delete('categoria');
-	query.delete('prop');
-	query.delete('zona');
+	// Legado: nunca escribir `cat`, `categoria`, `prop`, `zona`, `orden` ni
+	// `vencen-pronto`: las publicaciones no caducan y el muro es Recientes.
+	for (const legacy of ['cat', 'categoria', 'prop', 'zona', 'orden', 'vencen-pronto']) query.delete(legacy);
 	const queryString = query.toString();
 	return queryString ? `/feed?${queryString}` : '/feed';
 };
@@ -69,20 +70,21 @@ export const buildFeedQuery = (
 export const contarFiltros = (query: FeedQuery): number => {
 	return (
 		(query.q ? 1 : 0) +
-		(query.orden !== 'nuevas' ? 1 : 0) +
 		(query.author ? 1 : 0) +
 		(query.group ? 1 : 0) +
 		(query.since ? 1 : 0) +
 		(query.until ? 1 : 0) +
 		(query.withPhoto ? 1 : 0) +
 		(query.precioMin ? 1 : 0) +
-		(query.precioMax ? 1 : 0)
+		(query.precioMax ? 1 : 0) +
+		(query.operacion ? 1 : 0) +
+		(query.lugar ? 1 : 0)
 	);
 };
 
 /** Propósito: mapea la query de la URL a los filtros del cliente del feed. */
 export const toApiFilters = (fq: FeedQuery): Record<string, string | boolean> => {
-	const out: Record<string, string | boolean> = { orden: fq.orden };
+	const out: Record<string, string | boolean> = {};
 	if (fq.canal) out['canal'] = fq.canal;
 	if (fq.q) out['q'] = fq.q;
 	if (fq.origen === 'siguiendo') out['origen'] = 'siguiendo';
@@ -93,6 +95,8 @@ export const toApiFilters = (fq: FeedQuery): Record<string, string | boolean> =>
 	if (fq.withPhoto) out['foto'] = true;
 	if (fq.precioMin) out['precio_min'] = fq.precioMin;
 	if (fq.precioMax) out['precio_max'] = fq.precioMax;
+	if (fq.operacion) out['operacion'] = fq.operacion;
+	if (fq.lugar) out['lugar'] = fq.lugar;
 	return out;
 };
 
