@@ -72,7 +72,7 @@ MAIN OPERATION: GET detalle + lista de mensajes; 404 honesto si no existe.
 		margin-bottom: 0.75rem;
 	}
 	.cuerpo {
-		font-size: 1.05rem;
+		font-size: 1rem;
 		line-height: 1.6;
 		white-space: pre-wrap;
 		margin-bottom: 1.5rem;

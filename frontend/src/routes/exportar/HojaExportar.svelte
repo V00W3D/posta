@@ -55,7 +55,7 @@ MAIN OPERATION: Slot de contenido + window.print(); sin chrome de app.
 		margin-bottom: 1.5rem;
 	}
 	.hoja h1 {
-		font-size: 1.4rem;
+		font-size: 21px;
 		line-height: 1.25;
 		margin: 0.25rem 0;
 	}
