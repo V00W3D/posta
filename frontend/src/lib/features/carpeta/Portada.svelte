@@ -15,16 +15,15 @@ MAIN OPERATION: Componer bloques de carrera arriba, marcas UTN+Posta al centro y
 </script>
 
 <section class="doc-portada" aria-label="Portada">
+	<img
+		class="doc-marca-utn"
+		src={facultyMark}
+		alt="UTN Facultad Regional Tucumán"
+		decoding="async"
+	/>
 	<p class="doc-portada-carrera">{portada.carrera}</p>
 	<p class="doc-portada-tutores">Tutores: {portada.tutor}</p>
 	<div class="doc-portada-marcas">
-		<img
-			class="doc-marca-utn"
-			src={facultyMark}
-			alt="UTN Facultad Regional Tucumán"
-			decoding="async"
-		/>
-		<span class="doc-portada-mas" aria-hidden="true">+</span>
 		<img
 			class="doc-marca-posta"
 			src={projectMark}
@@ -65,7 +64,7 @@ MAIN OPERATION: Componer bloques de carrera arriba, marcas UTN+Posta al centro y
 		<h1 class="doc-portada-titulo">{portada.proyecto}</h1>
 		<p class="doc-portada-sub">Red social de publicaciones estructuradas</p>
 	</div>
-	<div class="doc-portada-firma">
+	<div class="doc-portada-faja">
 		<p class="doc-portada-autor">{portada.autor}</p>
 		<p class="doc-portada-datos">Legajo {portada.legajo} · DNI {portada.dni}</p>
 	</div>

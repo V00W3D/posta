@@ -116,7 +116,7 @@
 /* Tipografía en pt + control de viudas/huérfanas. */
 .doc-carpeta .doc-portada-titulo {
 	font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-	font-size: 100pt;
+	font-size: 104pt;
 	line-height: 1;
 	font-weight: 700;
 	text-transform: uppercase;
@@ -146,32 +146,39 @@
 .doc-carpeta .doc-portada-tutores {
 	font-size: 10.5pt;
 	color: var(--doc-tinta-2);
-	margin: 6pt 0 38pt;
+	margin: 6pt 0 26pt;
 	text-align: center;
 }
-.doc-carpeta .doc-portada-firma {
-	margin-top: auto;
+.doc-carpeta .doc-portada-faja {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -7mm;
+	background: var(--doc-tinta);
+	color: #fff;
 	text-align: center;
-	padding-bottom: 20pt;
+	padding: 10pt 12pt 12pt;
+	break-inside: avoid;
 }
-.doc-carpeta .doc-portada-firma::before {
+.doc-carpeta .doc-portada-faja::before {
 	content: '';
 	display: block;
 	width: 56pt;
 	border-top: 1.5pt solid #f06001;
-	margin: 0 auto 14pt;
+	margin: 0 auto 12pt;
 }
 .doc-carpeta .doc-portada-autor {
 	font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 	font-size: 17pt;
 	font-weight: 600;
 	letter-spacing: 1pt;
-	color: var(--doc-tinta);
+	color: #fff;
 	margin: 0;
 }
 .doc-carpeta .doc-portada-datos {
 	font-size: 10.5pt;
-	color: var(--doc-tinta-2);
+	color: #fff;
+	opacity: 0.75;
 	margin: 4pt 0 0;
 }
 .doc-carpeta h1 {
@@ -240,7 +247,8 @@
 .doc-carpeta .doc-portada {
 	page: portada;
 	break-after: page;
-	min-height: 240mm;
+	position: relative;
+	min-height: 250mm;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -251,7 +259,7 @@
 	display: block;
 	width: 100%;
 	border-top: 2pt solid var(--doc-tinta);
-	margin-bottom: 30pt;
+	margin-bottom: 22pt;
 }
 .doc-carpeta .doc-portada-marcas {
 	display: flex;
@@ -260,20 +268,13 @@
 	margin-top: 10pt;
 }
 .doc-carpeta .doc-marca-utn {
-	height: 40pt;
+	height: 56pt;
 	width: auto;
 	display: block;
-}
-.doc-carpeta .doc-portada-mas {
-	font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-	font-size: 44pt;
-	font-weight: 600;
-	line-height: 1;
-	color: #f06001;
-	margin: 10pt 0 12pt;
+	margin-bottom: 12pt;
 }
 .doc-carpeta .doc-marca-posta {
-	height: 160pt;
+	height: 120pt;
 	width: auto;
 	display: block;
 }
