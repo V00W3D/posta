@@ -523,29 +523,36 @@
 .doc-carpeta .doc-indice-secciones > li > a .doc-indice-titulo {
 	font-weight: 600;
 }
-.doc-carpeta .doc-indice-secciones ol a {
+.doc-carpeta .doc-indice-secciones > li > a {
 	font-size: 10.5pt;
 }
-.doc-carpeta .doc-indice-secciones ol .doc-pag-num {
+.doc-carpeta .doc-indice-secciones > li > a .doc-pag-num {
 	font-size: 10.5pt;
+}
+.doc-carpeta .doc-indice-secciones ol a {
+	font-size: 9.5pt;
+}
+.doc-carpeta .doc-indice-secciones ol .doc-pag-num {
+	font-size: 9.5pt;
+}
+.doc-carpeta .doc-listas h3 {
+	font-size: 10.5pt;
+	text-transform: uppercase;
+	letter-spacing: 1.5pt;
+	margin: 14pt 0 5pt;
 }
 .doc-carpeta .doc-indice .doc-puntos {
 	flex: 1;
 	border-bottom: 1.5pt dotted var(--doc-filete);
 	transform: translateY(-3pt);
 }
-.doc-carpeta .doc-indice-listas h3 {
-	font-size: 10.5pt;
-	text-transform: uppercase;
-	letter-spacing: 1.5pt;
-	margin: 18pt 0 6pt;
-	padding-top: 8pt;
-	border-top: 0.5pt solid var(--doc-filete);
-}
-.doc-carpeta .doc-indice-listas li {
-	font-size: 10pt;
+.doc-carpeta .doc-listas li {
+	font-size: 9.5pt;
 	line-height: 1.45;
-	margin-bottom: 5pt;
+	margin-bottom: 4pt;
+}
+.doc-carpeta .doc-listas li .doc-pag-num {
+	font-size: 9.5pt;
 }
 
 /* Barra no-print y aviso. */

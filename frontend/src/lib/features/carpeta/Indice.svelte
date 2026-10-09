@@ -11,6 +11,8 @@ MAIN OPERATION: Renderizar entradas con puntos guía y span.doc-pag-num vacío q
 	};
 	let { secciones }: Props = $props();
 	const nums = $derived(mapaNumeracion());
+	const figs = $derived([...nums.figuras.entries()]);
+	const tabs = $derived([...nums.tablas.entries()]);
 	// Propósito: navegación con numeración automática; falla si faltan ids.
 </script>
 
@@ -38,24 +40,29 @@ MAIN OPERATION: Renderizar entradas con puntos guía y span.doc-pag-num vacío q
 			</li>
 		{/each}
 	</ol>
-	<div class="doc-indice-listas">
-		<h3>Lista de figuras</h3>
-		<ol>
-			{#each [...nums.figuras.entries()] as [id, n] (id)}<li>
-					<a href="#{id}"
-						><span>Figura {n} — {captionOf(id)}</span><span class="doc-puntos"></span
-						><span class="doc-pag-num"></span></a
-					>
-				</li>{/each}
-		</ol>
-		<h3>Lista de tablas</h3>
-		<ol>
-			{#each [...nums.tablas.entries()] as [id, n] (id)}<li>
-					<a href="#{id}"
-						><span>Tabla {n} — {captionOf(id)}</span><span class="doc-puntos"></span
-						><span class="doc-pag-num"></span></a
-					>
-				</li>{/each}
-		</ol>
-	</div>
+</nav>
+<nav class="doc-indice doc-listas" aria-label="Lista de figuras y tablas">
+	<h2>Lista de figuras y tablas</h2>
+	<h3>Figuras</h3>
+	<ol>
+		{#each figs as [fid, fn] (fid)}
+			<li>
+				<a href="#{fid}"
+					><span>Figura {fn} — {captionOf(fid)}</span><span class="doc-puntos"></span
+					><span class="doc-pag-num"></span></a
+				>
+			</li>
+		{/each}
+	</ol>
+	<h3>Tablas</h3>
+	<ol>
+		{#each tabs as [tid, tn] (tid)}
+			<li>
+				<a href="#{tid}"
+					><span>Tabla {tn} — {captionOf(tid)}</span><span class="doc-puntos"></span
+					><span class="doc-pag-num"></span></a
+				>
+			</li>
+		{/each}
+	</ol>
 </nav>
