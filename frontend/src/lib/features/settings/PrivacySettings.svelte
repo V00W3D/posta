@@ -155,9 +155,6 @@
 			{#if error}<p role="alert" class="text-body text-danger">{error}</p>{/if}
 			{#if busy}<p class="text-caption text-ink-600" role="status">Guardando…</p>{/if}
 		</div>
-		<div class="mt-4">
-			<a class="font-bold underline" href="/bloqueados">Ver bloqueados y silenciados</a>
-		</div>
 	{:else if error}
 		<p role="alert" class="mt-1 text-body text-danger">{error}</p>
 	{/if}

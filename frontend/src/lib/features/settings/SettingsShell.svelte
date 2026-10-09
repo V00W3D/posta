@@ -158,10 +158,10 @@
 						<p class="mt-1 text-body text-ink-600">Contraseña, email, teléfono y verificación, todo junto en <a class="font-bold underline" href="/cuenta">Mi cuenta</a>.</p>
 					</SettingsSection>
 				{:else}
-					<SettingsSection titulo="Zona de peligro">
+					<SettingsSection titulo="Zona de peligro" danger>
 						<ul class="mt-2 flex flex-col gap-2 text-body">
-							<li><a class="font-bold underline" href="/sesiones">Cerrar todas las sesiones</a> — pide confirmación.</li>
-							<li><a class="font-bold underline" href="/cuenta">Dar de baja mi cuenta</a> — te explica los 30 días y te pide tu contraseña y «BAJA».</li>
+							<li><a class="font-bold text-danger underline" href="/sesiones">Cerrar todas las sesiones</a> — pide confirmación.</li>
+							<li><a class="font-bold text-danger underline" href="/cuenta">Dar de baja mi cuenta</a> — te explica los 30 días y te pide tu contraseña y «BAJA».</li>
 						</ul>
 					</SettingsSection>
 				{/if}
@@ -170,9 +170,9 @@
 
 		<!-- CD: ayuda 280px, oculta bajo 1280 -->
 		<aside class="hidden w-[280px] shrink-0 border border-ink-300 bg-paper-raised p-4 min-[1280px]:block" aria-label="Ayuda">
-			<h2 class="font-display text-base font-bold text-ink-900">{ayuda.titulo}</h2>
+			<h2 class="flex items-center gap-2 font-display text-base font-bold text-ink-900"><Icon name="Info" /> {ayuda.titulo}</h2>
 			<p class="mt-1 text-body text-ink-600">{ayuda.texto}</p>
-			<a class="mt-2 inline-block font-bold underline" href={helpHref}>{ayuda.enlaceTexto}</a>
+			<a class="mt-3 inline-flex h-10 items-center justify-center gap-2 bg-brand px-4 font-bold text-white shadow-sm hover:bg-brand-hover" href={helpHref}>{ayuda.enlaceTexto}</a>
 		</aside>
 	</div>
 

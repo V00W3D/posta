@@ -5,6 +5,7 @@
 	 * texto (3 pasos) y densidad; lo segundo persiste por cuenta en atributos.
 	 */
 	import { browser } from '$app/environment';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Switch from '$lib/design-system/primitives/Switch.svelte';
 	import SettingsSection from '$lib/design-system/primitives/SettingsSection.svelte';
 	import { session } from '$lib/stores/session.svelte';
@@ -19,6 +20,21 @@
 		type CardText,
 		type CardDensity
 	} from '$lib/features/settings/apariencia';
+
+	const THEME_OPTIONS = [
+		{ value: 'claro', label: 'Claro' },
+		{ value: 'oscuro', label: 'Oscuro' },
+		{ value: 'auto', label: 'Automático' }
+	] as const;
+	const TEXT_OPTIONS = [
+		{ value: 'chico', label: 'Chico' },
+		{ value: 'normal', label: 'Normal' },
+		{ value: 'grande', label: 'Grande' }
+	] as const;
+	const DENSITY_OPTIONS = [
+		{ value: 'comoda', label: 'Cómoda' },
+		{ value: 'compacta', label: 'Compacta' }
+	] as const;
 
 	let reducir = $state(false);
 	let text = $state<CardText>(APPEARANCE_DEFAULT.text);
@@ -105,22 +121,38 @@
 </script>
 
 <SettingsSection titulo="Apariencia">
-	<fieldset class="mt-3 flex flex-col gap-2 text-body">
+	<fieldset class="mt-3 text-body">
 		<legend class="font-bold">Tema</legend>
-		<label class="flex min-h-[44px] items-center gap-2"><input type="radio" name="tema" value="claro" bind:group={themeState.current} />Claro</label>
-		<label class="flex min-h-[44px] items-center gap-2"><input type="radio" name="tema" value="oscuro" bind:group={themeState.current} />Oscuro</label>
-		<label class="flex min-h-[44px] items-center gap-2"><input type="radio" name="tema" value="auto" bind:group={themeState.current} />Automático</label>
+		<div class="mt-2 grid grid-cols-3 gap-2">
+			{#each THEME_OPTIONS as opt (opt.value)}
+				<label class="flex min-h-[44px] cursor-pointer items-center justify-center gap-1 border px-2 text-center font-bold {themeState.current === opt.value ? 'border-brand bg-brand-soft text-ink-900' : 'border-ink-300 bg-paper text-ink-700'}">
+					<input type="radio" name="tema" value={opt.value} bind:group={themeState.current} class="sr-only" />
+					{#if themeState.current === opt.value}<Icon name="Check" />{/if}{opt.label}
+				</label>
+			{/each}
+		</div>
 	</fieldset>
-	<fieldset class="mt-3 flex flex-col gap-2 text-body">
+	<fieldset class="mt-3 text-body">
 		<legend class="font-bold">Tamaño de texto</legend>
-		<label class="flex min-h-[44px] items-center gap-2"><input type="radio" name="text" value="chico" bind:group={text} onchange={saveAppearance} />Chico</label>
-		<label class="flex min-h-[44px] items-center gap-2"><input type="radio" name="text" value="normal" bind:group={text} onchange={saveAppearance} />Normal</label>
-		<label class="flex min-h-[44px] items-center gap-2"><input type="radio" name="text" value="grande" bind:group={text} onchange={saveAppearance} />Grande</label>
+		<div class="mt-2 grid grid-cols-3 gap-2">
+			{#each TEXT_OPTIONS as opt (opt.value)}
+				<label class="flex min-h-[44px] cursor-pointer items-center justify-center gap-1 border px-2 text-center font-bold {text === opt.value ? 'border-brand bg-brand-soft text-ink-900' : 'border-ink-300 bg-paper text-ink-700'}">
+					<input type="radio" name="text" value={opt.value} bind:group={text} onchange={saveAppearance} class="sr-only" />
+					{#if text === opt.value}<Icon name="Check" />{/if}{opt.label}
+				</label>
+			{/each}
+		</div>
 	</fieldset>
-	<fieldset class="mt-3 flex flex-col gap-2 text-body">
+	<fieldset class="mt-3 text-body">
 		<legend class="font-bold">Densidad</legend>
-		<label class="flex min-h-[44px] items-center gap-2"><input type="radio" name="density" value="comoda" bind:group={density} onchange={saveAppearance} />Cómoda</label>
-		<label class="flex min-h-[44px] items-center gap-2"><input type="radio" name="density" value="compacta" bind:group={density} onchange={saveAppearance} />Compacta</label>
+		<div class="mt-2 grid grid-cols-2 gap-2">
+			{#each DENSITY_OPTIONS as opt (opt.value)}
+				<label class="flex min-h-[44px] cursor-pointer items-center justify-center gap-1 border px-2 text-center font-bold {density === opt.value ? 'border-brand bg-brand-soft text-ink-900' : 'border-ink-300 bg-paper text-ink-700'}">
+					<input type="radio" name="density" value={opt.value} bind:group={density} onchange={saveAppearance} class="sr-only" />
+					{#if density === opt.value}<Icon name="Check" />{/if}{opt.label}
+				</label>
+			{/each}
+		</div>
 	</fieldset>
 	<div class="mt-3">
 		<Switch bind:checked={reducir} label="Reducir movimiento" />
