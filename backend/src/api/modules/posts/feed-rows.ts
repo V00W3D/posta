@@ -221,19 +221,8 @@ export const postJson = (r: PostRow, items: unknown[] = []): Record<string, unkn
 
 
 /** Items de una posta ordenados por posición, con data parseada. */
-export const itemsOf = async (postId: string): Promise<Record<string, unknown>[]> => {
-	const rows = await orm()
-		.select({
-			kind: postItems.kind,
-			label: postItems.label,
-			data: sql<string>`${postItems.data}::TEXT`.as('data'),
-			position: postItems.position
-		})
-		.from(postItems)
-		.where(eq(postItems.postId, postId))
-		.orderBy(asc(postItems.position));
-	return rows.map((it) => ({ ...it, data: JSON.parse(it.data) }));
-}
+export const itemsOf = async (postId: string): Promise<Record<string, unknown>[]> =>
+	(await itemsMap([postId]))[postId] ?? [];
 
 /** Items de varias postas en una sola query, agrupados por id. */
 export const itemsMap = async (ids: string[]): Promise<Record<string, Record<string, unknown>[]>> => {
