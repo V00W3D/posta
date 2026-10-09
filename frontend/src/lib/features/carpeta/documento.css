@@ -116,12 +116,12 @@
 /* Tipografía en pt + control de viudas/huérfanas. */
 .doc-carpeta .doc-portada-titulo {
 	font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-	font-size: 66pt;
+	font-size: 80pt;
 	line-height: 1;
 	font-weight: 700;
 	text-transform: uppercase;
-	letter-spacing: 12pt;
-	margin-right: -12pt;
+	letter-spacing: 14pt;
+	margin-right: -14pt;
 	color: var(--doc-tinta);
 	margin-top: 14pt;
 	margin-bottom: 0;
@@ -133,7 +133,7 @@
 	font-weight: 500;
 	letter-spacing: 1.5pt;
 	color: var(--doc-tinta-2);
-	margin: 10pt 0 0;
+	margin: 12pt 0 0;
 }
 .doc-carpeta .doc-portada-carrera {
 	font-size: 10.5pt;
@@ -144,7 +144,7 @@
 .doc-carpeta .doc-portada-tutores {
 	font-size: 10.5pt;
 	color: var(--doc-tinta-2);
-	margin: 6pt 0 30pt;
+	margin: 6pt 0 38pt;
 	text-align: center;
 }
 .doc-carpeta .doc-portada-firma {
@@ -244,11 +244,18 @@
 	align-items: center;
 	padding-top: 18pt;
 }
+.doc-carpeta .doc-portada::before {
+	content: '';
+	display: block;
+	width: 100%;
+	border-top: 2pt solid var(--doc-tinta);
+	margin-bottom: 30pt;
+}
 .doc-carpeta .doc-portada-marcas {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	margin-top: 6pt;
+	margin-top: 10pt;
 }
 .doc-carpeta .doc-marca-utn {
 	height: 40pt;
