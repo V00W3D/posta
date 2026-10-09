@@ -1258,6 +1258,7 @@ frontend/src/routes/account-recovery/reset/+page.svelte {markup}|texto
 frontend/src/routes/admin/+page.svelte <script>|Cargar
 frontend/src/routes/admin/+page.svelte <script>|fecha
 frontend/src/routes/admin/+page.svelte {markup}|fecha
+frontend/src/routes/admin/+page.svelte {markup}|texto
 frontend/src/routes/admin/logica.ts|Accion
 frontend/src/routes/admin/logica.ts|Cargar
 frontend/src/routes/admin/logica.ts|FILTROS
@@ -1610,6 +1611,13 @@ frontend/src/routes/mensajes/+page.svelte {markup}|solicitud
 frontend/src/routes/mensajes/+page.svelte {markup}|texto
 frontend/src/routes/mensajes/+page.svelte {markup}|ultimo
 frontend/src/routes/mensajes/+page.svelte {markup}|visibles
+frontend/src/routes/mensajes/Bandeja.svelte <script>|Conversacion
+frontend/src/routes/mensajes/Bandeja.svelte <script>|Solicitudes
+frontend/src/routes/mensajes/Bandeja.svelte {markup}|Solicitudes
+frontend/src/routes/mensajes/Bandeja.svelte {markup}|etiqueta
+frontend/src/routes/mensajes/Bandeja.svelte {markup}|foto
+frontend/src/routes/mensajes/Bandeja.svelte {markup}|solicitud
+frontend/src/routes/mensajes/Bandeja.svelte {markup}|ultimo
 frontend/src/routes/notificaciones/+page.svelte <script>|Avisos
 frontend/src/routes/notificaciones/+page.svelte <script>|Cargando
 frontend/src/routes/notificaciones/+page.svelte <script>|Estado
@@ -1759,4 +1767,3 @@ frontend/src/routes/verify/+page.svelte {markup}|destino
 frontend/src/routes/verify/+page.svelte {markup}|pedir
 frontend/src/routes/verify/+page.svelte {markup}|salir
 frontend/src/routes/verify/verificacion.ts|De
-frontend/src/routes/admin/+page.svelte {markup}|texto

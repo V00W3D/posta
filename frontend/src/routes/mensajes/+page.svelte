@@ -384,12 +384,12 @@
 		<section aria-label="Bandeja" class="flex min-h-0 flex-col border-r border-ink-200 bg-paper-raised" class:hidden={mobileInChat} class:md:flex={true}>
 			<Bandeja
 				items={visibles}
-				cargando={loading}
+				loading
 				fallo={falloCarga}
 				{tab}
 				{nSolicitudes}
-				{activa}
-				bind:textoBusqueda
+				active={activa}
+				bind:searchText={textoBusqueda}
 				onabrir={abrir}
 				onnuevo={() => (nuevoAbierto = true)}
 				onreintentar={() => loadInbox()}

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
-	import type { Conversacion } from '$lib/features/messages/api';
+	import type { Conversacion as Conversation } from '$lib/features/messages/api';
 	import { shortTime } from '$lib/features/messages/chat';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
+	import ViewState from '$lib/design-system/primitives/ViewState.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 
@@ -14,13 +14,13 @@
 	 * tabs Chats·Solicitudes y filas con no-leídos. Sin lógica de red.
 	 */
 	type Props = {
-		items: Conversacion[];
-		cargando: boolean;
+		items: Conversation[];
+		loading: boolean;
 		fallo: boolean;
 		tab: 'chats' | 'solicitudes';
 		nSolicitudes: number;
-		activa: string | null;
-		textoBusqueda?: string;
+		active: string | null;
+		searchText?: string;
 		onabrir: (id: string) => void;
 		onnuevo: () => void;
 		onreintentar: () => void;
@@ -28,12 +28,12 @@
 	};
 	let {
 		items,
-		cargando,
+		loading,
 		fallo,
 		tab,
 		nSolicitudes,
-		activa,
-		textoBusqueda = $bindable(''),
+		active,
+		searchText = $bindable(''),
 		onabrir,
 		onnuevo,
 		onreintentar,
@@ -47,7 +47,7 @@
 </div>
 <div class="border-b border-ink-200 px-3 py-2">
 	<label class="sr-only" for="buscar-chats">Buscar chats</label>
-	<input id="buscar-chats" type="search" placeholder="Buscar…" bind:value={textoBusqueda} class="w-full border border-ink-200 bg-paper px-2 py-1 text-body" />
+	<input id="buscar-chats" type="search" placeholder="Buscar…" bind:value={searchText} class="w-full border border-ink-200 bg-paper px-2 py-1 text-body" />
 	<Tabs
 		tabs={[
 			{ id: 'chats', etiqueta: 'Chats' },
@@ -58,8 +58,8 @@
 	/>
 </div>
 <div class="min-h-0 flex-1 overflow-y-auto">
-	<EstadoVista
-		cargando={cargando}
+	<ViewState
+		cargando={loading}
 		error={fallo ? caida('cargar la bandeja.') : null}
 		vacio={items.length === 0}
 		titleVacio={tab === 'solicitudes' ? 'Sin solicitudes' : 'Todavía no hablaste con nadie.'}
@@ -73,9 +73,9 @@
 						type="button"
 						onclick={() => onabrir(c.conversacion_id)}
 						aria-label={`Chat con ${c.con?.username ?? '¿?'}`}
-						aria-current={activa === c.conversacion_id}
+						aria-current={active === c.conversacion_id}
 						class="flex h-[72px] w-full items-center gap-2 border-b border-ink-100 px-3 text-left hover:bg-paper"
-						class:bg-brand-soft={activa === c.conversacion_id}
+						class:bg-brand-soft={active === c.conversacion_id}
 					>
 						<Avatar username={c.con?.username ?? '?'} fotoUrl={c.con?.foto_url} tamano={40} />
 						<span class="min-w-0 flex-1">
@@ -94,5 +94,5 @@
 				</li>
 			{/each}
 		</ul>
-	</EstadoVista>
+	</ViewState>
 </div>
