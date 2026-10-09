@@ -464,6 +464,9 @@ import { shortTitle } from '$lib/contracts/doc';
 	.muro-item {
 		/* UI-56: ancla estable al expandir sin scrollIntoView (no salta). */
 		scroll-margin-top: 16px;
+		/* Virtualización barata: el navegador salta layout/paint fuera de pantalla. */
+		content-visibility: auto;
+		contain-intrinsic-size: auto 420px;
 		/* Estres 320: el item no impone min-content a la columna;
 		   la tarjeta rompe adentro en vez de ensanchar la página. */
 		min-width: 0;
