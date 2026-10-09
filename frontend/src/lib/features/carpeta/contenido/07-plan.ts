@@ -23,7 +23,7 @@ export const SECCION_PLAN: Seccion = {
 				[
 					'1. Modelo y base',
 					'16–17/09/2026',
-					'Schema PostgreSQL: tablas, seed y migraciones Drizzle',
+					'Esquema de base de datos: tablas, seed y migraciones',
 					'20*'
 				],
 				[
@@ -35,7 +35,7 @@ export const SECCION_PLAN: Seccion = {
 				[
 					'3. Cliente web',
 					'16–18/09/2026',
-					'Cartelera, publicación, filtros, estados',
+					'Red, publicación, filtros, estados',
 					'25*'
 				],
 				[

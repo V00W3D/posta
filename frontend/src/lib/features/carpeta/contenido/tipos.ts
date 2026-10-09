@@ -46,6 +46,8 @@ export type Seccion = {
 export type Portada = {
 	proyecto: string;
 	autor: string;
+	legajo: string;
+	dni: string;
 	carrera: string;
 	institucion: string;
 	tutor: string;

@@ -2,6 +2,10 @@
 
 import type { Seccion } from './tipos';
 import { GLOSARIO } from './glosario';
+import { TECNOLOGIAS_EN_USO, TECNOLOGIAS_PREVISTAS } from './tecnologias';
+import type { Tecnologia } from './tecnologias';
+
+const rowTec = (t: Tecnologia) => [t.nombre, t.version, t.licencia, t.rol];
 
 /** Símbolo exportado `SECCION_ANEXOS`. */
 export const SECCION_ANEXOS: Seccion = {
@@ -296,7 +300,7 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'captura',
 					id: 'fig-captura-cartelera-claro',
 					src: '/capturas/cartelera-claro.png',
-					leyenda: 'Cartelera con datos (claro) — publicaciones y filtros por canal.',
+					leyenda: 'Red con datos (claro) — publicaciones y filtros por canal.',
 					fuente: 'Captura 1440 px, tema claro.'
 				},
 				{
@@ -367,6 +371,37 @@ export const SECCION_ANEXOS: Seccion = {
 						['Despliegue, seed y documentación', 'Terminado'],
 						['Defensa oral', 'En curso']
 					]
+				}
+			]
+		},
+		{
+			id: 'anexo-tecnologias',
+			numero: 'I',
+			title: 'Tecnologías: versiones y licencias',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'Las tecnologías solo se detallan en este anexo: cada fila indica versión tomada de package.json, licencia y rol.'
+				},
+				{
+					tipo: 'tabla',
+					id: 'tecnologias-en-uso',
+					cabeza: ['Tecnología', 'Versión', 'Licencia', 'Rol'],
+					leyenda: 'Tecnologías en uso.',
+					rows: TECNOLOGIAS_EN_USO.map(rowTec)
+				},
+				{
+					tipo: 'tabla',
+					id: 'tecnologias-previstas',
+					cabeza: ['Tecnología', 'Versión', 'Licencia', 'Rol previsto'],
+					leyenda: 'Tecnologías previstas (trabajo futuro).',
+					rows: TECNOLOGIAS_PREVISTAS.map(rowTec)
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'Las previstas figuran como previstas porque no hay código ni dependencia de ellas en el repo.'
 				}
 			]
 		}

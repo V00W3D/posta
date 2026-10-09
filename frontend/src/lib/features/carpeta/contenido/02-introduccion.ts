@@ -25,7 +25,7 @@ export const SECCION_INTRODUCCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Construir una cartelera hiperlocal verificada funcional, con API, cliente y base de datos propios.'
+				'Construir una red social funcional, con API, cliente y base de datos propios.'
 		},
 		{
 			tipo: 'subtitulo',
@@ -37,7 +37,7 @@ export const SECCION_INTRODUCCION: Seccion = {
 				'OE-01: Exponer una API REST con registro, login, logout y CRUD de publicaciones con control de autoría (verificado en la sección 8).',
 				'OE-02: Zona aproximada declarada por quien publica (país y provincia de lista curada, sin GPS ni IP) con filtro por zona (verificado en la sección 8).',
 				'OE-03: Servir un catálogo único de seis canales fijos consumido por el cliente sin duplicar datos.',
-				'OE-04: Entregar un cliente web como SPA estática preparada para empaquetado (Tauri previsto, sin src-tauri/ en el repo), con cartelera filtrable, publicación y estados de carga, error y vacío.',
+				'OE-04: Entregar un cliente web como SPA estática preparada para empaquetado (previsto, sin código de empaquetado en el repo), con red filtrable, publicación y estados de carga, error y vacío.',
 				'OE-05: Sostener verificación automatizada (tests, tipos y lint) en verde sobre cada cambio.'
 			]
 		}

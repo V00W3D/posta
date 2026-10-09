@@ -2,13 +2,6 @@
 
 import type { Seccion } from './tipos';
 import { METRICAS } from './metricas';
-import { TECNOLOGIAS_EN_USO, TECNOLOGIAS_PREVISTAS } from './tecnologias';
-
-const filaTech = (t: (typeof TECNOLOGIAS_EN_USO)[number]) => [
-	{ texto: t.nombre, icono: t.icono },
-	t.version,
-	t.rol
-];
 
 /** Símbolo exportado `SECCION_METODOLOGIA`. */
 export const SECCION_METODOLOGIA: Seccion = {
@@ -36,28 +29,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Cada elección se justifica frente a su alternativa en la tabla. Versiones tomadas de package.json; estado real verificado en disco (Tauri y la transcripción local de voz figuran como previstas porque no hay src-tauri/ ni dependencia de voz en el repo).'
-				},
-				{
-					tipo: 'tabla',
-					id: 'tecnologias-en-uso',
-					cabeza: ['Tecnología', 'Versión', 'Rol en Posta'],
-					leyenda: 'Tecnologías en uso.',
-					rows: TECNOLOGIAS_EN_USO.filter(
-						(t) => t.id !== 'git' && t.id !== 'bun' && t.id !== 'prettier'
-					).map(filaTech)
-				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'Síntesis: el stack combina correctitud (TypeScript en ambos lados, validación con Valibot en cliente y servidor) con costo operativo nulo (todo abierto, PostgreSQL local, datos OSM sin API keys). Frente a alternativas generalistas (JWT, frameworks con virtual DOM, mapas pagos), se eligió en cada caso la herramienta que deja el mecanismo visible y auditable.'
-				},
-				{
-					tipo: 'tabla',
-					id: 'tecnologias-previstas',
-					cabeza: ['Tecnología', 'Versión', 'Rol previsto'],
-					leyenda: 'Tecnologías previstas (trabajo futuro).',
-					rows: TECNOLOGIAS_PREVISTAS.map(filaTech)
+						'Las tecnologías usadas y previstas, con versión, licencia y rol, se listan únicamente en el Anexo I.'
 				}
 			]
 		},

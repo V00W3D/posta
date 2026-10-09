@@ -12,7 +12,7 @@ export const SECCION_REFERENCIAS: Seccion = {
 		{
 			tipo: 'lista',
 			items: [
-				`Hono Contributors. (2026). Hono (v4.13.9). https://hono.dev. (Consulta: [COMPLETAR: fecha de consulta]).`,
+				`Hono Contributors. (2026). Hono (v4.13.12). https://hono.dev. (Consulta: [COMPLETAR: fecha de consulta]).`,
 				`Biryukov, A., et al. (2021). RFC 9106: Argon2 memory-hard function. IRTF. https://datatracker.ietf.org/doc/html/rfc9106. (Consulta: 19/09/2026).`,
 				`Drizzle Team. (2026). Drizzle ORM (v0.45.3). https://orm.drizzle.team. (Consulta: [COMPLETAR: fecha de consulta]).`,
 				`Mercado Libre, Inc. (2026). About MELI: ecosistema de comercio en 18 países. https://investor.mercadolibre.com/about-meli. (Consulta: 19/09/2026).`,

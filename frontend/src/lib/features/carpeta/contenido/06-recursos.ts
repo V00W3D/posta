@@ -13,8 +13,8 @@ export const SECCION_RECURSOS: Seccion = {
 			tipo: 'lista',
 			items: [
 				'Humanos: autor (diseño, backend, frontend, documentación y verificación) con revisiones registradas. Se declara el uso de un asistente de IA para codificación, siempre bajo dirección y verificación del autor.',
-				'Materiales: PC de desarrollo con Bun y PostgreSQL local.',
-				'Software: todo el stack es abierto y sin costo de licencias (TypeScript, PostgreSQL, SvelteKit, Tailwind, datos OSM). Costo declarado: cero, porque no se contrató ni licenció nada.'
+				'Materiales: PC de desarrollo con base de datos local.',
+				'Software: todo el stack es abierto y sin costo de licencias (ver Anexo I). Costo declarado: cero, porque no se contrató ni licenció nada.'
 			]
 		},
 		{

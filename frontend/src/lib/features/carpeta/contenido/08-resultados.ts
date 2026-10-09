@@ -21,7 +21,7 @@ export const SECCION_RESULTADOS: Seccion = {
 			rows: [
 				[
 					'OE-01 API con auth y CRUD',
-					`${METRICAS.endpoints} endpoints Hono (auth, postas, admin, salud, OpenAPI)`,
+					`${METRICAS.endpoints} endpoints (auth, postas, admin, salud, OpenAPI)`,
 					'Cumplido'
 				],
 				[
@@ -36,7 +36,7 @@ export const SECCION_RESULTADOS: Seccion = {
 				],
 				[
 					'OE-04 Cliente instalable',
-					'SPA estática lista para Tauri; empaquetado pendiente',
+					'SPA estática lista para empaquetar; empaquetado pendiente',
 					'Parcial'
 				],
 				[

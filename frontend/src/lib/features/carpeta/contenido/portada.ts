@@ -8,8 +8,10 @@ import type { Portada } from './tipos';
 
 /** Símbolo exportado `PORTADA`. */
 export const PORTADA: Portada = {
-	proyecto: 'Posta — Cartelera hiperlocal verificada',
-	autor: 'Navarro, Victor Leandro — Legajo 61550',
+	proyecto: 'Posta',
+	autor: 'Navarro, Victor Leandro',
+	legajo: '61550',
+	dni: '47356699',
 	carrera: 'Tecnicatura Universitaria en Programación (TUP) — Plan 2024',
 	institucion: 'UTN · Facultad Regional Tucumán (FRT)',
 	tutor: 'Ing. Nadia Petrelli — Prof. Raúl Politi',

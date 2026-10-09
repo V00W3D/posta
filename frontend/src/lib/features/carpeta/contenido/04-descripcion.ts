@@ -66,7 +66,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 					items: [
 						'CU-01 Registrarse e iniciar sesión.',
 						'CU-02 Publicar una publicación con canal y ubicación verificada.',
-						'CU-03 Buscar y filtrar la cartelera.',
+						'CU-03 Buscar y filtrar la red.',
 						'CU-04 Resolver una publicación (propia o por reclamo).',
 						'CU-05 Dar de baja una publicación propia.',
 						'CU-06 Filtrar el mercado por zona (país o provincia).'
@@ -132,7 +132,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 							'Alta, lectura (lista + detalle), edición, resolución, baja',
 							'Cumple'
 						],
-						['Persistencia real', 'PostgreSQL con 33 tablas', 'Cumple'],
+						['Persistencia real', 'Base de datos con 33 tablas', 'Cumple'],
 						['95 hs reloj', 'Estimación declarada en sección 7', 'En curso'],
 						['3 seguimientos', 'Turnos por pps.tfi.tup@frt.utn.edu.ar', 'Pendiente']
 					]
@@ -147,7 +147,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El sistema se compone de tres contenedores reales —SPA SvelteKit, API Hono (Bun) y PostgreSQL— y dos previstos —empaquetado instalable y transcripción local de voz— punteados en la figura. Cada contenedor responde la pregunta de dónde se ejecuta cada responsabilidad.'
+						'El sistema se compone de tres contenedores reales —cliente web, API y base de datos— y dos previstos —empaquetado instalable y transcripción local de voz— punteados en la figura. Cada contenedor responde la pregunta de dónde se ejecuta cada responsabilidad.'
 				},
 				{
 					tipo: 'figura',
@@ -166,7 +166,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El backend se organiza por módulos con una sola dirección de dependencias: rutas (qué expone cada endpoint: método, ruta y acceso), controladores, servicios (la lógica de cada operación) y base de datos vía Drizzle con esquema tipado. La validación con Valibot es común y los endpoints no contienen ceremonia.'
+						'El backend se organiza por módulos con una sola dirección de dependencias: rutas (qué expone cada endpoint: método, ruta y acceso), controladores, servicios (la lógica de cada operación) y base de datos vía esquema tipado. La validación es común y los endpoints no contienen ceremonia.'
 				},
 				{
 					tipo: 'figura',
@@ -223,7 +223,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Posta es una red social hiperlocal con cartelera, dicha sin vueltas: publica postas (lo que vende, busca, encontró o quiere avisar) con canal de un catálogo único de seis fijos, zona aproximada declarada en el mercado (país y provincia, sin GPS ni IP) y un ciclo de vida con resolución. Treinta y tres tablas en cinco dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (plantillas, postas, posta_items, mensajes —tabla única por contexto—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social y grupos (grupos, grupo_miembros, vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion) y soporte (rate_contadores, idem_claves y auditoria). Sin tablas de borradores ni endpoints de borradores o voz. Sin vistas, funciones ni triggers en el backend actual. Borrado lógico en lugar de físico; la sesión es un único token opaco en cookie HttpOnly con rotación cada 15 minutos y detección de robo (el reuso fuera de la gracia revoca la familia entera). El diccionario completo y el DER están en el Anexo C.'
+						'Posta es una red social, dicha sin vueltas: publica postas (lo que vende, busca, encontró o quiere avisar) con canal de un catálogo único de seis fijos, zona aproximada declarada en el mercado (país y provincia, sin GPS ni IP) y un ciclo de vida con resolución. Treinta y tres tablas en cinco dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (plantillas, postas, posta_items, mensajes —tabla única por contexto—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social y grupos (grupos, grupo_miembros, vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion) y soporte (rate_contadores, idem_claves y auditoria). Sin tablas de borradores ni endpoints de borradores o voz. Sin vistas, funciones ni triggers en el backend actual. Borrado lógico en lugar de físico; la sesión es un único token opaco en cookie HttpOnly con rotación cada 15 minutos y detección de robo (el reuso fuera de la gracia revoca la familia entera). El diccionario completo y el DER están en el Anexo C.'
 				}
 			]
 		}
