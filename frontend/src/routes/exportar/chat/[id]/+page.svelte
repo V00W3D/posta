@@ -12,13 +12,13 @@ MAIN OPERATION: GET chat (50/200 mensajes); 404 honesto si no existe o no es pro
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import { mensajesApi, type MensajeDirecto } from '$lib/features/messages/api';
 	import { session } from '$lib/stores/session.svelte';
-	import { cardDate } from '$lib/utils/format';
+	import { cardDate, coverDate } from '$lib/utils/format';
 
 	const id = $derived(page.params.id ?? '');
 	let peer = $state('');
 	let replies: MensajeDirecto[] = $state([]);
 	let status: 'cargando' | 'lista' | 'falta' | 'fallo' = $state('cargando');
-	const today = new Date().toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+	const today = coverDate();
 	const yo = session.getUserId();
 
 	onMount(async () => {

@@ -14,13 +14,13 @@ MAIN OPERATION: GET detalle + lista de mensajes; 404 honesto si no existe.
 	import type { Post, PostMessage, PostItem } from '$lib/domain/post';
 	import { shortTitle, extractText } from '$lib/contracts/doc';
 	import { precioMoneda } from '$lib/domain/post';
-	import { cardDate } from '$lib/utils/format';
+	import { cardDate, coverDate } from '$lib/utils/format';
 
 	const id = $derived(page.params.id ?? '');
 	let post: Post | null = $state(null);
 	let replies: PostMessage[] = $state([]);
 	let status: 'cargando' | 'lista' | 'falta' | 'fallo' = $state('cargando');
-	const today = new Date().toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+	const today = coverDate();
 
 	const priceOf = (items: PostItem[] | undefined): string | null => {
 		if (!items?.length) return null;

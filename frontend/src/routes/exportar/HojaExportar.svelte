@@ -22,7 +22,7 @@ MAIN OPERATION: Slot de contenido + window.print(); sin chrome de app.
 </script>
 
 <article class="hoja">
-	<header class="hoja-cab">
+	<div class="hoja-cab">
 		<div>
 			<p class="hoja-marca">Posta · copia de lectura</p>
 			<h1>{title}</h1>
@@ -31,11 +31,11 @@ MAIN OPERATION: Slot de contenido + window.print(); sin chrome de app.
 		<div class="no-imprimir">
 			<Button variant="brand" size="sm" onclick={() => window.print()}>Imprimir / PDF</Button>
 		</div>
-	</header>
+	</div>
 	{@render children()}
-	<footer class="hoja-pie">
+	<div class="hoja-pie">
 		<p>Copia personal de lectura. Verificá el contenido vigente en la app: puede haber cambiado.</p>
-	</footer>
+	</div>
 </article>
 
 <style>
