@@ -26,11 +26,6 @@ export const caida = (action: string): string => {
 }
 /** Error inesperado con tono sobrio: sin tecnicismos, con voseo. */
 export const ERROR_INESPERADO = 'No pudimos hacer eso. Reintentá.';
-/** Código de verificación que no coincide. */
-export const ERROR_CODE_INVALID = 'Código inválido';
-/** Textos de cuenta: confirmaciones de baja. */
-export const ERROR_DELETE_PASSWORD = 'Escribí tu contraseña para confirmar la baja';
-export const ERROR_DELETE_CONFIRM = 'Escribí BAJA en mayúsculas para confirmar';
 /** Textos de sesiones. */
 export const ERROR_SESSION_CURRENT = 'Esa es tu sesión actual. Usá Cerrar sesión para salir.';
 /** No se pudieron cerrar. */

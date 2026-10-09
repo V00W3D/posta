@@ -4,7 +4,7 @@
 	 * @description Own blocked and muted lists with undo and toast.
 	 * Rendered inside ajustes/bloqueados; /bloqueados redirects there.
 	 */
-	import { worldApi } from '$lib/features/world/api';
+	import { worldApi } from '$lib/features/world';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';

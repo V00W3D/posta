@@ -5,7 +5,7 @@
 	 * inline pencil editing. Rendered inside ajustes/datos; /cuenta redirects.
 	 */
 	import { goto } from '$app/navigation';
-	import { accountApi } from '$lib/features/auth/api';
+	import { accountApi } from '$lib/features/auth';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
