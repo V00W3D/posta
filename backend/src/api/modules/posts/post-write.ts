@@ -45,7 +45,7 @@ export const createPostRow = async (
 		throw new HTTPException(400, { message: 'Datos inválidos: categoria: la categoría es obligatoria', cause: { field: 'categoria' } });
 	const doc = raw.doc;
 	if (!hasContent(doc) && audioUrls(doc).length === 0)
-		throw new HTTPException(400, { message: 'Datos inválidos: doc: la posta está vacía', cause: { field: 'doc' } });
+		throw new HTTPException(400, { message: 'Datos inválidos: doc: la publicación está vacía', cause: { field: 'doc' } });
 	const tag = raw.tag?.trim() || null;
 	const regla = raw.regla_resolucion?.trim() || 'expira';
 	if (!['consenso', 'claim', 'expira', 'fija'].includes(regla)) {
@@ -141,7 +141,7 @@ export const createPostRow = async (
 	});
 	const row = ins[0];
 	if (!row) throw new HTTPException(500, { message: 'Error interno del servidor' });
-	log.info(JSON.stringify({ evento: 'posta creada', ...{ postId: (row as { id: string }).id } }));
+	log.info(JSON.stringify({ evento: 'publicaciÃ³n creada', ...{ postId: (row as { id: string }).id } }));
 	// MED-01: cada foto con id propio se marca usada (INFRA-02 no la purga).
 	for (const photo of imageUrls(doc)) {
 		const mid = ownMediaId(photo);
@@ -224,7 +224,7 @@ export const editPost = async (
 	if (categoriaId !== null) cambios['categoryId'] = categoriaId;
 	if (raw.doc !== undefined) {
 		if (!hasContent(raw.doc) && audioUrls(raw.doc).length === 0)
-			throw new HTTPException(400, { message: 'Datos inválidos: doc: la posta está vacía', cause: { field: 'doc' } });
+			throw new HTTPException(400, { message: 'Datos inválidos: doc: la publicación está vacía', cause: { field: 'doc' } });
 		cambios['doc'] = sql`${JSON.stringify(raw.doc)}::JSONB`;
 	}
 	if (raw.tag !== undefined) cambios['tag'] = raw.tag?.trim() || null;
@@ -260,7 +260,7 @@ export const editPost = async (
 			await orm().insert(postOcultos).values({ postId: id, userId: uid } as never);
 		}
 	}
-	log.info(JSON.stringify({ evento: 'posta editada', ...{ postId: id } }));
+	log.info(JSON.stringify({ evento: 'publicaciÃ³n editada', ...{ postId: id } }));
 	const r = await postDetailById(id);
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
 	return postJson(r);
@@ -287,7 +287,7 @@ export const deletePostRow = async (userId: string, id: string): Promise<void> =
 		.where(and(eq(posts.id, id), eq(posts.deleted, false)))
 		.returning({ id: posts.id });
 	if (devueltas.length > 0) {
-		log.info(JSON.stringify({ evento: 'posta borrada', ...{ postId: id } }));
+		log.info(JSON.stringify({ evento: 'publicaciÃ³n borrada', ...{ postId: id } }));
 		return;
 	}
 	// Idempotente: ya borrada y con permiso da 200; inexistente/ajena da 404
@@ -308,7 +308,7 @@ export const deletePostRow = async (userId: string, id: string): Promise<void> =
 // SOC-13: avisa a adheridos y guardados (una vez por usuario, sin el autor).
 /**
  * Avisa la resolución a adheridos y guardados (una vez por usuario, sin el autor; best-effort).
- * @param postId Posta resuelta.
+ * @param postId PublicaciÃ³n resuelta.
  */
 export const notifyResolved = async (postId: string): Promise<void> => {
 	try {

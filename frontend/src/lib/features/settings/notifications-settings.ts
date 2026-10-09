@@ -20,9 +20,9 @@ const TITULOS: Record<NoticeKey, string> = {
 	solicitud_seguimiento: 'Solicitud de seguimiento',
 	solicitud_aceptada: 'Solicitud aceptada',
 	adhesion: 'Adhesiones',
-	mensaje_posta: 'Mensajes en mis postas',
+	mensaje_posta: 'Mensajes en mis publicaciones',
 	mensaje_directo: 'Mensajes directos',
-	resuelta: 'Posta resuelta',
+	resuelta: 'PublicaciÃ³n resuelta',
 	invitacion_grupo: 'Invitación a grupo',
 	solicitud_grupo: 'Solicitud de grupo',
 	moderacion: 'Moderación'

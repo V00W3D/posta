@@ -98,7 +98,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 
 // Friendly label for the reported content kind (wire: posta, perfil, grupo, mensaje).
 	const OBJECT_LABEL: Record<string, string> = {
-		posta: 'Posta',
+		posta: 'Publicación',
 		perfil: 'Perfil',
 		grupo: 'Grupo',
 		mensaje: 'Mensaje'

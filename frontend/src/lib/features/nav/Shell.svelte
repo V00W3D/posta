@@ -183,13 +183,13 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			</a>
 			<div class="hidden flex-1 justify-center sm:flex lg:absolute lg:top-1/2 lg:left-1/2 lg:w-full lg:max-w-form-lg lg:-translate-x-1/2 lg:-translate-y-1/2">
 				<div class="relative w-full max-w-form-lg xl:max-w-reading">
-					<label for="buscador-global" class="sr-only">Buscá postas</label>
+					<label for="buscador-global" class="sr-only">Buscá publicaciones</label>
 				<SearchField
 					id="buscador-global"
 					bind:value={busqueda}
 					oninput={alEscribir}
 					onkeydown={alEnter}
-					placeholder="Buscá postas: bici, peluquería"
+					placeholder="Buscá publicaciones: bici, peluquería"
 					autocomplete="off"
 				/>
 				</div>
@@ -271,13 +271,13 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		 mide solo --h-header para que --h-view sea exacta. -->
 		{#if isFeed}
 			<div class="flex h-[var(--h-mobile-search)] items-center px-4 sm:hidden">
-				<label for="buscador-feed" class="sr-only">Buscá postas</label>
+				<label for="buscador-feed" class="sr-only">Buscá publicaciones</label>
 				<SearchField
 					id="buscador-feed"
 					bind:value={busqueda}
 					oninput={alEscribir}
 					onkeydown={alEnter}
-					placeholder="Buscá postas"
+					placeholder="Buscá publicaciones"
 					autocomplete="off"
 				/>
 			</div>

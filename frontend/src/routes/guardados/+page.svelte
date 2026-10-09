@@ -195,7 +195,7 @@ import { shortTitle } from '$lib/contracts/doc';
 					error={null}
 					vacio={true}
 					titleVacio="Todavía no guardaste nada"
-					textVacio="Guardá postas para encontrarlas después."
+					textVacio="Guardá publicaciones para encontrarlas después."
 					ilustracion="marcador"
 					etiquetaActionVacio="Iniciar sesión"
 					onactionVacio={() => goto('/login')}
@@ -208,7 +208,7 @@ import { shortTitle } from '$lib/contracts/doc';
 					error={listError ?? null}
 					vacio={visibles.length === 0}
 					titleVacio="Todavía no guardaste nada"
-					textVacio="Guardá postas para encontrarlas después."
+					textVacio="Guardá publicaciones para encontrarlas después."
 					ilustracion="marcador"
 					etiquetaActionVacio="Ir al feed"
 					onreintentar={() => cargar(true)}
@@ -219,7 +219,7 @@ import { shortTitle } from '$lib/contracts/doc';
 						<div class="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
 							{#each visibles as p (p.id)}
 								{#if esGris(p)}
-									<div class="rounded-none border-2 border-ink-300 bg-ink-100 p-4" aria-label="Posta no disponible">
+									<div class="rounded-none border-2 border-ink-300 bg-ink-100 p-4" aria-label="PublicaciÃ³n no disponible">
 										<p class="text-body font-semibold text-ink-500">Esta posta ya no está</p>
 										<Button variant="ghost" onclick={() => void quitar(p)}>
 											<Icon name="BookmarkX" /> Quitar

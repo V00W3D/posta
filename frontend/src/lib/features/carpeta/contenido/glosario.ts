@@ -13,24 +13,24 @@ export type Termino = {
 /** Símbolo exportado `GLOSARIO`. */
 export const GLOSARIO: Termino[] = [
 	{
-		termino: 'Posta (nombre propio) / posta (común)',
+		termino: 'Publicación',
 		definicion:
-			'Posta es el sistema. Una posta, en minúscula, es la unidad de contenido: una publicación con título, categoría, ubicación opcional, regla de resolución y ciclo de vida (activa, resuelta y dada de baja).'
+			'Unidad de contenido del sistema: título, categoría, ubicación opcional, regla de resolución y ciclo de vida (activa, resuelta y dada de baja).'
 	},
 	{
 		termino: 'Cartelera hiperlocal verificada',
 		definicion:
-			'Única denominación del producto: el listado de postas activas de una comunidad, donde cada ubicación publicada fue validada contra una zona del catálogo.'
+			'Única denominación del producto: el listado de publicaciones activas de una comunidad, donde cada ubicación publicada fue validada contra una zona del catálogo.'
 	},
 	{
 		termino: 'Zone verificada',
 		definicion:
-			'Área geográfica publicada contra la que se valida la ubicación de una posta. El piloto usa el límite del departamento Capital (relación OSM 3486117).'
+			'Área geográfica publicada contra la que se valida la ubicación de una publicación. El piloto usa el límite del departamento Capital (relación OSM 3486117).'
 	},
 	{
 		termino: 'Resolución',
 		definicion:
-			'Estado por el cual una posta se marca resuelta (consenso, reclamo o expiración según su regla), conservando quién la resolvió.'
+			'Estado por el cual una publicación se marca resuelta (consenso, reclamo o expiración según su regla), conservando quién la resolvió.'
 	},
 	{
 		termino: 'Intención',

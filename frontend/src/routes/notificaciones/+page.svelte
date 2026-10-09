@@ -175,7 +175,7 @@
 			case 'mensaje_directo':
 				return `${actor} te escribió`;
 			case 'resuelta':
-				return 'Tu posta se marcó como resuelta';
+				return 'Tu publicación se marcó como resuelta';
 			case 'invitacion_grupo':
 				return `${actor} te invitó a un grupo`;
 			case 'solicitud_grupo':

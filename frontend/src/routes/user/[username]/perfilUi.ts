@@ -14,7 +14,7 @@ export type PestanaPerfil = (typeof PESTANAS)[number];
 
 /** Etiqueta visible de cada pestaña. */
 export const labelPestana = (tab: PestanaPerfil): string => {
-	return tab === 'postas' ? 'Postas' : 'Sobre mí';
+	return tab === 'postas' ? 'Publicaciones' : 'Sobre mí';
 }
 
 // Propósito: la bio se muestra hasta 3 líneas y el resto va tras "Ver más".

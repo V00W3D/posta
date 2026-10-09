@@ -104,7 +104,7 @@ export const threadDepthOf = async (parentId: string | null, id: string): Promis
 			.limit(1);
 		const p = rows[0];
 		if (!p || p.contextId !== id || p.contextType !== 'posta' || p.deleted)
-			throw new HTTPException(400, { message: 'Datos inválidos: padre: debe ser un mensaje de esta posta', cause: { field: 'parent_id' } });
+			throw new HTTPException(400, { message: 'Datos inválidos: padre: debe ser un mensaje de esta publicaciÃ³n', cause: { field: 'parent_id' } });
 		depth += 1;
 		if (depth > MAX_THREAD_DEPTH)
 			throw new HTTPException(400, { message: `Datos inválidos: padre: el hilo no puede pasar los ${MAX_THREAD_DEPTH} niveles`, cause: { field: 'parent_id' } });

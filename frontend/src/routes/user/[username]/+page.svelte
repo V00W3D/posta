@@ -259,7 +259,7 @@
 								{#snippet counters()}
 									<div class="mt-2 flex items-center justify-center gap-1 text-body sm:justify-start" role="group" aria-label="Contadores">
 										<button type="button" class="cursor-pointer px-1 font-bold hover:text-brand" onclick={() => { pestana = 'postas'; document.getElementById('postas')?.scrollIntoView(); }}>
-											{posts.length} {posts.length === 1 ? 'posta' : 'postas'}
+											{posts.length} {posts.length === 1 ? 'publicación' : 'publicaciones'}
 										</button>
 										<span aria-hidden="true">·</span>
 										<button type="button" class="cursor-pointer px-1 hover:text-brand" onclick={() => (redAbierta = 'seguidores')}>
@@ -275,10 +275,13 @@
 											{@const mal = rep.reduce((a, r) => a + r.mal, 0)}
 											<span aria-hidden="true">·</span>
 											<span
-												class="px-1 text-caption"
+												class="inline-flex items-center gap-1 px-1 text-caption"
 												title={rep.map((r) => `${r.rubro}: ${r.bien} bien / ${r.mal} mal`).join(' — ')}
 											>
-												<strong>{bien}</strong> bien · <strong>{mal}</strong> mal
+												<svg width="8" height="8" aria-hidden="true"><circle cx="4" cy="4" r="4" fill="var(--color-success)" /></svg>
+												<strong>{bien}</strong>
+												<svg width="8" height="8" aria-hidden="true"><circle cx="4" cy="4" r="4" fill="var(--color-danger)" /></svg>
+												<strong>{mal}</strong>
 											</span>
 										{/if}
 									</div>
@@ -330,7 +333,7 @@
 										<div class="mt-4 text-center">
 											{#if hayMas}
 												<Button variant="ghost" disabled={loadingMore} onclick={cargarMas}>
-													{loadingMore ? 'Cargando…' : 'Ver más postas'}
+													{loadingMore ? 'Cargando…' : 'Ver más publicaciones'}
 												</Button>
 											{:else}
 												<p class="text-caption text-ink-600">Ya viste todas sus postas</p>

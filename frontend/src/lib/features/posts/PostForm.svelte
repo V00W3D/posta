@@ -564,7 +564,7 @@
 					toast.show('success', '¡Cambios guardados!');
 					onEdited?.(post);
 				} else {
-					toast.show('success', '¡Posta publicada!');
+					toast.show('success', '¡Publicada!');
 					if (borradorKey) limpiarBorrador(borradorKey);
 					onCreated(post);
 				}
@@ -885,7 +885,7 @@
 			tipoConfirmar="submit"
 			cargando={publishAction.getPending()}
 			deshabilitado={!listo()}
-			tituloConfirmar={!listo() ? 'Escribí algo o agregá una foto' : mode === 'editar' ? 'Guardar cambios' : 'Publicar la posta'}
+			tituloConfirmar={!listo() ? 'Escribí algo o agregá una foto' : mode === 'editar' ? 'Guardar cambios' : 'Publicar'}
 		/>
 	</div>
 </form>

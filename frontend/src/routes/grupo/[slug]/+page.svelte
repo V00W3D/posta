@@ -264,7 +264,7 @@
 							<div class="sticky top-0 z-flotante -mx-3 mt-4 border-y border-ink-200 bg-paper px-3">
 								<div class="mx-auto max-w-reading">
 									<Tabs
-										tabs={[{ id: 'postas', etiqueta: 'Postas' }, { id: 'miembros', etiqueta: 'Miembros' }, { id: 'acerca', etiqueta: 'Acerca de' }]}
+										tabs={[{ id: 'postas', etiqueta: 'Publicaciones' }, { id: 'miembros', etiqueta: 'Miembros' }, { id: 'acerca', etiqueta: 'Acerca de' }]}
 										activa={pestana}
 										oncambio={(id) => (pestana = id as Pestana)}
 									/>
@@ -284,7 +284,7 @@
 										cargando={detail.loadingPosts()}
 										error={null}
 										vacio={detail.posts().length === 0}
-										titleVacio="Sin postas todavía"
+										titleVacio="Sin publicaciones todavía"
 										textVacio="Este grupo todavía no publicó nada."
 									>
 										<div class="flex flex-col gap-3">
@@ -304,7 +304,7 @@
 										<div class="mt-4 text-center">
 											{#if detail.hasMore()}
 												<Button variant="ghost" disabled={detail.loadingMore()} onclick={detail.loadMore}>
-													{detail.loadingMore() ? 'Cargando…' : 'Ver más postas'}
+													{detail.loadingMore() ? 'Cargando…' : 'Ver más publicaciones'}
 												</Button>
 											{:else}
 												<p class="text-caption text-ink-600">Ya viste todo por hoy</p>

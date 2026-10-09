@@ -77,7 +77,7 @@ export const shareCard = defineEndpoint(ShareCardContract, async (ctx, c) => {
 	// Only public posts show their title; restricted visibility answers the
 	// generic card with 404, same as deleted/expired/missing.
 	if (!r || !isPublicPost((r as { visibilidad?: string }).visibilidad)) {
-		const t = card(url, destino, 'Posta', 'Esa posta no existe o ya no está vigente.', null, 404);
+		const t = card(url, destino, 'Posta', 'Esa publicación no existe o ya no está vigente.', null, 404);
 		return { status: 404, html: t.html, headers: { 'Cache-Control': 'public, max-age=60' } };
 	}
 	const texto = extractText((r.doc ?? []) as Doc);

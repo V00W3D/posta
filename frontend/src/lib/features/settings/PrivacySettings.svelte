@@ -124,10 +124,10 @@
 					</li>
 					<li class="flex items-center justify-between gap-3 px-3 py-2">
 						<div>
-							<p class="font-bold">Visibilidad de mis postas nuevas</p>
+							<p class="font-bold">Visibilidad de mis publicaciones nuevas</p>
 							<p class="text-caption text-ink-600">Quién las ve por defecto.</p>
 						</div>
-						<select class="border border-ink-300 bg-paper-raised px-2 py-1 text-body" bind:value={ajustes.visibilidad_default} aria-label="Visibilidad de mis postas nuevas">
+						<select class="border border-ink-300 bg-paper-raised px-2 py-1 text-body" bind:value={ajustes.visibilidad_default} aria-label="Visibilidad de mis publicaciones nuevas">
 							<option value="publica">Pública</option>
 							<option value="seguidores">Amigos</option>
 						</select>

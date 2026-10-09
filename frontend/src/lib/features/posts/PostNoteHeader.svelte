@@ -158,7 +158,7 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 				>
 				<span class="cab-zona cab-zona-mas" data-zona="mas" data-ui="mas">
 					{#if size !== 'mini'}
-						<Menu buttonLabel="Opciones de la posta" items={itemsMenu} />
+						<Menu buttonLabel="Opciones de la publicaciÃ³n" items={itemsMenu} />
 					{/if}
 				</span>
 			</div>

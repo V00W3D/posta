@@ -125,7 +125,7 @@ import { shortTitle } from '$lib/contracts/doc';
 		}
 	}
 
-	// Propósito: píldora "↑ N postas nuevas" sin mover la lista; al tocarla
+	// Propósito: píldora "↑ N publicaciones nuevas" sin mover la lista; al tocarla
 	// se anteponen. Falla si: el intervalo sigue con la pestaña oculta.
 	const revisarNuevas = async () => {
 		if (document.hidden || loading || !ultimoId) return;
@@ -301,12 +301,12 @@ import { shortTitle } from '$lib/contracts/doc';
 						class="min-h-[44px]  bg-ink-900 px-4 font-bold text-white shadow"
 						aria-live="polite"
 					>
-						<Icon name="ArrowUp" /> {nuevas.length} {nuevas.length === 1 ? 'posta nueva' : 'postas nuevas'}
+						<Icon name="ArrowUp" /> {nuevas.length} {nuevas.length === 1 ? 'posta nueva' : 'publicaciones nuevas'}
 					</button>
 				</div>
 			{/if}
 			{#if loading}
-				<div class="muro" aria-busy="true" aria-label="Cargando postas">
+				<div class="muro" aria-busy="true" aria-label="Cargando publicaciones">
 					{#each [0, 1, 2, 3] as i (i)}
 						<div class="post-skel" aria-hidden="true"><div class="skel-foto"></div><div class="skel-lin"></div><div class="skel-lin corta"></div></div>
 					{/each}
@@ -329,11 +329,11 @@ import { shortTitle } from '$lib/contracts/doc';
 						? 'Nada con esos filtros.'
 						: fq.origen === 'siguiendo'
 							? 'Todavía no seguís a nadie.'
-							: 'Todavía no hay postas por acá. ¿Publicás la primera?'}
+							: 'Todavía no hay publicaciones por acá. ¿Publicás la primera?'}
 					textVacio={hayFiltros
 						? 'Probá quitar filtros o buscar otra palabra.'
 						: fq.origen === 'siguiendo'
-							? 'Seguí cuentas para ver sus postas acá.'
+							? 'Seguí cuentas para ver sus publicaciones acá.'
 							: 'Cuando la gente publique, lo vas a ver en tu muro.'}
 					etiquetaActionVacio={hayFiltros ? 'Quitar filtros' : 'Publicar'}
 					onactionVacio={hayFiltros ? limpiarFiltros : publicar}
@@ -385,7 +385,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	</div>
 
 
-	<Modal bind:open={formAbierto} title="Nueva posta" ancho="panoramica" onclose={cerrarForm}>
+	<Modal bind:open={formAbierto} title="Nueva publicaciÃ³n" ancho="panoramica" onclose={cerrarForm}>
 		<PostForm onCreated={trasCrear} onCancel={cerrarForm} />
 	</Modal>
 

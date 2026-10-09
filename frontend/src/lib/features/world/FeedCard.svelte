@@ -185,7 +185,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	const resolvePost = async () => {
 		try {
 			await postsApi.resolver(post.id);
-			toast.show('success', 'Posta resuelta');
+			toast.show('success', 'PublicaciÃ³n resuelta');
 			onresolver?.();
 		} catch (e) {
 			toast.error(e, 'resolver');
@@ -215,7 +215,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	const deletePost = async () => {
 		const ok = await confirmDialog
 			.request({
-				title: '¿Borrar esta posta?',
+				title: '¿Borrar esta publicación?',
 				message: 'Deja de verse para todos. No se puede deshacer.',
 				okLabel: 'Borrar',
 				danger: true
@@ -225,7 +225,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		isDeleting = true;
 		try {
 			await postsApi.borrar(post.id);
-			toast.show('success', 'Posta borrada');
+			toast.show('success', 'PublicaciÃ³n borrada');
 			onresolver?.();
 		} catch (e) {
 			isDeleting = false;
@@ -344,7 +344,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	bind:open={reportModal}
 	objectType="posta"
 	objectId={post.id}
-	titulo="Reportar posta"
+	titulo="Reportar publicaciÃ³n"
 />
 <CompartirModal
 	bind:open={shareOpen}

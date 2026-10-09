@@ -54,7 +54,7 @@ MAIN OPERATION: Ninguna propia; toggles y navegación salen por callbacks.
 					{#key myResponses.join(',')}
 						{#if post.resolved}
 							<!-- Estado honesto: resuelta/vendida → sin acción, con motivo. -->
-							<span class="respuesta-discreta esta-off" title="Esta posta ya está resuelta"
+							<span class="respuesta-discreta esta-off" title="Esta publicación ya está resuelta"
 								>Resuelta</span
 							>
 						{:else if myResponses.length}

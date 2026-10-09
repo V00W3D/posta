@@ -247,7 +247,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 </script>
 
 <section
-	aria-label="Conversación de la posta"
+	aria-label="Conversación de la publicación"
 	bind:this={zonaCharla}
 	class="flex min-h-0 flex-col"
 >
@@ -450,7 +450,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 
 		{#if post.resolved}
 			<p class="mt-3 border border-ink-200 bg-paper px-3 py-2 text-body text-ink-600" role="status">
-				Esta posta ya está resuelta
+				Esta publicación ya está resuelta
 			</p>
 		{:else if !session.isAuthenticated()}
 			<p class="mt-3 text-body text-ink-700">

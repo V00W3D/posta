@@ -193,7 +193,7 @@
 		<div class="mt-3 border border-ink-200 bg-paper-raised p-4">
 			<Menu
 				buttonLabel="Opciones"
-				ariaLabel="Acciones de la posta"
+				ariaLabel="Acciones de la publicaciÃ³n"
 				items={[
 					{ label: 'Guardar', action: () => toast.show('info', 'Guardada') },
 					{ label: 'Compartir', action: () => toast.show('info', 'Enlace copiado') },
@@ -228,7 +228,7 @@
 				variant="secondary"
 				onclick={() =>
 					void confirmDialog.request({
-						title: '¿Borrar esta posta?',
+						title: '¿Borrar esta publicación?',
 						message: 'Deja de verse para todos. No se puede deshacer.',
 						okLabel: 'Borrar',
 						danger: true
@@ -253,8 +253,8 @@
 			<Button variant="secondary" onclick={() => (demoBloquear = true)}>Bloquear</Button>
 			<CompartirModal
 				bind:open={demoCompartir}
-				preview="Posta de ejemplo"
-				excerpt="Vista previa de cómo se ve la posta al compartirla."
+				preview="PublicaciÃ³n de ejemplo"
+				excerpt="Vista previa de cómo se ve la publicación al compartirla."
 				enlace={shareUrl('demo-123', 'https://posta.example')}
 			/>
 			<BloquearModal
@@ -271,7 +271,7 @@
 			<Button variant="secondary" onclick={() => toast.show('error', caida('guardar'))}>Error</Button>
 			<Button
 				variant="secondary"
-				onclick={() => toast.show('info', 'Posta borrada', undefined, 'Deshacer', () => {})}
+				onclick={() => toast.show('info', 'PublicaciÃ³n borrada', undefined, 'Deshacer', () => {})}
 			>
 				Con Deshacer
 			</Button>
@@ -299,7 +299,7 @@
 				cargando={false}
 				error={null}
 				vacio={true}
-				titleVacio="Todavía no hay postas por acá"
+				titleVacio="Todavía no hay publicaciones por acá"
 				textVacio="¿Publicás el primero?"
 				etiquetaActionVacio="Publicar"
 			>
@@ -336,7 +336,7 @@
 
 		<h2 class="mt-8 text-display-sm">Tooltip (solo escritorio)</h2>
 		<div class="mt-3 border border-ink-200 bg-paper-raised p-4">
-			<Tooltip text="12 postas en 5 cajas">
+			<Tooltip text="12 publicaciones en 5 cajas">
 				<button type="button" class="cursor-pointer underline">Ver resumen</button>
 			</Tooltip>
 		</div>

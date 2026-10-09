@@ -198,13 +198,13 @@ export const SECCION_ANEXOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Capturas tomadas en entorno real con PostgreSQL + backend con seed (4 postas) y frontend en tema claro a 1440 px, con datos no personales de prueba. Procedimiento: backend con seed, frontend con mock de API cuando el entorno no permite conexión directa, captura con Playwright.'
+						'Capturas tomadas en entorno real con PostgreSQL + backend con seed (4 publicaciones) y frontend en tema claro a 1440 px, con datos no personales de prueba. Procedimiento: backend con seed, frontend con mock de API cuando el entorno no permite conexión directa, captura con Playwright.'
 				},
 				{
 					tipo: 'captura',
 					id: 'fig-captura-cartelera-claro',
 					src: '/capturas/cartelera-claro.png',
-					leyenda: 'Cartelera con datos (claro) — 4 postas y filtros por categoría.',
+					leyenda: 'Cartelera con datos (claro) — 4 publicaciones y filtros por categoría.',
 					fuente: 'Captura 1440 px, tema claro.'
 				},
 				{
@@ -225,7 +225,7 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'captura',
 					id: 'fig-captura-detalle',
 					src: '/capturas/detalle-posta.png',
-					leyenda: 'Detalle de una posta con datos de autor.',
+					leyenda: 'Detalle de una publicación con datos de autor.',
 					fuente: 'Captura 1440 px.'
 				}
 			]

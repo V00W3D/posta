@@ -8,10 +8,10 @@ export const MESSAGES_FROM = ['todos', 'seguidos', 'nadie'] as const;
 /** Origen permitido de mensajes directos. */
 export type MessagesFrom = (typeof MESSAGES_FROM)[number];
 
-/** Visibilidad por defecto de las postas nuevas. */
+/** Visibilidad por defecto de las publicaciones nuevas. */
 export const DEFAULT_VISIBILITY = ['publica', 'seguidores'] as const;
 
-/** Visibilidad por defecto de las postas nuevas. */
+/** Visibilidad por defecto de las publicaciones nuevas. */
 export type DefaultVisibility = (typeof DEFAULT_VISIBILITY)[number];
 
 /** Claves de avisos configurables de la cuenta. */

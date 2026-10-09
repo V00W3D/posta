@@ -10,7 +10,7 @@
  * <script>
  *   import { toast } from '$lib/stores/toast.svelte';
  * </script>
- * <button onclick={() => toast.show('success', '¡Posta publicado!')}>
+ * <button onclick={() => toast.show('success', '¡Publicada!')}>
  *   Publicar
  * </button>
  * ```

@@ -24,7 +24,7 @@ MAIN OPERATION: Ninguna propia; se abre/cierra con bind:open del padre.
 </script>
 
 	<Modal bind:open={open} title={shortTitle(post.doc)}>
-		<div class="flex flex-col gap-4" aria-label="Detalle de la posta">
+		<div class="flex flex-col gap-4" aria-label="Detalle de la publicaciÃ³n">
 			<GaleriaFotos photos={imageUrls(post.doc)} title={shortTitle(post.doc)} />
 			<DocRender doc={post.doc} postId={post.id} />
 			<PostDetails items={post.items ?? []} />

@@ -17,7 +17,7 @@ import type {
 	CreateMessageOutput
 } from '$lib/domain/post';
 
-/** CRUD de postas sobre core/http (la entidad es posta; `postasApi`
+/** CRUD de publicaciones sobre core/http (la entidad es posta; `postasApi`
  *  conserva el nombre histórico del módulo en el frontend). */
 export const postsApi = {
 	/** Lista las postas activas del feed. */
