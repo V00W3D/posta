@@ -115,17 +115,73 @@
 
 /* Tipografía en pt + control de viudas/huérfanas. */
 .doc-carpeta .doc-portada-titulo {
-	font-family: 'Fraunces', Georgia, serif;
-	font-size: 38pt;
-	line-height: 1.05;
+	font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+	font-size: 66pt;
+	line-height: 1;
 	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 12pt;
+	margin-right: -12pt;
 	color: var(--doc-tinta);
-	margin: 0 0 8pt;
+	margin-top: 14pt;
+	margin-bottom: 0;
+	margin-left: 0;
 }
 .doc-carpeta .doc-portada-sub {
-	font-size: 11.5pt;
+	font-family: 'Barlow', system-ui, sans-serif;
+	font-size: 12.5pt;
+	font-weight: 500;
+	letter-spacing: 1.5pt;
 	color: var(--doc-tinta-2);
-	margin: 0 0 16pt;
+	margin: 10pt 0 0;
+}
+.doc-carpeta .doc-portada-inst {
+	font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+	font-size: 15pt;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 3pt;
+	margin-right: -3pt;
+	color: var(--doc-tinta);
+	margin: 0;
+	text-align: center;
+}
+.doc-carpeta .doc-portada-carrera {
+	font-size: 10.5pt;
+	color: var(--doc-tinta-2);
+	margin: 6pt 0 0;
+	text-align: center;
+}
+.doc-carpeta .doc-portada-tutores {
+	font-size: 10.5pt;
+	color: var(--doc-tinta-2);
+	margin: 6pt 0 30pt;
+	text-align: center;
+}
+.doc-carpeta .doc-portada-firma {
+	margin-top: auto;
+	text-align: center;
+	padding-bottom: 20pt;
+}
+.doc-carpeta .doc-portada-firma::before {
+	content: '';
+	display: block;
+	width: 56pt;
+	border-top: 1pt solid var(--doc-tinta);
+	margin: 0 auto 14pt;
+}
+.doc-carpeta .doc-portada-autor {
+	font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+	font-size: 17pt;
+	font-weight: 600;
+	letter-spacing: 1pt;
+	color: var(--doc-tinta);
+	margin: 0;
+}
+.doc-carpeta .doc-portada-datos {
+	font-size: 10.5pt;
+	color: var(--doc-tinta-2);
+	margin: 4pt 0 0;
 }
 .doc-carpeta h1 {
 	font-family: 'Fraunces', Georgia, serif;
@@ -197,25 +253,11 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-}
-.doc-carpeta .doc-portada-tutores {
-	font-size: 11pt;
-	color: var(--doc-tinta-2);
-	margin: 0 0 32pt;
-	text-align: center;
+	padding-top: 18pt;
 }
 .doc-carpeta .doc-portada .doc-portada-posta {
-	height: 120pt;
+	height: 104pt;
 	width: auto;
-}
-.doc-carpeta .doc-portada-titulo {
-	margin-top: 16pt;
-}
-.doc-carpeta .doc-portada-autor {
-	margin-top: auto;
-	align-self: flex-end;
-	font-size: 11pt;
-	padding-bottom: 24pt;
 }
 .doc-carpeta .doc-indice {
 	break-after: page;
