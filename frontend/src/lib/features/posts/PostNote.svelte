@@ -23,6 +23,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		import CarruselFotos from '$lib/features/posts/CarruselFotos.svelte';
 	import PostVerdict from '$lib/features/posts/PostVerdict.svelte';
 import DocRender from '$lib/features/posts/DocRender.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 	import { safeUrl } from '$lib/utils/format';
 	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
@@ -242,9 +243,17 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 				<div class="cc-texto">
 					{#if size !== 'mini'}
 						{#each visibleRows as r}
-							<p class="cc-renglon">
-								<span class="cc-etiqueta">{r.label}</span> <span class="cc-valor">{r.value}</span>
-							</p>
+							{#if r.label === 'Lugar'}
+								<p class="cc-renglon cc-lugar" title="Ubicación aproximada, no exacta">
+									<Icon name="MapPin" tamano={16} decorativo />
+									<span class="cc-valor">{r.value}</span>
+									<span class="cd-zona">zona aproximada</span>
+								</p>
+							{:else}
+								<p class="cc-renglon">
+									<span class="cc-etiqueta">{r.label}</span> <span class="cc-valor">{r.value}</span>
+								</p>
+							{/if}
 						{/each}
 						{#if post.tag}
 							<span class="cc-chip">{post.tag}</span>
@@ -252,9 +261,15 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 					{/if}
 				</div>
 				{#if showKeyDetail}
-					<p class="cd-clave" data-kind={showKeyDetail.kind}>
-						{showKeyDetail.kind === 'lugar' ? `Lugar: ${showKeyDetail.text}` : showKeyDetail.text}
-					</p>
+					{#if showKeyDetail.kind === 'lugar'}
+						<p class="cd-clave" data-kind="lugar" title="Ubicación aproximada, no exacta">
+							<Icon name="MapPin" tamano={16} decorativo />
+							<span>{showKeyDetail.text}</span>
+							<span class="cd-zona">zona aproximada</span>
+						</p>
+					{:else}
+						<p class="cd-clave" data-kind={showKeyDetail.kind}>{showKeyDetail.text}</p>
+					{/if}
 				{/if}
 				</div>
 			{/if}
@@ -395,6 +410,11 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 		max-width: 100%;
 		overflow-wrap: anywhere;
 	}
+	.cc-renglon.cc-lugar {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
 	.cc-etiqueta {
 		font-size: var(--font-caption);
 		color: var(--color-ink-600);
@@ -428,6 +448,18 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 		white-space: normal;
 		overflow-wrap: anywhere;
 		font-variant-numeric: tabular-nums;
+	}
+	/* Lugar estilo red social: pin + nombre + aclaración de zona
+	 * aproximada (privacidad por diseño: nunca ubicación exacta). */
+	.cd-clave[data-kind='lugar'] {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
+	.cd-zona {
+		font-size: var(--font-caption);
+		font-weight: 400;
+		opacity: 0.7;
 	}
 	.cd-key[data-kind='fecha'] {
 		border: 1px solid currentColor;

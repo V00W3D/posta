@@ -8,6 +8,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 <script lang="ts">
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { OPERACIONES, type FeedQuery } from './filtros';
+	import { PLACES } from '$lib/places/tucuman';
 
 	type Props = {
 		query: FeedQuery;
@@ -169,8 +170,14 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 					bind:value={draftPlace}
 					placeholder="¿Dónde?"
 					autocomplete="off"
+					list="lugares-filtro"
 					class="mt-2 {inputCls}"
 				/>
+				<datalist id="lugares-filtro">
+					{#each PLACES as p (p.nombre)}
+						<option value={p.nombre}>{p.area}</option>
+					{/each}
+				</datalist>
 			</div>
 			{#if canal === 'eventos'}
 				<div class="mt-4">

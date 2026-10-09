@@ -21,6 +21,7 @@ export const WIRE_FIELDS = new Set([
   "porcentaje", "juez", "confianza", "contenido", "rubro", "bien", "mal",
   "email_verificado", "phone_verificado", "grupoid",
   "autor", "hasta", "orden",
+  "ayuda", "fecha",
   "solicitada_por_mi",
 ]);
 

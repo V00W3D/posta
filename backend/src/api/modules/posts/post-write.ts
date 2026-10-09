@@ -74,8 +74,17 @@ export const createPostRow = async (
 		canal
 	);
 	const estilo = JSON.stringify(normalizeStyle(raw.estilo ?? null));
-	const precio = validatePricePlace('precio', raw.precio);
-	const lugar = validatePricePlace('lugar', raw.lugar);
+	// El composer manda precio/lugar dentro de `items` (plantilla del canal);
+	// si no vienen arriba se derivan del ítem con igual `key`.
+	const itemVal = (key: string): unknown => {
+		for (const it of (raw.items ?? []) as Array<{ data?: unknown }>) {
+			const d = it.data as Record<string, unknown> | null | undefined;
+			if (d && d['key'] === key && d['value'] !== undefined) return d['value'];
+		}
+		return undefined;
+	};
+	const precio = validatePricePlace('precio', raw.precio ?? itemVal('precio'));
+	const lugar = validatePricePlace('lugar', raw.lugar ?? itemVal('lugar'));
 	const flexPrice = raw.flex_price === undefined ? false : coerceBoolean('flex_price', raw.flex_price);
 	const disponible = raw.disponible === undefined ? true : coerceBoolean('disponible', raw.disponible);
 // PRIV-04: visibilidad ausente = ajuste visibilidad_default (default publica).

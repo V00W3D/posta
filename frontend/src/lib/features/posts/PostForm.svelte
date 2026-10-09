@@ -52,6 +52,7 @@
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 	import { onMount } from 'svelte';
 	import { guardarBorrador, leerBorrador, limpiarBorrador, type BorradorPosta } from '$lib/features/posts/borrador';
+	import { PLACES } from '$lib/places/tucuman';
 	import type { DocBlock } from '$lib/contracts/doc';
 
 	type Props = {
@@ -113,9 +114,29 @@
 		{ id: 'ayuda', label: 'Ayuda' },
 		{ id: 'alertas', label: 'Alertas' }
 	];
+	/** Texto guía por canal: al elegir canal con el editor vacío se
+	 *  precarga para ahorrar tiempo (el usuario lo edita o lo borra). */
+	const STARTER: Record<string, string> = {
+		mercado: 'Vendo [qué] en [estado].\nPrecio: $…\nSe retira por [dónde].',
+		eventos: 'Este [día] a las [hora] en [lugar]:\n[qué va a haber].\nEntrada: libre.',
+		ayuda: 'Necesito una mano con [qué].\n¿Cuándo? [día/hora].\n¿Dónde? [lugar].',
+		alertas: 'Atención vecinos: [qué pasa].\nZona: [dónde].\n¿Hasta cuándo? [hora].'
+	};
+	const PLACEHOLDER: Record<string, string> = {
+		mercado: '¿Qué vendés? Describilo; el precio va abajo…',
+		eventos: '¿Qué evento? Contá qué va a haber…',
+		ayuda: '¿Qué necesitás? Pedí sin vergüenza…',
+		alertas: '¿Qué pasa en el barrio? Avisá…'
+	};
+	let lugar = $state('');
+	let dateText = $state('');
 	const elegirCanal = (id: string): void => {
 		canal = id;
 		if (esVenta(canal)) showPrice = true;
+		if (mode === 'crear' && body.trim() === '' && STARTER[id]) {
+			body = STARTER[id]!;
+			paintEditor();
+		}
 		void cargarPlantilla(canal);
 	};
 	/** Operaciones válidas del mercado (espejo del 400 del backend). */
@@ -514,6 +535,8 @@
 			if (d['key'] === 'precio' && typeof d['value'] === 'string') precio = d['value'];
 			if ((d['key'] === 'moneda' || d['key'] === 'currency') && typeof d['value'] === 'string') currency = d['value'];
 			if (d['key'] === 'operacion' && typeof d['value'] === 'string') operation = d['value'];
+			if (d['key'] === 'lugar' && typeof d['value'] === 'string') lugar = d['value'];
+			if (d['key'] === 'fecha' && typeof d['start'] === 'string') dateText = d['start'];
 		}
 		if (esVentaAhora() && (precio || currency)) showPrice = true;
 		canal = p.canal;
@@ -574,6 +597,9 @@
 		}
 	}
 	let esquema: TemplateItem[] = $state([]);
+	/** La plantilla del canal pide lugar o fecha (eventos, alertas). */
+	const needsPlace = $derived(esquema.some((r) => r.key === 'lugar'));
+	const needsDate = $derived(esquema.some((r) => r.key === 'fecha'));
 
 	const publishAction = createAction(
 		async (state: PostFormState, key: string) => {
@@ -635,6 +661,8 @@
 				precio: precio.trim(),
 				moneda: currency.trim(),
 				operacion: operation.trim(),
+				lugar: lugar.trim(),
+				fecha: dateText.trim(),
 				foto: imageUrls(collectDoc())[0] ?? ''
 			},
 			estilo: { borde: 'recto', intensidad: 1, textura: 'papel', fuente: 'texto', tinta: 'auto' }
@@ -773,7 +801,11 @@
 			{/each}
 		</div>
 		{#if canal === 'mercado'}
-			<p class="mt-2 text-body text-ink-600">El mercado pide foto y precio: se valida al publicar.</p>
+			<p class="mt-2 text-body text-ink-600">El mercado pide foto, precio y operación: se valida al publicar.</p>
+		{:else if canal === 'eventos'}
+			<p class="mt-2 text-body text-ink-600">El evento pide fecha y lugar: se valida al publicar.</p>
+		{:else if canal === 'alertas'}
+			<p class="mt-2 text-body text-ink-600">Si sabés la zona, sumala abajo: ayuda a ubicar el aviso.</p>
 		{/if}
 	</fieldset>
 
@@ -861,7 +893,7 @@
 				role="textbox"
 				aria-multiline="true"
 				aria-labelledby="posta-texto-label"
-				data-placeholder="Contá qué pasa… (*negrita*, _cursiva_, # título)"
+				data-placeholder={PLACEHOLDER[canal] ?? 'Contá qué pasa… (*negrita*, _cursiva_, # título)'}
 				oninput={(e) => {
 					const t = e.target as HTMLElement | null;
 					if (t?.classList?.contains('w-field') && t.innerHTML === '<br>') t.innerHTML = '';
@@ -934,6 +966,37 @@
 			<input type="checkbox" bind:checked={flexPrecio} class="h-5 w-5 accent-ink-900" />
 			Precio charlable
 		</label>
+	{/if}
+
+	<!-- 4b · Lugar y fecha: solo si la plantilla del canal los pide.
+	     El lugar sale del catálogo de Tucumán (zona aproximada,
+	     nunca exacta: privacidad por diseño, sin GPS ni IP). -->
+	{#if needsPlace || needsDate}
+		<div class="grid grid-cols-2 gap-2">
+			{#if needsDate}
+				<div>
+					<Input label="Fecha" type="date" bind:value={dateText} />
+				</div>
+			{/if}
+			{#if needsPlace}
+				<div>
+					<Input
+						label="Lugar"
+						bind:value={lugar}
+						placeholder="Ej.: Plaza Independencia"
+						list="lugares-tucuman"
+						autocomplete="off"
+					/>
+				</div>
+			{/if}
+		</div>
+		{#if needsPlace}
+			<datalist id="lugares-tucuman">
+				{#each PLACES as p (p.nombre)}
+					<option value={p.nombre}>{p.area}</option>
+				{/each}
+			</datalist>
+		{/if}
 	{/if}
 
 	<!-- 5 · Publicar: un solo botón -->
