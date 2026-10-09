@@ -341,7 +341,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 
 		<!-- CC · en lienzo (/mensajes) sin padding inferior ni scroll de documento;
 		 en auth el marco propio ya centra (sin pb del Shell) -->
-		<main id="contenido" tabindex="-1" class="min-w-0 flex-1 px-4" class:vista-lienzo={isCanvas} class:min-h-0={isCanvas} class:pb-16={!isCanvas && !isAuth} class:sm:pb-8={!isCanvas && !isAuth} class:px-0={isCanvas} class:sm:px-4={isCanvas} class:p-0={isAuth} class:sm:p-0={isAuth}>
+		<main id="contenido" tabindex="-1" class="min-w-0 flex-1" class:px-4={!isCanvas && !isAuth} class:vista-lienzo={isCanvas} class:min-h-0={isCanvas} class:pb-16={!isCanvas && !isAuth} class:sm:pb-8={!isCanvas && !isAuth} class:px-0={isCanvas} class:sm:px-0={isCanvas} class:p-0={isAuth} class:sm:p-0={isAuth}>
 			{@render children()}
 		</main>
 	</div>
