@@ -1,7 +1,7 @@
 <script lang="ts">
 	/**
 	 * @component ToastContainer
-	 * @description Contenedor de avisos emergentes (DIS-12): abajo al centro,
+	 * @description Contenedor de avisos emergentes (DIS-12): arriba a la derecha,
 	 *              360 px, icono a la izquierda, hasta 2 líneas, acción
 	 *              opcional y cierre. Errores con role="alert", resto "status".
 	 *              Persisten mientras tienen el foco (pausa del auto-dismiss).

@@ -8,12 +8,13 @@ MAIN OPERATION: open() abre y carga; el padre la monta una vez y la abre vía bi
 	/**
 	 * @component ReactionDetail
 	 * @description Modal «Reacciones»: agrupa por emoji con usuario y
-	 *              fecha dd/mm/yyyy - hh:mm:ss.ms. Si el visor no es autor
+	 *              tiempo relativo (fecha corta como tooltip). Si el visor no es autor
 	 *              ni admin, muestra conteos + aviso de privacidad.
 	 */
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import { reactionsApi } from '$lib/features/posts/api';
 	import { session } from '$lib/stores/session.svelte';
+	import { shortAgo, safeFormatDate } from '$lib/utils/format';
 
 	type ReactorRow = { username: string; created_at: string };
 
@@ -30,12 +31,9 @@ MAIN OPERATION: open() abre y carga; el padre la monta una vez y la abre vía bi
 	let detail = $state<Record<string, ReactorRow[]> | null>(null);
 	let privateDetail = $state(false);
 	const emojisConteo = $derived(Object.entries(counts).filter(([, c]) => (c ?? 0) > 0));
-	const fmtDate = (iso: string): string => {
-		const f = new Date(iso);
-		if (Number.isNaN(f.getTime())) return iso;
-		const p = (x: number, n = 2): string => String(x).padStart(n, '0');
-		return `${p(f.getDate())}/${p(f.getMonth() + 1)}/${f.getFullYear()} - ${p(f.getHours())}:${p(f.getMinutes())}:${p(f.getSeconds())}.${String(f.getMilliseconds()).padStart(3, '0')}`;
-	};
+	// Relative time like the rest of the feed; absolute date only as tooltip.
+	const fmtDate = (iso: string): string => shortAgo(iso);
+	const fmtTitle = (iso: string): string => safeFormatDate(iso);
 	const openDetail = async (): Promise<void> => {
 		detailOpen = true;
 		privateDetail = false;
@@ -76,7 +74,7 @@ MAIN OPERATION: open() abre y carga; el padre la monta una vez y la abre vía bi
 								{:else}
 									<span class="detail-who anon">cuenta privada</span>
 								{/if}
-								<span class="detail-date">{fmtDate(f.created_at)}</span>
+								<span class="detail-date" title={fmtTitle(f.created_at)}>{fmtDate(f.created_at)}</span>
 							</li>
 						{/each}
 					</ul>

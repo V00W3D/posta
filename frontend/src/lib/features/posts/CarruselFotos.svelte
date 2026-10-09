@@ -119,14 +119,13 @@ import { shortTitle } from '$lib/contracts/doc';
 	}
 	.principal {
 		position: relative;
-		background: var(--color-ink-900);
-		aspect-ratio: 4 / 3;
-		max-height: 55vh;
+		background: var(--color-ink-100);
 		min-height: 0;
 	}
 	.principal img {
 		width: 100%;
-		height: 100%;
+		height: auto;
+		max-height: 55vh;
 		object-fit: contain;
 		display: block;
 	}
@@ -192,8 +191,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	}
 	.lado {
 		min-width: 0;
-		max-height: 70vh;
-		overflow-y: auto;
+		min-height: 0;
 	}
 	.pestanas {
 		display: flex;

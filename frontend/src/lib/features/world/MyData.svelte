@@ -35,6 +35,9 @@
 	const myPhoto = createResource(worldApi.myPhoto);
 	const miBio = createResource(worldApi.miBio);
 	let rows: AttributeEdit[] = $state([]);
+	// Claves apariencia_* son ajustes (se editan en Ajustes): se ocultan pero se
+	// preservan para re-anexarlas al guardar (PUT reemplaza el set completo).
+	let hidden: AttributeEdit[] = $state([]);
 	let photo: string = $state('');
 	let bio: string = $state('');
 
@@ -49,7 +52,10 @@
 	});
 	$effect(() => {
 		const miosData = mios.getData();
-		if (miosData) rows = miosData.map((a) => ({ ...a }));
+		if (miosData) {
+			hidden = miosData.filter((a) => a.clave.startsWith('apariencia_')).map((a) => ({ ...a }));
+			rows = miosData.filter((a) => !a.clave.startsWith('apariencia_')).map((a) => ({ ...a }));
+		}
 	});
 	$effect(() => {
 		const photoData = myPhoto.getData();
@@ -85,6 +91,7 @@
 
 	const handleSubmit = (e: SubmitEvent) => {
 		e.preventDefault();
+		const items = [...rows, ...hidden];
 		const malPhoto = validatePhoto(photo || undefined);
 		if (malPhoto) {
 			toast.show('error', malPhoto);
@@ -92,12 +99,12 @@
 		}
 		// Valida con el esquema compartido (misma regla y campo que la API).
 		try {
-			checkAttributeSet(rows);
+			checkAttributeSet(items);
 		} catch (err) {
 			toast.show('error', isFieldError(err) ? `${err.field}: ${err.message}` : 'Revisá tus datos');
 			return;
 		}
-		saveAll.run(rows);
+		saveAll.run(items);
 	}
 
 	// Propósito: guarda solo la foto (PATCH /cuenta/foto).
