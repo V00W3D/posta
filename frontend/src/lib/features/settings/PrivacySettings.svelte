@@ -18,7 +18,6 @@
 	type Ajustes = {
 		laya_off: boolean;
 		mostrar_reputacion: boolean;
-		mostrar_memoria: boolean;
 		cuenta_privada: boolean;
 		mensajes_de: MessagesFrom;
 		aparece_en_busqueda: boolean;
@@ -80,14 +79,7 @@
 						</div>
 						<Switch bind:checked={ajustes.mostrar_reputacion} aria-label="Mostrar mi reputación en mi perfil" />
 					</li>
-					<li class="flex items-center justify-between gap-3 px-3 py-2">
-						<div>
-							<p class="font-bold">Prender la Memoria</p>
-							<p class="text-caption text-ink-600">Veredictos de tus postas y acuerdos que la IA registra de vos. Solo los ves vos.</p>
-						</div>
-						<Switch bind:checked={ajustes.mostrar_memoria} aria-label="Prender la Memoria" />
-					</li>
-				</ul>
+			</ul>
 			</div>
 			<div>
 				<h3 class="font-display text-base font-bold text-ink-900">Tu cuenta</h3>

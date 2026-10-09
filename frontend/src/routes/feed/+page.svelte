@@ -22,7 +22,6 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	import { toast } from '$lib/stores/toast.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 import { shortTitle } from '$lib/contracts/doc';
-	import MemoriaResumen from '$lib/features/world/MemoriaResumen.svelte';
 	import PostExpandido from './PostExpandido.svelte';
 	import PostForm from '$lib/features/posts/PostForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -289,9 +288,6 @@ import { shortTitle } from '$lib/contracts/doc';
 			</div>
 		</div>
 	</div>
-
-
-	<div class="mt-3"><MemoriaResumen /></div>
 
 
 	<div class="mt-4 flex items-start gap-6">

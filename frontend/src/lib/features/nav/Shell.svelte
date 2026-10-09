@@ -11,7 +11,6 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	import {
 		Bell,
 		Bookmark,
-		Brain,
 		MessagesSquare,
 		Newspaper,
 		Plus,
@@ -33,7 +32,6 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		feed: Newspaper,
 		guardados: Bookmark,
 		mensajes: MessagesSquare,
-		memoria: Brain,
 		grupos: Users,
 		ajustes: Settings,
 		admin: ShieldCheck
