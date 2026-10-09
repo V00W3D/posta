@@ -1,45 +1,65 @@
 <!--
 TYPE: Functional
 ROLE: Panel lateral de filtros del feed (UI-07).
-RESPONSIBILITY: Buscar por texto y filtrar por propiedad; todo vive en la URL.
-MAIN OPERATION: Ninguna propia; emite onSearch/onCanal/onClear y el padre navega.
+RESPONSIBILITY: Borrador local de todos los filtros; se aplica con un solo botón.
+MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 -->
 <script lang="ts">
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import type { Canal, FeedQuery } from './filtros';
+	import type { FeedQuery } from './filtros';
 
 	type Props = {
 		query: FeedQuery;
 		nActive: number;
-		onSearch: (q: string | undefined) => void;
-		onCanal: (canal: Canal | null) => void;
+		onPatch: (parche: Record<string, string | undefined>) => void;
 		onClear: () => void;
 		onClose: () => void;
 	};
 
-	let { query, nActive, onSearch, onCanal, onClear, onClose }: Props = $props();
+	let { query, nActive, onPatch, onClear, onClose }: Props = $props();
 
-	// Propósito: borrador local; se aplica con Buscar o Enter, no por tecla.
-	let draft = $state(query.q);
+	// Propósito: borrador local; se aplica con Aplicar, no por tecla.
+	let draftQ = $state(query.q);
+	let draftSort = $state(query.orden);
+	let draftAuthor = $state(query.author);
+	let draftGroup = $state(query.group);
+	let draftSince = $state(query.since);
+	let draftUntil = $state(query.until);
+	let draftWithPhoto = $state(query.withPhoto);
+	let draftPriceMin = $state(query.precioMin);
+	let draftPriceMax = $state(query.precioMax);
 	$effect(() => {
-		draft = query.q;
+		draftQ = query.q;
+		draftSort = query.orden;
+		draftAuthor = query.author;
+		draftGroup = query.group;
+		draftSince = query.since;
+		draftUntil = query.until;
+		draftWithPhoto = query.withPhoto;
+		draftPriceMin = query.precioMin;
+		draftPriceMax = query.precioMax;
 	});
 
-	const CANALES: { id: Canal | null; label: string; detail: string }[] = [
-		{ id: null, label: 'Todos', detail: 'Todo el muro sin recortes' },
-		{ id: 'global', label: 'Global', detail: 'Charla del barrio' },
-		{ id: 'mercado', label: 'Mercado', detail: 'Compra, venta y servicios' },
-		{ id: 'eventos', label: 'Eventos', detail: 'Salidas y encuentros' },
-		{ id: 'ayuda', label: 'Ayuda', detail: 'Favores y manos' },
-		{ id: 'alertas', label: 'Alertas', detail: 'Lo que pasa en el barrio' },
-		{ id: 'sistema', label: 'Sistema', detail: 'Avisos de la red' }
-	];
+	const sinArroba = (v: string) => v.trim().replace(/^@+/, '');
 
-	const applySearch = (e: SubmitEvent) => {
+	const apply = (e: SubmitEvent) => {
 		e.preventDefault();
-		const q = draft.trim();
-		onSearch(q ? q : undefined);
+		onPatch({
+			q: draftQ.trim() || undefined,
+			orden: draftSort === 'nuevas' ? undefined : draftSort,
+			autor: sinArroba(draftAuthor) || undefined,
+			grupo: sinArroba(draftGroup) || undefined,
+			desde: draftSince || undefined,
+			hasta: draftUntil || undefined,
+			foto: draftWithPhoto ? '1' : undefined,
+			precio_min: draftPriceMin.trim() || undefined,
+			precio_max: draftPriceMax.trim() || undefined
+		});
 	};
+
+	const inputCls =
+		'min-h-[44px] w-full rounded-none border-2 border-ink-300 bg-paper px-3 py-1 text-body text-ink-900 placeholder:text-ink-500 focus:border-brand focus:outline-none';
+	const labelCls = 'text-caption font-bold tracking-wide text-ink-600 uppercase';
 </script>
 
 <aside
@@ -47,9 +67,6 @@ MAIN OPERATION: Ninguna propia; emite onSearch/onCanal/onClear y el padre navega
 	class="filtros-dock w-full shrink-0 border-2 border-ink-700 bg-paper-raised"
 >
 	<div class="flex min-h-[var(--h-header)] items-center gap-3 border-b-2 border-ink-700 px-4 py-3">
-		<span class="inline-flex h-9 w-9 items-center justify-center bg-brand text-white" aria-hidden="true">
-			<Icon name="SlidersHorizontal" />
-		</span>
 		<h2 class="font-display text-base font-bold text-ink-900">
 			Filtros{#if nActive > 0}<span
 					class="ml-2 inline-flex min-h-[24px] min-w-[24px] items-center justify-center bg-brand px-1 text-caption font-bold text-white"
@@ -65,58 +82,128 @@ MAIN OPERATION: Ninguna propia; emite onSearch/onCanal/onClear y el padre navega
 			<Icon name="X" />
 		</button>
 	</div>
-	<form onsubmit={applySearch} class="border-b border-ink-300 px-4 py-4">
-		<label for="filtro-q" class="text-caption font-bold tracking-wide text-ink-600 uppercase"
-			>Buscar en el feed</label
-		>
-		<div class="mt-2 flex gap-2">
+	<form onsubmit={apply} class="px-4 py-4">
+		<div>
+			<label for="filtro-q" class={labelCls}>Palabras</label>
 			<input
 				id="filtro-q"
 				type="search"
-				bind:value={draft}
+				bind:value={draftQ}
 				placeholder="Palabras…"
-				class="min-h-[44px] min-w-0 flex-1 rounded-none border-2 border-ink-300 bg-paper px-3 py-1 text-body text-ink-900 placeholder:text-ink-500 focus:border-brand focus:outline-none"
+				class="mt-2 {inputCls}"
 			/>
-			<button
-				type="submit"
-				class="inline-flex min-h-[44px] items-center bg-brand px-4 font-semibold text-white hover:brightness-110"
-			>
-				Buscar
-			</button>
 		</div>
-	</form>
-	<fieldset class="px-4 py-4">
-		<legend class="text-caption font-bold tracking-wide text-ink-600 uppercase">Canal</legend>
-		<div class="mt-2 flex flex-col gap-2">
-			{#each CANALES as p (p.label)}
-				{@const active = query.canal === p.id}
+		<fieldset class="mt-4">
+			<legend class={labelCls}>Orden</legend>
+			<div class="mt-2 flex gap-2">
 				<label
-					class="flex min-h-[44px] cursor-pointer items-center gap-3 border-2 px-3 py-2 transition-colors {active
-						? 'border-brand bg-brand/10'
-						: 'border-ink-300 bg-paper hover:border-ink-700'}"
+					class="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center border-2 px-3 {draftSort ===
+					'nuevas'
+						? 'border-brand bg-brand/10 font-semibold'
+						: 'border-ink-300 bg-paper'}"
 				>
 					<input
 						type="radio"
-						name="filtro-canal"
+						name="filtro-orden"
 						class="sr-only"
-						checked={active}
-						onchange={() => onCanal(p.id)}
+						checked={draftSort === 'nuevas'}
+						onchange={() => (draftSort = 'nuevas')}
 					/>
-					<span
-						aria-hidden="true"
-						class="inline-flex h-4 w-4 shrink-0 items-center justify-center border-2 {active
-							? 'border-brand bg-brand text-white'
-							: 'border-ink-500 text-transparent'} text-caption font-bold"
-						>{#if active}<Icon name="Check" />{/if}</span
-					>
-					<span class="min-w-0">
-						<span class="block text-body font-semibold text-ink-900">{p.label}</span>
-						<span class="block truncate text-caption text-ink-600">{p.detail}</span>
-					</span>
+					Recientes
 				</label>
-			{/each}
+				<label
+					class="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center border-2 px-3 {draftSort ===
+					'vencen-pronto'
+						? 'border-brand bg-brand/10 font-semibold'
+						: 'border-ink-300 bg-paper'}"
+				>
+					<input
+						type="radio"
+						name="filtro-orden"
+						class="sr-only"
+						checked={draftSort === 'vencen-pronto'}
+						onchange={() => (draftSort = 'vencen-pronto')}
+					/>
+					Vencen pronto
+				</label>
+			</div>
+		</fieldset>
+		<div class="mt-4">
+			<label for="filtro-autor" class={labelCls}>De la persona</label>
+			<input
+				id="filtro-autor"
+				type="text"
+				bind:value={draftAuthor}
+				placeholder="@usuario"
+				autocomplete="off"
+				class="mt-2 {inputCls}"
+			/>
 		</div>
-	</fieldset>
+		<div class="mt-4">
+			<label for="filtro-grupo" class={labelCls}>Del grupo</label>
+			<input
+				id="filtro-grupo"
+				type="text"
+				bind:value={draftGroup}
+				placeholder="@slug-del-grupo"
+				autocomplete="off"
+				class="mt-2 {inputCls}"
+			/>
+		</div>
+		<fieldset class="mt-4">
+			<legend class={labelCls}>Fecha</legend>
+			<div class="mt-2 flex gap-2">
+				<label class="min-w-0 flex-1">
+					<span class="sr-only">Desde</span>
+					<input type="date" bind:value={draftSince} max={draftUntil || undefined} class={inputCls} />
+				</label>
+				<label class="min-w-0 flex-1">
+					<span class="sr-only">Hasta</span>
+					<input type="date" bind:value={draftUntil} min={draftSince || undefined} class={inputCls} />
+				</label>
+			</div>
+		</fieldset>
+		<label class="mt-4 flex min-h-[44px] cursor-pointer items-center gap-3">
+			<input type="checkbox" bind:checked={draftWithPhoto} class="h-5 w-5 accent-[var(--color-brand)]" />
+			<span class="text-body font-semibold text-ink-900">Solo con fotos</span>
+		</label>
+		{#if query.canal === 'mercado'}
+			<fieldset class="mt-4">
+				<legend class={labelCls}>Precio</legend>
+				<div class="mt-2 flex items-center gap-2">
+					<label class="min-w-0 flex-1">
+						<span class="sr-only">Precio mínimo</span>
+						<input
+							type="number"
+							min="0"
+							inputmode="decimal"
+							bind:value={draftPriceMin}
+							placeholder="Mín"
+							class={inputCls}
+						/>
+					</label>
+					<span aria-hidden="true" class="text-ink-600">–</span>
+					<label class="min-w-0 flex-1">
+						<span class="sr-only">Precio máximo</span>
+						<input
+							type="number"
+							min="0"
+							inputmode="decimal"
+							bind:value={draftPriceMax}
+							placeholder="Máx"
+							class={inputCls}
+						/>
+					</label>
+				</div>
+			</fieldset>
+		{/if}
+		<button
+			type="submit"
+			class="mt-4 inline-flex min-h-[44px] w-full items-center justify-center bg-brand px-4 font-semibold text-white hover:brightness-110"
+		>
+			Aplicar
+		</button>
+	</form>
 	{#if nActive > 0}
 		<div class="border-t border-ink-300 px-4 py-4">
 			<button

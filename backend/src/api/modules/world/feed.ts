@@ -11,6 +11,14 @@ import type { Contract, OffsetPage } from '../../contract.ts';
 import { SEARCH_LIMITS } from '../../../contracts/index.ts';
 import { isCanal } from '../../../contracts/canales.ts';
 
+/** Número de filtro (?precio_min=100): NaN/negativo es "sin filtro". */
+const numFiltro = (raw: string | undefined): number | null => {
+	const t = (raw ?? '').trim().replace(',', '.');
+	if (!t) return null;
+	const n = Number(t);
+	return Number.isFinite(n) && n >= 0 ? n : null;
+};
+
 const RejectedZone = v.optional(
 	v.pipe(v.unknown(), v.check((x) => x === undefined, 'zona: campo desconocido: zona'))
 );
@@ -27,6 +35,9 @@ const FeedQuery = v.object({
 	atributo_clave: v.optional(v.string()),
 	atributo_valor: v.optional(v.string()),
 	orden: v.optional(v.picklist(['nuevas', 'vencen-pronto', 'vencen_pronto'])),
+	foto: v.optional(v.picklist(['1', 'true', 'si', 'sí'])),
+	precio_min: v.optional(v.string()),
+	precio_max: v.optional(v.string()),
 	origen: v.optional(v.picklist(['siguiendo'])),
 	zone: RejectedZone,
 	zona: RejectedZone
@@ -70,6 +81,9 @@ export const feed = defineEndpoint(FeedContract, async (ctx, c) => {
 			atributoKey: q['atributo_clave']?.trim() || null,
 			atributoValor: q['atributo_valor']?.trim() || null,
 			orden: q['orden'] === 'vencen_pronto' ? 'vencen-pronto' : ((q['orden'] as 'nuevas' | 'vencen-pronto' | undefined) ?? 'nuevas'),
+			withPhoto: q['foto'] != null,
+			precioMin: numFiltro(q['precio_min']),
+			precioMax: numFiltro(q['precio_max']),
 			origen: (q['origen'] as 'siguiendo' | undefined) ?? null
 		},
 		me?.userId ?? null,

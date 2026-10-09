@@ -32,6 +32,11 @@ export type PostFilters = {
 	hasta?: string | null;
 	atributoKey?: string | null;
 	atributoValor?: string | null;
+	/** Solo posts con al menos una foto en el doc. */
+	withPhoto?: boolean | null;
+	/** Precio mínimo/máximo del ítem `precio` (canal mercado). */
+	precioMin?: number | null;
+	precioMax?: number | null;
 	orden?: 'nuevas' | 'vencen-pronto' | 'vencen_pronto';
 	guardadasPor?: string | null;
 	origen?: 'siguiendo' | null;
@@ -89,6 +94,27 @@ export const searchPosts = async (
 	if (f.hasta) {
 		const d = new Date(f.hasta);
 		if (!Number.isNaN(d.getTime())) conds.push(lte(posts.createdAt, d));
+	}
+	if (f.withPhoto) {
+		conds.push(
+			sql`EXISTS (SELECT 1 FROM jsonb_array_elements(${posts.doc}) AS b WHERE b->>'type' = 'image')`
+		);
+	}
+	if (f.precioMin != null || f.precioMax != null) {
+		const rango = [
+			sql`"posta_items"."posta_id" = "postas"."id"`,
+			sql`"posta_items"."kind" = 'attribute'`,
+			sql`"posta_items"."data"->>'key' = 'precio'`
+		];
+		if (f.precioMin != null)
+			rango.push(
+				sql`NULLIF(regexp_replace("posta_items"."data"->>'value', '[^0-9.]', '', 'g'), '')::numeric >= ${f.precioMin}`
+			);
+		if (f.precioMax != null)
+			rango.push(
+				sql`NULLIF(regexp_replace("posta_items"."data"->>'value', '[^0-9.]', '', 'g'), '')::numeric <= ${f.precioMax}`
+			);
+		conds.push(sql`EXISTS (SELECT 1 FROM "posta_items" WHERE ${sql.join(rango, sql` AND `)})`);
 	}
 	if (f.text) {
 		const q = `%${f.text.trim()}%`;

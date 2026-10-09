@@ -32,7 +32,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import type { Post } from '$lib/domain/post';
 	import type { AccountSuggestion } from '$lib/features/world/api';
-	import { buildFeedQuery, consumeScroll, contarFiltros, saveScroll, parseFeedQuery } from './filtros';
+	import { buildFeedQuery, consumeScroll, contarFiltros, toApiFilters, saveScroll, parseFeedQuery } from './filtros';
 
 	const LIMITE = 20;
 
@@ -53,7 +53,8 @@ import { shortTitle } from '$lib/contracts/doc';
 	let autos = $state(0);
 	let pausado = $derived(hayMas && autos >= 3);
 
-	// Propósito: ?canal=&q=&orden=&origen= filtran en el backend
+	// Propósito: ?canal=&q=&orden=&origen=&autor=&grupo=&desde=&hasta=
+	// &con_foto=&precio_min=&precio_max= filtran en el backend
 	// (buscarPostas); ?publicar=1 abre el modal (botón de la cabecera).
 	let fq = $derived(parseFeedQuery(page.url.searchParams));
 	let nFiltros = $derived(contarFiltros(fq));
@@ -65,24 +66,41 @@ import { shortTitle } from '$lib/contracts/doc';
 		// Propósito: recarga solo cuando cambian los filtros/orden reales;
 		// ?post= (expandir/colapsar inline, POST-10) no recarga la lista
 		// ni toca el scroll (antes recargaba por identidad nueva del objeto).
-		const key = `${fq.canal}|${fq.q}|${fq.orden}|${fq.origen}`;
+		const key = `${fq.canal}|${fq.q}|${fq.orden}|${fq.origen}|${fq.author}|${fq.group}|${fq.since}|${fq.until}|${fq.withPhoto}|${fq.precioMin}|${fq.precioMax}`;
 		if (key === filterKey) return;
 		filterKey = key;
 		void cargarFeed(true);
 	});
 
-	// Propósito: tab Todo·Siguiendo sincronizada con ?origen (AC UI-07).
-	let tabSource = $state<'todo' | 'siguiendo'>(fq.origen === 'siguiendo' ? 'siguiendo' : 'todo');
+	// Propósito: tab activa (Todo·Siguiendo·canales) sincronizada con la URL.
+	// Siguiendo manda sobre el canal: el canal se conserva al volver a Todo.
+	let activeTab = $state<string>(fq.origen === 'siguiendo' ? 'siguiendo' : (fq.canal ?? 'todo'));
 	$effect(() => {
-		tabSource = fq.origen === 'siguiendo' ? 'siguiendo' : 'todo';
+		activeTab = fq.origen === 'siguiendo' ? 'siguiendo' : (fq.canal ?? 'todo');
 	});
+	const irTab = (id: string) => {
+		if (id === 'todo') irFeed({ origen: undefined, canal: undefined });
+		else if (id === 'siguiendo') irFeed({ origen: 'siguiendo' });
+		else irFeed({ canal: id });
+	};
 	// Propósito: cambia filtros/orden preservando el resto de la URL.
 	const irFeed = (parche: Record<string, string | undefined>) => {
 		void goto(buildFeedQuery(page.url.searchParams, parche));
 	}
 
+	// Propósito: quita los filtros del panel; las tabs (canal/origen) quedan.
 	const limpiarFiltros = () => {
-		irFeed({ canal: undefined, q: undefined });
+		irFeed({
+			q: undefined,
+			orden: undefined,
+			autor: undefined,
+			grupo: undefined,
+			desde: undefined,
+			hasta: undefined,
+			foto: undefined,
+			precio_min: undefined,
+			precio_max: undefined
+		});
 	}
 
 
@@ -96,12 +114,7 @@ import { shortTitle } from '$lib/contracts/doc';
 			autos = 0;
 		} else fetchingMore = true;
 		try {
-			const lote = await worldApi.feed(LIMITE, offset, {
-				...(fq.canal ? { canal: fq.canal } : {}),
-				...(fq.q ? { q: fq.q } : {}),
-				...(fq.origen === 'siguiendo' ? { origen: 'siguiendo' as const } : {}),
-				orden: fq.orden
-			});
+			const lote = await worldApi.feed(LIMITE, offset, toApiFilters(fq));
 			feed = desdeCero ? lote : [...feed, ...lote];
 			hayMas = lote.length === LIMITE;
 			if (desdeCero) {
@@ -131,11 +144,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	const revisarNuevas = async () => {
 		if (document.hidden || loading || !ultimoId) return;
 		try {
-			const lote = await worldApi.feed(5, 0, {
-				...(fq.canal ? { canal: fq.canal } : {}),
-				...(fq.q ? { q: fq.q } : {}),
-				orden: fq.orden
-			});
+			const lote = await worldApi.feed(5, 0, toApiFilters(fq));
 			const idx = lote.findIndex((p) => p.id === ultimoId);
 			const frescas = idx < 0 ? lote : lote.slice(0, idx);
 			if (frescas.length) nuevas = [...frescas, ...nuevas].slice(0, 20);
@@ -266,10 +275,16 @@ import { shortTitle } from '$lib/contracts/doc';
 			<Tabs
 				tabs={[
 					{ id: 'todo', etiqueta: 'Todo' },
-					{ id: 'siguiendo', etiqueta: 'Siguiendo' }
+					{ id: 'siguiendo', etiqueta: 'Siguiendo' },
+					{ id: 'global', etiqueta: 'Global' },
+					{ id: 'mercado', etiqueta: 'Mercado' },
+					{ id: 'eventos', etiqueta: 'Eventos' },
+					{ id: 'ayuda', etiqueta: 'Ayuda' },
+					{ id: 'alertas', etiqueta: 'Alertas' },
+					{ id: 'sistema', etiqueta: 'Sistema' }
 				]}
-				bind:activa={tabSource}
-				oncambio={(id) => irFeed({ origen: id === 'siguiendo' ? 'siguiendo' : undefined })}
+				bind:activa={activeTab}
+				oncambio={irTab}
 			/>
 			<div class="relative flex items-center">
 				<button
@@ -392,8 +407,7 @@ import { shortTitle } from '$lib/contracts/doc';
 				<PanelFiltros
 					query={fq}
 					nActive={nFiltros}
-					onSearch={(q) => irFeed({ q })}
-					onCanal={(canal) => irFeed({ canal: canal ?? undefined })}
+					onPatch={irFeed}
 					onClear={limpiarFiltros}
 					onClose={() => (filtersOpen = false)}
 				/>

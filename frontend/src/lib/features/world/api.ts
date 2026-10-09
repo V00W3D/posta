@@ -88,6 +88,9 @@ export const worldApi = {
 			atributo_valor?: string;
 			orden?: 'nuevas' | 'vencen-pronto';
 			origen?: 'siguiendo';
+			foto?: boolean;
+			precio_min?: string;
+			precio_max?: string;
 		}
 	): Promise<Post[]> =>
 		http.get<Post[]>(Rutas.Feed.path(), {
