@@ -161,12 +161,6 @@ export const verboResolver = (categoria: string): string => {
 	return 'Resuelta';
 }
 
-/** true si vence dentro de 3 días (no resuelta, con expires_at). */
-export const byExpiring = (p: { resolved: boolean; expires_at: string | null }): boolean => {
-	if (p.resolved || !p.expires_at) return false;
-	const ms = Date.parse(p.expires_at) - Date.now();
-	return ms > 0 && ms <= 3 * 24 * 3600 * 1000;
-}
 /** Último mensaje del preview inline del chat (máx 2, ascendente). */
 export type UltimoMensaje = {
 	author_username: string;

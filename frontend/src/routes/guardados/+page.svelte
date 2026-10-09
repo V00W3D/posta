@@ -2,18 +2,15 @@
 <script lang="ts">
 	/**
 	 * @component Page
-	 * @description Mis guardadas (UI-22): contador, chips por categoría,
-	 * orden, rejilla de 2 columnas con Quitar visible y columna
-	 * "Vencen pronto". Quitar ofrece Deshacer durante 5 s.
+	 * @description Mis guardadas (UI-22): contador y rejilla de 2 columnas
+	 * con Quitar visible. Quitar ofrece Deshacer durante 5 s.
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import { postsApi } from '$lib/features/posts/api';
 	import { session } from '$lib/stores/session.svelte';
-	import { categorias } from '$lib/stores/categories.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 import { shortTitle } from '$lib/contracts/doc';
@@ -21,7 +18,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import { ERRORES, caida } from '$lib/voz/messages';
 	import type { Post } from '$lib/domain/post';
-	import { filtrarGuardados, ordenarGuardados, vencenPronto, quitarDeLista, reponerEnIndice, esGris, DESHACER_MS, type OrdenGuardados } from './guardados';
+	import { quitarDeLista, reponerEnIndice, esGris, DESHACER_MS } from './guardados';
 
 	const LIMITE = 20;
 
@@ -36,8 +33,6 @@ import { shortTitle } from '$lib/contracts/doc';
 	let fetchingMore = $state(false);
 	let hayMas = $state(true);
 	let listError: string | null = $state(null);
-	let category = $state('todas');
-	let sort: OrdenGuardados = $state('recientes');
 	let quitadas: Quitada[] = $state([]);
 	let centinela: HTMLDivElement | null = $state(null);
 	let sessionReady = $state(false);
@@ -56,11 +51,9 @@ import { shortTitle } from '$lib/contracts/doc';
 		}
 	});
 
-	// Propósito: vista filtrada+ordenada de lo ya traído; el filtro y el
-	// orden son de cliente (un guardado es un conjunto chico y personal).
-	let visibles = $derived(ordenarGuardados(filtrarGuardados(list, category), sort));
-	let pronto = $derived(vencenPronto(list));
-	let catsPresentes = $derived([...new Set(list.map((p) => p.categoria))]);
+	// Propósito: la API ya devuelve recientes primero; sin filtros de
+	// cliente (las categorías legacy y el vencimiento se eliminaron).
+	let visibles = $derived(list);
 
 	// Propósito: lote paginado de /cuenta/guardados; hay más mientras el
 	// lote venga lleno (igual que el feed, sin total en el body).
@@ -132,7 +125,6 @@ import { shortTitle } from '$lib/contracts/doc';
 	let observador: IntersectionObserver | null = null;
 
 	onMount(() => {
-		void categorias.load();
 		observador = new IntersectionObserver(
 			(entradas) => {
 				if (entradas[0]?.isIntersecting && hayMas && !pausado && !loading && !fetchingMore && !listError) {
@@ -159,34 +151,11 @@ import { shortTitle } from '$lib/contracts/doc';
 <div class="relative flex h-dvh flex-col overflow-hidden bg-ink-200">
 	<div class="min-h-0 flex-1 overflow-y-auto">
 		<div class="mx-auto flex w-[95%] max-w-6xl flex-col gap-4 py-4">
-			<!-- AI · AC · AD: título+contador, chips de categoría, orden -->
+			<!-- AI: título+contador, sin filtros (categorías y vencimiento eliminados). -->
 			<div data-cabecera-contenido class="rounded-none border-2 border-ink-700 bg-paper p-4">
-				<div class="flex flex-wrap items-center gap-3">
-					<h1 class="font-display text-lg font-bold text-ink-900">
-						GUARDADOS {#if session.isAuthenticated() && !loading}({list.length}{hayMas ? '+' : ''}){/if}
-					</h1>
-					{#if list.length > 0}
-					{#if list.length > 0}
-					<Tabs
-						tabs={[{ id: 'todas', etiqueta: 'Todas' }, ...catsPresentes.map((cat) => ({ id: cat, etiqueta: categorias.etiquetaDe(cat) }))]}
-						activa={category}
-						oncambio={(id) => (category = category === id ? 'todas' : id)}
-					/>
-					{/if}
-					{/if}
-					{#if list.length > 0}
-					<label class="ml-auto inline-flex min-h-[44px] items-center gap-2 text-body font-semibold text-ink-700">
-						Orden
-						<select
-							bind:value={sort}
-							class="min-h-[44px] rounded-none border-2 border-ink-300 bg-paper px-2 py-1 text-body text-ink-900"
-						>
-							<option value="recientes">Guardadas recientemente</option>
-							<option value="vencen-pronto">Vencen pronto</option>
-						</select>
-					</label>
-					{/if}
-				</div>
+				<h1 class="font-display text-lg font-bold text-ink-900">
+					GUARDADOS {#if session.isAuthenticated() && !loading}({list.length}{hayMas ? '+' : ''}){/if}
+				</h1>
 			</div>
 
 			{#if !session.isAuthenticated() && !loading}
@@ -214,8 +183,7 @@ import { shortTitle } from '$lib/contracts/doc';
 					onreintentar={() => cargar(true)}
 					onactionVacio={() => goto('/feed')}
 				>
-					<div class="flex flex-col gap-4 lg:flex-row lg:items-start">
-						<!-- CC: rejilla de postas, 2 columnas -->
+					<!-- CC: rejilla de postas, 2 columnas -->
 						<div class="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
 							{#each visibles as p (p.id)}
 								{#if esGris(p)}
@@ -234,24 +202,6 @@ import { shortTitle } from '$lib/contracts/doc';
 									</div>
 								{/if}
 							{/each}
-						</div>
-						<!-- CD: columna de 320 px con las que vencen pronto -->
-						<aside class="w-full shrink-0 rounded-none border-2 border-ink-700 bg-paper p-4 lg:w-[320px]" aria-label="Vencen pronto">
-							<h2 class="font-display text-base font-bold text-ink-900">Vencen pronto</h2>
-							{#if pronto.length === 0}
-								<p class="mt-2 text-body text-ink-600">Ninguna guardada vence en los próximos 3 días.</p>
-							{:else}
-								<ul class="mt-2 flex flex-col gap-2">
-									{#each pronto as p (p.id)}
-										<li>
-											<a href="/feed?post={p.id}" class="block min-h-[44px] rounded-none border border-ink-200 px-3 py-2 text-body font-semibold text-ink-800 hover:text-brand">
-												{shortTitle(p.doc)}
-											</a>
-										</li>
-									{/each}
-								</ul>
-							{/if}
-						</aside>
 					</div>
 				</EstadoVista>
 				<!-- BC: carga de más / fin -->

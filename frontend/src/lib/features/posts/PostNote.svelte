@@ -23,7 +23,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		import CarruselFotos from '$lib/features/posts/CarruselFotos.svelte';
 	import PostVerdict from '$lib/features/posts/PostVerdict.svelte';
 import DocRender from '$lib/features/posts/DocRender.svelte';
-import { imageUrls, shortTitle } from '$lib/contracts/doc';
+import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 	import { safeUrl } from '$lib/utils/format';
 	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
 	import { formatNumber } from '$lib/utils/format';
@@ -159,6 +159,19 @@ import { imageUrls, shortTitle } from '$lib/contracts/doc';
 	let carouselIndex = $state(0);
 	let carouselPhotos = $state<string[]>([]);
 	let detalleAbierto = $state(false);
+	// Propósito: las publicaciones largas se pueden colapsar desde la
+	// cabecera (botón chevrón); colapsada solo queda cabecera+reacciones.
+	let collapsed = $state(false);
+	let isLong = $derived(
+		size === 'tarjeta' &&
+			(extractText(post.doc).length > 500 ||
+				visibleRows.length > 4 ||
+				imageUrls(post.doc).length > 1)
+	);
+	$effect(() => {
+		post.id;
+		collapsed = false;
+	});
 </script>
 
 {#if post.visibilidad === 'privada' && !isMine}
@@ -197,9 +210,13 @@ import { imageUrls, shortTitle } from '$lib/contracts/doc';
 				onToggleDisponible={onToggleDisponible}
 				onDetail={() => (detalleAbierto = true)}
 				activeKeyDetail={activeKeyDetail}
+				showCollapse={isLong}
+				{collapsed}
+				onToggleCollapse={() => (collapsed = !collapsed)}
 			/>
-			<!-- Documento por bloques + CD dato key. -->
-			<div class="fila-centro">
+			<!-- Documento por bloques + CD dato key (se oculta al colapsar). -->
+			{#if !collapsed}
+				<div class="fila-centro">
 				{#if size === 'mini'}
 					{#if imageUrls(post.doc).length > 0}
 						<img
@@ -239,7 +256,8 @@ import { imageUrls, shortTitle } from '$lib/contracts/doc';
 						{showKeyDetail.kind === 'lugar' ? `Lugar: ${showKeyDetail.text}` : showKeyDetail.text}
 					</p>
 				{/if}
-			</div>
+				</div>
+			{/if}
 			<PostVerdict
 				postId={post.id}
 				kind={post.verdict_kind}
@@ -261,7 +279,7 @@ import { imageUrls, shortTitle } from '$lib/contracts/doc';
 				onToggleReaction={onToggleReaction}
 				onComentarios={onComentarios}
 			/>
-			{#if pie}{@render pie()}{/if}
+			{#if pie && !collapsed}{@render pie()}{/if}
 		</article>
 	</PostPaper>
 	<PostNoteDetail post={post} bind:open={detalleAbierto} meetupText={meetupText} />

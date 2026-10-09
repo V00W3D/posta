@@ -25,7 +25,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	import PostExpandido from './PostExpandido.svelte';
 	import PostForm from '$lib/features/posts/PostForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import Menu from '$lib/design-system/primitives/Menu.svelte';
+	import PanelFiltros from './PanelFiltros.svelte';
 	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
@@ -48,6 +48,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	let nuevas = $state<Post[]>([]);
 	let ultimoId: string | null = $state(null);
 	let centinela: HTMLDivElement | null = $state(null);
+	let filtersOpen = $state(false);
 	// Tope DIS-14: páginas cargadas solas desde la última pausa.
 	let autos = $state(0);
 	let pausado = $derived(hayMas && autos >= 3);
@@ -220,6 +221,7 @@ import { shortTitle } from '$lib/contracts/doc';
 
 	onMount(() => {
 		if (page.url.searchParams.get('publicar') === '1' && session.isAuthenticated()) formAbierto = true;
+		filtersOpen = matchMedia('(min-width: 1024px)').matches;
 		const alScroll = () => {
 			mostrarArriba = window.scrollY > window.innerHeight * 1.5;
 		};
@@ -269,17 +271,19 @@ import { shortTitle } from '$lib/contracts/doc';
 				oncambio={(id) => irFeed({ origen: id === 'siguiendo' ? 'siguiendo' : undefined })}
 			/>
 			<div class="relative flex items-center">
-				<Menu
-					buttonLabel="Filtros del feed"
-					icon="SlidersHorizontal"
-					items={[
-						{ label: 'Orden: Más nuevas', icon: fq.orden === 'nuevas' ? 'Check' as const : undefined, action: () => irFeed({ orden: 'nuevas' }) },
-						{ label: 'Orden: Vencen pronto', icon: fq.orden === 'vencen-pronto' ? 'Check' as const : undefined, action: () => irFeed({ orden: 'vencen-pronto' }) }
-					]}
-				/>
-				{#if fq.orden !== 'nuevas'}
-					<span aria-hidden="true" class="absolute top-1 right-1 h-1.5 w-1.5 bg-brand"></span>
-				{/if}
+				<button
+					type="button"
+					onclick={() => (filtersOpen = !filtersOpen)}
+					aria-expanded={filtersOpen}
+					aria-label="Filtros del feed"
+					title="Filtros"
+					class="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-700 hover:text-ink-900"
+				>
+					<Icon name="SlidersHorizontal" />
+					{#if hayFiltros}
+						<span aria-hidden="true" class="absolute top-1 right-1 h-1.5 w-1.5 bg-brand"></span>
+					{/if}
+				</button>
 			</div>
 		</div>
 		<div class="mt-2 flex min-h-[24px] flex-wrap items-center justify-between gap-3">
@@ -290,9 +294,9 @@ import { shortTitle } from '$lib/contracts/doc';
 	</div>
 
 
-	<div class="mt-4 flex items-start gap-6">
+	<div class="mt-4 flex flex-col gap-6 lg:flex-row lg:items-start">
 		<!-- CC: tablón -->
-		<main aria-label="Muro del feed" class="min-w-0 flex-1">
+		<main aria-label="Muro del feed" class="order-2 min-w-0 flex-1 lg:order-1">
 			{#if nuevas.length}
 				<div class="sticky top-2 z-flotante mb-2 flex justify-center">
 					<button
@@ -382,7 +386,20 @@ import { shortTitle } from '$lib/contracts/doc';
 				</EstadoVista>
 			{/if}
 		</main>
+		{#if filtersOpen}
+			<div class="order-1 lg:order-2">
+				<PanelFiltros
+					query={fq}
+					nActive={nFiltros}
+					onSearch={(q) => irFeed({ q })}
+					onProp={(prop) => irFeed({ prop: prop ?? undefined })}
+					onClear={limpiarFiltros}
+					onClose={() => (filtersOpen = false)}
+				/>
+			</div>
+		{/if}
 	</div>
+
 
 
 	<Modal bind:open={formAbierto} title="Nueva publicaciÃ³n" ancho="panoramica" onclose={cerrarForm}>

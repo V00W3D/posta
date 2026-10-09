@@ -7,7 +7,8 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 <script lang="ts">
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
-	import { verboResolver, byExpiring } from '$lib/domain/post';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import { verboResolver } from '$lib/domain/post';
 	import { safeFullDate, cardDate } from '$lib/utils/format';
 	import type { Post } from '$lib/domain/post';
 
@@ -30,6 +31,9 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 		onToggleDisponible?: () => void;
 		onDetail?: () => void;
 		activeKeyDetail?: { kind: string; text: string } | null;
+		showCollapse?: boolean;
+		collapsed?: boolean;
+		onToggleCollapse?: () => void;
 	};
 
 	let {
@@ -50,7 +54,10 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 		onResolve,
 		onToggleDisponible,
 		onDetail,
-		activeKeyDetail = null
+		activeKeyDetail = null,
+		showCollapse = false,
+		collapsed = false,
+		onToggleCollapse
 	}: Props = $props();
 
 	let screenReaderDate = $derived(safeFullDate(post.created_at));
@@ -111,9 +118,7 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 	let sello = $derived(
 		post.resolved
 			? verboResolver(post.categoria).toUpperCase()
-			: byExpiring(post)
-				? 'VENCE EN 3 DÍAS'
-				: null
+			: null
 	);
 
 	const parar = (e: Event): void => {
@@ -158,6 +163,21 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 				>
 				<span class="cab-zona cab-zona-mas" data-zona="mas" data-ui="mas">
 					{#if size !== 'mini'}
+						{#if showCollapse}
+							<button
+								type="button"
+								onclick={(e) => {
+									parar(e);
+									onToggleCollapse?.();
+								}}
+								aria-expanded={!collapsed}
+								aria-label={collapsed ? 'Expandir publicación' : 'Colapsar publicación'}
+								title={collapsed ? 'Expandir' : 'Colapsar'}
+								class="btn-colapso"
+							>
+								<Icon name={collapsed ? 'ChevronDown' : 'ChevronUp'} />
+							</button>
+						{/if}
 						<Menu buttonLabel="Opciones de la publicaciÃ³n" items={itemsMenu} />
 					{/if}
 				</span>
@@ -198,6 +218,21 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 	}
 	.cab-zona-mas {
 		flex: none;
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+	}
+	.btn-colapso {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: var(--toque-min);
+		min-height: var(--toque-min);
+		color: var(--color-ink-600);
+		cursor: pointer;
+	}
+	.btn-colapso:hover {
+		color: var(--color-ink-900);
 	}
 	.cabecera-autor {
 		flex: 0 1 auto;
