@@ -326,6 +326,39 @@ export const SECCION_ANEXOS: Seccion = {
 					]
 				}
 			]
+		},
+		{
+			id: 'anexo-tablero',
+			numero: 'H',
+			title: 'Tablero de seguimiento de iteraciones',
+			bloques: [
+				{
+					tipo: 'parrafo',
+				texto:
+					'Estado del tablero Kanban al cierre del proyecto (C18-19). Cada fila es una tarjeta; la columna indica su estado. Solo queda en curso la defensa oral.'
+				},
+				{
+					tipo: 'tabla',
+					id: 'tablero-kanban',
+					cabeza: ['Unidad de trabajo', 'Estado'],
+					leyenda: 'Tablero final: 12 unidades terminadas, 1 en curso.',
+					rows: [
+						['Registro, login, sesiones y segundo factor', 'Terminado'],
+						['Publicación por canales con validación de mercado', 'Terminado'],
+						['Feed, filtros y búsqueda viva', 'Terminado'],
+						['Mensajes directos y encuentros', 'Terminado'],
+						['Grupos y solicitudes', 'Terminado'],
+						['Notificaciones', 'Terminado'],
+						['Perfil, reputación y red', 'Terminado'],
+						['Ajustes, cuenta y exportación de datos', 'Terminado'],
+						['Administración, moderación y auditoría', 'Terminado'],
+						['Carpeta web y PDF', 'Terminado'],
+						['Tests, calidad y correcciones', 'Terminado'],
+						['Despliegue, seed y documentación', 'Terminado'],
+						['Defensa oral', 'En curso']
+					]
+				}
+			]
 		}
 	]
 };

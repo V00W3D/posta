@@ -35,6 +35,26 @@ export const METRICAS_SISTEMA: Record<string, Metrica> = {
 // registrados en backend/src/api/index.ts
 // + HEAD / = 154 + GET /openapi.json = 155. Tablas: 27 exports pgTable
 // en backend/src/schema.ts.
+/** Estimación GDS (Politi, 2025): parámetros de cátedra y conteos del autor.
+ * Tarifa 8 USD/h (C15 §4); 40 USD por PF y 10 PF por mes y desarrollador
+ * (C16 §6); mes de 176 h (8 h por día, 22 días); perfil Mid con 2,0 h por
+ * punto (C15 §2). Conteos propios: 66 puntos de historia (§7), 180 PF (§7),
+ * PERT 99,1 h (§7) y análoga 100 h sobre FLUXX 95 h (§7). */
+/** Símbolo exportado `ESTIMACION`. */
+export const ESTIMACION = {
+	tarifaHoraUsd: 8,
+	costPerPfUsd: 40,
+	pfPerMonth: 10,
+	hoursPerMonth: 176,
+	hoursPerPoint: 2.0,
+	puntosHistoria: 66,
+	horasPlanningPoker: 152,
+	puntosFuncion: 180,
+	horasPuntosFuncion: 3168,
+	horasPert: 99,
+	horasAnaloga: 100
+} as const;
+
 /** Símbolo exportado `METRICAS`. */
 export const METRICAS = {
 	fechaMedicion: '05/10/2026',

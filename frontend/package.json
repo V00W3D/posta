@@ -11,7 +11,11 @@
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-check-native --tsconfig ./tsconfig.json",
 		"lint": "oxlint --deny import/no-cycle src static",
-		"verify": "bun run check && bun run lint && bun run build"
+		"verify": "bun run check && bun run lint && bun run build",
+		"carpeta:pdf": "bun scripts/carpeta-pdf.ts",
+		"carpeta:verificar": "bun scripts/verificar-carpeta.ts",
+		"carpeta:mmd": "bun scripts/render-mmd.ts",
+		"carpeta:svg": "bun scripts/bake-svg.ts"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-static": "^3.0.10",

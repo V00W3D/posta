@@ -20,6 +20,7 @@ export const SECCION_REFERENCIAS: Seccion = {
 				`Nextdoor, Inc. (2026). About Nextdoor: red vecinal, 110M de vecinos. https://about.nextdoor.com. (Consulta: 19/09/2026).`,
 				`OpenStreetMap Contributors. (2026). Datos geográficos bajo licencia ODbL. https://www.openstreetmap.org/copyright. (Consulta: 19/09/2026).`,
 				`OWASP Foundation. (2026). Password Storage Cheat Sheet. https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Password_Storage_Cheat_Sheet.md. (Consulta: 19/09/2026).`,
+				`Politi, R. (2025). Gestión de Desarrollo de Software: clases 1 a 25 [Material de cátedra no publicado]. Universidad Tecnológica Nacional, Facultad Regional Tucumán.`,
 				`PostgreSQL Global Development Group. (2026). Documentación de PostgreSQL. https://www.postgresql.org/docs/. (Consulta: 19/09/2026).`,
 				`Svelte Contributors. (2026). Svelte 5 (v5.57.1). https://svelte.dev. (Consulta: 19/09/2026).`,
 				`Tailwind Labs. (2026). Tailwind CSS (v4.3.3). https://tailwindcss.com. (Consulta: 19/09/2026).`,

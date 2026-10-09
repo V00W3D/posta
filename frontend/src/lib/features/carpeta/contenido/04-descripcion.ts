@@ -26,7 +26,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 						['RF-03', 'Logout con revocación de sesión', 'Cumple'],
 						['RF-04', 'Alta de publicaciones con categoría y ubicación', 'Cumple'],
 						['RF-05', 'Listado con búsqueda y filtros', 'Cumple'],
-						['RF-06', 'Detalle de publicaciÃ³n', 'Cumple'],
+						['RF-06', 'Detalle de publicación', 'Cumple'],
 						['RF-07', 'Resolución de publicaciones propias o por reclamo', 'Cumple'],
 						['RF-08', 'Baja lógica de publicaciones propias', 'Cumple'],
 						['RF-09', 'Catálogo único de categorías', 'Cumple'],
@@ -67,8 +67,8 @@ export const SECCION_DESCRIPCION: Seccion = {
 						'CU-01 Registrarse e iniciar sesión.',
 						'CU-02 Publicar una publicación con categoría y ubicación verificada.',
 						'CU-03 Buscar y filtrar la cartelera.',
-						'CU-04 Resolver una publicaciÃ³n (propia o por reclamo).',
-						'CU-05 Dar de baja una publicaciÃ³n propia.',
+						'CU-04 Resolver una publicación (propia o por reclamo).',
+						'CU-05 Dar de baja una publicación propia.',
 						'CU-06 Verificar si un punto está en zona publicada.'
 					]
 				},
@@ -198,7 +198,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 					tipo: 'figura',
 					id: 'fig-ciclo',
 					svg: 'ciclo',
-					leyenda: 'Ciclo de vida de una publicaciÃ³n.',
+					leyenda: 'Ciclo de vida de una publicación.',
 					fuente: 'Elaboración propia.'
 				},
 				{
