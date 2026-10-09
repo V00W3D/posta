@@ -1,13 +1,12 @@
 // TYPE: Functional
-// ROLE: Endpoints PUT /cuenta/atributos/:clave + alias /me/atributos/:clave (upsert one pair).
+// ROLE: Endpoints PUT /cuenta/atributos/:clave (upsert one pair).
 // RESPONSIBILITY: Declaring both upsert contracts and answering via runUpsert.
-// MAIN OPERATION: upsertAttribute (+upsertAttributeAlias) are ready Hono apps.
+// MAIN OPERATION: upsertAttribute is a ready Hono app.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 import { runUpsert } from './profile-fields.ts';
 
@@ -38,11 +37,4 @@ export const upsertAttribute = defineEndpoint(UpsertAttributeContract, async (ct
 	return runUpsert(ctx.user.userId, String(ctx.params['clave']), ctx.body);
 });
 
-/** Same upsert under the canonical /me path. */
-export const UpsertAttributeAliasContract = { ...UpsertAttributeContract, path: '/me/atributos/:clave', summary: 'Upsert one owner attribute (alias).' } satisfies Contract;
 
-/**
- * Compat alias answering 308 to PUT /me/atributos/:clave.
- * Mount it with `app.route('/', upsertAttributeAlias)`.
- */
-export const upsertAttributeAlias = aliasRedirect(UpsertAttributeAliasContract, '/cuenta/atributos/:clave');

@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Endpoints POST /usuarios/:username/cercano + PUT /me/cercanos/:username.
 // RESPONSIBILITY: Declaring both contracts and marking close via the service.
-// MAIN OPERATION: addClose (+ addCloseAlias) are ready Hono apps.
+// MAIN OPERATION: addClose is a ready Hono app.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
@@ -10,7 +10,6 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { vincular } from './ties.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 
 const CloseParams = v.object({ username: UsernameSchema });
@@ -31,13 +30,6 @@ export const AddCloseContract = {
 	examples: [{ title: 'cercano', answers: { cercano: true } }]
 } satisfies Contract;
 
-/** Same mark under the card canonical alias path. */
-export const AddCloseAliasContract = {
-	...AddCloseContract,
-	path: '/me/cercanos/:username',
-	method: 'PUT',
-	summary: 'Mark a user as close (alias).'
-} satisfies Contract;
 
 /**
  * Ready Hono app answering POST /usuarios/:username/cercano.
@@ -49,8 +41,3 @@ export const addClose = defineEndpoint(AddCloseContract, async (ctx) => {
 	return vincular(ctx.user.userId, String(ctx.params['username']), 'cercano');
 });
 
-/**
- * Compat alias answering 308 to PUT /me/cercanos/:username.
- * Mount it with `app.route('/', addCloseAlias)`.
- */
-export const addCloseAlias = aliasRedirect(AddCloseAliasContract, '/usuarios/:username/cercano');

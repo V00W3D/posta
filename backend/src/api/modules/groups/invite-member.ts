@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Endpoints POST /groups/:slug/invitar + /invitaciones (same invite).
 // RESPONSIBILITY: Declaring both contracts and inviting via the service.
-// MAIN OPERATION: inviteMember (+ inviteMemberAlias) are ready Hono apps.
+// MAIN OPERATION: inviteMember is a ready Hono app.
 
 import { sql } from 'drizzle-orm';
 import * as v from 'valibot';
@@ -12,7 +12,6 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { inviteGroupMember } from './group-membership.ts';
 import { groupContext } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 import { notify, groupKey } from '../social/notifications-svc.ts';
 import { SlugParam } from '../../../contracts/index.ts';
@@ -39,12 +38,6 @@ export const InviteMemberContract = {
 	examples: [{ title: 'invita gestor', sends: { username: 'juan' }, answers: { ok: true } }]
 } satisfies Contract;
 
-/** Same invite under the legacy alias path. */
-export const InviteMemberAliasContract = {
-	...InviteMemberContract,
-	path: '/grupos/:slug/invitaciones',
-	summary: 'Invite a user to the group (alias).'
-} satisfies Contract;
 
 /**
  * Shared invite: managers only, then notify the invited user.
@@ -73,8 +66,3 @@ export const inviteMember = defineEndpoint(InviteMemberContract, async (ctx) => 
 	return { status: 201, body: out };
 });
 
-/**
- * Compat alias answering 308 to POST /groups/:slug/invitaciones.
- * Mount it with `app.route('/', inviteMemberAlias)`.
- */
-export const inviteMemberAlias = aliasRedirect(InviteMemberAliasContract, '/grupos/:slug/invitar');

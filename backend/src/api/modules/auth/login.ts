@@ -2,7 +2,7 @@
 // ROLE: Endpoints POST /login + POST /auth/login (apertura de sesión única).
 // RESPONSIBILITY: Declarar ambos contratos y abrir la sesión con el esquema en
 // este archivo, dejando la cookie posta_sid.
-// MAIN OPERATION: login (+ loginAlias) are ready Hono apps.
+// MAIN OPERATION: login is a ready Hono app.
 
 import * as v from 'valibot';
 import { ACCOUNT_LIMITS } from '../../../contracts/index.ts';
@@ -10,7 +10,6 @@ import { enforceOrigin, setSessionCookie, ipOf } from '../../middleware/auth.ts'
 import { limit } from '../../middleware/limits.ts';
 import { openSession } from './session-svc.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
-import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Context } from 'hono';
 import type { Contract } from '../../contract.ts';
 // Contrato del login (identificador + clave), antes en contracts/login.ts.
@@ -57,12 +56,6 @@ export const LoginContract = {
 	]
 } satisfies Contract;
 
-/** Same login under the compat alias path. */
-export const LoginAliasContract = {
-	...LoginContract,
-	path: '/login',
-	summary: 'Open a session as an existing user (alias).'
-} satisfies Contract;
 
 /**
  * Shared login: opens the session and writes the cookie on the raw context.
@@ -96,9 +89,4 @@ export const runLogin = async (ctx: Ctx, c: Context): Promise<Record<string, unk
  */
 export const login = defineEndpoint(LoginContract, async (ctx, c) => runLogin(ctx, c));
 
-/**
- * Compat alias answering 308 to POST /login.
- * Mount it with `app.route('/', loginAlias)`.
- */
-export const loginAlias = aliasRedirect(LoginAliasContract, '/auth/login');
 

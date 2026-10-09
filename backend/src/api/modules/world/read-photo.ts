@@ -1,13 +1,12 @@
 // TYPE: Functional
-// ROLE: Endpoints GET /cuenta/foto + alias /me/foto (owner photo read).
+// ROLE: Endpoints GET /cuenta/foto (owner photo read).
 // RESPONSIBILITY: Declaring both photo-read contracts and answering via runReadField.
-// MAIN OPERATION: readPhoto (+readPhotoAlias) are ready Hono apps.
+// MAIN OPERATION: readPhoto is a ready Hono app.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 import { photoDef, runReadField } from './profile-fields.ts';
 
@@ -35,11 +34,4 @@ export const readPhoto = defineEndpoint(ReadPhotoContract, async (ctx) => {
 	return runReadField(ctx.user.userId, photoDef);
 });
 
-/** Same photo read under the canonical /me path. */
-export const ReadPhotoAliasContract = { ...ReadPhotoContract, path: '/me/foto', summary: 'Read the owner photo (alias).' } satisfies Contract;
 
-/**
- * Compat alias answering 308 to GET /me/foto.
- * Mount it with `app.route('/', readPhotoAlias)`.
- */
-export const readPhotoAlias = aliasRedirect(ReadPhotoAliasContract, '/cuenta/foto');

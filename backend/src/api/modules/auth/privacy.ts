@@ -14,7 +14,6 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { fetchSettings as fetchStoredSettings } from '../auth/settings.ts';
 import { requestDataCopy, downloadDataCopy } from '../auth/export-data.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
-import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 
 /** Password body guarding the data-copy request. */
@@ -79,25 +78,7 @@ export const DownloadExportContract = {
 	examples: [{ title: 'descarga copia', answers: {} }]
 } satisfies Contract;
 
-/** Same copy request under the compat alias path. */
-export const RequestDataAliasContract = {
-	...RequestExportContract,
-	path: '/me/datos',
-	summary: 'Ask for a copy of my data.'
-} satisfies Contract;
 
-/** Same copy download under the compat query path. */
-export const DownloadDataAliasContract = {
-	path: '/me/datos',
-	method: 'GET',
-	summary: 'Download my data copy.',
-	tags: ['auth'],
-	guards: [requireSession],
-	I: [{ from: 'query', schema: TokenQuery }],
-	O: v.looseObject({}),
-	outcomes: { 200: 'Copia' },
-	examples: [{ title: 'descarga copia', answers: {} }]
-} satisfies Contract;
 
 /**
  * Shared copy request: checks the password and emits the 24 h link.
@@ -161,20 +142,4 @@ export const downloadExport = defineEndpoint(DownloadExportContract, async (ctx,
 	return data;
 });
 
-/**
- * Compat alias answering 308 to POST /me/datos.
- * Mount it with `app.route('/', requestDataAlias)`.
- */
-export const requestDataAlias = aliasRedirect(RequestDataAliasContract, '/me/exportar');
 
-/**
- * Ready Hono app answering GET /me/datos.
- * Mount it with `app.route('/', downloadDataAlias)`.
- */
-export const downloadDataAlias = defineEndpoint(DownloadDataAliasContract, async (ctx, c) => {
-	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const data = await downloadDataCopy(ctx.user.userId, String(ctx.query['token']));
-	c.header('Content-Disposition', 'attachment; filename="mis-datos.json"');
-	return data;
-});

@@ -33,7 +33,7 @@ export const DESTINOS: readonly Destino[] = [
 	{ key: 'guardados', ruta: '/guardados', icono: 'Bookmark', label: 'Guardados', visiblePara: 'usuario', prefijos: ['/guardados'] },
 	{ key: 'mensajes', ruta: '/mensajes', icono: 'MessagesSquare', label: 'Mensajes', visiblePara: 'usuario', prefijos: ['/mensajes'] },
 	{ key: 'grupos', ruta: '/grupos', icono: 'Users', label: 'Grupos', visiblePara: 'usuario', prefijos: ['/grupos', '/grupo'] },
-	{ key: 'ajustes', ruta: '/ajustes', icono: 'Settings', label: 'Ajustes', visiblePara: 'usuario', prefijos: ['/ajustes', '/cuenta', '/user'] },
+	{ key: 'ajustes', ruta: '/ajustes', icono: 'Settings', label: 'Ajustes', visiblePara: 'usuario', prefijos: ['/ajustes', '/user'] },
 	{ key: 'admin', ruta: '/admin', icono: 'ShieldCheck', label: 'Admin', visiblePara: 'admin', prefijos: ['/admin'] }
 ];
 

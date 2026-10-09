@@ -1,13 +1,12 @@
 // TYPE: Functional
-// ROLE: Endpoints PATCH /cuenta/foto + alias /me/foto (owner photo write).
+// ROLE: Endpoints PATCH /cuenta/foto (owner photo write).
 // RESPONSIBILITY: Declaring both photo-write contracts and answering via runSaveField.
-// MAIN OPERATION: updatePhoto (+updatePhotoAlias) are ready Hono apps.
+// MAIN OPERATION: updatePhoto is a ready Hono app.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 import { photoDef, runSaveField } from './profile-fields.ts';
 
@@ -37,11 +36,4 @@ export const updatePhoto = defineEndpoint(UpdatePhotoContract, async (ctx) => {
 	return runSaveField(ctx.user.userId, photoDef, (ctx.body as Record<string, unknown>)['foto_url']);
 });
 
-/** Same photo write under the canonical /me path. */
-export const UpdatePhotoAliasContract = { ...UpdatePhotoContract, path: '/me/foto', summary: 'Update the owner photo (alias).' } satisfies Contract;
 
-/**
- * Compat alias answering 308 to PATCH /me/foto.
- * Mount it with `app.route('/', updatePhotoAlias)`.
- */
-export const updatePhotoAlias = aliasRedirect(UpdatePhotoAliasContract, '/cuenta/foto');

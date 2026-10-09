@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Endpoints PATCH + POST /admin/users/:id/restaurar (undo logical delete, admin only).
 // RESPONSIBILITY: Declaring both contracts and restoring via the service.
-// MAIN OPERATION: restoreUser (+ restoreUserAlias) are ready Hono apps.
+// MAIN OPERATION: restoreUser is a ready Hono app.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
@@ -33,12 +33,6 @@ export const RestoreUserContract = {
 	examples: [{ title: 'restaura', answers: { id: '0f3b2a1e-...' } }]
 } satisfies Contract;
 
-/** Same restore under the legacy POST alias path. */
-export const RestoreUserAliasContract = {
-	...RestoreUserContract,
-	method: 'POST',
-	summary: 'Restore a deleted user (alias, admin).'
-} satisfies Contract;
 
 /**
  * Restore helper: the service reverts the delete, the audit logs who did it.
@@ -58,8 +52,3 @@ const restore = async (ctx: Ctx, c: Context) => {
  */
 export const restoreUser = defineEndpoint(RestoreUserContract, restore);
 
-/**
- * Ready Hono app answering POST /admin/users/:id/restaurar.
- * Mount it with `app.route('/', restoreUserAlias)`.
- */
-export const restoreUserAlias = defineEndpoint(RestoreUserAliasContract, restore);

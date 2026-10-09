@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Endpoints DELETE /usuarios/:username/cercano + DELETE /me/cercanos/:username.
 // RESPONSIBILITY: Declaring both contracts and unmarking close via the service.
-// MAIN OPERATION: removeClose (+ removeCloseAlias) are ready Hono apps.
+// MAIN OPERATION: removeClose is a ready Hono app.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
@@ -9,7 +9,6 @@ import { UsernameSchema } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { desvincular } from './ties.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 
 const UncloseParams = v.object({ username: UsernameSchema });
@@ -28,12 +27,6 @@ export const RemoveCloseContract = {
 	examples: [{ title: 'quita', answers: null }]
 } satisfies Contract;
 
-/** Same unmark under the card canonical alias path. */
-export const RemoveCloseAliasContract = {
-	...RemoveCloseContract,
-	path: '/me/cercanos/:username',
-	summary: 'Unmark a user as close (alias).'
-} satisfies Contract;
 
 /**
  * Ready Hono app answering DELETE /usuarios/:username/cercano.
@@ -46,8 +39,3 @@ export const removeClose = defineEndpoint(RemoveCloseContract, async (ctx) => {
 	return { status: 204 };
 });
 
-/**
- * Compat alias answering 308 to DELETE /me/cercanos/:username.
- * Mount it with `app.route('/', removeCloseAlias)`.
- */
-export const removeCloseAlias = aliasRedirect(RemoveCloseAliasContract, '/usuarios/:username/cercano');

@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Endpoints POST /mensajes/directos/:username + POST /mensajes (send direct).
 // RESPONSIBILITY: Declaring both contracts and sending via the service.
-// MAIN OPERATION: sendDirect (+ sendDirectAlias) are ready Hono apps.
+// MAIN OPERATION: sendDirect is a ready Hono app.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
@@ -33,22 +33,6 @@ export const SendDirectContract = {
 	examples: [{ title: 'directo', sends: { cuerpo: 'Hola' }, answers: {} }]
 } satisfies Contract;
 
-/** Same send under the card canonical alias path (destinatario in body). */
-export const SendDirectAliasContract = {
-	path: '/mensajes',
-	method: 'POST',
-	summary: 'Send a direct message (alias).',
-	tags: ['social'],
-	guards: [enforceOrigin, requireSession, limit('mensaje')],
-	I: [
-		{ from: 'body', schema: v.object({ destinatario: v.pipe(v.string(), v.minLength(1)), cuerpo: v.pipe(v.string(), v.minLength(1)) }) }
-	],
-	O: v.unknown(),
-	outcomes: {
-		201: 'Enviado',
-	},
-	examples: [{ title: 'directo alias', sends: { destinatario: 'juan', cuerpo: 'Hola' }, answers: {} }]
-} satisfies Contract;
 
 /**
  * Ready Hono app answering POST /mensajes/directos/:username.
@@ -61,13 +45,3 @@ export const sendDirect = defineEndpoint(SendDirectContract, async (ctx) => {
 	return { status: 201, body: out };
 });
 
-/**
- * Ready Hono app answering POST /mensajes.
- * Mount it with `app.route('/', sendDirectAlias)`.
- */
-export const sendDirectAlias = defineEndpoint(SendDirectAliasContract, async (ctx) => {
-	// Session guard ran before: without a caller this line never executes.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const out = await sendDirectMessage(ctx.user.userId, String(ctx.body['destinatario']), String(ctx.body['cuerpo']));
-	return { status: 201, body: out };
-});

@@ -1,14 +1,13 @@
 // TYPE: Functional
-// ROLE: Endpoints DELETE /cuenta/atributos/:clave + alias /me/atributos/:clave (idempotent delete).
+// ROLE: Endpoints DELETE /cuenta/atributos/:clave (idempotent delete).
 // RESPONSIBILITY: Declaring both delete contracts and answering via quitarAtributo.
-// MAIN OPERATION: deleteAttribute (+deleteAttributeAlias) are ready Hono apps.
+// MAIN OPERATION: deleteAttribute is a ready Hono app.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { removeAttribute } from './attributes.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 
 const AttrKeyParams = v.object({ clave: v.pipe(v.string(), v.minLength(1, 'clave: requerida')) });
@@ -37,11 +36,4 @@ export const deleteAttribute = defineEndpoint(DeleteAttributeContract, async (ct
 	return removeAttribute(ctx.user.userId, String(ctx.params['clave']));
 });
 
-/** Same delete under the canonical /me path. */
-export const DeleteAttributeAliasContract = { ...DeleteAttributeContract, path: '/me/atributos/:clave', summary: 'Delete one owner attribute (alias).' } satisfies Contract;
 
-/**
- * Compat alias answering 308 to DELETE /me/atributos/:clave.
- * Mount it with `app.route('/', deleteAttributeAlias)`.
- */
-export const deleteAttributeAlias = aliasRedirect(DeleteAttributeAliasContract, '/cuenta/atributos/:clave');

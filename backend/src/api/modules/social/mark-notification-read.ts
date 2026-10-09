@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Endpoints PATCH + POST /notifications/:id/leida (mark one read).
 // RESPONSIBILITY: Declaring both contracts and marking read via drizzle.
-// MAIN OPERATION: markNotificationRead (+ markNotificationReadAlias) are ready Hono apps.
+// MAIN OPERATION: markNotificationRead is a ready Hono app.
 
 import * as v from 'valibot';
 import { and, eq, sql } from 'drizzle-orm';
@@ -29,12 +29,6 @@ export const MarkNotificationReadContract = {
 	examples: [{ title: 'lee una', answers: { ok: true } }]
 } satisfies Contract;
 
-/** Same mark under the card canonical alias method. */
-export const MarkNotificationReadAliasContract = {
-	...MarkNotificationReadContract,
-	method: 'POST',
-	summary: 'Mark one notification as read (alias).'
-} satisfies Contract;
 
 /**
  * Shared mark: stamps the row only when it belongs to the caller.
@@ -57,12 +51,3 @@ export const markNotificationRead = defineEndpoint(MarkNotificationReadContract,
 	return runMarkRead(ctx.user.userId, String(ctx.params['id']));
 });
 
-/**
- * Ready Hono app answering POST /notifications/:id/leida.
- * Mount it with `app.route('/', markNotificationReadAlias)`.
- */
-export const markNotificationReadAlias = defineEndpoint(MarkNotificationReadAliasContract, async (ctx) => {
-	// Session guard ran before: without a caller this line never executes.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return runMarkRead(ctx.user.userId, String(ctx.params['id']));
-});

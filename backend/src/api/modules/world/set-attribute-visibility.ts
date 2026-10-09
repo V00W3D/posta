@@ -1,13 +1,12 @@
 // TYPE: Functional
-// ROLE: Endpoints PATCH /cuenta/atributos/:clave/visibilidad + alias /me/... (visibilidad flip).
+// ROLE: Endpoints PATCH /cuenta/atributos/:clave/visibilidad (visibilidad flip).
 // RESPONSIBILITY: Declaring both visibility contracts and answering via cambiarVisibilidadAtributo.
-// MAIN OPERATION: setAttributeVisibility (+setAttributeVisibilityAlias) are ready Hono apps.
+// MAIN OPERATION: setAttributeVisibility is a ready Hono app.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 import { changeAttributeVisibility } from './attributes.ts';
 
@@ -38,11 +37,4 @@ export const setAttributeVisibility = defineEndpoint(SetAttributeVisibilityContr
 	return changeAttributeVisibility(ctx.user.userId, String(ctx.params['clave']), (ctx.body as { visible?: unknown }).visible);
 });
 
-/** Same visibility flip under the canonical /me path. */
-export const SetAttributeVisibilityAliasContract = { ...SetAttributeVisibilityContract, path: '/me/atributos/:clave/visibilidad', summary: 'Change only the visibilidad flag (alias).' } satisfies Contract;
 
-/**
- * Compat alias answering 308 to PATCH /me/atributos/:clave/visibilidad.
- * Mount it with `app.route('/', setAttributeVisibilityAlias)`.
- */
-export const setAttributeVisibilityAlias = aliasRedirect(SetAttributeVisibilityAliasContract, '/cuenta/atributos/:clave/visibilidad');

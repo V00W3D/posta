@@ -135,7 +135,6 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 			? rowsOf(rows).filter((r) => r.label.toLowerCase() !== 'precio')
 			: rowsOf(rows)
 	);
-	let detalleUrl = $derived(`/postas/${post.id}`);
 	// Propósito: el lugar no se duplica ni en la fila del autor ni como dato
 	// clave cuando ya va en los renglones etiquetados (PROP-09).
 	// Si falla, se muestra igual que antes.

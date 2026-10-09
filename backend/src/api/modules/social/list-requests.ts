@@ -1,14 +1,13 @@
 // TYPE: Functional
 // ROLE: Endpoints GET /solicitudes + GET /me/solicitudes (own pending requests).
 // RESPONSIBILITY: Declaring both contracts and listing requests via the service.
-// MAIN OPERATION: listRequests (+ listRequestsAlias) are ready Hono apps.
+// MAIN OPERATION: listRequests is a ready Hono app.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { requireSession } from '../../middleware/auth.ts';
 import { fetchReceivedRequests } from './follow-requests.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 
 /**
@@ -27,12 +26,6 @@ export const ListRequestsContract = {
 	examples: [{ title: 'solicitudes', answers: { estado: 'aceptado', pendientes: [] } }]
 } satisfies Contract;
 
-/** Same list under the card canonical alias path. */
-export const ListRequestsAliasContract = {
-	...ListRequestsContract,
-	path: '/me/solicitudes',
-	summary: 'List my pending follow requests (alias).'
-} satisfies Contract;
 
 /**
  * Shared read: accepted state plus the pending usernames.
@@ -53,8 +46,3 @@ export const listRequests = defineEndpoint(ListRequestsContract, async (ctx) => 
 	return runListRequests(ctx.user.userId);
 });
 
-/**
- * Compat alias answering 308 to GET /me/solicitudes.
- * Mount it with `app.route('/', listRequestsAlias)`.
- */
-export const listRequestsAlias = aliasRedirect(ListRequestsAliasContract, '/solicitudes');

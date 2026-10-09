@@ -92,15 +92,6 @@ export const RequestEmailChangeContract = accountContract(
 	'Código enviado'
 );
 
-/** Same email change under the canonical card path. */
-export const RequestEmailChangeAliasContract = accountContract(
-	'/me/email',
-	'POST',
-	'Ask to change my email (canonical).',
-	EmailChangeRequestInput,
-	v.looseObject({ expires_in_secs: v.number() }),
-	'Código enviado'
-);
 
 /** Confirms the email change with the code; leaves vemail unverified. */
 export const ConfirmEmailChangeContract = accountContract(

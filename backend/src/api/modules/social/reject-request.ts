@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Endpoints POST /solicitudes/:username/rechazar + POST /me/solicitudes/:username/rechazar.
 // RESPONSIBILITY: Declaring both contracts and rejecting via the service.
-// MAIN OPERATION: rejectRequest (+ rejectRequestAlias) are ready Hono apps.
+// MAIN OPERATION: rejectRequest is a ready Hono app.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
@@ -9,7 +9,6 @@ import { UsernameSchema } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { rejectFollowRequest } from './follow-requests.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 
 const RejectParams = v.object({ username: UsernameSchema });
@@ -28,12 +27,6 @@ export const RejectRequestContract = {
 	examples: [{ title: 'rechaza', answers: null }]
 } satisfies Contract;
 
-/** Same reject under the card canonical alias path. */
-export const RejectRequestAliasContract = {
-	...RejectRequestContract,
-	path: '/me/solicitudes/:username/rechazar',
-	summary: 'Reject a pending follow request (alias).'
-} satisfies Contract;
 
 /**
  * Ready Hono app answering POST /solicitudes/:username/rechazar.
@@ -46,8 +39,3 @@ export const rejectRequest = defineEndpoint(RejectRequestContract, async (ctx) =
 	return { status: 204 };
 });
 
-/**
- * Compat alias answering 308 to POST /me/solicitudes/:username/rechazar.
- * Mount it with `app.route('/', rejectRequestAlias)`.
- */
-export const rejectRequestAlias = aliasRedirect(RejectRequestAliasContract, '/solicitudes/:username/rechazar');

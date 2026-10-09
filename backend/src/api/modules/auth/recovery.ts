@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Endpoints de recupero (pedido y reseteo, canónicos y alias).
+// ROLE: Endpoints de recupero (pedido y reseteo).
 // RESPONSIBILITY: Declarar los cuatro contratos y resolver el pedido y el
 // reseteo con la lógica sin oráculo en este archivo.
 // MAIN OPERATION: requestRecovery (+ 3) are ready Hono apps.
@@ -80,14 +80,10 @@ const resetContract = (path: string, summary: string): Contract => ({
 	]
 });
 
-/** Recovery request under the compat alias path. */
-export const RequestRecoveryContract = requestContract('/recovery/request', 'Request a password recovery email.');
-/** Recovery request under the canonical card path. */
-export const RequestAccountRecoveryContract = requestContract('/account-recovery', 'Request a password recovery email (canonical).');
-/** Recovery reset under the canonical card path. */
-export const ResetAccountRecoveryContract = resetContract('/account-recovery/reset', 'Reset the password with a recovery token (canonical).');
-/** Recovery reset under the compat alias path. */
-export const ResetRecoveryContract = resetContract('/recovery/reset', 'Reset the password with a recovery token.');
+/** Recovery request: asks for the reset email. */
+export const RequestAccountRecoveryContract = requestContract('/account-recovery', 'Request a password recovery email.');
+/** Recovery reset: sets the new password with the token. */
+export const ResetAccountRecoveryContract = resetContract('/account-recovery/reset', 'Reset the password with a recovery token.')
 
 /**
  * Shared request: asks the service without revealing if the email exists.
@@ -109,12 +105,6 @@ export const runRecoveryReset = async (ctx: Ctx): Promise<{ reset: boolean }> =>
 };
 
 /**
- * Ready Hono app answering POST /recovery/request.
- * Mount it with `app.route('/', requestRecovery)`.
- */
-export const requestRecovery = defineEndpoint(RequestRecoveryContract, async (ctx, c) => runRecoveryRequest(ctx, c));
-
-/**
  * Ready Hono app answering POST /account-recovery.
  * Mount it with `app.route('/', requestAccountRecovery)`.
  */
@@ -127,12 +117,6 @@ export const requestAccountRecovery = defineEndpoint(RequestAccountRecoveryContr
  * Mount it with `app.route('/', resetAccountRecovery)`.
  */
 export const resetAccountRecovery = defineEndpoint(ResetAccountRecoveryContract, async (ctx) => runRecoveryReset(ctx));
-
-/**
- * Ready Hono app answering POST /recovery/reset.
- * Mount it with `app.route('/', resetRecovery)`.
- */
-export const resetRecovery = defineEndpoint(ResetRecoveryContract, async (ctx) => runRecoveryReset(ctx));
 
 // Recovery de clave, antes en services/recovery.ts.
 

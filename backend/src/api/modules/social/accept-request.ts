@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Endpoints POST /solicitudes/:username/aceptar + POST /me/solicitudes/:username/aceptar.
 // RESPONSIBILITY: Declaring both contracts and accepting via the service.
-// MAIN OPERATION: acceptRequest (+ acceptRequestAlias) are ready Hono apps.
+// MAIN OPERATION: acceptRequest is a ready Hono app.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
@@ -9,7 +9,6 @@ import { UsernameSchema } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { acceptFollowRequest } from './follow-requests.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 
 const AcceptParams = v.object({ username: UsernameSchema });
@@ -29,12 +28,6 @@ export const AcceptRequestContract = {
 	examples: [{ title: 'acepta', answers: { estado: 'sigue' } }]
 } satisfies Contract;
 
-/** Same accept under the card canonical alias path. */
-export const AcceptRequestAliasContract = {
-	...AcceptRequestContract,
-	path: '/me/solicitudes/:username/aceptar',
-	summary: 'Accept a pending follow request (alias).'
-} satisfies Contract;
 
 /**
  * Ready Hono app answering POST /solicitudes/:username/aceptar.
@@ -47,8 +40,3 @@ export const acceptRequest = defineEndpoint(AcceptRequestContract, async (ctx) =
 	return { estado: 'sigue' };
 });
 
-/**
- * Compat alias answering 308 to POST /me/solicitudes/:username/aceptar.
- * Mount it with `app.route('/', acceptRequestAlias)`.
- */
-export const acceptRequestAlias = aliasRedirect(AcceptRequestAliasContract, '/solicitudes/:username/aceptar');

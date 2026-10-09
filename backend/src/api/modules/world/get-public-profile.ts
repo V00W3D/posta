@@ -1,14 +1,13 @@
 // TYPE: Functional
-// ROLE: Endpoints GET /usuarios/:username/perfil + alias /users/:username (public profile).
+// ROLE: Endpoints GET /usuarios/:username/perfil (public profile).
 // RESPONSIBILITY: Declaring both profile contracts and answering via perfilPublicoDe.
-// MAIN OPERATION: getPublicProfile (+getPublicProfileAlias) are ready Hono apps.
+// MAIN OPERATION: getPublicProfile is a ready Hono app.
 
 import * as v from 'valibot';
 import { UsernameSchema } from '../../../contracts/index.ts';
 import { optionalUser } from '../../middleware/auth.ts';
 import { publicProfileOf } from './public-profile.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 
 const UsernameParams = v.object({ username: UsernameSchema });
@@ -38,11 +37,4 @@ export const getPublicProfile = defineEndpoint(GetPublicProfileContract, async (
 	return publicProfileOf(String(ctx.params['username']), viewer);
 });
 
-/** Same profile under the canonical /users path. */
-export const GetPublicProfileAliasContract = { ...GetPublicProfileContract, path: '/users/:username', summary: 'Read the public profile of a user (alias).' } satisfies Contract;
 
-/**
- * Compat alias answering 308 to GET /users/:username.
- * Mount it with `app.route('/', getPublicProfileAlias)`.
- */
-export const getPublicProfileAlias = aliasRedirect(GetPublicProfileAliasContract, '/usuarios/:username/perfil');

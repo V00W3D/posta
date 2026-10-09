@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Endpoints POST /notifications/leer-todas + POST /notifications/leidas.
 // RESPONSIBILITY: Declaring both contracts and marking all read via drizzle.
-// MAIN OPERATION: markAllRead (+ markAllReadAlias) are ready Hono apps.
+// MAIN OPERATION: markAllRead is a ready Hono app.
 
 import * as v from 'valibot';
 import { and, eq, sql } from 'drizzle-orm';
@@ -10,7 +10,6 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { orm } from '../../../db.ts';
 import { notifications } from '../../../schema/social.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { aliasRedirect } from '../../alias-redirect.ts';
 import type { Contract } from '../../contract.ts';
 
 /**
@@ -28,12 +27,6 @@ export const MarkAllReadContract = {
 	examples: [{ title: 'lee todas', answers: { ok: true } }]
 } satisfies Contract;
 
-/** Same mark under the card canonical alias path. */
-export const MarkAllReadAliasContract = {
-	...MarkAllReadContract,
-	path: '/notificaciones/leidas',
-	summary: 'Mark all my notifications as read (alias).'
-} satisfies Contract;
 
 /**
  * Shared mark: stamps every unread own row, nothing else.
@@ -54,8 +47,3 @@ export const markAllRead = defineEndpoint(MarkAllReadContract, async (ctx) => {
 	return runMarkAllRead(ctx.user.userId);
 });
 
-/**
- * Compat alias answering 308 to POST /notifications/leidas.
- * Mount it with `app.route('/', markAllReadAlias)`.
- */
-export const markAllReadAlias = aliasRedirect(MarkAllReadAliasContract, '/notificaciones/leer-todas');
