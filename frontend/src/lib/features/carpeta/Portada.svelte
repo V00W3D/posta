@@ -8,6 +8,7 @@ MAIN OPERATION: Renderizar portada institucional (logo, título, subtítulo, tab
 	import { TECNOLOGIAS_EN_USO } from '$lib/features/carpeta/contenido/tecnologias';
 	import TechIcon from '$lib/features/carpeta/TechIcon.svelte';
 	import logoUtn from '$lib/assets/utn-tuc.png';
+	import projectMark from '$lib/assets/posta-logo.png';
 	type Props = {
 		portada: Portada;
 	};
@@ -16,14 +17,23 @@ MAIN OPERATION: Renderizar portada institucional (logo, título, subtítulo, tab
 </script>
 
 <section class="doc-portada" aria-label="Portada">
-	<img
-		class="doc-portada-logo"
-		src={logoUtn}
-		alt="UTN Facultad Regional Tucumán"
-		width="220"
-		height="80"
-		decoding="async"
-	/>
+	<div class="doc-marcas">
+		<img
+			src={logoUtn}
+			alt="UTN Facultad Regional Tucumán"
+			width="220"
+			height="80"
+			decoding="async"
+		/>
+		<img
+			class="doc-portada-posta"
+			src={projectMark}
+			alt="Posta, isotipo del proyecto"
+			width="112"
+			height="112"
+			decoding="async"
+		/>
+	</div>
 	<p class="doc-kicker">Trabajo Final Integrador · Carpeta de presentación</p>
 	<h1 class="doc-portada-titulo">{portada.proyecto}</h1>
 	<p class="doc-portada-sub">

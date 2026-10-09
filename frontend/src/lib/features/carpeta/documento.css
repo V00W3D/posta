@@ -390,6 +390,27 @@
 	height: 22pt;
 	width: auto;
 }
+.doc-carpeta .doc-marcas {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16pt;
+	margin: 0 0 16pt;
+}
+.doc-carpeta .doc-marcas .doc-portada-posta {
+	height: 80pt;
+	width: auto;
+}
+.doc-carpeta .doc-pagina-cabecera .doc-cab-izq {
+	display: flex;
+	align-items: center;
+	gap: 6pt;
+}
+.doc-carpeta .doc-pagina-cabecera img {
+	height: 11pt;
+	width: auto;
+	display: block;
+}
 .doc-carpeta .doc-portada-ano {
 	text-align: center;
 	font-size: 9.5pt;
