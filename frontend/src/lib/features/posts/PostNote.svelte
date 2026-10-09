@@ -242,18 +242,10 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 				{/if}
 				<div class="cc-texto">
 					{#if size !== 'mini'}
-						{#each visibleRows as r}
-							{#if r.label === 'Lugar'}
-								<p class="cc-renglon cc-lugar" title="Ubicación aproximada, no exacta">
-									<Icon name="MapPin" tamano={16} decorativo />
-									<span class="cc-valor">{r.value}</span>
-									<span class="cd-zona">zona aproximada</span>
-								</p>
-							{:else}
-								<p class="cc-renglon">
-									<span class="cc-etiqueta">{r.label}</span> <span class="cc-valor">{r.value}</span>
-								</p>
-							{/if}
+						{#each visibleRows.filter((r) => r.label !== 'Lugar') as r}
+							<p class="cc-renglon">
+								<span class="cc-etiqueta">{r.label}</span> <span class="cc-valor">{r.value}</span>
+							</p>
 						{/each}
 						{#if post.tag}
 							<span class="cc-chip">{post.tag}</span>
@@ -272,6 +264,16 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 					{/if}
 				{/if}
 				</div>
+				{#if size !== 'mini'}
+					{@const lugar = visibleRows.find((r) => r.label === 'Lugar')}
+					{#if lugar}
+						<p class="cc-renglon cc-lugar cc-lugar-solo" title="Ubicación aproximada, no exacta">
+							<Icon name="MapPin" tamano={16} decorativo />
+							<span class="cc-valor">{lugar.value}</span>
+							<span class="cd-zona">zona aproximada</span>
+						</p>
+					{/if}
+				{/if}
 			{/if}
 			<PostVerdict
 				postId={post.id}
@@ -414,6 +416,18 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
+	}
+	/* Zona a ancho completo bajo el contenido: en la columna lateral
+	 * de 2 renglones se partía en cuadrícula (título | Tucumán, / zona).
+	 * Acá respira en una línea (o envuelve entera en angosto). */
+	.cc-renglon.cc-lugar-solo {
+		display: flex;
+		flex-wrap: wrap;
+		row-gap: 0.15rem;
+	}
+	.cc-lugar-solo .cc-valor,
+	.cc-lugar-solo .cd-zona {
+		white-space: nowrap;
 	}
 	.cc-etiqueta {
 		font-size: var(--font-caption);

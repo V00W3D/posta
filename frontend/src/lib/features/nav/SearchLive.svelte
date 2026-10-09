@@ -27,7 +27,7 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 		dropdown?: boolean;
 		/** Tecleo (el padre filtra en vivo en /feed). */
 		oninput?: () => void;
-		/** Teclas (el padre manda Enter a /buscar). */
+		/** Teclas (el padre manda Enter al feed filtrado). */
 		onkeydown?: (e: KeyboardEvent) => void;
 	};
 
@@ -137,12 +137,7 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 			{#if buscando && !hay}
 				<p class="px-3 py-4 text-body text-ink-600">Buscando…</p>
 			{:else if !hay && !buscando}
-				<p class="px-3 py-4 text-body text-ink-600">
-					Nada para «{q}».
-					<button type="button" class="font-semibold text-ink-900 underline" onclick={() => ir(`/buscar?q=${encodeURIComponent(q)}`)}>
-						Ver todo igual
-					</button>
-				</p>
+				<p class="px-3 py-4 text-body text-ink-600">Nada para «{q}».</p>
 			{:else}
 				{#if posts.length > 0}
 					<details open class="border-b border-ink-200">
@@ -213,10 +208,10 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 				{/if}
 				<button
 					type="button"
-					onclick={() => ir(`/buscar?q=${encodeURIComponent(q)}`)}
+					onclick={() => ir(`/feed?q=${encodeURIComponent(q)}`)}
 					class="block w-full border-t border-ink-200 px-3 py-2 text-center text-body font-semibold text-ink-900 hover:bg-ink-100"
 				>
-					Ver todos los resultados
+					Ver en el feed
 				</button>
 			{/if}
 		</div>

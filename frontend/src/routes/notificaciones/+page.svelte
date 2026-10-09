@@ -49,13 +49,11 @@
 	const recurso = createResource(() => notificacionesApi.listar(PAGE, 0));
 	// Propósito: ?tab=sin-leer enlazable (igual que ?orden= del feed); valor
 	// inválido cae a todos sin romper.
-	const tabInicial = (): Pestana => (page.url.searchParams.get('tab') === 'sin-leer' ? 'sin-leer' : 'todos');
-	let pestana = $state<Pestana>(tabInicial());
+	let pestana = $derived<Pestana>(page.url.searchParams.get('tab') === 'sin-leer' ? 'sin-leer' : 'todos');
 	const changeTab = (id: string) => {
-		pestana = id as Pestana;
 		const params = new URLSearchParams(page.url.searchParams);
-		if (pestana === 'todos') params.delete('tab');
-		else params.set('tab', pestana);
+		if (id !== 'sin-leer') params.delete('tab');
+		else params.set('tab', 'sin-leer');
 		const qs = params.toString();
 		void goto(`/notificaciones${qs ? `?${qs}` : ''}`, { replaceState: true, noScroll: true, keepFocus: true });
 	};

@@ -72,7 +72,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores/theme.svelte';
 	let sinLeer = $derived(session.isAuthenticated() ? avisos.getSinLeer() : 0);
 
 	// Buscador global (AC): en /feed filtra en vivo (?q=);
-	// desde cualquier otra ruta, Enter lleva a /buscar?q=….
+	// desde cualquier otra ruta, Enter lleva al feed filtrado.
 	let busqueda = $state('');
 	$effect(() => {
 		if (isFeed) busqueda = page.url.searchParams.get('q') ?? '';
@@ -93,7 +93,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores/theme.svelte';
 		if (e.key !== 'Enter') return;
 		const q = busqueda.trim();
 		if (isFeed) return;
-		void goto(q ? `/buscar?q=${encodeURIComponent(q)}` : '/buscar');
+		void goto(q ? `/feed?q=${encodeURIComponent(q)}` : '/feed');
 		(e.target as HTMLInputElement).blur();
 	}
 
