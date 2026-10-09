@@ -82,15 +82,13 @@ export const validateItems = (
 		}
 	}
 	for (const req of esquema.filter((r) => r.required)) {
-		const tiene =
-			req.key === 'moneda' || req.key === 'precio'
-				? items.some(
-						(it) =>
-							it.kind === 'attribute' &&
-							((it.data as Record<string, unknown> | null)?.['key'] as string)?.trim?.() ===
-								req.key
-					)
-				: items.some((it) => it.kind === req.kind);
+		// Todo renglón obligatorio se exige por kind+key (precio, zona, fecha:
+		// basta cualquier atributo ya no vale, la clave tiene que estar).
+		const tiene = items.some(
+			(it) =>
+				it.kind === req.kind &&
+				((it.data as Record<string, unknown> | null)?.['key'] as string)?.trim?.() === req.key
+		);
 		if (!tiene) {
 			throw new HTTPException(400, {
 				message: 'Datos inválidos: ' + `items: falta el renglón obligatorio ${req.key} (${req.kind})`,

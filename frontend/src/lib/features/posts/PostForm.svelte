@@ -52,7 +52,7 @@
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 	import { onMount } from 'svelte';
 	import { guardarBorrador, leerBorrador, limpiarBorrador, type BorradorPosta } from '$lib/features/posts/borrador';
-	import { PLACES } from '$lib/places/tucuman';
+	import { PAISES, PROVINCIAS_AR } from '$lib/places/zonas';
 	import type { DocBlock } from '$lib/contracts/doc';
 
 	type Props = {
@@ -129,6 +129,8 @@
 		alertas: '¿Qué pasa en el barrio? Avisá…'
 	};
 	let lugar = $state('');
+	let country = $state('');
+	let region = $state('');
 	let dateText = $state('');
 	const elegirCanal = (id: string): void => {
 		canal = id;
@@ -530,12 +532,16 @@
 		precio = '';
 		currency = '';
 		operation = '';
+		country = '';
+		region = '';
 		for (const it of p.items ?? []) {
 			const d = it.data as Record<string, unknown>;
 			if (d['key'] === 'precio' && typeof d['value'] === 'string') precio = d['value'];
 			if ((d['key'] === 'moneda' || d['key'] === 'currency') && typeof d['value'] === 'string') currency = d['value'];
 			if (d['key'] === 'operacion' && typeof d['value'] === 'string') operation = d['value'];
 			if (d['key'] === 'lugar' && typeof d['value'] === 'string') lugar = d['value'];
+			if (d['key'] === 'pais' && typeof d['value'] === 'string') country = d['value'];
+			if (d['key'] === 'provincia' && typeof d['value'] === 'string') region = d['value'];
 			if (d['key'] === 'fecha' && typeof d['start'] === 'string') dateText = d['start'];
 		}
 		if (esVentaAhora() && (precio || currency)) showPrice = true;
@@ -599,6 +605,7 @@
 	let esquema: TemplateItem[] = $state([]);
 	/** La plantilla del canal pide lugar o fecha (eventos, alertas). */
 	const needsPlace = $derived(esquema.some((r) => r.key === 'lugar'));
+	const needsZone = $derived(esquema.some((r) => r.key === 'pais'));
 	const needsDate = $derived(esquema.some((r) => r.key === 'fecha'));
 
 	const publishAction = createAction(
@@ -662,6 +669,8 @@
 				moneda: currency.trim(),
 				operacion: operation.trim(),
 				lugar: lugar.trim(),
+				pais: country.trim(),
+				provincia: region.trim(),
 				fecha: dateText.trim(),
 				foto: imageUrls(collectDoc())[0] ?? ''
 			},
@@ -968,11 +977,31 @@
 		</label>
 	{/if}
 
-	<!-- 4b · Lugar y fecha: solo si la plantilla del canal los pide.
-	     El lugar sale del catálogo de Tucumán (zona aproximada,
-	     nunca exacta: privacidad por diseño, sin GPS ni IP). -->
-	{#if needsPlace || needsDate}
+	<!-- 4b · Dónde y cuándo: solo si la plantilla del canal los pide.
+	     Mercado = país+provincia a elección (solo para filtrar por zona,
+	     nunca ubicación real). Eventos = lugar libre. Sin GPS ni IP. -->
+	{#if needsZone || needsPlace || needsDate}
 		<div class="grid grid-cols-2 gap-2">
+			{#if needsZone}
+				<div>
+					<Input
+						label="País"
+						bind:value={country}
+						placeholder="Ej.: Argentina"
+						list="paises-zona"
+						autocomplete="off"
+					/>
+				</div>
+				<div>
+					<Input
+						label="Provincia"
+						bind:value={region}
+						placeholder="Ej.: Tucumán"
+						list="provincias-zona"
+						autocomplete="off"
+					/>
+				</div>
+			{/if}
 			{#if needsDate}
 				<div>
 					<Input label="Fecha" type="date" bind:value={dateText} />
@@ -984,16 +1013,20 @@
 						label="Lugar"
 						bind:value={lugar}
 						placeholder="Ej.: Plaza Independencia"
-						list="lugares-tucuman"
 						autocomplete="off"
 					/>
 				</div>
 			{/if}
 		</div>
-		{#if needsPlace}
-			<datalist id="lugares-tucuman">
-				{#each PLACES as p (p.nombre)}
-					<option value={p.nombre}>{p.area}</option>
+		{#if needsZone}
+			<datalist id="paises-zona">
+				{#each PAISES as p (p.nombre)}
+					<option value={p.nombre}></option>
+				{/each}
+			</datalist>
+			<datalist id="provincias-zona">
+				{#each PROVINCIAS_AR as p (p)}
+					<option value={p}></option>
 				{/each}
 			</datalist>
 		{/if}

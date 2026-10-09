@@ -22,6 +22,7 @@ export const WIRE_FIELDS = new Set([
   "email_verificado", "phone_verificado", "grupoid",
   "autor", "hasta", "orden",
   "ayuda", "fecha",
+  "pais", "provincia",
   "solicitada_por_mi",
 ]);
 

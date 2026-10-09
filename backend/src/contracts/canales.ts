@@ -60,6 +60,8 @@ export const CANAL_TEMPLATES: Record<Canal, CanalRow[]> = {
 		{ kind: 'attribute', key: 'precio', required: true },
 		{ kind: 'attribute', key: 'moneda', required: true },
 		{ kind: 'attribute', key: 'operacion', required: true },
+		{ kind: 'attribute', key: 'pais', required: true },
+		{ kind: 'attribute', key: 'provincia', required: true },
 		{ kind: 'image', key: 'foto', required: true }
 	],
 	'eventos': [

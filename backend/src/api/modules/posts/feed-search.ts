@@ -125,7 +125,7 @@ export const searchPosts = async (
 	}
 	if (f.lugar?.trim()) {
 		const lug = `%${f.lugar.trim()}%`;
-		conds.push(sql`EXISTS (SELECT 1 FROM "posta_items" WHERE "posta_items"."posta_id" = "postas"."id" AND "posta_items"."kind" = 'attribute' AND "posta_items"."data"->>'key' = 'lugar' AND "posta_items"."data"->>'value' ILIKE ${lug})`);
+		conds.push(sql`(unaccent("postas"."lugar") ILIKE unaccent(${lug}) OR EXISTS (SELECT 1 FROM "posta_items" WHERE "posta_items"."posta_id" = "postas"."id" AND "posta_items"."kind" = 'attribute' AND "posta_items"."data"->>'key' IN ('lugar', 'pais', 'provincia') AND (unaccent("posta_items"."data"->>'value') ILIKE unaccent(${lug}) OR unaccent("posta_items"."data"->>'start') ILIKE unaccent(${lug}))))`);
 	}
 	if (f.text) {
 		const q = `%${f.text.trim()}%`;

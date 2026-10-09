@@ -134,9 +134,9 @@ const seedDemoPosts = async (): Promise<void> => {
 	const demos: DemoPost[] = [
 		{ by: 'anonimo', canal: 'global', heading: 'Plaza con más árboles', lines: ['¿Plantamos diez árboles en la plaza este otoño?'], place: null, items: [] },
 		{ by: 'anonimo', canal: 'global', heading: 'Mateada del domingo', lines: ['Traigan mate y reposera, el atardecer se pone largo.'], place: null, items: [] },
-		{ by: 'anonimo', canal: 'mercado', heading: 'Vendo bici usada', lines: ['Bici en buen estado, se retira por el centro.'], place: 'B° Centro', items: [{ kind: 'attribute', key: 'precio', value: '15000' }, { kind: 'attribute', key: 'moneda', value: 'ARS' }, { kind: 'attribute', key: 'operacion', value: 'venta' }] },
-		{ by: 'anonimo', canal: 'mercado', heading: 'Compro libro de historia', lines: ['Busco manual de historia argentina, pago bien.'], place: null, items: [{ kind: 'attribute', key: 'precio', value: '5000' }, { kind: 'attribute', key: 'moneda', value: 'ARS' }, { kind: 'attribute', key: 'operacion', value: 'compra' }] },
-		{ by: 'anonimo', canal: 'mercado', heading: 'Plomero a domicilio', lines: ['Arreglo canillas y destapo caños, presupuesto sin cargo.'], place: 'Toda la zona', items: [{ kind: 'attribute', key: 'precio', value: '8000' }, { kind: 'attribute', key: 'moneda', value: 'ARS' }, { kind: 'attribute', key: 'operacion', value: 'servicio' }] },
+		{ by: 'anonimo', canal: 'mercado', heading: 'Vendo bici usada', lines: ['Bici en buen estado, se retira por el centro.'], place: 'Tucumán, Argentina', items: [{ kind: 'attribute', key: 'precio', value: '15000' }, { kind: 'attribute', key: 'moneda', value: 'ARS' }, { kind: 'attribute', key: 'operacion', value: 'venta' }, { kind: 'attribute', key: 'pais', value: 'Argentina' }, { kind: 'attribute', key: 'provincia', value: 'Tucumán' }] },
+		{ by: 'anonimo', canal: 'mercado', heading: 'Compro libro de historia', lines: ['Busco manual de historia argentina, pago bien.'], place: 'Córdoba, Argentina', items: [{ kind: 'attribute', key: 'precio', value: '5000' }, { kind: 'attribute', key: 'moneda', value: 'ARS' }, { kind: 'attribute', key: 'operacion', value: 'compra' }, { kind: 'attribute', key: 'pais', value: 'Argentina' }, { kind: 'attribute', key: 'provincia', value: 'Córdoba' }] },
+		{ by: 'anonimo', canal: 'mercado', heading: 'Plomero a domicilio', lines: ['Arreglo canillas y destapo caños, presupuesto sin cargo.'], place: 'Tucumán, Argentina', items: [{ kind: 'attribute', key: 'precio', value: '8000' }, { kind: 'attribute', key: 'moneda', value: 'ARS' }, { kind: 'attribute', key: 'operacion', value: 'servicio' }, { kind: 'attribute', key: 'pais', value: 'Argentina' }, { kind: 'attribute', key: 'provincia', value: 'Tucumán' }] },
 		{ by: 'anonimo', canal: 'eventos', heading: 'Peña del sábado', lines: ['Folclore en vivo y empanadas, entrada libre.'], place: 'Club Central', items: [{ kind: 'date', key: 'fecha', value: '2026-10-17' }, { kind: 'attribute', key: 'lugar', value: 'Club Central' }] },
 		{ by: 'anonimo', canal: 'eventos', heading: 'Feria del barrio', lines: ['Puestos de comida desde las 10, música a las 16.'], place: 'Plaza principal', items: [{ kind: 'date', key: 'fecha', value: '2026-10-18' }, { kind: 'attribute', key: 'lugar', value: 'Plaza principal' }] },
 		{ by: 'anonimo', canal: 'ayuda', heading: 'Mano con la mudanza', lines: ['Busco dos manos el sábado a la mañana.'], place: null, items: [] },
@@ -159,7 +159,8 @@ const seedDemoPosts = async (): Promise<void> => {
 			postId = ins[0]?.id;
 			if (!postId) continue;
 		}
-		// Idempotencia total: se regeneran los renglones (position arranca en 1).
+		// Idempotencia total: se actualizan canal/zona y se regeneran renglones.
+		await db.update(posts).set({ canal: d.canal, place: d.place }).where(eq(posts.id, postId));
 		await db.delete(postItems).where(eq(postItems.postId, postId));
 		for (const [i, it] of d.items.entries()) {
 			const data = it.kind === 'date' ? { key: it.key, start: it.value } : { key: it.key, value: it.value };

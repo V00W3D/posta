@@ -84,7 +84,13 @@ export const createPostRow = async (
 		return undefined;
 	};
 	const precio = validatePricePlace('precio', raw.precio ?? itemVal('precio'));
-	const lugar = validatePricePlace('lugar', raw.lugar ?? itemVal('lugar'));
+	// Mercado no trae `lugar`: trae pais+provincia y se combinan para
+	// filtrar por zona sin guardar ubicación real de nadie.
+	const zone = [itemVal('provincia'), itemVal('pais')]
+		.map((v) => String(v ?? '').trim())
+		.filter(Boolean)
+		.join(', ');
+	const lugar = validatePricePlace('lugar', raw.lugar ?? itemVal('lugar') ?? (zone || undefined));
 	const flexPrice = raw.flex_price === undefined ? false : coerceBoolean('flex_price', raw.flex_price);
 	const disponible = raw.disponible === undefined ? true : coerceBoolean('disponible', raw.disponible);
 // PRIV-04: visibilidad ausente = ajuste visibilidad_default (default publica).

@@ -8,7 +8,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 <script lang="ts">
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { OPERACIONES, type FeedQuery } from './filtros';
-	import { PLACES } from '$lib/places/tucuman';
+	import { PAISES, PROVINCIAS_AR } from '$lib/places/zonas';
 
 	type Props = {
 		query: FeedQuery;
@@ -151,6 +151,26 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 				</div>
 			</fieldset>
 			<div class="mt-4">
+				<label for="filtro-zona" class={labelCls}>Zona</label>
+				<input
+					id="filtro-zona"
+					type="text"
+					bind:value={draftPlace}
+					placeholder="País o provincia…"
+					autocomplete="off"
+					list="zonas-filtro"
+					class="mt-2 {inputCls}"
+				/>
+				<datalist id="zonas-filtro">
+					{#each PAISES as p (p.nombre)}
+						<option value={p.nombre}></option>
+					{/each}
+					{#each PROVINCIAS_AR as p (p)}
+						<option value={p}></option>
+					{/each}
+				</datalist>
+			</div>
+			<div class="mt-4">
 				<label for="filtro-autor" class={labelCls}>De la persona</label>
 				<input
 					id="filtro-autor"
@@ -170,14 +190,8 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 					bind:value={draftPlace}
 					placeholder="¿Dónde?"
 					autocomplete="off"
-					list="lugares-filtro"
 					class="mt-2 {inputCls}"
 				/>
-				<datalist id="lugares-filtro">
-					{#each PLACES as p (p.nombre)}
-						<option value={p.nombre}>{p.area}</option>
-					{/each}
-				</datalist>
 			</div>
 			{#if canal === 'eventos'}
 				<div class="mt-4">
