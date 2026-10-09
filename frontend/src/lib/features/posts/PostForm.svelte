@@ -2,9 +2,8 @@
 	/**
 	 * @component PostForm
 	 * @description Composer único de postas (crear o editar) en una sola
-	 *              pantalla: quién la ve, qué querés hacer, body con
-	 *              formato y Publicar. Sin pasos, sin autores de grupo,
-	 *              sin categorías visibles: toda alta es alerta_reporte.
+	 *              pantalla: quién la ve, canal, body con formato y
+	 *              Publicar. Sin pasos, sin autores de grupo.
 	 *
 	 * @prop {(posta: Posta) => void} onCreated - Callback al crear exitosamente.
 	 * @prop {() => void} onCancel - Callback para cancelar y cerrar.
@@ -88,6 +87,7 @@
 	let groupSlug = $state('');
 	let precio = $state('');
 	let currency = $state('');
+	let operation = $state('');
 	let showPrice = $state(false);
 	let flexPrecio = $state(false);
 	let regla: ResolutionRule = $state(DEFAULT_RULE);
@@ -102,9 +102,30 @@
 	let groups: { slug: string; nombre: string; foto: string | null }[] = $state([]);
 	let loadingGroups = $state(false);
 
-	// Sin modos: toda posta nueva es un aviso; al editar se respeta su categoría.
-	const categorySlug = (): string => (mode === 'editar' && initial ? initial.categoria : 'alerta_reporte');
-	const esVentaAhora = (): boolean => esVenta(categorySlug());
+	/** Canal elegido (Publicar lo deja cambiar; al editar se respeta el suyo). */
+	let canal: string = $state(mode === 'editar' && initial ? initial.canal : 'global');
+	const esVentaAhora = (): boolean => esVenta(canal);
+	/** Canales elegibles al publicar (sistema lo usa solo la red). */
+	const CANALES_ELEGIBLES = [
+		{ id: 'global', label: 'Global' },
+		{ id: 'mercado', label: 'Mercado' },
+		{ id: 'eventos', label: 'Eventos' },
+		{ id: 'ayuda', label: 'Ayuda' },
+		{ id: 'alertas', label: 'Alertas' }
+	];
+	const elegirCanal = (id: string): void => {
+		canal = id;
+		if (esVenta(canal)) showPrice = true;
+		void cargarPlantilla(canal);
+	};
+	/** Operaciones válidas del mercado (espejo del 400 del backend). */
+	const OPERATIONS = [
+		{ id: 'compra', label: 'Compra' },
+		{ id: 'venta', label: 'Venta' },
+		{ id: 'permuta', label: 'Permuta' },
+		{ id: 'servicio', label: 'Servicio' },
+		{ id: 'trabajo', label: 'Trabajo' }
+	];
 
 	import { createWidgetOps } from './post-widgets.ts';
 	import { domToMarkdown, markdownToHtml } from './post-markdown.ts';
@@ -417,7 +438,7 @@
 
 	// Propósito: foto única del borrador (guardado manual y autosave usan la misma).
 	const buildDraft = () => ({
-		categoria: categorySlug(),
+		canal,
 		body,
 		fotos: imageUrls(collectWidgetBlocks()),
 		visibilidad,
@@ -469,7 +490,8 @@
 				})
 				.catch(() => {});
 		}
-		void cargarPlantilla(categorySlug());
+		canal = mode === 'editar' && initial ? initial.canal : 'global';
+		void cargarPlantilla(canal);
 		return () => window.removeEventListener('posta-guardar-borrador', guardarYa);
 	});
 
@@ -486,13 +508,16 @@
 		flexPrecio = p.flex_price ?? false;
 		precio = '';
 		currency = '';
+		operation = '';
 		for (const it of p.items ?? []) {
 			const d = it.data as Record<string, unknown>;
 			if (d['key'] === 'precio' && typeof d['value'] === 'string') precio = d['value'];
-			if (d['key'] === 'currency' && typeof d['value'] === 'string') currency = d['value'];
+			if ((d['key'] === 'moneda' || d['key'] === 'currency') && typeof d['value'] === 'string') currency = d['value'];
+			if (d['key'] === 'operacion' && typeof d['value'] === 'string') operation = d['value'];
 		}
 		if (esVentaAhora() && (precio || currency)) showPrice = true;
-		void cargarPlantilla(p.categoria);
+		canal = p.canal;
+		void cargarPlantilla(p.canal);
 	}
 
 	// Propósito: autosave silencioso + vista viva para compatibilidad.
@@ -507,7 +532,7 @@
 			id: initial?.id ?? 'preview',
 			author_id: initial?.author_id ?? '',
 			author_username: initial?.author_username ?? 'vos',
-			categoria: categorySlug(),
+			canal,
 			doc,
 			tag: null,
 			regla_resolucion: regla,
@@ -530,7 +555,7 @@
 		onChange?.(view);
 	});
 
-	// Propósito: trae la plantilla de la categoría (solo la venta la exige).
+	// Propósito: trae la plantilla del canal (solo el mercado la exige).
 	const templates: Record<string, TemplateItem[]> = {};
 	const cargarPlantilla = async (slug: string): Promise<void> => {
 		const hit = templates[slug];
@@ -540,12 +565,12 @@
 		}
 		esquema = [];
 		try {
-			const pl = await plantillasApi.byCategory(slug);
-			if (categorySlug() !== slug) return;
+			const pl = await plantillasApi.byCanal(slug);
+			if (canal !== slug) return;
 			templates[slug] = pl.esquema ?? [];
 			esquema = templates[slug] ?? [];
 		} catch {
-			if (categorySlug() === slug) esquema = [];
+			if (canal === slug) esquema = [];
 		}
 	}
 	let esquema: TemplateItem[] = $state([]);
@@ -598,7 +623,7 @@
 			return;
 		}
 		const status: PostFormState = {
-			categoria: categorySlug(),
+			canal,
 			doc,
 			etiqueta: '',
 			regla,
@@ -608,7 +633,8 @@
 			flexPrecio,
 			extras: {
 				precio: precio.trim(),
-				currency: currency.trim(),
+				moneda: currency.trim(),
+				operacion: operation.trim(),
 				foto: imageUrls(collectDoc())[0] ?? ''
 			},
 			estilo: { borde: 'recto', intensidad: 1, textura: 'papel', fuente: 'texto', tinta: 'auto' }
@@ -728,7 +754,30 @@
 		{/if}
 	</fieldset>
 
-	<!-- 2 · Barra arriba (alcance del pulgar, nunca tapa lo que escribís) + editor visual -->
+	<!-- 2 · Canal: dónde vive la publicación -->
+	<fieldset>
+		<legend class="type-kicker mb-2">Canal</legend>
+		<div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Canal">
+			{#each CANALES_ELEGIBLES as c (c.id)}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={canal === c.id}
+					onclick={() => elegirCanal(c.id)}
+					class="min-h-[44px] px-4 text-body transition-all active:scale-95 {canal === c.id
+						? 'bg-ink-900 font-bold text-paper'
+						: 'border border-ink-300 bg-paper text-ink-600'}"
+				>
+					{c.label}
+				</button>
+			{/each}
+		</div>
+		{#if canal === 'mercado'}
+			<p class="mt-2 text-body text-ink-600">El mercado pide foto y precio: se valida al publicar.</p>
+		{/if}
+	</fieldset>
+
+	<!-- 3 · Barra arriba (alcance del pulgar, nunca tapa lo que escribís) + editor visual -->
 	<div>
 		<span class="sr-only" id="posta-texto-label">Contá qué pasa</span>
 		<div class="border border-ink-300 transition-colors focus-within:border-ink-900">
@@ -847,8 +896,23 @@
 		</div>
 	</div>
 
-	<!-- 3 · Precio: solo al editar una venta vieja -->
+	<!-- 4 · Precio y operación: siempre visible en el mercado -->
 	{#if esVentaAhora() && showPrice}
+		<div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Operación">
+			{#each OPERATIONS as o (o.id)}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={operation === o.id}
+					onclick={() => (operation = o.id)}
+					class="min-h-[44px] px-4 text-body transition-all active:scale-95 {operation === o.id
+						? 'bg-ink-900 font-bold text-paper'
+						: 'border border-ink-300 bg-paper text-ink-600'}"
+				>
+					{o.label}
+				</button>
+			{/each}
+		</div>
 		<div class="grid grid-cols-2 gap-2">
 			<Input
 				label="Precio"

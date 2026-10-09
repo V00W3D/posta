@@ -5,7 +5,7 @@
 
 /** Snapshot mínimo del formulario para sobrevivir a un cierre accidental. */
 export type BorradorPosta = {
-	categoria: string;
+	canal: string;
 	body: string;
 	fotos: string[];
 	visibilidad: string;
@@ -51,7 +51,7 @@ export const leerBorrador = (key: string): BorradorPosta | null => {
 		if (typeof o.body !== 'string' && !Array.isArray(o.fotos)) return null;
 		const strs = (v: unknown): string[] => Array.isArray(v) ? (v as unknown[]).filter((p): p is string => typeof p === 'string') : [];
 		return {
-			categoria: typeof o.categoria === 'string' ? o.categoria : '',
+			canal: typeof o.canal === 'string' ? o.canal : '',
 			body: typeof o.body === 'string' ? o.body : '',
 			fotos: strs(o.fotos),
 			visibilidad: typeof o.visibilidad === 'string' ? o.visibilidad : 'publica',

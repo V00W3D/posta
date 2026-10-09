@@ -89,10 +89,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	const n = (t: string) => counts[t] ?? 0;
 	let isMine = $derived(session.esAutor(post.author_id));
 	let etiquetaVerbo = $derived((t: string) => (VERB_LABELS as Record<string, string>)[t] ?? t);
-	// Propósito: el lugar exacto de un evento solo lo ven el autor y
-	// quienes marcaron Voy; al resto se les pide marcar Voy primero.
-	let canSeePlace = $derived(post.categoria !== 'lugares' || isMine || myResponses.includes('voy'));
-	let esVenta = $derived(post.categoria === 'venta_oferta');
+	let esVenta = $derived(post.canal === 'mercado');
 
 	// Propósito: renglones CC de la plantilla con datos reales de la posta.
 	// Efecto: hasta 3 pares etiqueta/valor; Posta los recorta si sobran.
@@ -106,19 +103,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 			if (post.disponible === false) entries.push({ label: 'Estado', value: 'No disponible' });
 		}
 		if (post.lugar) {
-			const et =
-				post.categoria === 'objetos_perdidos'
-					? 'Perdido en'
-					: post.categoria === 'lugares' && !canSeePlace
-						? 'Lugar'
-						: 'Lugar';
-			entries.push({
-				label: et,
-				value:
-					post.categoria === 'lugares' && !canSeePlace
-						? 'Privado · marcá Voy para verlo'
-						: post.lugar
-			});
+			entries.push({ label: 'Lugar', value: post.lugar });
 		}
 		return entries.slice(0, 3);
 	});
@@ -320,7 +305,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		onEdit={editPost}
 		onDelete={() => void deletePost()}
 		onResolve={isMine && !post.resolved ? () => void resolvePost() : undefined}
-		resolveLabel={verboResolver(post.categoria)}
+		resolveLabel={verboResolver(post.canal)}
 		onToggleDisponible={esVenta && isMine && !post.resolved ? () => void cambiarDisponible(!(post.disponible !== false)) : undefined}
 		disponible={post.disponible !== false}
 		mostrarDisponible={esVenta && isMine && !post.resolved}

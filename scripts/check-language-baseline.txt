@@ -1770,3 +1770,71 @@ frontend/src/routes/verify/verificacion.ts|De
 frontend/src/routes/buscar/+page.svelte <script>|etiqueta
 backend/src/api/modules/world/search.ts|foto
 frontend/src/routes/buscar/+page.svelte <script>|foto
+backend/src/api/modules/auth/export-data.ts|canal
+backend/src/api/modules/posts/create-post.ts|canal
+backend/src/api/modules/posts/feed-rows.ts|canal
+backend/src/api/modules/posts/feed-search.ts|Canal
+backend/src/api/modules/posts/feed-search.ts|canal
+backend/src/api/modules/posts/get-template.ts|canal
+backend/src/api/modules/posts/guards.ts|Canal
+backend/src/api/modules/posts/join-post.ts|Canal
+backend/src/api/modules/posts/join-post.ts|canal
+backend/src/api/modules/posts/list-categories.ts|CANAL
+backend/src/api/modules/posts/list-categories.ts|Canal
+backend/src/api/modules/posts/post-validation.ts|canal
+backend/src/api/modules/posts/post-write.ts|Canal
+backend/src/api/modules/posts/post-write.ts|canal
+backend/src/api/modules/posts/reports.ts|Canal
+backend/src/api/modules/posts/style.ts|Canal
+backend/src/api/modules/posts/templates.ts|CANAL
+backend/src/api/modules/posts/templates.ts|Canal
+backend/src/api/modules/posts/templates.ts|canal
+backend/src/api/modules/social/suggest-accounts.ts|CANAL
+backend/src/api/modules/world/feed.ts|Canal
+backend/src/api/modules/world/feed.ts|canal
+backend/src/contracts/canales.ts|CANAL
+backend/src/contracts/canales.ts|Canal
+backend/src/contracts/esquemas.ts|canal
+backend/src/contracts/verbos.ts|CANAL
+backend/src/contracts/verbos.ts|Canal
+backend/src/contracts/verbos.ts|ayuda
+backend/src/schema/posts.ts|canal
+backend/src/scripts/seed.ts|CANAL
+backend/src/scripts/seed.ts|Canal
+backend/src/scripts/seed.ts|canal
+frontend/src/lib/contracts/verbs.ts|CANAL
+frontend/src/lib/contracts/verbs.ts|Canal
+frontend/src/lib/contracts/verbs.ts|ayuda
+frontend/src/lib/core/rutas.ts|canal
+frontend/src/lib/domain/post.ts|CANAL
+frontend/src/lib/domain/post.ts|Canal
+frontend/src/lib/domain/post.ts|canal
+frontend/src/lib/features/nav/SearchLive.svelte <script>|foto
+frontend/src/lib/features/nav/SearchLive.svelte {markup}|foto
+frontend/src/lib/features/posts/PostChatMeetup.svelte <script>|canal
+frontend/src/lib/features/posts/PostForm.svelte <script>|Canal
+frontend/src/lib/features/posts/PostForm.svelte <script>|canal
+frontend/src/lib/features/posts/PostForm.svelte <script>|moneda
+frontend/src/lib/features/posts/PostForm.svelte {markup}|Canal
+frontend/src/lib/features/posts/PostForm.svelte {markup}|canal
+frontend/src/lib/features/posts/PostNote.svelte <script>|canal
+frontend/src/lib/features/posts/PostNoteDetail.svelte {markup}|canal
+frontend/src/lib/features/posts/PostNoteHeader.svelte <script>|canal
+frontend/src/lib/features/posts/api.ts|Canal
+frontend/src/lib/features/posts/api.ts|canal
+frontend/src/lib/features/posts/borrador.ts|canal
+frontend/src/lib/features/world/FeedCard.svelte <script>|canal
+frontend/src/lib/features/world/FeedCard.svelte {markup}|canal
+frontend/src/lib/features/world/api.ts|canal
+frontend/src/lib/stores/canales.svelte.ts|Canal
+frontend/src/routes/feed/+page.svelte <script>|canal
+frontend/src/routes/feed/+page.svelte {markup}|canal
+frontend/src/routes/feed/PanelFiltros.svelte <script>|Canal
+frontend/src/routes/feed/PanelFiltros.svelte <script>|canal
+frontend/src/routes/feed/PanelFiltros.svelte {markup}|Canal
+frontend/src/routes/feed/PanelFiltros.svelte {markup}|canal
+frontend/src/routes/feed/PostExpandido.svelte <script>|Canal
+frontend/src/routes/feed/PostExpandido.svelte <script>|canal
+frontend/src/routes/feed/PostExpandido.svelte {markup}|canal
+frontend/src/routes/feed/filtros.ts|Canal
+frontend/src/routes/feed/filtros.ts|canal

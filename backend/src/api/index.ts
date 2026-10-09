@@ -7,7 +7,7 @@
 import type { Env, Hono } from 'hono';
 import type { Contract } from './contract.ts';
 import { EventsContract, eventChannel } from './modules/events/websocket.ts';
-import { ListCategoriesContract, listCategories } from './modules/posts/list-categories.ts';
+import { ListCanalesContract, listCanales } from './modules/posts/list-categories.ts';
 import { CreatePostContract, createPost } from './modules/posts/create-post.ts';
 import { ListPostsContract, listPosts } from './modules/posts/list-posts.ts';
 import { GetPostContract, getPost } from './modules/posts/get-post.ts';
@@ -163,14 +163,12 @@ import { UpdateReportContract, updateReport } from './modules/admin/resolve-repo
 import { ListQueueContract, listQueue } from './modules/admin/list-queue.ts';
 import { ModerateActContract, moderateAct } from './modules/admin/resolve-report.ts';
 import { LiftSuspensionContract, liftSuspension } from './modules/admin/lift-suspension.ts';
-import { CreateCategoryContract, createCategory } from './modules/admin/create-category.ts';
-import { DeactivateCategoryContract, deactivateCategory } from './modules/admin/deactivate-category.ts';
 import { ListAuditContract, listAudit } from './modules/admin/list-audit.ts';
 
 /** Every migrated endpoint: its contract (for docs) and its app (for mount). */
 export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: EventsContract, app: eventChannel },
-	{ contract: ListCategoriesContract, app: listCategories },
+	{ contract: ListCanalesContract, app: listCanales },
 	{ contract: CreatePostContract, app: createPost },
 	{ contract: ListPostsContract, app: listPosts },
 	{ contract: GetPostContract, app: getPost },
@@ -339,8 +337,6 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: ListQueueContract, app: listQueue },
 	{ contract: ModerateActContract, app: moderateAct },
 	{ contract: LiftSuspensionContract, app: liftSuspension },
-	{ contract: CreateCategoryContract, app: createCategory },
-	{ contract: DeactivateCategoryContract, app: deactivateCategory },
 	{ contract: ListAuditContract, app: listAudit }
 ];
 

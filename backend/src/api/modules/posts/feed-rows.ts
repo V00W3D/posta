@@ -5,7 +5,7 @@
 
 import { and, asc, desc, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
-import { categories, postItems, postMessages, posts } from '../../../schema/posts.ts';
+import { postItems, postMessages, posts } from '../../../schema/posts.ts';
 import { groups } from '../../../schema/groups.ts';
 import { postVeredictos } from '../../../schema/moderation.ts';
 import { postInteractions } from '../../../schema/social.ts';
@@ -19,7 +19,7 @@ import { SAVED_TYPE } from './post-react.ts';
  * Columnas del select de postas del feed.
  */
 /**
- * Fila de posta del feed (proyección pública con autor, grupo y categoría).
+ * Fila de posta del feed (proyección pública con autor, grupo y canal).
  */
 export type PostRow = {
 	id: string;
@@ -29,7 +29,7 @@ export type PostRow = {
 	grupo_id: string | null;
 	grupo_slug: string | null;
 	grupo_name: string | null;
-	categoria: string;
+	canal: string;
 	doc: Doc;
 	tag: string | null;
 	regla_resolucion: string;
@@ -47,8 +47,6 @@ export type PostRow = {
 	visibilidad: string;
 	autor_visibilidad: string;
 	grupo_visibilidad: string | null;
-	categoria_accent: string;
-	categoria_icon: string;
 	verdict_kind: string | null;
 	verdict_winner: string | null;
 	verdict_percent: number | null;
@@ -65,7 +63,7 @@ const feedColumns = () => {
 		grupo_id: posts.groupId,
 		grupo_slug: groups.slug,
 		grupo_name: groups.name,
-		categoria: categories.slug,
+		canal: posts.canal,
 		doc: posts.doc,
 		tag: posts.tag,
 		regla_resolucion: posts.resolutionRule,
@@ -83,8 +81,6 @@ const feedColumns = () => {
 		visibilidad: posts.visibility,
 		autor_visibilidad: users.visibility,
 		grupo_visibilidad: groups.visibility,
-		categoria_accent: categories.accentHex,
-		categoria_icon: categories.icon,
 		verdict_kind: postVeredictos.kind,
 		verdict_winner: postVeredictos.winner,
 		verdict_percent: postVeredictos.percent,
@@ -97,7 +93,6 @@ const baseFeedQuery = () => {
 		.select(feedColumns())
 		.from(posts)
 		.innerJoin(users, eq(users.id, posts.authorId))
-		.innerJoin(categories, eq(categories.id, posts.categoryId))
 		.leftJoin(groups, eq(groups.id, posts.groupId))
 		.leftJoin(postVeredictos, eq(postVeredictos.postId, posts.id));
 }
@@ -200,7 +195,7 @@ export const postJson = (r: PostRow, items: unknown[] = []): Record<string, unkn
 		grupo_id: r.grupo_id ?? null,
 		grupo_slug: r.grupo_slug ?? null,
 		grupo_name: r.grupo_name ?? null,
-		categoria: r.categoria,
+		canal: (r as PostRow).canal,
 		doc: r.doc,
 		tag: r.tag,
 		regla_resolucion: r.regla_resolucion,
@@ -216,8 +211,6 @@ export const postJson = (r: PostRow, items: unknown[] = []): Record<string, unkn
 		lugar: (r as PostRow).lugar ?? null,
 		flex_price: (r as PostRow).flex_price ?? false,
 		disponible: (r as PostRow).disponible ?? true,
-		categoria_accent: (r as PostRow).categoria_accent ?? '',
-		categoria_icon: (r as PostRow).categoria_icon ?? '',
 		verdict_kind: r.verdict_kind ?? null,
 		verdict_winner: r.verdict_winner ?? null,
 		verdict_percent: r.verdict_percent ?? null,
@@ -286,5 +279,5 @@ export const feedExtras = async (ids: string[]): Promise<Record<string, Record<s
 // ---- buscar (era services/buscar.ts) ----
 
 /**
- * Filtros de búsqueda de postas (texto, categorías, autor, grupo, fechas, atributo, orden, origen).
+ * Filtros de búsqueda de postas (texto, canales, autor, grupo, fechas, atributo, orden, origen).
  */

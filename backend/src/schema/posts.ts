@@ -1,31 +1,16 @@
 // TYPE: Declarative/Data
 // ROLE: Tablas Drizzle del dominio posts (postas y sus contenidos asociados).
 // RESPONSIBILITY: Declarar las tablas para tipar queries; el DDL versionado vive en drizzle/.
-// DEFINES: categories, posts, postOcultos, pollVotos, postItems, postMessages, postViews, templates, media.
+// DEFINES: posts, postOcultos, pollVotos, postItems, postMessages, postViews, templates, media.
 
 import { boolean, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { users } from './auth.ts';
 import { groups } from './groups.ts';
 
-/**
- * Categorías de postas (slug, etiquetas ES/EN, acento, icono, orden, activa).
- */
-export const categories = pgTable('categorias', {
-	id: uuid('id').primaryKey().default(sql`uuidv7()`),
-	slug: text('slug').notNull().unique(),
-	labelEs: text('label_es').notNull(),
-	labelEn: text('label_en').notNull(),
-	accentHex: text('accent_hex').notNull(),
-	icon: text('icon').notNull(),
-	sortOrder: smallint('sort_order').notNull().default(0),
-	active: boolean('active').notNull().default(true),
-	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
-});
-
 // Postas y contenidos (0001).
 /**
- * Postas publicadas (autor, categoría, contenido, resolución, visibilidad).
+ * Postas publicadas (autor, canal, contenido, resolución, visibilidad).
  */
 export const posts = pgTable(
 	'postas',
@@ -34,9 +19,7 @@ export const posts = pgTable(
 		authorId: uuid('author_id')
 			.notNull()
 			.references(() => users.id, { onDelete: 'cascade' }),
-		categoryId: uuid('categoria_id')
-			.notNull()
-			.references(() => categories.id),
+		canal: text('canal').notNull().default('global'),
 		// Creador de documentos: el contenido es una lista de bloques.
 		doc: jsonb('doc').notNull().default([]),
 		docVersion: integer('doc_version').notNull().default(1),
@@ -149,14 +132,11 @@ export const postViews = pgTable(
 );
 
 /**
- * Plantillas de renglones por categoría (esquema JSON).
+ * Plantillas de renglones por canal (esquema JSON).
  */
 export const templates = pgTable('plantillas', {
 	id: uuid('id').primaryKey().default(sql`uuidv7()`),
-	categoryId: uuid('categoria_id')
-		.notNull()
-		.unique()
-		.references(() => categories.id, { onDelete: 'cascade' }),
+	canal: text('canal').notNull().unique(),
 	templateSchema: jsonb('esquema').notNull(),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });

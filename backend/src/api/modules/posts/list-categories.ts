@@ -1,62 +1,47 @@
 // TYPE: Functional
-// ROLE: Endpoint GET /categories (public catalog).
+// ROLE: Endpoint GET /canales (fixed channel catalog).
 // RESPONSIBILITY: Declaring its own contract (route, guards, inputs, codes,
-// messages, examples) and listing the active categories with native drizzle.
-// MAIN OPERATION: listCategories is a ready Hono app answering the contract.
+// messages, examples) and listing the fixed channels from the contract.
+// MAIN OPERATION: listCanales is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { asc, eq } from 'drizzle-orm';
-import { orm } from '../../../db.ts';
-import { categories } from '../../../schema/posts.ts';
+import { CANALES, CANAL_LABELS } from '../../../contracts/canales.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
-/** A single catalog category as returned by the GET. */
-const CategoryOutput = v.object({
+/** A single channel as returned by the GET. */
+const CanalOutput = v.object({
 	slug: v.string(),
-	label_es: v.string(),
-	accent_hex: v.string(),
-	icon: v.string(),
-	active: v.boolean()
+	label_es: v.string()
 });
 
 /**
  * The contract removes all doubt: public (no guards at all), nothing enters
- * (empty I), answers a category array, only 200 is possible.
+ * (empty I), answers a channel array, only 200 is possible.
  */
-export const ListCategoriesContract = {
-	path: '/categorias',
+export const ListCanalesContract = {
+	path: '/canales',
 	method: 'GET',
-	summary: 'List the active categories of the catalog.',
+	summary: 'List the fixed channel catalog.',
 	tags: ['catalogs'],
 	guards: [],
 	I: [],
-	O: v.array(CategoryOutput),
+	O: v.array(CanalOutput),
 	cache: 'public, max-age=300',
 	outcomes: { 200: 'OK' },
 	examples: [
 		{
-			title: 'catalog with the 7 categories',
-			answers: [{ slug: 'lugares', label_es: 'Lugares', accent_hex: '#2f6fed', icon: 'map-pin', active: true }],
+			title: 'catalog with the 6 channels',
+			answers: [{ slug: 'mercado', label_es: 'Mercado' }],
 		}
 	]
 } satisfies Contract;
 
 /**
- * Ready Hono app answering GET /categories.
- * Mount it with `app.route('/', listCategories)`.
+ * Ready Hono app answering GET /canales.
+ * Mount it with `app.route('/', listCanales)`.
  */
-export const listCategories = defineEndpoint(ListCategoriesContract, async () => {
-	// Native drizzle: one select, active only, catalog order. No service layer.
-	return orm()
-		.select({
-			slug: categories.slug,
-			label_es: categories.labelEs,
-			accent_hex: categories.accentHex,
-			icon: categories.icon,
-			active: categories.active
-		})
-		.from(categories)
-		.where(eq(categories.active, true))
-		.orderBy(asc(categories.sortOrder), asc(categories.slug));
+export const listCanales = defineEndpoint(ListCanalesContract, async () => {
+	// Fixed catalog from the contract: no DB roundtrip.
+	return CANALES.map((slug) => ({ slug, label_es: CANAL_LABELS[slug] }));
 });

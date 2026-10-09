@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Solo mapear endpoint → función tipada. Base URL, auth,
 //                  errores y unwrap de `{data}` viven en lib/core/http.ts.
 //                  Los tipos viven en lib/domain/post.ts.
-// MAIN OPERATION: postasApi, categoriasApi.
+// MAIN OPERATION: postsApi, canalesApi, plantillasApi.
 
 import { http } from '$lib/core/http';
 import { Rutas } from '$lib/core/rutas';
@@ -11,7 +11,7 @@ import { cabezaIdempotencia } from '$lib/features/posts/idempotencia';
 import type {
 	Post,
 	PostInput,
-	Category,
+	CanalInfo,
 	Template,
 	PostMessage,
 	CreateMessageOutput
@@ -166,14 +166,14 @@ export const messageApi = {
 		)
 };
 
-/** Catálogo de categorías (fuente de verdad del backend). */
-export const categoriasApi = {
-	listar: (): Promise<Category[]> => http.get<Category[]>(Rutas.ListCategories.path())
+/** Catálogo de canales (fuente de verdad del backend). */
+export const canalesApi = {
+	list: (): Promise<CanalInfo[]> => http.get<CanalInfo[]>(Rutas.ListCanales.path())
 };
 
-/** Template de una categoría: qué items estructurados pide el alta. */
+/** Template de un canal: qué items estructurados pide el alta. */
 export const plantillasApi = {
-	/** Esquema de la categoría (404 si no tiene plantilla → texto libre). */
-	byCategory: (category: string): Promise<Template> =>
-		http.get<Template>(Rutas.GetTemplate.path({ category }))
+	/** Esquema del canal (404 si no tiene plantilla → texto libre). */
+	byCanal: (canal: string): Promise<Template> =>
+		http.get<Template>(Rutas.GetTemplate.path({ canal }))
 };

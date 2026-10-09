@@ -7,7 +7,8 @@ import { and, asc, eq, gt, isNull, like, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { POST_LIMITS } from '../../../contracts/index.ts';
 import { audioUrls, hasContent, imageUrls, Doc } from '../../../contracts/doc.ts';
-import { categories, postItems, postOcultos, posts } from '../../../schema/posts.ts';
+import { postItems, postOcultos, posts } from '../../../schema/posts.ts';
+import { isCanal } from '../../../contracts/canales.ts';
 import { groups } from '../../../schema/groups.ts';
 import { postInteractions } from '../../../schema/social.ts';
 import { activePostById, itemsOf, postDetailById, postJson } from './feed-rows.ts';
@@ -39,10 +40,12 @@ export const createPostRow = async (
 	userId: string,
 	raw: CreatePostRaw
 ): Promise<Record<string, unknown>> => {
-	// Sin propiedades: la categoría la define el modo del composer (interna).
-	const categoria = (raw.categoria ?? '').trim();
-	if (!categoria)
-		throw new HTTPException(400, { message: 'Datos inválidos: categoria: la categoría es obligatoria', cause: { field: 'categoria' } });
+	// Sin propiedades: el canal lo elige el autor en Publicar (default global).
+	const canal = (raw.canal ?? (raw as unknown as Record<string, unknown>).categoria ?? 'global').toString().trim() || 'global';
+	if (!isCanal(canal))
+		throw new HTTPException(400, { message: 'Datos inválidos: canal: canal desconocido', cause: { field: 'canal' } });
+	if (canal === 'sistema' && !(await siteAdmin(userId)))
+		throw new HTTPException(403, { message: 'Sin permiso' });
 	const doc = raw.doc;
 	if (!hasContent(doc) && audioUrls(doc).length === 0)
 		throw new HTTPException(400, { message: 'Datos inválidos: doc: la publicación está vacía', cause: { field: 'doc' } });
@@ -54,14 +57,6 @@ export const createPostRow = async (
 			cause: { field: 'regla_resolucion' }
 		});
 	}
-	const catRows = await orm()
-		.select({ id: categories.id })
-		.from(categories)
-		.where(and(eq(categories.slug, categoria), eq(categories.active, true)))
-		.limit(1);
-	const category = catRows[0];
-	if (!category)
-		throw new HTTPException(400, { message: 'Datos inválidos: ' + 'categoria: categoría desconocida', cause: { field: 'categoria' } });
 	// GRUP-03: autoría en nombre del grupo. PRIV-01 inexistente: sin filtro extra (comentario).
 	let groupId: string | null = null;
 	const groupSlug = (raw.grupo_slug ?? '').toString().trim() || (raw.grupo_id ?? '').toString().trim() ? ((raw.grupo_slug ?? raw.grupo_id ?? '') as string).trim() : '';
@@ -75,8 +70,8 @@ export const createPostRow = async (
 	}
 	validateItems(
 		(raw.items ?? []) as Array<{ kind: string; data: unknown }>,
-		await templateSchemaOf(categoria),
-		categoria
+		await templateSchemaOf(canal),
+		canal
 	);
 	const estilo = JSON.stringify(normalizeStyle(raw.estilo ?? null));
 	const precio = validatePricePlace('precio', raw.precio);
@@ -96,9 +91,9 @@ export const createPostRow = async (
 	// PRIV-03: grupo exige pertenecer a un grupo (grupo_id presente); si no, 400.
 	if (isGroupPost(visibilidad) && !groupId)
 		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: grupo pide publicar en un grupo', cause: { field: 'visibilidad' } });
-	if (categoria === 'venta_oferta') {
+	if (canal === 'mercado') {
 		if (imageUrls(doc).length === 0)
-			throw new HTTPException(400, { message: 'Datos inválidos: doc: la venta pide al menos 1 foto', cause: { field: 'doc' } });
+			throw new HTTPException(400, { message: 'Datos inválidos: doc: el mercado pide al menos 1 foto', cause: { field: 'doc' } });
 	}
 	// Personalizada: excluidos por username (seguidos del autor, máx 50).
 	const ocultoIds = await resolveOcultos(userId, (raw as unknown as Record<string, unknown>).ocultos);
@@ -108,7 +103,7 @@ export const createPostRow = async (
 			.values({
 				authorId: userId,
 				groupId,
-				categoryId: category.id,
+				canal,
 				doc: sql`${JSON.stringify(doc)}::JSONB`,
 				tag,
 				resolutionRule: regla,
@@ -179,7 +174,7 @@ export const editPost = async (
 	userId: string,
 	id: string,
 	raw: {
-		categoria?: string;
+		canal?: string;
 		doc?: Doc;
 		tag?: string | null;
 		precio?: string | null;
@@ -192,7 +187,7 @@ export const editPost = async (
 	}
 ): Promise<Record<string, unknown>> => {
 	const keys = [
-		'categoria',
+		'canal',
 		'doc',
 		'tag',
 		'precio',
@@ -205,23 +200,20 @@ export const editPost = async (
 	] as const;
 	if (keys.every((k) => raw[k] === undefined))
 		throw new HTTPException(400, { message: 'Datos inválidos: ' + 'nada para editar' });
-	let categoriaId: string | null = null;
-	if (raw.categoria !== undefined) {
-		const rows = await orm()
-			.select({ id: categories.id })
-			.from(categories)
-			.where(and(eq(categories.slug, raw.categoria.trim()), eq(categories.active, true)))
-			.limit(1);
-		if (!rows[0])
-			throw new HTTPException(400, { message: 'Datos inválidos: ' + 'categoría desconocida' });
-		categoriaId = rows[0].id;
+	let canal: string | null = null;
+	if (raw.canal !== undefined) {
+		if (!isCanal(raw.canal.trim()))
+			throw new HTTPException(400, { message: 'Datos inválidos: canal: canal desconocido', cause: { field: 'canal' } });
+		if (raw.canal.trim() === 'sistema' && !(await siteAdmin(userId)))
+			throw new HTTPException(403, { message: 'Sin permiso' });
+		canal = raw.canal.trim();
 	}
 	const estiloTxt = raw.estilo === undefined ? null : JSON.stringify(normalizeStyle(raw.estilo));
 	// GRUP-03: la autoría la exige el guard único (requireAuthorOrGroupRole);
 	// el servicio no revalida autoría (FUND-04, POST-03).
 	// Solo las claves enviadas entran al SET (COALESCE de a una, misma semántica cruda).
 	const cambios: Record<string, unknown> = {};
-	if (categoriaId !== null) cambios['categoryId'] = categoriaId;
+	if (canal !== null) cambios['canal'] = canal;
 	if (raw.doc !== undefined) {
 		if (!hasContent(raw.doc) && audioUrls(raw.doc).length === 0)
 			throw new HTTPException(400, { message: 'Datos inválidos: doc: la publicación está vacía', cause: { field: 'doc' } });

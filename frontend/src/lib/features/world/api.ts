@@ -77,8 +77,8 @@ export const worldApi = {
 		limit = 20,
 		offset = 0,
 		filters?: {
-			/** PROP: propiedad del post (reemplaza a categoria). */
-			prop?: string;
+			/** Canal del post (CANAL-01). */
+			canal?: string;
 			q?: string;
 			autor?: string;
 			grupo?: string;

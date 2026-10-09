@@ -117,7 +117,7 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 
 	let sello = $derived(
 		post.resolved
-			? verboResolver(post.categoria).toUpperCase()
+			? verboResolver(post.canal).toUpperCase()
 			: null
 	);
 

@@ -51,11 +51,11 @@ const notify = (type: 'login' | 'logout'): void => {
 }
 
 /**
- * Recarga los recursos atados a la identidad (hoy: categorías).
- * Import dinámico para no ciclar session ↔ categorias en el grafo estático.
+ * Recarga los recursos atados a la identidad (hoy: canales).
+ * Import dinámico para no ciclar session ↔ canales en el grafo estático.
  */
 const recargarRecursos = (): void => {
-	void import('$lib/stores/categories.svelte').then((m) => m.categorias.reload());
+	void import('$lib/stores/canales.svelte').then((m) => m.canales.reload());
 }
 
 /**

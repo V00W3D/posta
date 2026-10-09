@@ -229,7 +229,7 @@ const TAG_DESCRIPTIONS: Record<string, string> = Object.fromEntries([
 	['legales', 'Términos, privacidad, normas y su aceptación.'],
 	['health', 'Salud del servicio: liveness, readiness y métricas.'],
 	['world', 'Feed, perfil público y atributos.'],
-	['catalogs', 'Catálogos públicos: categorías y plantillas.'],
+	['catalogs', 'Catálogos públicos: canales y plantillas.'],
 	['eventos', 'Eventos en vivo por WebSocket.'],
 	['docs', 'Documentación de la API (este documento y Scalar).']
 ]);

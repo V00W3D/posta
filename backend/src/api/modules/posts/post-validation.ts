@@ -6,7 +6,7 @@
 import { and, inArray, eq, sql } from "drizzle-orm";
 import * as v from 'valibot';
 import { HTTPException } from "hono/http-exception";
-import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, POST_VISIBILITY_LEVELS, priceIssue } from "../../../contracts/index.ts";
+import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, POST_VISIBILITY_LEVELS, priceIssue, OPERACIONES_MERCADO } from "../../../contracts/index.ts";
 import type { Doc } from "../../../contracts/doc.ts";
 import { users } from '../../../schema/auth.ts';
 import { links } from '../../../schema/social.ts';
@@ -33,14 +33,14 @@ const isValidHttpUrl = (url: string): boolean => {
  * Valida los items contra el esquema de la plantilla (kinds, precio/moneda, requeridos).
  * @param items Renglones a validar.
  * @param esquema Esquema de la plantilla.
- * @param categoria Categoría (venta_oferta exige precio y moneda).
+ * @param canal Canal (mercado exige precio, moneda, operación y foto).
  * @throws HTTPException 400 si algo no cumple.
  */
 /** Símbolo exportado `validateItems`. */
 export const validateItems = (
 	items: Array<{ kind: string; data: unknown }>,
 	esquema: Array<{ kind: string; key: string; required: boolean }>,
-	categoria?: string
+	canal?: string
 ): void => {
 	for (let i = 0; i < items.length; i++) {
 		const it = items[i]!;
@@ -98,20 +98,35 @@ export const validateItems = (
 			});
 		}
 	}
-	if (categoria === 'venta_oferta') {
-		const keys = new Set(
+	if (canal === 'mercado') {
+		const attrs = new Map(
 			items
 				.filter((it) => it.kind === 'attribute')
-				.map((it) => String(((it.data as Record<string, unknown>)?.['key'] as string) ?? '').trim())
+				.map((it) => {
+					const d = (it.data as Record<string, unknown>) ?? {};
+					return [String(d['key'] ?? '').trim(), String(d['value'] ?? '').trim()];
+				})
 		);
-		if (!keys.has('precio'))
+		if (!attrs.has('precio'))
 			throw new HTTPException(400, {
-				message: 'Datos inválidos: items: la venta pide el renglón precio',
+				message: 'Datos inválidos: items: el mercado pide el renglón precio',
 				cause: { field: 'items' }
 			});
-		if (!keys.has('moneda'))
+		if (!attrs.has('moneda'))
 			throw new HTTPException(400, {
-				message: 'Datos inválidos: items: la venta pide el renglón moneda',
+				message: 'Datos inválidos: items: el mercado pide el renglón moneda',
+				cause: { field: 'items' }
+			});
+		const op = attrs.get('operacion') ?? '';
+		if (!(OPERACIONES_MERCADO as readonly string[]).includes(op))
+			throw new HTTPException(400, {
+				message: 'Datos inválidos: items: la operación vale compra, venta, permuta, servicio o trabajo',
+				cause: { field: 'items' }
+			});
+		const tieneFoto = items.some((it) => it.kind === 'image');
+		if (!tieneFoto)
+			throw new HTTPException(400, {
+				message: 'Datos inválidos: items: el mercado pide una foto',
 				cause: { field: 'items' }
 			});
 	}
@@ -140,7 +155,7 @@ export const coerceBoolean = (nombre: string, v: unknown): boolean => {
  * Entrada cruda para crear una posta (sin HTTP).
  */
 export type CreatePostRaw = {
-	categoria?: string;
+	canal?: string;
 	doc: Doc;
 	tag?: string | null;
 	regla_resolucion?: string | null;

@@ -1,7 +1,7 @@
 <!--
 TYPE: Functional
 ROLE: Tarjeta formal única de posta en feed, guardados, perfil, grupo y detalle
-RESPONSIBILITY: Tarjeta teñida por propiedad con cabecera formal autor-fecha e iconos por propiedad en cabecera
+RESPONSIBILITY: Tarjeta del muro con cabecera formal autor-fecha
 MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto compacta y acciones; el disparador de reacciones vive abajo-izquierda dentro de la tarjeta; el "···" abre el modal de detalle (foto, renglones, lector, datos)
 -->
 <script lang="ts">
@@ -111,7 +111,7 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 		(() => {
 			const base =
 				keyDetail ??
-				keyDetailOf(post.categoria, {
+				keyDetailOf(post.canal, {
 					precio: post.precio ?? null,
 					moneda: null,
 					zona: post.lugar ?? post.author_vive_en ?? null

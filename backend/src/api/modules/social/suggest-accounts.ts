@@ -12,11 +12,11 @@ import { visibleAttributesByUser } from '../world/attributes.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import { orm } from '../../../db.ts';
-import { categories } from '../../../schema/posts.ts';
 import { links } from '../../../schema/social.ts';
 import { users } from '../../../schema/auth.ts';
 import { fetchSettingsFor } from '../auth/settings.ts';
-import { categoriesOfInteractions, categoriesByAuthors } from '../posts/feed-search.ts';
+import { canalesOfInteractions, canalesByAuthors } from '../posts/feed-search.ts';
+import { CANAL_LABELS } from '../../../contracts/canales.ts';
 
 /**
  * El contrato no deja dudas: lectura con sesión, sin paginado,
@@ -39,7 +39,7 @@ type Suggestion = { username: string; photo_url: string | null; bio: string | nu
 
 /**
  * Afinidad sin enganche: atributos visibleOnes en común primero,
- * luego categorías de mis interacciones. Nada de permanencia ni clics.
+ * luego canales de mis interacciones. Nada de permanencia ni clics.
  * @param meId Quien pide.
  * @returns Hasta 3 suggestions con reason breve.
  */
@@ -68,30 +68,25 @@ const rankSuggestions = async (meId: string): Promise<Suggestion[]> => {
 	} catch { /* sin ajustes = aparece */ }
 	const visibleOnes = alive.filter((c) => !hidden.has(c.id));
 	if (visibleOnes.length === 0) return [];
-	// Mis categorías: donde guardé, adherí o reaccioné (agregado en posts/common, no listado).
-	const myCategories = await categoriesOfInteractions(meId);
+	// Mis canales: donde guardé, adherí o reaccioné (agregado, no listado).
+	const myCanales = await canalesOfInteractions(meId);
 	const ids = [meId, ...visibleOnes.map((c) => c.id)];
 	const byUser = await visibleAttributesByUser(ids);
 	const myAttributes = byUser.get(meId) ?? [];
 	const myPairs = new Set(myAttributes.map((a) => `${a.clave}:${a.valor}`));
-	// Categorías por candidata (sus postas alive) para el segundo criterio.
-	const categoriesByAuthor = await categoriesByAuthors(visibleOnes.map((c) => c.id));
-	const slugs = new Map<string, string>();
-	try {
-		const catalogRows = await orm().select({ id: categories.id, slug: categories.slug }).from(categories);
-		for (const c of catalogRows) slugs.set(c.id, c.slug);
-	} catch { /* sin catálogo = reason genérico */ }
+	// Canales por candidata (sus postas alive) para el segundo criterio.
+	const canalesByAuthor = await canalesByAuthors(visibleOnes.map((c) => c.id));
 	const scored = visibleOnes.map((c) => {
 		const theirs = byUser.get(c.id) ?? [];
 		const shared = theirs.filter((a) => myPairs.has(`${a.clave}:${a.valor}`));
-		const catalogRows = categoriesByAuthor.get(c.id) ?? new Set<string>();
+		const susCanales = canalesByAuthor.get(c.id) ?? new Set<string>();
 		let crosses = 0;
-		for (const k of catalogRows) if (myCategories.has(k)) crosses += 1;
+		for (const k of susCanales) if (myCanales.has(k)) crosses += 1;
 		let reason = 'Cuenta afín para seguir';
 		if (shared.length > 0) reason = `También ${shared[0]!.clave.replaceAll('_', ' ')} ${shared[0]!.valor}`;
 		else if (crosses > 0) {
-			const firstOne = [...catalogRows].find((k) => myCategories.has(k));
-			reason = `Publica en ${firstOne ? (slugs.get(firstOne) ?? 'categorías que te interesan') : 'categorías que te interesan'}`;
+			const firstOne = [...susCanales].find((k) => myCanales.has(k));
+			reason = `Publica en ${firstOne && firstOne in CANAL_LABELS ? CANAL_LABELS[firstOne as keyof typeof CANAL_LABELS] : 'canales que te interesan'}`;
 		}
 		return { c, shared: shared.length, crosses, reason };
 	});

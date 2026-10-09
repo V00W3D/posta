@@ -1,84 +1,23 @@
 // TYPE: Functional
-// ROLE: Categorías y cola de moderación.
-// RESPONSIBILITY: Alta/baja de categorías y actuar sobre reportes.
-// MAIN OPERATION: createCategoryRecord, fetchQueue, applyModeration, liftUserSuspension.
+// ROLE: Cola de moderación.
+// RESPONSIBILITY: Actuar sobre reportes.
+// MAIN OPERATION: fetchQueue, applyModeration, liftUserSuspension.
 
 import { and, desc, eq, ne, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { log } from '../../../api/telemetry.ts';
 import { orm } from '../../../db.ts';
-import { categories, postMessages, posts } from '../../../schema/posts.ts';
+import { postMessages, posts } from '../../../schema/posts.ts';
 import { groups } from '../../../schema/groups.ts';
 import { reports } from '../../../schema/moderation.ts';
 import { roles, users } from '../../../schema/auth.ts';
-import { CATEGORY_LIMITS, MODERATION_LIMITS } from '../../../contracts/index.ts';
+import { MODERATION_LIMITS } from '../../../contracts/index.ts';
 import { revokeUser } from '../auth/tokens.ts';
 import { type ReportObject } from '../posts/reports.ts';
 import { ownerOfObject } from '../../../api/report-target.ts';
 import { audit, type AuditedObject } from './audit.ts';
 import { nowMs } from '../../../time.ts';
 import { notify, groupKey } from '../social/notifications-svc.ts';
-
-/** Datos para dar de alta una categoría. */
-export type NewCategory = {
-	slug: string;
-	label_es: string;
-	label_en?: string;
-	accent_hex?: string;
-	icon?: string;
-}
-
-// Da de alta una categoría activa; slug único (minúsculas, sin espacios).
-// Propósito: el admin agrega sin tocar catálogos por SQL ni migraciones.
-/**
- * Da de alta una categoría activa con slug único.
- * @param raw - Slug y etiquetas de la categoría.
- * @returns Fila creada (slug, etiqueta y estado).
- * @throws HTTPException 400 si los datos son inválidos; 409 si ya existe.
- */
-/** Símbolo exportado `createCategoryRecord`. */
-export const createCategoryRecord = async (raw: NewCategory): Promise<Record<string, unknown>> => {
-	const slug = raw.slug.trim().toLowerCase();
-	if (!new RegExp(`^[a-z0-9_]{${CATEGORY_LIMITS.slug.min},${CATEGORY_LIMITS.slug.max}}$`).test(slug))
-		throw new HTTPException(400, { message: 'Datos inválidos: slug vale [a-z0-9_] de 2 a 40' });
-	const spanishLabel = raw.label_es.trim();
-	if (spanishLabel.length < CATEGORY_LIMITS.label.min || spanishLabel.length > CATEGORY_LIMITS.label.max)
-		throw new HTTPException(400, { message: 'Datos inválidos: label_es debe medir 2 a 60 caracteres' });
-	try {
-		const rows = await orm()
-			.insert(categories)
-			.values({
-				slug,
-				labelEs: spanishLabel,
-				labelEn: raw.label_en?.trim() || spanishLabel,
-				accentHex: raw.accent_hex?.trim() || '#888888',
-				icon: raw.icon?.trim() || 'tag'
-			} as never)
-			.returning({ slug: categories.slug, label_es: categories.labelEs, active: categories.active });
-		return rows[0] as Record<string, unknown>;
-	} catch {
-		throw new HTTPException(409, { message: 'la categoría ya existe' });
-	}
-}
-
-// Desactiva sin borrar: deja de ofrecerse en el alta pero sus posts siguen visibles.
-// Propósito: una categoría con posts no se elimina (POST-05).
-/**
- * Desactiva una categoría sin borrarla: sus posts siguen visibles.
- * @param slug - Slug de la categoría.
- * @returns Fila actualizada (slug y estado).
- * @throws HTTPException 404 si no existe.
- */
-/** Símbolo exportado `deactivateCategoryRecord`. */
-export const deactivateCategoryRecord = async (slug: string): Promise<Record<string, unknown>> => {
-	const rows = await orm()
-		.update(categories)
-		.set({ active: false })
-		.where(eq(categories.slug, slug.trim().toLowerCase()))
-		.returning({ slug: categories.slug, active: categories.active });
-	if (!rows[0]) throw new HTTPException(404, { message: 'No encontrado' });
-	return rows[0] as Record<string, unknown>;
-}
 
 /** Acciones de moderación disponibles sobre un objeto reportado. */
 export const MOD_ACTIONS = [

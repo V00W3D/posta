@@ -1,7 +1,7 @@
 // TYPE: Contract
-// ROLE: Vocabulario único de adhesiones (verbos por categoría, sin likes).
-// RESPONSIBILITY: Declarar la tabla categoría→verbos y sus predicados.
-// DEFINED: ADHESION_TYPES, VERBS_BY_CATEGORY, VERB_LABELS, isCategoryVerb, verbsOf, isAdhesionAmount.
+// ROLE: Vocabulario único de adhesiones (verbos por canal, sin likes).
+// RESPONSIBILITY: Declarar la tabla canal→verbos y sus predicados.
+// DEFINED: ADHESION_TYPES, VERBS_BY_CANAL, VERB_LABELS, isCanalVerb, verbsOf, isAdhesionAmount.
 
 /** Los 13 verbos válidos (POST /postas/:id/adherir). Sin like genérico a propósito. */
 export const RESPONSE_TYPES = [
@@ -44,28 +44,27 @@ export const VERB_LABELS: Record<ResponseType, string> = {
 	'en_contra': 'En contra'
 };
 
-/** Tabla única categoría → verbos. Backend y frontend la usan; nadie la duplica. */
-export const VERBS_BY_CATEGORY: Record<string, readonly ResponseType[]> = {
-	venta_oferta: ['interesa', 'ofrecer', 'preguntar'],
-	objetos_perdidos: ['lo_vi', 'lo_tengo', 'difundir'],
-	alerta_reporte: ['confirmo', 'ya_paso', 'difundir'],
-	ayuda_mutua: ['puedo_ayudar', 'difundir', 'ofrecer'],
-	propuesta: ['me_sumo', 'puedo_ayudar', 'difundir', 'preguntar'],
-	servicio: ['pedir_turno', 'recomendar', 'preguntar', 'ofrecer'],
-	lugares: ['voy', 'recomendar', 'preguntar']
+/** Tabla única canal → verbos. Backend y frontend la usan; nadie la duplica. */
+export const VERBS_BY_CANAL: Record<string, readonly ResponseType[]> = {
+	global: ['me_sumo', 'puedo_ayudar', 'difundir', 'preguntar', 'voy', 'recomendar'],
+	mercado: ['interesa', 'ofrecer', 'preguntar', 'pedir_turno', 'recomendar'],
+	eventos: ['voy', 'me_sumo', 'difundir', 'preguntar'],
+	ayuda: ['puedo_ayudar', 'difundir', 'ofrecer', 'lo_vi', 'lo_tengo'],
+	alertas: ['confirmo', 'ya_paso', 'difundir'],
+	sistema: ['difundir']
 };
 
-/** Verbos de una categoría (vacío si la categoría es desconocida). */
+/** Verbos de un canal (vacío si el canal es desconocido). */
 export const verbsOf = (category: string): readonly ResponseType[] => {
-	return VERBS_BY_CATEGORY[category] ?? [];
+	return VERBS_BY_CANAL[category] ?? [];
 }
 
-/** true si el verbo vale para esa categoría. */
-export const isCategoryVerb = (category: string, type: unknown): type is ResponseType => {
+/** true si el verbo vale para ese canal. */
+export const isCanalVerb = (category: string, type: unknown): type is ResponseType => {
 	return typeof type === 'string' && (verbsOf(category) as readonly string[]).includes(type);
 }
 
-/** true si el valor es un verbo conocido (de cualquier categoría). */
+/** true si el valor es un verbo conocido (de cualquier canal). */
 export const isResponseType = (t: unknown): t is ResponseType => {
 	return typeof t === 'string' && (RESPONSE_TYPES as readonly string[]).includes(t);
 }

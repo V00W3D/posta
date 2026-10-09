@@ -1,12 +1,12 @@
 // TYPE: Contract
 // ROLE: Límites numéricos del dominio compartidos por backend y frontend.
-// RESPONSIBILITY: Declarar los límites de postas, mensajes, cuenta, atributos, grupos, categorías, reportes y búsqueda como fuente única.
-// DEFINED: POST_LIMITS, MESSAGE_LIMITS, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, GROUP_LIMITS, CATEGORY_LIMITS, REPORT_LIMITS, SEARCH_LIMITS.
+// RESPONSIBILITY: Declarar los límites de postas, mensajes, cuenta, atributos, grupos, reportes y búsqueda como fuente única.
+// DEFINED: POST_LIMITS, MESSAGE_LIMITS, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, GROUP_LIMITS, REPORT_LIMITS, SEARCH_LIMITS.
 
 // Fuente única: antes vivían duplicados en frontend/src/lib/domain/post.ts
 // (POST_LIMITS, MESSAGE_LIMITS), hardcodeados en los esquemas valibot del
 // backend (3/30/160/500/20), en backend/src/modules/world/{atributos,service}.ts,
-// en grupos/service.ts (80/160), categorias.ts (2/40/60), reportes.ts (200),
+// en grupos/service.ts (80/160), reportes.ts (200),
 // store.ts y editar.ts (120), mensajes.ts (200) y buscar-mapa.ts (30/80).
 // Los valores son los ya vigentes en ambos lados; cambiarlos es cambio de
 // contrato y va por unidad propia.
@@ -48,12 +48,6 @@ export const ATTRIBUTE_LIMITS = {
 export const GROUP_LIMITS = {
 	slug: { min: 3, max: 30 },
 	nombre: { min: 1, max: 80 }
-} as const;
-
-/** Límites de las categorías del admin (slug 2–40, etiqueta 2–60). */
-export const CATEGORY_LIMITS = {
-	slug: { min: 2, max: 40 },
-	label: { min: 2, max: 60 }
 } as const;
 
 /** Límites de los reportes (motivo 1–200, detalle opcional de hasta 200). */

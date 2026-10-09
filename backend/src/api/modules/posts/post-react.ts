@@ -179,7 +179,7 @@ export const savedSetOf = async (
 // ---- adhesiones (era services/adhesiones.ts; conteos/mías pelados llevan sufijo para no chocar con interacciones) ----
 
 
-// Fuente única: la tabla categoría→verbos vive en backend/src/contracts y se re-exporta.
+// Fuente única: la tabla canal→verbos vive en backend/src/contracts y se re-exporta.
 
 
 // Adhiere idempotente: si ya está devuelve false (200), si no true (201).

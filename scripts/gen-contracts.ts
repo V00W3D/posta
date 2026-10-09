@@ -13,8 +13,8 @@ type Target = { file: string; symbols: string[] };
 
 /** Qué símbolos viajan a cada espejo frontend (relativo a frontend/src/lib/). */
 const PLAN: Target[] = [
-	{ file: 'contracts/limits.ts', symbols: ['POST_LIMITS', 'MESSAGE_LIMITS', 'ACCOUNT_LIMITS', 'ATTRIBUTE_LIMITS', 'GROUP_LIMITS', 'CATEGORY_LIMITS', 'REPORT_LIMITS', 'MODERATION_LIMITS'] },
-	{ file: 'contracts/verbs.ts', symbols: ['RESPONSE_TYPES', 'ResponseType', 'VERB_LABELS', 'VERBS_BY_CATEGORY', 'verbsOf', 'isCategoryVerb', 'isResponseType', 'isResponseAmount'] },
+	{ file: 'contracts/limits.ts', symbols: ['POST_LIMITS', 'MESSAGE_LIMITS', 'ACCOUNT_LIMITS', 'ATTRIBUTE_LIMITS', 'GROUP_LIMITS', 'REPORT_LIMITS', 'MODERATION_LIMITS'] },
+	{ file: 'contracts/verbs.ts', symbols: ['RESPONSE_TYPES', 'ResponseType', 'VERB_LABELS', 'VERBS_BY_CANAL', 'verbsOf', 'isCanalVerb', 'isResponseType', 'isResponseAmount'] },
 	{ file: 'contracts/schemas.ts', symbols: ['UsernameSchema', 'EmailSchema', 'STRONG_KEY', 'PasswordSchema', 'PHONE_RE', 'PHONE_MSG', 'OWN_MEDIA_RE', 'PhoneValueSchema', 'BioSchema', 'isHttpUrl', 'PhotoUrlSchema', 'Attribute', 'AttributeKeySchema', 'AttributeValueSchema', 'normalizeAttributeKey', 'checkAttributeSet', 'checkBio', 'checkPhoto', 'PriceIssue', 'priceIssue'] },
 	{ file: 'contracts/errors.ts', symbols: ['FieldError', 'FIELD_MARK', 'fieldError', 'isFieldError'] },
 	{ file: 'contracts/doc.ts', symbols: ['Span', 'DocBlock', 'DocInput', 'Doc', 'extractText', 'imageUrls', 'audioUrls'] },

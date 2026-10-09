@@ -42,7 +42,7 @@ MAIN OPERATION: Ninguna propia; se abre/cierra con bind:open del padre.
 						: ''}{post.expires_at ? ` · Vence ${safeFormatDate(post.expires_at)}` : ''}
 				</p>
 				{#if post.resolved}<p class="mt-1 text-body font-semibold text-ink-900" role="status">
-						{verboResolver(post.categoria)}
+						{verboResolver(post.canal)}
 					</p>{/if}
 			</section>
 		</div>

@@ -8,7 +8,7 @@
  * @example
  * ```ts
  * import { toPostInput, RULES } from '$lib/domain/post';
- * const input = toPostInput({ categoria, doc, ... });
+ * const input = toPostInput({ canal, doc, ... });
  * ```
  */
 
@@ -34,8 +34,8 @@ export type ResolutionRule = (typeof RULES)[number]['value'];
 
 /** Regla por defecto al abrir el form. */
 export const DEFAULT_RULE: ResolutionRule = 'expira';
-/** Slug de la categoría de venta (única con foto obligatoria). */
-export const SALE_SLUG = 'venta_oferta';
+/** Canal de mercado (único con foto obligatoria). */
+export const MARKET_CANAL = 'mercado';
 
 import { CURRENCIES } from '$lib/contracts/currencies';
 
@@ -68,9 +68,9 @@ export const formatearPrecio = (precio: string, moneda: string | null): string =
 	return formatPrice(n, moneda);
 }
 
-/** true si la categoría es la de venta. */
-export const esVenta = (categoria: string): boolean => {
-	return categoria === SALE_SLUG;
+/** true si el canal es el mercado. */
+export const esVenta = (canal: string): boolean => {
+	return canal === MARKET_CANAL;
 }
 
 /**
@@ -80,7 +80,7 @@ export const esVenta = (categoria: string): boolean => {
  */
 /** Símbolo exportado `validarVenta`. */
 export const validarVenta = (s: PostFormState): string | null => {
-	if (!esVenta(s.categoria)) return null;
+	if (!esVenta(s.canal)) return null;
 	if (imageUrls(s.doc).length === 0) return 'La venta pide al menos 1 foto';
 	const precio = (s.extras['precio'] ?? '').trim();
 	if (!precio) return 'La venta pide precio: escribí cuánto pedís';
@@ -91,22 +91,22 @@ export const validarVenta = (s: PostFormState): string | null => {
 	if (falla === 'range') return 'El precio debe ser un número mayor a 0';
 	const moneda = (s.extras['moneda'] ?? '').trim();
 	if (!moneda) return 'La venta pide moneda: elegí una del listado';
+	const operacion = (s.extras['operacion'] ?? '').trim();
+	if (!['compra', 'venta', 'permuta', 'servicio', 'trabajo'].includes(operacion))
+		return 'Elegí qué ofrecés: compra, venta, permuta, servicio o trabajo';
 	if (!(CURRENCIES as readonly string[]).includes(moneda))
 		return `La moneda vale ${(CURRENCIES as readonly string[]).join(', ')}`;
 	return null;
 }
 
-// Catálogo de categorías — fuente de verdad en el backend (GET /categorias).
+// Catálogo de canales — fuente de verdad en el backend (GET /canales).
 // El frontend NO hardcodea la lista: se carga una vez y se guarda en
-// stores/categories. `slug` es la clave estable de negocio que viaja
-// en Posta.categoria / PostInput.categoria.
-/** Categoría del catálogo: slug estable de negocio más etiqueta y acento. */
-export type Category = {
+// stores/canales. `slug` es la clave estable de negocio que viaja
+// en Posta.canal / PostInput.canal.
+/** Canal del catálogo: slug estable de negocio más etiqueta. */
+export type CanalInfo = {
 	slug: string;
 	label_es: string;
-	accent_hex: string;
-	/** Nombre del icono del backend (tag, search, …; ver iconFor). */
-	icon: string;
 };
 
 /** Kinds de item estructurado que trae el detalle de una posta. */
@@ -124,7 +124,7 @@ export type PostItem = {
 export type PostBorder = 'recto' | 'spikes' | 'waves' | 'torn';
 export type PostTexture = 'papel' | 'kraft' | 'cuadriculado';
 export type PostFont = 'display' | 'texto' | 'mono';
-/** Tintas del posta: `auto` hereda el acento de la categoría. */
+/** Tintas del posta: `auto` hereda el acento del canal. */
 export type PostInk = 'auto' | 'marfil' | 'arena' | 'celeste' | 'menta' | 'rosa' | 'lila';
 
 /** Estilo visual del posta: borde, intensidad, textura, fuente y tinta. */
@@ -146,18 +146,18 @@ export const STYLE_DEFAULT: PostStyle = {
 };
 
 /** Tipos de adhesión y tabla categoría→verbos: duplicados de $lib/contracts. */
-export { VERB_LABELS, isCategoryVerb } from '../contracts/verbs.ts';
+export { VERB_LABELS, isCanalVerb } from '../contracts/verbs.ts';
 
-/** Verbos vigentes de un post: los de su categoría. */
-export const verbsForPost = (post: { categoria: string }): readonly string[] => {
-	return verbsOf(post.categoria);
+/** Verbos vigentes de un post: los de su canal. */
+export const verbsForPost = (post: { canal: string }): readonly string[] => {
+	return verbsOf(post.canal);
 }
 
-/** Verbo de resolución por categoría (etiqueta del botón del autor). */
-export const verboResolver = (categoria: string): string => {
-	if (categoria === 'venta_oferta') return 'Vendido';
-	if (categoria === 'objetos_perdidos') return 'Recuperado';
-	if (categoria === 'alerta_reporte') return 'Ya pasó';
+/** Verbo de resolución por canal (etiqueta del botón del autor). */
+export const verboResolver = (canal: string): string => {
+	if (canal === 'mercado') return 'Vendido';
+	if (canal === 'ayuda') return 'Recuperado';
+	if (canal === 'alertas') return 'Ya pasó';
 	return 'Resuelta';
 }
 
@@ -173,8 +173,8 @@ export type Post = {
 	id: string;
 	author_id: string;
 	author_username: string;
-	/** Slug de categoría del catálogo de /categorias (fuente de verdad). */
-	categoria: string;
+	/** Canal del catálogo de /canales (fuente de verdad). */
+	canal: string;
 	/** Documento por bloques (pieza 1 del creador). */
 	doc: DocBlock[];
 	tag: string | null;
@@ -207,10 +207,7 @@ export type Post = {
 	ocultos?: string[];
 	/** Preview inline del chat (máx 2, asc). */
 	ultimos_mensajes?: UltimoMensaje[];
-	/** Acento de la categoría (color oficial del catálogo, ver tokens). */
-	categoria_accent?: string | null;
-	/** Icono de la categoría (nombre). */
-	categoria_icon?: string | null;
+
 	/** Precio declarado (string) o null. */
 	precio?: string | null;
 	/** true si el precio se puede charlar (solo venta). */
@@ -240,7 +237,7 @@ export type Post = {
 
 /** Mensaje resumido del preview del feed (máx 2, asc). */
 
-/** Un renglón de la plantilla de una categoría (GET /plantillas/:categoria). */
+/** Un renglón de la plantilla de un canal (GET /plantillas/:canal). */
 export type TemplateItem = {
 	/** Kind: date, url, image o attribute. */
 	kind: string;
@@ -254,9 +251,9 @@ export type TemplateItem = {
 	hint: string | null;
 };
 
-/** Esquema de items de una categoría (`esquema` de GET /plantillas/:categoria). */
+/** Esquema de items de un canal (`esquema` de GET /plantillas/:canal). */
 export type Template = {
-	categoria: string;
+	canal: string;
 	esquema: TemplateItem[];
 };
 
@@ -404,8 +401,8 @@ export const docToRichText = (doc: DocBlock[]): string => {
 
 /** Payload de alta/edición de posta: sale de `toPostInput`, nunca se arma a mano. */
 export type PostInput = {
-	/** Slug de categoría del catálogo de /categorias. */
-	categoria: string;
+	/** Canal del catálogo de /canales. */
+	canal: string;
 	/** Excluidos de la visibilidad personalizada (usernames; máx 50). */
 	ocultos?: string[];
 	/** Documento por bloques (el backend exige ≥1 bloque con contenido). */
@@ -425,7 +422,7 @@ export type PostInput = {
 
 /** Estado crudo del form, ya con nombres de la API. */
 export type PostFormState = {
-	categoria: string;
+	canal: string;
 	/** Documento por bloques (pieza 1 del creador). */
 	doc: DocBlock[];
 	etiqueta: string;
@@ -454,7 +451,7 @@ export type PostFormState = {
 /** Símbolo exportado `toPostInput`. */
 export const toPostInput = (s: PostFormState, esquema: TemplateItem[] = []): PostInput => {
 	const input: PostInput = {
-		categoria: s.categoria,
+		canal: s.canal,
 		doc: s.doc,
 		regla_resolucion: s.regla
 	};
@@ -467,7 +464,7 @@ export const toPostInput = (s: PostFormState, esquema: TemplateItem[] = []): Pos
 	if (visibilidad && visibilidad !== 'publica') input.visibilidad = visibilidad;
 	const items = armarItems(s, esquema);
 	if (items.length > 0) input.items = items;
-	if (esVenta(s.categoria) && s.flexPrecio === true) input.flex_price = true;
+	if (esVenta(s.canal) && s.flexPrecio === true) input.flex_price = true;
 	input.estilo = s.estilo ?? { ...STYLE_DEFAULT };
 	return input;
 }

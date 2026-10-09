@@ -31,7 +31,7 @@ export const SECCION_RESULTADOS: Seccion = {
 				],
 				[
 					'OE-03 Catálogo único',
-					'GET /categorias y GET /plantillas/{categoria}; categorías con plantillas de items',
+					'GET /canales y GET /plantillas/{canal}; canales fijos con plantillas de items',
 					'Cumplido'
 				],
 				[

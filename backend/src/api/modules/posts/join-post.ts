@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Endpoint POST /posts/:id/adherir (joins with a category verb).
+// ROLE: Endpoint POST /posts/:id/adherir (joins with a channel verb).
 // RESPONSIBILITY: Declaring its own contract and joining via the service.
 // MAIN OPERATION: joinPost is a ready Hono app answering the contract.
 
@@ -8,7 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { respond } from './post-react.ts';
-import { isResponseAmount, isResponseType, isCategoryVerb, RESPONSE_TYPES } from '../../../contracts/index.ts';
+import { isResponseAmount, isResponseType, isCanalVerb, RESPONSE_TYPES } from '../../../contracts/index.ts';
 import { activePostById } from './feed-rows.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
@@ -17,14 +17,14 @@ import { notify, groupKey } from '../social/notifications-svc.ts';
 
 /**
  * The contract removes all doubt: session write with follow quota, verb must
- * fit the category, amount only rides along with `ofrecer`, idempotent
+ * fit the channel, amount only rides along with `ofrecer`, idempotent
  * (201 new, 200 already joined), blocked authors hide as 404.
  */
 /** Símbolo exportado `JoinPostContract`. */
 export const JoinPostContract = {
 	path: '/postas/:id/adherir',
 	method: 'POST',
-	summary: 'Join a posta with a category verb.',
+	summary: 'Join a posta with a channel verb.',
 	tags: ['posts'],
 	guards: [enforceOrigin, requireSession, limit('seguir')],
 	I: [
@@ -63,8 +63,8 @@ export const joinPost = defineEndpoint(JoinPostContract, async (ctx) => {
 	const me = ctx.user.userId;
 	const activa = await activePostById(String(ctx.params['id']));
 	if (!activa) throw new HTTPException(404, { message: 'No encontrado' });
-	if (!isCategoryVerb(activa.categoria, type))
-		throw new HTTPException(400, { message: `Datos inválidos: tipo no vale para la categoría ${activa.categoria}` });
+	if (!isCanalVerb(activa.canal, type))
+		throw new HTTPException(400, { message: `Datos inválidos: tipo no vale para el canal ${activa.canal}` });
 	if (type !== 'ofrecer' && hasAmount(monto))
 		throw new HTTPException(400, { message: 'Datos inválidos: monto solo vale con ofrecer' });
 	if (!isResponseAmount(monto))

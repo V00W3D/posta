@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Endpoints GET /buscar/personas y /buscar/grupos (búsqueda por categorías).
+// ROLE: Endpoints GET /buscar/personas y /buscar/grupos (búsqueda por texto).
 // RESPONSIBILITY: Declarar sus contratos y buscar usuarios/grupos por texto.
 // MAIN OPERATION: searchPeople/searchGroups are ready Hono apps answering the contracts.
 

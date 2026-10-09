@@ -9,6 +9,7 @@ import { optionalUser } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract, OffsetPage } from '../../contract.ts';
 import { SEARCH_LIMITS } from '../../../contracts/index.ts';
+import { isCanal } from '../../../contracts/canales.ts';
 
 const RejectedZone = v.optional(
 	v.pipe(v.unknown(), v.check((x) => x === undefined, 'zona: campo desconocido: zona'))
@@ -16,11 +17,9 @@ const RejectedZone = v.optional(
 
 const FeedQuery = v.object({
 	q: v.optional(v.string()),
-	categoria: v.optional(v.string()),
-	categorias: v.optional(v.string()),
-	/** Intención (?prop=mercado): se traduce a slugs de categoría. */
-	prop: v.optional(v.string()),
-	props: v.optional(v.string()),
+	/** Canal (?canal=mercado o ?canales=mercado,eventos). */
+	canal: v.optional(v.string()),
+	canales: v.optional(v.string()),
 	autor: v.optional(v.string()),
 	grupo: v.optional(v.string()),
 	desde: v.optional(v.string()),
@@ -58,15 +57,12 @@ export const feed = defineEndpoint(FeedContract, async (ctx, c) => {
 	// Llamador opcional: el feed es público, el servicio personaliza si lo conoce.
 	const page = ctx.page as OffsetPage;
 	const q = ctx.query as Record<string, string | undefined>;
-	const slugs = `${q['categoria'] ?? ''},${q['categorias'] ?? ''}`.split(',').map((s) => s.trim()).filter((s) => s.length > 0 && s.length <= SEARCH_LIMITS.slugCategoria.max);
-	const PROP_TO_SLUGS: Record<string, string[]> = { 'mercado': ['venta_oferta', 'servicio'], 'ayuda': ['ayuda_mutua', 'objetos_perdidos'], 'aviso': ['alerta_reporte', 'lugares'], 'dialogo': ['propuesta'] };
-	const props = `${q['prop'] ?? ''},${q['props'] ?? ''}`.split(',').map((s) => s.trim()).filter((s) => s in PROP_TO_SLUGS);
-	for (const p of props) slugs.push(...(PROP_TO_SLUGS[p] ?? []));
+	const canales = `${q['canal'] ?? ''},${q['canales'] ?? ''}`.split(',').map((s) => s.trim()).filter((s) => isCanal(s) && s.length <= SEARCH_LIMITS.slugCategoria.max);
 	const me = await optionalUser(c);
 	const { rows, total } = await searchPosts(
 		{
 			text: q['q']?.trim() || null,
-			categories: slugs,
+			canales,
 			autor: q['autor']?.trim() || null,
 			grupo: q['grupo']?.trim() || null,
 			desde: q['desde']?.trim() || null,

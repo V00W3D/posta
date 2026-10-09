@@ -78,7 +78,7 @@ export const OptionalTitle = v.pipe(
 
 /** Entrada validada para crear una posta. */
 export const CreatePostInput = v.object({
-	categoria: v.optional(v.pipe(v.string(), v.minLength(1, 'la categoría es obligatoria'))),
+	canal: v.optional(v.pipe(v.string(), v.minLength(1, 'el canal es obligatorio'))),
 	doc: DocInput,
 	tag: v.optional(v.string()),
 	regla_resolucion: v.optional(v.string()),
@@ -89,7 +89,7 @@ export const CreatePostInput = v.object({
 
 /** Entrada validada para editar una posta (todo opcional). */
 export const EditPostInput = v.object({
-	categoria: v.optional(v.pipe(v.string(), v.minLength(1, 'la categoría es obligatoria'))),
+	canal: v.optional(v.pipe(v.string(), v.minLength(1, 'el canal es obligatorio'))),
 	doc: v.optional(DocInput),
 	tag: v.optional(v.string()),
 	precio: v.optional(v.pipe(v.string(), v.maxLength(POST_LIMITS.title.max, 'precio debe medir 1 a 120 caracteres'))),
@@ -129,7 +129,7 @@ export const MeetupInput = v.object({
 // Antes en backend/src/modules/auth/contracts/register.ts con estos mismos
 // mensajes; el frontend validaba a mano con otros textos.
 
-/** Slug de grupo/categoría en params: no vacío (C3: 14 endpoints comparten forma). */
+/** Slug de grupo en params: no vacío (C3: 14 endpoints comparten forma). */
 export const SlugParam = v.pipe(v.string(), v.minLength(1));
 
 /** Username: recorta y pide 3 a 30 caracteres. */

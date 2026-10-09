@@ -16,15 +16,6 @@ export const ChangeRoleInput = v.object({
 	role: v.pipe(v.string(), v.minLength(1, 'el rol es obligatorio'))
 });
 
-/** Entrada para dar de alta una categoría. */
-export const NewCategoryInput = v.object({
-	slug: v.pipe(v.string(), v.minLength(1, 'el slug es obligatorio')),
-	label_es: v.pipe(v.string(), v.minLength(1, 'el nombre es obligatorio')),
-	label_en: v.optional(v.string()),
-	accent_hex: v.optional(v.string()),
-	icon: v.optional(v.string())
-});
-
 // Texto único del contrato para rol inválido (lo usan la validación previa y el resguardo post-lookup).
 const INVALID_ROLE = `Datos inválidos: role vale ${ROLE.join(' o ')}`;
 

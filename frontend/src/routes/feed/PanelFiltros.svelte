@@ -2,22 +2,22 @@
 TYPE: Functional
 ROLE: Panel lateral de filtros del feed (UI-07).
 RESPONSIBILITY: Buscar por texto y filtrar por propiedad; todo vive en la URL.
-MAIN OPERATION: Ninguna propia; emite onSearch/onProp/onClear y el padre navega.
+MAIN OPERATION: Ninguna propia; emite onSearch/onCanal/onClear y el padre navega.
 -->
 <script lang="ts">
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import type { FeedQuery, Property } from './filtros';
+	import type { Canal, FeedQuery } from './filtros';
 
 	type Props = {
 		query: FeedQuery;
 		nActive: number;
 		onSearch: (q: string | undefined) => void;
-		onProp: (prop: Property | null) => void;
+		onCanal: (canal: Canal | null) => void;
 		onClear: () => void;
 		onClose: () => void;
 	};
 
-	let { query, nActive, onSearch, onProp, onClear, onClose }: Props = $props();
+	let { query, nActive, onSearch, onCanal, onClear, onClose }: Props = $props();
 
 	// Propósito: borrador local; se aplica con Buscar o Enter, no por tecla.
 	let draft = $state(query.q);
@@ -25,12 +25,14 @@ MAIN OPERATION: Ninguna propia; emite onSearch/onProp/onClear y el padre navega.
 		draft = query.q;
 	});
 
-	const PROPS: { id: Property | null; label: string; detail: string }[] = [
-		{ id: null, label: 'Todas', detail: 'Todo el muro sin recortes' },
-		{ id: 'mercado', label: 'Mercado', detail: 'Compra y venta' },
+	const CANALES: { id: Canal | null; label: string; detail: string }[] = [
+		{ id: null, label: 'Todos', detail: 'Todo el muro sin recortes' },
+		{ id: 'global', label: 'Global', detail: 'Charla del barrio' },
+		{ id: 'mercado', label: 'Mercado', detail: 'Compra, venta y servicios' },
+		{ id: 'eventos', label: 'Eventos', detail: 'Salidas y encuentros' },
 		{ id: 'ayuda', label: 'Ayuda', detail: 'Favores y manos' },
-		{ id: 'aviso', label: 'Avisos', detail: 'Lo que pasa en el barrio' },
-		{ id: 'dialogo', label: 'Diálogo', detail: 'Temas para charlar' }
+		{ id: 'alertas', label: 'Alertas', detail: 'Lo que pasa en el barrio' },
+		{ id: 'sistema', label: 'Sistema', detail: 'Avisos de la red' }
 	];
 
 	const applySearch = (e: SubmitEvent) => {
@@ -84,10 +86,10 @@ MAIN OPERATION: Ninguna propia; emite onSearch/onProp/onClear y el padre navega.
 		</div>
 	</form>
 	<fieldset class="px-4 py-4">
-		<legend class="text-caption font-bold tracking-wide text-ink-600 uppercase">Propiedad</legend>
+		<legend class="text-caption font-bold tracking-wide text-ink-600 uppercase">Canal</legend>
 		<div class="mt-2 flex flex-col gap-2">
-			{#each PROPS as p (p.label)}
-				{@const active = query.prop === p.id}
+			{#each CANALES as p (p.label)}
+				{@const active = query.canal === p.id}
 				<label
 					class="flex min-h-[44px] cursor-pointer items-center gap-3 border-2 px-3 py-2 transition-colors {active
 						? 'border-brand bg-brand/10'
@@ -95,10 +97,10 @@ MAIN OPERATION: Ninguna propia; emite onSearch/onProp/onClear y el padre navega.
 				>
 					<input
 						type="radio"
-						name="filtro-prop"
+						name="filtro-canal"
 						class="sr-only"
 						checked={active}
-						onchange={() => onProp(p.id)}
+						onchange={() => onCanal(p.id)}
 					/>
 					<span
 						aria-hidden="true"

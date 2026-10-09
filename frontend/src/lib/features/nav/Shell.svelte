@@ -24,6 +24,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores/theme.svelte';
 	import { DESTINOS, destinoActivo, destinosVisibles, type Destino } from './destinos';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import SearchField from '$lib/design-system/primitives/SearchField.svelte';
+	import SearchLive from '$lib/features/nav/SearchLive.svelte';
 	import Logo from '$lib/design-system/primitives/Logo.svelte';
 	import { FranjaSinConexion } from '$lib/features/errores';
 	import { session } from '$lib/stores/session.svelte';
@@ -188,13 +189,13 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores/theme.svelte';
 			<div class="hidden flex-1 justify-center sm:flex lg:absolute lg:top-1/2 lg:left-1/2 lg:w-full lg:max-w-form-lg lg:-translate-x-1/2 lg:-translate-y-1/2">
 				<div class="relative w-full max-w-form-lg xl:max-w-reading">
 					<label for="buscador-global" class="sr-only">Buscar en Posta</label>
-				<SearchField
+				<SearchLive
 					id="buscador-global"
 					bind:value={busqueda}
 					oninput={alEscribir}
 					onkeydown={alEnter}
+					dropdown={true}
 					placeholder="Buscar: publicaciones, personas, grupos…"
-					autocomplete="off"
 				/>
 				</div>
 			</div>

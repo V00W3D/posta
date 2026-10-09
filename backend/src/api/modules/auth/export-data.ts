@@ -127,7 +127,7 @@ const buildExport = async (userId: string): Promise<Record<string, unknown>> => 
 		.select({
 			id: posts.id,
 			doc: posts.doc,
-			categoriaId: posts.categoryId,
+			canal: posts.canal,
 			visibilidad: posts.visibility,
 			resolved: posts.resolved,
 			createdAt: posts.createdAt

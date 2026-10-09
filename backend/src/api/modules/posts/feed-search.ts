@@ -1,13 +1,14 @@
 // TYPE: Functional
 // ROLE: Búsqueda y paginación del feed.
-// RESPONSIBILITY: Filtros, search, view, página y categorías.
+// RESPONSIBILITY: Filtros, search, view, página y canales.
 // MAIN OPERATION: searchPosts, viewPost, listPostsPage.
 
 import { and, asc, eq, gte, ilike, inArray, lte, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 import { orm } from '../../../db.ts';
-import { categories, posts } from '../../../schema/posts.ts';
+import { posts } from '../../../schema/posts.ts';
+import { isCanal } from '../../../contracts/canales.ts';
 import { groups } from '../../../schema/groups.ts';
 import { postInteractions } from '../../../schema/social.ts';
 import { userAttributes, users } from '../../../schema/auth.ts';
@@ -23,9 +24,8 @@ import { postOcultos } from '../../../schema/posts.ts';
 /** Filtros de búsqueda del feed. */
 export type PostFilters = {
 	text?: string | null;
-	categories?: string[];
-	/** Filtra por slugs de categoría. */
-	categorias?: string[];
+	/** Filtra por canales. */
+	canales?: string[];
 	autor?: string | null;
 	grupo?: string | null;
 	desde?: string | null;
@@ -76,8 +76,10 @@ export const searchPosts = async (
 		}
 	}
 	const f = filtros ?? {};
-	if (f.categories?.length) conds.push(inArray(categories.slug, f.categories));
-	if (f.categorias?.length) conds.push(sql`${categories.slug} IN (${sql.join(f.categorias.map((c) => sql`${c}`), sql`, `)})`);
+	if (f.canales?.length) {
+		const validos = f.canales.filter(isCanal);
+		if (validos.length) conds.push(inArray(posts.canal, validos));
+	}
 	if (f.autor) conds.push(sql`lower(${users.username}) = lower(${f.autor})`);
 	if (f.grupo) conds.push(sql`(lower(${groups.slug}) = lower(${f.grupo}))`);
 	if (f.desde) {
@@ -145,7 +147,6 @@ export const searchPosts = async (
 				)
 			)
 			.innerJoin(users, eq(users.id, posts.authorId))
-			.innerJoin(categories, eq(categories.id, posts.categoryId))
 			.leftJoin(groups, eq(groups.id, posts.groupId))
 			.where(and(...condsFinal)!);
 		total = String(c[0]?.total ?? '0');
@@ -154,7 +155,6 @@ export const searchPosts = async (
 			.select({ total: sql<string>`COUNT(*)`.as('total') })
 			.from(posts)
 			.innerJoin(users, eq(users.id, posts.authorId))
-			.innerJoin(categories, eq(categories.id, posts.categoryId))
 			.leftJoin(groups, eq(groups.id, posts.groupId))
 			.where(and(...condsFinal)!);
 		total = String(c[0]?.total ?? '0');
@@ -163,7 +163,6 @@ export const searchPosts = async (
 			.select({ total: sql<string>`COUNT(*)`.as('total') })
 			.from(posts)
 			.innerJoin(users, eq(users.id, posts.authorId))
-			.innerJoin(categories, eq(categories.id, posts.categoryId))
 			.leftJoin(groups, eq(groups.id, posts.groupId))
 			.where(and(...conds)!);
 		total = String(c[0]?.total ?? '0');
@@ -283,34 +282,34 @@ export const listPostsPage = async (
 
 
 /**
- * IDs de categoría con interacción del usuario (agregado).
- * @param userId El usuario; @returns el conjunto de categorías.
+ * Canales con interacción del usuario (agregado).
+ * @param userId El usuario; @returns el conjunto de canales.
  */
-export const categoriesOfInteractions = async (userId: string): Promise<Set<string>> => {
+export const canalesOfInteractions = async (userId: string): Promise<Set<string>> => {
 	const mias = await orm()
-		.select({ categoriaId: posts.categoryId })
+		.select({ canal: posts.canal })
 		.from(postInteractions)
 		.innerJoin(posts, eq(posts.id, postInteractions.postId))
 		.where(eq(postInteractions.userId, userId))
 		.limit(500);
-	return new Set(mias.map((m) => m.categoriaId));
+	return new Set(mias.map((m) => m.canal));
 };
 
 /**
- * Categorías vivas por autora (agregado, no listado).
- * @param authorIds Las autoras; @returns mapa autora → categorías.
+ * Canales vivos por autora (agregado, no listado).
+ * @param authorIds Las autoras; @returns mapa autora → canales.
  */
-export const categoriesByAuthors = async (authorIds: string[]): Promise<Map<string, Set<string>>> => {
+export const canalesByAuthors = async (authorIds: string[]): Promise<Map<string, Set<string>>> => {
 	const out = new Map<string, Set<string>>();
 	if (authorIds.length === 0) return out;
 	const autoras = await orm()
-		.select({ authorId: posts.authorId, categoriaId: posts.categoryId })
+		.select({ authorId: posts.authorId, canal: posts.canal })
 		.from(posts)
 		.where(and(eq(posts.deleted, false), sql`${posts.authorId} IN (${sql.join(authorIds.map((id) => sql`${id}::uuid`), sql`, `)})`))
 		.limit(1000);
 	for (const f of autoras) {
 		const s = out.get(f.authorId) ?? new Set<string>();
-		s.add(f.categoriaId);
+		s.add(f.canal);
 		out.set(f.authorId, s);
 	}
 	return out;

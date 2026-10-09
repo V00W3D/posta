@@ -22,7 +22,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import { VERB_LABELS, verboResolver, verbsForPost } from '$lib/domain/post';
 	import { buildResponsePayload, loginRedirect } from '$lib/features/posts/detail';
 	import { encuentroFijadoDe } from '$lib/features/posts/conversation';
-	import { isCategoryVerb } from '$lib/domain/post';
+	import { isCanalVerb } from '$lib/domain/post';
 	import { session } from '$lib/stores/session.svelte';
 	import PostNote from '$lib/features/posts/PostNote.svelte';
 	import { ERRORES, invalidVerbFor } from '$lib/voz/messages';
@@ -129,12 +129,12 @@ import { AuthorCard } from '$lib/features/world';
 	// Propósito: toggle de adhesión con sesión (misma lógica del detalle).
 	const toggleResponse = async (type: string) => {
 		if (!post || !(await requireSession())) return;
-		const payload = buildResponsePayload(type, post.categoria, undefined, isCategoryVerb);
+		const payload = buildResponsePayload(type, post.canal, undefined, isCanalVerb);
 		if ('error' in payload) {
 			toast.show('error', payload.error);
 			return;
 		}
-		if (!isCategoryVerb(post.categoria, type)) {
+		if (!isCanalVerb(post.canal, type)) {
 			toast.show('error', invalidVerbFor(type));
 			return;
 		}
@@ -219,7 +219,7 @@ import { AuthorCard } from '$lib/features/world';
 		if (!post) return;
 		try {
 			await postsApi.resolver(post.id);
-			toast.show('success', `${verboResolver(post.categoria)} — listo`);
+			toast.show('success', `${verboResolver(post.canal)} — listo`);
 			await detail.reload();
 			onChange?.();
 		} catch (e) {
@@ -373,7 +373,7 @@ import { AuthorCard } from '$lib/features/world';
 									<button
 										type="button"
 										class="min-h-[44px] text-left text-body font-semibold text-ink-700 hover:underline"
-										onclick={() => void resolvePost()}>{verboResolver(post.categoria)}</button
+										onclick={() => void resolvePost()}>{verboResolver(post.canal)}</button
 									>
 								{:else}
 									<p class="text-body text-ink-600">

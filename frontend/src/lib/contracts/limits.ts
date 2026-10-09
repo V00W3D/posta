@@ -43,12 +43,6 @@ export const GROUP_LIMITS = {
 	nombre: { min: 1, max: 80 }
 } as const;
 
-/** Límites de las categorías del admin (slug 2–40, etiqueta 2–60). */
-export const CATEGORY_LIMITS = {
-	slug: { min: 2, max: 40 },
-	label: { min: 2, max: 60 }
-} as const;
-
 /** Límites de los reportes (motivo 1–200, detalle opcional de hasta 200). */
 export const REPORT_LIMITS = {
 	motivo: { min: 1, max: 200 },

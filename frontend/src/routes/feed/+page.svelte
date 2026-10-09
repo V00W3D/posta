@@ -2,7 +2,7 @@
 TYPE: Functional
 ROLE: Feed UI-07 — tablón AI AC AD / CC CD / BC
 RESPONSIBILITY: Layout del feed: masthead, tabs+orden, tablón masonry 2×360px, columna 320px, fin/flotante y estados
-MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el scroll
+MAIN OPERATION: Lee ?canal&q&orden&origen de la URL, pagina el feed y preserva el scroll
 -->
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
@@ -53,7 +53,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	let autos = $state(0);
 	let pausado = $derived(hayMas && autos >= 3);
 
-	// Propósito: ?prop=&q=&orden=&origen= filtran en el backend
+	// Propósito: ?canal=&q=&orden=&origen= filtran en el backend
 	// (buscarPostas); ?publicar=1 abre el modal (botón de la cabecera).
 	let fq = $derived(parseFeedQuery(page.url.searchParams));
 	let nFiltros = $derived(contarFiltros(fq));
@@ -65,7 +65,7 @@ import { shortTitle } from '$lib/contracts/doc';
 		// Propósito: recarga solo cuando cambian los filtros/orden reales;
 		// ?post= (expandir/colapsar inline, POST-10) no recarga la lista
 		// ni toca el scroll (antes recargaba por identidad nueva del objeto).
-		const key = `${fq.prop}|${fq.q}|${fq.orden}|${fq.origen}`;
+		const key = `${fq.canal}|${fq.q}|${fq.orden}|${fq.origen}`;
 		if (key === filterKey) return;
 		filterKey = key;
 		void cargarFeed(true);
@@ -82,7 +82,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	}
 
 	const limpiarFiltros = () => {
-		irFeed({ prop: undefined, q: undefined });
+		irFeed({ canal: undefined, q: undefined });
 	}
 
 
@@ -97,7 +97,7 @@ import { shortTitle } from '$lib/contracts/doc';
 		} else fetchingMore = true;
 		try {
 			const lote = await worldApi.feed(LIMITE, offset, {
-				...(fq.prop ? { prop: fq.prop } : {}),
+				...(fq.canal ? { canal: fq.canal } : {}),
 				...(fq.q ? { q: fq.q } : {}),
 				...(fq.origen === 'siguiendo' ? { origen: 'siguiendo' as const } : {}),
 				orden: fq.orden
@@ -132,7 +132,7 @@ import { shortTitle } from '$lib/contracts/doc';
 		if (document.hidden || loading || !ultimoId) return;
 		try {
 			const lote = await worldApi.feed(5, 0, {
-				...(fq.prop ? { prop: fq.prop } : {}),
+				...(fq.canal ? { canal: fq.canal } : {}),
 				...(fq.q ? { q: fq.q } : {}),
 				orden: fq.orden
 			});
@@ -393,7 +393,7 @@ import { shortTitle } from '$lib/contracts/doc';
 					query={fq}
 					nActive={nFiltros}
 					onSearch={(q) => irFeed({ q })}
-					onProp={(prop) => irFeed({ prop: prop ?? undefined })}
+					onCanal={(canal) => irFeed({ canal: canal ?? undefined })}
 					onClear={limpiarFiltros}
 					onClose={() => (filtersOpen = false)}
 				/>
@@ -458,7 +458,7 @@ import { shortTitle } from '$lib/contracts/doc';
 		}
 	}
 
-	/* Leyenda discreta de iconos de propiedad (UI-52): una sola línea. */
+	/* Reserva bajo la leyenda de canales (UI-52): una sola línea. */
 
 	@media (max-width: 1279px) {
 		.sugerencias-movil { display: block; }

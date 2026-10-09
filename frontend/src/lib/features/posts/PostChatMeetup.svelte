@@ -53,7 +53,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	let confirmando = $state(false);
 	let preguntando = $state(false);
 
-	let esVenta = $derived(post.categoria === 'venta_oferta');
+	let esVenta = $derived(post.canal === 'mercado');
 	let soyAutor = $derived(session.esAutor(post.author_id));
 	let disponible = $derived(post.disponible !== false);
 	let esFlex = $derived(post.flex_price === true);

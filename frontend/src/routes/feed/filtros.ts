@@ -1,26 +1,15 @@
 // TYPE: Functional
 // ROLE: Lógica pura de filtros/orden del feed UI-07 (URL + derivados).
-// RESPONSIBILITY: Parsear y construir la query del feed (?prop&q&orden) y sus derivados.
+// RESPONSIBILITY: Parsear y construir la query del feed (?canal&q&orden) y sus derivados.
 // MAIN OPERATION: parseFeedQuery + buildFeedQuery + contarFiltros.
 
-/** Propiedades combinables de un post (PROP D-34–D-40). */
-export const VALID_PROPS = ['mercado', 'ayuda', 'aviso', 'dialogo'] as const;
-export type Property = (typeof VALID_PROPS)[number];
+/** Canales del muro (CANAL-01). */
+export const VALID_CANALES = ['global', 'mercado', 'eventos', 'ayuda', 'alertas', 'sistema'] as const;
+export type Canal = (typeof VALID_CANALES)[number];
 
-/** Categorías legacy (?cat=) que equivalen a cada propiedad. */
-const LEGACY_SLUG_TO_PROP: Record<string, Property> = {
-	'venta_oferta': 'mercado',
-	'servicio': 'mercado',
-	'ayuda_mutua': 'ayuda',
-	'objetos_perdidos': 'ayuda',
-	'alerta_reporte': 'aviso',
-	'propuesta': 'aviso',
-	'lugares': 'aviso'
-};
-
-/** Query del feed UI-07. `prop` filtra por una propiedad (backend ?prop=). */
+/** Query del feed UI-07. `canal` filtra por un canal (backend ?canal=). */
 export type FeedQuery = {
-	prop: Property | null;
+	canal: Canal | null;
 	q: string;
 	orden: 'nuevas' | 'vencen-pronto';
 	origen: 'todo' | 'siguiendo';
@@ -28,26 +17,15 @@ export type FeedQuery = {
 
 export const VALID_ORDERS = ['nuevas', 'vencen-pronto'] as const;
 
-/** Propósito: leer la URL (?prop=&q=&orden=&origen=) con tolerancia a legado (?cat=/¿categoria?). */
+/** Propósito: leer la URL (?canal=&q=&orden=&origen=). */
 export const parseFeedQuery = (params: URLSearchParams): FeedQuery => {
-	const rawProp = params.get('prop')?.trim() ?? '';
-	let prop: Property | null = (VALID_PROPS as readonly string[]).includes(rawProp)
-		? (rawProp as Property)
+	const raw = params.get('canal')?.trim() ?? '';
+	const canal: Canal | null = (VALID_CANALES as readonly string[]).includes(raw)
+		? (raw as Canal)
 		: null;
-	if (!prop) {
-		const rawLegacy = params.get('cat') ?? params.get('categoria') ?? '';
-		const primero = rawLegacy
-			.split(',')
-			.map((s) => s.trim())
-			.filter(Boolean)[0];
-		if (primero)
-			prop = (VALID_PROPS as readonly string[]).includes(primero)
-				? (primero as Property)
-				: (LEGACY_SLUG_TO_PROP[primero] ?? null);
-	}
 	const sortParam = params.get('orden');
 	return {
-		prop,
+		canal,
 		q: params.get('q')?.trim() ?? '',
 		orden: sortParam === 'vencen-pronto' ? 'vencen-pronto' : 'nuevas',
 		origen: params.get('origen') === 'siguiendo' ? 'siguiendo' : 'todo'
@@ -58,7 +36,7 @@ export const parseFeedQuery = (params: URLSearchParams): FeedQuery => {
 export const buildFeedQuery = (
 	base: URLSearchParams,
 	patch: Partial<{
-		prop: string | undefined;
+		canal: string | undefined;
 		q: string | undefined;
 		orden: string | undefined;
 		origen: string | undefined;
@@ -71,17 +49,18 @@ export const buildFeedQuery = (
 		if (value) query.set(key, value);
 		else query.delete(key);
 	}
-	// Legado: nunca escribir `cat`, `categoria` ni `zona`, solo `prop`.
+	// Legado: nunca escribir `cat`, `categoria`, `prop` ni `zona`, solo `canal`.
 	query.delete('cat');
 	query.delete('categoria');
+	query.delete('prop');
 	query.delete('zona');
 	const queryString = query.toString();
 	return queryString ? `/feed?${queryString}` : '/feed';
 };
 
-/** Propósito: cuántos filtros activos hay (prop cuenta como uno + texto). */
+/** Propósito: cuántos filtros activos hay (canal cuenta como uno + texto). */
 export const contarFiltros = (query: FeedQuery): number => {
-	return (query.prop ? 1 : 0) + (query.q ? 1 : 0);
+	return (query.canal ? 1 : 0) + (query.q ? 1 : 0);
 };
 
 /** Scroll preservado: vive en `$lib/utils/scroll` (lo usan feed y tarjetas). */
