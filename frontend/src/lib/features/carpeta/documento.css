@@ -135,17 +135,6 @@
 	color: var(--doc-tinta-2);
 	margin: 10pt 0 0;
 }
-.doc-carpeta .doc-portada-inst {
-	font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-	font-size: 15pt;
-	font-weight: 600;
-	text-transform: uppercase;
-	letter-spacing: 3pt;
-	margin-right: -3pt;
-	color: var(--doc-tinta);
-	margin: 0;
-	text-align: center;
-}
 .doc-carpeta .doc-portada-carrera {
 	font-size: 10.5pt;
 	color: var(--doc-tinta-2);
@@ -255,9 +244,29 @@
 	align-items: center;
 	padding-top: 18pt;
 }
-.doc-carpeta .doc-portada .doc-portada-posta {
-	height: 104pt;
+.doc-carpeta .doc-portada-marcas {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	margin-top: 6pt;
+}
+.doc-carpeta .doc-marca-utn {
+	height: 40pt;
 	width: auto;
+	display: block;
+}
+.doc-carpeta .doc-portada-mas {
+	font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+	font-size: 44pt;
+	font-weight: 600;
+	line-height: 1;
+	color: var(--doc-tinta-2);
+	margin: 10pt 0 12pt;
+}
+.doc-carpeta .doc-marca-posta {
+	height: 150pt;
+	width: auto;
+	display: block;
 }
 .doc-carpeta .doc-indice {
 	break-after: page;
@@ -449,20 +458,8 @@
 	align-items: center;
 	margin: 16pt 0;
 }
-.doc-carpeta .doc-logos img,
-.doc-carpeta .doc-portada-logo {
+.doc-carpeta .doc-logos img {
 	height: 22pt;
-	width: auto;
-}
-.doc-carpeta .doc-marcas {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 16pt;
-	margin: 0 0 16pt;
-}
-.doc-carpeta .doc-marcas .doc-portada-posta {
-	height: 80pt;
 	width: auto;
 }
 .doc-carpeta .doc-pagina-cabecera .doc-cab-izq {
@@ -475,16 +472,6 @@
 	width: auto;
 	display: block;
 }
-.doc-carpeta .doc-portada-ano {
-	text-align: center;
-	font-size: 9.5pt;
-	color: var(--doc-tenue);
-	margin-top: 16pt;
-	border-top: 0.5pt solid var(--doc-filete);
-	padding-top: 8pt;
-}
-
-/* Índice con puntos guía. */
 .doc-carpeta .doc-indice ol {
 	list-style: none;
 	padding: 0;
@@ -590,13 +577,22 @@
 	top: 11mm;
 	border-bottom: 0.5pt solid var(--doc-filete);
 	padding-bottom: 4pt;
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+}
+.doc-carpeta .doc-pagina-cabecera .doc-cab-izq {
+	justify-self: start;
 }
 .doc-carpeta .doc-pagina-cabecera .doc-titulo-corrido {
-	text-align: right;
+	text-align: center;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	min-width: 0;
-	flex: 1 1 auto;
+	max-width: 96mm;
+}
+.doc-carpeta .doc-pagina-cabecera > img:last-child {
+	justify-self: end;
 }
 .doc-carpeta .doc-pagina-cabecera > span:first-child,
 .doc-carpeta .doc-pagina-pie > span {
@@ -607,6 +603,7 @@
 	border-top: 0.5pt solid var(--doc-filete);
 	padding-top: 4pt;
 }
+/* Índice con puntos guía. */
 .doc-carpeta .doc-pagina-pie .doc-num-pag {
 	text-align: right;
 }
