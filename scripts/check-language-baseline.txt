@@ -1767,3 +1767,6 @@ frontend/src/routes/verify/+page.svelte {markup}|destino
 frontend/src/routes/verify/+page.svelte {markup}|pedir
 frontend/src/routes/verify/+page.svelte {markup}|salir
 frontend/src/routes/verify/verificacion.ts|De
+frontend/src/routes/buscar/+page.svelte <script>|etiqueta
+backend/src/api/modules/world/search.ts|foto
+frontend/src/routes/buscar/+page.svelte <script>|foto

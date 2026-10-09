@@ -12,7 +12,7 @@ import type { AttributeEdit } from '$lib/features/world/attributes';
 /** Cuenta sugerida para seguir (GET /suggestions/cuentas). */
 export type AccountSuggestion = {
 	username: string;
-	photo_url: string | null;
+	foto_url: string | null;
 	bio: string | null;
 	reason: string;
 }
@@ -93,6 +93,14 @@ export const worldApi = {
 		http.get<Post[]>(Rutas.Feed.path(), {
 			query: { limit, offset, ...filters }
 		}),
+
+	/** Personas visibles por username (?q=; respeta aparece_en_busqueda). */
+	searchPeople: (q: string): Promise<{ username: string; foto_url: string | null; bio: string | null }[]> =>
+		http.get(Rutas.SearchPeople.path(), { query: { q } }),
+
+	/** Grupos activos por nombre o slug (?q=). */
+	searchGroups: (q: string): Promise<{ slug: string; nombre: string; foto_url: string | null }[]> =>
+		http.get(Rutas.SearchGroups.path(), { query: { q } }),
 
 	/** Mis guardadas, paginadas igual que el feed (requiere sesión). */
 	guardados: (limit = 20, offset = 0): Promise<Post[]> =>

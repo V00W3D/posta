@@ -67,7 +67,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	let sinLeer = $derived(session.isAuthenticated() ? avisos.getSinLeer() : 0);
 
 	// Buscador global (AC): en /feed filtra en vivo (?q=);
-	// desde cualquier otra ruta, Enter lleva a /feed?q=….
+	// desde cualquier otra ruta, Enter lleva a /buscar?q=….
 	let busqueda = $state('');
 	$effect(() => {
 		if (isFeed) busqueda = page.url.searchParams.get('q') ?? '';
@@ -88,7 +88,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		if (e.key !== 'Enter') return;
 		const q = busqueda.trim();
 		if (isFeed) return;
-		void goto(q ? `/feed?q=${encodeURIComponent(q)}` : '/feed');
+		void goto(q ? `/buscar?q=${encodeURIComponent(q)}` : '/buscar');
 		(e.target as HTMLInputElement).blur();
 	}
 
@@ -183,13 +183,13 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			</a>
 			<div class="hidden flex-1 justify-center sm:flex lg:absolute lg:top-1/2 lg:left-1/2 lg:w-full lg:max-w-form-lg lg:-translate-x-1/2 lg:-translate-y-1/2">
 				<div class="relative w-full max-w-form-lg xl:max-w-reading">
-					<label for="buscador-global" class="sr-only">Buscá publicaciones</label>
+					<label for="buscador-global" class="sr-only">Buscar en Posta</label>
 				<SearchField
 					id="buscador-global"
 					bind:value={busqueda}
 					oninput={alEscribir}
 					onkeydown={alEnter}
-					placeholder="Buscá publicaciones: bici, peluquería"
+					placeholder="Buscar: publicaciones, personas, grupos…"
 					autocomplete="off"
 				/>
 				</div>

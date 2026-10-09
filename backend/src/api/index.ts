@@ -102,6 +102,7 @@ import {
 	downloadDataAlias
 } from './modules/auth/privacy.ts';
 import { FeedContract, feed } from './modules/world/feed.ts';
+import { SearchGroupsContract, SearchPeopleContract, searchGroups, searchPeople } from './modules/world/search.ts';
 import { UpdatePhotoContract, updatePhoto, UpdatePhotoAliasContract, updatePhotoAlias } from './modules/world/update-photo.ts';
 import { ReadPhotoContract, readPhoto, ReadPhotoAliasContract, readPhotoAlias } from './modules/world/read-photo.ts';
 import { UpdateBioContract, updateBio } from './modules/world/update-bio.ts';
@@ -258,6 +259,8 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: RequestDataAliasContract, app: requestDataAlias },
 	{ contract: DownloadDataAliasContract, app: downloadDataAlias },
 	{ contract: FeedContract, app: feed },
+	{ contract: SearchPeopleContract, app: searchPeople },
+	{ contract: SearchGroupsContract, app: searchGroups },
 	{ contract: UpdatePhotoContract, app: updatePhoto },
 	{ contract: UpdatePhotoAliasContract, app: updatePhotoAlias },
 	{ contract: ReadPhotoContract, app: readPhoto },
