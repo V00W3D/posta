@@ -5,6 +5,7 @@ RESPONSIBILITY: Menú del autor + menú «···» con copiar/enlace/guardar/rep
 MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 -->
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
@@ -87,6 +88,11 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 						}
 					: null,
 				onShare ? { label: 'Compartir', icon: 'Share2' as const, action: () => onShare?.() } : null,
+			{
+				label: 'Exportar / Imprimir',
+				icon: 'FileText' as const,
+				action: () => void goto(`/exportar/post/${post.id}`)
+			},
 				onReport ? { label: 'Reportar', icon: 'Flag' as const, action: () => onReport?.() } : null,
 				!isMine && onMute
 					? {
