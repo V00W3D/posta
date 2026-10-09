@@ -28,7 +28,7 @@ export const UpdateGroupContract = {
 	],
 	O: v.looseObject({ slug: v.string() }),
 	outcomes: { 200: 'OK' },
-	examples: [{ title: 'cambia nombre', sends: { nombre: 'Vecinos unidos' }, answers: { slug: 'vecinos' } }]
+	examples: [{ title: 'cambia nombre', sends: { nombre: 'Club de lectura abierto' }, answers: { slug: 'club-de-lectura' } }]
 } satisfies Contract;
 
 /**

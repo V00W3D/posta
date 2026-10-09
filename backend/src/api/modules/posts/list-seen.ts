@@ -28,7 +28,7 @@ export const ListSeenContract = {
 	examples: [
 		{
 			title: 'author lists viewers',
-			answers: { viewers: ['vecino'] },
+			answers: { viewers: ['lucia'] },
 		}
 	]
 } satisfies Contract;

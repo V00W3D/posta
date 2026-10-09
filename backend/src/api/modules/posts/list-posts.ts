@@ -12,7 +12,7 @@ import type { OffsetPage } from '../../contract.ts';
 
 /**
  * The contract removes all doubt: public board, offset page from the
- * cartelera caps (def 100, max 200), answers the row array with
+ * listing caps (def 100, max 200), answers the row array with
  * X-Total-Count/X-Has-More headers set by the function.
  */
 /** Símbolo exportado `ListPostsContract`. */

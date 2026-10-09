@@ -264,7 +264,7 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'codigo',
 					lenguaje: 'text',
 					texto:
-						'backend/src/\n  index.ts app.ts db.ts env.ts\n  schema/         33 tablas (auth, posts, groups, social, moderation, system)\n  api/           endpoints por contrato (1 archivo por endpoint)\n  api/errors/    códigos SQLSTATE/Valibot + borde onError\n  api/middleware/ guards de acceso + validación por fuente\n  drizzle/         Migraciones SQL generadas (drizzle-kit generate)\nfrontend/src/\n  lib/core/         http + async (Resource/Action)\n  lib/domain/       tipos, límites y reglas\n  lib/features/     postas, carpeta\n  lib/design-system/ primitivas + Field + ConfirmHost\n  lib/stores/       theme, toast, session, canales'
+						'backend/\n  src/index.ts app.ts db.ts env.ts time.ts\n  src/contracts/    vocabulario compartido: canales, verbos, reacciones, doc, límites\n  src/schema/       33 tablas (auth, posts, groups, social, moderation, system)\n  src/api/modules/  un módulo por dominio, un archivo por endpoint:\n                    admin auth events groups health legales media posts social world\n  src/api/errors/   códigos SQLSTATE/Valibot + borde onError\n  src/api/middleware/ guards de acceso, límites y validación por fuente\n  src/api/jobs/     planificador y seis purgas (tokens, cuentas, postas, medios, avisos, auditoría)\n  src/api/notify/   canales de aviso (log, smtp, sms) con cola y reintentos\n  drizzle/          migraciones SQL generadas (drizzle-kit generate)\n  tests/            29 casos en 9 archivos\nfrontend/src/\n  routes/           feed, mensajes, grupos, notificaciones, user, ajustes, admin, carpeta…\n  lib/core/         http + async (Resource/Action)\n  lib/contracts/    espejo generado de los contratos del backend\n  lib/domain/       tipos, límites y reglas\n  lib/features/     admin auth carpeta errores legales media messages nav posts settings social ventanas world\n  lib/design-system/ primitivas + Field + ConfirmHost\n  lib/stores/       theme, toast, session, canales, notifications\nscripts/            verificaciones de contratos, diseño, idioma, estilo y tipografía'
 				}
 			]
 		},
@@ -294,12 +294,12 @@ export const SECCION_ANEXOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Capturas tomadas en entorno real a 1440 px: PostgreSQL + backend con seed (14 publicaciones en los seis canales) y frontend dev con sesión de prueba (datos no personales). Procedimiento: bun scripts/capturas.ts (CDP contra headless-shell).'
+						'Capturas tomadas en entorno real a 1440 px: PostgreSQL + backend con seed (12 publicaciones demo en los seis canales) y frontend dev con sesión de prueba (datos no personales). Procedimiento: bun scripts/capturas.ts (CDP contra headless-shell).'
 				},
 				{
 					tipo: 'captura',
-					id: 'fig-captura-cartelera-claro',
-					src: '/capturas/cartelera-claro.png',
+					id: 'fig-captura-red-claro',
+					src: '/capturas/red-claro.png',
 					leyenda: 'Red con datos (claro) — publicaciones y filtros por canal.',
 					fuente: 'Captura 1440 px, tema claro.'
 				},

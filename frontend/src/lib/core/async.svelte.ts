@@ -8,8 +8,8 @@
  *
  * @example
  * ```ts
- * const cartelera = createResource(postasApi.listar);
- * await cartelera.load(); // cartelera.data / .loading / .error
+ * const lista = createResource(postasApi.listar);
+ * await lista.load(); // lista.data / .loading / .error
  * const publicar = createAction(crearPosta, { ok: '¡Publicado!', onDone: cerrar });
  * ```
  */

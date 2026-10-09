@@ -82,12 +82,12 @@ export const SECCION_METODOLOGIA: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: `La verificación corre en dos carriles: backend (bun test + tsc --noEmit) y frontend (bun run verify = check de tipos + lint + build). Al ${METRICAS.fechaMedicion}: ${METRICAS.testsBackend} casos en 9 archivos del backend (precio, tiempo, tokens, visibilidad, enlaces, telemetría, idempotencia) y cero suites en el frontend, donde cada cambio se verifica contra la aplicación real con capturas leídas antes de cerrar.`
+					texto: `La verificación corre en dos carriles: backend (bun test + tsc --noEmit) y frontend (bun run verify = check de tipos + lint + build). Al ${METRICAS.fechaMedicion}: ${METRICAS.testsBackend} casos en 9 archivos del backend (entorno, clave de grupo, idempotencia, precio, reactores, telemetría, tiempo, tokens y visibilidad) y cero suites en el frontend, donde cada cambio se verifica contra la aplicación real con capturas leídas antes de cerrar.`
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'Qué se prueba: reglas puras del backend y datos de la carpeta (ids únicos, numeración, íconos válidos). Qué no: flujos con base real (requieren PostgreSQL en marcha) ni capturas automatizadas; las del Anexo F se toman a mano sobre el entorno real.'
+						'Qué se prueba: reglas puras del backend, entre ellas el predicado de visibilidad que decide qué ve cada audiencia. Qué no: flujos con base real (requieren PostgreSQL en marcha) ni capturas automatizadas; las del Anexo F se toman a mano sobre el entorno real. Los datos de la carpeta se verifican por otro camino: la numeración falla si una referencia apunta a una tabla o figura inexistente, y carpeta:verificar construye el PDF y controla secciones, tamaño A4, paridad entre pantalla y PDF, y encabezado y pie.'
 				}
 			]
 		}

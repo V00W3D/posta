@@ -23,7 +23,7 @@ export const GetGroupContract = {
 	O: v.looseObject({ slug: v.string() }),
 	cache: 'public, max-age=60',
 	outcomes: { 200: 'OK' },
-	examples: [{ title: 'card pública', answers: { slug: 'vecinos' } }]
+	examples: [{ title: 'card pública', answers: { slug: 'club-de-lectura' } }]
 } satisfies Contract;
 
 /**

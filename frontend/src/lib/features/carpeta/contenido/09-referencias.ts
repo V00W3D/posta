@@ -27,7 +27,8 @@ export const SECCION_REFERENCIAS: Seccion = {
 				`Universidad Tecnológica Nacional, Facultad Regional Tucumán. (2025). Guía para la Carpeta de Presentación del Proyecto PPS-TFI.`,
 				`Universidad Tecnológica Nacional. (2024). Ordenanza Nº 2018: Diseño Curricular TUP Plan 2024; Sobre el TFI (95 hs, seguimiento, defensa).`,
 				`Vite Contributors. (2026). Vite (v8.3.0). https://vite.dev. (Consulta: 19/09/2026).`,
-				`WhatsApp LLC. (2026). WhatsApp. https://www.whatsapp.com. (Consulta: 19/09/2026).`
+				`WhatsApp LLC. (2026). WhatsApp. https://www.whatsapp.com. (Consulta: 19/09/2026).`,
+				`World Wide Web Consortium. (2018). ActivityPub (W3C Recommendation, 23 de enero de 2018). https://www.w3.org/TR/activitypub/. (Consulta: 09/10/2026).`
 			]
 		}
 	]

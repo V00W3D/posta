@@ -13,25 +13,30 @@ export const SECCION_RESUMEN: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'La información útil de un barrio circula por canales informales —grupos de mensajería, carteles en comercios, el boca en boca— que no ofrecen búsqueda, zona ni estado. Posta es una red social que centraliza esa información: cada publicación tiene canal de un catálogo único de seis fijos, zona aproximada declarada por quien publica (país y provincia, sin GPS ni IP) y un ciclo de vida con resolución.'
+				'Las redes sociales generalistas mezclan todo en un único flujo mediado por algoritmos de recomendación; los grupos de mensajería no ofrecen estructura, búsqueda ni estado; y los sitios de compraventa separan la conversación social de la transacción. Quien publica no decide con precisión quién ve su contenido, y quien lee no puede distinguir una publicación vigente de una resuelta ni saber si puede confiar en un desconocido.'
 		},
 		{
 			tipo: 'parrafo',
 			texto:
-				'Se implementó una red social: API REST con sesión en cookie HttpOnly única (tabla única de tokens, sin token en el cuerpo ni endpoint de refresco) y un cliente web como SPA estática con red filtrable, publicación, grupos, canales y zona declarada filtrable, sobre un modelo de datos de 33 tablas con borrado lógico y rotación de sesiones con detección de robo.'
+				'Posta es una red social web de publicaciones estructuradas. Cada publicación (posta) se arma como un documento de bloques, pertenece a uno de seis canales fijos (global, mercado, eventos, ayuda, alertas y sistema), tiene la audiencia que elige su autor y un ciclo de vida con resolución. Las personas se relacionan mediante un grafo de seguimiento, cercanos y vínculos bilaterales; conversan en comentarios, grupos y mensajes directos con solicitud previa; y cuentan con moderación auditada y con Laya, un juez local que clasifica publicaciones y conversaciones sin intervenir en ellas.'
+		},
+		{
+			tipo: 'parrafo',
+			texto:
+				'Se implementó una API REST con sesión en cookie HttpOnly única (tabla única de tokens, sin token en el cuerpo ni endpoint de refresco), un canal WebSocket de eventos y un cliente web como SPA estática, sobre un modelo de datos de 33 tablas con borrado lógico y rotación de sesiones con detección de robo. El feed se ordena por fecha, de lo más nuevo a lo más viejo, sin ranking de recomendación.'
 		},
 		{
 			tipo: 'lista',
 			items: [
-				`Alcance real: ${METRICAS.endpoints} endpoints, catálogo de seis canales fijos, zona declarada filtrable y sesiones con roles.`,
+				`Alcance real: ${METRICAS.endpoints} endpoints en cuentas, publicaciones, red social, mensajes, grupos, notificaciones, moderación y administración; seis canales fijos; visibilidad por audiencia con un único predicado.`,
 				`Medición al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests de frontend, ${METRICAS.testsBackend} de backend, pipeline de verificación en verde.`,
 				`Tecnologías en uso: ${TECNOLOGIAS_EN_USO.length} (ver Anexo I).`,
-				'Limitaciones: sin agente de IA por voz o imagen, sin empaquetado instalable.'
+				'Limitaciones: sin agente de IA por voz o imagen, sin empaquetado instalable y sin suite de tests en el frontend.'
 			]
 		},
 		{
 			tipo: 'parrafo',
-			texto: `Palabras clave: red social, zona declarada, sesión por cookie HttpOnly. Medición al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests frontend / ${METRICAS.testsBackend} backend, ${METRICAS.endpoints} endpoints, ${METRICAS.tablas} tablas, ${METRICAS.vistas} vistas, ${METRICAS.funcionesDb} funciones, ${METRICAS.triggersDb} triggers — pipeline en verde.`
+			texto: `Palabras clave: red social, publicaciones estructuradas, privacidad por audiencia, moderación, sesión por cookie HttpOnly. Medición al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests frontend / ${METRICAS.testsBackend} backend, ${METRICAS.endpoints} endpoints, ${METRICAS.tablas} tablas, ${METRICAS.vistas} vistas, ${METRICAS.funcionesDb} funciones, ${METRICAS.triggersDb} triggers — pipeline en verde.`
 		}
 	]
 };

@@ -1,6 +1,6 @@
 // Retoma las capturas del Anexo F sobre el entorno real (backend con seed +
 // frontend dev). Uso: bun scripts/capturas.ts
-// Genera: cartelera-claro, cartelera-oscuro, formulario-mapa (formulario
+// Genera: red-claro, red-oscuro (el feed), formulario (formulario
 // real de publicación), estado-vacio y detalle-posta a 1440 px.
 import { writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -39,22 +39,22 @@ await conPagina(9348, async ({ send, expr }) => {
 	await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 	await send('Network.setCookie', { name: 'posta_sid', value: sid, domain: '127.0.0.1' });
 
-	// 1. Cartelera clara.
+	// 1. Feed claro.
 	await expr(`localStorage.setItem('posta-tema', 'claro')`);
 	await ir(`${FE}/feed`);
-	await foto('cartelera-claro');
+	await foto('red-claro');
 
-	// 2. Cartelera oscura.
+	// 2. Feed oscuro.
 	await expr(`localStorage.setItem('posta-tema', 'oscuro')`);
 	await ir(`${FE}/feed`);
-	await foto('cartelera-oscuro');
+	await foto('red-oscuro');
 
 	// 3. Formulario de publicación (tema claro).
 	await expr(`localStorage.setItem('posta-tema', 'claro')`);
 	await ir(`${FE}/feed`);
 	await expr(`[...document.querySelectorAll('button')].find((b) => /publicar/i.test(b.textContent ?? ''))?.click()`);
 	await Bun.sleep(2000);
-	await foto('formulario-mapa');
+	await foto('formulario');
 
 	// 4. Estado vacío.
 	await ir(`${FE}/feed?q=zzzsinresultados`);

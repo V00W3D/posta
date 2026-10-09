@@ -297,9 +297,9 @@ export const viewPost = async (
 }
 
 
-// Cartelera activa con paginado (limit/offset ya acotados por paginacion()).
+// Feed activo con paginado (limit/offset ya acotados por paginacion()).
 /**
- * Cartelera activa paginada (delega en searchPosts).
+ * Feed activo paginado (delega en searchPosts).
  * @param limit Cuántas traer.
  * @param offset Desde dónde.
  * @param userId Visor o null.

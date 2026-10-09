@@ -23,7 +23,7 @@ export const CreateGroupContract = {
 	I: [{ from: 'body', schema: v.object({ slug: v.string(), nombre: v.string(), bio: v.optional(v.unknown()), foto_url: v.optional(v.unknown()), tipo: v.optional(v.unknown()), visibilidad: v.optional(v.unknown(), undefined) }) }],
 	O: v.looseObject({ slug: v.string() }),
 	outcomes: { 201: 'Creado', 409: 'Slug en uso' },
-	examples: [{ title: 'grupo vecinal', sends: { slug: 'vecinos', nombre: 'Vecinos' }, answers: { slug: 'vecinos' } }]
+	examples: [{ title: 'grupo de intereses', sends: { slug: 'club-de-lectura', nombre: 'Club de lectura' }, answers: { slug: 'club-de-lectura' } }]
 } satisfies Contract;
 
 /**

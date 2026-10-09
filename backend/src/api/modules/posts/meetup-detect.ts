@@ -56,7 +56,7 @@ export const readMessage = (cuerpo: string): Detection[] => {
 	if (tiene(norm, ['no puedo', 'cancelo', 'cancela', 'no voy', 'no va a poder', 'se suspende'])) {
 		out.push({
 			type: 'cancelacion',
-			resumen: 'el vecino avisa que no puede',
+			resumen: 'la otra persona avisa que no puede',
 			accion: 'registrar_cancelacion'
 		});
 	}
@@ -93,7 +93,7 @@ export const readMessage = (cuerpo: string): Detection[] => {
 	) {
 		out.push({
 			type: 'entrega',
-			resumen: 'el vecino confirma la entrega',
+			resumen: 'la otra persona confirma la entrega',
 			accion: 'proponer_cierre'
 		});
 	}

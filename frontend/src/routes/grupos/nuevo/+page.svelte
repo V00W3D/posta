@@ -140,13 +140,13 @@
 			<h1 class="font-display text-2xl font-black text-ink-900">Crear grupo</h1>
 			<p class="mt-1 text-body text-ink-600">Tu comunidad con su propio espacio.</p>
 			<form class="mt-4 flex flex-col gap-4" onsubmit={crear}>
-				<Input label="Nombre" bind:value={name} placeholder="Ej.: Vecinos del Norte" maxlength={GROUP_LIMITS.nombre.max} required />
+				<Input label="Nombre" bind:value={name} placeholder="Ej.: Club de lectura" maxlength={GROUP_LIMITS.nombre.max} required />
 				<div>
 					<Input
 						label="@slug"
 						value={slug}
 						oninput={(e) => alCambiarSlug((e.currentTarget as HTMLInputElement).value)}
-						placeholder="vecinos-del-norte"
+						placeholder="club-de-lectura"
 						required
 					/>
 					{#if slug && !veredicto.ok}

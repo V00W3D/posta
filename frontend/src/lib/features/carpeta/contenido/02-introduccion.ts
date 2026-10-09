@@ -11,12 +11,12 @@ export const SECCION_INTRODUCCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'En los barrios de San Miguel de Tucumán, como en la mayoría de las ciudades argentinas, la información comunitaria —qué se vende, qué se busca, qué se encontró— circula por medios efímeros y no estructurados. Cuando un vecino necesita algo, su única opción es preguntar en grupos o recorrer comercios; cuando ofrece algo, su alcance depende de a cuántas personas les llegue el mensaje antes de que se pierda.'
+				'Buena parte de lo que las personas comparten en línea —qué venden, qué buscan, qué organizan, qué avisan, qué opinan— se reparte hoy entre redes generalistas, grupos de mensajería y sitios de compraventa. Cada uno resuelve una parte del problema: alcance, inmediatez o transacción. Ninguno reúne en un mismo lugar publicación estructurada, control fino de la audiencia, relaciones graduadas entre personas y señales de confianza para tratar con desconocidos.'
 		},
 		{
 			tipo: 'parrafo',
 			texto:
-				'El trabajo se justifica porque el problema es real, acotado y sin solución adecuada disponible: las plataformas existentes optimizan el comercio a escala o la conversación social, pero ninguna combina publicación estructurada, verificación barrial y resolución con estado. Resolverlo ejercita de forma integrada los saberes de la carrera: modelado de datos, backend, frontend, validación, seguridad básica y documentación.'
+				'El trabajo se justifica porque el problema es real y porque su resolución ejercita de forma integrada los saberes de la carrera: modelado relacional de un grafo social, diseño de una API con contratos, autenticación y seguridad de sesiones, tiempo real, privacidad, moderación y un cliente web. Además obliga a tomar decisiones de producto verificables: feed cronológico sin ranking de recomendación, adhesiones con verbos propios de cada canal en lugar de una reacción genérica y audiencia declarada de forma explícita en cada publicación.'
 		},
 		{
 			tipo: 'subtitulo',
@@ -25,7 +25,7 @@ export const SECCION_INTRODUCCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Construir una red social funcional, con API, cliente y base de datos propios.'
+				'Construir una red social funcional, con API, cliente web y base de datos propios, en la que las personas publiquen contenido estructurado por canal, se relacionen con control de privacidad, conversen en comentarios, grupos y mensajes directos, y cuenten con moderación y señales de confianza.'
 		},
 		{
 			tipo: 'subtitulo',
@@ -34,11 +34,14 @@ export const SECCION_INTRODUCCION: Seccion = {
 		{
 			tipo: 'lista',
 			items: [
-				'OE-01: Exponer una API REST con registro, login, logout y CRUD de publicaciones con control de autoría (verificado en la sección 8).',
-				'OE-02: Zona aproximada declarada por quien publica (país y provincia de lista curada, sin GPS ni IP) con filtro por zona (verificado en la sección 8).',
-				'OE-03: Servir un catálogo único de seis canales fijos consumido por el cliente sin duplicar datos.',
-				'OE-04: Entregar un cliente web como SPA estática preparada para empaquetado (previsto, sin código de empaquetado en el repo), con red filtrable, publicación y estados de carga, error y vacío.',
-				'OE-05: Sostener verificación automatizada (tests, tipos y lint) en verde sobre cada cambio.'
+				'OE-01: Ofrecer cuentas de persona y de empresa con sesión opaca en cookie HttpOnly con rotación y detección de robo, verificación por código, recupero de clave, segundo factor TOTP, gestión de sesiones, exportación de datos propios y baja con restauración (verificado en la sección 8).',
+				'OE-02: Permitir publicar con un creador de documentos por bloques en seis canales con plantillas obligatorias, con ciclo de vida (resolución, baja lógica y vencimiento) y un feed cronológico paginado con búsqueda y filtros (verificado en la sección 8).',
+				'OE-03: Modelar un grafo social —seguimiento con solicitudes, cercanos, vínculos bilaterales, bloqueo y silencio— y resolver la audiencia de publicaciones, perfiles y grupos con un único predicado de visibilidad.',
+				'OE-04: Habilitar la interacción con reacciones de emoji, adhesiones con verbos propios de cada canal, guardados, encuestas, comentarios con hilos y notificaciones agrupadas con entrega en tiempo real.',
+				'OE-05: Habilitar la conversación privada y colectiva con mensajes directos con solicitud y aceptación, y grupos con roles, invitaciones y solicitudes.',
+				'OE-06: Brindar confianza y moderación con reportes de motivos cerrados, cola de moderación con acciones y suspensión, auditoría de acciones administrativas y juicios de Laya sobre publicaciones y conversaciones.',
+				'OE-07: Entregar un cliente web como SPA estática preparada para empaquetado (previsto, sin código de empaquetado en el repo), con estados de carga, error y vacío.',
+				'OE-08: Sostener verificación automatizada (tests, tipos y lint) en verde sobre cada cambio.'
 			]
 		}
 	]

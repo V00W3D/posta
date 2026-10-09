@@ -21,17 +21,32 @@ export const SECCION_DESCRIPCION: Seccion = {
 					cabeza: ['ID', 'Requerimiento', 'Estado'],
 					leyenda: 'Requerimientos funcionales.',
 					rows: [
-						['RF-01', 'Registro de usuarios con validación', 'Cumple'],
-						['RF-02', 'Login con sesión por dispositivo', 'Cumple'],
-						['RF-03', 'Logout con revocación de sesión', 'Cumple'],
-						['RF-04', 'Alta de publicaciones con canal y ubicación', 'Cumple'],
-						['RF-05', 'Listado con búsqueda y filtros', 'Cumple'],
-						['RF-06', 'Detalle de publicación', 'Cumple'],
-						['RF-07', 'Resolución de publicaciones propias o por reclamo', 'Cumple'],
-						['RF-08', 'Baja lógica de publicaciones propias', 'Cumple'],
-						['RF-09', 'Catálogo único de canales (seis fijos)', 'Cumple'],
-						['RF-10', 'Zona de mercado como país y provincia declarados, filtrable', 'Cumple'],
-						['RF-11', 'Edición de contenido y ABM de usuarios', 'Cumple']
+						['RF-01', 'Registro de personas y empresas con validación', 'Cumple'],
+						['RF-02', 'Login con sesión por dispositivo, rotación y detección de robo', 'Cumple'],
+						['RF-03', 'Logout con revocación y gestión de sesiones activas', 'Cumple'],
+						['RF-04', 'Verificación de email y teléfono con código; recupero de clave', 'Cumple'],
+						['RF-05', 'Segundo factor TOTP con desafío en el login', 'Cumple'],
+						['RF-06', 'Perfil: nombres, bio, foto, atributos con visibilidad y tienda de empresa', 'Cumple'],
+						['RF-07', 'Publicar con creador de documentos por bloques, canal y estilo', 'Cumple'],
+						['RF-08', 'Plantillas por canal con renglones obligatorios (mercado y eventos)', 'Cumple'],
+						['RF-09', 'Feed cronológico paginado con búsqueda y filtros', 'Cumple'],
+						['RF-10', 'Edición, resolución y baja lógica de publicaciones', 'Cumple'],
+						['RF-11', 'Reacciones de emoji, adhesiones por verbo de canal y guardados', 'Cumple'],
+						['RF-12', 'Encuestas y quiz dentro de una publicación', 'Cumple'],
+						['RF-13', 'Comentarios con hilos, reacciones, edición y borrado propio', 'Cumple'],
+						['RF-14', 'Audiencia por nivel en publicaciones, perfiles y grupos', 'Cumple'],
+						['RF-15', 'Seguimiento con solicitudes, cercanos, vínculos bilaterales, bloqueo y silencio', 'Cumple'],
+						['RF-16', 'Mensajes directos con solicitud, lectura, silencio y ocultamiento', 'Cumple'],
+						['RF-17', 'Grupos con roles, invitaciones, solicitudes y traspaso', 'Cumple'],
+						['RF-18', 'Notificaciones agrupadas con contador y entrega en tiempo real', 'Cumple'],
+						['RF-19', 'Reportes con motivos cerrados, cola de moderación y suspensión', 'Cumple'],
+						['RF-20', 'Auditoría de acciones administrativas', 'Cumple'],
+						['RF-21', 'Juicios de Laya: veredictos de postas, señales en directos y reputación', 'Cumple'],
+						['RF-22', 'Ajustes de privacidad, exportación de datos y baja con restauración', 'Cumple'],
+						['RF-23', 'Búsqueda de personas y grupos; sugerencias de cuentas', 'Cumple'],
+						['RF-24', 'Tarjeta para compartir y vista previa de enlaces', 'Cumple'],
+						['RF-25', 'Aceptación de términos versionados', 'Cumple'],
+						['RF-26', 'ABM de usuarios desde el panel de administración: baja lógica, restauración y cambio de rol', 'Cumple']
 					]
 				},
 				{
@@ -45,8 +60,12 @@ export const SECCION_DESCRIPCION: Seccion = {
 						['RNF-03', 'Passwords con Argon2id, nunca en claro', 'Cumple'],
 						['RNF-04', 'Tokens opacos con hash SHA-256 en base', 'Cumple'],
 						['RNF-05', 'Errores con sobre {error:{code,message}}', 'Cumple'],
-						['RNF-06', 'Interfaz en español, tema claro, responsive', 'Cumple'],
-						['RNF-07', 'Trazabilidad de desarrollo en Git', 'Cumple']
+						['RNF-06', 'Interfaz en español, temas claro y oscuro, responsive', 'Cumple'],
+						['RNF-07', 'Trazabilidad de desarrollo en Git', 'Cumple'],
+						['RNF-08', 'Un único predicado de visibilidad; lo oculto responde 404 como lo inexistente', 'Cumple'],
+						['RNF-09', 'Límites de uso e idempotencia compartidos entre instancias vía base de datos', 'Cumple'],
+						['RNF-10', 'Imágenes reencodadas a WebP sin metadatos EXIF y deduplicadas por hash', 'Cumple'],
+						['RNF-11', 'Observabilidad: salud, disponibilidad, métricas y contrato OpenAPI', 'Cumple']
 					]
 				}
 			]
@@ -59,17 +78,23 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Actores: visitante (solo lectura pública), vecino registrado (publica, edita, resuelve y da de baja lo propio; resuelve por reclamo lo ajeno) y administrador (lista usuarios, cambia roles y da bajas lógicas vía /admin/users).'
+						'Actores: visitante (lectura pública de lo que su audiencia permite), persona registrada (publica, reacciona, comenta, sigue, conversa y administra su privacidad), cuenta de empresa (lo anterior más una tienda con datos de negocio), integrante de grupo con rol de propietario, administrador o miembro, administrador de la plataforma (modera reportes, suspende, cambia roles y consulta la auditoría) y Laya, un servicio local de clasificación que actúa sobre publicaciones y conversaciones sin intervenir en ellas.'
 				},
 				{
 					tipo: 'lista',
 					items: [
-						'CU-01 Registrarse e iniciar sesión.',
-						'CU-02 Publicar una publicación con canal y ubicación verificada.',
-						'CU-03 Buscar y filtrar la red.',
-						'CU-04 Resolver una publicación (propia o por reclamo).',
-						'CU-05 Dar de baja una publicación propia.',
-						'CU-06 Filtrar el mercado por zona (país o provincia).'
+						'CU-01 Registrarse, verificar la cuenta e iniciar sesión (con segundo factor si está activo).',
+						'CU-02 Publicar una posta en un canal, con la audiencia elegida.',
+						'CU-03 Recorrer el feed, buscar y filtrar.',
+						'CU-04 Reaccionar, adherir con el verbo del canal, guardar y votar en una encuesta.',
+						'CU-05 Comentar en hilos y reaccionar a comentarios.',
+						'CU-06 Resolver, editar o dar de baja una posta propia.',
+						'CU-07 Seguir a una persona, marcarla como cercana, pedir un vínculo bilateral, bloquearla o silenciarla.',
+						'CU-08 Escribir un mensaje directo, aceptar o rechazar una solicitud de conversación.',
+						'CU-09 Crear un grupo, invitar, solicitar el ingreso, cambiar roles y traspasar la propiedad.',
+						'CU-10 Reportar una posta, un perfil, un grupo o un mensaje.',
+						'CU-11 Moderar: resolver reportes, suspender cuentas y consultar la auditoría.',
+						'CU-12 Gestionar la cuenta: privacidad, sesiones, exportación de datos y baja.'
 					]
 				},
 				{
@@ -83,7 +108,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 					tipo: 'figura',
 					id: 'fig-casos-uso-busqueda',
 					svg: 'usecaseB',
-					leyenda: 'Casos de uso de búsqueda, zona y moderación.',
+					leyenda: 'Casos de uso de red social, mensajería y moderación.',
 					fuente: 'Elaboración propia.'
 				}
 			]
@@ -96,7 +121,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Alcance: API REST completa para el ciclo de vida de la posta (detalle, edición, resolución y baja), cliente web como SPA estática con panel admin en /admin y login en el cliente, zona de mercado declarada por quien publica (país y provincia de lista curada, filtrable, sin GPS ni IP por diseño), verificación de email/teléfono con código y recupero de clave con token. Limitaciones explícitas: sin agente de IA por voz o imagen, sin borradores con endpoint y listados paginados con límite de 50 resultados por página.'
+						'Alcance: API REST completa para el ciclo de vida de la posta (alta, detalle, edición, resolución y baja), la red social (seguimiento, cercanos, vínculos, bloqueo y silencio), la conversación (comentarios, mensajes directos y grupos), las notificaciones con canal de eventos en tiempo real, la moderación y la administración; cliente web como SPA estática con panel admin en /admin; verificación de email y teléfono con código, recupero de clave, segundo factor TOTP, exportación de datos y baja con restauración. El feed se ordena por fecha de creación y no usa ranking de recomendación. Laya depende de un servicio de modelo local configurable. Limitaciones explícitas: sin agente de IA por voz o imagen, sin borradores con endpoint, sin federación con otras redes, sin empaquetado instalable y listados paginados con un máximo de 50 resultados por página.'
 				}
 			]
 		},
@@ -133,6 +158,16 @@ export const SECCION_DESCRIPCION: Seccion = {
 							'Cumple'
 						],
 						['Persistencia real', 'Base de datos con 33 tablas', 'Cumple'],
+						[
+							'Red social con interacción entre usuarios',
+							'Seguimiento, vínculos, comentarios, mensajes directos, grupos y notificaciones (Anexo B)',
+							'Cumple'
+						],
+						[
+							'Moderación y trazabilidad',
+							'Reportes, cola de moderación, suspensión y auditoría de solo inserción',
+							'Cumple'
+						],
 						['95 hs reloj', 'Estimación declarada en sección 7', 'En curso'],
 						['3 seguimientos', 'Turnos por pps.tfi.tup@frt.utn.edu.ar', 'Pendiente']
 					]
@@ -223,7 +258,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Posta es una red social, dicha sin vueltas: publica postas (lo que vende, busca, encontró o quiere avisar) con canal de un catálogo único de seis fijos, zona aproximada declarada en el mercado (país y provincia, sin GPS ni IP) y un ciclo de vida con resolución. Treinta y tres tablas en cinco dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (plantillas, postas, posta_items, mensajes —tabla única por contexto—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social y grupos (grupos, grupo_miembros, vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion) y soporte (rate_contadores, idem_claves y auditoria). Sin tablas de borradores ni endpoints de borradores o voz. Sin vistas, funciones ni triggers en el backend actual. Borrado lógico en lugar de físico; la sesión es un único token opaco en cookie HttpOnly con rotación cada 15 minutos y detección de robo (el reuso fuera de la gracia revoca la familia entera). El diccionario completo y el DER están en el Anexo C.'
+						'Posta es una red social: las personas publican postas (lo que venden, buscan, organizan, preguntan o quieren avisar) en uno de seis canales fijos, con la audiencia que eligen y un ciclo de vida con resolución, y se relacionan mediante vínculos de seguimiento, cercanía y lazos bilaterales. El lugar es un dato declarado del canal mercado (país y provincia, sin GPS ni IP). Treinta y tres tablas en cinco dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (plantillas, postas, posta_items, mensajes —tabla única por contexto—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social y grupos (grupos, grupo_miembros, vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion) y soporte (rate_contadores, idem_claves y auditoria). Sin tablas de borradores ni endpoints de borradores o voz. Sin vistas, funciones ni triggers en el backend actual. Borrado lógico en lugar de físico; la sesión es un único token opaco en cookie HttpOnly con rotación cada 15 minutos y detección de robo (el reuso fuera de la gracia revoca la familia entera). El diccionario completo y el DER están en el Anexo C.'
 				}
 			]
 		}

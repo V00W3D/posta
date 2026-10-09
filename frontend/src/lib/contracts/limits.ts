@@ -55,9 +55,9 @@ export const MODERATION_LIMITS = {
 } as const;
 
 // @manual
-/** Paginación de los listados (feed del mundo, cartelera de postas y admin). */
+/** Paginación de los listados (feed del mundo, listado de postas y admin). */
 export const PAGINATION_LIMITS = {
 	feed: { defecto: 20, maximo: 50 },
-	cartelera: { defecto: 100, maximo: 200 },
+	postas: { defecto: 100, maximo: 200 },
 	admin: { defecto: 20, maximo: 100 }
 } as const;

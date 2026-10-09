@@ -120,13 +120,13 @@
 		mercado: 'Vendo [qué] en [estado].\nPrecio: $…\nSe retira por [dónde].',
 		eventos: 'Este [día] a las [hora] en [lugar]:\n[qué va a haber].\nEntrada: libre.',
 		ayuda: 'Necesito una mano con [qué].\n¿Cuándo? [día/hora].\n¿Dónde? [lugar].',
-		alertas: 'Atención vecinos: [qué pasa].\nZona: [dónde].\n¿Hasta cuándo? [hora].'
+		alertas: 'Atención: [qué pasa].\nZona: [dónde].\n¿Hasta cuándo? [hora].'
 	};
 	const PLACEHOLDER: Record<string, string> = {
 		mercado: '¿Qué vendés? Describilo; el precio va abajo…',
 		eventos: '¿Qué evento? Contá qué va a haber…',
 		ayuda: '¿Qué necesitás? Pedí sin vergüenza…',
-		alertas: '¿Qué pasa en el barrio? Avisá…'
+		alertas: '¿Qué está pasando? Avisá…'
 	};
 	let lugar = $state('');
 	let country = $state('');

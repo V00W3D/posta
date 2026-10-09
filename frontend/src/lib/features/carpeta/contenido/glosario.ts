@@ -13,14 +13,39 @@ export type Termino = {
 /** Símbolo exportado `GLOSARIO`. */
 export const GLOSARIO: Termino[] = [
 	{
-		termino: 'Publicación',
+		termino: 'Posta',
 		definicion:
-			'Unidad de contenido del sistema: título, canal, ubicación opcional, regla de resolución y ciclo de vida (activa, resuelta y dada de baja).'
+			'Unidad de contenido de la red: un documento de bloques con canal, audiencia, estilo, regla de resolución y ciclo de vida (activa, resuelta y dada de baja).'
 	},
 	{
 		termino: 'Red social',
 		definicion:
-			'Única denominación del producto: red de vecinos donde cada publicación tiene canal, zona declarada y ciclo de vida con resolución.'
+			'Denominación del producto: red de personas que publican contenido estructurado por canal, se relacionan con audiencias graduadas y conversan en comentarios, grupos y mensajes directos.'
+	},
+	{
+		termino: 'Canal',
+		definicion:
+			'Uno de los seis espacios fijos del feed (global, mercado, eventos, ayuda, alertas y sistema); define la plantilla de renglones y los verbos de adhesión disponibles.'
+	},
+	{
+		termino: 'Audiencia',
+		definicion:
+			'Quién puede ver una publicación, un perfil o un grupo. Una sola regla de visibilidad la resuelve en listados y detalle; lo que no se puede ver responde como inexistente.'
+	},
+	{
+		termino: 'Vínculo',
+		definicion:
+			'Relación dirigida entre dos cuentas: seguimiento, cercanía, bloqueo y silencio, o lazo bilateral con aceptación (amistad, mejor amistad y pareja).'
+	},
+	{
+		termino: 'Adhesión',
+		definicion:
+			'Respuesta a una publicación con un verbo propio del canal (por ejemplo «Voy», «Me interesa» o «Confirmar»). No existe una reacción genérica de aprobación.'
+	},
+	{
+		termino: 'Laya',
+		definicion:
+			'Servicio local basado en un modelo de lenguaje que emite juicios estructurados sobre publicaciones (veredicto, consenso, resumen) y conversaciones directas (alerta de estafa, acuerdos y reputación). El código guarda el juicio y la interfaz lo muestra; Laya no responde mensajes ni escribe en nombre de nadie.'
 	},
 	{
 		termino: 'Zona declarada',
