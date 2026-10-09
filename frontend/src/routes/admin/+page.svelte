@@ -7,12 +7,8 @@
 	 */
 	import type { Component } from 'svelte';
 	import { session } from '$lib/stores/session.svelte';
-	import { coverDate } from '$lib/utils/format';
-	import Masthead from '$lib/features/posts/Masthead.svelte';
 	import { TEXT_NOT_FOUND } from '$lib/features/errores/clasificar';
 	import { debeCargarPanel } from './logica';
-
-	const fecha = coverDate();
 	let Panel = $state<Component | null>(null);
 
 	// Propósito: trae el panel solo para el admin (carga diferida del criterio).
@@ -32,7 +28,6 @@
 {#if Panel}
 	<Panel />
 {:else}
-	<Masthead {fecha} />
 	<main class="mx-auto max-w-5xl px-4 py-8">
 		{#if !session.isReady()}
 			<div class="flex flex-col gap-2" aria-busy="true" aria-label="Cargando">

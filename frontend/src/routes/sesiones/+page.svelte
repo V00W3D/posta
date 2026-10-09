@@ -69,7 +69,7 @@
 						{/if}
 					</p>
 					<p class="mt-1 text-caption text-ink-600">
-						{s.ip ? `IP ${s.ip}` : 'Conexión desconocida'} · último uso {lastUse(s.last_seen_at)}
+						Último uso {lastUse(s.last_seen_at)}
 					</p>
 					{#if !s.actual}
 					<div class="mt-2 flex justify-end">

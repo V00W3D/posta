@@ -48,7 +48,7 @@
 	error={fallo ? 'No se pudieron cargar las solicitudes.' : null}
 	vacio={pendientes.length === 0}
 	titleVacio="Sin solicitudes"
-	textVacio="Todavía no tenés solicitudes."
+	textVacio="Cuando alguien quiera seguirte o unirse a tu grupo, aparece acá."
 	onreintentar={() => cargar()}
 >
 	<ul class="flex flex-col gap-2">
