@@ -294,8 +294,8 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 		gap: 0.75rem;
 		padding: 1rem 1rem 1.1rem;
 		min-width: 0;
-		overflow: hidden;
-		box-shadow: var(--shadow-sm);
+		/* Sin recorte: el menú «···» flota fuera de la tarjeta; recortar
+		   acá lo hacía invisible en colapsadas. */
 		transition:
 			translate var(--duration-base) var(--ease-out),
 			box-shadow var(--duration-base) var(--ease-out);

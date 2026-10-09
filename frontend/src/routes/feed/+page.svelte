@@ -294,7 +294,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	</div>
 
 
-	<div class="mt-4 flex flex-col gap-6 lg:flex-row lg:items-start">
+	<div class="mt-4 flex flex-col gap-6 lg:flex-row lg:items-start {filtersOpen ? 'contenido-filtros' : ''}">
 		<!-- CC: tablón -->
 		<main aria-label="Muro del feed" class="order-2 min-w-0 flex-1 lg:order-1">
 			{#if nuevas.length}
@@ -305,7 +305,7 @@ import { shortTitle } from '$lib/contracts/doc';
 						class="min-h-[44px]  bg-ink-900 px-4 font-bold text-white shadow"
 						aria-live="polite"
 					>
-						<Icon name="ArrowUp" /> {nuevas.length} {nuevas.length === 1 ? 'posta nueva' : 'publicaciones nuevas'}
+						<Icon name="ArrowUp" /> {nuevas.length} {nuevas.length === 1 ? 'publicación nueva' : 'publicaciones nuevas'}
 					</button>
 				</div>
 			{/if}
@@ -429,7 +429,7 @@ import { shortTitle } from '$lib/contracts/doc';
 		flex-direction: column;
 		gap: 24px;
 		padding: 24px;
-		max-width: 44rem;
+		max-width: 54rem;
 		margin-inline: auto;
 	}
 	.muro-item {
@@ -439,7 +439,7 @@ import { shortTitle } from '$lib/contracts/doc';
 		   la tarjeta rompe adentro en vez de ensanchar la página. */
 		min-width: 0;
 		max-width: 100%;
-		overflow: hidden;
+		/* Sin recorte: deja salir al menú «···» de la tarjeta. */
 	}
 	.detalle-reserva {
 		/* UI-56: reserva de altura mientras carga el detalle diferido:
@@ -447,6 +447,14 @@ import { shortTitle } from '$lib/contracts/doc';
 		min-height: 320px;
 		content-visibility: auto;
 		contain-intrinsic-size: auto 480px;
+	}
+
+	/* Con filtros abiertos el muelle quita 300px a la derecha: el
+	   contenido se angosta para no quedar tapado y seguir centrado. */
+	@media (min-width: 1024px) {
+		.contenido-filtros {
+			margin-right: 300px;
+		}
 	}
 
 	/* Leyenda discreta de iconos de propiedad (UI-52): una sola línea. */

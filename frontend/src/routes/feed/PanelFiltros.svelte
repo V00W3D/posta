@@ -5,7 +5,6 @@ RESPONSIBILITY: Buscar por texto y filtrar por propiedad; todo vive en la URL.
 MAIN OPERATION: Ninguna propia; emite onSearch/onProp/onClear y el padre navega.
 -->
 <script lang="ts">
-	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import type { FeedQuery, Property } from './filtros';
 
@@ -26,12 +25,12 @@ MAIN OPERATION: Ninguna propia; emite onSearch/onProp/onClear y el padre navega.
 		draft = query.q;
 	});
 
-	const PROPS: { id: Property | null; label: string }[] = [
-		{ id: null, label: 'Todas' },
-		{ id: 'mercado', label: 'Mercado' },
-		{ id: 'ayuda', label: 'Ayuda' },
-		{ id: 'aviso', label: 'Avisos' },
-		{ id: 'dialogo', label: 'Diálogo' }
+	const PROPS: { id: Property | null; label: string; detail: string }[] = [
+		{ id: null, label: 'Todas', detail: 'Todo el muro sin recortes' },
+		{ id: 'mercado', label: 'Mercado', detail: 'Compra y venta' },
+		{ id: 'ayuda', label: 'Ayuda', detail: 'Favores y manos' },
+		{ id: 'aviso', label: 'Avisos', detail: 'Lo que pasa en el barrio' },
+		{ id: 'dialogo', label: 'Diálogo', detail: 'Temas para charlar' }
 	];
 
 	const applySearch = (e: SubmitEvent) => {
@@ -43,52 +42,108 @@ MAIN OPERATION: Ninguna propia; emite onSearch/onProp/onClear y el padre navega.
 
 <aside
 	aria-label="Filtros del feed"
-	class="w-full shrink-0 rounded-none border-2 border-ink-700 bg-paper p-4 lg:sticky lg:top-4 lg:w-[300px]"
+	class="filtros-dock w-full shrink-0 border-2 border-ink-700 bg-paper-raised"
 >
-	<div class="flex items-center justify-between gap-2">
+	<div class="flex items-center gap-3 border-b-2 border-ink-700 px-4 py-3">
+		<span class="inline-flex h-9 w-9 items-center justify-center bg-brand text-white" aria-hidden="true">
+			<Icon name="SlidersHorizontal" />
+		</span>
 		<h2 class="font-display text-base font-bold text-ink-900">
-			Filtros{#if nActive > 0} ({nActive}){/if}
+			Filtros{#if nActive > 0}<span
+					class="ml-2 inline-flex min-h-[24px] min-w-[24px] items-center justify-center bg-brand px-1 text-caption font-bold text-white"
+					>{nActive}</span
+				>{/if}
 		</h2>
 		<button
 			type="button"
 			onclick={onClose}
 			aria-label="Cerrar filtros"
-			class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-600 hover:text-ink-900"
+			class="ml-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-600 hover:bg-ink-200 hover:text-ink-900"
 		>
 			<Icon name="X" />
 		</button>
 	</div>
-	<form onsubmit={applySearch} class="mt-3">
-		<label for="filtro-q" class="text-body font-semibold text-ink-700">Buscar</label>
-		<div class="mt-1 flex gap-2">
+	<form onsubmit={applySearch} class="border-b border-ink-300 px-4 py-4">
+		<label for="filtro-q" class="text-caption font-bold tracking-wide text-ink-600 uppercase"
+			>Buscar en el feed</label
+		>
+		<div class="mt-2 flex gap-2">
 			<input
 				id="filtro-q"
 				type="search"
 				bind:value={draft}
 				placeholder="Palabras…"
-				class="min-h-[44px] min-w-0 flex-1 rounded-none border-2 border-ink-300 bg-paper px-2 py-1 text-body text-ink-900"
+				class="min-h-[44px] min-w-0 flex-1 rounded-none border-2 border-ink-300 bg-paper px-3 py-1 text-body text-ink-900 placeholder:text-ink-500 focus:border-brand focus:outline-none"
 			/>
-			<Button variant="brand" type="submit">Buscar</Button>
+			<button
+				type="submit"
+				class="inline-flex min-h-[44px] items-center bg-brand px-4 font-semibold text-white hover:brightness-110"
+			>
+				Buscar
+			</button>
 		</div>
 	</form>
-	<fieldset class="mt-4">
-		<legend class="text-body font-semibold text-ink-700">Propiedad</legend>
-		<div class="mt-1 flex flex-col">
+	<fieldset class="px-4 py-4">
+		<legend class="text-caption font-bold tracking-wide text-ink-600 uppercase">Propiedad</legend>
+		<div class="mt-2 flex flex-col gap-2">
 			{#each PROPS as p (p.label)}
-				<label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-body text-ink-800">
+				{@const active = query.prop === p.id}
+				<label
+					class="flex min-h-[44px] cursor-pointer items-center gap-3 border-2 px-3 py-2 transition-colors {active
+						? 'border-brand bg-brand/10'
+						: 'border-ink-300 bg-paper hover:border-ink-700'}"
+				>
 					<input
 						type="radio"
 						name="filtro-prop"
-						checked={query.prop === p.id}
+						class="sr-only"
+						checked={active}
 						onchange={() => onProp(p.id)}
-						class="h-4 w-4 accent-[var(--color-brand)]"
 					/>
-					{p.label}
+					<span
+						aria-hidden="true"
+						class="inline-flex h-4 w-4 shrink-0 items-center justify-center border-2 {active
+							? 'border-brand bg-brand text-white'
+							: 'border-ink-500 text-transparent'} text-caption font-bold"
+						>{#if active}<Icon name="Check" />{/if}</span
+					>
+					<span class="min-w-0">
+						<span class="block text-body font-semibold text-ink-900">{p.label}</span>
+						<span class="block truncate text-caption text-ink-600">{p.detail}</span>
+					</span>
 				</label>
 			{/each}
 		</div>
 	</fieldset>
 	{#if nActive > 0}
-		<Button variant="secondary" onclick={onClear} class="mt-3">Quitar filtros</Button>
+		<div class="border-t border-ink-300 px-4 py-4">
+			<button
+				type="button"
+				onclick={onClear}
+				class="inline-flex min-h-[44px] w-full items-center justify-center border-2 border-ink-700 px-4 font-semibold text-ink-900 hover:bg-ink-200"
+			>
+				Quitar filtros
+			</button>
+		</div>
 	{/if}
 </aside>
+
+<style>
+	/* Muelle derecho: en escritorio el panel sale del flujo y se pega a
+	   la pared derecha del viewport, a toda altura bajo el encabezado,
+	   con su propio desplazamiento. El padre compensa con margen. */
+	@media (min-width: 1024px) {
+		.filtros-dock {
+			position: fixed;
+			top: var(--h-header);
+			right: 0;
+			bottom: 0;
+			width: 300px;
+			z-index: var(--z-flotante);
+			overflow-y: auto;
+			border-top: 0;
+			border-right: 0;
+			border-bottom: 0;
+		}
+	}
+</style>
