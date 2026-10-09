@@ -44,7 +44,7 @@ MAIN OPERATION: Ninguna propia; emite onSearch/onProp/onClear y el padre navega.
 	aria-label="Filtros del feed"
 	class="filtros-dock w-full shrink-0 border-2 border-ink-700 bg-paper-raised"
 >
-	<div class="flex min-h-[var(--h-header)] items-center gap-3 border-b-2 border-ink-700 px-5 py-3">
+	<div class="flex min-h-[var(--h-header)] items-center gap-3 border-b-2 border-ink-700 px-4 py-3">
 		<span class="inline-flex h-9 w-9 items-center justify-center bg-brand text-white" aria-hidden="true">
 			<Icon name="SlidersHorizontal" />
 		</span>
@@ -63,7 +63,7 @@ MAIN OPERATION: Ninguna propia; emite onSearch/onProp/onClear y el padre navega.
 			<Icon name="X" />
 		</button>
 	</div>
-	<form onsubmit={applySearch} class="border-b border-ink-300 px-5 py-5">
+	<form onsubmit={applySearch} class="border-b border-ink-300 px-4 py-4">
 		<label for="filtro-q" class="text-caption font-bold tracking-wide text-ink-600 uppercase"
 			>Buscar en el feed</label
 		>
@@ -83,7 +83,7 @@ MAIN OPERATION: Ninguna propia; emite onSearch/onProp/onClear y el padre navega.
 			</button>
 		</div>
 	</form>
-	<fieldset class="px-5 py-5">
+	<fieldset class="px-4 py-4">
 		<legend class="text-caption font-bold tracking-wide text-ink-600 uppercase">Propiedad</legend>
 		<div class="mt-2 flex flex-col gap-2">
 			{#each PROPS as p (p.label)}
@@ -116,7 +116,7 @@ MAIN OPERATION: Ninguna propia; emite onSearch/onProp/onClear y el padre navega.
 		</div>
 	</fieldset>
 	{#if nActive > 0}
-		<div class="border-t border-ink-300 px-5 py-5">
+		<div class="border-t border-ink-300 px-4 py-4">
 			<button
 				type="button"
 				onclick={onClear}
