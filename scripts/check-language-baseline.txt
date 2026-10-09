@@ -1452,6 +1452,16 @@ frontend/src/routes/cuenta/+page.svelte {markup}|pedir
 frontend/src/routes/cuenta/+page.svelte {markup}|puede
 frontend/src/routes/cuenta/+page.svelte {markup}|telefono
 frontend/src/routes/cuenta/+page.svelte {markup}|texto
+frontend/src/routes/exportar/HojaExportar.svelte <script>|Exportar
+frontend/src/routes/exportar/chat/[id]/+page.svelte <script>|Estado
+frontend/src/routes/exportar/chat/[id]/+page.svelte <script>|Exportar
+frontend/src/routes/exportar/chat/[id]/+page.svelte <script>|Mensaje
+frontend/src/routes/exportar/chat/[id]/+page.svelte <script>|mensajes
+frontend/src/routes/exportar/post/[id]/+page.svelte <script>|Estado
+frontend/src/routes/exportar/post/[id]/+page.svelte <script>|Exportar
+frontend/src/routes/exportar/post/[id]/+page.svelte <script>|Moneda
+frontend/src/routes/exportar/post/[id]/+page.svelte <script>|moneda
+frontend/src/routes/exportar/post/[id]/+page.svelte {markup}|editado
 frontend/src/routes/feed/+page.svelte <script>|Crear
 frontend/src/routes/feed/+page.svelte <script>|Detalle
 frontend/src/routes/feed/+page.svelte <script>|Estado

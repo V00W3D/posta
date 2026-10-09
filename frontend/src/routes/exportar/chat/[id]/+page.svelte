@@ -15,42 +15,35 @@ MAIN OPERATION: GET chat (50/200 mensajes); 404 honesto si no existe o no es pro
 	import { cardDate } from '$lib/utils/format';
 
 	const id = $derived(page.params.id ?? '');
-	let con = $state('');
-	let mensajes: MensajeDirecto[] = $state([]);
-	let estado: 'cargando' | 'lista' | 'falta' | 'fallo' = $state('cargando');
-	const hoy = new Date().toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+	let peer = $state('');
+	let replies: MensajeDirecto[] = $state([]);
+	let status: 'cargando' | 'lista' | 'falta' | 'fallo' = $state('cargando');
+	const today = new Date().toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
 	const yo = session.getUserId();
 
 	onMount(async () => {
 		try {
-			let antes: string | null = null;
-			let todos: MensajeDirecto[] = [];
-			for (let i = 0; i < 4; i++) {
-				const r = await mensajesApi.chat(id, 50, antes);
-				con = r.con;
-				todos = [...r.mensajes, ...todos];
-				if (!r.tiene_mas || !r.mensajes.length) break;
-				antes = r.mensajes[0]?.id ?? null;
-			}
-			mensajes = todos;
-			estado = 'lista';
+			const r = await mensajesApi.chat(id, 200);
+			peer = r.con;
+			replies = r.mensajes;
+			status = 'lista';
 		} catch (e) {
 			const s = (e as { status?: number })?.status;
-			estado = s === 404 || s === 403 ? 'falta' : 'fallo';
+			status = s === 404 || s === 403 ? 'falta' : 'fallo';
 		}
 	});
 </script>
 
 <svelte:head><title>Exportar chat · Posta</title></svelte:head>
 
-<EstadoVista cargando={estado === 'cargando'} error={estado === 'fallo' ? 'No se pudo cargar el chat.' : null} vacio={estado === 'falta'} titleVacio="Ese chat no existe" textVacio="Puede no ser tuyo o haber sido borrado.">
-	{#if estado === 'lista'}
-		<HojaExportar title={`Chat con @${con}`} when={hoy}>
-			{#if mensajes.length}
+<EstadoVista cargando={status === 'cargando'} error={status === 'fallo' ? 'No se pudo cargar el chat.' : null} vacio={status === 'falta'} titleVacio="Ese chat no existe" textVacio="Puede no ser tuyo o haber sido borrado.">
+	{#if status === 'lista'}
+		<HojaExportar title={`Chat con @${peer}`} when={today}>
+			{#if replies.length}
 				<ol class="hilo">
-					{#each mensajes as m (m.id)}
+					{#each replies as m (m.id)}
 						<li>
-							<p class="meta"><strong>{m.author_id === yo ? 'Yo' : `@${con}`}</strong> · {cardDate(m.created_at)}{m.editado_at ? ' · editado' : ''}</p>
+							<p class="meta"><strong>{m.author_id === yo ? 'Yo' : `@${peer}`}</strong> · {cardDate(m.created_at)}{m.editado_at ? ' · editado' : ''}</p>
 							<p class="cuerpo">{m.cuerpo}</p>
 						</li>
 					{/each}

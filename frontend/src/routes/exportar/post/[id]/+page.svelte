@@ -18,11 +18,11 @@ MAIN OPERATION: GET detalle + lista de mensajes; 404 honesto si no existe.
 
 	const id = $derived(page.params.id ?? '');
 	let post: Post | null = $state(null);
-	let mensajes: PostMessage[] = $state([]);
-	let estado: 'cargando' | 'lista' | 'falta' | 'fallo' = $state('cargando');
-	const hoy = new Date().toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+	let replies: PostMessage[] = $state([]);
+	let status: 'cargando' | 'lista' | 'falta' | 'fallo' = $state('cargando');
+	const today = new Date().toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-	const precioDe = (items: PostItem[] | undefined): string | null => {
+	const priceOf = (items: PostItem[] | undefined): string | null => {
 		if (!items?.length) return null;
 		const pm = precioMoneda(items);
 		return pm ? `${pm.precio}${pm.moneda ? ` ${pm.moneda}` : ''}` : null;
@@ -32,26 +32,26 @@ MAIN OPERATION: GET detalle + lista de mensajes; 404 honesto si no existe.
 		try {
 			const [p, ms] = await Promise.all([postsApi.detalle(id), messageApi.list(id, 200, 0)]);
 			post = p;
-			mensajes = ms;
-			estado = 'lista';
+			replies = ms;
+			status = 'lista';
 		} catch (e) {
-			estado = (e as { status?: number })?.status === 404 ? 'falta' : 'fallo';
+			status = (e as { status?: number })?.status === 404 ? 'falta' : 'fallo';
 		}
 	});
 </script>
 
 <svelte:head><title>Exportar publicación · Posta</title></svelte:head>
 
-<EstadoVista cargando={estado === 'cargando'} error={estado === 'fallo' ? 'No se pudo cargar la publicación.' : null} vacio={estado === 'falta'} titleVacio="Esa publicación no existe" textVacio="Puede haber sido borrada.">
-{#if estado === 'lista' && post}
-	{@const precio = precioDe(post.items)}
-	<HojaExportar title={shortTitle(post.doc ?? [])} when={hoy}>
+<EstadoVista cargando={status === 'cargando'} error={status === 'fallo' ? 'No se pudo cargar la publicación.' : null} vacio={status === 'falta'} titleVacio="Esa publicación no existe" textVacio="Puede haber sido borrada.">
+{#if status === 'lista' && post}
+	{@const precio = priceOf(post.items)}
+	<HojaExportar title={shortTitle(post.doc ?? [])} when={today}>
 		<p class="meta">@{post.author_username} · {cardDate(post.created_at)}{post.lugar ? ` · ${post.lugar}` : ''}{precio ? ` · ${precio}` : ''}</p>
 		<p class="cuerpo">{extractText(post.doc ?? [])}</p>
-		{#if mensajes.length}
-			<h2>Conversación ({mensajes.length})</h2>
+		{#if replies.length}
+			<h2>Conversación ({replies.length})</h2>
 			<ol class="hilo">
-				{#each mensajes as m (m.id)}
+				{#each replies as m (m.id)}
 					<li>
 						<p class="meta"><strong>@{m.author_username ?? '¿?'}</strong> · {cardDate(m.created_at)}{m.editado ? ' · editado' : ''}</p>
 						<p>{m.cuerpo}</p>
