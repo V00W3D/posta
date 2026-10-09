@@ -18,13 +18,15 @@ import type { HTMLButtonAttributes } from 'svelte/elements';
 type Props = Omit<HTMLButtonAttributes, 'role' | 'aria-checked'> & {
 	checked: boolean;
 	label?: string;
+	onToggle?: (next: boolean) => void;
 };
 
-let { checked = $bindable(false), label, ...rest }: Props = $props();
+let { checked = $bindable(false), label, onToggle, ...rest }: Props = $props();
 
 // Propósito: alterna el estado; si falla el click no cambia (sin efecto lateral).
 const alternar = (): void => {
 	checked = !checked;
+	onToggle?.(checked);
 };
 </script>
 

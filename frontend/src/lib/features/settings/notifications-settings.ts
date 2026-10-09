@@ -22,7 +22,7 @@ const TITULOS: Record<NoticeKey, string> = {
 	adhesion: 'Adhesiones',
 	mensaje_posta: 'Mensajes en mis publicaciones',
 	mensaje_directo: 'Mensajes directos',
-	resuelta: 'PublicaciÃ³n resuelta',
+	resuelta: 'Publicación resuelta',
 	invitacion_grupo: 'Invitación a grupo',
 	solicitud_grupo: 'Solicitud de grupo',
 	moderacion: 'Moderación'
