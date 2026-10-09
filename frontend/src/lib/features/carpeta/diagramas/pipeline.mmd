@@ -1,5 +1,9 @@
 graph LR
-    A[bun run test<br/>vitest] --> B[bun run check<br/>svelte-check]
-    B --> C[bun run lint<br/>oxlint]
-    C --> D[bun run build<br/>vite]
-    D --> E[PDF A4<br/>Playwright]
+    subgraph Backend[Backend]
+        T[bun test<br/>29 casos] --> C[tsc --noEmit]
+    end
+    subgraph Frontend[Frontend]
+        K[bun run check<br/>svelte-check] --> L[bun run lint<br/>oxlint]
+        L --> B[bun run build<br/>vite]
+    end
+    B --> E[PDF A4<br/>CDP headless-shell]

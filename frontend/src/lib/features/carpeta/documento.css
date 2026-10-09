@@ -88,6 +88,30 @@
 		border: none;
 	}
 }
+@page apaisada {
+	size: A4 landscape;
+	margin: 20mm 16mm 20mm 16mm;
+	@top-left {
+		content: none;
+		border: none;
+	}
+	@top-center {
+		content: none;
+		border: none;
+	}
+	@top-right {
+		content: none;
+		border: none;
+	}
+	@bottom-left {
+		content: none;
+		border: none;
+	}
+	@bottom-right {
+		content: none;
+		border: none;
+	}
+}
 
 /* Tipografía en pt + control de viudas/huérfanas. */
 .doc-carpeta .doc-portada-titulo {
@@ -588,4 +612,52 @@
 		color: var(--doc-tinta);
 		text-decoration: none;
 	}
+}
+
+/* Tablas apaisadas y en dos columnas. */
+.doc-carpeta .doc-apaisada {
+	page: apaisada;
+	break-before: page;
+	break-after: page;
+}
+.doc-carpeta .doc-tabla-leyenda {
+	font-size: 9.5pt;
+	color: var(--doc-tinta-2);
+	margin: 0 0 4pt;
+}
+.doc-carpeta .doc-columnas {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0 12pt;
+	align-items: start;
+}
+.doc-carpeta .doc-columnas .doc-tabla-leyenda {
+	grid-column: 1 / -1;
+}
+.doc-carpeta .doc-columnas table {
+	font-size: 8.5pt;
+}
+.doc-carpeta .doc-fuente::before {
+	content: ' — ';
+}
+
+/* Hoja de aprobación: segunda página de la portada. */
+.doc-carpeta .doc-aprobacion {
+	page: portada;
+	break-before: page;
+	break-after: page;
+}
+.doc-carpeta .doc-aprobacion h2 {
+	border-bottom: none;
+}
+.doc-carpeta .doc-firmas {
+	display: grid;
+	gap: 20pt;
+	margin-top: 24pt;
+}
+.doc-carpeta .doc-firma {
+	border-top: 0.5pt solid var(--doc-tinta);
+	padding-top: 4pt;
+	font-size: 9.5pt;
+	color: var(--doc-tinta-2);
 }

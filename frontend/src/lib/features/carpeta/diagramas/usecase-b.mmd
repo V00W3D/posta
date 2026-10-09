@@ -1,0 +1,11 @@
+graph LR
+    subgraph Sistema[Posta]
+        UC3[[CU-03<br/>Buscar y filtrar]]
+        UC6[[CU-06<br/>Filtrar por zona]]
+        UC9[[CU-09<br/>Moderar reportes]]
+    end
+    Visitante{{Visitante}} --- UC3
+    Visitante --- UC6
+    Vecino{{Vecino}} --- UC3
+    Vecino --- UC6
+    Admin{{Administrador}} --- UC9

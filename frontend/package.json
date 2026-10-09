@@ -15,7 +15,8 @@
 		"carpeta:pdf": "bun scripts/carpeta-pdf.ts",
 		"carpeta:verificar": "bun scripts/verificar-carpeta.ts",
 		"carpeta:mmd": "bun scripts/render-mmd.ts",
-		"carpeta:svg": "bun scripts/bake-svg.ts"
+		"carpeta:svg": "bun scripts/bake-svg.ts",
+		"carpeta:api": "PG_USER=x PG_DB=x bun scripts/gen-anexo-api.ts"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-static": "^3.0.10",

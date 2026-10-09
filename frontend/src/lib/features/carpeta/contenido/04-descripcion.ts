@@ -24,13 +24,13 @@ export const SECCION_DESCRIPCION: Seccion = {
 						['RF-01', 'Registro de usuarios con validación', 'Cumple'],
 						['RF-02', 'Login con sesión por dispositivo', 'Cumple'],
 						['RF-03', 'Logout con revocación de sesión', 'Cumple'],
-						['RF-04', 'Alta de publicaciones con categoría y ubicación', 'Cumple'],
+						['RF-04', 'Alta de publicaciones con canal y ubicación', 'Cumple'],
 						['RF-05', 'Listado con búsqueda y filtros', 'Cumple'],
 						['RF-06', 'Detalle de publicación', 'Cumple'],
 						['RF-07', 'Resolución de publicaciones propias o por reclamo', 'Cumple'],
 						['RF-08', 'Baja lógica de publicaciones propias', 'Cumple'],
-						['RF-09', 'Catálogo único de categorías', 'Cumple'],
-						['RF-10', 'Verificación de punto contra zonas', 'Cumple'],
+						['RF-09', 'Catálogo único de canales (seis fijos)', 'Cumple'],
+						['RF-10', 'Zona de mercado como país y provincia declarados, filtrable', 'Cumple'],
 						['RF-11', 'Edición de contenido y ABM de usuarios', 'Cumple']
 					]
 				},
@@ -65,18 +65,25 @@ export const SECCION_DESCRIPCION: Seccion = {
 					tipo: 'lista',
 					items: [
 						'CU-01 Registrarse e iniciar sesión.',
-						'CU-02 Publicar una publicación con categoría y ubicación verificada.',
+						'CU-02 Publicar una publicación con canal y ubicación verificada.',
 						'CU-03 Buscar y filtrar la cartelera.',
 						'CU-04 Resolver una publicación (propia o por reclamo).',
 						'CU-05 Dar de baja una publicación propia.',
-						'CU-06 Verificar si un punto está en zona publicada.'
+						'CU-06 Filtrar el mercado por zona (país o provincia).'
 					]
 				},
 				{
 					tipo: 'figura',
-					id: 'fig-casos-uso',
-					svg: 'usecase',
-					leyenda: 'Casos de uso por actor.',
+					id: 'fig-casos-uso-cuenta',
+					svg: 'usecaseA',
+					leyenda: 'Casos de uso de cuenta, publicación y grupos.',
+					fuente: 'Elaboración propia.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-casos-uso-busqueda',
+					svg: 'usecaseB',
+					leyenda: 'Casos de uso de búsqueda, zona y moderación.',
 					fuente: 'Elaboración propia.'
 				}
 			]
@@ -89,7 +96,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Alcance: API REST completa para el ciclo de vida de la posta (detalle, edición, resolución y baja), cliente web como SPA estática con panel admin en /admin y login en el cliente, verificación geográfica sobre el departamento Capital, verificación de email/teléfono con código y recupero de clave con token. Limitaciones explícitas: sin agente de IA por voz o imagen, sin borradores con endpoint, listados paginados con límite de 50 resultados por página y piloto en una sola ciudad.'
+						'Alcance: API REST completa para el ciclo de vida de la posta (detalle, edición, resolución y baja), cliente web como SPA estática con panel admin en /admin y login en el cliente, zona de mercado declarada por quien publica (país y provincia de lista curada, filtrable, sin GPS ni IP por diseño), verificación de email/teléfono con código y recupero de clave con token. Limitaciones explícitas: sin agente de IA por voz o imagen, sin borradores con endpoint y listados paginados con límite de 50 resultados por página.'
 				}
 			]
 		},
@@ -125,7 +132,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 							'Alta, lectura (lista + detalle), edición, resolución, baja',
 							'Cumple'
 						],
-						['Persistencia real', 'PostgreSQL con 27 tablas', 'Cumple'],
+						['Persistencia real', 'PostgreSQL con 33 tablas', 'Cumple'],
 						['95 hs reloj', 'Estimación declarada en sección 7', 'En curso'],
 						['3 seguimientos', 'Turnos por pps.tfi.tup@frt.utn.edu.ar', 'Pendiente']
 					]
@@ -153,7 +160,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 					tipo: 'figura',
 					id: 'fig-contenedores',
 					svg: 'contenedores',
-					leyenda: 'Contenedores: SPA, API, base y sistemas externos.',
+					leyenda: 'Contenedores: SPA, API y base (reales); empaquetado y voz (previstos).',
 					fuente: 'Elaboración propia (C4 nivel 2).'
 				},
 				{
@@ -216,7 +223,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Posta es una red social hiperlocal con cartelera, dicha sin vueltas: publica postas (lo que vende, busca, encontró o quiere avisar) con categoría de un catálogo único, ubicación validada contra zonas publicadas y un ciclo de vida con resolución. Veintisiete tablas en cuatro dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero—), contenido (categorias, plantillas, zones, postas, posta_items, posta_mensajes, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, posta_vistas, reportes y medios), social y grupos (grupos, grupo_miembros, vinculos, notificaciones, conversaciones con lecturas y estado) y soporte (user_ajustes, rate_contadores, idem_claves y auditoria). Sin tablas de borradores ni endpoints de borradores o voz. Sin vistas, funciones ni triggers en el backend actual. Borrado lógico en lugar de físico; la sesión es un único token opaco en cookie HttpOnly con rotación cada 15 minutos y detección de robo (el reuso fuera de la gracia revoca la familia entera). El diccionario completo y el DER están en el Anexo C.'
+						'Posta es una red social hiperlocal con cartelera, dicha sin vueltas: publica postas (lo que vende, busca, encontró o quiere avisar) con canal de un catálogo único de seis fijos, zona aproximada declarada en el mercado (país y provincia, sin GPS ni IP) y un ciclo de vida con resolución. Treinta y tres tablas en cinco dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (plantillas, postas, posta_items, mensajes —tabla única por contexto—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social y grupos (grupos, grupo_miembros, vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion) y soporte (rate_contadores, idem_claves y auditoria). Sin tablas de borradores ni endpoints de borradores o voz. Sin vistas, funciones ni triggers en el backend actual. Borrado lógico en lugar de físico; la sesión es un único token opaco en cookie HttpOnly con rotación cada 15 minutos y detección de robo (el reuso fuera de la gracia revoca la familia entera). El diccionario completo y el DER están en el Anexo C.'
 				}
 			]
 		}

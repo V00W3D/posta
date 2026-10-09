@@ -51,3 +51,23 @@ MAIN OPERATION: Renderizar portada institucional (logo, título, subtítulo, tab
 	</div>
 	<p class="doc-portada-ano">Año lectivo 2026</p>
 </section>
+<section class="doc-aprobacion" aria-label="Hoja de aprobación">
+	<h2>Hoja de aprobación</h2>
+	<p lang="es">
+		El tribunal evaluador aprueba el Trabajo Final Integrador «{portada.proyecto}» presentado
+		por {portada.autor} para la {portada.carrera}, {portada.institucion}, con la calificación
+		que se indica y la fecha de defensa que se registra.
+	</p>
+	<table class="doc-datos">
+		<tbody>
+			<tr><th>Calificación</th><td>....... / 10 (..........................................)</td></tr>
+			<tr><th>Fecha de defensa</th><td>....... / ....... / ..............</td></tr>
+		</tbody>
+	</table>
+	<div class="doc-firmas">
+		<div class="doc-firma">Presidente del tribunal — aclaración y firma</div>
+		<div class="doc-firma">Vocal — aclaración y firma</div>
+		<div class="doc-firma">Vocal — aclaración y firma</div>
+		<div class="doc-firma">Tutor/a ({portada.tutor}) — aclaración y firma</div>
+	</div>
+</section>

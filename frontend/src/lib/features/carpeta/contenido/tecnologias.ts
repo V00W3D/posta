@@ -18,7 +18,6 @@ import {
 	siTauri,
 	siTypescript,
 	siVite,
-	siVitest
 } from 'simple-icons';
 import type { IconBrand } from './tipos';
 
@@ -37,6 +36,8 @@ export type Tecnologia = {
 	estado: 'en-uso' | 'prevista';
 	icono: IconBrand;
 	url: string;
+	autor: string;
+	licencia: string;
 	rol: string;
 	justificacion: string;
 }
@@ -46,7 +47,9 @@ export const TECNOLOGIAS: Tecnologia[] = [
 	{
 		id: 'hono',
 		nombre: 'Hono',
-		version: '4.13.9',
+		version: '4.13.12',
+		autor: 'Yusuke Wada',
+		licencia: 'MIT',
 		estado: 'en-uso',
 		icono: texto('hono'),
 		url: 'https://hono.dev',
@@ -58,6 +61,8 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		id: 'drizzle',
 		nombre: 'Drizzle ORM',
 		version: '0.45.3',
+		autor: 'Drizzle Team',
+		licencia: 'Apache-2.0',
 		estado: 'en-uso',
 		icono: texto('drizzle'),
 		url: 'https://orm.drizzle.team',
@@ -69,6 +74,8 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		id: 'valibot',
 		nombre: 'Valibot',
 		version: '1.5.0',
+		autor: 'Fabian Hiller',
+		licencia: 'Apache-2.0',
 		estado: 'en-uso',
 		icono: texto('valibot'),
 		url: 'https://valibot.dev',
@@ -80,10 +87,12 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		id: 'postgresql',
 		nombre: 'PostgreSQL',
 		version: '16 (local)',
+		autor: 'PostgreSQL Global Development Group',
+		licencia: 'PostgreSQL Licence',
 		estado: 'en-uso',
 		icono: svg(siPostgresql),
 		url: 'https://www.postgresql.org/docs/',
-		rol: 'Base de datos relacional: 20 tablas, sin vistas, funciones ni triggers.',
+		rol: 'Base de datos relacional: 33 tablas, sin vistas, funciones ni triggers.',
 		justificacion:
 			'Integridad referencial y CHECKs como red de seguridad; tipos (UUID, JSONB) que el dominio necesita.'
 	},
@@ -91,6 +100,8 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		id: 'argon2',
 		nombre: 'Argon2id',
 		version: 'vía Bun.password',
+		autor: 'A. Biryukov et al. (PHC)',
+		licencia: 'RFC 9106; implementación en Bun',
 		estado: 'en-uso',
 		icono: texto('argon2'),
 		url: 'https://owasp.org/www-community/Password_Storage_Cheat_Sheet',
@@ -102,6 +113,8 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		id: 'svelte',
 		nombre: 'Svelte',
 		version: '5.57.1',
+		autor: 'Rich Harris',
+		licencia: 'MIT',
 		estado: 'en-uso',
 		icono: svg(siSvelte),
 		url: 'https://svelte.dev',
@@ -113,6 +126,8 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		id: 'typescript',
 		nombre: 'TypeScript',
 		version: '7.0.2',
+		autor: 'Microsoft',
+		licencia: 'Apache-2.0',
 		estado: 'en-uso',
 		icono: svg(siTypescript),
 		url: 'https://www.typescriptlang.org',
@@ -124,6 +139,8 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		id: 'vite',
 		nombre: 'Vite',
 		version: '8.3.0',
+		autor: 'Evan You',
+		licencia: 'MIT',
 		estado: 'en-uso',
 		icono: svg(siVite),
 		url: 'https://vite.dev',
@@ -134,6 +151,8 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		id: 'tailwindcss',
 		nombre: 'Tailwind CSS',
 		version: '4.3.3',
+		autor: 'Tailwind Labs',
+		licencia: 'MIT',
 		estado: 'en-uso',
 		icono: svg(siTailwindcss),
 		url: 'https://tailwindcss.com',
@@ -141,30 +160,11 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		justificacion: 'Los tokens viven en @theme en una sola hoja de estilo, sin variantes por tema.'
 	},
 	{
-		id: 'vitest',
-		nombre: 'Vitest',
-		version: '5.0.1',
-		estado: 'en-uso',
-		icono: svg(siVitest),
-		url: 'https://vitest.dev',
-		rol: 'Tests unitarios del frontend.',
-		justificacion: 'Mismo pipeline que Vite; tests node puros y rápidos.'
-	},
-	{
-		id: 'osm',
-		nombre: 'OpenStreetMap',
-		version: 'datos OSM (ODbL)',
-		estado: 'en-uso',
-		icono: svg(siOpenstreetmap),
-		url: 'https://www.openstreetmap.org/copyright',
-		rol: 'Límite del departamento Capital (relation 3486117) como zona verificada.',
-		justificacion:
-			'Datos abiertos con licencia ODbL que permite el uso con atribución; sin vendor lock-in ni keys.'
-	},
-	{
 		id: 'git',
 		nombre: 'Git',
 		version: 'control de versiones',
+		autor: 'Linus Torvalds',
+		licencia: 'GPL-2.0',
 		estado: 'en-uso',
 		icono: svg(siGit),
 		url: 'https://git-scm.com',
@@ -175,6 +175,8 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		id: 'bun',
 		nombre: 'Bun',
 		version: '1.3.14',
+		autor: 'Oven (J. Sumner)',
+		licencia: 'MIT',
 		estado: 'en-uso',
 		icono: svg(siBun),
 		url: 'https://bun.sh',
@@ -186,6 +188,8 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		id: 'prettier',
 		nombre: 'Prettier',
 		version: '3.9.8',
+		autor: 'Prettier team',
+		licencia: 'MIT',
 		estado: 'en-uso',
 		icono: svg(siPrettier),
 		url: 'https://prettier.io',
@@ -196,6 +200,8 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		id: 'huggingface',
 		nombre: 'Hugging Face',
 		version: 'hub de modelos',
+		autor: 'Hugging Face, Inc.',
+		licencia: 'según modelo',
 		estado: 'prevista',
 		icono: svg(siHuggingface),
 		url: 'https://huggingface.co',
@@ -207,6 +213,8 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		id: 'tauri',
 		nombre: 'Tauri',
 		version: 'prevista (sin src-tauri/)',
+		autor: 'Tauri Programme',
+		licencia: 'Apache-2.0 / MIT',
 		estado: 'prevista',
 		icono: svg(siTauri),
 		url: 'https://tauri.app',
@@ -218,6 +226,8 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		id: 'voz-local',
 		nombre: 'Transcripción local (prevista)',
 		version: 'prevista (sin dependencia en el repo)',
+		autor: 'a definir',
+		licencia: 'según modelo',
 		estado: 'prevista',
 		icono: texto('voz-local'),
 		url: 'https://huggingface.co',
@@ -229,6 +239,8 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		id: 'audio-wav',
 		nombre: 'Decodificación WAV (prevista)',
 		version: 'prevista (sin dependencia en el repo)',
+		autor: 'a definir',
+		licencia: 'según modelo',
 		estado: 'prevista',
 		icono: texto('wav'),
 		url: 'https://huggingface.co',
@@ -240,6 +252,8 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		id: 'vocabulario-voz',
 		nombre: 'Vocabulario del modelo de voz (previsto)',
 		version: 'prevista (sin dependencia en el repo)',
+		autor: 'a definir',
+		licencia: 'según modelo',
 		estado: 'prevista',
 		icono: texto('vocabulario'),
 		url: 'https://huggingface.co',

@@ -33,11 +33,11 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'tabla',
 					id: 'contrato-api',
 					cabeza: ['Método', 'Ruta', 'Acceso', 'Éxito', 'Errores'],
-					leyenda: 'Contrato vigente de la API: 145 rutas (generado del registry del backend).',
+					leyenda: 'Contrato vigente de la API: 156 rutas (generado del registry del backend).',
 					rows: [
 						['GET', '/', 'Público', '200', '—'],
 						['HEAD', '/', 'Público', '200', '—'],
-						['POST', '/account-recovery', 'Público', '200', '429'],
+						['POST', '/account-recovery', 'Público', '200', '—'],
 						['POST', '/account-recovery/reset', 'Público', '200', '—'],
 						['GET', '/admin/auditoria', 'Admin', '200', '—'],
 						['GET', '/admin/moderacion', 'Admin', '200', '—'],
@@ -49,21 +49,26 @@ export const SECCION_ANEXOS: Seccion = {
 						['DELETE', '/admin/users/:id', 'Admin', '204', '—'],
 						['PATCH', '/admin/users/:id/restaurar', 'Admin', '200', '—'],
 						['PATCH', '/admin/users/:id/rol', 'Admin', '200', '—'],
+						['POST', '/auth/2fa/desafio', 'Público', '200', '400, 401'],
+						['POST', '/auth/2fa/disable', 'Sesión', '200', '401'],
+						['POST', '/auth/2fa/enable', 'Sesión', '200', '400'],
+						['GET', '/auth/2fa/estado', 'Sesión', '200', '—'],
+						['POST', '/auth/2fa/setup', 'Sesión', '200', '400'],
 						['POST', '/auth/login', 'Público', '200', '401, 403'],
 						['GET', '/auth/me', 'Sesión', '200', '—'],
 						['POST', '/auth/register', 'Público', '201', '—'],
 						['POST', '/auth/verify/email/confirm', 'Sesión', '200', '400'],
-						['POST', '/auth/verify/email/send', 'Sesión', '200', '429'],
+						['POST', '/auth/verify/email/send', 'Sesión', '200', '—'],
 						['POST', '/auth/verify/phone/confirm', 'Sesión', '200', '400'],
-						['POST', '/auth/verify/phone/send', 'Sesión', '200', '429'],
+						['POST', '/auth/verify/phone/send', 'Sesión', '200', '—'],
 						['GET', '/buscar/grupos', 'Público', '200', '—'],
 						['GET', '/buscar/personas', 'Público', '200', '—'],
 						['GET', '/canales', 'Público', '200', '—'],
 						['GET', '/compartir/postas/:id', 'Público', '200', '—'],
 						['GET', '/cuenta/atributos', 'Sesión', '200', '—'],
 						['PUT', '/cuenta/atributos', 'Sesión', '200', '—'],
-						['DELETE', '/cuenta/atributos/:clave', 'Sesión', '200', '—'],
 						['PUT', '/cuenta/atributos/:clave', 'Sesión', '200', '—'],
+						['DELETE', '/cuenta/atributos/:clave', 'Sesión', '200', '—'],
 						['PATCH', '/cuenta/atributos/:clave/visibilidad', 'Sesión', '200', '—'],
 						['GET', '/cuenta/bio', 'Sesión', '200', '—'],
 						['PATCH', '/cuenta/bio', 'Sesión', '200', '—'],
@@ -76,24 +81,24 @@ export const SECCION_ANEXOS: Seccion = {
 						['PATCH', '/cuenta/nombres', 'Sesión', '200', '—'],
 						['GET', '/cuenta/silenciados', 'Sesión', '200', '—'],
 						['GET', '/enlace/vista', 'Sesión', '200', '—'],
-						['GET', '/eventos', 'Sesión', '—', '101, 429'],
+						['GET', '/eventos', 'Sesión', '101', '429'],
 						['GET', '/feed', 'Público', '200', '—'],
 						['POST', '/grupos', 'Sesión', '201', '409'],
-						['GET', '/grupos/mios', 'Sesión', '200', '—'],
-						['DELETE', '/grupos/:slug', 'Sesión', '200', '—'],
 						['GET', '/grupos/:slug', 'Público', '200', '—'],
 						['PATCH', '/grupos/:slug', 'Sesión', '200', '—'],
+						['DELETE', '/grupos/:slug', 'Sesión', '200', '—'],
 						['POST', '/grupos/:slug/aceptar', 'Sesión', '200', '—'],
 						['POST', '/grupos/:slug/invitar', 'Sesión', '201', '—'],
 						['GET', '/grupos/:slug/membresia', 'Sesión', '200', '—'],
 						['GET', '/grupos/:slug/miembros', 'Sesión', '200', '—'],
-						['POST', '/grupos/:slug/miembros', 'Sesión', '200/201', '—'],
-						['DELETE', '/grupos/:slug/miembros/:username', 'Sesión', '200', '—'],
+						['POST', '/grupos/:slug/miembros', 'Sesión', '200, 201', '—'],
 						['PATCH', '/grupos/:slug/miembros/:username', 'Sesión', '200', '—'],
+						['DELETE', '/grupos/:slug/miembros/:username', 'Sesión', '200', '—'],
 						['POST', '/grupos/:slug/rechazar', 'Sesión', '200', '—'],
 						['DELETE', '/grupos/:slug/salir', 'Sesión', '200', '409'],
 						['POST', '/grupos/:slug/solicitar', 'Sesión', '201', '409'],
 						['POST', '/grupos/:slug/transferir', 'Sesión', '200', '—'],
+						['GET', '/grupos/mios', 'Sesión', '200', '—'],
 						['GET', '/lista', 'Público', '200', '503'],
 						['POST', '/logout', 'Público', '200', '—'],
 						['DELETE', '/me', 'Sesión', '200', '409'],
@@ -107,8 +112,8 @@ export const SECCION_ANEXOS: Seccion = {
 						['PATCH', '/me/password', 'Sesión', '200', '409'],
 						['PATCH', '/me/perfil', 'Sesión', '200', '—'],
 						['PATCH', '/me/phone', 'Sesión', '200', '409'],
-						['DELETE', '/me/sesiones', 'Sesión', '200', '—'],
 						['GET', '/me/sesiones', 'Sesión', '200', '—'],
+						['DELETE', '/me/sesiones', 'Sesión', '200', '—'],
 						['DELETE', '/me/sesiones/:familia', 'Sesión', '200', '—'],
 						['POST', '/me/telefono', 'Sesión', '200', '409'],
 						['POST', '/me/telefono/confirmar', 'Sesión', '200', '409'],
@@ -117,68 +122,74 @@ export const SECCION_ANEXOS: Seccion = {
 						['POST', '/medios', 'Sesión', '201', '400, 413'],
 						['GET', '/medios/:id', 'Público', '200', '—'],
 						['GET', '/mensajes', 'Sesión', '200', '—'],
+						['POST', '/mensajes/:conversacion/aceptar', 'Sesión', '200', '—'],
+						['POST', '/mensajes/:conversacion/rechazar', 'Sesión', '204', '—'],
+						['PATCH', '/mensajes/:id', 'Sesión', '200', '—'],
+						['DELETE', '/mensajes/:id', 'Sesión', '204', '—'],
+						['POST', '/mensajes/:id/reaccion', 'Sesión', '200, 201', '—'],
+						['DELETE', '/mensajes/:id/reaccion/:emoji', 'Sesión', '204', '—'],
+						['GET', '/mensajes/:id/reacciones', 'Público', '200', '—'],
 						['GET', '/mensajes/directos/:id', 'Sesión', '200', '—'],
 						['PATCH', '/mensajes/directos/:id/estado', 'Sesión', '200', '—'],
 						['POST', '/mensajes/directos/:id/leido', 'Sesión', '200', '—'],
 						['POST', '/mensajes/directos/:username', 'Sesión', '201', '—'],
-						['POST', '/mensajes/:conversacion/aceptar', 'Sesión', '200', '—'],
-						['POST', '/mensajes/:conversacion/rechazar', 'Sesión', '204', '—'],
-						['DELETE', '/mensajes/:id', 'Sesión', '204', '—'],
-						['PATCH', '/mensajes/:id', 'Sesión', '200', '—'],
-						['POST', '/mensajes/:id/reaccion', 'Sesión', '200/201', '—'],
-						['DELETE', '/mensajes/:id/reaccion/:emoji', 'Sesión', '204', '—'],
-						['GET', '/mensajes/:id/reacciones', 'Público', '200', '—'],
 						['GET', '/metricas', 'Público', '200', '—'],
 						['GET', '/normas', 'Público', '200', '—'],
 						['GET', '/notificaciones', 'Sesión', '200', '—'],
+						['PATCH', '/notificaciones/:id/leida', 'Sesión', '200', '—'],
 						['GET', '/notificaciones/contador', 'Sesión', '200', '—'],
 						['POST', '/notificaciones/leer-todas', 'Sesión', '200', '—'],
-						['PATCH', '/notificaciones/:id/leida', 'Sesión', '200', '—'],
 						['GET', '/plantillas/:canal', 'Público', '200', '—'],
 						['GET', '/postas', 'Público', '200', '—'],
 						['POST', '/postas', 'Sesión', '201', '—'],
-						['DELETE', '/postas/:id', 'Sesión', '200', '—'],
 						['GET', '/postas/:id', 'Público', '200', '—'],
 						['PATCH', '/postas/:id', 'Sesión', '200', '—'],
-						['POST', '/postas/:id/adherir', 'Sesión', '200/201', '—'],
+						['DELETE', '/postas/:id', 'Sesión', '200', '—'],
+						['POST', '/postas/:id/adherir', 'Sesión', '200, 201', '—'],
 						['DELETE', '/postas/:id/adherir/:tipo', 'Sesión', '204', '—'],
 						['POST', '/postas/:id/encuentro', 'Sesión', '201', '—'],
 						['GET', '/postas/:id/encuesta', 'Sesión', '200', '—'],
 						['POST', '/postas/:id/encuesta', 'Sesión', '200', '—'],
+						['POST', '/postas/:id/guardar', 'Sesión', '200, 201', '—'],
 						['DELETE', '/postas/:id/guardar', 'Sesión', '204', '—'],
-						['POST', '/postas/:id/guardar', 'Sesión', '200/201', '—'],
 						['GET', '/postas/:id/juicio', 'Público', '200', '—'],
 						['GET', '/postas/:id/mensajes', 'Público', '200', '—'],
 						['POST', '/postas/:id/mensajes', 'Sesión', '201', '—'],
-						['DELETE', '/postas/:id/mensajes/:mensajeId', 'Sesión', '204', '—'],
 						['PATCH', '/postas/:id/mensajes/:mensajeId', 'Sesión', '200', '—'],
-						['POST', '/postas/:id/reaccion', 'Sesión', '200/201', '—'],
+						['DELETE', '/postas/:id/mensajes/:mensajeId', 'Sesión', '204', '—'],
+						['POST', '/postas/:id/reaccion', 'Sesión', '200, 201', '—'],
 						['DELETE', '/postas/:id/reaccion/:emoji', 'Sesión', '204', '—'],
 						['GET', '/postas/:id/reacciones', 'Público', '200', '—'],
 						['PATCH', '/postas/:id/resolver', 'Sesión', '200', '—'],
 						['GET', '/postas/:id/seen', 'Sesión', '200', '—'],
-						['POST', '/postas/:id/seen', 'Sesión', '200/201', '—'],
+						['POST', '/postas/:id/seen', 'Sesión', '200, 201', '—'],
 						['GET', '/privacidad', 'Público', '200', '—'],
 						['POST', '/register', 'Público', '201', '—'],
-						['POST', '/reportes', 'Sesión', '200/201', '—'],
+						['POST', '/reportes', 'Sesión', '200, 201', '—'],
 						['GET', '/solicitudes', 'Sesión', '200', '—'],
 						['POST', '/solicitudes/:username/aceptar', 'Sesión', '200', '—'],
 						['POST', '/solicitudes/:username/rechazar', 'Sesión', '204', '—'],
 						['GET', '/suggestions/cuentas', 'Sesión', '200', '—'],
 						['GET', '/terminos', 'Público', '200', '—'],
+						['POST', '/usuarios/:username/amistad', 'Sesión', '200', '—'],
+						['DELETE', '/usuarios/:username/amistad', 'Sesión', '200', '—'],
 						['GET', '/usuarios/:username/atributos', 'Público', '200', '—'],
-						['DELETE', '/usuarios/:username/bloquear', 'Sesión', '204', '—'],
 						['POST', '/usuarios/:username/bloquear', 'Sesión', '200', '—'],
-						['DELETE', '/usuarios/:username/cercano', 'Sesión', '204', '—'],
+						['DELETE', '/usuarios/:username/bloquear', 'Sesión', '204', '—'],
 						['POST', '/usuarios/:username/cercano', 'Sesión', '200', '—'],
+						['DELETE', '/usuarios/:username/cercano', 'Sesión', '204', '—'],
 						['GET', '/usuarios/:username/contadores', 'Público', '200', '—'],
+						['POST', '/usuarios/:username/mejor', 'Sesión', '200', '—'],
+						['DELETE', '/usuarios/:username/mejor', 'Sesión', '200', '—'],
+						['POST', '/usuarios/:username/pareja', 'Sesión', '200', '—'],
+						['DELETE', '/usuarios/:username/pareja', 'Sesión', '200', '—'],
 						['GET', '/usuarios/:username/perfil', 'Público', '200', '—'],
 						['GET', '/usuarios/:username/seguidores', 'Público', '200', '—'],
 						['GET', '/usuarios/:username/seguidos', 'Público', '200', '—'],
+						['POST', '/usuarios/:username/seguir', 'Sesión', '200, 201', '—'],
 						['DELETE', '/usuarios/:username/seguir', 'Sesión', '204', '—'],
-						['POST', '/usuarios/:username/seguir', 'Sesión', '200/201', '—'],
-						['DELETE', '/usuarios/:username/silenciar', 'Sesión', '204', '—'],
 						['POST', '/usuarios/:username/silenciar', 'Sesión', '200', '—'],
+						['DELETE', '/usuarios/:username/silenciar', 'Sesión', '204', '—'],
 						['GET', '/usuarios/:username/vinculo', 'Público', '200', '—'],
 					]
 				},
@@ -204,31 +215,31 @@ export const SECCION_ANEXOS: Seccion = {
 					id: 'fig-der-identidad',
 					svg: 'der-identidad',
 					leyenda: 'DER — dominio identidad (users, tokens, grupos).',
-					fuente: 'Elaboración propia desde backend/src/schema.ts.'
+					fuente: 'Elaboración propia desde backend/src/schema/.'
 				},
 				{
 					tipo: 'figura',
 					id: 'fig-der-contenido',
 					svg: 'der-contenido',
 					leyenda:
-						'DER — dominio contenido (postas, categorías, zonas, interacciones, reportes, vistas).',
-					fuente: 'Elaboración propia desde backend/src/schema.ts.'
+						'DER — dominio contenido (postas, plantillas, interacciones, reportes, vistas).',
+					fuente: 'Elaboración propia desde backend/src/schema/.'
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'Veintisiete tablas en cuatro dominios. Identidad: roles, sexes, users (con borrado lógico), user_names (nombres por kind y posición), user_atributos (clave, valor, visible), tokens (tabla única de sesión, verificación y recupero: kind, token_hash, family_id, persistente, payload, intentos). Contenido: categorias (catálogo con slug único), plantillas (esquema de items por categoría), zones (polígono GeoJSON), postas (autor, categoría, grupo opcional, resolved/resolved_by, borrado lógico), posta_items, posta_mensajes, posta_interacciones (guardados, adhesiones y reacciones unificadas), posta_reportes, reportes, posta_vistas y medios. Social y grupos: grupos y grupo_miembros, vinculos, notificaciones, conversaciones con lecturas y estado. Soporte: user_ajustes, rate_contadores, idem_claves y auditoria. Sin tablas de borradores (posta_borradores, posta_borrador_mensajes) ni endpoints de borradores o voz. PK marcadas con * y FK con flecha, cardinalidad pata de gallo.'
+						'Treinta y tres tablas en cinco dominios. Identidad: roles, sexes, users (con borrado lógico), user_names (nombres por kind y posición), user_atributos (clave, valor, visible), tokens (tabla única de sesión, verificación y recupero: kind, token_hash, family_id, persistente, payload, intentos) y user_ajustes. Contenido: plantillas (esquema de items por canal, con canal único), postas (autor, canal, grupo opcional, regla de resolución, borrado lógico), posta_items (kind, data JSONB), mensajes (tabla única por contexto: posta, directo o grupo), mensaje_reacciones, posta_interacciones (guardados, adhesiones y reacciones unificadas), posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios. Social y grupos: grupos y grupo_miembros, vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion. Soporte: rate_contadores, idem_claves y auditoria. Sin tablas de borradores ni endpoints de borradores o voz. PK marcadas con * y FK con flecha, cardinalidad pata de gallo.'
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'Sin vistas, funciones ni triggers en el backend actual. Normalización: claves primarias UUID, foráneas explícitas, atributos atómicos (1FN), dependencia total de la clave (2FN) y sin dependencias transitivas (3FN); el catálogo y las zonas viven en tablas propias en vez de repetirse como texto.'
+						'Sin vistas, funciones ni triggers en el backend actual. Normalización: claves primarias UUID, foráneas explícitas, atributos atómicos (1FN), dependencia total de la clave (2FN) y sin dependencias transitivas (3FN); los seis canales viven en un contrato versionado y las plantillas en tabla propia en vez de repetirse como texto.'
 				},
 				{
 					tipo: 'figura',
 					id: 'fig-verificacion',
 					svg: 'verificacion',
-					leyenda: 'Verificación de zona: del click al veredicto.',
+					leyenda: 'Zona de mercado: país y provincia declarados, filtro sin acentos. Sin GPS ni IP por diseño.',
 					fuente: 'Elaboración propia.'
 				},
 				{
@@ -249,7 +260,7 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'codigo',
 					lenguaje: 'text',
 					texto:
-						'backend/src/\n  index.ts app.ts db.ts env.ts schema.ts\n  api/           endpoints por contrato (1 archivo por endpoint)\n  api/errors/    códigos SQLSTATE/Valibot + borde onError\n  api/middleware/ guards de acceso + validación por fuente\n  drizzle/         Migraciones SQL generadas (drizzle-kit generate)\nfrontend/src/\n  lib/core/         http + async (Resource/Action)\n  lib/domain/       tipos, límites y reglas\n  lib/features/     postas, carpeta\n  lib/design-system/ primitivas + Field + ConfirmHost\n  lib/stores/       theme, toast, session, categorias'
+						'backend/src/\n  index.ts app.ts db.ts env.ts\n  schema/         33 tablas (auth, posts, groups, social, moderation, system)\n  api/           endpoints por contrato (1 archivo por endpoint)\n  api/errors/    códigos SQLSTATE/Valibot + borde onError\n  api/middleware/ guards de acceso + validación por fuente\n  drizzle/         Migraciones SQL generadas (drizzle-kit generate)\nfrontend/src/\n  lib/core/         http + async (Resource/Action)\n  lib/domain/       tipos, límites y reglas\n  lib/features/     postas, carpeta\n  lib/design-system/ primitivas + Field + ConfirmHost\n  lib/stores/       theme, toast, session, canales'
 				}
 			]
 		},
@@ -262,12 +273,12 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'codigo',
 					lenguaje: 'bash',
 					texto:
-						'# Backend (requiere PostgreSQL en marcha)\ncp backend/.env.example backend/.env  # editar PG_URL\ncd backend && bun run db:migrate  # aplica drizzle/ (revisar qué pisa antes)\ncd backend && bun run dev  # escucha en 127.0.0.1:8081\n\n# Frontend\ncd frontend && bun install && bun run dev  # puerto 1420'
+						'# Backend (requiere PostgreSQL en marcha)\ncp backend/.env.example backend/.env  # editar PG_USER y PG_DB\ncd backend && bun run db:migrate  # aplica drizzle/ (revisar qué pisa antes)\ncd backend && bun run dev  # escucha en 127.0.0.1:8081\n\n# Frontend\ncd frontend && bun install && bun run dev  # puerto 1420'
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'Verificado al 19/09/2026: compilación y tests de ambos proyectos en verde. El arranque con base real requiere PostgreSQL en marcha.'
+						'Verificado al 09/10/2026: tipos y cliente regenerado en verde en ambos proyectos. El arranque con base real requiere PostgreSQL en marcha.'
 				}
 			]
 		},
@@ -279,19 +290,19 @@ export const SECCION_ANEXOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Capturas tomadas en entorno real con PostgreSQL + backend con seed (4 publicaciones) y frontend en tema claro a 1440 px, con datos no personales de prueba. Procedimiento: backend con seed, frontend con mock de API cuando el entorno no permite conexión directa, captura con Playwright.'
+						'Capturas tomadas en entorno real a 1440 px: PostgreSQL + backend con seed (14 publicaciones en los seis canales) y frontend dev con sesión de prueba (datos no personales). Procedimiento: bun scripts/capturas.ts (CDP contra headless-shell).'
 				},
 				{
 					tipo: 'captura',
 					id: 'fig-captura-cartelera-claro',
 					src: '/capturas/cartelera-claro.png',
-					leyenda: 'Cartelera con datos (claro) — 4 publicaciones y filtros por categoría.',
+					leyenda: 'Cartelera con datos (claro) — publicaciones y filtros por canal.',
 					fuente: 'Captura 1440 px, tema claro.'
 				},
 				{
 					tipo: 'captura',
 					id: 'fig-captura-formulario',
-					src: '/capturas/formulario-mapa.png',
+					src: '/capturas/formulario.png',
 					leyenda: 'Formulario de publicación.',
 					fuente: 'Captura 1440 px.'
 				},
@@ -320,7 +331,6 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'lista',
 					items: [
 						'Logos de tecnologías: Simple Icons, dominio público CC0; colores oficiales de cada marca.',
-						'Datos geográficos: límite del departamento Capital de OpenStreetMap, licencia ODbL (openstreetmap.org/copyright).',
 						'Logo UTN-FRT: marca de la Universidad Tecnológica Nacional, uso académico.',
 						'Tipografías Fraunces y Figtree: SIL Open Font License (Fontsource).'
 					]

@@ -92,7 +92,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 						['C13', 'Restricciones', 'Sección 6: 95\u00a0h, costo cero de licencias, stack fijo'],
 						['C14', 'Estimación de tiempos', 'Sección 7: PERT por etapas'],
 						['C15', 'Planning póker', 'Sección 7: historias de usuario con puntos'],
-						['C16', 'Métricas de software', 'Sección 7: puntos de función; sección 5: tests como métrica'],
+						['C16', 'Métricas de software', 'Sección 7: puntos de función; sección 5: verificación como métrica'],
 						['C17', 'Cronograma de hitos', 'Sección 7: cronograma y Gantt'],
 						['C18-19', 'Entregables e iteraciones', 'Secciones 5 y 7: iteraciones; Anexo H: tablero'],
 						['C20', 'Documentación', 'Esta carpeta, README y anexos'],
@@ -110,12 +110,12 @@ export const SECCION_METODOLOGIA: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: `La verificación corre en dos pipelines: backend (bun test + tsc --noEmit) y frontend (bun run verify = tests + check de tipos + lint + build). Al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests de frontend en ${METRICAS.testsFrontendArchivos} archivos (utilidades, dominio, cliente HTTP) y ${METRICAS.testsBackend} tests de backend, todos en verde.`
+					texto: `La verificación corre en dos carriles: backend (bun test + tsc --noEmit) y frontend (bun run verify = check de tipos + lint + build). Al ${METRICAS.fechaMedicion}: ${METRICAS.testsBackend} casos en 9 archivos del backend (precio, tiempo, tokens, visibilidad, enlaces, telemetría, idempotencia) y cero suites en el frontend, donde cada cambio se verifica contra la aplicación real con capturas leídas antes de cerrar.`
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'Qué se prueba: reglas puras (validación, mapeo de payloads, geometría), contratos del cliente HTTP con fetch mockeado y datos de la carpeta (ids únicos, numeración, íconos válidos). Qué no: flujos con base real (requieren PostgreSQL en marcha) ni capturas de pantalla automatizadas (Anexo E).'
+						'Qué se prueba: reglas puras del backend y datos de la carpeta (ids únicos, numeración, íconos válidos). Qué no: flujos con base real (requieren PostgreSQL en marcha) ni capturas automatizadas; las del Anexo F se toman a mano sobre el entorno real.'
 				}
 			]
 		}

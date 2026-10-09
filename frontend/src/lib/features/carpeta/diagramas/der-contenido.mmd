@@ -1,21 +1,21 @@
 erDiagram
-    categorias ||--o{ postas : "clasifica"
-    zones ||--o{ postas : "ubica"
+    plantillas ||--o{ postas : "valida por canal"
     users ||--o{ postas : "publica"
-    grupos ||--o{ postas : "publica"
+    grupos ||--o{ postas : "agrupa"
     postas ||--o{ posta_items : "contiene"
-    postas ||--o{ posta_mensajes : "conversa"
+    postas ||--o{ mensajes : "conversa"
     postas ||--o{ posta_interacciones : "guarda/adhiere"
     postas ||--o{ posta_reportes : "reporta"
     postas ||--o{ posta_vistas : "cuenta"
+    mensajes ||--o{ mensaje_reacciones : "reacciona"
 
     postas {
         uuid id PK
         uuid author_id FK
-        uuid categoria_id FK
-        string estado
+        string canal
+        string regla_resolucion
     }
-    categorias {
-        string slug PK
-        string icono
+    plantillas {
+        string canal UK
+        json esquema
     }

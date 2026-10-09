@@ -40,8 +40,13 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			</ul>
 		{:else if bloque.tipo === 'subtitulo'}<h4>{resolverTexto(bloque.texto)}</h4>
 		{:else if bloque.tipo === 'tabla'}
-			<table>
-				<caption>Tabla {numTabla(bloque.id)} — {bloque.leyenda}</caption>
+			{@const wide = bloque.orientation === 'landscape'}
+			{@const twin = (bloque.columns ?? 1) === 2}
+			{@const half = Math.ceil(bloque.rows.length / 2)}
+			{@const halves = twin ? [bloque.rows.slice(0, half), bloque.rows.slice(half)] : [bloque.rows]}
+			<div class="doc-tabla" class:doc-apaisada={wide} class:doc-columnas={twin}>
+				<p class="doc-tabla-leyenda">Tabla {numTabla(bloque.id)} — {bloque.leyenda}</p>
+				{#each halves as halfRows, mi (mi)}<table>
 				{#if bloque.cabeza.length}<colgroup
 						>{#each bloque.cabeza as _, j (j)}<col />{/each}</colgroup
 					>{/if}
@@ -55,8 +60,8 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 					></thead
 				>
 				<tbody
-					>{#each bloque.rows as fila, fi (fi)}<tr
-							>{#each fila as celda, ci2 (ci2)}<td
+					>{#each halfRows as halfRow, fi (fi)}<tr
+							>{#each halfRow as celda, ci2 (ci2)}<td
 									data-align={typeof celda === 'string' && /^\d/.test(celda) ? 'num' : 'text'}
 									>{#if typeof celda === 'string'}{celda}{:else}{#if celda.icono}<TechIcon
 												icono={celda.icono}
@@ -67,7 +72,8 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 								>{/each}</tr
 						>{/each}</tbody
 				>
-			</table>
+			</table>{/each}
+			</div>
 		{:else if bloque.tipo === 'figura'}<figure aria-labelledby="cap-{bloque.id}">
 				{@html FIGURAS[bloque.svg] ?? ''}
 				<figcaption id="cap-{bloque.id}">

@@ -1,5 +1,6 @@
 graph TD
-    A{Click mapa} --> B[GET /zona/verificar<br/>lat + lng]
-    B --> C{ray casting<br/>polígono OSM}
-    C -->|dentro| D[Dentro<br/>nombre de zona]
-    C -->|fuera| E[Fuera<br/>422]
+    A[Vendedora<br/>país + provincia] --> B[POST /postas<br/>items pais y provincia]
+    B --> C[lugar = provincia + país]
+    D[Comprador<br/>?lugar=tucuman] --> E[GET /feed<br/>canal mercado]
+    E --> F{ILIKE sin acentos<br/>lugar e items}
+    F --> G[coincide]

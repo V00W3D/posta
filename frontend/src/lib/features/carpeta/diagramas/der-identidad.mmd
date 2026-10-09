@@ -1,11 +1,10 @@
 erDiagram
-    users ||--o{ user_names : "tiene"
-    users ||--o{ tokens : "posee"
-    users ||--o{ parcelas : "ocupa"
-    grupos ||--o{ grupo_miembros : "integra"
-    grupos ||--o{ parcelas : "ocupa"
     roles ||--o{ users : "asigna"
     sexes ||--o{ users : "define"
+    users ||--o{ user_names : "tiene"
+    users ||--o{ tokens : "posee"
+    users ||--o{ user_atributos : "describe"
+    users ||--|| user_ajustes : "configura"
 
     users {
         uuid id PK
@@ -19,9 +18,9 @@ erDiagram
         string kind
         string token_hash UK
     }
-    parcelas {
+    user_names {
         uuid id PK
-        int x
-        int y
-        string ocupante_tipo
+        uuid user_id FK
+        string kind
+        string name
     }

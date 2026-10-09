@@ -3,18 +3,12 @@ graph TB
     Vecino[Vecino registrado<br/>publica y resuelve]
     Grupo[Grupo<br/>caja compartida]
     Admin[Administrador<br/>modera y cambia roles]
-    Ciudad[(Ciudad<br/>parcelas persistentes)]
     Posta[(Posta<br/>cartelera hiperlocal)]
-    OSM[(OpenStreetMap<br/>teselas y polígono)]
     Visitante --> Posta
     Vecino --> Posta
     Grupo --> Posta
-    Vecino --> Ciudad
-    Grupo --> Ciudad
     Admin -.-> Posta
-    Posta --> Ciudad
-    Posta --> OSM
     classDef actor fill:#ffffff,stroke:#17171a,stroke-width:1pt
     classDef sistema fill:#f5f1ea,stroke:#9c4a24,stroke-width:1pt
     class Visitante,Vecino,Grupo,Admin actor
-    class Posta,Ciudad sistema
+    class Posta sistema

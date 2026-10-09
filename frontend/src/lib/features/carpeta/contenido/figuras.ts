@@ -6,7 +6,8 @@
 import contexto from '$lib/assets/carpeta/diagramas/contexto.svg?raw';
 import contenedores from '$lib/assets/carpeta/diagramas/contenedores.svg?raw';
 import capas from '$lib/assets/carpeta/diagramas/capas.svg?raw';
-import usecase from '$lib/assets/carpeta/diagramas/usecase.svg?raw';
+import usecaseA from '$lib/assets/carpeta/diagramas/usecase-a.svg?raw';
+import usecaseB from '$lib/assets/carpeta/diagramas/usecase-b.svg?raw';
 import auth from '$lib/assets/carpeta/diagramas/auth.svg?raw';
 import publicar from '$lib/assets/carpeta/diagramas/publicar.svg?raw';
 import resolver from '$lib/assets/carpeta/diagramas/resolver.svg?raw';
@@ -22,7 +23,8 @@ export const FIGURAS: Record<string, string> = {
 	contexto,
 	contenedores,
 	capas,
-	usecase,
+	usecaseA,
+	usecaseB,
 	auth,
 	publicar,
 	resolver,
@@ -32,14 +34,11 @@ export const FIGURAS: Record<string, string> = {
 	'der-contenido': derContenido,
 	gantt,
 	pipeline,
-	// Compatibilidad con contenido viejo que aún usa 'der' y 'zona'
-	der: derIdentidad,
-	zona: verificacion
 };
 
 /**
  * FIGURAS es una lista cerrada de SVGs estáticos generados por el pipeline
- * `carpeta:diagramas` (Mermaid + D2, sin entrada externa ni de usuario):
+ * `carpeta:mmd` + `carpeta:svg` (Mermaid por CDN, sin entrada externa ni de usuario):
  * `{@html}` es seguro porque la fuente nunca es externa. Igual se verifica
  * en tests que ningún valor traiga `<script` ni atributos `on*`.
  */

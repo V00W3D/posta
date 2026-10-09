@@ -55,7 +55,7 @@ export const SECCION_ESTADO: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Criterios: estructura de la publicación (campos definidos vs. texto libre), alcance geográfico (barrio vs. global), verificación de ubicación (validada contra un catálogo o no), estado y vigencia (se sabe si sigue disponible), resolución (cierre explícito con responsable) y costo para el vecino. Cada celda se sostiene en la descripción anterior.'
+				'Criterios: estructura de la publicación (campos definidos vs. texto libre), alcance geográfico (barrio vs. global), verificación (identidad verificada y zona declarada o no), estado (se sabe si sigue disponible), resolución (cierre explícito con responsable) y costo para el vecino. Cada celda se sostiene en la descripción anterior.'
 		},
 		{
 			tipo: 'tabla',
@@ -75,7 +75,7 @@ export const SECCION_ESTADO: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'La celda de Posta se justifica por diseño, no por autoevaluación: la estructura la da el contrato de la API, la hiperlocalidad el catálogo de zonas, la verificación el punto-en-polígono contra ese catálogo, y el estado y la resolución el ciclo de vida con borrado lógico (ver secciones 4 y 10).'
+				'La celda de Posta se justifica por diseño, no por autoevaluación: la estructura la da el contrato de la API, la hiperlocalidad los seis canales fijos, la verificación la identidad (código por email o teléfono) más la zona declarada de lista curada, y el estado y la resolución el ciclo de vida con borrado lógico (ver secciones 4 y 10).'
 		}
 	]
 };

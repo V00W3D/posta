@@ -26,7 +26,7 @@ export const SECCION_RESULTADOS: Seccion = {
 				],
 				[
 					'OE-02 Ubicación verificada',
-					'GET /zona/verificar y GET /zonas; punto contra polígono y catálogo global',
+					'País y provincia en items con filtro ?lugar= (ILIKE sin acentos); sin GPS ni IP por diseño',
 					'Cumplido'
 				],
 				[

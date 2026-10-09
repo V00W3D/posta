@@ -18,7 +18,6 @@ export const SECCION_REFERENCIAS: Seccion = {
 				`Mercado Libre, Inc. (2026). About MELI: ecosistema de comercio en 18 países. https://investor.mercadolibre.com/about-meli. (Consulta: 19/09/2026).`,
 				`Meta. (2016). Introducing Marketplace: buy and sell with your local community (M. Ku). https://about.fb.com/news/2016/10/introducing-marketplace-buy-and-sell-with-your-local-community/. (Consulta: 19/09/2026).`,
 				`Nextdoor, Inc. (2026). About Nextdoor: red vecinal, 110M de vecinos. https://about.nextdoor.com. (Consulta: 19/09/2026).`,
-				`OpenStreetMap Contributors. (2026). Datos geográficos bajo licencia ODbL. https://www.openstreetmap.org/copyright. (Consulta: 19/09/2026).`,
 				`OWASP Foundation. (2026). Password Storage Cheat Sheet. https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Password_Storage_Cheat_Sheet.md. (Consulta: 19/09/2026).`,
 				`Politi, R. (2025). Gestión de Desarrollo de Software: clases 1 a 25 [Material de cátedra no publicado]. Universidad Tecnológica Nacional, Facultad Regional Tucumán.`,
 				`PostgreSQL Global Development Group. (2026). Documentación de PostgreSQL. https://www.postgresql.org/docs/. (Consulta: 19/09/2026).`,

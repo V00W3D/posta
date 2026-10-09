@@ -1,16 +1,14 @@
 graph TB
-    SPA[SPA SvelteKit<br/>cartelera, mapa, carpeta]
-    API[API Hono + Bun<br/>31 endpoints]
-    DB[(PostgreSQL<br/>17 tablas)]
-    OSM[Patio OSM<br/>teselas Leaflet]
+    SPA[SPA SvelteKit<br/>cartelera y carpeta]
+    API[API Hono + Bun<br/>156 rutas]
+    DB[(PostgreSQL<br/>33 tablas)]
     Instalable[[Empaquetado<br/>previsto]]
     Voz[[Transcripción local<br/>prevista]]
     SPA --> API
     API --> DB
-    SPA --> OSM
     SPA -.-> Instalable
     API -.-> Voz
     classDef real fill:#ffffff,stroke:#17171a,stroke-width:1pt
     classDef previsto fill:#ffffff,stroke:#55565c,stroke-width:1pt,stroke-dasharray:4
-    class SPA,API,DB,OSM real
+    class SPA,API,DB real
     class Instalable,Voz previsto

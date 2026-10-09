@@ -15,17 +15,17 @@ export const GLOSARIO: Termino[] = [
 	{
 		termino: 'Publicación',
 		definicion:
-			'Unidad de contenido del sistema: título, categoría, ubicación opcional, regla de resolución y ciclo de vida (activa, resuelta y dada de baja).'
+			'Unidad de contenido del sistema: título, canal, ubicación opcional, regla de resolución y ciclo de vida (activa, resuelta y dada de baja).'
 	},
 	{
 		termino: 'Cartelera hiperlocal verificada',
 		definicion:
-			'Única denominación del producto: el listado de publicaciones activas de una comunidad, donde cada ubicación publicada fue validada contra una zona del catálogo.'
+			'Única denominación del producto: el listado de publicaciones activas de una comunidad, donde el mercado declara zona aproximada (país y provincia) sin GPS ni IP.'
 	},
 	{
 		termino: 'Zone verificada',
 		definicion:
-			'Área geográfica publicada contra la que se valida la ubicación de una publicación. El piloto usa el límite del departamento Capital (relación OSM 3486117).'
+			'País y provincia declarados por quien publica en el canal mercado; solo sirven para filtrar, nunca como posición exacta.'
 	},
 	{
 		termino: 'Resolución',
