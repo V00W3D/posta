@@ -12,12 +12,15 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		Bell,
 		Bookmark,
 		MessagesSquare,
+		Moon,
 		Newspaper,
 		Plus,
 		Settings,
 		ShieldCheck,
+		Sun,
 		Users
 	} from '@lucide/svelte';
+import { initTheme, toggleTheme, isDark } from '$lib/stores/theme.svelte';
 	import { DESTINOS, destinoActivo, destinosVisibles, type Destino } from './destinos';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import SearchField from '$lib/design-system/primitives/SearchField.svelte';
@@ -50,6 +53,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	);
 	let routeKey = $derived(isFeed ? 'feed' : isMessages ? 'mensajes' : 'otra');
 	$effect(() => {
+		initTheme();
 		if (typeof document !== 'undefined') document.body.dataset.ruta = routeKey;
 	});
 	let destinos = $derived(
@@ -195,6 +199,14 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 				</div>
 			</div>
 			<div class="ml-auto flex shrink-0 items-center gap-2 sm:ml-0 lg:ml-auto">
+				<button
+					type="button"
+					onclick={toggleTheme}
+					aria-label={isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+					class="flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-700 hover:bg-ink-100"
+				>
+					{#if isDark()}<Sun size={20} strokeWidth={1.75} aria-hidden="true" />{:else}<Moon size={20} strokeWidth={1.75} aria-hidden="true" />{/if}
+				</button>
 				{#if session.isAuthenticated()}
 					<button
 						type="button"
@@ -208,17 +220,18 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 						aria-label={sinLeer > 0 ? `Avisos, ${sinLeer} sin leer` : 'Avisos'}
 						class="relative flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-700 hover:bg-ink-100"
 					>
-						<Bell size={20} strokeWidth={1.75} aria-hidden="true" />
+						<span class="relative inline-flex"><Bell size={20} strokeWidth={1.75} aria-hidden="true" />
 						{#if sinLeer > 0}
 							{#key sinLeer}
 							<span
 								aria-hidden="true"
-								class="dis07-rodillo absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-micro font-bold text-white"
+								class="dis07-rodillo absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-micro font-bold text-white"
 							>
 								{sinLeer > 9 ? '9+' : sinLeer}
 							</span>
 							{/key}
 						{/if}
+						</span>
 					</a>
 					<div class="relative" data-menu-cuenta>
 						<button

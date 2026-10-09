@@ -8,6 +8,7 @@
 	import Switch from '$lib/design-system/primitives/Switch.svelte';
 	import SettingsSection from '$lib/design-system/primitives/SettingsSection.svelte';
 	import { session } from '$lib/stores/session.svelte';
+	import { themeState, initTheme, setTheme } from '$lib/stores/theme.svelte';
 	import { worldApi } from '$lib/features/world';
 	import {
 		APPEARANCE_DEFAULT,
@@ -19,9 +20,6 @@
 		type CardDensity
 	} from '$lib/features/settings/apariencia';
 
-	type Tema = 'claro' | 'oscuro' | 'auto';
-
-	let tema = $state<Tema>('claro');
 	let reducir = $state(false);
 	let text = $state<CardText>(APPEARANCE_DEFAULT.text);
 	let density = $state<CardDensity>(APPEARANCE_DEFAULT.density);
@@ -34,8 +32,7 @@
 	$effect(() => {
 		if (!browser || listo) return;
 		listo = true;
-		const t = localStorage.getItem('posta-tema');
-		if (t === 'oscuro' || t === 'auto' || t === 'claro') tema = t;
+		initTheme();
 		reducir = localStorage.getItem('posta-movimiento') === 'reducido';
 		const local = readLocalAppearance();
 		text = local.text;
@@ -64,9 +61,8 @@
 
 	$effect(() => {
 		if (!browser || !listo) return;
-		localStorage.setItem('posta-tema', tema);
+		setTheme(themeState.current);
 		localStorage.setItem('posta-movimiento', reducir ? 'reducido' : 'completo');
-		document.documentElement.dataset.tema = tema;
 	});
 
 	// Cola en serie: los cambios rápidos (radios) se guardan en orden y el
@@ -111,9 +107,9 @@
 <SettingsSection titulo="Apariencia">
 	<fieldset class="mt-3 flex flex-col gap-2 text-body">
 		<legend class="font-bold">Tema</legend>
-		<label class="flex min-h-[44px] items-center gap-2"><input type="radio" name="tema" value="claro" bind:group={tema} />Claro</label>
-		<label class="flex min-h-[44px] items-center gap-2"><input type="radio" name="tema" value="oscuro" bind:group={tema} />Oscuro</label>
-		<label class="flex min-h-[44px] items-center gap-2"><input type="radio" name="tema" value="auto" bind:group={tema} />Automático</label>
+		<label class="flex min-h-[44px] items-center gap-2"><input type="radio" name="tema" value="claro" bind:group={themeState.current} />Claro</label>
+		<label class="flex min-h-[44px] items-center gap-2"><input type="radio" name="tema" value="oscuro" bind:group={themeState.current} />Oscuro</label>
+		<label class="flex min-h-[44px] items-center gap-2"><input type="radio" name="tema" value="auto" bind:group={themeState.current} />Automático</label>
 	</fieldset>
 	<fieldset class="mt-3 flex flex-col gap-2 text-body">
 		<legend class="font-bold">Tamaño de texto</legend>
