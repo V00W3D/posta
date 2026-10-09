@@ -44,6 +44,15 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 	const q = $derived(value.trim());
 	const hay = $derived(posts.length + people.length + groups.length > 0);
 
+	type Choice = { key: string; href: string };
+	const choices = $derived<Choice[]>([
+		...posts.map((p) => ({ key: `post-${p.id}`, href: `/feed?post=${p.id}` })),
+		...people.map((per) => ({ key: `person-${per.username}`, href: `/user/${per.username}` })),
+		...groups.map((g) => ({ key: `group-${g.slug}`, href: `/grupo/${g.slug}` }))
+	]);
+	let active = $state(-1);
+	const activeKey = $derived(active >= 0 && active < choices.length ? `${id}-op-${choices[active]?.key}` : null);
+
 	const runSearch = async (text: string): Promise<void> => {
 		if (text.length < 2) {
 			posts = [];
@@ -71,6 +80,7 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 
 	const alEscribir = (): void => {
 		oninput?.();
+		active = -1;
 		if (!dropdown) return;
 		if (timer) clearTimeout(timer);
 		const text = value.trim();
@@ -88,6 +98,7 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 
 	const ir = (href: string): void => {
 		abierto = false;
+		active = -1;
 		value = '';
 		posts = [];
 		people = [];
@@ -103,7 +114,20 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 	const alTecla = (e: KeyboardEvent): void => {
 		if (e.key === 'Escape' && abierto) {
 			abierto = false;
+			active = -1;
 			(e.target as HTMLInputElement).blur();
+			return;
+		}
+		if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && abierto && choices.length) {
+			e.preventDefault();
+			active = e.key === 'ArrowDown' ? (active + 1) % choices.length : (active - 1 + choices.length) % choices.length;
+			document.getElementById(`${id}-op-${choices[active]?.key}`)?.scrollIntoView({ block: 'nearest' });
+			return;
+		}
+		if (e.key === 'Enter' && active >= 0 && active < choices.length) {
+			e.preventDefault();
+			const href = choices[active]?.href;
+			if (href) ir(href);
 			return;
 		}
 		onkeydown?.(e);
@@ -126,6 +150,7 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 		role="combobox"
 		aria-expanded={dropdown && abierto}
 		aria-controls="{id}-resultados"
+		aria-activedescendant={activeKey ?? undefined}
 	/>
 	{#if dropdown && abierto && q.length >= 2}
 		<div
@@ -145,14 +170,16 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 							Publicaciones ({posts.length})
 						</summary>
 						<ul>
-							{#each posts as p (p.id)}
+							{#each posts as p, i (p.id)}
 								<li>
 									<button
 										type="button"
+										id="{id}-op-post-{p.id}"
 										role="option"
-										aria-selected="false"
+										aria-selected={active === i}
 										onclick={() => ir(`/feed?post=${p.id}`)}
 										class="block w-full truncate px-3 py-2 text-left text-body hover:bg-ink-100"
+										class:bg-ink-100={active === i}
 									>
 										{shortTitle(p.doc ?? [])} <span class="text-ink-500">· {p.author_username}</span>
 									</button>
@@ -167,13 +194,15 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 							Personas ({people.length})
 						</summary>
 						<ul>
-							{#each people as per (per.username)}
+							{#each people as per, j (per.username)}
 								<li>
 									<button
 										type="button"
+										id="{id}-op-person-{per.username}"
 										role="option"
-										aria-selected="false"
+										aria-selected={active === posts.length + j}
 										onclick={() => ir(`/user/${per.username}`)}
+										class:bg-ink-100={active === posts.length + j}
 										class="flex w-full items-center gap-2 px-3 py-2 text-left text-body hover:bg-ink-100"
 									>
 										<Avatar username={per.username} fotoUrl={per.foto_url} tamano={24} />
@@ -190,13 +219,15 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 							Grupos ({groups.length})
 						</summary>
 						<ul>
-							{#each groups as g (g.slug)}
+							{#each groups as g, k (g.slug)}
 								<li>
 									<button
 										type="button"
+										id="{id}-op-group-{g.slug}"
 										role="option"
-										aria-selected="false"
+										aria-selected={active === posts.length + people.length + k}
 										onclick={() => ir(`/grupo/${g.slug}`)}
+										class:bg-ink-100={active === posts.length + people.length + k}
 										class="block w-full truncate px-3 py-2 text-left text-body hover:bg-ink-100"
 									>
 										{g.nombre}
