@@ -184,19 +184,32 @@ const verifyDummy = async (plain: string): Promise<boolean> => {
 // solo comentario, acá no se borra nada).
 // MOD-02: suspendido con clave correcta recibe 403 {code:'suspendida',hasta}
 // con el motivo; con clave incorrecta ya salió 401 arriba (sin oráculo).
-// Suspendida y vencida (plazo pasado) entra igual que una cuenta normal.
-/** Símbolo exportado `openSession`. */
-export const openSession = async (
+// 2FA-01: credenciales verificadas sin abrir sesión (el login con TOTP
+// activo emite el desafío primero y la sesión recién al confirmar el código).
+/** Símbolo exportado `VerifiedAccount`. */
+export type VerifiedAccount = {
+	id: string;
+	username: string;
+	accountType: string;
+	rol: string;
+	vemail: string | null;
+	terminosVersion: string | null;
+	totpSecreto: string | null;
+	totpActivo: boolean;
+};
+
+/**
+ * Verifica identidad + clave con timing y cupos del login (restaura baja vigente).
+ * @throws HTTPException 401/429/403 con las mismas respuestas del login.
+ */
+export const checkCredentials = async (
 	identifier: string,
 	password: string,
-	userAgent: string,
-	ip: string,
-	remember = false
-): Promise<{ raw: string; userId: string; username: string; accountType: string; rol: string; persistente: boolean; restored: boolean; termsAccepted: boolean; terminosVersion: string; emailVerified: boolean }> => {
+	ip: string
+): Promise<{ found: VerifiedAccount; restored: boolean }> => {
 	const lookup = identifier.includes('@') ? identifier.trim().toLowerCase() : identifier.trim();
-	const ua = (userAgent ?? '').trim() || 'unknown';
 	const rows = await orm()
-		.select({ id: users.id, passHash: users.passHash, username: users.username, accountType: users.accountType, rol: roles.name, vemail: users.vemail, deleted: users.deleted, deletedAt: users.deletedAt, bajaMotivo: users.deactivationReason, terminosVersion: users.termsVersion, suspendidoHasta: users.suspendedUntil, suspensionMotivo: users.suspensionReason })
+		.select({ id: users.id, passHash: users.passHash, username: users.username, accountType: users.accountType, rol: roles.name, vemail: users.vemail, deleted: users.deleted, deletedAt: users.deletedAt, bajaMotivo: users.deactivationReason, terminosVersion: users.termsVersion, suspendidoHasta: users.suspendedUntil, suspensionMotivo: users.suspensionReason, totpSecreto: users.totpSecreto, totpActivo: users.totpActivo })
 		.from(users)
 		.innerJoin(roles, eq(roles.id, users.roleId))
 		.where(
@@ -256,6 +269,34 @@ export const openSession = async (
 		restored = true;
 		log.info(JSON.stringify({ evento: 'cuenta restaurada tras baja voluntaria', ...{ userId: found.id, ip } }));
 	}
+	return {
+		found: {
+			id: found.id,
+			username: found.username,
+			accountType: found.accountType,
+			rol: found.rol,
+			vemail: found.vemail,
+			terminosVersion: found.terminosVersion,
+			totpSecreto: found.totpSecreto,
+			totpActivo: found.totpActivo
+		},
+		restored
+	};
+};
+
+// Abre sesión única; con recordarme dura 30 días y la cookie es persistente,
+// sin él dura 24 horas y la cookie muere al cerrar el navegador.
+// AUTH-12 / MOD-02: ver checkCredentials (misma verificación y restauración).
+/** Símbolo exportado `openSession`. */
+export const openSession = async (
+	identifier: string,
+	password: string,
+	userAgent: string,
+	ip: string,
+	remember = false
+): Promise<{ raw: string; userId: string; username: string; accountType: string; rol: string; persistente: boolean; restored: boolean; termsAccepted: boolean; terminosVersion: string; emailVerified: boolean }> => {
+	const { found, restored } = await checkCredentials(identifier, password, ip);
+	const ua = (userAgent ?? '').trim() || 'unknown';
 	const issued = await emit({
 		userId: found.id,
 		kind: 'session',

@@ -50,7 +50,7 @@ export const createPostRow = async (
 	if (!hasContent(doc) && audioUrls(doc).length === 0)
 		throw new HTTPException(400, { message: 'Datos inválidos: doc: la publicación está vacía', cause: { field: 'doc' } });
 	const tag = raw.tag?.trim() || null;
-	const regla = raw.regla_resolucion?.trim() || 'expira';
+	const regla = raw.regla_resolucion?.trim() || (canal === 'mercado' ? 'claim' : 'expira');
 	if (!['consenso', 'claim', 'expira', 'fija'].includes(regla)) {
 		throw new HTTPException(400, {
 			message: 'Datos inválidos: ' + 'regla_resolucion: vale consenso, claim, expira o fija',

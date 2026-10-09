@@ -62,6 +62,7 @@ import { GetMembershipContract, getMembership } from './modules/groups/get-membe
 import { ListMyGroupsContract, listMyGroups } from './modules/groups/list-my-groups.ts';
 import { RegisterContract, register, RegisterWithSessionContract, registerWithSession } from './modules/auth/register.ts';
 import { LoginContract, login } from './modules/auth/login.ts';
+import { TwoFactorStatusContract, twoFactorStatus, SetupTwoFactorContract, setupTwoFactor, EnableTwoFactorContract, enableTwoFactor, DisableTwoFactorContract, disableTwoFactor, ConfirmChallengeContract, confirmChallenge } from './modules/auth/two-factor.ts';
 import { LogoutContract, logout, SessionMeContract, sessionMe } from './modules/auth/session.ts';
 import {
 	RequestEmailVerifyContract,
@@ -212,6 +213,11 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: RegisterContract, app: register },
 	{ contract: RegisterWithSessionContract, app: registerWithSession },
 	{ contract: LoginContract, app: login },
+	{ contract: TwoFactorStatusContract, app: twoFactorStatus },
+	{ contract: SetupTwoFactorContract, app: setupTwoFactor },
+	{ contract: EnableTwoFactorContract, app: enableTwoFactor },
+	{ contract: DisableTwoFactorContract, app: disableTwoFactor },
+	{ contract: ConfirmChallengeContract, app: confirmChallenge },
 	{ contract: LogoutContract, app: logout },
 	{ contract: SessionMeContract, app: sessionMe },
 	{ contract: RequestEmailVerifyContract, app: requestEmailVerify },

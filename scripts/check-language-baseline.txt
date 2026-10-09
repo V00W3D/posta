@@ -928,6 +928,7 @@ frontend/src/lib/features/posts/permisoEdicion.ts|grupo
 frontend/src/lib/features/posts/permisoEdicion.ts|puede
 frontend/src/lib/features/posts/post-note.ts|fecha
 frontend/src/lib/features/posts/post-note.ts|moneda
+frontend/src/lib/features/posts/receipt.ts|encuentro
 frontend/src/lib/features/posts/visibility.ts|Visibilidad
 frontend/src/lib/features/posts/visibility.ts|visibilidad
 frontend/src/lib/features/settings/AparienciaAjustes.svelte|Ajustes

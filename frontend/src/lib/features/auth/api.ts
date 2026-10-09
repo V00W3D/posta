@@ -38,8 +38,10 @@ export type LoginResult = {
 	tipo_cuenta: string;
 	rol: string;
 	restaurada?: boolean;
-	terminos_aceptados: boolean;
-	terminos_version: string;
+	terminos_aceptados?: boolean;
+	terminos_version?: string;
+	/** 2FA-01: presente cuando la clave es correcta pero falta el código TOTP. */
+	desafio?: string;
 }
 
 /** Respuesta de GET /auth/me: identidad completa de la sesión vigente. */
@@ -68,6 +70,29 @@ export const authApi = {
 
 	/** Cierra la sesión: revoca y limpia la cookie en el backend. */
 	logout: (): Promise<{ revoked: boolean }> => http.post<{ revoked: boolean }>(Rutas.Logout.path(), {})
+};
+
+/** Segundo factor TOTP (2FA-01): alta, activación, baja y desafío del login. */
+export const twoFactorApi = {
+	/** Genera el secreto (se muestra una sola vez para cargarlo en la app). */
+	setup: (): Promise<{ secreto: string; url: string }> =>
+		http.post<{ secreto: string; url: string }>(Rutas.SetupTwoFactor.path(), {}),
+
+	/** Activa el factor tras probar un código válido de la app. */
+	enable: (code: string): Promise<{ activo: boolean }> =>
+		http.post<{ activo: boolean }>(Rutas.EnableTwoFactor.path(), { codigo: code }),
+
+	/** Apaga el factor tras probar la clave (borra el secreto). */
+	disable: (password: string): Promise<{ activo: boolean }> =>
+		http.post<{ activo: boolean }>(Rutas.DisableTwoFactor.path(), { clave: password }),
+
+	/** Completa el login con desafío: verifica el código y abre la sesión. */
+	challenge: (challengeId: string, code: string, remember: boolean): Promise<LoginResult> =>
+		http.post<LoginResult>(Rutas.ConfirmChallenge.path(), { desafio: challengeId, codigo: code, recordarme: remember }),
+
+	/** Dice si el segundo factor está activo para la sesión vigente. */
+	status: (): Promise<{ activo: boolean }> =>
+		http.get<{ activo: boolean }>(Rutas.TwoFactorStatus.path())
 };
 
 /** Una familia session vigente agrupada (navegador/SO del user_agent, IP, último uso). */

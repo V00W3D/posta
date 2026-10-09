@@ -18,7 +18,7 @@ MAIN OPERATION: GET chat (50/200 mensajes); 404 honesto si no existe o no es pro
 	let peer = $state('');
 	let replies: MensajeDirecto[] = $state([]);
 	let status: 'cargando' | 'lista' | 'falta' | 'fallo' = $state('cargando');
-	const today = coverDate();
+	const today = coverDate(new Date());
 	const yo = session.getUserId();
 
 	onMount(async () => {

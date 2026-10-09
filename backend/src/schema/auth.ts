@@ -60,6 +60,9 @@ export const users = pgTable('users', {
 	// LEG-01: versión de legales aceptada + cuándo (null = debe aceptar).
 	termsVersion: text('terminos_version'),
 	termsAt: timestamp('terminos_at', { withTimezone: true }),
+	// 2FA-01: secreto TOTP (null = no configurado) + bandera de exigencia en login.
+	totpSecreto: text('totp_secreto'),
+	totpActivo: boolean('totp_activo').notNull().default(false),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
 }, (t) => [

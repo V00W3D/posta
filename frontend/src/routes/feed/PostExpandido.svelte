@@ -16,7 +16,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import { goto } from '$app/navigation';
 	import { createResource } from '$lib/core/async.svelte';
 	import { postsApi, responsesApi, reactionsApi, seenApi } from '$lib/features/posts/api';
-	import { createReactions, type Reactors } from '$lib/features/posts';
+	import { createReactions, type Reactors, resolveWithReceipt } from '$lib/features/posts';
 	import { watchSeen } from '$lib/features/posts/seenObserver';
 	import SeenViewers from '$lib/features/posts/SeenViewers.svelte';
 	import { VERB_LABELS, verboResolver, verbsForPost } from '$lib/domain/post';
@@ -218,7 +218,7 @@ import { AuthorCard } from '$lib/features/world';
 	const resolvePost = async () => {
 		if (!post) return;
 		try {
-			await postsApi.resolver(post.id);
+			await resolveWithReceipt(post);
 			toast.show('success', `${verboResolver(post.canal)} — listo`);
 			await detail.reload();
 			onChange?.();
@@ -316,6 +316,8 @@ import { AuthorCard } from '$lib/features/world';
 						onReport={() => reportRef?.abrir()}
 						onEdit={() => void goto(`/postas/${post.id}/editar`)}
 						onDelete={() => void deletePost()}
+						onResolve={isMine && !post.resolved ? () => void resolvePost() : undefined}
+						resolveLabel={verboResolver(post.canal)}
 						onAuthor={() => (cardOpen = true)}
 						{reactionCounts}
 						{reactionMine}

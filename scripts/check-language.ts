@@ -24,6 +24,10 @@ export const WIRE_FIELDS = new Set([
   "ayuda", "fecha",
   "pais", "provincia",
   "solicitada_por_mi",
+  "desafio", "codigo", "secreto", "totpsecreto", "recordarme",
+  "persistente", "terminos_aceptados", "terminos_version", "terminosversion",
+  "email_verificado",
+  "canal", "resolver", "crear",
 ]);
 
 // Identificadores de la lista «Se mantienen» del 97: nunca son violación.

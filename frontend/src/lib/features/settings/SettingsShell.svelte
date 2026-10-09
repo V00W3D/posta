@@ -13,6 +13,7 @@
 	import PrivacidadAjustes from '$lib/features/settings/PrivacySettings.svelte';
 	import AvisosAjustes from '$lib/features/settings/NotificationsSettings.svelte';
 	import SeguridadResumen from '$lib/features/settings/SeguridadResumen.svelte';
+	import TwoFactor from '$lib/features/settings/TwoFactor.svelte';
 	import AparienciaAjustes from '$lib/features/settings/AparienciaAjustes.svelte';
 	import ExportarDatos from '$lib/features/settings/ExportarDatos.svelte';
 	import BlockList from '$lib/features/settings/BlockList.svelte';
@@ -143,6 +144,7 @@
 					<MyData open={datosAbiertos} onclose={() => (datosAbiertos = false)} onguardado={() => (datosAbiertos = false)} />
 				{:else if seccion === 'seguridad'}
 					<SeguridadResumen />
+					<TwoFactor />
 				{:else if seccion === 'privacidad'}
 					<PrivacidadAjustes />
 				{:else if seccion === 'avisos'}

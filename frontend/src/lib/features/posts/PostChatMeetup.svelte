@@ -21,6 +21,7 @@ import { shortTitle } from '$lib/contracts/doc';
 		type PostMessage
 	} from '$lib/domain/post';
 	import { hasMinDateTime } from '$lib/utils/format';
+	import { resolveWithReceipt } from '$lib/features/posts/receipt';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
@@ -138,8 +139,9 @@ import { shortTitle } from '$lib/contracts/doc';
 		cerrando = true;
 		errorCierre = '';
 		try {
-			await postsApi.resolver(post.id);
+			const receipt = await resolveWithReceipt(post);
 			detecciones = detecciones.filter((d) => d.accion !== 'proponer_cierre');
+			if (receipt) onmensaje(receipt, detecciones);
 			onchange?.();
 		} catch (e) {
 			errorCierre = e instanceof Error ? e.message : caida('cerrar');

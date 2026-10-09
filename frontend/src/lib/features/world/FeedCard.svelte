@@ -10,7 +10,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	 * @description Adaptador fino: estado y acciones del feed sobre `Posta`.
 	 */
 	import { goto } from '$app/navigation';
-	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen, createReactions, type Reactors } from '$lib/features/posts';
+	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen, createReactions, type Reactors, resolveWithReceipt } from '$lib/features/posts';
 		import { cardDate } from '$lib/utils/format';
 	import { saveScroll } from '$lib/utils/scroll';
 	import { shareUrl } from '$lib/features/posts';
@@ -169,7 +169,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	// Propósito: resolver es idempotente; ante éxito avisa al padre.
 	const resolvePost = async () => {
 		try {
-			await postsApi.resolver(post.id);
+			await resolveWithReceipt(post);
 			toast.show('success', 'PublicaciÃ³n resuelta');
 			onresolver?.();
 		} catch (e) {

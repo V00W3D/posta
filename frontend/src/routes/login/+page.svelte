@@ -8,7 +8,7 @@
 	 */
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { authApi } from '$lib/features/auth/api';
+	import { authApi, twoFactorApi, type LoginResult } from '$lib/features/auth/api';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -40,6 +40,9 @@
 	let segundosRestantes = $state(0);
 	let suspendidaHasta = $state<string | null>(null);
 	let temporizador: ReturnType<typeof setInterval> | null = null;
+	/** 2FA-01: desafío pendiente cuando la clave es correcta pero falta el código. */
+	let desafio = $state<string | null>(null);
+	let code = $state('');
 
 	/** Navegación auth + Bloq Mayús + shake (banner y botón quedan acá). */
 	const auth = crearAuthPage('/login');
@@ -82,6 +85,51 @@
 		};
 	});
 
+	/** Sesión ya abierta (directa o tras el código 2fa): identidad, legales y salida. */
+	const afterSession = async (r: LoginResult): Promise<void> => {
+		const me = await authApi.me();
+		session.login({ id: me.user_id, username: me.username, tipo_cuenta: me.tipo_cuenta, rol: me.rol, email_verificado: me.email_verificado ?? false, terminos_aceptados: r.terminos_aceptados ?? me.terminos_aceptados });
+		// LEG-01: versión nueva sin aceptar → a /terminos a aceptar antes de seguir.
+		if (!(r.terminos_aceptados ?? me.terminos_aceptados)) {
+			toast.show('error', ERROR_LOGIN_TERMS);
+			await goto(`/terminos?pendiente=1&redirect=${encodeURIComponent(destinoSeguro(redirect))}`);
+			return;
+		}
+		toast.show('success', r.restaurada ? '¡Bienvenido de vuelta! Tu cuenta se restauró.' : `Hola, ${r.username ?? me.username}`);
+		await goto(destinoSeguro(redirect));
+	}
+
+	/** 2FA-01: completa el login con desafío enviando el código TOTP. */
+	const confirmCode = async (event: SubmitEvent) => {
+		event.preventDefault();
+		if (!desafio || !/^\d{6}$/.test(code.trim())) {
+			error = 'Escribí el código de 6 dígitos de tu app autenticadora.';
+			status = 'credenciales';
+			return;
+		}
+		loading = true;
+		error = '';
+		try {
+			const r = await twoFactorApi.challenge(desafio, code.trim(), recordar);
+			desafio = null;
+			await afterSession(r);
+		} catch (e) {
+			if (esApiError(e) && e.status === 429) {
+				status = 'limite';
+				error = ERROR_LOGIN_LIMITE;
+				arrancarCuentaRegresiva();
+			} else {
+				desafio = null;
+				status = 'credenciales';
+				error = 'Código incorrecto o vencido. Ingresá de nuevo.';
+			}
+			toast.show('error', error);
+			auth.agitar();
+		} finally {
+			loading = false;
+		}
+	}
+
 	// Propósito: valida, abre la sesión por cookie, completa la identidad
 	// con /auth/me y vuelve al destino interno (?redirect=) o a /feed.
 	// Falla con banner + shake y toast si el backend rechaza las credenciales.
@@ -97,16 +145,12 @@
 		status = 'idle';
 		try {
 			const r = await authApi.login(identidad.trim(), password.trim(), recordar);
-			const me = await authApi.me();
-			session.login({ id: r.user_id, username: me.username, tipo_cuenta: me.tipo_cuenta, rol: me.rol, email_verificado: me.email_verificado ?? false, terminos_aceptados: r.terminos_aceptados });
-			// LEG-01: versión nueva sin aceptar → a /terminos a aceptar antes de seguir.
-			if (!r.terminos_aceptados) {
-				toast.show('error', ERROR_LOGIN_TERMS);
-				await goto(`/terminos?pendiente=1&redirect=${encodeURIComponent(destinoSeguro(redirect))}`);
+			if (r.desafio) {
+				desafio = r.desafio;
+				code = '';
 				return;
 			}
-			toast.show('success', r.restaurada ? '¡Bienvenido de vuelta! Tu cuenta se restauró.' : `Hola, ${r.username}`);
-			await goto(destinoSeguro(redirect));
+			await afterSession(r);
 		} catch (e) {
 			if (esApiError(e) && e.status === 429) {
 				status = 'limite';
@@ -163,6 +207,33 @@
 				</p>
 				<p class="mt-1"><a href="/normas.pdf" class="underline hover:text-brand">Cómo apelar</a></p>
 			</div>
+		{:else if desafio !== null}
+			<form onsubmit={confirmCode} class="mt-4 space-y-4" class:animate-shake={auth.getSacudir()}>
+				<p class="text-caption text-ink-600">Tu cuenta pide segundo factor. Abrí tu app autenticadora y escribí el código de 6 dígitos.</p>
+				<Input
+					label="Código de verificación"
+					bind:value={code}
+					name="code"
+					placeholder="123456"
+					required
+					autofocus
+					autocomplete="one-time-code"
+					inputmode="numeric"
+					maxlength={6}
+					onfocus={limpiarError}
+				/>
+				{#if status === 'credenciales' && error}
+					<p role="alert" class="border border-danger bg-danger-soft px-3 py-2 text-caption text-danger">
+						{error}
+					</p>
+				{/if}
+				<Button variant="brand" size="md" type="submit" loading={loading} disabled={loading} class="min-h-[44px] w-full">
+					{loading ? 'Verificando…' : 'Verificar'}
+				</Button>
+				<Button variant="ghost" size="md" type="button" onclick={() => { desafio = null; code = ''; }} class="min-h-[44px] w-full">
+					Volver
+				</Button>
+			</form>
 		{:else}
 			<form onsubmit={entrar} class="mt-4 space-y-4" class:animate-shake={auth.getSacudir()}>
 				<Input

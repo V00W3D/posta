@@ -20,7 +20,7 @@ MAIN OPERATION: GET detalle + lista de mensajes; 404 honesto si no existe.
 	let post: Post | null = $state(null);
 	let replies: PostMessage[] = $state([]);
 	let status: 'cargando' | 'lista' | 'falta' | 'fallo' = $state('cargando');
-	const today = coverDate();
+	const today = coverDate(new Date());
 
 	const priceOf = (items: PostItem[] | undefined): string | null => {
 		if (!items?.length) return null;

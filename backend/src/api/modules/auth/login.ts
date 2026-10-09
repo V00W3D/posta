@@ -8,7 +8,8 @@ import * as v from 'valibot';
 import { ACCOUNT_LIMITS } from '../../../contracts/index.ts';
 import { enforceOrigin, setSessionCookie, ipOf } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
-import { openSession } from './session-svc.ts';
+import { openSession, checkCredentials } from './session-svc.ts';
+import { createChallenge } from './two-factor.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
 import type { Context } from 'hono';
 import type { Contract } from '../../contract.ts';
@@ -40,9 +41,13 @@ export const LoginContract = {
 	idempotent: false, // replay skips Set-Cookie/clear: auth must rerun
 	guards: [enforceOrigin, limit('login')],
 	I: [{ from: 'body', schema: LoginInput }],
-	O: v.looseObject({ user_id: v.string(), username: v.string() }),
+	O: v.looseObject({
+		user_id: v.optional(v.string()),
+		username: v.optional(v.string()),
+		desafio: v.optional(v.string())
+	}),
 	outcomes: {
-		200: 'Sesión abierta',
+		200: 'Sesión abierta (o desafío 2fa si hay `desafio`)',
 		401: 'Credenciales inválidas',
 		403: 'Suspendida'
 	},
@@ -63,6 +68,11 @@ export const LoginContract = {
  */
 export const runLogin = async (ctx: Ctx, c: Context): Promise<Record<string, unknown>> => {
 	const body = ctx.body as { identifier: string; password: string; recordarme?: boolean };
+	// 2FA-01: con TOTP activo la clave correcta no abre sesión: emite el
+	// desafío y el cliente completa con el código en /auth/2fa/desafio.
+	const pre = await checkCredentials(body.identifier, body.password, ipOf(c));
+	if (pre.found.totpActivo)
+		return { desafio: createChallenge(pre.found.id), ...(pre.restored ? { restaurada: true } : {}) };
 	const out = await openSession(
 		body.identifier,
 		body.password,
