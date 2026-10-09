@@ -256,8 +256,9 @@ import { shortTitle } from '$lib/contracts/doc';
 
 <svelte:head><title>Feed — Posta</title></svelte:head>
 
-<!-- Feed centrado en el viewport: compensa el riel de 72px (la mitad a cada lado) -->
-<div class="mx-auto w-full max-w-feed px-3 pb-16 sm:-translate-x-9 lg:pb-8">
+<!-- Feed centrado en su área (sin translate: rompería el muelle fijo de filtros,
+	 que necesita viewport como referencia para pegarse a la pared). -->
+<div class="mx-auto w-full max-w-feed px-3 pb-16 lg:pb-8">
 	<!-- AI · AC · AD -->
 	<div data-cabecera-contenido class="pt-4">
 		<h1 class="sr-only">Feed</h1>
