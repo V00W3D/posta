@@ -37,7 +37,7 @@ export const ReadMediaContract = {
  * Ready Hono app answering GET /media/:id.
  * Mount it with `app.route('/', readMedia)`.
  */
-export const readMedia = defineEndpoint(ReadMediaContract, async (ctx) => {
+export const readMedia = defineEndpoint(ReadMediaContract, async (ctx, raw) => {
 	const id = String(ctx.params['id']);
 	const mini = (ctx.query as Record<string, unknown>)['t'] === 'mini';
 	// Missing row and missing file answer the same 404: no oracle on existence.
@@ -78,13 +78,29 @@ export const readMedia = defineEndpoint(ReadMediaContract, async (ctx) => {
 		if (!found) throw new HTTPException(404);
 		data = data!;
 	}
-	return {
-		status: 200,
-		body: data,
-		headers: {
-			'Content-Type': mime,
-			'Cache-Control': 'public, max-age=31536000, immutable',
-			'Access-Control-Allow-Origin': '*'
-		}
+	// Rango para audio/video: los navegadores piden `bytes=` al hacer seek.
+	// Sin 206 el player carga igual (archivos chicos), pero no puede saltar.
+	const range = (raw as { req: { header: (k: string) => string | undefined } }).req.header('range')?.match(/^bytes=(\d*)-(\d*)$/);
+	const base = {
+		'Content-Type': mime,
+		'Cache-Control': 'public, max-age=31536000, immutable',
+		'Access-Control-Allow-Origin': '*',
+		'Access-Control-Expose-Headers': 'Content-Range, Accept-Ranges',
+		'Accept-Ranges': 'bytes'
 	};
+	if (range && (range[1] !== '' || range[2] !== '')) {
+		const start = range[1] === '' ? Math.max(0, data.length - Number(range[2])) : Number(range[1]);
+		const end = range[2] === '' ? data.length - 1 : Math.min(Number(range[2]), data.length - 1);
+		if (Number.isSafeInteger(start) && Number.isSafeInteger(end) && start <= end && start < data.length)
+			return {
+				status: 206,
+				body: data.slice(start, end + 1),
+				headers: {
+					...base,
+					'Content-Range': `bytes ${start}-${end}/${data.length}`,
+					'Content-Length': String(end - start + 1)
+				}
+			};
+	}
+	return { status: 200, body: data, headers: base };
 });
