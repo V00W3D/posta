@@ -73,6 +73,10 @@ export const iconFor = (type: string): string => {
 		case 'invitacion_grupo':
 		case 'solicitud_grupo':
 			return 'users';
+		case 'amistad':
+		case 'mejor':
+		case 'pareja':
+			return 'heart';
 		case 'moderacion':
 			return 'shield-alert';
 		default:

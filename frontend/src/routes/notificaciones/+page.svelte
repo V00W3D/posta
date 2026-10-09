@@ -37,6 +37,7 @@
 		'badge-check': 'BadgeCheck',
 		users: 'Users',
 		'shield-alert': 'ShieldAlert',
+		heart: 'Heart',
 		bell: 'Bell'
 	};
 
@@ -59,7 +60,6 @@
 		void goto(`/notificaciones${qs ? `?${qs}` : ''}`, { replaceState: true, noScroll: true, keepFocus: true });
 	};
 	let nuevos = $state(0);
-	let referencia = $state(0);
 	let items = $state<Notificacion[]>([]);
 	let hayMas = $state(false);
 	let loadingMore = $state(false);
@@ -101,7 +101,6 @@
 		await recurso.load();
 		items = recurso.getData() ?? [];
 		hayMas = items.length >= PAGE;
-		referencia = items.length;
 		nuevos = 0;
 	}
 
@@ -112,7 +111,6 @@
 			const pagina = await notificacionesApi.listar(PAGE, items.length);
 			items = [...items, ...pagina];
 			hayMas = pagina.length >= PAGE;
-			referencia = items.length;
 		} catch {
 			toast.show('error', caida('cargar más avisos'));
 		} finally {
@@ -169,9 +167,9 @@
 			case 'solicitud_aceptada':
 				return `${actor} aceptó tu solicitud`;
 			case 'adhesion':
-				return `${actor} se sumó a tu posta`;
+				return `${actor} se sumó a tu publicación`;
 			case 'mensaje_posta':
-				return `${actor} comentó en tu posta`;
+				return `${actor} comentó en tu publicación`;
 			case 'mensaje_directo':
 				return `${actor} te escribió`;
 			case 'resuelta':
@@ -180,10 +178,16 @@
 				return `${actor} te invitó a un grupo`;
 			case 'solicitud_grupo':
 				return `${actor} quiere unirse a tu grupo`;
+			case 'amistad':
+				return `${actor} quiere ser tu amigo`;
+			case 'mejor':
+				return `${actor} quiere ser tu mejor amigo`;
+			case 'pareja':
+				return `${actor} quiere ser tu pareja`;
 			case 'moderacion':
 				return 'Hay una novedad de moderación';
 			default:
-				return `${actor} · ${n.tipo}`;
+				return 'Tenés un aviso nuevo';
 		}
 	}
 
@@ -287,7 +291,7 @@
 				</button>
 			</div>
 		{:else}
-			<p class="mt-6 text-center text-caption text-ink-600">No hay más avisos ({referencia} cargados)</p>
+			<p class="mt-6 text-center text-caption text-ink-600">No hay más avisos.</p>
 		{/if}
 	</EstadoVista>
 </main>

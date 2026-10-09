@@ -177,9 +177,9 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			<a
 				href="/feed"
 				aria-label="Posta, inicio"
-				class="flex h-14 w-[72px] shrink-0 items-center justify-center text-ink-900"
+				class="flex h-14 w-11 shrink-0 items-center justify-center text-ink-900"
 			>
-				<Logo variant="full" height={24} />
+				<Logo variant="full" height={40} />
 			</a>
 			<div class="hidden flex-1 justify-center sm:flex lg:absolute lg:top-1/2 lg:left-1/2 lg:w-full lg:max-w-form-lg lg:-translate-x-1/2 lg:-translate-y-1/2">
 				<div class="relative w-full max-w-form-lg xl:max-w-reading">

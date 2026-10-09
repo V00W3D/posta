@@ -53,7 +53,9 @@
 <div class="mx-auto flex max-w-3xl flex-col gap-3 px-2 pt-2 sm:px-4">
 	<div class="flex items-center justify-between">
 		<h1 class="text-title font-bold">GRUPOS</h1>
-		<Button onclick={() => void goto('/grupos/nuevo')}><Icon name="Plus" /> Crear grupo</Button>
+		{#if loading || error || groups.length > 0}
+			<Button onclick={() => void goto('/grupos/nuevo')}><Icon name="Plus" /> Crear grupo</Button>
+		{/if}
 	</div>
 	<ViewState
 		cargando={loading}
