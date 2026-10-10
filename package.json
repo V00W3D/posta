@@ -19,10 +19,10 @@
 		"typecheck": "bun --filter 'posta-backend' typecheck && bun --filter 'frontend' check && bun --filter 'posta-cli' typecheck",
 		"lint": "bun --filter 'frontend' lint",
 		"verify": "bun install && bun run typecheck",
-		"docs:code": "bun scripts/check-jsdoc.ts",
+		"docs:code": "bun scripts/check.ts jsdoc",
 		"quality:duplication": "bunx jscpd backend/src frontend/src",
 		"quality:unused": "bunx knip",
-		"quality:imports": "bun scripts/check-modularity.ts",
+		"quality:imports": "bun scripts/check.ts modularidad",
 		"ci": "bun install && sh scripts/ci-paralelo.sh"
 	},
 	"devDependencies": {
