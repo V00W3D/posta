@@ -12,7 +12,7 @@ import { notifications } from '../../schema/social.ts';
 import { tokens, users } from '../../schema/auth.ts';
 import { cleanTokens as cleanTokensBase } from '../modules/auth/session.ts';
 import { cleanAudit as cleanAuditBase } from '../modules/admin/moderation.ts';
-import { MEDIA_DIR } from '../modules/media/common.ts';
+import { MEDIA_DIR } from '../modules/media/files.ts';
 import { log } from '../../api/telemetry.ts';
 
 type T = Omit<Db, 'transaction'> | Db;

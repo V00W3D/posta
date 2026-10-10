@@ -14,7 +14,7 @@ import { enforceOrigin, optionalUser, requireSession } from '../../middleware/au
 import { defineEndpoint } from '../../mount.ts';
 import { profileVisibleTo } from '../../visibility.ts';
 import { fetchSettings } from '../auth/privacy.ts';
-import { markMediaUsage } from '../media/common.ts';
+import { markMediaUsage } from '../media/files.ts';
 import { blockedBetween } from '../social/blocks.ts';
 import { countNetwork } from '../social/network.ts';
 import { field400, saveAttribute, visibleAttributesByUser } from './attributes.ts';

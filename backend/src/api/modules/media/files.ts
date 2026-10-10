@@ -1,18 +1,24 @@
 // TYPE: Functional
-// ROLE: Servicio de media: valida firma, reencoda a WebP sin EXIF y guarda en disco.
-// RESPONSIBILITY: Convertir un upload en dos WebP (256 + 1280) con dedup por hash.
-// MAIN OPERATION: procesarMedio(bytes, ownerId) valida, reencoda, deduplica y persiste.
-import { createHash } from 'node:crypto';
+// ROLE: Media files: validates, reencodes and serves uploads.
+// RESPONSIBILITY: Upload service, multipart endpoint and public bytes.
+// DEFINES: ver marcadores por bloque.
+import { orm } from '../../../db.ts';
+import { env } from '../../../env.ts';
+import { media } from '../../../schema/posts.ts';
+import { Contract } from '../../contract.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { limit } from '../../middleware/limits.ts';
+import { defineEndpoint } from '../../mount.ts';
+import { and, eq } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
-import { and, eq } from 'drizzle-orm';
-import { orm } from '../../../db.ts';
-import { media } from '../../../schema/posts.ts';
-import { env } from '../../../env.ts';
+import * as v from 'valibot';
 
+// ── common.ts:  Servicio de media: valida firma, reencoda a WebP sin EXIF y guarda en disco. ──
 /**
  * Límite de subida de medios (5 MB).
  */
@@ -234,3 +240,139 @@ export const ownMediaId = (url: string): string | null => {
 	const id = parts[1]!;
 	return UUID_RE.test(id) ? id : null;
 }
+
+// ── upload-media.ts:  Endpoint POST /media (multipart upload, session quota). ──
+/**
+ * The contract removes all doubt: session write with upload quota, multipart
+ * form with an `archivo` File, 201 with urls on success. Size and kind fail
+ * in the service with 413/400 (they need judgment, not declaration).
+ */
+/** Símbolo exportado `UploadMediaContract`. */
+export const UploadMediaContract = {
+	path: '/medios',
+	method: 'POST',
+	summary: 'Upload an image, PDF or audio file (multipart) as the session author.',
+	tags: ['media'],
+	guards: [enforceOrigin, requireSession, limit('subir')],
+	I: [{ from: 'form', schema: v.looseObject({ archivo: v.unknown() }) }],
+	O: v.object({ id: v.string(), url: v.string(), url_mini: v.string() }),
+	outcomes: {
+		201: 'Subido',
+		400: 'Archivo inválido',
+		413: 'Supera los 5 MB',
+	},
+	examples: [
+		{
+			title: 'foto subida',
+			sends: '(multipart con campo archivo)',
+			answers: { id: '0f3b2a1e-...', url: '/medios/0f3b2a1e-...', url_mini: '/medios/0f3b2a1e-...?t=mini' },
+		}
+	]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering POST /media.
+ * Mount it with `app.route('/', uploadMedia)`.
+ */
+export const uploadMedia = defineEndpoint(UploadMediaContract, async (ctx) => {
+	// Session guard ran before: without a caller this line never executes.
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	// Presence and kind are manual: a missing field is 400, an oversized or
+	// corrupt file is decided by the service (413/400 with motive).
+	const archivo = ctx.form['archivo'];
+	if (!(archivo instanceof File)) throw new HTTPException(400, { message: 'Datos inválidos: archivo requerido' });
+	const buf = new Uint8Array(await archivo.arrayBuffer());
+	const m = await processMedia(buf, ctx.user.userId);
+	return { status: 201, body: { id: m.id, url: m.url, url_mini: m.url_mini } };
+});
+
+// ── read-media.ts:  Endpoint GET /media/:id (public bytes with open CORS). ──
+/**
+ * The contract removes all doubt: public read, uuid param (malformed is 404
+ * without oracle), optional mini size, raw bytes or 404 without oracle.
+ */
+export const ReadMediaContract = {
+	path: '/medios/:id',
+	method: 'GET',
+	summary: 'Read a stored image (normal or mini).',
+	tags: ['media'],
+	guards: [],
+	I: [
+		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
+		{ from: 'query', schema: v.object({ t: v.optional(v.picklist(['mini'])) }) }
+	],
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'foto normal', answers: '(bytes webp)' }]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering GET /media/:id.
+ * Mount it with `app.route('/', readMedia)`.
+ */
+export const readMedia = defineEndpoint(ReadMediaContract, async (ctx, raw) => {
+	const id = String(ctx.params['id']);
+	const mini = (ctx.query as Record<string, unknown>)['t'] === 'mini';
+	// Missing row and missing file answer the same 404: no oracle on existence.
+	const rows = await orm().select().from(media).where(eq(media.id, id)).limit(1);
+	if (!rows[0]) throw new HTTPException(404);
+	const RAWS: Record<string, string> = { pdf: 'application/pdf', mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav' };
+	let data: Uint8Array;
+	let mime = 'image/webp';
+	try {
+		data = new Uint8Array(await readFile(path.join(MEDIA_DIR, mini ? `${id}.mini.webp` : `${id}.webp`)));
+	} catch {
+		// La mini de un PDF es su portada; si existe se sirve acá.
+		if (mini) try {
+			data = new Uint8Array(await readFile(path.join(MEDIA_DIR, `${id}.thumb.webp`)));
+			return {
+				status: 200,
+				body: data,
+				headers: {
+					'Content-Type': 'image/webp',
+					'Cache-Control': 'public, max-age=31536000, immutable',
+					'Access-Control-Allow-Origin': '*'
+				}
+			};
+		} catch {
+			// Sin portada: sigue el archivo original abajo.
+		}
+		let found = false;
+		for (const [ext, type] of Object.entries(RAWS)) {
+			try {
+				data = new Uint8Array(await readFile(path.join(MEDIA_DIR, `${id}.${ext}`)));
+				mime = type;
+				found = true;
+				break;
+			} catch {
+				continue;
+			}
+		}
+		if (!found) throw new HTTPException(404);
+		data = data!;
+	}
+	// Rango para audio/video: los navegadores piden `bytes=` al hacer seek.
+	// Sin 206 el player carga igual (archivos chicos), pero no puede saltar.
+	const range = (raw as { req: { header: (k: string) => string | undefined } }).req.header('range')?.match(/^bytes=(\d*)-(\d*)$/);
+	const base = {
+		'Content-Type': mime,
+		'Cache-Control': 'public, max-age=31536000, immutable',
+		'Access-Control-Allow-Origin': '*',
+		'Access-Control-Expose-Headers': 'Content-Range, Accept-Ranges',
+		'Accept-Ranges': 'bytes'
+	};
+	if (range && (range[1] !== '' || range[2] !== '')) {
+		const start = range[1] === '' ? Math.max(0, data.length - Number(range[2])) : Number(range[1]);
+		const end = range[2] === '' ? data.length - 1 : Math.min(Number(range[2]), data.length - 1);
+		if (Number.isSafeInteger(start) && Number.isSafeInteger(end) && start <= end && start < data.length)
+			return {
+				status: 206,
+				body: data.slice(start, end + 1),
+				headers: {
+					...base,
+					'Content-Range': `bytes ${start}-${end}/${data.length}`,
+					'Content-Length': String(end - start + 1)
+				}
+			};
+	}
+	return { status: 200, body: data, headers: base };
+});

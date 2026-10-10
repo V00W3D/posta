@@ -21,7 +21,7 @@ import { isGroupPost } from '../../visibility.ts';
 import { fetchSettings } from '../auth/privacy.ts';
 import { groupIdBySlug } from '../groups/boards.ts';
 import { canActAs } from '../groups/members.ts';
-import { markMediaUsage, ownMediaId } from '../media/common.ts';
+import { markMediaUsage, ownMediaId } from '../media/files.ts';
 import { activePostById, itemsOf, postDetailById, postJson } from './reading.ts';
 import { requireAuthorOrGroupRole } from './base.ts';
 import { normalizeStyle } from './base.ts';
