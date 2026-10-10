@@ -10,8 +10,8 @@ import { orm, type Db } from '../../db.ts';
 import { media, posts } from '../../schema/posts.ts';
 import { notifications } from '../../schema/social.ts';
 import { tokens, users } from '../../schema/auth.ts';
-import { cleanTokens as cleanTokensBase } from '../modules/auth/tokens.ts';
-import { cleanAudit as cleanAuditBase } from '../modules/admin/audit.ts';
+import { cleanTokens as cleanTokensBase } from '../modules/auth/session.ts';
+import { cleanAudit as cleanAuditBase } from '../modules/admin/moderation.ts';
 import { MEDIA_DIR } from '../modules/media/common.ts';
 import { log } from '../../api/telemetry.ts';
 

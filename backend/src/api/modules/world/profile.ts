@@ -13,7 +13,7 @@ import { Contract } from '../../contract.ts';
 import { enforceOrigin, optionalUser, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { profileVisibleTo } from '../../visibility.ts';
-import { fetchSettings } from '../auth/settings.ts';
+import { fetchSettings } from '../auth/privacy.ts';
 import { markMediaUsage } from '../media/common.ts';
 import { blockedBetween } from '../social/blocks.ts';
 import { countNetwork } from '../social/network.ts';

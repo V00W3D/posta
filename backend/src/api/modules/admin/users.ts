@@ -1,16 +1,21 @@
 // TYPE: Functional
-// ROLE: Administración de usuarios (lista, rol, baja, restaura).
-// RESPONSIBILITY: Operar usuarios sin nada de HTTP.
-// MAIN OPERATION: listUsersAdmin, updateUserRole, deactivateUser, restoreDeletedUser.
-
-import { and, desc, eq, sql } from 'drizzle-orm';
-import { HTTPException } from 'hono/http-exception';
-import * as v from 'valibot';
+// ROLE: User admin: list, role, delete and restore.
+// RESPONSIBILITY: User service, list, role change, delete and restore.
+// DEFINES: ver marcadores por bloque.
+import { ROLE, SEARCH_LIMITS } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
 import { roles, users } from '../../../schema/auth.ts';
-import { ROLE } from '../../../contracts/index.ts';
-import { revokeUser } from '../auth/tokens.ts';
+import { Contract, OffsetPage } from '../../contract.ts';
+import { enforceOrigin, ipOf, requireRole } from '../../middleware/auth.ts';
+import { Ctx, defineEndpoint } from '../../mount.ts';
+import { revokeUser } from '../auth/session.ts';
+import { audit } from './moderation.ts';
+import { and, desc, eq, sql } from 'drizzle-orm';
+import { Context } from 'hono';
+import { HTTPException } from 'hono/http-exception';
+import * as v from 'valibot';
 
+// ── users-admin.ts:  Administración de usuarios (lista, rol, baja, restaura). ──
 /** Entrada para cambiar el rol de un usuario (`admin` o `user`). */
 export const ChangeRoleInput = v.object({
 	role: v.pipe(v.string(), v.minLength(1, 'el rol es obligatorio'))
@@ -199,3 +204,165 @@ export const restoreDeletedUser = async (id: string): Promise<Record<string, unk
 		.limit(1);
 	return rows[0] as Record<string, unknown>;
 }
+
+// ── list-users.ts:  Endpoint GET /admin/users (paginated user list with filters, admin only). ──
+const ListUsersQuery = v.object({
+	q: v.optional(v.pipe(v.string(), v.maxLength(SEARCH_LIMITS.qAdmin.max, 'la búsqueda es muy larga')), undefined),
+	rol: v.optional(v.picklist(['admin', 'user'], 'rol vale admin o user'), undefined),
+	estado: v.optional(v.picklist(['activo', 'baja'], 'estado vale activo o baja'), undefined),
+	tipo: v.optional(v.picklist(['persona', 'empresa'], 'tipo vale persona o empresa'), undefined)
+});
+
+/**
+ * The contract removes all doubt: admin-only read, offset page from the
+ * admin caps (def 20, max 100), filters validated with field, answers the
+ * row array with X-Total-Count/X-Has-More headers.
+ */
+/** Símbolo exportado `ListUsersContract`. */
+export const ListUsersContract = {
+	path: '/admin/users',
+	method: 'GET',
+	summary: 'List users with search and filters (admin).',
+	tags: ['admin'],
+	guards: [requireRole('admin')],
+	page: { kind: 'offset', def: 20, max: 100 },
+	I: [{ from: 'query', schema: ListUsersQuery }],
+	O: v.array(v.unknown()),
+	outcomes: {
+		200: 'OK',
+	},
+	examples: [{ title: 'usuarios', answers: [{ id: '0f3b2a1e-...' }] }]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering GET /admin/users.
+ * Mount it with `app.route('/', listUsers)`.
+ */
+export const listUsers = defineEndpoint(ListUsersContract, async (ctx, c) => {
+	// Admin guard ran before: without an admin this line never executes.
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	const page = ctx.page as OffsetPage;
+	const { filas: rows, total } = await listUsersAdmin(page.limit, page.offset, {
+		q: ctx.query['q'] as string | undefined,
+		rol: ctx.query['rol'] as 'admin' | 'user' | undefined,
+		estado: ctx.query['estado'] as 'activo' | 'baja' | undefined,
+		tipo: ctx.query['tipo'] as 'persona' | 'empresa' | undefined
+	});
+	// Same headers the legacy paginado() set: total plus whether more remains.
+	c.header('X-Total-Count', String(total));
+	c.header('X-Has-More', String(page.offset + page.limit < Number(total)));
+	return rows;
+});
+
+// ── change-user-role.ts:  Endpoint PATCH /admin/users/:id/rol (change role, admin only). ──
+const UserIdParams = v.object({ id: v.pipe(v.string(), v.uuid()) });
+
+/**
+ * The contract removes all doubt: admin-only write (origin + role),
+ * uuid param (malformed → 404 without oracle), body validated with field.
+ */
+export const ChangeUserRoleContract = {
+	path: '/admin/users/:id/rol',
+	method: 'PATCH',
+	summary: 'Change a user role (admin).',
+	tags: ['admin'],
+	guards: [enforceOrigin, requireRole('admin')],
+	I: [
+		{ from: 'params', schema: UserIdParams },
+		{ from: 'body', schema: ChangeRoleInput }
+	],
+	O: v.unknown(),
+	outcomes: {
+		200: 'Rol cambiado',
+	},
+	examples: [{ title: 'hace admin', sends: { role: 'admin' }, answers: { id: '0f3b2a1e-...' } }]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering PATCH /admin/users/:id/rol.
+ * Mount it with `app.route('/', changeUserRole)`.
+ */
+export const changeUserRole = defineEndpoint(ChangeUserRoleContract, async (ctx, c) => {
+	// Admin guard ran before: without an admin this line never executes.
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	const id = String(ctx.params['id']);
+	const body = ctx.body as { role: string };
+	const row = await updateUserRole(id, body.role, ctx.user.userId);
+	// La auditoría es registro, no parte de la respuesta: ya quedó el cambio.
+	await audit(ctx.user.userId, 'rol_cambiado', { tipo: 'usuario', id }, { role: body.role }, ipOf(c));
+	return row;
+});
+
+// ── delete-user.ts:  Endpoint DELETE /admin/users/:id (logical delete, admin only). ──
+
+
+/**
+ * The contract removes all doubt: admin-only write, uuid param
+ * (malformed → 404 without oracle), 204 with no body on success.
+ */
+export const DeleteUserContract = {
+	path: '/admin/users/:id',
+	method: 'DELETE',
+	summary: 'Delete a user (logical, admin).',
+	tags: ['admin'],
+	guards: [enforceOrigin, requireRole('admin')],
+	I: [{ from: 'params', schema: UserIdParams }],
+	O: v.unknown(),
+	outcomes: {
+		204: 'Dado de baja',
+	},
+	examples: [{ title: 'baja', answers: null }]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering DELETE /admin/users/:id.
+ * Mount it with `app.route('/', deleteUser)`.
+ */
+export const deleteUser = defineEndpoint(DeleteUserContract, async (ctx, c) => {
+	// Admin guard ran before: without an admin this line never executes.
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	const id = String(ctx.params['id']);
+	await deactivateUser(id);
+	await audit(ctx.user.userId, 'usuario_baja', { tipo: 'usuario', id }, null, ipOf(c));
+	return { status: 204 };
+});
+
+// ── restore-user.ts:  Endpoints PATCH + POST /admin/users/:id/restaurar (undo logical delete, admin only). ──
+
+
+/**
+ * The contract removes all doubt: admin-only write, uuid param
+ * (malformed → 404 without oracle), answers the restored row.
+ */
+export const RestoreUserContract = {
+	path: '/admin/users/:id/restaurar',
+	method: 'PATCH',
+	summary: 'Restore a deleted user (admin).',
+	tags: ['admin'],
+	guards: [enforceOrigin, requireRole('admin')],
+	I: [{ from: 'params', schema: UserIdParams }],
+	O: v.unknown(),
+	outcomes: {
+		200: 'Restaurado',
+	},
+	examples: [{ title: 'restaura', answers: { id: '0f3b2a1e-...' } }]
+} satisfies Contract;
+
+
+/**
+ * Restore helper: the service reverts the delete, the audit logs who did it.
+ * Shared by both verbs so the two paths can never drift apart.
+ */
+const restore = async (ctx: Ctx, c: Context) => {
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	const id = String(ctx.params['id']);
+	const row = await restoreDeletedUser(id);
+	await audit(ctx.user.userId, 'usuario_restaurado', { tipo: 'usuario', id }, null, ipOf(c));
+	return row;
+};
+
+/**
+ * Ready Hono app answering PATCH /admin/users/:id/restaurar.
+ * Mount it with `app.route('/', restoreUser)`.
+ */
+export const restoreUser = defineEndpoint(RestoreUserContract, restore);

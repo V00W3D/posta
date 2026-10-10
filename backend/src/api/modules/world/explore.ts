@@ -10,7 +10,7 @@ import { groups } from '../../../schema/groups.ts';
 import { Contract, OffsetPage } from '../../contract.ts';
 import { optionalUser } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { fetchSettingsFor } from '../auth/settings.ts';
+import { fetchSettingsFor } from '../auth/privacy.ts';
 import { searchPosts } from '../posts/reading.ts';
 import { and, eq, or, sql } from 'drizzle-orm';
 import * as v from 'valibot';

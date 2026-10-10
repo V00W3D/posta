@@ -9,7 +9,7 @@ import { Hono, type Context } from 'hono';
 import { upgradeWebSocket } from 'hono/bun';
 import type { WSContext } from 'hono/ws';
 import { requireSession, userOf } from '../../middleware/auth.ts';
-import { validInFamily } from '../auth/tokens.ts';
+import { validInFamily } from '../auth/session.ts';
 import { missedSince, subscribe } from '../../../api/modules/events/hub.ts';
 import type { Contract } from '../../contract.ts';
 

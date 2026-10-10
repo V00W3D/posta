@@ -60,9 +60,9 @@ import { TransferGroupContract, transferGroup } from './modules/groups/boards.ts
 import { ListMembersContract, listMembers } from './modules/groups/members.ts';
 import { GetMembershipContract, getMembership } from './modules/groups/members.ts';
 import { ListMyGroupsContract, listMyGroups } from './modules/groups/boards.ts';
-import { RegisterContract, register, RegisterWithSessionContract, registerWithSession } from './modules/auth/register.ts';
-import { LoginContract, login } from './modules/auth/login.ts';
-import { TwoFactorStatusContract, twoFactorStatus, SetupTwoFactorContract, setupTwoFactor, EnableTwoFactorContract, enableTwoFactor, DisableTwoFactorContract, disableTwoFactor, ConfirmChallengeContract, confirmChallenge } from './modules/auth/two-factor.ts';
+import { RegisterContract, register, RegisterWithSessionContract, registerWithSession } from './modules/auth/session.ts';
+import { LoginContract, login } from './modules/auth/session.ts';
+import { TwoFactorStatusContract, twoFactorStatus, SetupTwoFactorContract, setupTwoFactor, EnableTwoFactorContract, enableTwoFactor, DisableTwoFactorContract, disableTwoFactor, ConfirmChallengeContract, confirmChallenge } from './modules/auth/account.ts';
 import { LogoutContract, logout, SessionMeContract, sessionMe } from './modules/auth/session.ts';
 import {
 	RequestEmailVerifyContract,
@@ -73,12 +73,12 @@ import {
 	confirmEmailVerify,
 	ConfirmPhoneVerifyContract,
 	confirmPhoneVerify
-} from './modules/auth/verify.ts';
-import { RequestAccountRecoveryContract, requestAccountRecovery, ResetAccountRecoveryContract, resetAccountRecovery } from './modules/auth/recovery.ts';
-import { ListSessionsContract, listSessions, CloseSessionContract, closeSession, CloseOtherSessionsContract, closeOtherSessions } from './modules/auth/sessions.ts';
-import { ChangePasswordContract, RequestEmailChangeContract, ConfirmEmailChangeContract, ChangePhoneContract, RequestPhoneChangeContract, ConfirmPhoneChangeContract, SelfDeleteContract } from './modules/auth/account-schemas.ts';
+} from './modules/auth/account.ts';
+import { RequestAccountRecoveryContract, requestAccountRecovery, ResetAccountRecoveryContract, resetAccountRecovery } from './modules/auth/account.ts';
+import { ListSessionsContract, listSessions, CloseSessionContract, closeSession, CloseOtherSessionsContract, closeOtherSessions } from './modules/auth/privacy.ts';
+import { ChangePasswordContract, RequestEmailChangeContract, ConfirmEmailChangeContract, ChangePhoneContract, RequestPhoneChangeContract, ConfirmPhoneChangeContract, SelfDeleteContract } from './modules/auth/account.ts';
 import { changePassword, requestEmailChange, confirmEmailChange, changePhone, requestPhoneChange, confirmPhoneChange, ContactInfoContract, contactInfo, selfDelete } from './modules/auth/account.ts';
-import { UpdateProfileContract, updateProfile } from './modules/auth/profile.ts';
+import { UpdateProfileContract, updateProfile } from './modules/auth/privacy.ts';
 import {
 	ReadSettingsContract,
 	readSettings,
@@ -150,16 +150,16 @@ import { GetRootContract, getRoot } from './modules/health/get-root.ts';
 import { HeadRootContract, headRoot } from './modules/health/head-root.ts';
 import { GetReadinessContract, getReadiness } from './modules/health/get-readiness.ts';
 import { GetMetricsContract, getMetrics } from './modules/health/get-metrics.ts';
-import { ListUsersContract, listUsers } from './modules/admin/list-users.ts';
-import { ChangeUserRoleContract, changeUserRole } from './modules/admin/change-user-role.ts';
-import { DeleteUserContract, deleteUser } from './modules/admin/delete-user.ts';
-import { RestoreUserContract, restoreUser } from './modules/admin/restore-user.ts';
-import { ListReportsContract, listReports } from './modules/admin/list-reports.ts';
-import { UpdateReportContract, updateReport } from './modules/admin/resolve-report.ts';
-import { ListQueueContract, listQueue } from './modules/admin/list-queue.ts';
-import { ModerateActContract, moderateAct } from './modules/admin/resolve-report.ts';
-import { LiftSuspensionContract, liftSuspension } from './modules/admin/lift-suspension.ts';
-import { ListAuditContract, listAudit } from './modules/admin/list-audit.ts';
+import { ListUsersContract, listUsers } from './modules/admin/users.ts';
+import { ChangeUserRoleContract, changeUserRole } from './modules/admin/users.ts';
+import { DeleteUserContract, deleteUser } from './modules/admin/users.ts';
+import { RestoreUserContract, restoreUser } from './modules/admin/users.ts';
+import { ListReportsContract, listReports } from './modules/admin/moderation.ts';
+import { UpdateReportContract, updateReport } from './modules/admin/moderation.ts';
+import { ListQueueContract, listQueue } from './modules/admin/moderation.ts';
+import { ModerateActContract, moderateAct } from './modules/admin/moderation.ts';
+import { LiftSuspensionContract, liftSuspension } from './modules/admin/moderation.ts';
+import { ListAuditContract, listAudit } from './modules/admin/moderation.ts';
 
 /** Every migrated endpoint: its contract (for docs) and its app (for mount). */
 export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [

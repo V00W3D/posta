@@ -18,7 +18,7 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { isGroupPost } from '../../visibility.ts';
-import { fetchSettings } from '../auth/settings.ts';
+import { fetchSettings } from '../auth/privacy.ts';
 import { groupIdBySlug } from '../groups/boards.ts';
 import { canActAs } from '../groups/members.ts';
 import { markMediaUsage, ownMediaId } from '../media/common.ts';

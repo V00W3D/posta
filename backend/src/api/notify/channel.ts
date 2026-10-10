@@ -8,7 +8,7 @@
 // completar SMTP_URL/SMTP_DESDE/SMS_URL/SMS_DESDE por entorno (ver .env.example).
 
 import { log } from '../../api/telemetry.ts';
-import { mask } from '../modules/auth/tokens.ts';
+import { mask } from '../modules/auth/session.ts';
 import { PLANTILLAS, renderPlantilla, type PlantillaKey, type PlantillaDatos } from './templates.ts';
 
 /** Pedido de envío: to + template con sus data. */

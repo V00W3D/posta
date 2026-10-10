@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { SINGLE_USE, MAX_CODE_ATTEMPTS, type TokenKind } from '../src/api/modules/auth/tokens.ts';
+import { SINGLE_USE, MAX_CODE_ATTEMPTS, type TokenKind } from '../src/api/modules/auth/session.ts';
 import { TOKEN_KIND } from '../src/contracts/enums.ts';
-import { VERIFY_SECS } from '../src/api/modules/auth/verify.ts';
-import { RECOVERY_SECS } from '../src/api/modules/auth/recovery.ts';
-import { EMAIL_CHANGE_SECS, PHONE_CHANGE_SECS } from '../src/api/modules/auth/account-svc.ts';
-import { DAY_SECS } from '../src/api/modules/auth/export-data.ts';
+import { VERIFY_SECS } from '../src/api/modules/auth/account.ts';
+import { RECOVERY_SECS } from '../src/api/modules/auth/account.ts';
+import { EMAIL_CHANGE_SECS, PHONE_CHANGE_SECS } from '../src/api/modules/auth/account.ts';
+import { DAY_SECS } from '../src/api/modules/auth/privacy.ts';
 
 // F3/H3: matriz kind → ttl + un solo uso. Emisor y consumidor van en comentarios
 // (hechos estáticos del grafo: searchCode para códigos, searchLong para largos).
