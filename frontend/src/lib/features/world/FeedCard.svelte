@@ -170,7 +170,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	const resolvePost = async () => {
 		try {
 			await resolveWithReceipt(post);
-			toast.show('success', 'PublicaciÃ³n resuelta');
+			toast.show('success', 'Publicación resuelta');
 			onresolver?.();
 		} catch (e) {
 			toast.error(e, 'resolver');
@@ -210,7 +210,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		isDeleting = true;
 		try {
 			await postsApi.borrar(post.id);
-			toast.show('success', 'PublicaciÃ³n borrada');
+			toast.show('success', 'Publicación borrada');
 			onresolver?.();
 		} catch (e) {
 			isDeleting = false;
@@ -329,7 +329,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	bind:open={reportModal}
 	objectType="posta"
 	objectId={post.id}
-	titulo="Reportar publicaciÃ³n"
+	titulo="Reportar publicación"
 />
 <CompartirModal
 	bind:open={shareOpen}

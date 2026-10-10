@@ -18,7 +18,7 @@ export const SECCION_RESUMEN: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Posta es una red social web de publicaciones estructuradas. Cada publicación (posta) se arma como un documento de bloques, pertenece a uno de seis canales fijos (global, mercado, eventos, ayuda, alertas y sistema), tiene la audiencia que elige su autor y un ciclo de vida con resolución. Las personas se relacionan mediante un grafo de seguimiento, cercanos y vínculos bilaterales; conversan en comentarios, grupos y mensajes directos con solicitud previa; y cuentan con moderación auditada y con Laya, un juez local que clasifica publicaciones y conversaciones sin intervenir en ellas.'
+				'Posta es una red social de código abierto. Cada publicación (posta) se arma como un documento de bloques, pertenece a uno de seis canales fijos (global, mercado, eventos, ayuda, alertas y sistema), tiene la audiencia que elige su autor y un ciclo de vida con resolución. Las personas se relacionan mediante un grafo de seguimiento, cercanos y vínculos bilaterales; conversan en comentarios, grupos y mensajes directos con solicitud previa; y cuentan con moderación auditada y con Laya, un juez local que clasifica publicaciones y conversaciones sin intervenir en ellas.'
 		},
 		{
 			tipo: 'parrafo',
@@ -30,13 +30,13 @@ export const SECCION_RESUMEN: Seccion = {
 			items: [
 				`Alcance real: ${METRICAS.endpoints} endpoints en cuentas, publicaciones, red social, mensajes, grupos, notificaciones, moderación y administración; seis canales fijos; visibilidad por audiencia con un único predicado.`,
 				`Medición al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests de frontend, ${METRICAS.testsBackend} de backend, pipeline de verificación en verde.`,
-				`Tecnologías en uso: ${TECNOLOGIAS_EN_USO.length} (ver Anexo I).`,
+				`Tecnologías en uso: ${TECNOLOGIAS_EN_USO.length} (ver Anexo H).`,
 				'Limitaciones: sin agente de IA por voz o imagen, sin empaquetado instalable y sin suite de tests en el frontend.'
 			]
 		},
 		{
 			tipo: 'parrafo',
-			texto: `Palabras clave: red social, publicaciones estructuradas, privacidad por audiencia, moderación, sesión por cookie HttpOnly. Medición al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests frontend / ${METRICAS.testsBackend} backend, ${METRICAS.endpoints} endpoints, ${METRICAS.tablas} tablas, ${METRICAS.vistas} vistas, ${METRICAS.funcionesDb} funciones, ${METRICAS.triggersDb} triggers — pipeline en verde.`
+			texto: `Palabras clave: red social, código abierto, privacidad por audiencia, moderación, sesión por cookie HttpOnly. Medición al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests frontend / ${METRICAS.testsBackend} backend, ${METRICAS.endpoints} endpoints, ${METRICAS.tablas} tablas, ${METRICAS.vistas} vistas, ${METRICAS.funcionesDb} funciones, ${METRICAS.triggersDb} triggers — pipeline en verde.`
 		}
 	]
 };

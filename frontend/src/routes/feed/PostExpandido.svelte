@@ -242,7 +242,7 @@ import { AuthorCard } from '$lib/features/world';
 		deleting = true;
 		try {
 			await postsApi.borrar(post.id);
-			toast.show('success', 'PublicaciÃ³n borrada');
+			toast.show('success', 'Publicación borrada');
 			onChange?.();
 			onClose();
 		} catch (e) {
@@ -268,7 +268,7 @@ import { AuthorCard } from '$lib/features/world';
 
 <section
 	bind:this={detailSection}
-	aria-label="Detalle expandido de la publicaciÃ³n"
+	aria-label="Detalle expandido de la publicación"
 	class="detalle-inline"
 	aria-busy={detail.getLoading()}
 >
@@ -289,7 +289,7 @@ import { AuthorCard } from '$lib/features/world';
 				? (detailError.message ?? ERRORES.carga)
 				: null}
 			vacio={!post}
-			titleVacio="Esta publicaciÃ³n ya no existe"
+			titleVacio="Esta publicación ya no existe"
 			textVacio="Capaz se borró, venció o el enlace está mal."
 			etiquetaActionVacio="Colapsar"
 			onactionVacio={onClose}
@@ -297,7 +297,7 @@ import { AuthorCard } from '$lib/features/world';
 		>
 			{#if post}
 				<Botonera varianteCancelar="ghost" cancelar="Colapsar" confirmar={null} oncancelar={onClose} />
-				<article class="mx-auto w-full" aria-label="PublicaciÃ³n completa">
+				<article class="mx-auto w-full" aria-label="Publicación completa">
 					<PostNote
 						{post}
 						size="completo"
@@ -326,7 +326,7 @@ import { AuthorCard } from '$lib/features/world';
 					/>
 				</article>
 
-				<nav aria-label="Secciones de la publicaciÃ³n" class="mt-4 flex border-y border-ink-200">
+				<nav aria-label="Secciones de la publicación" class="mt-4 flex border-y border-ink-200">
 					<button
 						type="button"
 						class="min-h-[44px] flex-1 text-body font-semibold {tab === 'comentarios'

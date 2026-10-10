@@ -10,7 +10,7 @@ const rowTec = (t: Tecnologia) => [t.nombre, t.version, t.licencia, t.rol];
 /** Símbolo exportado `SECCION_ANEXOS`. */
 export const SECCION_ANEXOS: Seccion = {
 	id: 'anexos',
-	numero: '10',
+	numero: '12',
 	title: 'Anexos',
 	bloques: [],
 	subsecciones: [
@@ -37,7 +37,7 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'tabla',
 					id: 'contrato-api',
 					cabeza: ['Método', 'Ruta', 'Acceso', 'Éxito', 'Errores'],
-					leyenda: 'Contrato vigente de la API: 156 rutas (generado del registry del backend).',
+					leyenda: 'Contrato vigente de la API: 159 rutas (generado del registry del backend).',
 					rows: [
 						['GET', '/', 'Público', '200', '—'],
 						['HEAD', '/', 'Público', '200', '—'],
@@ -116,6 +116,9 @@ export const SECCION_ANEXOS: Seccion = {
 						['PATCH', '/me/password', 'Sesión', '200', '409'],
 						['PATCH', '/me/perfil', 'Sesión', '200', '—'],
 						['PATCH', '/me/phone', 'Sesión', '200', '409'],
+						['GET', '/me/push/clave', 'Sesión', '200', '—'],
+						['POST', '/me/push/suscripcion', 'Sesión', '200', '—'],
+						['DELETE', '/me/push/suscripcion', 'Sesión', '200', '—'],
 						['GET', '/me/sesiones', 'Sesión', '200', '—'],
 						['DELETE', '/me/sesiones', 'Sesión', '200', '—'],
 						['DELETE', '/me/sesiones/:familia', 'Sesión', '200', '—'],
@@ -342,44 +345,8 @@ export const SECCION_ANEXOS: Seccion = {
 			]
 		},
 		{
-			id: 'anexo-tablero',
-			numero: 'H',
-			title: 'Tablero Kanban: tarjetas y estados',
-			bloques: [
-				{
-					tipo: 'parrafo',
-					texto:
-						'Tablero al cierre del proyecto (C18-19): tres columnas (Por hacer, En curso y Terminado) con límite de una tarjeta en curso. Cada tarjeta trae identificador, unidad de trabajo, historia de usuario, prioridad, puntos y estado. Solo queda en curso la defensa oral.'
-				},
-				{
-					tipo: 'tabla',
-					id: 'tablero-kanban',
-					cabeza: ['ID', 'Unidad de trabajo', 'Historia', 'Prioridad', 'Puntos', 'Estado'],
-					leyenda: 'Tarjetas del tablero: 15 terminadas, 1 en curso.',
-					rows: [
-						['TJ-01', 'Registro, login, sesiones y segundo factor', 'HU-01', 'Alta', '8', 'Terminado'],
-						['TJ-02', 'Publicación por canales con validación de mercado', 'HU-02', 'Alta', '8', 'Terminado'],
-						['TJ-03', 'Feed, filtros y búsqueda viva', 'HU-03', 'Alta', '8', 'Terminado'],
-						['TJ-04', 'Reacciones, adhesiones, guardados y encuestas', 'HU-04', 'Media', '—', 'Terminado'],
-						['TJ-05', 'Comentarios en hilos', 'HU-05', 'Media', '—', 'Terminado'],
-						['TJ-06', 'Resolución, edición y baja propia', 'HU-06', 'Media', '—', 'Terminado'],
-						['TJ-07', 'Mensajes directos y encuentros', 'HU-08', 'Alta', '5', 'Terminado'],
-						['TJ-08', 'Grupos y solicitudes', 'HU-09', 'Media', '5', 'Terminado'],
-						['TJ-09', 'Notificaciones', 'Transversal (HU-02 a HU-09)', 'Media', '3', 'Terminado'],
-						['TJ-10', 'Perfil, reputación y red', 'HU-07', 'Media', '3', 'Terminado'],
-						['TJ-11', 'Ajustes, cuenta y exportación de datos', 'HU-12', 'Media', '5', 'Terminado'],
-						['TJ-12', 'Administración, moderación y auditoría', 'HU-10, HU-11', 'Alta', '8', 'Terminado'],
-						['TJ-13', 'Carpeta web y PDF', 'Transversal', 'Media', '5', 'Terminado'],
-						['TJ-14', 'Tests, calidad y correcciones', 'Transversal', 'Alta', '5', 'Terminado'],
-						['TJ-15', 'Despliegue, seed y documentación', 'Transversal', 'Media', '3', 'Terminado'],
-						['TJ-16', 'Defensa oral', 'Transversal', 'Alta', '—', 'En curso']
-					]
-				}
-			]
-		},
-		{
 			id: 'anexo-tecnologias',
-			numero: 'I',
+			numero: 'H',
 			title: 'Tecnologías: versiones y licencias',
 			bloques: [
 				{
@@ -408,210 +375,42 @@ export const SECCION_ANEXOS: Seccion = {
 					}
 				]
 			},
-			{
-				id: 'anexo-manual',
-				numero: 'J',
-				title: 'Manual de usuario',
-				bloques: [
-					{
-						tipo: 'parrafo',
-						texto:
-							'Guía paso a paso con el frente real: capturas a 1440 px en tema claro, con sesión de prueba (datos demo, nada personal). Procedimiento: bun scripts/manual-capturas.ts (CDP contra headless-shell).'
-					},
-					{ tipo: 'subtitulo', texto: 'MU-01 Crear cuenta' },
-					{
-						tipo: 'captura',
-						id: 'fig-manual-registro',
-						src: '/capturas/manual-registro.png',
-						leyenda: 'Formulario de creación de cuenta.',
-						fuente: 'Captura 1440 px.'
-					},
-					{
-						tipo: 'lista',
-						items: [
-							'Abrir /register o tocar Crear cuenta.',
-							'Elegir usuario (3 a 30 caracteres, sin espacios), email, contraseña y nombre; el teléfono es opcional.',
-							'Al registrarse llega un código para verificar el email; sin esa verificación la cuenta queda limitada.'
-						]
-					},
-					{ tipo: 'subtitulo', texto: 'MU-02 Ingresar' },
-					{
-						tipo: 'captura',
-						id: 'fig-manual-login',
-						src: '/capturas/manual-login.png',
-						leyenda: 'Ingreso con usuario o email y contraseña.',
-						fuente: 'Captura 1440 px.'
-					},
-					{
-						tipo: 'lista',
-						items: [
-							'Abrir /login, escribir usuario o email y contraseña.',
-							'Recordarme en este dispositivo deja la sesión iniciada; en una computadora compartida no se marca.',
-							'Si hay segundo factor activado, pide el código de 6 dígitos tras la contraseña; ¿Olvidaste tu contraseña? inicia el recupero.'
-						]
-					},
-					{ tipo: 'subtitulo', texto: 'MU-03 Recorrer el feed' },
-					{
-						tipo: 'captura',
-						id: 'fig-manual-feed',
-						src: '/capturas/manual-feed.png',
-						leyenda: 'Feed con pestañas por canal y panel de filtros.',
-						fuente: 'Captura 1440 px.'
-					},
-					{
-						tipo: 'lista',
-						items: [
-							'Las pestañas Todo, Siguiendo, Mercado, Eventos, Ayuda, Alertas y Sistema filtran por canal.',
-							'El panel Filtros combina palabras, persona, grupo, fechas, solo con fotos y zona; se aplica con Aplicar.',
-							'El buscador de arriba encuentra publicaciones, personas y grupos con tolerancia a tildes.'
-						]
-					},
-					{ tipo: 'subtitulo', texto: 'MU-04 Publicar' },
-					{
-						tipo: 'captura',
-						id: 'fig-manual-publicar',
-						src: '/capturas/manual-publicar.png',
-						leyenda: 'Nueva publicación: audiencia, canal y editor de bloques.',
-						fuente: 'Captura 1440 px.'
-					},
-					{
-						tipo: 'lista',
-						items: [
-							'Tocar Publicar; primero se elige quién la ve (Pública, Seguidores, Amigos, Mejores, Pareja, Grupo o Elegir).',
-							'Luego el canal: mercado pide precio, operación y zona (país y provincia); eventos pide fecha y lugar.',
-							'El editor acepta texto con formato, fotos, listas y tablas; Publicar la deja visible según la audiencia.'
-						]
-					},
-					{ tipo: 'subtitulo', texto: 'MU-05 Ver el detalle e interactuar' },
-					{
-						tipo: 'captura',
-						id: 'fig-manual-detalle',
-						src: '/capturas/manual-detalle.png',
-						leyenda: 'Detalle con comentarios, métricas y resolución.',
-						fuente: 'Captura 1440 px.'
-					},
-					{
-						tipo: 'lista',
-						items: [
-							'Las pestañas Comentarios, Métricas y Más separan la conversación de los números.',
-							'En mercado, Confirmar disponibilidad avanza la venta; la oferta de un comprador llega como comentario.',
-							'La autora resuelve, edita o da de baja desde el menú de la publicación.'
-						]
-					},
-					{ tipo: 'subtitulo', texto: 'MU-06 Mensajes directos' },
-					{
-						tipo: 'captura',
-						id: 'fig-manual-mensajes',
-						src: '/capturas/manual-mensajes.png',
-						leyenda: 'Bandeja con chats y solicitudes.',
-						fuente: 'Captura 1440 px.'
-					},
-					{
-						tipo: 'lista',
-						items: [
-							'Nuevo empieza una conversación buscando a la persona.',
-							'La pestaña Solicitudes recibe los pedidos de chat: hay que aceptar antes de conversar.',
-							'Desde el menú de un chat se exporta o imprime la conversación.'
-						]
-					},
-					{ tipo: 'subtitulo', texto: 'MU-07 Grupos' },
-					{
-						tipo: 'captura',
-						id: 'fig-manual-grupos',
-						src: '/capturas/manual-grupos.png',
-						leyenda: 'Grupos con acción para crear el primero.',
-						fuente: 'Captura 1440 px.'
-					},
-					{
-						tipo: 'lista',
-						items: [
-							'Crear grupo pide nombre y descripción; la creadora queda como propietaria.',
-							'Propietaria y administradoras invitan, aceptan solicitudes y cambian roles; la propiedad se traspasa.'
-						]
-					},
-					{ tipo: 'subtitulo', texto: 'MU-08 Perfil' },
-					{
-						tipo: 'captura',
-						id: 'fig-manual-perfil',
-						src: '/capturas/manual-perfil.png',
-						leyenda: 'Perfil con publicaciones y datos.',
-						fuente: 'Captura 1440 px.'
-					},
-					{
-						tipo: 'lista',
-						items: [
-							'Las pestañas Publicaciones y Sobre mí separan la actividad de los datos.',
-							'En perfil ajeno se sigue, se pide vínculo o se bloquea; en el propio se edita con Editar perfil.'
-						]
-					},
-					{ tipo: 'subtitulo', texto: 'MU-09 Ajustes y datos' },
-					{
-						tipo: 'captura',
-						id: 'fig-manual-ajustes',
-						src: '/capturas/manual-ajustes.png',
-						leyenda: 'Ajustes por secciones con ayuda contextual.',
-						fuente: 'Captura 1440 px.'
-					},
-					{
-						tipo: 'lista',
-						items: [
-							'Perfil, Seguridad (contraseña y segundo factor), Privacidad, Avisos, Bloqueados, Apariencia y Mis datos.',
-							'Mis datos exporta la copia en JSON, ZIP o CSV por tabla; Zona de peligro da de baja la cuenta (reversible).'
-						]
-					},
-					{ tipo: 'subtitulo', texto: 'MU-10 Administración' },
-					{
-						tipo: 'captura',
-						id: 'fig-manual-admin',
-						src: '/capturas/manual-admin.png',
-						leyenda: 'Panel admin: usuarios, reportes y auditoría.',
-						fuente: 'Captura 1440 px.'
-					},
-					{
-						tipo: 'lista',
-						items: [
-							'Solo rol administrador: /admin con Usuarios, Reportes y Auditoría.',
-							'Los reportes se resuelven con descarte, ocultamiento, advertencia, suspensión o baja; todo queda en auditoría.'
-						]
-					}
-				]
-			},
-			{
-				id: 'anexo-requerimientos',
-				numero: 'K',
-				title: 'Requerimientos de hardware y software',
-				bloques: [
-					{
-						tipo: 'parrafo',
-						texto:
-							'Mínimos para correr el sistema: el cliente es una SPA estática (cualquier hosting sirve); el servidor necesita Bun y PostgreSQL 16 en la misma red o máquina.'
-					},
-					{
-						tipo: 'tabla',
-						id: 'req-cliente',
-						cabeza: ['Recurso', 'Mínimo'],
-						leyenda: 'Requerimientos del cliente.',
-						rows: [
-							['Navegador', 'Versión vigente de Chrome, Edge, Firefox o Safari, con JavaScript activado'],
-							['Pantalla', '360 px de ancho (móvil) en adelante; 1440 px recomendado para el panel admin'],
-							['Red', 'Banda ancha para fotos y tiempo real; la lectura funciona con conexiones lentas'],
-							['Notificaciones push', 'Navegador con Push API y Service Workers (no disponible en modo incógnito iOS)']
-						]
-					},
-					{
-						tipo: 'tabla',
-						id: 'req-servidor',
-						cabeza: ['Recurso', 'Mínimo'],
-						leyenda: 'Requerimientos del servidor.',
-						rows: [
-							['CPU', '1 vCPU (2 recomendados con transcripción local de voz)'],
-							['Memoria', '1 GB (2 GB recomendados con seed demo y Laya en marcha)'],
-							['Disco', '10 GB SSD (base + fotos locales + WAL de Postgres)'],
-							['Sistema', 'Linux x86_64 con Bun 1.x y PostgreSQL 16 con extensiones de búsqueda en español'],
-							['Red', 'HTTPS con certificado válido; cookies seguras para app + API en orígenes distintos']
-						]
-					}
-				]
-			}
+		{
+			id: 'anexo-requerimientos',
+			numero: 'I',
+			title: 'Requerimientos de hardware y software',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'Mínimos para correr el sistema: el cliente es una SPA estática (cualquier hosting sirve); el servidor necesita Bun y PostgreSQL 16 en la misma red o máquina.'
+				},
+				{
+					tipo: 'tabla',
+					id: 'req-cliente',
+					cabeza: ['Recurso', 'Mínimo'],
+					leyenda: 'Requerimientos del cliente.',
+					rows: [
+						['Navegador', 'Versión vigente de Chrome, Edge, Firefox o Safari, con JavaScript activado'],
+						['Pantalla', '360 px de ancho (móvil) en adelante; 1440 px recomendado para el panel admin'],
+						['Red', 'Banda ancha para fotos y tiempo real; la lectura funciona con conexiones lentas'],
+						['Notificaciones push', 'Navegador con Push API y Service Workers (no disponible en modo incógnito iOS)']
+					]
+				},
+				{
+					tipo: 'tabla',
+					id: 'req-servidor',
+					cabeza: ['Recurso', 'Mínimo'],
+					leyenda: 'Requerimientos del servidor.',
+					rows: [
+						['CPU', '1 vCPU (2 recomendados con transcripción local de voz)'],
+						['Memoria', '1 GB (2 GB recomendados con seed demo y Laya en marcha)'],
+						['Disco', '10 GB SSD (base + fotos locales + WAL de Postgres)'],
+						['Sistema', 'Linux x86_64 con Bun 1.x y PostgreSQL 16 con extensiones de búsqueda en español'],
+						['Red', 'HTTPS con certificado válido; cookies seguras para app + API en orígenes distintos']
+					]
+				}
+			]
+		}
 		]
 };

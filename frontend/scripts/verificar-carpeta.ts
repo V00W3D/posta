@@ -86,7 +86,7 @@ const main = async (): Promise<void> => {
 			const words = ptxt.trim().split(/\s+/).filter(Boolean).length;
 			if (words < 12) fallos.push(`página ${i} casi vacía (${words} palabras)`);
 		}
-		const secciones = ['Resumen Ejecutivo', 'Introducción', 'Estado del Arte', 'Descripción del Proyecto', 'Metodología', 'Recursos Necesarios', 'Plan de Trabajo', 'Resultados', 'Referencias', 'Anexos'];
+		const secciones = ['Resumen Ejecutivo', 'Introducción', 'Estado del Arte', 'Descripción del Proyecto', 'Metodología', 'Recursos Necesarios', 'Plan de Trabajo', 'Tablero Kanban', 'Resultados', 'Manual de usuario', 'Referencias', 'Anexos'];
 		for (const t of secciones) if (!txt.includes(t)) fallos.push(`título no encontrado "${t}"`);
 		if (!fallos.some((f) => f.includes('título'))) ok.push('todas las secciones presentes');
 		let headerFails = 0;

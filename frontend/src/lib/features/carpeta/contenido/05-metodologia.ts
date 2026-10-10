@@ -39,7 +39,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 					leyenda: 'Clases de GDS y su aplicación.',
 					rows: [
 						['C1', 'Definición y características del software', 'Secciones 2 y 4: Posta como sistema real y ejecutable'],
-						['C2', 'Proceso y producto de software', 'Sección 5: iteraciones y verificación; sección 8: producto entregado'],
+						['C2', 'Proceso y producto de software', 'Sección 5: iteraciones y verificación; sección 9: producto entregado'],
 						['C3', 'Ingeniería de requerimientos', 'Secciones 4 y 6: casos de uso y alcance'],
 						['C4', 'Elementos de la propuesta', 'Estructura de esta carpeta según la guía (secciones 1 a 10)'],
 						['C5', 'Metodología para la propuesta', 'Sección 5: trabajo por iteraciones cortas'],
@@ -48,14 +48,14 @@ export const SECCION_METODOLOGIA: Seccion = {
 						['C8', 'Inclusiones', 'Secciones 4 y 8: alcance y resultados'],
 						['C9', 'Exclusiones', 'Sección 4: limitaciones; previsto frente a implementado'],
 						['C10', 'Interesados (stakeholders)', 'Portada (autor, tutores, tribunal) y sección 6 (autor)'],
-						['C11', 'Criterios de aceptación', 'Subsección 8.1: CA-01 a CA-05 tras la tabla de objetivos'],
+						['C11', 'Criterios de aceptación', 'Subsección 9.1: CA-01 a CA-05 tras la tabla de objetivos'],
 						['C12', 'Supuestos', 'Subsección 4.6: SUP-01 a SUP-05 junto al alcance'],
 						['C13', 'Restricciones', 'Sección 6: 95 h, costo cero de licencias, stack fijo'],
 						['C14', 'Estimación de tiempos', 'Sección 7: PERT por etapas'],
 						['C15', 'Planning póker', 'Sección 7: historias de usuario con puntos'],
 						['C16', 'Métricas de software', 'Sección 7: puntos de función; sección 5: verificación como métrica'],
 						['C17', 'Cronograma de hitos', 'Sección 7: cronograma y Gantt'],
-						['C18-19', 'Entregables e iteraciones', 'Secciones 5 y 7: iteraciones; Anexo H: tablero'],
+						['C18-19', 'Entregables e iteraciones', 'Secciones 5 y 7: iteraciones; capítulo 8: tablero'],
 						['C20', 'Documentación', 'Esta carpeta, README y anexos'],
 						['C21', 'Código fuente', 'Sección 5: Git con historial lineal por funcionalidad'],
 						['C22', 'Reportes', 'Sección 7 y auditorías registradas del proceso'],
@@ -72,7 +72,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Modelado del sistema: diagrama de contexto y de contenedores (C4 niveles 1 y 2), diagramas de secuencia de los flujos críticos (registro y login, publicación, resolución), ciclo de vida de la publicación, casos de uso y modelo entidad-relación normalizado hasta tercera forma normal. Las tecnologías usadas y previstas, con versión, licencia y rol, se listan únicamente en el Anexo I.'
+						'Modelado del sistema: diagrama de contexto y de contenedores (C4 niveles 1 y 2), diagramas de secuencia de los flujos críticos (registro y login, publicación, resolución), ciclo de vida de la publicación, casos de uso y modelo entidad-relación normalizado hasta tercera forma normal. Las tecnologías usadas y previstas, con versión, licencia y rol, se listan únicamente en el Anexo H.'
 				}
 			]
 		},

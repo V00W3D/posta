@@ -34,7 +34,7 @@ MAIN OPERATION: Envuelve PostForm y redirige al detalle ante éxito
 	let guardadoEn: number | null = $state(null);
 	let ahora = $state(Date.now());
 
-	const tituloPagina = $derived(mode === 'editar' ? 'Editar publicaciÃ³n' : 'Publicar');
+	const tituloPagina = $derived(mode === 'editar' ? 'Editar publicación' : 'Publicar');
 	let borradorTexto = $derived(
 		guardadoEn ? `Borrador guardado ${haceCuanto(guardadoEn, ahora)}` : sucio ? 'Cambios sin guardar' : ''
 	);
@@ -74,7 +74,7 @@ MAIN OPERATION: Envuelve PostForm y redirige al detalle ante éxito
 		cargando={loading}
 		error={null}
 		vacio={sinPermiso}
-		titleVacio="Esta publicaciÃ³n ya no existe"
+		titleVacio="Esta publicación ya no existe"
 		textVacio="Capaz se borró, venció o no tenés permiso para editarla."
 		etiquetaActionVacio="Volver al feed"
 		onactionVacio={() => goto('/feed')}

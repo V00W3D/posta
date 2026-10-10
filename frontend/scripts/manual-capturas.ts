@@ -25,7 +25,7 @@ const entrar = async (identifier: string, password: string): Promise<string> => 
 
 const sid = await entrar('jefe_test', 'Jefe1234');
 const sidAdmin = await entrar('admin', 'Admin1234!');
-const yo = (await fetch(`${BE}/me`, { headers: { cookie: `posta_sid=${sid}` } }).then((r) => r.json())) as {
+const yo = (await fetch(`${BE}/auth/me`, { headers: { cookie: `posta_sid=${sid}` } }).then((r) => r.json())) as {
 	username: string;
 };
 const postId = (

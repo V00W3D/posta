@@ -7,13 +7,13 @@ import { METRICAS } from './metricas';
 /** Símbolo exportado `SECCION_RESULTADOS`. */
 export const SECCION_RESULTADOS: Seccion = {
 	id: 'resultados',
-	numero: '8',
+	numero: '9',
 	title: 'Resultados',
 	bloques: [],
 	subsecciones: [
 		{
 			id: 'objetivos',
-			numero: '8.1',
+			numero: '9.1',
 			title: 'Objetivos verificados',
 			bloques: [
 				{
@@ -73,7 +73,7 @@ export const SECCION_RESULTADOS: Seccion = {
 						'CA-01: cada objetivo cumplido tiene evidencia trazable en el Anexo B (contrato de API) o en el Anexo F (capturas).',
 						'CA-02: el predicado único de visibilidad está cubierto por tests del backend.',
 						'CA-03: el pipeline de verificación está en verde a la fecha de medición.',
-						'CA-04: lo pendiente figura como pendiente (OE-07 parcial, sección 8.5); nada se declara terminado sin evidencia.',
+						'CA-04: lo pendiente figura como pendiente (OE-07 parcial, sección 9.5); nada se declara terminado sin evidencia.',
 						'CA-05: el PDF se construye por pipeline y verifica secciones, tamaño A4, paridad pantalla/PDF y encabezado.'
 					]
 				}
@@ -81,7 +81,7 @@ export const SECCION_RESULTADOS: Seccion = {
 		},
 		{
 			id: 'beneficios',
-			numero: '8.2',
+			numero: '9.2',
 			title: 'Resultados y beneficios',
 			bloques: [
 				{
@@ -93,7 +93,7 @@ export const SECCION_RESULTADOS: Seccion = {
 		},
 		{
 			id: 'impacto-academico',
-			numero: '8.3',
+			numero: '9.3',
 			title: 'Impacto académico',
 			bloques: [
 				{
@@ -110,7 +110,7 @@ export const SECCION_RESULTADOS: Seccion = {
 		},
 		{
 			id: 'impacto-institucional',
-			numero: '8.4',
+			numero: '9.4',
 			title: 'Impacto institucional',
 			bloques: [
 				{
@@ -126,7 +126,7 @@ export const SECCION_RESULTADOS: Seccion = {
 		},
 		{
 			id: 'riesgos-futuro',
-			numero: '8.5',
+			numero: '9.5',
 			title: 'Riesgos, limitaciones y trabajo futuro',
 			bloques: [
 				{

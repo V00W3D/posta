@@ -3,15 +3,15 @@
 // RESPONSIBILITY: Centralizar cada cifra con su fecha de medición. Nada de
 //                  números hardcodeados repetidos en las secciones.
 //                  Endpoints = entradas de apiRoutes en backend/src/api/index.ts
-//                  (156, medido por runtime el 09/10/2026; incluye HEAD / y el
+//                  (159, medido por runtime el 10/10/2026; incluye HEAD / y el
 //                  canal WebSocket; más /openapi.json y /api-openapi.json
 //                  estáticas). El Anexo B se genera de ese registry
-//                  (bun run carpeta:api) y hoy trae las mismas 156 rutas.
+//                  (bun run carpeta:api) y hoy trae las mismas 159 rutas.
 //                  Tablas = 33 exports pgTable en backend/src/schema/*.ts.
 //                  Tests = casos test(/it( en backend/tests (9 archivos);
 //                  el frontend verifica con check + lint + build, sin suite.
 //                  Sin borradores ni voz (sin endpoints de borradores ni de voz).
-// DEFINES: METRICAS y METRICAS_SISTEMA (medido el 09/10/2026).
+// DEFINES: METRICAS y METRICAS_SISTEMA (medido el 10/10/2026).
 
 /** Símbolo exportado `Metrica`. */
 export type Metrica = { valor: number; etiqueta: string; unidad?: string };
@@ -19,7 +19,7 @@ export type Metrica = { valor: number; etiqueta: string; unidad?: string };
 export const METRICAS_SISTEMA: Record<string, Metrica> = {
 	testsFrontend: { valor: 0, etiqueta: 'Tests frontend', unidad: '' },
 	testsFrontendArchivos: { valor: 0, etiqueta: 'Archivos de test FE' },
-	endpoints: { valor: 156, etiqueta: 'Endpoints' },
+	endpoints: { valor: 159, etiqueta: 'Endpoints' },
 	tablas: { valor: 33, etiqueta: 'Tablas' },
 	vistas: { valor: 0, etiqueta: 'Vistas' },
 	funcionesDb: { valor: 0, etiqueta: 'Funciones DB' },
@@ -29,7 +29,7 @@ export const METRICAS_SISTEMA: Record<string, Metrica> = {
 
 /** Cifras verificadas en el repo el 05/10/2026 (ver DOC-01). Si cambian, se cambian acá. */
 // Backend: 29 casos en 9 archivos (*.test.ts) en backend/tests; frontend: 0
-// archivos *.test.ts (verifica con check + lint + build). Rutas: 156 entradas
+// archivos *.test.ts (verifica con check + lint + build). Rutas: 159 entradas
 // en apiRoutes (verificado por runtime). Tablas: 33 exports pgTable
 // en backend/src/schema/*.ts.
 /** Estimación GDS (Politi, 2025): parámetros de cátedra y conteos del autor.
@@ -54,7 +54,7 @@ export const ESTIMACION = {
 
 /** Símbolo exportado `METRICAS`. */
 export const METRICAS = {
-	fechaMedicion: '09/10/2026',
+	fechaMedicion: '10/10/2026',
 	testsFrontend: METRICAS_SISTEMA.testsFrontend.valor,
 	testsFrontendArchivos: METRICAS_SISTEMA.testsFrontendArchivos.valor,
 	testsBackend: METRICAS_SISTEMA.testsBackend.valor,

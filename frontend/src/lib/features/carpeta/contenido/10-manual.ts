@@ -1,0 +1,289 @@
+// Manual de usuario — capítulo 10: guía paso a paso con el frente real.
+// Capturas a 1440 px en tema claro (bun scripts/manual-capturas.ts).
+
+import type { Seccion } from './tipos';
+
+/** Símbolo exportado `SECCION_MANUAL`. */
+export const SECCION_MANUAL: Seccion = {
+			id: 'manual',
+			numero: '10',
+			title: 'Manual de usuario',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'Guía paso a paso con el frente real: capturas a 1440 px en tema claro, con sesión de prueba (datos demo, nada personal). Procedimiento: bun scripts/manual-capturas.ts (CDP contra headless-shell).'
+				},
+				{ tipo: 'subtitulo', texto: 'MU-01 Crear cuenta' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-registro',
+					src: '/capturas/manual-registro.png',
+					leyenda: 'Formulario de creación de cuenta.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-registro',
+					src: '/capturas/manual-paso-registro.png',
+					leyenda: 'Crear cuenta: usuario (1) y email (2).',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Completar usuario, email, contraseña y nombre (teléfono opcional)',
+						'2. Dar un email válido: ahí llega el código de verificación',
+					]
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'Abrir /register o tocar Crear cuenta.',
+						'Elegir usuario (3 a 30 caracteres, sin espacios), email, contraseña y nombre; el teléfono es opcional.',
+						'Al registrarse llega un código para verificar el email; sin esa verificación la cuenta queda limitada.'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-02 Ingresar' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-login',
+					src: '/capturas/manual-login.png',
+					leyenda: 'Ingreso con usuario o email y contraseña.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'Abrir /login, escribir usuario o email y contraseña.',
+						'Recordarme en este dispositivo deja la sesión iniciada; en una computadora compartida no se marca.',
+						'Si hay segundo factor activado, pide el código de 6 dígitos tras la contraseña; ¿Olvidaste tu contraseña? inicia el recupero.'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-03 Recorrer el feed' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-feed',
+					src: '/capturas/manual-feed.png',
+					leyenda: 'Feed con pestañas por canal y panel de filtros.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-feed',
+					src: '/capturas/manual-paso-feed.png',
+					leyenda: 'Feed: buscador (1), canales (2) y publicar (3).',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Buscar publicaciones, personas y grupos con tolerancia a tildes',
+						'2. Cambiar de canal con las pestañas (Mercado, Eventos, Ayuda, Alertas, Sistema)',
+						'3. Abrir el editor con Publicar',
+					]
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'Las pestañas Todo, Siguiendo, Mercado, Eventos, Ayuda, Alertas y Sistema filtran por canal.',
+						'El panel Filtros combina palabras, persona, grupo, fechas, solo con fotos y zona; se aplica con Aplicar.',
+						'El buscador de arriba encuentra publicaciones, personas y grupos con tolerancia a tildes.'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-04 Publicar' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-publicar',
+					src: '/capturas/manual-publicar.png',
+					leyenda: 'Nueva publicación: audiencia, canal y editor de bloques.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-publicar',
+					src: '/capturas/manual-paso-publicar.png',
+					leyenda: 'Publicar: canal (1), texto (2) y envío (3).',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Elegir el canal; mercado pide precio, operación y zona',
+						'2. Escribir con formato, fotos, listas y tablas',
+						'3. Publicar: queda visible según la audiencia elegida',
+					]
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'Tocar Publicar; primero se elige quién la ve (Pública, Seguidores, Amigos, Mejores, Pareja, Grupo o Elegir).',
+						'Luego el canal: mercado pide precio, operación y zona (país y provincia); eventos pide fecha y lugar.',
+						'El editor acepta texto con formato, fotos, listas y tablas; Publicar la deja visible según la audiencia.'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-05 Ver el detalle e interactuar' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-detalle',
+					src: '/capturas/manual-detalle.png',
+					leyenda: 'Detalle con comentarios, métricas y resolución.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-detalle',
+					src: '/capturas/manual-paso-detalle.png',
+					leyenda: 'Detalle: reacciones (1), comentar (2) y autor (3).',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Reaccionar o adherir a la publicación',
+						'2. Escribir un comentario en el hilo',
+						'3. Abrir el perfil del autor',
+					]
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'Las pestañas Comentarios, Métricas y Más separan la conversación de los números.',
+						'En mercado, Confirmar disponibilidad avanza la venta; la oferta de un comprador llega como comentario.',
+						'La autora resuelve, edita o da de baja desde el menú de la publicación.'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-06 Mensajes directos' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-mensajes',
+					src: '/capturas/manual-mensajes.png',
+					leyenda: 'Bandeja con chats y solicitudes.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-mensajes',
+					src: '/capturas/manual-paso-mensajes.png',
+					leyenda: 'Mensajes: nuevo chat (1) y pestañas (2).',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Tocar Nuevo para empezar una conversación',
+						'2. Alternar entre Chats y Solicitudes',
+					]
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'Nuevo empieza una conversación buscando a la persona.',
+						'La pestaña Solicitudes recibe los pedidos de chat: hay que aceptar antes de conversar.',
+						'Desde el menú de un chat se exporta o imprime la conversación.'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-07 Grupos' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-grupos',
+					src: '/capturas/manual-grupos.png',
+					leyenda: 'Grupos con acción para crear el primero.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-grupos',
+					src: '/capturas/manual-paso-grupos.png',
+					leyenda: 'Grupos: crear (1).',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Tocar Crear grupo para organizar salidas, compras o comunidad',
+					]
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'Crear grupo pide nombre y descripción; la creadora queda como propietaria.',
+						'Propietaria y administradoras invitan, aceptan solicitudes y cambian roles; la propiedad se traspasa.'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-08 Perfil' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-perfil',
+					src: '/capturas/manual-perfil.png',
+					leyenda: 'Perfil con publicaciones y datos.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-perfil',
+					src: '/capturas/manual-paso-perfil.png',
+					leyenda: 'Perfil: editar (1) y reacciones (2).',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Tocar Editar perfil para cambiar nombre, foto y datos',
+						'2. Reaccionar desde el perfil',
+					]
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'Las pestañas Publicaciones y Sobre mí separan la actividad de los datos.',
+						'En perfil ajeno se sigue, se pide vínculo o se bloquea; en el propio se edita con Editar perfil.'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-09 Ajustes y datos' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-ajustes',
+					src: '/capturas/manual-ajustes.png',
+					leyenda: 'Ajustes por secciones con ayuda contextual.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'Perfil, Seguridad (contraseña y segundo factor), Privacidad, Avisos, Bloqueados, Apariencia y Mis datos.',
+						'Mis datos exporta la copia en JSON, ZIP o CSV por tabla; Zona de peligro da de baja la cuenta (reversible).'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-10 Administración' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-admin',
+					src: '/capturas/manual-admin.png',
+					leyenda: 'Panel admin: usuarios, reportes y auditoría.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-admin',
+					src: '/capturas/manual-paso-admin.png',
+					leyenda: 'Administración: usuarios, reportes y auditoría.',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Gestionar usuarios: suspender, restaurar y cambiar rol',
+						'2. Resolver la cola de reportes',
+						'3. Consultar la auditoría',
+					]
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'Solo rol administrador: /admin con Usuarios, Reportes y Auditoría.',
+						'Los reportes se resuelven con descarte, ocultamiento, advertencia, suspensión o baja; todo queda en auditoría.'
+					]
+				}
+			]
+};

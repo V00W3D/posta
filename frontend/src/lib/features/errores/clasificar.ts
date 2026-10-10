@@ -16,7 +16,7 @@ export const classifyError = (status: number): ErrorCategory => {
 
 /** Textos del posta ya no clavado (404/401/403/410 comparten pantalla). */
 export const TEXT_UNAVAILABLE = {
-	titular: 'ESTA PUBLICACIÃN YA NO EXISTE',
+	titular: 'ESTA PUBLICACIÓN YA NO EXISTE',
 	texto: 'Puede que lo hayan borrado o que ya no puedas verlo.'
 } as const;
 

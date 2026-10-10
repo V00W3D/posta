@@ -151,7 +151,7 @@ export const createPostRow = async (
 	});
 	const row = ins[0];
 	if (!row) throw new HTTPException(500, { message: 'Error interno del servidor' });
-	log.info(JSON.stringify({ evento: 'publicaciÃ³n creada', ...{ postId: (row as { id: string }).id } }));
+	log.info(JSON.stringify({ evento: 'publicación creada', ...{ postId: (row as { id: string }).id } }));
 	// MED-01: cada foto con id propio se marca usada (INFRA-02 no la purga).
 	for (const photo of imageUrls(doc)) {
 		const mid = ownMediaId(photo);
@@ -267,7 +267,7 @@ export const editPost = async (
 			await orm().insert(postOcultos).values({ postId: id, userId: uid } as never);
 		}
 	}
-	log.info(JSON.stringify({ evento: 'publicaciÃ³n editada', ...{ postId: id } }));
+	log.info(JSON.stringify({ evento: 'publicación editada', ...{ postId: id } }));
 	const r = await postDetailById(id);
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
 	return postJson(r);
@@ -294,7 +294,7 @@ export const deletePostRow = async (userId: string, id: string): Promise<void> =
 		.where(and(eq(posts.id, id), eq(posts.deleted, false)))
 		.returning({ id: posts.id });
 	if (devueltas.length > 0) {
-		log.info(JSON.stringify({ evento: 'publicaciÃ³n borrada', ...{ postId: id } }));
+		log.info(JSON.stringify({ evento: 'publicación borrada', ...{ postId: id } }));
 		return;
 	}
 	// Idempotente: ya borrada y con permiso da 200; inexistente/ajena da 404
@@ -315,7 +315,7 @@ export const deletePostRow = async (userId: string, id: string): Promise<void> =
 // SOC-13: avisa a adheridos y guardados (una vez por usuario, sin el autor).
 /**
  * Avisa la resolución a adheridos y guardados (una vez por usuario, sin el autor; best-effort).
- * @param postId PublicaciÃ³n resuelta.
+ * @param postId Publicación resuelta.
  */
 export const notifyResolved = async (postId: string): Promise<void> => {
 	try {

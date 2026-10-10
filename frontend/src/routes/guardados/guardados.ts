@@ -23,7 +23,7 @@ export const reponerEnIndice = (list: Post[], post: Post, indice: number): Post[
 }
 
 /**
- * Tarjeta gris «Este posta ya no está» (CU-UI-22-01): la publicaciÃ³n borrada o
+ * Tarjeta gris «Este posta ya no está» (CU-UI-22-01): la publicación borrada o
  * no visible no llega del GET /cuenta/guardados; la que llega marcada como
  * no disponible se pinta gris con Quitar en vez de posta.
  */

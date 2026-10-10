@@ -420,7 +420,7 @@ import { shortTitle } from '$lib/contracts/doc';
 
 
 
-	<Modal bind:open={formAbierto} title="Nueva publicaciÃ³n" ancho="panoramica" onclose={cerrarForm}>
+	<Modal bind:open={formAbierto} title="Nueva publicación" ancho="panoramica" onclose={cerrarForm}>
 		<PostForm onCreated={trasCrear} onCancel={cerrarForm} />
 	</Modal>
 

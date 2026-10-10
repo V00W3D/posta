@@ -6,7 +6,7 @@ import type { Seccion } from './tipos';
 /** Símbolo exportado `SECCION_REFERENCIAS`. */
 export const SECCION_REFERENCIAS: Seccion = {
 	id: 'referencias',
-	numero: '9',
+	numero: '11',
 	title: 'Referencias',
 	bloques: [
 		{

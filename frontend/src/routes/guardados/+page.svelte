@@ -187,7 +187,7 @@ import { shortTitle } from '$lib/contracts/doc';
 						<div class="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
 							{#each visibles as p (p.id)}
 								{#if esGris(p)}
-									<div class="rounded-none border-2 border-ink-300 bg-ink-100 p-4" aria-label="PublicaciÃ³n no disponible">
+									<div class="rounded-none border-2 border-ink-300 bg-ink-100 p-4" aria-label="Publicación no disponible">
 										<p class="text-body font-semibold text-ink-500">Esta posta ya no está</p>
 										<Button variant="ghost" onclick={() => void quitar(p)}>
 											<Icon name="BookmarkX" /> Quitar

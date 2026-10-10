@@ -33,7 +33,7 @@ const rows = filas
 	.map((f) => `\t\t\t\t\t\t['${f.metodo}', '${f.ruta}', '${f.acceso}', '${f.exito}', '${f.errores}'],`)
 	.join('\n');
 
-const ruta = new URL('../src/lib/features/carpeta/contenido/10-anexos.ts', import.meta.url);
+const ruta = new URL('../src/lib/features/carpeta/contenido/12-anexos.ts', import.meta.url);
 let s = await Bun.file(ruta).text();
 const ancla = "id: 'contrato-api'";
 const i = s.indexOf(ancla);

@@ -178,7 +178,7 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 	<!-- Estado privada: no se dibuja contenido. -->
 	<span class="sr-only">Contenido privado</span>
 {:else if loading}
-	<div role="status" aria-label="Cargando publicaciÃ³n" class="post-esqueleto animate-pulse">
+	<div role="status" aria-label="Cargando publicación" class="post-esqueleto animate-pulse">
 		<span class="sr-only">Cargando…</span>
 	</div>
 {:else}

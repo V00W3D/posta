@@ -184,7 +184,7 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 								<Icon name={collapsed ? 'ChevronDown' : 'ChevronUp'} />
 							</button>
 						{/if}
-						<Menu buttonLabel="Opciones de la publicaciÃ³n" items={itemsMenu} />
+						<Menu buttonLabel="Opciones de la publicación" items={itemsMenu} />
 					{/if}
 				</span>
 			</div>

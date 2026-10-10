@@ -19,7 +19,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El proyecto es individual, así que no hay sprints de Scrum: la ceremonia de planificar por iteración fija solo agrega dolor de cabeza sin equipo con quien sincronizar. Se trabajó con Kanban de flujo continuo, con tres columnas (Por hacer, En curso y Terminado) y límite de una tarjeta en curso. Cada tarjeta trae seis propiedades: identificador, unidad de trabajo, historia de usuario relacionada, prioridad, puntos de historia y estado. El tablero completo, tarjeta por tarjeta, está en el Anexo H.'
+						'El proyecto es individual, así que no hay sprints de Scrum: la ceremonia de planificar por iteración fija solo agrega dolor de cabeza sin equipo con quien sincronizar. Se trabajó con Kanban de flujo continuo, con tres columnas (Por hacer, En curso y Terminado) y límite de una tarjeta en curso. Cada tarjeta trae seis propiedades: identificador, unidad de trabajo, historia de usuario relacionada, prioridad, puntos de historia y estado. El tablero completo, tarjeta por tarjeta, está en el capítulo 8.'
 				}
 			]
 		},
