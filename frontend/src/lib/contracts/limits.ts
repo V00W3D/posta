@@ -1,4 +1,4 @@
-// GENERADO por bun scripts/gen-contracts.ts — no editar a mano.
+// GENERADO por bun scripts/gen.ts contracts — no editar a mano.
 // Fuente única: backend/src/contracts/limites.ts (blocks marcados para espejo).
 // Lo propio del frontend vive abajo, tras // @manual.
 

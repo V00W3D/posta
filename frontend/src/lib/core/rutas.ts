@@ -1,10 +1,10 @@
-// GENERADO por bun scripts/gen-client.ts — no editar a mano.
+// GENERADO por bun scripts/gen.ts client — no editar a mano.
 // Fuente única: path+method de cada *Contract del backend.
-// Los :param se escapan con encodeURIComponent en el builder.
+// Los :param se escapan con encodeURIComponent en el builderCli.
 
 const enc = (v: string | number): string => encodeURIComponent(String(v));
 
-/** Mapa de rutas: una entrada por contrato, con su método y builder. */
+/** Mapa de rutas: una entrada por contrato, con su método y builderCli. */
 export const Rutas = {
 	AcceptConversation: { method: 'POST' as const, path: (p: { conversation: string | number }) => `/mensajes/${enc(p.conversation)}/aceptar` },
 	AcceptMember: { method: 'POST' as const, path: (p: { slug: string | number }) => `/grupos/${enc(p.slug)}/aceptar` },
