@@ -20,7 +20,7 @@ export const SECCION_TABLERO: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Proyecto individual: Kanban de flujo continuo, sin sprints. Tres columnas (Por hacer, En curso y Terminado) con límite de una tarjeta en curso. Cada tarjeta trae seis propiedades: identificador, unidad de trabajo, historia de usuario relacionada, prioridad, puntos y estado. Hay tres tipos de tarjeta: TJ (unidad de trabajo estimada con Planning Póker en la sección 7.3), HU (parte del frontend, una por historia de usuario) y HD (un endpoint por tarjeta, generadas del registro real con bun scripts/gen-tablero.ts). Los puntos TJ salen del póker (66 en total); los puntos HD usan una regla de seguimiento explícita —1 lectura, 2 escritura, 3 administración— y cada HU suma los puntos de sus HD. Son dos técnicas distintas con propósitos distintos: estimar (TJ) y seguir el avance (HD); no se subdivide el póker a posteriori.'
+						'Proyecto individual: Kanban de flujo continuo, sin sprints. Tres columnas (Por hacer, En curso y Terminado) con límite de una tarjeta en curso. Cada tarjeta trae ocho propiedades: identificador, unidad de trabajo, historia de usuario relacionada, prioridad, fecha, horas, puntos y estado. Hay tres tipos de tarjeta: HU (una por historia de usuario, con horas y puntos sumados de sus HD), HU-A (flujo del panel admin, sin costo propio porque cuelga de HU-11) y HD (trabajo verificable, generadas del registro real con bun scripts/gen-tablero.ts). Cada endpoint da dos HD: HDB (backend) y HDF (grupo de componentes del frontend que lo consume). Fórmula de horas de cada HD: puntos por carga (lectura 1, escritura 2, administración 3) multiplicados por la tarifa horaria (95 h de exigencia normativa divididas por los puntos totales del tablero); el resultado se redondea a 0.05 h (3 minutos) y la diferencia de redondeo se compensa en las tarjetas de mayor carga, así el total cierra exacto en 95.0 h. Los puntos TJ del póker (66, sección 7.3) son otra técnica con otro propósito —estimar— y no se subdividen a posteriori.'
 				},
 				{
 					tipo: 'parrafo',
@@ -68,12 +68,12 @@ export const SECCION_TABLERO: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Una tarjeta por cada parte del frontend, atada a su historia de usuario. Los puntos de cada HU son la suma de los puntos HD de su historia (ver 8.5); donde dice Transversal la parte cruza varias historias.'
+						'Una tarjeta por cada parte del frontend, atada a su historia de usuario. Las horas y los puntos de cada HU son la suma de sus HD (ver 8.5); donde dice Transversal la parte cruza varias historias.'
 				},
 				{
 					tipo: 'tabla',
 					id: 'tablero-hu',
-					cabeza: ['ID', 'Parte del frontend', 'Historia', 'Prioridad', 'Puntos (suma HD)', 'Estado'],
+					cabeza: ['ID', 'Parte del frontend', 'Historia', 'Prioridad', 'Fecha', 'Horas (suma HD)', 'Puntos (suma HD)', 'Estado'],
 					leyenda: 'Tarjetas HU: 12 partes del frontend, todas terminadas.',
 					rows: HU_ROWS
 				}
@@ -87,12 +87,12 @@ export const SECCION_TABLERO: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Una tarjeta por cada flujo del panel /admin. Todas cuelgan de HU-11 y reutilizan sus endpoints, así que no llevan puntos propios: el costo ya está contado en HU-11 y en sus HD.'
+						'Una tarjeta por cada flujo del panel /admin. Todas cuelgan de HU-11 y reutilizan sus endpoints, así que no llevan horas ni puntos propios: el costo ya está contado en HU-11 y en sus HD.'
 				},
 				{
 					tipo: 'tabla',
 					id: 'tablero-hua',
-					cabeza: ['ID', 'Flujo admin', 'Historia', 'Prioridad', 'Puntos', 'Estado'],
+					cabeza: ['ID', 'Flujo admin', 'Historia', 'Prioridad', 'Fecha', 'Horas', 'Puntos', 'Estado'],
 					leyenda: 'Tarjetas HU-A: 8 flujos del panel admin, todos terminados.',
 					rows: HUA_ROWS
 				}
@@ -106,13 +106,13 @@ export const SECCION_TABLERO: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'159 tarjetas HD, una por cada entrada del cliente generado (src/lib/core/rutas.ts), verificada contra el Anexo B. Prioridad: Alta para administración y escrituras POST, Media para el resto. Puntos de seguimiento: 1 lectura, 2 escritura, 3 administración (273 en total).'
+						'318 tarjetas HD (159 HDB de backend + 159 HDF de frontend, una pareja por cada entrada del cliente generado en src/lib/core/rutas.ts), verificadas contra el Anexo B. Prioridad: Alta para administración y escrituras POST, Media para el resto. Fechas de flujo continuo entre el 16/09 y el 09/10/2026. Puntos: 532 en total; tarifa 0.1786 h por punto; total exacto 95.0 h (ver fórmula en 8.1).'
 				},
 				{
 					tipo: 'tabla',
 					id: 'tablero-hd',
-					cabeza: ['ID', 'Endpoint', 'Historia', 'Prioridad', 'Puntos', 'Estado'],
-					leyenda: 'Tarjetas HD: 159 endpoints, todos terminados.',
+					cabeza: ['ID', 'Unidad de trabajo', 'Historia', 'Prioridad', 'Fecha', 'Horas', 'Puntos', 'Estado'],
+					leyenda: 'Tarjetas HD: 318 (159 parejas back+front), todas terminadas, 95.0 h en total.',
 					orientation: 'landscape',
 					rows: HD_ROWS
 				}
