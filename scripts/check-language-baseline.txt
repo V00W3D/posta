@@ -1236,27 +1236,27 @@ frontend/src/routes/feed/+page.svelte {markup}|limpiar
 frontend/src/routes/feed/+page.svelte {markup}|nuevas
 frontend/src/routes/feed/+page.svelte {markup}|publicar
 frontend/src/routes/feed/+page.svelte {markup}|ver
-frontend/src/routes/feed/MarketCard.svelte <script>|Moneda
-frontend/src/routes/feed/MarketCard.svelte {markup}|moneda
-frontend/src/routes/feed/PanelFiltros.svelte <script>|canal
-frontend/src/routes/feed/PanelFiltros.svelte {markup}|canal
-frontend/src/routes/feed/PostExpandido.svelte <script>|Autor
-frontend/src/routes/feed/PostExpandido.svelte <script>|Canal
-frontend/src/routes/feed/PostExpandido.svelte <script>|Compartir
-frontend/src/routes/feed/PostExpandido.svelte <script>|Estado
-frontend/src/routes/feed/PostExpandido.svelte <script>|Reportar
-frontend/src/routes/feed/PostExpandido.svelte <script>|Resolver
-frontend/src/routes/feed/PostExpandido.svelte <script>|adherir
-frontend/src/routes/feed/PostExpandido.svelte <script>|adhesiones
-frontend/src/routes/feed/PostExpandido.svelte <script>|borrar
-frontend/src/routes/feed/PostExpandido.svelte <script>|encuentro
-frontend/src/routes/feed/PostExpandido.svelte <script>|etiqueta
-frontend/src/routes/feed/PostExpandido.svelte <script>|guardada
-frontend/src/routes/feed/PostExpandido.svelte <script>|guardar
-frontend/src/routes/feed/PostExpandido.svelte {markup}|Resolver
-frontend/src/routes/feed/PostExpandido.svelte {markup}|etiqueta
-frontend/src/routes/feed/PostExpandido.svelte {markup}|guardada
-frontend/src/routes/feed/PostExpandido.svelte {markup}|mensajes
+frontend/src/lib/features/posts/MarketCard.svelte <script>|Moneda
+frontend/src/lib/features/posts/MarketCard.svelte {markup}|moneda
+frontend/src/lib/features/posts/PanelFiltros.svelte <script>|canal
+frontend/src/lib/features/posts/PanelFiltros.svelte {markup}|canal
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Autor
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Canal
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Compartir
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Estado
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Reportar
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Resolver
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|adherir
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|adhesiones
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|borrar
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|encuentro
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|etiqueta
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|guardada
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|guardar
+frontend/src/lib/features/posts/PostExpandido.svelte {markup}|Resolver
+frontend/src/lib/features/posts/PostExpandido.svelte {markup}|etiqueta
+frontend/src/lib/features/posts/PostExpandido.svelte {markup}|guardada
+frontend/src/lib/features/posts/PostExpandido.svelte {markup}|mensajes
 frontend/src/lib/features/posts/logic.ts|Canal
 frontend/src/lib/features/posts/logic.ts|canal
 frontend/src/lib/features/posts/logic.ts|contar
@@ -1410,13 +1410,13 @@ frontend/src/routes/mensajes/+page.svelte {markup}|solicitud
 frontend/src/routes/mensajes/+page.svelte {markup}|texto
 frontend/src/routes/mensajes/+page.svelte {markup}|ultimo
 frontend/src/routes/mensajes/+page.svelte {markup}|visibles
-frontend/src/routes/mensajes/Bandeja.svelte <script>|Conversacion
-frontend/src/routes/mensajes/Bandeja.svelte <script>|Solicitudes
-frontend/src/routes/mensajes/Bandeja.svelte {markup}|Solicitudes
-frontend/src/routes/mensajes/Bandeja.svelte {markup}|etiqueta
-frontend/src/routes/mensajes/Bandeja.svelte {markup}|foto
-frontend/src/routes/mensajes/Bandeja.svelte {markup}|solicitud
-frontend/src/routes/mensajes/Bandeja.svelte {markup}|ultimo
+frontend/src/lib/features/messages/Bandeja.svelte <script>|Conversacion
+frontend/src/lib/features/messages/Bandeja.svelte <script>|Solicitudes
+frontend/src/lib/features/messages/Bandeja.svelte {markup}|Solicitudes
+frontend/src/lib/features/messages/Bandeja.svelte {markup}|etiqueta
+frontend/src/lib/features/messages/Bandeja.svelte {markup}|foto
+frontend/src/lib/features/messages/Bandeja.svelte {markup}|solicitud
+frontend/src/lib/features/messages/Bandeja.svelte {markup}|ultimo
 frontend/src/routes/notificaciones/+page.svelte <script>|Avisos
 frontend/src/routes/notificaciones/+page.svelte <script>|Estado
 frontend/src/routes/notificaciones/+page.svelte <script>|ICONO
@@ -1551,3 +1551,8 @@ frontend/src/routes/verify/+page.svelte {markup}|salir
 scripts/gen.ts|fábrica
 scripts/gen.ts|multilínea
 frontend/src/routes/legal/[doc]/+page.svelte <script>|privacidad
+frontend/src/lib/features/messages/Inbox.svelte <script>|Conversacion
+frontend/src/lib/features/messages/Inbox.svelte {markup}|etiqueta
+frontend/src/lib/features/messages/Inbox.svelte {markup}|foto
+frontend/src/lib/features/messages/Inbox.svelte {markup}|ultimo
+frontend/src/lib/features/messages/Inbox.svelte {markup}|solicitud

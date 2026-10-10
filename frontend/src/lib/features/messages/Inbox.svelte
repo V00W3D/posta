@@ -18,7 +18,7 @@
 		loading: boolean;
 		fallo: boolean;
 		tab: 'chats' | 'solicitudes';
-		nSolicitudes: number;
+		nRequests: number;
 		active: string | null;
 		searchText?: string;
 		onabrir: (id: string) => void;
@@ -31,7 +31,7 @@
 		loading,
 		fallo,
 		tab,
-		nSolicitudes,
+		nRequests,
 		active,
 		searchText = $bindable(''),
 		onabrir,
@@ -51,7 +51,7 @@
 	<Tabs
 		tabs={[
 			{ id: 'chats', etiqueta: 'Chats' },
-			{ id: 'solicitudes', etiqueta: nSolicitudes > 0 ? `Solicitudes (${nSolicitudes})` : 'Solicitudes' }
+			{ id: 'solicitudes', etiqueta: nRequests > 0 ? `Solicitudes (${nRequests})` : 'Solicitudes' }
 		]}
 		activa={tab}
 		oncambio={(id) => ontab(id === 'solicitudes' ? 'solicitudes' : 'chats')}

@@ -17,7 +17,7 @@ export const MENSAJE_AVISO = 800;
 export type Pestana = 'chats' | 'solicitudes';
 
 /** Propósito: la bandeja filtra por nombre o último mensaje y separa solicitudes (las que yo pedí van en chats). */
-export const filtrarBandeja = (items: Conversacion[], text: string, pestana: Pestana): Conversacion[] => {
+export const filtrarInbox = (items: Conversacion[], text: string, pestana: Pestana): Conversacion[] => {
 	const q = text.trim().toLowerCase();
 	return items.filter((c) => {
 		const isRequest = c.solicitud && !c.solicitada_por_mi;

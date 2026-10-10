@@ -65,7 +65,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 	const inputCls =
 		'min-h-[44px] w-full rounded-none border-2 border-ink-300 bg-paper px-3 py-1 text-body text-ink-900 placeholder:text-ink-500 focus:border-brand focus:outline-none';
 	const labelCls = 'text-caption font-bold tracking-wide text-ink-600 uppercase';
-	const canal = query.canal;
+	const activeChannel = query.canal;
 </script>
 
 <aside
@@ -99,7 +99,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 				class="mt-2 {inputCls}"
 			/>
 		</div>
-		{#if canal === 'mercado'}
+		{#if activeChannel === 'mercado'}
 			<fieldset class="mt-4">
 				<legend class={labelCls}>Operación</legend>
 				<div class="mt-2 flex flex-col gap-2">
@@ -181,7 +181,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 					class="mt-2 {inputCls}"
 				/>
 			</div>
-		{:else if canal === 'eventos' || canal === 'alertas'}
+		{:else if activeChannel === 'eventos' || activeChannel === 'alertas'}
 			<div class="mt-4">
 				<label for="filtro-lugar" class={labelCls}>Lugar</label>
 				<input
@@ -193,7 +193,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 					class="mt-2 {inputCls}"
 				/>
 			</div>
-			{#if canal === 'eventos'}
+			{#if activeChannel === 'eventos'}
 				<div class="mt-4">
 					<label for="filtro-grupo" class={labelCls}>Del grupo</label>
 					<input
@@ -219,7 +219,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 					</label>
 				</div>
 			</fieldset>
-		{:else if canal === 'ayuda'}
+		{:else if activeChannel === 'ayuda'}
 			<div class="mt-4">
 				<label for="filtro-autor" class={labelCls}>De la persona</label>
 				<input
@@ -235,7 +235,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 				<input type="checkbox" bind:checked={draftWithPhoto} class="h-5 w-5 accent-[var(--color-brand)]" />
 				<span class="text-body font-semibold text-ink-900">Solo con fotos</span>
 			</label>
-		{:else if canal !== 'sistema'}
+		{:else if activeChannel !== 'sistema'}
 			<div class="mt-4">
 				<label for="filtro-autor" class={labelCls}>De la persona</label>
 				<input

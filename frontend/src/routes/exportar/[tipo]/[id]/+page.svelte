@@ -8,7 +8,7 @@ MAIN OPERATION: post une detalle + mensajes; chat une hilo; 404 honesto.
 	import { onMount } from 'svelte';
 	import { error } from '@sveltejs/kit';
 	import { page } from '$app/state';
-	import HojaExportar from '$lib/design-system/primitives/HojaExportar.svelte';
+	import ExportSheet from '$lib/design-system/primitives/ExportSheet.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import { postsApi, messageApi } from '$lib/features/posts/api';
 	import { mensajesApi, type MensajeDirecto } from '$lib/features/messages/api';
@@ -66,7 +66,7 @@ MAIN OPERATION: post une detalle + mensajes; chat une hilo; 404 honesto.
 {#if status === 'lista'}
 	{#if kind === 'post' && post}
 		{@const precio = priceOf(post.items)}
-		<HojaExportar title={shortTitle(post.doc ?? [])} when={today}>
+		<ExportSheet title={shortTitle(post.doc ?? [])} when={today}>
 			<p class="meta">@{post.author_username} · {cardDate(post.created_at)}{post.lugar ? ` · ${post.lugar}` : ''}{precio ? ` · ${precio}` : ''}</p>
 			<p class="cuerpo">{extractText(post.doc ?? [])}</p>
 			{#if thread.length}
@@ -82,9 +82,9 @@ MAIN OPERATION: post une detalle + mensajes; chat une hilo; 404 honesto.
 			{:else}
 				<p class="meta">Sin mensajes todavía.</p>
 			{/if}
-		</HojaExportar>
+		</ExportSheet>
 	{:else if kind === 'chat'}
-		<HojaExportar title={`Chat con @${peer}`} when={today}>
+		<ExportSheet title={`Chat con @${peer}`} when={today}>
 			{#if directas.length}
 				<ol class="thread">
 					{#each directas as m (m.id)}
@@ -97,7 +97,7 @@ MAIN OPERATION: post une detalle + mensajes; chat une hilo; 404 honesto.
 			{:else}
 				<p class="meta">Sin mensajes.</p>
 			{/if}
-		</HojaExportar>
+		</ExportSheet>
 	{/if}
 {/if}
 </EstadoVista>

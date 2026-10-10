@@ -29,14 +29,14 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
-	import ResourceUnavailable from '$lib/features/errores/ResourceUnavailable.svelte';
+	import { ResourceUnavailable } from '$lib/features/errores';
 	import PostChat from '$lib/features/posts/PostChat.svelte';
 	import PostMetrics from '$lib/features/posts/PostMetrics.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { shareUrl } from '$lib/features/posts/logic';
 	import { toast } from '$lib/stores.svelte';
-	import { worldApi } from '$lib/features/world/api';
-	import { classifyError } from '$lib/features/errores/logic';
+	import { worldApi } from '$lib/features/world';
+	import { classifyError } from '$lib/features/errores';
 import { shortTitle, extractText } from '$lib/contracts/doc';
 import { CompartirModal } from '$lib/features/ventanas';
 import { AuthorCard } from '$lib/features/world';

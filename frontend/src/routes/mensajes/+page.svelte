@@ -6,7 +6,7 @@
 } from '$lib/voz/messages';
 	/**
 	 * @component MensajesPage
-	 * @description Bandeja + hilo de directos (UI-13/SOC-05): buscador,
+	 * @description Inbox + hilo de directos (UI-13/SOC-05): buscador,
 	 * Chats·Solicitudes, burbujas por día con Visto, compositor
 	 * con contador y SSE en vivo sin mover el scroll.
 	 * Ajeno da 404; 403 no dice por qué (backend).
@@ -24,7 +24,7 @@
 		debeBajarAlRecibir,
 		labelDia,
 		labelMessage,
-		filtrarBandeja,
+		filtrarInbox,
 		shortTime,
 		MENSAJE_AVISO,
 		MENSAJE_MAX,
@@ -36,7 +36,7 @@
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import BloquearModal from '$lib/features/ventanas/BloquearModal.svelte';
-	import Bandeja from '$lib/features/messages/Bandeja.svelte';
+	import Inbox from '$lib/features/messages/Inbox.svelte';
 
 	let conversations = $state<Conversacion[]>([]);
 	let loading = $state(true);
@@ -70,8 +70,8 @@
 
 	let activaConv = $derived(conversations.find((c) => c.conversacion_id === activa) ?? null);
 	let otro = $derived(activaConv?.con?.username ?? page.url.searchParams.get('para') ?? '');
-	let visibles = $derived(filtrarBandeja(conversations, textoBusqueda, tab));
-	let nSolicitudes = $derived(conversations.filter((c) => c.solicitud && !c.solicitada_por_mi).length);
+	let visibles = $derived(filtrarInbox(conversations, textoBusqueda, tab));
+	let nRequests = $derived(conversations.filter((c) => c.solicitud && !c.solicitada_por_mi).length);
 	let groups = $derived(groupByDay(messages));
 	let visto = $derived(vistoUltimoPropio(messages, session.getUserId() ?? ''));
 	let ultimoPropioId = $derived([...messages].reverse().find((m) => m.author_id === session.getUserId())?.id);
@@ -94,7 +94,7 @@
 		try {
 			const r = await mensajesApi.bandeja(50);
 			conversations = r.conversaciones;
-			if (nSolicitudes > 0 && tab === 'solicitudes') return;
+			if (nRequests > 0 && tab === 'solicitudes') return;
 		} catch {
 			if (!conversations.length) falloCarga = true;
 		} finally {
@@ -381,13 +381,13 @@
 <div class="vista-lienzo flex flex-col">
 	<div class="grid min-h-0 flex-1 md:grid-cols-[1fr_320px]">
 		<!-- CI · bandeja -->
-		<section aria-label="Bandeja" class="flex min-h-0 flex-col border-l-2 border-ink-700 bg-paper-raised md:order-2" class:hidden={mobileInChat} class:md:flex={true}>
-			<Bandeja
+		<section aria-label="Inbox" class="flex min-h-0 flex-col border-l-2 border-ink-700 bg-paper-raised md:order-2" class:hidden={mobileInChat} class:md:flex={true}>
+			<Inbox
 				items={visibles}
 				{loading}
 				fallo={falloCarga}
 				{tab}
-				{nSolicitudes}
+				{nRequests}
 				active={activa}
 				bind:searchText={textoBusqueda}
 				onabrir={abrir}

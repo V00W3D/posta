@@ -26,7 +26,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	import PostExpandido from '$lib/features/posts/PostExpandido.svelte';
 	import PostForm from '$lib/features/posts/PostForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import PanelFiltros from '$lib/features/posts/PanelFiltros.svelte';
+	import FilterPanel from '$lib/features/posts/FilterPanel.svelte';
 	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
@@ -408,7 +408,7 @@ import { shortTitle } from '$lib/contracts/doc';
 		</main>
 		{#if filtersOpen}
 			<div class="order-1 lg:order-2">
-				<PanelFiltros
+				<FilterPanel
 					query={fq}
 					nActive={nFiltros}
 					onPatch={irFeed}
