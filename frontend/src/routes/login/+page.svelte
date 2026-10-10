@@ -22,7 +22,7 @@
 		formatearCuentaRegresiva,
 		formatearFechaSuspension,
 		nameDestino
-	} from './login-ui';
+	} from '$lib/features/auth/logic';
 	import { esApiError } from '$lib/core/http';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';

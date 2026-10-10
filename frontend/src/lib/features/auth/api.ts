@@ -31,7 +31,7 @@ export type RegisterResult = {
 
 /** Respuesta de POST /login: identidad completa; la sesión queda en cookie posta_sid.
  *  `restaurada` solo viene cuando el login revirtió una baja voluntaria vigente (AUTH-12).
- *  `terminos_aceptados=false` cuando subió la versión: hay que aceptar en /terminos?pendiente=1 (LEG-01). */
+ *  `terminos_aceptados=false` cuando subió la versión: hay que aceptar en /legal/terminos?pendiente=1 (LEG-01). */
 export type LoginResult = {
 	user_id: string;
 	username: string;

@@ -10,7 +10,7 @@ import { worldApi } from '$lib/features/world/api';
 import { session } from '$lib/stores.svelte';
 import { toast } from '$lib/stores.svelte';
 import { caida } from '$lib/voz/messages';
-import { mensajeFundadorUnico } from '../../../routes/grupos/adminGrupo';
+import { mensajeFundadorUnico } from '$lib/features/world/logic';
 
 const PAGE = 20;
 

@@ -16,7 +16,7 @@
 	import Textarea from '$lib/design-system/primitives/Textarea.svelte';
 	import Select from '$lib/design-system/primitives/Select.svelte';
 	import UploadPhoto from '$lib/features/media/UploadPhoto.svelte';
-	import { normalizarSlug, sugerenciaDeError, sugerirSlug, validarSlugGrupo } from '../grupoUi';
+	import { normalizarSlug, sugerenciaDeError, sugerirSlug, validarSlugGrupo } from '$lib/features/world/logic';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { ACCOUNT_LIMITS, GROUP_LIMITS } from '$lib/contracts/limits';
 

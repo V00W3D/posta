@@ -32,7 +32,7 @@
 	import { session } from '$lib/stores.svelte';
 	import { toast } from '$lib/stores.svelte';
 	import { safeUrl } from '$lib/utils';
-	import { labelPestana, formatearAlta, recortarBio, type PestanaPerfil } from './perfilUi';
+	import { labelPestana, formatearAlta, recortarBio, type PestanaPerfil } from '$lib/features/world/logic';
 
 	const LOTE = 20;
 

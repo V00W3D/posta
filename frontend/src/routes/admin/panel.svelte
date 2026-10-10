@@ -44,7 +44,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		rangoMostrado,
 		type FiltrosLocales,
 		type PestanaAdmin
-	} from './logica';
+	} from '$lib/features/settings/logic';
 
 	const fecha = coverDate();
 	const actorAuditoria = session.getUsername() ? `@${session.getUsername()}` : 'esta cuenta admin';

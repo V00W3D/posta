@@ -15,7 +15,7 @@
 	import { page } from '$app/state';
 	import { worldApi } from '$lib/features/world/api';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
-	import { puedeHacer } from '../../grupos/adminGrupo';
+	import { puedeHacer } from '$lib/features/world/logic';
 	import { goto } from '$app/navigation';
 	import { toast } from '$lib/stores.svelte';
 	import { createGroupDetail } from '$lib/features/world/group-detail.svelte';
@@ -37,7 +37,7 @@
 		labelRol,
 		puedeGestionar,
 		puedePublicar
-	} from '../../grupos/grupoUi';
+	} from '$lib/features/world/logic';
 
 	type Pestana = 'postas' | 'miembros' | 'acerca';
 

@@ -8,7 +8,7 @@
 	import type { Component } from 'svelte';
 	import { session } from '$lib/stores.svelte';
 	import { TEXT_NOT_FOUND } from '$lib/features/errores/logic';
-	import { debeCargarPanel } from './logica';
+	import { debeCargarPanel } from '$lib/features/settings/logic';
 	let Panel = $state<Component | null>(null);
 
 	// Propósito: trae el panel solo para el admin (carga diferida del criterio).

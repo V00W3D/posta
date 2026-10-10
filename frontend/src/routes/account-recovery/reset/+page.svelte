@@ -24,7 +24,7 @@
 		esErrorDeToken,
 		leerToken,
 		urlSinToken
-	} from '../recovery-ui';
+	} from '$lib/features/auth/logic';
 	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 

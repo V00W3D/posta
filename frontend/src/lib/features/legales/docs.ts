@@ -48,12 +48,12 @@ export const seccionarLegal = (cuerpo: string): { intro: string; secciones: Secc
 
 // ── terminos.ts:  Reglas puras de la pantalla de aceptación de términos (UI-40). ──
 /** Rutas públicas que nunca exigen términos (legales, acceso, raíz). */
-const PUBLICAS = new Set(['/', '/login', '/register', '/verify', '/account-recovery', '/terminos', '/privacidad', '/normas', '/carpeta']);
+const PUBLICAS = new Set(['/', '/login', '/register', '/verify', '/account-recovery', '/legal/terminos', '/legal/privacidad', '/legal/normas', '/carpeta']);
 
 /** URL de la pantalla de aceptación con destino seguro de vuelta. */
 export const urlAceptacionTerminos = (redirect: string | null): string => {
 	const dest = redirect && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/feed';
-	return `/terminos?pendiente=1&redirect=${encodeURIComponent(dest)}`;
+	return `/legal/terminos?pendiente=1&redirect=${encodeURIComponent(dest)}`;
 }
 
 /** true si la ruta es protegida y sin términos vigentes hay que bloquearla. */

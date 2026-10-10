@@ -27,9 +27,9 @@
 	let { key, pendiente = false, destino = '/feed' }: Props = $props();
 
 	const ORDEN = [
-		{ clave: 'terminos', titulo: 'Términos de uso', ruta: '/terminos' },
-		{ clave: 'privacidad', titulo: 'Política de privacidad', ruta: '/privacidad' },
-		{ clave: 'normas', titulo: 'Normas de la comunidad', ruta: '/normas' }
+		{ clave: 'terminos', titulo: 'Términos de uso', ruta: '/legal/terminos' },
+		{ clave: 'privacidad', titulo: 'Política de privacidad', ruta: '/legal/privacidad' },
+		{ clave: 'normas', titulo: 'Normas de la comunidad', ruta: '/legal/normas' }
 	] as const;
 	const idx = ORDEN.findIndex((d) => d.clave === key);
 	const anterior = idx > 0 ? ORDEN[idx - 1] : null;

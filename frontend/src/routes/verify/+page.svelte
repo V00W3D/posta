@@ -18,7 +18,7 @@
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { esApiError } from '$lib/core/http';
 	import { formatoTiempo } from '$lib/features/auth/logic';
-	import { maskEmail, maskPhone, intentosDe } from './verificacion';
+	import { maskEmail, maskPhone, intentosDe } from '$lib/features/auth/logic';
 	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
 
 	type Canal = 'email' | 'phone';

@@ -33,7 +33,8 @@ import { shortTitle } from '$lib/contracts/doc';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import type { Post } from '$lib/domain/post';
 	import type { AccountSuggestion } from '$lib/features/world/api';
-	import { buildFeedQuery, consumeScroll, contarFiltros, toApiFilters, saveScroll, parseFeedQuery } from './filtros';
+	import { buildFeedQuery, contarFiltros, toApiFilters, parseFeedQuery } from '$lib/features/posts/logic';
+	import { consumeScroll, saveScroll } from '$lib/utils';
 
 	const LIMITE = 20;
 

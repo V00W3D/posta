@@ -7,7 +7,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 -->
 <script lang="ts">
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import { OPERACIONES, type FeedQuery } from './filtros';
+	import { OPERACIONES, type FeedQuery } from '$lib/features/posts/logic';
 	import { PAISES, PROVINCIAS_AR } from '$lib/places/zonas';
 
 	type Props = {
