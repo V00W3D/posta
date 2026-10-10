@@ -28,7 +28,7 @@ export const mapaNumeracion = (): { tablas: Map<string, number>; figuras: Map<st
 	const tablas = new Map<string, number>();
 	const figuras = new Map<string, number>();
 	for (const b of enOrden()) {
-		if (b.tipo === 'tabla' && !tablas.has(b.id)) tablas.set(b.id, tablas.size + 1);
+		if ((b.tipo === 'tabla' || b.tipo === 'ficha-tec') && !tablas.has(b.id)) tablas.set(b.id, tablas.size + 1);
 		if ((b.tipo === 'figura' || b.tipo === 'captura') && !figuras.has(b.id))
 			figuras.set(b.id, figuras.size + 1);
 	}
@@ -55,7 +55,7 @@ export const labelFigura = (id: string): string => {
 /** Símbolo exportado `captionOf`. */
 export const captionOf = (id: string): string => {
 	for (const b of enOrden()) {
-		if ((b.tipo === 'tabla' || b.tipo === 'figura' || b.tipo === 'captura') && b.id === id)
+		if ((b.tipo === 'tabla' || b.tipo === 'ficha-tec' || b.tipo === 'figura' || b.tipo === 'captura') && b.id === id)
 			return b.leyenda;
 	}
 	throw new Error(`Leyenda inexistente: ${id}`);

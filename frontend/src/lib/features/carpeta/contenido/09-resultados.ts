@@ -70,7 +70,7 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'CA-01: cada objetivo cumplido tiene evidencia trazable en el Anexo B (contrato de API) o en el Anexo F (capturas).',
+						'CA-01: cada objetivo cumplido tiene evidencia trazable en el Anexo B (contrato de API) o en el subsección 9.6 (capturas).',
 						'CA-02: el predicado único de visibilidad está cubierto por tests del backend.',
 						'CA-03: el pipeline de verificación está en verde a la fecha de medición.',
 						'CA-04: lo pendiente figura como pendiente (OE-07 parcial, sección 9.5); nada se declara terminado sin evidencia.',
@@ -139,6 +139,46 @@ export const SECCION_RESULTADOS: Seccion = {
 						'Paginación por desplazamiento con un máximo de 50 resultados por página; un cursor por fecha, como el de los mensajes directos, sería la mejora natural.',
 						'Federación con otras redes (ActivityPub): fuera de alcance por diseño; Posta es centralizada.'
 					]
+				}
+			]
+		},
+		{
+			id: 'registro-visual',
+			numero: '9.6',
+			title: 'Registro visual de la aplicación',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'Capturas tomadas en entorno real a 1440 px: PostgreSQL + backend con seed (12 publicaciones demo en los seis canales) y frontend dev con sesión de prueba (datos no personales). Procedimiento: bun scripts/carpeta.ts capturas (CDP contra headless-shell).'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-captura-red-claro',
+					src: '/capturas/manual-feed.png',
+					leyenda: 'Red con datos (claro) — publicaciones y filtros por canal.',
+					fuente: 'Captura 1440 px, tema claro.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-captura-formulario',
+					src: '/capturas/manual-publicar.png',
+					leyenda: 'Formulario de publicación.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-captura-vacio',
+					src: '/capturas/estado-vacio.png',
+					leyenda: 'Estado vacío con filtro sin resultados.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-captura-detalle',
+					src: '/capturas/manual-detalle.png',
+					leyenda: 'Detalle de una publicación con datos de autor.',
+					fuente: 'Captura 1440 px.'
 				}
 			]
 		}

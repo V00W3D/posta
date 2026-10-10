@@ -14,7 +14,7 @@ export const SECCION_RECURSOS: Seccion = {
 			items: [
 				'Humanos: autor (diseño, backend, frontend, documentación y verificación) con revisiones registradas. Se declara el uso de un asistente de IA para codificación, siempre bajo dirección y verificación del autor.',
 				'Materiales: PC de desarrollo con base de datos local.',
-				'Software: todo el stack es abierto y sin costo de licencias (ver Anexo H). Costo declarado: cero, porque no se contrató ni licenció nada.'
+				'Software: todo el stack es abierto y sin costo de licencias (ver Anexo E). Costo declarado: cero, porque no se contrató ni licenció nada.'
 			]
 		},
 		{

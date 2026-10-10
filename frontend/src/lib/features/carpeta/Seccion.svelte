@@ -96,6 +96,23 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 						<span class="doc-fuente">Fuente: {bloque.fuente ?? 'captura de la aplicación'}</span>
 				</figcaption>
 			</figure>
+		{:else if bloque.tipo === 'ficha-tec'}
+			<div class="doc-fichas" id={bloque.id}>
+				<p class="doc-fichas-leyenda">Tabla {numTabla(bloque.id)} — {bloque.leyenda}</p>
+				{#each bloque.fichas as f (f.nombre)}<article class="doc-ficha">
+						<div class="doc-ficha-logo"><TechIcon icono={f.icono} name={f.nombre} size={30} /></div>
+						<div class="doc-ficha-cuerpo">
+							<p class="doc-ficha-nombre">{f.nombre}</p>
+							<dl class="doc-ficha-filas">
+								<div><dt>Creador</dt><dd>{f.autor}</dd></div>
+								<div><dt>Sitio oficial</dt><dd>{f.url}</dd></div>
+								<div><dt>Licencia</dt><dd>{f.licencia}</dd></div>
+								<div><dt>Versión</dt><dd>{f.version}</dd></div>
+								<div><dt>Rol</dt><dd lang="es">{f.rol}</dd></div>
+							</dl>
+						</div>
+					</article>{/each}
+			</div>
 		{:else if bloque.tipo === 'tarjetas'}
 			<div class="doc-tarjetas" id={bloque.id}>
 				<p class="doc-tarjetas-leyenda">{bloque.leyenda}</p>

@@ -71,8 +71,45 @@ export const SECCION_DESCRIPCION: Seccion = {
 			]
 		},
 		{
-			id: 'actores-casos',
+			id: 'requerimientos-hwsw',
 			numero: '4.2',
+			title: 'Requerimientos de hardware y software',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'Mínimos para correr el sistema: el cliente es una SPA estática (cualquier hosting sirve); el servidor necesita Bun y PostgreSQL 16 en la misma red o máquina.'
+				},
+				{
+					tipo: 'tabla',
+					id: 'req-cliente',
+					cabeza: ['Recurso', 'Mínimo'],
+					leyenda: 'Requerimientos del cliente.',
+					rows: [
+						['Navegador', 'Versión vigente de Chrome, Edge, Firefox o Safari, con JavaScript activado'],
+						['Pantalla', '360 px de ancho (móvil) en adelante; 1440 px recomendado para el panel admin'],
+						['Red', 'Banda ancha para fotos y tiempo real; la lectura funciona con conexiones lentas'],
+						['Notificaciones push', 'Navegador con Push API y Service Workers (no disponible en modo incógnito iOS)']
+					]
+				},
+				{
+					tipo: 'tabla',
+					id: 'req-servidor',
+					cabeza: ['Recurso', 'Mínimo'],
+					leyenda: 'Requerimientos del servidor.',
+					rows: [
+						['CPU', '1 vCPU (2 recomendados con transcripción local de voz)'],
+						['Memoria', '1 GB (2 GB recomendados con seed demo y Laya en marcha)'],
+						['Disco', '10 GB SSD (base + fotos locales + WAL de Postgres)'],
+						['Sistema', 'Linux x86_64 con Bun 1.x y PostgreSQL 16 con extensiones de búsqueda en español'],
+						['Red', 'HTTPS con certificado válido; cookies seguras para app + API en orígenes distintos']
+					]
+				}
+			]
+		},
+		{
+			id: 'actores-casos',
+			numero: '4.3',
 			title: 'Actores y casos de uso',
 			bloques: [
 				{
@@ -115,7 +152,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 		},
 		{
 			id: 'historias',
-			numero: '4.3',
+			numero: '4.4',
 			title: 'Historias de usuario',
 			bloques: [
 				{
@@ -142,7 +179,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 		},
 		{
 			id: 'reglas',
-			numero: '4.4',
+			numero: '4.5',
 			title: 'Reglas de negocio',
 			bloques: [
 				{
@@ -161,7 +198,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 		},
 		{
 			id: 'trazabilidad',
-			numero: '4.5',
+			numero: '4.6',
 			title: 'Matriz de trazabilidad',
 			bloques: [
 				{
@@ -188,7 +225,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 		},
 		{
 			id: 'alcance',
-			numero: '4.6',
+			numero: '4.7',
 			title: 'Alcance y limitaciones',
 			bloques: [
 				{
@@ -210,7 +247,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 		},
 		{
 			id: 'cumplimiento',
-			numero: '4.7',
+			numero: '4.8',
 			title: 'Matriz de cumplimiento de requisitos del TFI',
 			bloques: [
 				{
@@ -259,7 +296,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 		},
 		{
 			id: 'diseno',
-			numero: '4.8',
+			numero: '4.9',
 			title: 'Diseño y arquitectura',
 			bloques: [
 				{
@@ -335,13 +372,44 @@ export const SECCION_DESCRIPCION: Seccion = {
 		},
 		{
 			id: 'modelo-resumen',
-			numero: '4.9',
-			title: 'Modelo de datos (resumen)',
+			numero: '4.10',
+			title: 'Modelo de datos',
 			bloques: [
 				{
 					tipo: 'parrafo',
 					texto:
-						'Posta es una red social: las personas publican postas (lo que venden, buscan, organizan, preguntan o quieren avisar) en uno de seis canales fijos, con la audiencia que eligen y un ciclo de vida con resolución, y se relacionan mediante vínculos de seguimiento, cercanía y lazos bilaterales. El lugar es un dato declarado del canal mercado (país y provincia, sin GPS ni IP). Treinta y tres tablas en cinco dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (plantillas, postas, posta_items, mensajes —tabla única por contexto—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social y grupos (grupos, grupo_miembros, vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion) y soporte (rate_contadores, idem_claves y auditoria). Sin tablas de borradores ni endpoints de borradores o voz. Sin vistas, funciones ni triggers en el backend actual. Borrado lógico en lugar de físico; la sesión es un único token opaco en cookie HttpOnly con rotación cada 15 minutos y detección de robo (el reuso fuera de la gracia revoca la familia entera). El diccionario completo y el DER están en el Anexo C.'
+						'Las personas publican postas en uno de seis canales fijos, con la audiencia que eligen y un ciclo de vida con resolución, y se relacionan mediante vínculos de seguimiento, cercanía y lazos bilaterales. El lugar es un dato declarado del canal mercado (país y provincia, sin GPS ni IP). Cuarenta tablas en seis dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (plantillas, postas, posta_items, mensajes —tabla única por contexto—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social (vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion), grupos (grupos, grupo_miembros), moderación (colas y auditoría de solo inserción) y sistema (rate_contadores, idem_claves). Sin tablas de borradores ni endpoints de borradores o voz. Borrado lógico en lugar de físico.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'Convenciones de las figuras: trazo 1 pt, radio 3 px, texto Figtree ≥9 pt, punteado = previsto/no implementado. PK marcadas con * y FK con flecha, cardinalidad pata de gallo.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-der-identidad',
+					svg: 'der-identidad',
+					leyenda: 'DER — dominio identidad (users, tokens, ajustes).',
+					fuente: 'Elaboración propia desde backend/src/schema/.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-der-contenido',
+					svg: 'der-contenido',
+					leyenda: 'DER — dominio contenido (postas, plantillas, interacciones, reportes, vistas).',
+					fuente: 'Elaboración propia desde backend/src/schema/.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'Sin vistas ni triggers en el backend actual; la única función SQL es texto_posta (stemming en español para la búsqueda full-text). Normalización: claves primarias UUID, foráneas explícitas, atributos atómicos (1FN), dependencia total de la clave (2FN) y sin dependencias transitivas (3FN); los seis canales viven en un contrato versionado y las plantillas en tabla propia en vez de repetirse como texto.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-verificacion',
+					svg: 'verificacion',
+					leyenda: 'Zona de mercado: país y provincia declarados, filtro sin acentos. Sin GPS ni IP por diseño.',
+					fuente: 'Elaboración propia.'
 				}
 			]
 		}

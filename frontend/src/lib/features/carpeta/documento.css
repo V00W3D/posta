@@ -819,6 +819,62 @@
 	color: var(--doc-tinta-2);
 }
 
+/* Fichas de tecnología: logo enmarcado + filas uniformes, apiladas a todo
+   ancho (Paged.js pierde contenido con grillas al fragmentar). */
+.doc-carpeta .doc-fichas-leyenda {
+	font-size: 9.5pt;
+	color: var(--doc-tinta-2);
+	margin: 0 0 4pt;
+}
+.doc-carpeta .doc-ficha {
+	display: flex;
+	gap: 10pt;
+	border: 0.5pt solid var(--doc-filete);
+	background: var(--doc-papel);
+	padding: 8pt 10pt;
+	margin: 0 0 6pt;
+	break-inside: avoid;
+}
+.doc-carpeta .doc-ficha-logo {
+	flex: 0 0 44pt;
+	width: 44pt;
+	height: 44pt;
+	border: 0.5pt solid var(--doc-filete);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 8pt;
+}
+.doc-carpeta .doc-ficha-cuerpo {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+.doc-carpeta .doc-ficha-nombre {
+	font-weight: 700;
+	font-size: 11.5pt;
+	margin: 0 0 4pt;
+}
+.doc-carpeta .doc-ficha-filas {
+	margin: 0;
+}
+.doc-carpeta .doc-ficha-filas > div {
+	display: flex;
+	gap: 8pt;
+	border-top: 0.5pt solid var(--doc-filete);
+	padding: 2pt 0;
+	font-size: 9.5pt;
+}
+.doc-carpeta .doc-ficha-filas dt {
+	flex: 0 0 72pt;
+	color: var(--doc-tinta-2);
+}
+.doc-carpeta .doc-ficha-filas dd {
+	margin: 0;
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-wrap: break-word;
+}
 /* Tarjetas Kanban: apiladas a todo ancho (Paged.js pierde contenido con
    grillas y multicolumna al fragmentar: bloques simples que sí paginean). */
 .doc-carpeta .doc-tarjetas-leyenda,

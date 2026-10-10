@@ -1573,3 +1573,6 @@ frontend/src/lib/features/carpeta/contenido/tipos.ts|titulo
 frontend/src/lib/features/carpeta/Seccion.svelte {markup}|grupo
 frontend/src/lib/features/carpeta/Seccion.svelte {markup}|lineas
 frontend/src/lib/features/carpeta/Seccion.svelte {markup}|titulo
+frontend/src/lib/features/carpeta/contenido/05-metodologia.ts|fuente
+frontend/src/lib/features/carpeta/contenido/09-resultados.ts|fuente
+frontend/src/lib/features/carpeta/contenido/12-anexos.ts|icono

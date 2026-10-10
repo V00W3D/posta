@@ -30,7 +30,7 @@ export const SECCION_RESUMEN: Seccion = {
 			items: [
 				`Alcance real: ${METRICAS.endpoints} endpoints en cuentas, publicaciones, red social, mensajes, grupos, notificaciones, moderación y administración; seis canales fijos; visibilidad por audiencia con un único predicado.`,
 				`Medición al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests de frontend, ${METRICAS.testsBackend} de backend, pipeline de verificación en verde.`,
-				`Tecnologías en uso: ${TECNOLOGIAS_EN_USO.length} (ver Anexo H).`,
+				`Tecnologías en uso: ${TECNOLOGIAS_EN_USO.length} (ver Anexo E).`,
 				'Limitaciones: sin agente de IA por voz o imagen, sin empaquetado instalable y sin suite de tests en el frontend.'
 			]
 		},

@@ -34,6 +34,17 @@ export type GrupoRegistro = {
 	lineas: string[];
 };
 
+/** Ficha de tecnología: logo enmarcado + filas uniformes (creador, sitio, licencia, versión, rol). */
+export type FichaTec = {
+	nombre: string;
+	version: string;
+	autor: string;
+	url: string;
+	licencia: string;
+	rol: string;
+	icono: IconBrand;
+};
+
 /** Bloque de contenido del documento: una sola forma por bloque. */
 export type Bloque =
 	| { tipo: 'parrafo'; texto: string }
@@ -43,6 +54,7 @@ export type Bloque =
 	| { tipo: 'tarjetas'; id: string; leyenda: string; grupos: GrupoTarjetas[] }
 	| { tipo: 'registro'; id: string; leyenda: string; grupos: GrupoRegistro[] }
 	| { tipo: 'figura'; id: string; svg: string; leyenda: string; fuente?: string }
+	| { tipo: 'ficha-tec'; id: string; leyenda: string; fichas: FichaTec[] }
 	| { tipo: 'captura'; id: string; src: string; leyenda: string; fuente?: string }
 	| { tipo: 'ref'; destino: string }
 	| { tipo: 'codigo'; lenguaje: string; texto: string }

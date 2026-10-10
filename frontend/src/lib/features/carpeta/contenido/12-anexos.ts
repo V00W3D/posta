@@ -3,9 +3,18 @@
 import type { Seccion } from './tipos';
 import { GLOSARIO } from './glosario';
 import { TECNOLOGIAS_EN_USO, TECNOLOGIAS_PREVISTAS } from './tecnologias';
-import type { Tecnologia } from './tecnologias';
+import type { FichaTec } from './tipos';
+import type { Tecnologia as TecnologiaBase } from './tecnologias';
 
-const rowTec = (t: Tecnologia) => [t.nombre, t.version, t.licencia, t.rol];
+const fichaTec = (t: TecnologiaBase): FichaTec => ({
+	nombre: t.nombre,
+	icono: t.icono,
+	autor: t.autor,
+	url: t.url,
+	licencia: t.licencia,
+	version: t.version,
+	rol: t.rol
+});
 
 /** Símbolo exportado `SECCION_ANEXOS`. */
 export const SECCION_ANEXOS: Seccion = {
@@ -208,59 +217,8 @@ export const SECCION_ANEXOS: Seccion = {
 			]
 		},
 		{
-			id: 'anexo-modelo',
-			numero: 'C',
-			title: 'Modelo de datos',
-			bloques: [
-				{
-					tipo: 'parrafo',
-					texto:
-						'Convenciones de las figuras: trazo 1 pt, radio 3 px, texto Figtree ≥9 pt, punteado = previsto/no implementado. Toda figura usa paleta --doc-* y respeta rejilla de 8 pt.'
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-der-identidad',
-					svg: 'der-identidad',
-					leyenda: 'DER — dominio identidad (users, tokens, grupos).',
-					fuente: 'Elaboración propia desde backend/src/schema/.'
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-der-contenido',
-					svg: 'der-contenido',
-					leyenda:
-						'DER — dominio contenido (postas, plantillas, interacciones, reportes, vistas).',
-					fuente: 'Elaboración propia desde backend/src/schema/.'
-				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'Treinta y tres tablas en cinco dominios. Identidad: roles, sexes, users (con borrado lógico), user_names (nombres por kind y posición), user_atributos (clave, valor, visible), tokens (tabla única de sesión, verificación y recupero: kind, token_hash, family_id, persistente, payload, intentos) y user_ajustes. Contenido: plantillas (esquema de items por canal, con canal único), postas (autor, canal, grupo opcional, regla de resolución, borrado lógico), posta_items (kind, data JSONB), mensajes (tabla única por contexto: posta, directo o grupo), mensaje_reacciones, posta_interacciones (guardados, adhesiones y reacciones unificadas), posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios. Social y grupos: grupos y grupo_miembros, vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion. Soporte: rate_contadores, idem_claves y auditoria. Sin tablas de borradores ni endpoints de borradores o voz. PK marcadas con * y FK con flecha, cardinalidad pata de gallo.'
-				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'Sin vistas, funciones ni triggers en el backend actual. Normalización: claves primarias UUID, foráneas explícitas, atributos atómicos (1FN), dependencia total de la clave (2FN) y sin dependencias transitivas (3FN); los seis canales viven en un contrato versionado y las plantillas en tabla propia en vez de repetirse como texto.'
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-verificacion',
-					svg: 'verificacion',
-					leyenda: 'Zona de mercado: país y provincia declarados, filtro sin acentos. Sin GPS ni IP por diseño.',
-					fuente: 'Elaboración propia.'
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-pipeline',
-					svg: 'pipeline',
-					leyenda: 'Pipeline de verificación: test, tipos, lint y build.',
-					fuente: 'Elaboración propia.'
-				}
-			]
-		},
-		{
 			id: 'anexo-repo',
-			numero: 'D',
+			numero: 'C',
 			title: 'Estructura del repositorio',
 			bloques: [
 				{
@@ -273,7 +231,7 @@ export const SECCION_ANEXOS: Seccion = {
 		},
 		{
 			id: 'anexo-instalacion',
-			numero: 'E',
+			numero: 'D',
 			title: 'Instalación y puesta en marcha',
 			bloques: [
 				{
@@ -290,83 +248,26 @@ export const SECCION_ANEXOS: Seccion = {
 			]
 		},
 		{
-			id: 'anexo-capturas',
-			numero: 'F',
-			title: 'Capturas de la aplicación',
-			bloques: [
-				{
-					tipo: 'parrafo',
-					texto:
-						'Capturas tomadas en entorno real a 1440 px: PostgreSQL + backend con seed (12 publicaciones demo en los seis canales) y frontend dev con sesión de prueba (datos no personales). Procedimiento: bun scripts/manual-capturas.ts (CDP contra headless-shell).'
-				},
-				{
-					tipo: 'captura',
-					id: 'fig-captura-red-claro',
-					src: '/capturas/manual-feed.png',
-					leyenda: 'Red con datos (claro) — publicaciones y filtros por canal.',
-					fuente: 'Captura 1440 px, tema claro.'
-				},
-				{
-					tipo: 'captura',
-					id: 'fig-captura-formulario',
-					src: '/capturas/manual-publicar.png',
-					leyenda: 'Formulario de publicación.',
-					fuente: 'Captura 1440 px.'
-				},
-				{
-					tipo: 'captura',
-					id: 'fig-captura-vacio',
-					src: '/capturas/estado-vacio.png',
-					leyenda: 'Estado vacío con filtro sin resultados.',
-					fuente: 'Captura 1440 px.'
-				},
-				{
-					tipo: 'captura',
-					id: 'fig-captura-detalle',
-					src: '/capturas/manual-detalle.png',
-					leyenda: 'Detalle de una publicación con datos de autor.',
-					fuente: 'Captura 1440 px.'
-				}
-			]
-		},
-		{
-			id: 'anexo-atribuciones',
-			numero: 'G',
-			title: 'Atribuciones',
-			bloques: [
-				{
-					tipo: 'lista',
-					items: [
-						'Logos de tecnologías: Simple Icons, dominio público CC0; colores oficiales de cada marca.',
-						'Logo UTN-FRT: marca de la Universidad Tecnológica Nacional, uso académico.',
-						'Tipografías Fraunces y Figtree: SIL Open Font License (Fontsource).'
-					]
-				}
-			]
-		},
-		{
 			id: 'anexo-tecnologias',
-			numero: 'H',
+			numero: 'E',
 			title: 'Tecnologías: versiones y licencias',
 			bloques: [
 				{
 					tipo: 'parrafo',
 					texto:
-						'Las tecnologías solo se detallan en este anexo: cada fila indica versión tomada de package.json, licencia y rol.'
+						'Las tecnologías solo se detallan en este anexo: cada ficha indica creador, sitio oficial, licencia, versión tomada de package.json y rol.'
 				},
 				{
-					tipo: 'tabla',
+					tipo: 'ficha-tec',
 					id: 'tecnologias-en-uso',
-					cabeza: ['Tecnología', 'Versión', 'Licencia', 'Rol'],
-					leyenda: 'Tecnologías en uso.',
-					rows: TECNOLOGIAS_EN_USO.map(rowTec)
+					leyenda: 'Tecnologías en uso (ficha por tecnología: creador, sitio oficial, licencia, versión y rol).',
+					fichas: TECNOLOGIAS_EN_USO.map(fichaTec)
 				},
 				{
-					tipo: 'tabla',
+					tipo: 'ficha-tec',
 					id: 'tecnologias-previstas',
-					cabeza: ['Tecnología', 'Versión', 'Licencia', 'Rol previsto'],
-					leyenda: 'Tecnologías previstas (trabajo futuro).',
-					rows: TECNOLOGIAS_PREVISTAS.map(rowTec)
+					leyenda: 'Tecnologías previstas, trabajo futuro (misma ficha; sin código ni dependencia en el repo).',
+					fichas: TECNOLOGIAS_PREVISTAS.map(fichaTec)
 				},
 				{
 					tipo: 'parrafo',
@@ -375,42 +276,5 @@ export const SECCION_ANEXOS: Seccion = {
 					}
 				]
 			},
-		{
-			id: 'anexo-requerimientos',
-			numero: 'I',
-			title: 'Requerimientos de hardware y software',
-			bloques: [
-				{
-					tipo: 'parrafo',
-					texto:
-						'Mínimos para correr el sistema: el cliente es una SPA estática (cualquier hosting sirve); el servidor necesita Bun y PostgreSQL 16 en la misma red o máquina.'
-				},
-				{
-					tipo: 'tabla',
-					id: 'req-cliente',
-					cabeza: ['Recurso', 'Mínimo'],
-					leyenda: 'Requerimientos del cliente.',
-					rows: [
-						['Navegador', 'Versión vigente de Chrome, Edge, Firefox o Safari, con JavaScript activado'],
-						['Pantalla', '360 px de ancho (móvil) en adelante; 1440 px recomendado para el panel admin'],
-						['Red', 'Banda ancha para fotos y tiempo real; la lectura funciona con conexiones lentas'],
-						['Notificaciones push', 'Navegador con Push API y Service Workers (no disponible en modo incógnito iOS)']
-					]
-				},
-				{
-					tipo: 'tabla',
-					id: 'req-servidor',
-					cabeza: ['Recurso', 'Mínimo'],
-					leyenda: 'Requerimientos del servidor.',
-					rows: [
-						['CPU', '1 vCPU (2 recomendados con transcripción local de voz)'],
-						['Memoria', '1 GB (2 GB recomendados con seed demo y Laya en marcha)'],
-						['Disco', '10 GB SSD (base + fotos locales + WAL de Postgres)'],
-						['Sistema', 'Linux x86_64 con Bun 1.x y PostgreSQL 16 con extensiones de búsqueda en español'],
-						['Red', 'HTTPS con certificado válido; cookies seguras para app + API en orígenes distintos']
-					]
-				}
-			]
-		}
-		]
+	]
 };

@@ -49,7 +49,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 						['C9', 'Exclusiones', 'Sección 4: limitaciones; previsto frente a implementado'],
 						['C10', 'Interesados (stakeholders)', 'Portada (autor, tutores, tribunal) y sección 6 (autor)'],
 						['C11', 'Criterios de aceptación', 'Subsección 9.1: CA-01 a CA-05 tras la tabla de objetivos'],
-						['C12', 'Supuestos', 'Subsección 4.6: SUP-01 a SUP-05 junto al alcance'],
+						['C12', 'Supuestos', 'Subsección 4.7: SUP-01 a SUP-05 junto al alcance'],
 						['C13', 'Restricciones', 'Sección 6: 95 h, costo cero de licencias, stack fijo'],
 						['C14', 'Estimación de tiempos', 'Sección 7: PERT por etapas'],
 						['C15', 'Planning póker', 'Sección 7: historias de usuario con puntos'],
@@ -77,7 +77,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Herramientas: Obsidian como bitácora metodológica y tablero Kanban del proyecto (ver sección 8), Git con historial lineal por funcionalidad, y el pipeline propio de la carpeta (diagramas versionados y PDF verificable). Las tecnologías usadas y previstas, con versión, licencia y rol, se listan únicamente en el Anexo H.'
+						'Herramientas: Obsidian como bitácora metodológica y tablero Kanban del proyecto (ver sección 8), Git con historial lineal por funcionalidad, y el pipeline propio de la carpeta (diagramas versionados y PDF verificable). Las tecnologías usadas y previstas, con versión, licencia y rol, se listan únicamente en el Anexo E.'
 				}
 			]
 		},
@@ -89,7 +89,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Tres contenedores reales (cliente web, API y base de datos) y dos previstos (empaquetado instalable y transcripción local de voz). El backend se organiza por módulos con una sola dirección de dependencias: rutas, controladores, servicios y base de datos vía esquema tipado. El detalle y las figuras están en la subsección 4.8.'
+						'Tres contenedores reales (cliente web, API y base de datos) y dos previstos (empaquetado instalable y transcripción local de voz). El backend se organiza por módulos con una sola dirección de dependencias: rutas, controladores, servicios y base de datos vía esquema tipado. El detalle y las figuras están en la subsección 4.9.'
 				}
 			]
 		},
@@ -113,7 +113,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El sistema gestor elegido fue PostgreSQL, por su soporte de tipos (tsvector para búsqueda en español, JSONB para documentos de publicación) y su diccionario en español con insensibilidad a tildes. Se implementaron 40 tablas en seis dominios (identidad, contenido, social, grupos, moderación y sistema), con claves primarias y foráneas y borrado lógico en lugar de físico. La única pieza SQL fuera de tablas es la función texto_posta (stemming en español para la búsqueda full-text): el resto de la lógica vive en servicios tipados. El diccionario completo y el DER están en el Anexo C.'
+						'El sistema gestor elegido fue PostgreSQL, por su soporte de tipos (tsvector para búsqueda en español, JSONB para documentos de publicación) y su diccionario en español con insensibilidad a tildes. Se implementaron 40 tablas en seis dominios (identidad, contenido, social, grupos, moderación y sistema), con claves primarias y foráneas y borrado lógico en lugar de físico. La única pieza SQL fuera de tablas es la función texto_posta (stemming en español para la búsqueda full-text): el resto de la lógica vive en servicios tipados. El diccionario completo y el DER están en la subsección 4.10.'
 				}
 			]
 		},
@@ -141,7 +141,14 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Qué se prueba: reglas puras del backend, entre ellas el predicado de visibilidad que decide qué ve cada audiencia. Qué no: flujos con base real (requieren PostgreSQL en marcha) ni capturas automatizadas; las del Anexo F se toman a mano sobre el entorno real. Los datos de la carpeta se verifican por otro camino: la numeración falla si una referencia apunta a una tabla o figura inexistente, y carpeta:verificar construye el PDF y controla secciones, tamaño A4, paridad entre pantalla y PDF, y encabezado y pie.'
+						'Qué se prueba: reglas puras del backend, entre ellas el predicado de visibilidad que decide qué ve cada audiencia. Qué no: flujos con base real (requieren PostgreSQL en marcha) ni capturas automatizadas; las de la subsección 9.6 se toman a mano sobre el entorno real. Los datos de la carpeta se verifican por otro camino: la numeración falla si una referencia apunta a una tabla o figura inexistente, y carpeta:verificar construye el PDF y controla secciones, tamaño A4, paridad entre pantalla y PDF, y encabezado y pie.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-pipeline',
+					svg: 'pipeline',
+					leyenda: 'Pipeline de verificación: test, tipos, lint y build.',
+					fuente: 'Elaboración propia.'
 				}
 			]
 		},
