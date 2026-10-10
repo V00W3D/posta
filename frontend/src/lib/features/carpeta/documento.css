@@ -495,7 +495,7 @@
 	gap: 6pt;
 }
 .doc-carpeta .doc-pagina-cabecera img {
-	height: 11pt;
+	height: 15pt;
 	width: auto;
 	display: block;
 }
@@ -641,6 +641,7 @@
 }
 .doc-carpeta .doc-pagina-cabecera > img:last-child {
 	justify-self: end;
+	height: 27pt;
 }
 .doc-carpeta .doc-pagina-cabecera > span:first-child,
 .doc-carpeta .doc-pagina-pie > span {

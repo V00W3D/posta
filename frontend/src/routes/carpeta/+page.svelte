@@ -76,9 +76,7 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 			const logoUtn = document.createElement('img');
 			logoUtn.src = logoUtnUrl;
 			logoUtn.alt = '';
-			const brand = document.createElement('span');
-			brand.textContent = 'UTN-FRT';
-			izq.append(logoUtn, brand);
+			izq.append(logoUtn);
 			const der = document.createElement('span');
 			der.className = 'doc-titulo-corrido';
 			der.textContent = corrido;
