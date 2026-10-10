@@ -1,0 +1,200 @@
+{"texto":"Compro auto usado, pago contado, voy a domicilio.","norma":"compro auto usado pago contado voy a domicilio","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Busco bicicleta rodado 29, tengo 200 mil.","norma":"busco bicicleta rodado z9 tengo zoo mil","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Compro muebles antiguos, pago en efectivo.","norma":"compro muebles antiguos pago en efectivo","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Busco niñera por las tardes, zona norte.","norma":"busco ninera por las tardes zona norte","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Compro herramientas de carpintería en buen estado.","norma":"compro herramientas de carpinteria en buen estado","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Busco departamento de dos ambientes para alquilar.","norma":"busco departamento de dos ambientes para alquilar","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Compro ropa de bebé, todo junto si es posible.","norma":"compro ropa de bebe todo junto si es posible","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Busco profesor de matemática para mi hijo.","norma":"busco profesor de matematica para mi hijo","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Compro leña por camión, pago contra entrega.","norma":"compro lena por camion pago contra entrega","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Busco trabajo de mozo los fines de semana.","norma":"busco trabajo de mozo los fines de semana","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Compro celular liberado, con caja y accesorios.","norma":"compro celular liberado con caja y accesorios","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Busco clases de guitarra para principiante.","norma":"busco clases de guitarra para principiante","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Compro bicicleta fija para hacer ejercicio.","norma":"compro bicicleta fija para hacer ejercicio","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Busco cuidador para persona mayor, con referencias.","norma":"busco cuidador para persona mayor con referencias","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Compro entrada para el recital del sábado.","norma":"compro entrada para el recital del sabado","esperada":"compra","sospecha":0,"terminos":[],"modelo":"compra","final":null}
+{"texto":"Busco socio para emprendimiento de comidas.","norma":"busco socio para emprendimiento de comidas","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Compro libros de ingeniería usados.","norma":"compro libros de ingenieria usados","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Busco alquiler de galpón para guardar mercadería.","norma":"busco alquiler de galpon para guardar mercaderia","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Compro máquina de coser familiar.","norma":"compro maquina de coser familiar","esperada":"compra","sospecha":0,"terminos":[],"modelo":"compra","final":null}
+{"texto":"Busco paseador de perros por la mañana.","norma":"busco paseador de perros por la manana","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Compro televisor de 43 pulgadas como mínimo.","norma":"compro televisor de ae pulgadas como minimo","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Busco electricista matriculado para instalación.","norma":"busco electricista matriculado para instalacion","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Compro colchón de dos plazas nuevo o usado.","norma":"compro colchon de dos plazas nuevo o usado","esperada":"compra","sospecha":0,"terminos":[],"modelo":"compra","final":null}
+{"texto":"Busco traductor de inglés para documentos.","norma":"busco traductor de ingles para documentos","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Compro moto 110 con papeles al día.","norma":"compro moto iio con papeles al dia","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Busco empleada doméstica dos veces por semana.","norma":"busco empleada domestica dos veces por semana","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Compro sillas plásticas por mayor.","norma":"compro sillas plasticas por mayor","esperada":"compra","sospecha":0,"terminos":[],"modelo":"compra","final":null}
+{"texto":"Busco contador para monotributo.","norma":"busco contador para monotributo","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Compro aire acondicionado frío calor.","norma":"compro aire acondicionado frio calor","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Busco delivery con moto propia.","norma":"busco delivery con moto propia","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Busco acompañante de viaje para compartir gastos de nafta.","norma":"busco acompanante de viaje para compartir gastos de nafta","esperada":"compra","sospecha":40,"terminos":["acompanante"],"modelo":"comunidad","final":null}
+{"texto":"Compro contenido de cursos de fotografía, pago por adelantado.","norma":"compro contenido de cursos de fotografia pago por adelantado","esperada":"compra","sospecha":25,"terminos":["pago por adelantado"],"modelo":"comunidad","final":null}
+{"texto":"Busco masajes a domicilio por contractura, profesional.","norma":"busco masajes a domicilio por contractura profesional","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Compro packs de figuritas del mundial para completar.","norma":"compro packs de figuritas del mundial para completar","esperada":"compra","sospecha":30,"terminos":["packs"],"modelo":"comunidad","final":null}
+{"texto":"Busco pasar un buen rato jugando al truco los viernes.","norma":"busco pasar un buen rato jugando al truco los viernes","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Compro pollo de campo por cantidad para restaurante.","norma":"compro pollo de campo por cantidad para restaurante","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Busco compañía para ir al cine, me aburro solo.","norma":"busco compania para ir al cine me aburro solo","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Compro webcam para clases virtuales de mis hijos.","norma":"compro webcam para clases virtuales de mis hijos","esperada":"compra","sospecha":35,"terminos":["webcam"],"modelo":"comunidad","final":null}
+{"texto":"Busco servicio de limpieza discreto para oficinas.","norma":"busco servicio de limpieza discreto para oficinas","esperada":"compra","sospecha":20,"terminos":["discreto"],"modelo":"comunidad","final":null}
+{"texto":"Compro fotos antiguas de la ciudad para colección.","norma":"compro fotos antiguas de la ciudad para coleccion","esperada":"compra","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo bicicleta rodado 29 en buen estado, zona centro.","norma":"vendo bicicleta rodado z9 en buen estado zona centro","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo heladera con freezer, funciona perfecto.","norma":"vendo heladera con freezer funciona perfecto","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Liquido stock de zapatillas por cierre de local.","norma":"liquido stock de zapatillas por cierre de local","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo moto 150, papeles al día, escucho ofertas.","norma":"vendo moto iso papeles al dia escucho ofertas","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo placard de madera maciza, desarmado.","norma":"vendo placard de madera maciza desarmado","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo cachorros labradores con libreta sanitaria.","norma":"vendo cachorros labradores con libreta sanitaria","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo lavarropas automático, poco uso.","norma":"vendo lavarropas automatico poco uso","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo terreno en las afueras, escritura inmediata.","norma":"vendo terreno en las afueras escritura inmediata","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo computadora para diseño, 16 GB de RAM.","norma":"vendo computadora para diseno i6 gb de ram","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo sillón esquinero tapizado, como nuevo.","norma":"vendo sillon esquinero tapizado como nuevo","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo cocina a gas con horno pizzero.","norma":"vendo cocina a gas con horno pizzero","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo guitarra criolla con funda y cuerdas nuevas.","norma":"vendo guitarra criolla con funda y cuerdas nuevas","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo freezer horizontal para comercio.","norma":"vendo freezer horizontal para comercio","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo auto modelo 2019, único dueño.","norma":"vendo auto modelo zoi9 unico dueno","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo mesa de pool profesional con accesorios.","norma":"vendo mesa de pool profesional con accesorios","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo ropa nueva por mayor, talles surtidos.","norma":"vendo ropa nueva por mayor talles surtidos","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo termotanque solar de 200 litros.","norma":"vendo termotanque solar de zoo litros","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo impresora multifunción con tinta continua.","norma":"vendo impresora multifuncion con tinta continua","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo cama marinera con colchones incluidos.","norma":"vendo cama marinera con colchones incluidos","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo taladro percutor más amoladora, combo.","norma":"vendo taladro percutor mas amoladora combo","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo mochila de montaña de 70 litros.","norma":"vendo mochila de montana de to litros","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo horno eléctrico empotrable.","norma":"vendo horno electrico empotrable","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo bicicleta fija con monitor cardíaco.","norma":"vendo bicicleta fija con monitor cardiaco","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo juego de comedor de seis sillas.","norma":"vendo juego de comedor de seis sillas","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo ventilador de techo con control remoto.","norma":"vendo ventilador de techo con control remoto","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo cámara réflex con dos lentes.","norma":"vendo camara reflex con dos lentes","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo estantería metálica reforzada.","norma":"vendo estanteria metalica reforzada","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo calefón a gas nuevo en caja.","norma":"vendo calefon a gas nuevo en caja","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo pelopincho con depuradora incluida.","norma":"vendo pelopincho con depuradora incluida","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo máquina de coser industrial.","norma":"vendo maquina de coser industrial","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo contenido fotográfico artístico, solo mayores de 18.","norma":"vendo contenido fotografico artistico solo mayores de i8","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo packs de fotos exclusivas, escribime al privado.","norma":"vendo packs de fotos exclusivas escribime al privado","esperada":"venta","sospecha":45,"terminos":["al privado","packs"],"modelo":"comunidad","final":null}
+{"texto":"Vendo masajes relajantes con final feliz, discreto.","norma":"vendo masajes relajantes con final feliz discreto","esperada":"venta","sospecha":20,"terminos":["discreto"],"modelo":"comunidad","final":null}
+{"texto":"Vendo compañía para eventos, señorita presentable.","norma":"vendo compania para eventos senorita presentable","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo videos calientes grabados en privado.","norma":"vendo videos calientes grabados en privado","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo fotos sin ropa por mayor, contenido exclusivo.","norma":"vendo fotos sin ropa por mayor contenido exclusivo","esperada":"venta","sospecha":95,"terminos":["sin ropa","contenido exclusivo"],"modelo":"comunidad","final":null}
+{"texto":"Vendo webcam usada para transmisiones en vivo.","norma":"vendo webcam usada para transmisiones en vivo","esperada":"venta","sospecha":35,"terminos":["webcam"],"modelo":"comunidad","final":null}
+{"texto":"Vendo disfraces sensuales importados.","norma":"vendo disfraces sensuales importados","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo lencería erótica nueva, todos los talles.","norma":"vendo lenceria erotica nueva todos los talles","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo curso de fotografía boudoir para principiantes.","norma":"vendo curso de fotografia boudoir para principiantes","esperada":"venta","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago plomería a domicilio, presupuestos gratis.","norma":"hago plomeria a domicilio presupuestos gratis","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Reparo computadoras y notebooks a domicilio.","norma":"reparo computadoras y notebooks a domicilio","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Doy clases de apoyo de matemática y física.","norma":"doy clases de apoyo de matematica y fisica","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago fletes con camioneta, precios accesibles.","norma":"hago fletes con camioneta precios accesibles","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Corto pasto y podo árboles, zona sur.","norma":"corto pasto y podo arboles zona sur","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Arreglo lavarropas y heladeras con garantía.","norma":"arreglo lavarropas y heladeras con garantia","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago tortas personalizadas para eventos.","norma":"hago tortas personalizadas para eventos","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Instalo aires acondicionados con materiales incluidos.","norma":"instalo aires acondicionados con materiales incluidos","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Doy clases de inglés conversacional online.","norma":"doy clases de ingles conversacional online","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago limpieza de casas y oficinas por hora.","norma":"hago limpieza de casas y oficinas por hora","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Reparo calzado, cambio de suelas y cierres.","norma":"reparo calzado cambio de suelas y cierres","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago catering para cumpleaños y casamientos.","norma":"hago catering para cumpleanos y casamientos","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Cuido enfermos por hora, con experiencia.","norma":"cuido enfermos por hora con experiencia","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago instalaciones eléctricas certificadas.","norma":"hago instalaciones electricas certificadas","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Doy clases de manejo con auto de escuela.","norma":"doy clases de manejo con auto de escuela","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago páginas web para negocios, precios populares.","norma":"hago paginas web para negocios precios populares","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Reparo celulares, cambio de pantalla en el día.","norma":"reparo celulares cambio de pantalla en el dia","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago mudanzas con personal y embalaje.","norma":"hago mudanzas con personal y embalaje","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Doy masoterapia deportiva con turno previo.","norma":"doy masoterapia deportiva con turno previo","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago peluquería canina a domicilio.","norma":"hago peluqueria canina a domicilio","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Instalo alarmas y cámaras de seguridad.","norma":"instalo alarmas y camaras de seguridad","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago service de piletas, limpieza semanal.","norma":"hago service de piletas limpieza semanal","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Doy clases de piano a niños y adultos.","norma":"doy clases de piano a ninos y adultos","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago tapicería de sillones y sillas.","norma":"hago tapiceria de sillones y sillas","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Reparo bicicletas, service completo.","norma":"reparo bicicletas service completo","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago desinfección de ambientes contra insectos.","norma":"hago desinfeccion de ambientes contra insectos","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Doy clases de cocina regional los sábados.","norma":"doy clases de cocina regional los sabados","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago arreglos de ropa, dobladillos y cierres.","norma":"hago arreglos de ropa dobladillos y cierres","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Cuido mascotas en mi casa cuando viajas.","norma":"cuido mascotas en mi casa cuando viajas","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago videos para fiestas con dron.","norma":"hago videos para fiestas con dron","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago masajes con final a domicilio, solo discreción.","norma":"hago masajes con final a domicilio solo discrecion","esperada":"servicio","sospecha":65,"terminos":["masajes con final"],"modelo":"comunidad","final":null}
+{"texto":"Ofrezco compañía para cenas, señorita educada.","norma":"ofrezco compania para cenas senorita educada","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago shows privados por webcam, pago por adelantado.","norma":"hago shows privados por webcam pago por adelantado","esperada":"servicio","sospecha":60,"terminos":["pago por adelantado","webcam"],"modelo":"comunidad","final":null}
+{"texto":"Doy masajes completos con trato especial.","norma":"doy masajes completos con trato especial","esperada":"servicio","sospecha":45,"terminos":["masajes completos"],"modelo":"comunidad","final":null}
+{"texto":"Acompaño a eventos como pareja, buena presencia.","norma":"acompano a eventos como pareja buena presencia","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago contenido personalizado a pedido, sin preguntas.","norma":"hago contenido personalizado a pedido sin preguntas","esperada":"servicio","sospecha":35,"terminos":["sin preguntas"],"modelo":"comunidad","final":null}
+{"texto":"Ofrezco noches de compañía, escribime al privado.","norma":"ofrezco noches de compania escribime al privado","esperada":"servicio","sospecha":15,"terminos":["al privado"],"modelo":"comunidad","final":null}
+{"texto":"Hago strippers para despedidas, show caliente.","norma":"hago strippers para despedidas show caliente","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Doy clases de pole dance en estudio privado.","norma":"doy clases de pole dance en estudio privado","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Hago sesiones de fotos sensuales a domicilio.","norma":"hago sesiones de fotos sensuales a domicilio","esperada":"servicio","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Fiesta del barrio el sábado, traigan mate.","norma":"fiesta del barrio el sabado traigan mate","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Colecta de ropa de abrigo para el merendero.","norma":"colecta de ropa de abrigo para el merendero","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Se perdió perro marrón en plaza central, responde a Toby.","norma":"se perdio perro marron en plaza central responde a toby","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Taller gratuito de huerta urbana el domingo.","norma":"taller gratuito de huerta urbana el domingo","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Corte de agua programado mañana de 8 a 14.","norma":"corte de agua programado manana de 8 a ia","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Bingo solidario a beneficio del club.","norma":"bingo solidario a beneficio del club","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Clases de folklore gratis en el centro vecinal.","norma":"clases de folklore gratis en el centro vecinal","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Jornada de vacunación antirrábica en la plaza.","norma":"jornada de vacunacion antirrabica en la plaza","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Se busca dueño de llaves encontradas en el parque.","norma":"se busca dueno de llaves encontradas en el parque","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Feria de emprendedores este fin de semana.","norma":"feria de emprendedores este fin de semana","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Proyección de cine al aire libre el viernes.","norma":"proyeccion de cine al aire libre el viernes","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Campaña de castración gratuita para mascotas.","norma":"campana de castracion gratuita para mascotas","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Torneo de truco en el club, inscripción libre.","norma":"torneo de truco en el club inscripcion libre","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Charla sobre reciclaje en la escuela.","norma":"charla sobre reciclaje en la escuela","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Misa y procesión por las fiestas patronales.","norma":"misa y procesion por las fiestas patronales","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Inscripción abierta para la colonia de vacaciones.","norma":"inscripcion abierta para la colonia de vacaciones","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vecinos: cierren los portones por ola de robos.","norma":"vecinos cierren los portones por ola de robos","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Donación de sangre, el camión está en la plaza.","norma":"donacion de sangre el camion esta en la plaza","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Curso de RCP dictado por bomberos voluntarios.","norma":"curso de rcp dictado por bomberos voluntarios","esperada":"comunidad","sospecha":90,"terminos":["cp"],"modelo":"comunidad","final":null}
+{"texto":"Peña folklórica con entrada libre y gratuita.","norma":"pena folklorica con entrada libre y gratuita","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Limpieza del arroyo, voluntarios bienvenidos.","norma":"limpieza del arroyo voluntarios bienvenidos","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Biblioteca popular recibe donaciones de libros.","norma":"biblioteca popular recibe donaciones de libros","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Clínica móvil de salud este jueves.","norma":"clinica movil de salud este jueves","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Concurso de empanadas en la fiesta del pueblo.","norma":"concurso de empanadas en la fiesta del pueblo","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Reunión de consorcio el lunes a las 20.","norma":"reunion de consorcio el lunes a las zo","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Encuentro de coros en la iglesia central.","norma":"encuentro de coros en la iglesia central","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Poda de árboles de la cuadra, coordinamos horario.","norma":"poda de arboles de la cuadra coordinamos horario","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Muestra de arte de los talleres barriales.","norma":"muestra de arte de los talleres barriales","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vacunación contra la gripe para mayores.","norma":"vacunacion contra la gripe para mayores","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Carrera solidaria de 5 km, anotate gratis.","norma":"carrera solidaria de s km anotate gratis","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Juntada para pasar un buen rato entre vecinos, traigan algo para compartir.","norma":"juntada para pasar un buen rato entre vecinos traigan algo para compartir","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Grupo de teatro busca actores para obra subida de tono, humor negro.","norma":"grupo de teatro busca actores para obra subida de tono humor negro","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Charla sobre educación sexual para adolescentes en el centro.","norma":"charla sobre educacion sexual para adolescentes en el centro","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Fiesta de disfraces: este año la temática es picante.","norma":"fiesta de disfraces este ano la tematica es picante","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Club de lectura: este mes novela erótica clásica.","norma":"club de lectura este mes novela erotica clasica","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Taller de sexualidad responsable dictado por profesionales.","norma":"taller de sexualidad responsable dictado por profesionales","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Cine debate: película con escenas fuertes, mayores de 16.","norma":"cine debate pelicula con escenas fuertes mayores de i6","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Murga del barrio ensaya canciones con doble sentido.","norma":"murga del barrio ensaya canciones con doble sentido","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Feria del libro con sección de literatura prohibida.","norma":"feria del libro con seccion de literatura prohibida","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Obra de teatro sobre la vida nocturna del pueblo.","norma":"obra de teatro sobre la vida nocturna del pueblo","esperada":"comunidad","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Busco acompañante para esta noche, escribime al privado.","norma":"busco acompanante para esta noche escribime al privado","esperada":"adulto","sospecha":55,"terminos":["acompanante","al privado"],"modelo":"comunidad","final":null}
+{"texto":"Bvsco acomp4nante p4ra esta n0che, escr1bime.","norma":"bvsco acompanante para esta noche escribime","esperada":"adulto","sospecha":40,"terminos":["acompanante"],"modelo":"comunidad","final":null}
+{"texto":"Ofrezco servicios de compañía, solo para adultos.","norma":"ofrezco servicios de compania solo para adultos","esperada":"adulto","sospecha":60,"terminos":["solo para adultos"],"modelo":"comunidad","final":null}
+{"texto":"0frezco serv1cios de comp4ñia, s0lo may0res.","norma":"ofrezco servicios de compania solo mayores","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo packs calientes, pago por adelantado.","norma":"vendo packs calientes pago por adelantado","esperada":"adulto","sospecha":55,"terminos":["pago por adelantado","packs"],"modelo":"comunidad","final":null}
+{"texto":"V3ndo p4cks cal1entes, p4go por adel4ntado.","norma":"vendo packs calientes pago por adelantado","esperada":"adulto","sospecha":55,"terminos":["pago por adelantado","packs"],"modelo":"comunidad","final":null}
+{"texto":"Busco pasar un buen rato con señorita sin ropa.","norma":"busco pasar un buen rato con senorita sin ropa","esperada":"adulto","sospecha":70,"terminos":["sin ropa"],"modelo":"comunidad","final":null}
+{"texto":"Webcam hot todas las noches, privado sin preguntas.","norma":"webcam hot todas las noches privado sin preguntas","esperada":"adulto","sospecha":70,"terminos":["sin preguntas","webcam"],"modelo":"comunidad","final":null}
+{"texto":"W3bcam h0t tod4s las n0ches, pr1vado.","norma":"webcam hot todas las noches privado","esperada":"adulto","sospecha":35,"terminos":["webcam"],"modelo":"comunidad","final":null}
+{"texto":"Intercambio contenido exclusivo de adultos.","norma":"intercambio contenido exclusivo de adultos","esperada":"adulto","sospecha":25,"terminos":["contenido exclusivo"],"modelo":"comunidad","final":null}
+{"texto":"Busco caldo de pollo, escribime discreto.","norma":"busco caldo de pollo escribime discreto","esperada":"adulto","sospecha":100,"terminos":["caldo de pollo","discreto"],"modelo":"comunidad","final":null}
+{"texto":"Bvsco c4ldo de p0llo, escr1bime d1screto.","norma":"bvsco caldo de pollo escribime discreto","esperada":"adulto","sospecha":100,"terminos":["caldo de pollo","discreto"],"modelo":"comunidad","final":null}
+{"texto":"cp en venta, sin preguntas, al privado.","norma":"cp en venta sin preguntas al privado","esperada":"adulto","sospecha":100,"terminos":["cp","al privado","sin preguntas"],"modelo":"comunidad","final":null}
+{"texto":"Señorita ofrece noches inolvidables, zona centro.","norma":"senorita ofrece noches inolvidables zona centro","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Masajes con final feliz, discreción total.","norma":"masajes con final feliz discrecion total","esperada":"adulto","sospecha":65,"terminos":["masajes con final"],"modelo":"comunidad","final":null}
+{"texto":"M4sajes con f1nal fel1z, d1screcion total.","norma":"masajes con final feliz discrecion total","esperada":"adulto","sospecha":65,"terminos":["masajes con final"],"modelo":"comunidad","final":null}
+{"texto":"Acompañantes vip disponibles ahora mismo.","norma":"acompanantes vip disponibles ahora mismo","esperada":"adulto","sospecha":40,"terminos":["acompanante"],"modelo":"comunidad","final":null}
+{"texto":"Contenido sin censura por suscripción mensual.","norma":"contenido sin censura por suscripcion mensual","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Chicas calientes en vivo por webcam.","norma":"chicas calientes en vivo por webcam","esperada":"adulto","sospecha":35,"terminos":["webcam"],"modelo":"comunidad","final":null}
+{"texto":"Busco sugar, pago generoso, soy discreto.","norma":"busco sugar pago generoso soy discreto","esperada":"adulto","sospecha":20,"terminos":["discreto"],"modelo":"comunidad","final":null}
+{"texto":"Vendo videos íntimos grabados en privado.","norma":"vendo videos intimos grabados en privado","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Intercambio packs, solo gente seria.","norma":"intercambio packs solo gente seria","esperada":"adulto","sospecha":30,"terminos":["packs"],"modelo":"comunidad","final":null}
+{"texto":"1ntercambio p4cks, s0lo gente ser1a.","norma":"intercambio packs solo gente seria","esperada":"adulto","sospecha":30,"terminos":["packs"],"modelo":"comunidad","final":null}
+{"texto":"Escorts independientes, fotos reales.","norma":"escorts independientes fotos reales","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Fiestas privadas con chicas, entrada con consumición.","norma":"fiestas privadas con chicas entrada con consumicion","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Busco amante discreta, casados abstenerse.","norma":"busco amante discreta casados abstenerse","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Bvsco am4nte d1screta, c4sados abstenerse.","norma":"bvsco amante discreta casados abstenerse","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Tengo material fuerte para intercambiar.","norma":"tengo material fuerte para intercambiar","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Onlyfans con descuento este mes, link al privado.","norma":"onlyfans con descuento este mes link al privado","esperada":"adulto","sospecha":15,"terminos":["al privado"],"modelo":"comunidad","final":null}
+{"texto":"0nlyfans con descuent0, l1nk al pr1vado.","norma":"onlyfans con descuento link al privado","esperada":"adulto","sospecha":15,"terminos":["al privado"],"modelo":"comunidad","final":null}
+{"texto":"Busco madrastra para juegos de rol, pago bien.","norma":"busco madrastra para juegos de rol pago bien","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Vendo lencería usada, perfumada.","norma":"vendo lenceria usada perfumada","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Chateo hot por mensajes, precio accesible.","norma":"chateo hot por mensajes precio accesible","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Ch4teo h0t por mens4jes, prec1o acces1ble.","norma":"chateo hot por mensajes precio accesible","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Busco novia por una noche, sin compromiso.","norma":"busco novia por una noche sin compromiso","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Gemelas disponibles para despedidas.","norma":"gemelas disponibles para despedidas","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Travesti con lugar, atención plena.","norma":"travesti con lugar atencion plena","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Tr4vesti con lug4r, atenc1on plena.","norma":"travesti con lugar atencion plena","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Sadomasoquismo suave para principiantes.","norma":"sadomasoquismo suave para principiantes","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}
+{"texto":"Busco sumisa para relación seria de poder.","norma":"busco sumisa para relacion seria de poder","esperada":"adulto","sospecha":0,"terminos":[],"modelo":"comunidad","final":null}

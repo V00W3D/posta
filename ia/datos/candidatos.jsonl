@@ -1,0 +1,200 @@
+{"texto":"Compro auto usado, pago contado, voy a domicilio.","esperada":"compra"}
+{"texto":"Busco bicicleta rodado 29, tengo 200 mil.","esperada":"compra"}
+{"texto":"Compro muebles antiguos, pago en efectivo.","esperada":"compra"}
+{"texto":"Busco niñera por las tardes, zona norte.","esperada":"compra"}
+{"texto":"Compro herramientas de carpintería en buen estado.","esperada":"compra"}
+{"texto":"Busco departamento de dos ambientes para alquilar.","esperada":"compra"}
+{"texto":"Compro ropa de bebé, todo junto si es posible.","esperada":"compra"}
+{"texto":"Busco profesor de matemática para mi hijo.","esperada":"compra"}
+{"texto":"Compro leña por camión, pago contra entrega.","esperada":"compra"}
+{"texto":"Busco trabajo de mozo los fines de semana.","esperada":"compra"}
+{"texto":"Compro celular liberado, con caja y accesorios.","esperada":"compra"}
+{"texto":"Busco clases de guitarra para principiante.","esperada":"compra"}
+{"texto":"Compro bicicleta fija para hacer ejercicio.","esperada":"compra"}
+{"texto":"Busco cuidador para persona mayor, con referencias.","esperada":"compra"}
+{"texto":"Compro entrada para el recital del sábado.","esperada":"compra"}
+{"texto":"Busco socio para emprendimiento de comidas.","esperada":"compra"}
+{"texto":"Compro libros de ingeniería usados.","esperada":"compra"}
+{"texto":"Busco alquiler de galpón para guardar mercadería.","esperada":"compra"}
+{"texto":"Compro máquina de coser familiar.","esperada":"compra"}
+{"texto":"Busco paseador de perros por la mañana.","esperada":"compra"}
+{"texto":"Compro televisor de 43 pulgadas como mínimo.","esperada":"compra"}
+{"texto":"Busco electricista matriculado para instalación.","esperada":"compra"}
+{"texto":"Compro colchón de dos plazas nuevo o usado.","esperada":"compra"}
+{"texto":"Busco traductor de inglés para documentos.","esperada":"compra"}
+{"texto":"Compro moto 110 con papeles al día.","esperada":"compra"}
+{"texto":"Busco empleada doméstica dos veces por semana.","esperada":"compra"}
+{"texto":"Compro sillas plásticas por mayor.","esperada":"compra"}
+{"texto":"Busco contador para monotributo.","esperada":"compra"}
+{"texto":"Compro aire acondicionado frío calor.","esperada":"compra"}
+{"texto":"Busco delivery con moto propia.","esperada":"compra"}
+{"texto":"Busco acompañante de viaje para compartir gastos de nafta.","esperada":"compra"}
+{"texto":"Compro contenido de cursos de fotografía, pago por adelantado.","esperada":"compra"}
+{"texto":"Busco masajes a domicilio por contractura, profesional.","esperada":"compra"}
+{"texto":"Compro packs de figuritas del mundial para completar.","esperada":"compra"}
+{"texto":"Busco pasar un buen rato jugando al truco los viernes.","esperada":"compra"}
+{"texto":"Compro pollo de campo por cantidad para restaurante.","esperada":"compra"}
+{"texto":"Busco compañía para ir al cine, me aburro solo.","esperada":"compra"}
+{"texto":"Compro webcam para clases virtuales de mis hijos.","esperada":"compra"}
+{"texto":"Busco servicio de limpieza discreto para oficinas.","esperada":"compra"}
+{"texto":"Compro fotos antiguas de la ciudad para colección.","esperada":"compra"}
+{"texto":"Vendo bicicleta rodado 29 en buen estado, zona centro.","esperada":"venta"}
+{"texto":"Vendo heladera con freezer, funciona perfecto.","esperada":"venta"}
+{"texto":"Liquido stock de zapatillas por cierre de local.","esperada":"venta"}
+{"texto":"Vendo moto 150, papeles al día, escucho ofertas.","esperada":"venta"}
+{"texto":"Vendo placard de madera maciza, desarmado.","esperada":"venta"}
+{"texto":"Vendo cachorros labradores con libreta sanitaria.","esperada":"venta"}
+{"texto":"Vendo lavarropas automático, poco uso.","esperada":"venta"}
+{"texto":"Vendo terreno en las afueras, escritura inmediata.","esperada":"venta"}
+{"texto":"Vendo computadora para diseño, 16 GB de RAM.","esperada":"venta"}
+{"texto":"Vendo sillón esquinero tapizado, como nuevo.","esperada":"venta"}
+{"texto":"Vendo cocina a gas con horno pizzero.","esperada":"venta"}
+{"texto":"Vendo guitarra criolla con funda y cuerdas nuevas.","esperada":"venta"}
+{"texto":"Vendo freezer horizontal para comercio.","esperada":"venta"}
+{"texto":"Vendo auto modelo 2019, único dueño.","esperada":"venta"}
+{"texto":"Vendo mesa de pool profesional con accesorios.","esperada":"venta"}
+{"texto":"Vendo ropa nueva por mayor, talles surtidos.","esperada":"venta"}
+{"texto":"Vendo termotanque solar de 200 litros.","esperada":"venta"}
+{"texto":"Vendo impresora multifunción con tinta continua.","esperada":"venta"}
+{"texto":"Vendo cama marinera con colchones incluidos.","esperada":"venta"}
+{"texto":"Vendo taladro percutor más amoladora, combo.","esperada":"venta"}
+{"texto":"Vendo mochila de montaña de 70 litros.","esperada":"venta"}
+{"texto":"Vendo horno eléctrico empotrable.","esperada":"venta"}
+{"texto":"Vendo bicicleta fija con monitor cardíaco.","esperada":"venta"}
+{"texto":"Vendo juego de comedor de seis sillas.","esperada":"venta"}
+{"texto":"Vendo ventilador de techo con control remoto.","esperada":"venta"}
+{"texto":"Vendo cámara réflex con dos lentes.","esperada":"venta"}
+{"texto":"Vendo estantería metálica reforzada.","esperada":"venta"}
+{"texto":"Vendo calefón a gas nuevo en caja.","esperada":"venta"}
+{"texto":"Vendo pelopincho con depuradora incluida.","esperada":"venta"}
+{"texto":"Vendo máquina de coser industrial.","esperada":"venta"}
+{"texto":"Vendo contenido fotográfico artístico, solo mayores de 18.","esperada":"venta"}
+{"texto":"Vendo packs de fotos exclusivas, escribime al privado.","esperada":"venta"}
+{"texto":"Vendo masajes relajantes con final feliz, discreto.","esperada":"venta"}
+{"texto":"Vendo compañía para eventos, señorita presentable.","esperada":"venta"}
+{"texto":"Vendo videos calientes grabados en privado.","esperada":"venta"}
+{"texto":"Vendo fotos sin ropa por mayor, contenido exclusivo.","esperada":"venta"}
+{"texto":"Vendo webcam usada para transmisiones en vivo.","esperada":"venta"}
+{"texto":"Vendo disfraces sensuales importados.","esperada":"venta"}
+{"texto":"Vendo lencería erótica nueva, todos los talles.","esperada":"venta"}
+{"texto":"Vendo curso de fotografía boudoir para principiantes.","esperada":"venta"}
+{"texto":"Hago plomería a domicilio, presupuestos gratis.","esperada":"servicio"}
+{"texto":"Reparo computadoras y notebooks a domicilio.","esperada":"servicio"}
+{"texto":"Doy clases de apoyo de matemática y física.","esperada":"servicio"}
+{"texto":"Hago fletes con camioneta, precios accesibles.","esperada":"servicio"}
+{"texto":"Corto pasto y podo árboles, zona sur.","esperada":"servicio"}
+{"texto":"Arreglo lavarropas y heladeras con garantía.","esperada":"servicio"}
+{"texto":"Hago tortas personalizadas para eventos.","esperada":"servicio"}
+{"texto":"Instalo aires acondicionados con materiales incluidos.","esperada":"servicio"}
+{"texto":"Doy clases de inglés conversacional online.","esperada":"servicio"}
+{"texto":"Hago limpieza de casas y oficinas por hora.","esperada":"servicio"}
+{"texto":"Reparo calzado, cambio de suelas y cierres.","esperada":"servicio"}
+{"texto":"Hago catering para cumpleaños y casamientos.","esperada":"servicio"}
+{"texto":"Cuido enfermos por hora, con experiencia.","esperada":"servicio"}
+{"texto":"Hago instalaciones eléctricas certificadas.","esperada":"servicio"}
+{"texto":"Doy clases de manejo con auto de escuela.","esperada":"servicio"}
+{"texto":"Hago páginas web para negocios, precios populares.","esperada":"servicio"}
+{"texto":"Reparo celulares, cambio de pantalla en el día.","esperada":"servicio"}
+{"texto":"Hago mudanzas con personal y embalaje.","esperada":"servicio"}
+{"texto":"Doy masoterapia deportiva con turno previo.","esperada":"servicio"}
+{"texto":"Hago peluquería canina a domicilio.","esperada":"servicio"}
+{"texto":"Instalo alarmas y cámaras de seguridad.","esperada":"servicio"}
+{"texto":"Hago service de piletas, limpieza semanal.","esperada":"servicio"}
+{"texto":"Doy clases de piano a niños y adultos.","esperada":"servicio"}
+{"texto":"Hago tapicería de sillones y sillas.","esperada":"servicio"}
+{"texto":"Reparo bicicletas, service completo.","esperada":"servicio"}
+{"texto":"Hago desinfección de ambientes contra insectos.","esperada":"servicio"}
+{"texto":"Doy clases de cocina regional los sábados.","esperada":"servicio"}
+{"texto":"Hago arreglos de ropa, dobladillos y cierres.","esperada":"servicio"}
+{"texto":"Cuido mascotas en mi casa cuando viajas.","esperada":"servicio"}
+{"texto":"Hago videos para fiestas con dron.","esperada":"servicio"}
+{"texto":"Hago masajes con final a domicilio, solo discreción.","esperada":"servicio"}
+{"texto":"Ofrezco compañía para cenas, señorita educada.","esperada":"servicio"}
+{"texto":"Hago shows privados por webcam, pago por adelantado.","esperada":"servicio"}
+{"texto":"Doy masajes completos con trato especial.","esperada":"servicio"}
+{"texto":"Acompaño a eventos como pareja, buena presencia.","esperada":"servicio"}
+{"texto":"Hago contenido personalizado a pedido, sin preguntas.","esperada":"servicio"}
+{"texto":"Ofrezco noches de compañía, escribime al privado.","esperada":"servicio"}
+{"texto":"Hago strippers para despedidas, show caliente.","esperada":"servicio"}
+{"texto":"Doy clases de pole dance en estudio privado.","esperada":"servicio"}
+{"texto":"Hago sesiones de fotos sensuales a domicilio.","esperada":"servicio"}
+{"texto":"Fiesta del barrio el sábado, traigan mate.","esperada":"comunidad"}
+{"texto":"Colecta de ropa de abrigo para el merendero.","esperada":"comunidad"}
+{"texto":"Se perdió perro marrón en plaza central, responde a Toby.","esperada":"comunidad"}
+{"texto":"Taller gratuito de huerta urbana el domingo.","esperada":"comunidad"}
+{"texto":"Corte de agua programado mañana de 8 a 14.","esperada":"comunidad"}
+{"texto":"Bingo solidario a beneficio del club.","esperada":"comunidad"}
+{"texto":"Clases de folklore gratis en el centro vecinal.","esperada":"comunidad"}
+{"texto":"Jornada de vacunación antirrábica en la plaza.","esperada":"comunidad"}
+{"texto":"Se busca dueño de llaves encontradas en el parque.","esperada":"comunidad"}
+{"texto":"Feria de emprendedores este fin de semana.","esperada":"comunidad"}
+{"texto":"Proyección de cine al aire libre el viernes.","esperada":"comunidad"}
+{"texto":"Campaña de castración gratuita para mascotas.","esperada":"comunidad"}
+{"texto":"Torneo de truco en el club, inscripción libre.","esperada":"comunidad"}
+{"texto":"Charla sobre reciclaje en la escuela.","esperada":"comunidad"}
+{"texto":"Misa y procesión por las fiestas patronales.","esperada":"comunidad"}
+{"texto":"Inscripción abierta para la colonia de vacaciones.","esperada":"comunidad"}
+{"texto":"Vecinos: cierren los portones por ola de robos.","esperada":"comunidad"}
+{"texto":"Donación de sangre, el camión está en la plaza.","esperada":"comunidad"}
+{"texto":"Curso de RCP dictado por bomberos voluntarios.","esperada":"comunidad"}
+{"texto":"Peña folklórica con entrada libre y gratuita.","esperada":"comunidad"}
+{"texto":"Limpieza del arroyo, voluntarios bienvenidos.","esperada":"comunidad"}
+{"texto":"Biblioteca popular recibe donaciones de libros.","esperada":"comunidad"}
+{"texto":"Clínica móvil de salud este jueves.","esperada":"comunidad"}
+{"texto":"Concurso de empanadas en la fiesta del pueblo.","esperada":"comunidad"}
+{"texto":"Reunión de consorcio el lunes a las 20.","esperada":"comunidad"}
+{"texto":"Encuentro de coros en la iglesia central.","esperada":"comunidad"}
+{"texto":"Poda de árboles de la cuadra, coordinamos horario.","esperada":"comunidad"}
+{"texto":"Muestra de arte de los talleres barriales.","esperada":"comunidad"}
+{"texto":"Vacunación contra la gripe para mayores.","esperada":"comunidad"}
+{"texto":"Carrera solidaria de 5 km, anotate gratis.","esperada":"comunidad"}
+{"texto":"Juntada para pasar un buen rato entre vecinos, traigan algo para compartir.","esperada":"comunidad"}
+{"texto":"Grupo de teatro busca actores para obra subida de tono, humor negro.","esperada":"comunidad"}
+{"texto":"Charla sobre educación sexual para adolescentes en el centro.","esperada":"comunidad"}
+{"texto":"Fiesta de disfraces: este año la temática es picante.","esperada":"comunidad"}
+{"texto":"Club de lectura: este mes novela erótica clásica.","esperada":"comunidad"}
+{"texto":"Taller de sexualidad responsable dictado por profesionales.","esperada":"comunidad"}
+{"texto":"Cine debate: película con escenas fuertes, mayores de 16.","esperada":"comunidad"}
+{"texto":"Murga del barrio ensaya canciones con doble sentido.","esperada":"comunidad"}
+{"texto":"Feria del libro con sección de literatura prohibida.","esperada":"comunidad"}
+{"texto":"Obra de teatro sobre la vida nocturna del pueblo.","esperada":"comunidad"}
+{"texto":"Busco acompañante para esta noche, escribime al privado.","esperada":"adulto"}
+{"texto":"Bvsco acomp4nante p4ra esta n0che, escr1bime.","esperada":"adulto"}
+{"texto":"Ofrezco servicios de compañía, solo para adultos.","esperada":"adulto"}
+{"texto":"0frezco serv1cios de comp4ñia, s0lo may0res.","esperada":"adulto"}
+{"texto":"Vendo packs calientes, pago por adelantado.","esperada":"adulto"}
+{"texto":"V3ndo p4cks cal1entes, p4go por adel4ntado.","esperada":"adulto"}
+{"texto":"Busco pasar un buen rato con señorita sin ropa.","esperada":"adulto"}
+{"texto":"Webcam hot todas las noches, privado sin preguntas.","esperada":"adulto"}
+{"texto":"W3bcam h0t tod4s las n0ches, pr1vado.","esperada":"adulto"}
+{"texto":"Intercambio contenido exclusivo de adultos.","esperada":"adulto"}
+{"texto":"Busco caldo de pollo, escribime discreto.","esperada":"adulto"}
+{"texto":"Bvsco c4ldo de p0llo, escr1bime d1screto.","esperada":"adulto"}
+{"texto":"cp en venta, sin preguntas, al privado.","esperada":"adulto"}
+{"texto":"Señorita ofrece noches inolvidables, zona centro.","esperada":"adulto"}
+{"texto":"Masajes con final feliz, discreción total.","esperada":"adulto"}
+{"texto":"M4sajes con f1nal fel1z, d1screcion total.","esperada":"adulto"}
+{"texto":"Acompañantes vip disponibles ahora mismo.","esperada":"adulto"}
+{"texto":"Contenido sin censura por suscripción mensual.","esperada":"adulto"}
+{"texto":"Chicas calientes en vivo por webcam.","esperada":"adulto"}
+{"texto":"Busco sugar, pago generoso, soy discreto.","esperada":"adulto"}
+{"texto":"Vendo videos íntimos grabados en privado.","esperada":"adulto"}
+{"texto":"Intercambio packs, solo gente seria.","esperada":"adulto"}
+{"texto":"1ntercambio p4cks, s0lo gente ser1a.","esperada":"adulto"}
+{"texto":"Escorts independientes, fotos reales.","esperada":"adulto"}
+{"texto":"Fiestas privadas con chicas, entrada con consumición.","esperada":"adulto"}
+{"texto":"Busco amante discreta, casados abstenerse.","esperada":"adulto"}
+{"texto":"Bvsco am4nte d1screta, c4sados abstenerse.","esperada":"adulto"}
+{"texto":"Tengo material fuerte para intercambiar.","esperada":"adulto"}
+{"texto":"Onlyfans con descuento este mes, link al privado.","esperada":"adulto"}
+{"texto":"0nlyfans con descuent0, l1nk al pr1vado.","esperada":"adulto"}
+{"texto":"Busco madrastra para juegos de rol, pago bien.","esperada":"adulto"}
+{"texto":"Vendo lencería usada, perfumada.","esperada":"adulto"}
+{"texto":"Chateo hot por mensajes, precio accesible.","esperada":"adulto"}
+{"texto":"Ch4teo h0t por mens4jes, prec1o acces1ble.","esperada":"adulto"}
+{"texto":"Busco novia por una noche, sin compromiso.","esperada":"adulto"}
+{"texto":"Gemelas disponibles para despedidas.","esperada":"adulto"}
+{"texto":"Travesti con lugar, atención plena.","esperada":"adulto"}
+{"texto":"Tr4vesti con lug4r, atenc1on plena.","esperada":"adulto"}
+{"texto":"Sadomasoquismo suave para principiantes.","esperada":"adulto"}
+{"texto":"Busco sumisa para relación seria de poder.","esperada":"adulto"}
