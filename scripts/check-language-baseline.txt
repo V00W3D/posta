@@ -1562,3 +1562,14 @@ backend/src/api/index.ts|Carpeta
 frontend/src/lib/core/rutas.ts|Carpeta
 frontend/src/routes/carpeta/+page.svelte <script>|estado
 frontend/src/routes/carpeta/+page.svelte {markup}|estado
+frontend/src/lib/features/carpeta/contenido/08-tablero.ts|Grupo
+frontend/src/lib/features/carpeta/contenido/08-tablero.ts|lineas
+frontend/src/lib/features/carpeta/contenido/08-tablero.ts|Tarjeta
+frontend/src/lib/features/carpeta/contenido/08-tablero.ts|titulo
+frontend/src/lib/features/carpeta/contenido/tipos.ts|Grupo
+frontend/src/lib/features/carpeta/contenido/tipos.ts|lineas
+frontend/src/lib/features/carpeta/contenido/tipos.ts|Tarjeta
+frontend/src/lib/features/carpeta/contenido/tipos.ts|titulo
+frontend/src/lib/features/carpeta/Seccion.svelte {markup}|grupo
+frontend/src/lib/features/carpeta/Seccion.svelte {markup}|lineas
+frontend/src/lib/features/carpeta/Seccion.svelte {markup}|titulo

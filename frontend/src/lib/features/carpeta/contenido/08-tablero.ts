@@ -1,9 +1,49 @@
-// Tablero Kanban — capítulo 8: método, tarjetas TJ (agregados del póker),
-// HU (partes del frontend), HU-A (flujos admin) y HD (un endpoint por tarjeta,
-// generadas del registro real). TJ-16 (defensa oral) sigue en curso.
+// Tablero Kanban — capítulo 8: método, tarjetas TJ (póker), HU (partes del
+// frontend), HU-A (flujos admin) y HD (un endpoint por tarjeta, generadas del
+// registro real). TJ-16 (defensa oral) sigue en curso.
 
-import type { Seccion } from './tipos';
+import type { GrupoRegistro, Seccion, Tarjeta } from './tipos';
 import { HD_ROWS, HU_ROWS, HUA_ROWS } from './tablero-cards';
+
+// Propósito: una fila de agregados (TJ/HU/HU-A) como tarjeta con su costo.
+// Seguridad: `prioridad` solo admite los dos valores del tablero.
+/** Símbolo exportado `toCard`. */
+const toCard = (row: string[], linea: string): Tarjeta => ({
+	id: row[0],
+	titulo: row[1],
+	historia: row[2],
+	prioridad: row[3] === 'Alta' ? 'Alta' : 'Media',
+	linea,
+	estado: row[7]
+});
+
+// Propósito: una fila HD como línea de registro de a una por tarjeta.
+// El estado no viaja en la línea: el bloque declara que están terminadas.
+/** Símbolo exportado `hdLine`. */
+const hdLine = (row: string[]): string => {
+	const name = row[1].includes(' (') ? row[1].slice(row[1].indexOf(' (') + 2, -1) : row[1];
+	return `${row[0]} · ${name} · ${row[3]} · ${row[5]} h · ${row[6]} pts`;
+};
+
+// Propósito: agrupa las 318 HD por historia con sus totales al pie del grupo.
+/** Símbolo exportado `hdGroups`. */
+const hdGroups = (): GrupoRegistro[] => {
+	const names = new Map(HU_ROWS.map((r) => [r[0], r[1]]));
+	const byHU = new Map<string, string[][]>();
+	for (const row of HD_ROWS) {
+		const rows = byHU.get(row[2]) ?? [];
+		rows.push(row);
+		byHU.set(row[2], rows);
+	}
+	return [...byHU.entries()].map(([hu, rows]) => {
+		const puntos = rows.reduce((n, r) => n + Number(r[6]), 0);
+		const horas = rows.reduce((n, r) => n + Number(r[5]), 0);
+		return {
+			titulo: `${hu} · ${names.get(hu) ?? 'Transversal'} · ${rows.length} tarjetas · ${horas.toFixed(2)} h · ${puntos} pts`,
+			lineas: rows.map(hdLine)
+		};
+	});
+};
 
 /** Símbolo exportado `SECCION_TABLERO`. */
 export const SECCION_TABLERO: Seccion = {
@@ -20,7 +60,22 @@ export const SECCION_TABLERO: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Proyecto individual: Kanban de flujo continuo, sin sprints. Tres columnas (Por hacer, En curso y Terminado) con límite de una tarjeta en curso. Cada tarjeta trae ocho propiedades: identificador, unidad de trabajo, historia de usuario relacionada, prioridad, fecha, horas, puntos y estado. Hay tres tipos de tarjeta: HU (una por historia de usuario, con horas y puntos sumados de sus HD), HU-A (flujo del panel admin, sin costo propio porque cuelga de HU-11) y HD (trabajo verificable, generadas del registro real con bun scripts/gen-tablero.ts). Cada endpoint da dos HD: HDB (backend) y HDF (grupo de componentes del frontend que lo consume). Fórmula de horas de cada HD: puntos por carga (lectura 1, escritura 2, administración 3) multiplicados por la tarifa horaria (95 h de exigencia normativa divididas por los puntos totales del tablero); el resultado se redondea a 0.05 h (3 minutos) y la diferencia de redondeo se compensa en las tarjetas de mayor carga, así el total cierra exacto en 95.0 h. Los puntos TJ del póker (66, sección 7.3) son otra técnica con otro propósito —estimar— y no se subdividen a posteriori.'
+						'Proyecto individual: Kanban de flujo continuo, sin sprints. Tres columnas (Por hacer, En curso y Terminado) con límite de una tarjeta en curso. El tablero vivió en Obsidian durante todo el proyecto: cada tarjeta era una nota con su bitácora, y moverla de columna dejaba registro de la decisión.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'Hay tres tipos de tarjeta. HU: una por historia de usuario, con horas y puntos sumados de sus HD. HU-A: flujo del panel admin, sin costo propio porque cuelga de HU-11. HD: trabajo verificable, generada del registro real con bun scripts/gen-tablero.ts; cada endpoint da dos HD, HDB (backend) y HDF (grupo de componentes del frontend que lo consume). Los puntos TJ del póker (66, sección 7.3) son otra técnica con otro propósito —estimar— y no se subdividen a posteriori.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'Cada HD lleva puntos por carga (lectura 1, escritura 2, administración 3) que se convierten a horas con la tarifa del tablero. El redondeo a 0.05 h (3 minutos) se compensa en las tarjetas de mayor carga, así el total cierra exacto en 95.0 h:'
+				},
+				{
+					tipo: 'codigo',
+					lenguaje: 'texto',
+					texto: 'horas(HD) = puntos(HD) × 95 h / 532 pts   (tarifa 0.1786 h por punto)'
 				},
 				{
 					tipo: 'parrafo',
@@ -35,27 +90,36 @@ export const SECCION_TABLERO: Seccion = {
 			title: 'Tarjetas TJ: unidades de trabajo',
 			bloques: [
 				{
-					tipo: 'tabla',
+					tipo: 'tarjetas',
 					id: 'tablero-tj',
-					cabeza: ['ID', 'Unidad de trabajo', 'Historia', 'Prioridad', 'Puntos', 'Estado'],
 					leyenda: 'Tarjetas TJ: 15 terminadas, 1 en curso (66 puntos de póker).',
-					rows: [
-						['TJ-01', 'Registro, login, sesiones y segundo factor', 'HU-01', 'Alta', '8', 'Terminado'],
-						['TJ-02', 'Publicación por canales con validación de mercado', 'HU-02', 'Alta', '8', 'Terminado'],
-						['TJ-03', 'Feed, filtros y búsqueda viva', 'HU-03', 'Alta', '8', 'Terminado'],
-						['TJ-04', 'Reacciones, adhesiones, guardados y encuestas', 'HU-04', 'Media', '—', 'Terminado'],
-						['TJ-05', 'Comentarios en hilos', 'HU-05', 'Media', '—', 'Terminado'],
-						['TJ-06', 'Resolución, edición y baja propia', 'HU-06', 'Media', '—', 'Terminado'],
-						['TJ-07', 'Mensajes directos y encuentros', 'HU-08', 'Alta', '5', 'Terminado'],
-						['TJ-08', 'Grupos y solicitudes', 'HU-09', 'Media', '5', 'Terminado'],
-						['TJ-09', 'Notificaciones', 'Transversal (HU-02 a HU-09)', 'Media', '3', 'Terminado'],
-						['TJ-10', 'Perfil, reputación y red', 'HU-07', 'Media', '3', 'Terminado'],
-						['TJ-11', 'Ajustes, cuenta y exportación de datos', 'HU-12', 'Media', '5', 'Terminado'],
-						['TJ-12', 'Administración, moderación y auditoría', 'HU-10, HU-11', 'Alta', '8', 'Terminado'],
-						['TJ-13', 'Carpeta web y PDF', 'Transversal', 'Media', '5', 'Terminado'],
-						['TJ-14', 'Tests, calidad y correcciones', 'Transversal', 'Alta', '5', 'Terminado'],
-						['TJ-15', 'Despliegue, seed y documentación', 'Transversal', 'Media', '3', 'Terminado'],
-						['TJ-16', 'Defensa oral', 'Transversal', 'Alta', '—', 'En curso']
+					grupos: [
+						{
+							titulo: 'Terminado (15)',
+							tarjetas: [
+								{ id: 'TJ-01', titulo: 'Registro, login, sesiones y segundo factor', historia: 'HU-01', prioridad: 'Alta', linea: '8 puntos de póker', estado: 'Terminado' },
+								{ id: 'TJ-02', titulo: 'Publicación por canales con validación de mercado', historia: 'HU-02', prioridad: 'Alta', linea: '8 puntos de póker', estado: 'Terminado' },
+								{ id: 'TJ-03', titulo: 'Feed, filtros y búsqueda viva', historia: 'HU-03', prioridad: 'Alta', linea: '8 puntos de póker', estado: 'Terminado' },
+								{ id: 'TJ-04', titulo: 'Reacciones, adhesiones, guardados y encuestas', historia: 'HU-04', prioridad: 'Media', linea: 'Sin puntos (soporte)', estado: 'Terminado' },
+								{ id: 'TJ-05', titulo: 'Comentarios en hilos', historia: 'HU-05', prioridad: 'Media', linea: 'Sin puntos (soporte)', estado: 'Terminado' },
+								{ id: 'TJ-06', titulo: 'Resolución, edición y baja propia', historia: 'HU-06', prioridad: 'Media', linea: 'Sin puntos (soporte)', estado: 'Terminado' },
+								{ id: 'TJ-07', titulo: 'Mensajes directos y encuentros', historia: 'HU-08', prioridad: 'Alta', linea: '5 puntos de póker', estado: 'Terminado' },
+								{ id: 'TJ-08', titulo: 'Grupos y solicitudes', historia: 'HU-09', prioridad: 'Media', linea: '5 puntos de póker', estado: 'Terminado' },
+								{ id: 'TJ-09', titulo: 'Notificaciones', historia: 'Transversal (HU-02 a HU-09)', prioridad: 'Media', linea: '3 puntos de póker', estado: 'Terminado' },
+								{ id: 'TJ-10', titulo: 'Perfil, reputación y red', historia: 'HU-07', prioridad: 'Media', linea: '3 puntos de póker', estado: 'Terminado' },
+								{ id: 'TJ-11', titulo: 'Ajustes, cuenta y exportación de datos', historia: 'HU-12', prioridad: 'Media', linea: '5 puntos de póker', estado: 'Terminado' },
+								{ id: 'TJ-12', titulo: 'Administración, moderación y auditoría', historia: 'HU-10, HU-11', prioridad: 'Alta', linea: '8 puntos de póker', estado: 'Terminado' },
+								{ id: 'TJ-13', titulo: 'Carpeta web y PDF', historia: 'Transversal', prioridad: 'Media', linea: '5 puntos de póker', estado: 'Terminado' },
+								{ id: 'TJ-14', titulo: 'Tests, calidad y correcciones', historia: 'Transversal', prioridad: 'Alta', linea: '5 puntos de póker', estado: 'Terminado' },
+								{ id: 'TJ-15', titulo: 'Despliegue, seed y documentación', historia: 'Transversal', prioridad: 'Media', linea: '3 puntos de póker', estado: 'Terminado' }
+							]
+						},
+						{
+							titulo: 'En curso (1)',
+							tarjetas: [
+								{ id: 'TJ-16', titulo: 'Defensa oral', historia: 'Transversal', prioridad: 'Alta', linea: 'Sin puntos (instancia académica)', estado: 'En curso' }
+							]
+						}
 					]
 				}
 			]
@@ -68,14 +132,18 @@ export const SECCION_TABLERO: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Una tarjeta por cada parte del frontend, atada a su historia de usuario. Las horas y los puntos de cada HU son la suma de sus HD (ver 8.5); donde dice Transversal la parte cruza varias historias.'
+						'Una tarjeta por cada parte del frontend, atada a su historia de usuario. Las horas y los puntos de cada HU son la suma de sus HD (ver 8.5).'
 				},
 				{
-					tipo: 'tabla',
+					tipo: 'tarjetas',
 					id: 'tablero-hu',
-					cabeza: ['ID', 'Parte del frontend', 'Historia', 'Prioridad', 'Fecha', 'Horas (suma HD)', 'Puntos (suma HD)', 'Estado'],
 					leyenda: 'Tarjetas HU: 12 partes del frontend, todas terminadas.',
-					rows: HU_ROWS
+					grupos: [
+						{
+							titulo: 'Terminado (12)',
+							tarjetas: HU_ROWS.map((r) => toCard(r, `${r[4]} · ${r[5]} h · ${r[6]} pts`))
+						}
+					]
 				}
 			]
 		},
@@ -90,11 +158,15 @@ export const SECCION_TABLERO: Seccion = {
 						'Una tarjeta por cada flujo del panel /admin. Todas cuelgan de HU-11 y reutilizan sus endpoints, así que no llevan horas ni puntos propios: el costo ya está contado en HU-11 y en sus HD.'
 				},
 				{
-					tipo: 'tabla',
+					tipo: 'tarjetas',
 					id: 'tablero-hua',
-					cabeza: ['ID', 'Flujo admin', 'Historia', 'Prioridad', 'Fecha', 'Horas', 'Puntos', 'Estado'],
 					leyenda: 'Tarjetas HU-A: 8 flujos del panel admin, todos terminados.',
-					rows: HUA_ROWS
+					grupos: [
+						{
+							titulo: 'Terminado (8)',
+							tarjetas: HUA_ROWS.map((r) => toCard(r, `${r[4]} · costo en HU-11`))
+						}
+					]
 				}
 			]
 		},
@@ -106,15 +178,13 @@ export const SECCION_TABLERO: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'318 tarjetas HD (159 HDB de backend + 159 HDF de frontend, una pareja por cada entrada del cliente generado en src/lib/core/rutas.ts), verificadas contra el Anexo B. Prioridad: Alta para administración y escrituras POST, Media para el resto. Fechas de flujo continuo entre el 16/09 y el 09/10/2026. Puntos: 532 en total; tarifa 0.1786 h por punto; total exacto 95.0 h (ver fórmula en 8.1).'
+						'318 tarjetas HD (159 HDB de backend + 159 HDF de frontend, una pareja por cada entrada del cliente generado en src/lib/core/rutas.ts), verificadas contra el Anexo B. Fechas de flujo continuo entre el 16/09 y el 09/10/2026. Puntos: 532 en total; tarifa 0.1786 h por punto; total exacto 95.0 h (ver fórmula en 8.1). Todas terminadas.'
 				},
 				{
-					tipo: 'tabla',
+					tipo: 'registro',
 					id: 'tablero-hd',
-					cabeza: ['ID', 'Unidad de trabajo', 'Historia', 'Prioridad', 'Fecha', 'Horas', 'Puntos', 'Estado'],
-					leyenda: 'Tarjetas HD: 318 (159 parejas back+front), todas terminadas, 95.0 h en total.',
-					orientation: 'landscape',
-					rows: HD_ROWS
+					leyenda: 'Registro HD: 318 tarjetas agrupadas por historia, todas terminadas, 95.0 h en total.',
+					grupos: hdGroups()
 				}
 			]
 		}

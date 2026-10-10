@@ -12,11 +12,36 @@ export type IconBrand =
 /** Celda de tabla: texto o texto con ícono identificatorio. */
 export type Celda = string | { texto: string; icono?: IconBrand };
 
+/** Tarjeta Kanban: unidad de trabajo con historia, prioridad y costo. */
+export type Tarjeta = {
+	id: string;
+	titulo: string;
+	historia: string;
+	prioridad: 'Alta' | 'Media';
+	linea: string;
+	estado: string;
+};
+
+/** Grupo de tarjetas bajo una columna del tablero (Terminado, En curso). */
+export type GrupoTarjetas = {
+	titulo: string;
+	tarjetas: Tarjeta[];
+};
+
+/** Grupo de líneas de registro bajo un subtítulo. */
+export type GrupoRegistro = {
+	titulo: string;
+	lineas: string[];
+};
+
+/** Bloque de contenido del documento: una sola forma por bloque. */
 export type Bloque =
 	| { tipo: 'parrafo'; texto: string }
 	| { tipo: 'lista'; items: string[] }
 	| { tipo: 'subtitulo'; texto: string }
 	| { tipo: 'tabla'; id: string; cabeza: string[]; rows: Celda[][]; leyenda: string; orientation?: 'portrait' | 'landscape'; columns?: 1 | 2 }
+	| { tipo: 'tarjetas'; id: string; leyenda: string; grupos: GrupoTarjetas[] }
+	| { tipo: 'registro'; id: string; leyenda: string; grupos: GrupoRegistro[] }
 	| { tipo: 'figura'; id: string; svg: string; leyenda: string; fuente?: string }
 	| { tipo: 'captura'; id: string; src: string; leyenda: string; fuente?: string }
 	| { tipo: 'ref'; destino: string }

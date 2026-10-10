@@ -811,3 +811,69 @@
 	font-size: 9.5pt;
 	color: var(--doc-tinta-2);
 }
+
+/* Tarjetas Kanban: apiladas a todo ancho (Paged.js pierde contenido con
+   grillas y multicolumna al fragmentar: bloques simples que sí paginean). */
+.doc-carpeta .doc-tarjetas-leyenda,
+.doc-carpeta .doc-registro-leyenda {
+	font-size: 9.5pt;
+	color: var(--doc-tinta-2);
+	margin: 0 0 4pt;
+}
+.doc-carpeta .doc-tarjetas-columna {
+	font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+	font-size: 13pt;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--doc-tinta);
+	border-bottom: 0.5pt solid var(--doc-tinta);
+	margin: 10pt 0 6pt;
+	padding-bottom: 2pt;
+}
+.doc-carpeta .doc-tarjeta {
+	border: 0.5pt solid var(--doc-filete);
+	border-left: 3pt solid var(--doc-filete);
+	background: var(--doc-papel);
+	padding: 6pt 10pt;
+	margin: 0 0 6pt;
+	break-inside: avoid;
+}
+.doc-carpeta .doc-tarjeta[data-prioridad='Alta'] {
+	border-left-color: var(--doc-acento);
+}
+.doc-carpeta .doc-tarjeta-cabeza {
+	margin: 0 0 2pt;
+}
+.doc-carpeta .doc-tarjeta-id {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 9.5pt;
+	font-weight: 700;
+	color: var(--doc-papel);
+	background: var(--doc-tinta);
+	padding: 1pt 5pt;
+	margin-right: 8pt;
+}
+.doc-carpeta .doc-tarjeta-titulo {
+	font-weight: 700;
+	font-size: 11.5pt;
+}
+.doc-carpeta .doc-tarjeta-pie {
+	font-size: 9.5pt;
+	color: var(--doc-tinta-2);
+	margin: 0;
+}
+/* Registro HD: una línea mono por tarjeta, agrupada por historia. */
+.doc-carpeta .doc-registro-grupo {
+	font-weight: 700;
+	font-size: 11pt;
+	margin: 10pt 0 3pt;
+}
+.doc-carpeta .doc-registro-linea {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 8.5pt;
+	line-height: 1.5;
+	margin: 0;
+	overflow-wrap: anywhere;
+	padding-left: 16pt;
+	text-indent: -16pt;
+}

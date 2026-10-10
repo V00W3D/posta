@@ -72,7 +72,12 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Modelado del sistema: diagrama de contexto y de contenedores (C4 niveles 1 y 2), diagramas de secuencia de los flujos críticos (registro y login, publicación, resolución), ciclo de vida de la publicación, casos de uso y modelo entidad-relación normalizado hasta tercera forma normal. Las tecnologías usadas y previstas, con versión, licencia y rol, se listan únicamente en el Anexo H.'
+						'Modelado del sistema: diagrama de contexto y de contenedores (C4 niveles 1 y 2), diagramas de secuencia de los flujos críticos (registro y login, publicación, resolución), ciclo de vida de la publicación, casos de uso y modelo entidad-relación normalizado hasta tercera forma normal.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'Herramientas: Obsidian como bitácora metodológica y tablero Kanban del proyecto (ver sección 8), Git con historial lineal por funcionalidad, y el pipeline propio de la carpeta (diagramas versionados y PDF verificable). Las tecnologías usadas y previstas, con versión, licencia y rol, se listan únicamente en el Anexo H.'
 				}
 			]
 		},

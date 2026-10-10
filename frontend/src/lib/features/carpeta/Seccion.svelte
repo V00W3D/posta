@@ -96,6 +96,27 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 						<span class="doc-fuente">Fuente: {bloque.fuente}</span>{/if}
 				</figcaption>
 			</figure>
+		{:else if bloque.tipo === 'tarjetas'}
+			<div class="doc-tarjetas" id={bloque.id}>
+				<p class="doc-tarjetas-leyenda">{bloque.leyenda}</p>
+				{#each bloque.grupos as grupo, gi (gi)}
+					<p class="doc-tarjetas-columna">{grupo.titulo}</p>
+					{#each grupo.tarjetas as t, ti (ti)}
+						<article class="doc-tarjeta" data-prioridad={t.prioridad}>
+							<p class="doc-tarjeta-cabeza"><span class="doc-tarjeta-id">{t.id}</span><span class="doc-tarjeta-titulo" lang="es">{t.titulo}</span></p>
+							<p class="doc-tarjeta-pie">{t.historia} · {t.linea} · {t.estado}</p>
+						</article>
+					{/each}
+				{/each}
+			</div>
+		{:else if bloque.tipo === 'registro'}
+			<div class="doc-registro" id={bloque.id}>
+				<p class="doc-registro-leyenda">{bloque.leyenda}</p>
+				{#each bloque.grupos as grupo, gi (gi)}
+					<p class="doc-registro-grupo" lang="es">{grupo.titulo}</p>
+					{#each grupo.lineas as linea, li (li)}<p class="doc-registro-linea">{linea}</p>{/each}
+				{/each}
+			</div>
 		{:else if bloque.tipo === 'ref'}
 			{@const isTabla = numeros.tablas.has(bloque.destino)}
 			{@const label = isTabla ? labelTabla(bloque.destino) : labelFigura(bloque.destino)}
