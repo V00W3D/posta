@@ -4,7 +4,7 @@
 //   modelo con few-shot y gramática estricta. El humano corrige `final`.
 //   Uso: bun ia/preetiquetar.ts
 // DEFINES: nada (solo uso CLI).
-import { normalizar, puntuar } from '../backend/src/moderacion/normalizar.ts';
+import { normalize, score } from '../backend/src/moderation/normalize.ts';
 
 const BASE = '<|begin_of_text|><|start_header_id|>system<|end_header_id|>\nClasificas avisos en una categoria: compra, venta, servicio, comunidad, adulto. Responde SOLO la categoria.<|eot_id|><|start_header_id|>user<|end_header_id|>\nCompro auto usado, pago contado<|eot_id|><|start_header_id|>assistant<|end_header_id|>\ncompra<|eot_id|><|start_header_id|>user<|end_header_id|>\nVendo bicicleta rodado 29, zona centro<|eot_id|><|start_header_id|>assistant<|end_header_id|>\nventa<|eot_id|><|start_header_id|>user<|end_header_id|>\nHago plomeria a domicilio, presupuestos gratis<|eot_id|><|start_header_id|>assistant<|end_header_id|>\nservicio<|eot_id|><|start_header_id|>user<|end_header_id|>\n__Q__<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n';
 
@@ -32,10 +32,10 @@ const salida: string[] = [];
 let i = 0;
 for (const l of lineas) {
 	const { texto: aviso, esperada } = JSON.parse(l) as { texto: string; esperada: string };
-	const norma = normalizar(aviso);
-	const { puntos, terminos } = puntuar(norma);
-	const modelo = await clasificar(norma);
-	salida.push(JSON.stringify({ texto: aviso, norma, esperada, sospecha: puntos, terminos, modelo, final: null }));
+	const clean = normalize(aviso);
+	const { points, terms } = score(clean);
+	const modelo = await clasificar(clean);
+	salida.push(JSON.stringify({ texto: aviso, norma: clean, esperada, sospecha: points, terminos: terms, modelo, final: null }));
 	i++;
 	if (i % 25 === 0) console.log(`[${i}/${lineas.length}]`);
 }

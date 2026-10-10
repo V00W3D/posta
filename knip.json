@@ -2,8 +2,8 @@
 	"$schema": "https://unpkg.com/knip@6/schema.json",
 	"workspaces": {
 		".": {
-			"entry": ["scripts/*.ts"],
-			"project": ["scripts/**/*.ts"]
+			"entry": ["scripts/*.ts", "ia/*.ts"],
+			"project": ["scripts/**/*.ts", "ia/**/*.ts"]
 		},
 		"backend": {
 			// src/index.ts y src/db.ts: detectados por defecto (redundantes según hint).
