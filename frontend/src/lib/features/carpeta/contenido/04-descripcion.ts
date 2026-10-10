@@ -114,8 +114,81 @@ export const SECCION_DESCRIPCION: Seccion = {
 			]
 		},
 		{
-			id: 'alcance',
+			id: 'historias',
 			numero: '4.3',
+			title: 'Historias de usuario',
+			bloques: [
+				{
+					tipo: 'tabla',
+					id: 'historias-usuario',
+					cabeza: ['ID', 'Historia', 'Prioridad'],
+					leyenda: 'Historias de usuario.',
+					rows: [
+						['HU-01', 'Como visitante quiero registrarme, verificar mi cuenta e iniciar sesión (con segundo factor si lo activé).', 'Alta'],
+						['HU-02', 'Como persona registrada quiero publicar en un canal con la audiencia que elijo.', 'Alta'],
+						['HU-03', 'Como persona registrada quiero recorrer el feed, buscar y filtrar por canal, foto, precio y zona.', 'Alta'],
+						['HU-04', 'Como persona registrada quiero reaccionar, adherir con el verbo del canal, guardar y votar encuestas.', 'Media'],
+						['HU-05', 'Como persona registrada quiero comentar en hilos y reaccionar a comentarios.', 'Media'],
+						['HU-06', 'Como autora quiero resolver, editar o dar de baja mi publicación.', 'Media'],
+						['HU-07', 'Como persona registrada quiero seguir, pedir vínculo bilateral, bloquear o silenciar.', 'Alta'],
+						['HU-08', 'Como persona registrada quiero conversar por mensaje directo aceptando antes la solicitud.', 'Alta'],
+						['HU-09', 'Como integrante quiero crear grupos, invitar, cambiar roles y traspasar la propiedad.', 'Media'],
+						['HU-10', 'Como persona registrada quiero reportar una posta, un perfil, un grupo o un mensaje.', 'Alta'],
+						['HU-11', 'Como administradora quiero resolver reportes, suspender cuentas y consultar la auditoría.', 'Alta'],
+						['HU-12', 'Como persona registrada quiero gestionar mi privacidad, exportar mis datos y darme de baja.', 'Media']
+					]
+				}
+			]
+		},
+		{
+			id: 'reglas',
+			numero: '4.4',
+			title: 'Reglas de negocio',
+			bloques: [
+				{
+					tipo: 'lista',
+					items: [
+						'RN-01 Cuentas y acceso: el registro valida identidad; la sesión es por dispositivo con rotación y detección de robo; el segundo factor es opcional; existen roles Admin y Usuario.',
+						'RN-02 Publicaciones: seis canales fijos; mercado y eventos exigen renglones obligatorios de plantilla; la audiencia se elige por nivel; el feed es cronológico, sin ranking de recomendación.',
+						'RN-03 Zona: el lugar del canal mercado es declarado (país y provincia), sin GPS ni IP.',
+						'RN-04 Red: el seguimiento puede requerir solicitud; el vínculo bilateral exige aceptación mutua; el bloqueo y el silencio cortan la visibilidad; el mensaje directo exige solicitud previa.',
+						'RN-05 Grupos: roles propietario, administrador y miembro; ingreso por invitación o solicitud; la propiedad se traspasa.',
+						'RN-06 Moderación: motivos de reporte cerrados; cola de moderación con descarte, ocultamiento, advertencia, suspensión y baja; auditoría de solo inserción.',
+						'RN-07 Datos: borrado lógico con restauración; exportación de la copia de datos; baja de cuenta reversible.'
+					]
+				}
+			]
+		},
+		{
+			id: 'trazabilidad',
+			numero: '4.5',
+			title: 'Matriz de trazabilidad',
+			bloques: [
+				{
+					tipo: 'tabla',
+					id: 'matriz-trazabilidad',
+					cabeza: ['Historia', 'Requerimientos', 'Caso de uso'],
+					leyenda: 'Trazabilidad: historia, requerimientos y caso de uso.',
+					rows: [
+						['HU-01', 'RF-01, RF-02, RF-03, RF-04, RF-05', 'CU-01'],
+						['HU-02', 'RF-07, RF-08, RF-14', 'CU-02'],
+						['HU-03', 'RF-09, RF-23', 'CU-03'],
+						['HU-04', 'RF-11, RF-12', 'CU-04'],
+						['HU-05', 'RF-13', 'CU-05'],
+						['HU-06', 'RF-10', 'CU-06'],
+						['HU-07', 'RF-15', 'CU-07'],
+						['HU-08', 'RF-16', 'CU-08'],
+						['HU-09', 'RF-17', 'CU-09'],
+						['HU-10', 'RF-19', 'CU-10'],
+						['HU-11', 'RF-19, RF-20, RF-26', 'CU-11'],
+						['HU-12', 'RF-06, RF-22, RF-25', 'CU-12']
+					]
+				}
+			]
+		},
+		{
+			id: 'alcance',
+			numero: '4.6',
 			title: 'Alcance y limitaciones',
 			bloques: [
 				{
@@ -127,7 +200,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 		},
 		{
 			id: 'cumplimiento',
-			numero: '4.4',
+			numero: '4.7',
 			title: 'Matriz de cumplimiento de requisitos del TFI',
 			bloques: [
 				{
@@ -176,7 +249,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 		},
 		{
 			id: 'diseno',
-			numero: '4.5',
+			numero: '4.8',
 			title: 'Diseño y arquitectura',
 			bloques: [
 				{
@@ -252,7 +325,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 		},
 		{
 			id: 'modelo-resumen',
-			numero: '4.6',
+			numero: '4.9',
 			title: 'Modelo de datos (resumen)',
 			bloques: [
 				{
