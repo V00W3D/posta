@@ -36,6 +36,9 @@ const BaseSchema = v.object({
 	TOKEN_SECRET: v.optional(v.string(), 'posta-dev-secret'),
 	SESSION_SECRET: v.optional(v.string(), ''),
 	METRICS_TOKEN: v.optional(v.string(), ''),
+	VAPID_PUBLIC: v.optional(v.string(), ''),
+	VAPID_PRIVATE: v.optional(v.string(), ''),
+	VAPID_SUBJECT: v.optional(v.string(), ''),
 	MEDIOS_DIR: v.optional(v.string(), './uploads/media')
 });
 
@@ -56,6 +59,12 @@ export type Env = {
 	TOKEN_SECRET: string;
 	/** Secreto de GET /metricas (header X-Metrics-Token); vacío = solo loopback. */
 	METRICS_TOKEN: string;
+	/** Clave pública VAPID (base64url); vacía = push apagado. */
+	VAPID_PUBLIC: string;
+	/** Clave privada VAPID (base64url); vacía = push apagado. */
+	VAPID_PRIVATE: string;
+	/** Contacto VAPID (mailto:); vacío = push apagado. */
+	VAPID_SUBJECT: string;
 	/** Directorio de medios en disco (D4: antes se leía directo en media/common). */
 	MEDIOS_DIR: string;
 	/** postgres://user:pass@host:port/db con el password encodeado. */
@@ -99,6 +108,9 @@ export const parseEnv = (raw: Record<string, string | undefined>): Env => {
 			TOKEN_SECRET: raw.TOKEN_SECRET,
 			SESSION_SECRET: raw.SESSION_SECRET,
 			METRICS_TOKEN: raw.METRICS_TOKEN,
+			VAPID_PUBLIC: raw.VAPID_PUBLIC,
+			VAPID_PRIVATE: raw.VAPID_PRIVATE,
+			VAPID_SUBJECT: raw.VAPID_SUBJECT,
 			MEDIOS_DIR: raw.MEDIOS_DIR
 		});
 	} catch (e) {
@@ -136,6 +148,9 @@ export const parseEnv = (raw: Record<string, string | undefined>): Env => {
 		LOG_LEVEL: base.LOG_LEVEL,
 		TOKEN_SECRET: secretoCrudoLimpio || (base.TOKEN_SECRET ?? 'posta-dev-secret'),
 		METRICS_TOKEN: (raw.METRICS_TOKEN ?? '').trim(),
+		VAPID_PUBLIC: (raw.VAPID_PUBLIC ?? '').trim(),
+		VAPID_PRIVATE: (raw.VAPID_PRIVATE ?? '').trim(),
+		VAPID_SUBJECT: (raw.VAPID_SUBJECT ?? '').trim(),
 		MEDIOS_DIR: (base.MEDIOS_DIR ?? './uploads/media').trim() || './uploads/media',
 		PG_URL: `postgres://${encodeURIComponent(base.PG_USER)}${pass}@${base.PG_HOST}:${base.PG_PORT}/${base.PG_DB}`
 	};

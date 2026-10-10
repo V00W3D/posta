@@ -13,6 +13,7 @@
 		"db:generate": "drizzle-kit generate",
 		"db:seed": "bun run src/scripts/seed.ts",
 		"dev:reset-password": "bun run src/scripts/dev-reset-password.ts",
+		"push:claves": "bun run src/scripts/gen-vapid.ts",
 		"db:drift": "bun run src/scripts/check-drift.ts",
 		"db:backup": "sh scripts/db-backup.sh",
 		"db:restore": "sh scripts/db-restore.sh"

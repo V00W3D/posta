@@ -129,6 +129,14 @@ import { ListNotificationsContract, listNotifications } from './modules/social/l
 import { GetUnreadCountContract, getUnreadCount } from './modules/social/get-unread-count.ts';
 import { MarkNotificationReadContract, markNotificationRead } from './modules/social/mark-notification-read.ts';
 import { MarkAllReadContract, markAllRead } from './modules/social/mark-all-read.ts';
+import {
+	PushKeyContract,
+	RemovePushContract,
+	SubscribePushContract,
+	pushKey,
+	removePush,
+	subscribePush
+} from './modules/social/push.ts';
 import { ListInboxContract, listInbox } from './modules/social/list-inbox.ts';
 import { ReadChatContract, readChat } from './modules/social/read-chat.ts';
 import { SendDirectContract, sendDirect } from './modules/social/send-direct.ts';
@@ -286,6 +294,9 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: GetUnreadCountContract, app: getUnreadCount },
 	{ contract: MarkNotificationReadContract, app: markNotificationRead },
 	{ contract: MarkAllReadContract, app: markAllRead },
+	{ contract: SubscribePushContract, app: subscribePush },
+	{ contract: RemovePushContract, app: removePush },
+	{ contract: PushKeyContract, app: pushKey },
 	{ contract: ListInboxContract, app: listInbox },
 	{ contract: ReadChatContract, app: readChat },
 	{ contract: SendDirectContract, app: sendDirect },

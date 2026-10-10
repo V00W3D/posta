@@ -13,6 +13,7 @@ import { postDetailById } from '../posts/feed-rows.ts';
 import { canSee } from '../../visibility.ts';
 import { fetchSettings } from '../auth/settings.ts';
 import { publish } from '../../../api/modules/events/index.ts';
+import { deliverPush } from './push.ts';
 
 // Propósito: avisar una sola vez por evento y juntar los parecidos en la
 // misma agrupa_clave. Si falla, el aviso no existe (el evento igual pasó).
@@ -134,6 +135,10 @@ export const notify = async (inp: NotifyInput): Promise<{ id: string } | null> =
 	// INFRA-04: tiempo real best-effort (nunca rompe el aviso).
 	try {
 		await publish(inp.destinatario, { type: 'aviso', datos: { aviso_id: row?.id ?? null, tipo: inp.type, actor: inp.actor ?? null, objeto_tipo: inp.objectType ?? null, objeto_id: inp.objectId ?? null } });
+	} catch { /* el aviso ya quedó */ }
+	// PUSH-01: push al navegador best-effort (nunca rompe el aviso).
+	try {
+		await deliverPush(inp.destinatario, inp.type);
 	} catch { /* el aviso ya quedó */ }
 	return row ? { id: row.id } : null;
 }

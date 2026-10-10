@@ -272,6 +272,11 @@ backend/src/api/modules/social/post-ops.ts|codigo
 backend/src/api/modules/social/post-ops.ts|contexto
 backend/src/api/modules/social/post-ops.ts|cuerpo
 backend/src/api/modules/social/post-ops.ts|mensaje
+backend/src/api/modules/social/push.ts|adhesion
+backend/src/api/modules/social/push.ts|datos
+backend/src/api/modules/social/push.ts|mejor
+backend/src/api/modules/social/push.ts|moderacion
+backend/src/api/modules/social/push.ts|resuelta
 backend/src/api/modules/social/reject-conversation.ts|conversacion
 backend/src/api/modules/social/send-direct.ts|destinatario
 backend/src/api/modules/social/suggest-accounts.ts|CANAL
