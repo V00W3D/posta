@@ -98,7 +98,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 					cabeza: ['Recurso', 'Mínimo'],
 					leyenda: 'Requerimientos del servidor.',
 					rows: [
-						['CPU', '1 vCPU (2 recomendados con transcripción local de voz)'],
+						['CPU', '1 vCPU'],
 						['Memoria', '1 GB (2 GB recomendados con seed demo y Laya en marcha)'],
 						['Disco', '10 GB SSD (base + fotos locales + WAL de Postgres)'],
 						['Sistema', 'Linux x86_64 con Bun 1.x y PostgreSQL 16 con extensiones de búsqueda en español'],
@@ -265,7 +265,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Alcance: API REST completa para el ciclo de vida de la posta (alta, detalle, edición, resolución y baja), la red social (seguimiento, cercanos, vínculos, bloqueo y silencio), la conversación (comentarios, mensajes directos y grupos), las notificaciones con canal de eventos en tiempo real, la moderación y la administración; cliente web como SPA estática con panel admin en /admin; verificación de email y teléfono con código, recupero de clave, segundo factor TOTP, exportación de datos y baja con restauración. El feed se ordena por fecha de creación y no usa ranking de recomendación. Laya depende de un servicio de modelo local configurable. Limitaciones explícitas: sin agente de IA por voz o imagen, sin borradores con endpoint, sin federación con otras redes, sin empaquetado instalable y listados paginados con un máximo de 50 resultados por página.'
+						'Alcance: API REST completa para el ciclo de vida de la posta (alta, detalle, edición, resolución y baja), la red social (seguimiento, cercanos, vínculos, bloqueo y silencio), la conversación (comentarios, mensajes directos con audio, y grupos), las notificaciones con canal de eventos en tiempo real, la moderación y la administración; cliente web como SPA estática con panel admin en /admin; verificación de email y teléfono con código, recupero de clave, segundo factor TOTP, exportación de datos y baja con restauración. El feed se ordena por fecha de creación y no usa ranking de recomendación. Laya depende de un servicio de modelo local configurable. Limitaciones explícitas: sin agente de IA, sin borradores con endpoint, sin federación con otras redes, sin empaquetado instalable y listados paginados con un máximo de 50 resultados por página.'
 				},
 								{
 					tipo: 'tabla',
@@ -344,7 +344,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El sistema se compone de tres contenedores reales —cliente web, API y base de datos— y dos previstos —empaquetado instalable y transcripción local de voz— punteados en la figura. Cada contenedor responde la pregunta de dónde se ejecuta cada responsabilidad.'
+						'El sistema se compone de tres contenedores reales —cliente web, API y base de datos— y un previsto —empaquetado instalable— punteado en la figura. Cada contenedor responde la pregunta de dónde se ejecuta cada responsabilidad.'
 				},
 				{
 					tipo: 'figura',
@@ -357,7 +357,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 					tipo: 'figura',
 					id: 'fig-contenedores',
 					svg: 'contenedores',
-					leyenda: 'Contenedores: SPA, API y base (reales); empaquetado y voz (previstos).',
+					leyenda: 'Contenedores: SPA, API y base (reales); empaquetado (previsto).',
 					fuente: 'Elaboración propia (C4 nivel 2).'
 				},
 				{
@@ -432,7 +432,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Las personas publican postas en uno de seis canales fijos, con la audiencia que eligen y un ciclo de vida con resolución, y se relacionan mediante vínculos de seguimiento, cercanía y lazos bilaterales. El lugar es un dato declarado del canal mercado (país y provincia, sin GPS ni IP). Cuarenta tablas en seis dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (plantillas, postas, posta_items, mensajes —tabla única por contexto—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social (vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion), grupos (grupos, grupo_miembros), moderación (colas y auditoría de solo inserción) y sistema (rate_contadores, idem_claves). Sin tablas de borradores ni endpoints de borradores o voz. Borrado lógico en lugar de físico.'
+						'Las personas publican postas en uno de seis canales fijos, con la audiencia que eligen y un ciclo de vida con resolución, y se relacionan mediante vínculos de seguimiento, cercanía y lazos bilaterales. El lugar es un dato declarado del canal mercado (país y provincia, sin GPS ni IP). Cuarenta tablas en seis dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (plantillas, postas, posta_items, mensajes —tabla única por contexto, con audio opcional en directos—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social (vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion), grupos (grupos, grupo_miembros), moderación (colas y auditoría de solo inserción) y sistema (rate_contadores, idem_claves). Sin tablas de borradores ni endpoints de borradores. Borrado lógico en lugar de físico.'
 				},
 				{
 					tipo: 'parrafo',

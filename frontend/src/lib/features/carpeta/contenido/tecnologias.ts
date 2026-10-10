@@ -2,8 +2,8 @@
 // ROLE: Registro de tecnologías — única fuente para logo, versión y rol.
 // RESPONSIBILITY: Cada tecnología con versión tomada de package.json (no de
 //                  memoria), estado en-uso/prevista y justificación breve.
-//                  Los íconos SVG son oficiales (Simple Icons, CC0);
-//                  sin ícono → distintivo tipográfico.
+//                  Los íconos de marca son oficiales (Simple Icons, CC0);
+//                  el micrófono es el glifo de Material Icons (Apache-2.0).
 // DEFINES: Tecnologia, TECNOLOGIAS.
 
 import {
@@ -208,9 +208,25 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'prevista',
 		icono: svg(siHuggingface),
 		url: 'https://huggingface.co',
-		rol: 'Origen previsto de modelos de voz/visión para el agente futuro.',
+		rol: 'Origen previsto de modelos de visión para el agente futuro.',
 		justificacion:
-			'Se usa solo como referencia de procedencia de modelos; la transcripción futura sería local.'
+			'Se usa solo como referencia de procedencia de modelos; el audio de la app se manda tal cual, sin transcripción.'
+	},
+	{
+		id: 'audio-dispositivo',
+		nombre: 'Audio del dispositivo',
+		version: 'MediaRecorder + Opus (según navegador)',
+		autor: 'estándar web (W3C)',
+		licencia: 'estándar abierto',
+		estado: 'en-uso',
+		icono: svg({
+			path: 'M12 15c1.66 0 2.99-1.34 2.99-3L15 6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 15 6.7 12H5c0 3.42 2.72 6.23 6 6.72V22h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z',
+			hex: '000000'
+		}),
+		url: 'https://developer.mozilla.org/docs/Web/API/MediaRecorder',
+		rol: 'Notas de voz con el micrófono en publicaciones y directos (Opus, como WhatsApp); el audio se manda, no se transcribe.',
+		justificacion:
+			'Grabar con MediaRecorder y guardar el audio en /medios/ evita apps externas; el backend acepta WebM/MP4 por firma mágica.'
 	},
 	{
 		id: 'tauri',
@@ -225,45 +241,6 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		justificacion:
 			'Frente a Electron: binario liviano con backend nativo; el frontend ya compila como SPA estática lista para empaquetar.'
 	},
-	{
-		id: 'voz-local',
-		nombre: 'Transcripción local (prevista)',
-		version: 'prevista (sin dependencia en el repo)',
-		autor: 'a definir',
-		licencia: 'según modelo',
-		estado: 'prevista',
-		icono: texto('voz-local'),
-		url: 'https://huggingface.co',
-		rol: 'Futura transcripción local de voz para el agente (hoy sin endpoint de voz).',
-		justificacion:
-			'Transcribir en el propio servidor evita enviar audio a servicios externos (privacidad) y evita costo por uso.'
-	},
-	{
-		id: 'audio-wav',
-		nombre: 'Decodificación WAV (prevista)',
-		version: 'prevista (sin dependencia en el repo)',
-		autor: 'a definir',
-		licencia: 'según modelo',
-		estado: 'prevista',
-		icono: texto('wav'),
-		url: 'https://huggingface.co',
-		rol: 'Futura decodificación del audio crudo para la voz del agente.',
-		justificacion:
-			'Decodificar sin dependencias nativas pesadas mantiene el build reproducible.'
-	},
-	{
-		id: 'vocabulario-voz',
-		nombre: 'Vocabulario del modelo de voz (previsto)',
-		version: 'prevista (sin dependencia en el repo)',
-		autor: 'a definir',
-		licencia: 'según modelo',
-		estado: 'prevista',
-		icono: texto('vocabulario'),
-		url: 'https://huggingface.co',
-		rol: 'Futuro vocabulario del modelo de transcripción.',
-		justificacion:
-			'El vocabulario debe acompañar a los pesos del modelo elegido; usar otro rompería la correspondencia entre token y texto.'
-	}
 ];
 
 /** Solo las en uso (tablas y franja de portada). */

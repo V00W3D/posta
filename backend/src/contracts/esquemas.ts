@@ -111,6 +111,20 @@ export const CreateMessageInput = v.object({
 	parent_id: v.optional(v.pipe(v.string(), v.uuid('el padre debe ser un UUID válido')))
 });
 
+/** Audio propio opcional (/medios/<uuid>): voz del micrófono en directos (SOC-13). */
+export const MediaUrlSchema = v.optional(
+	v.pipe(v.string(), v.maxLength(500, 'como mucho 500 caracteres'), v.regex(OWN_MEDIA_RE, 'debe ser un audio subido a /medios/'))
+);
+
+/** Entrada de directo (SOC-13): texto opcional si hay audio del micrófono; al menos uno de los dos. */
+export const DirectMessageInput = v.pipe(
+	v.object({
+		cuerpo: str(0, MESSAGE_LIMITS.cuerpo.max, 'el cuerpo admite como mucho 1000 caracteres'),
+		media_url: MediaUrlSchema
+	}),
+	v.check((o) => o.cuerpo.trim().length > 0 || o.media_url !== undefined, 'el mensaje pide texto o audio')
+);
+
 /** Entrada validada para proponer un encuentro (lugar y cuándo). */
 export const MeetupInput = v.object({
 	lugar: str(

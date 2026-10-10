@@ -140,7 +140,7 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'Agente IA (voz y visión): pendiente; sin endpoints de borradores ni de voz y sin tablas de borradores.',
+						'Agente IA: pendiente; hay notas de voz (audio sin transcripción) pero ningún endpoint de voz para el agente; sin endpoints ni tablas de borradores.',
 						'Laya depende de un servicio de modelo local: su calidad y su disponibilidad condicionan los veredictos, las alertas y la reputación, y los juicios son clasificaciones, no pruebas.',
 						'Frontend sin suite de tests: hoy se verifica con tipos, lint, build y capturas leídas a mano.',
 						'Empaquetado instalable y publicación.',

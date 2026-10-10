@@ -10,7 +10,7 @@
 //                  Tablas = 33 exports pgTable en backend/src/schema/*.ts.
 //                  Tests = casos test(/it( en backend/tests (9 archivos);
 //                  el frontend verifica con check + lint + build, sin suite.
-//                  Sin borradores ni voz (sin endpoints de borradores ni de voz).
+//                  Sin borradores (sin endpoints ni tablas de borradores).
 // DEFINES: METRICAS y METRICAS_SISTEMA (medido el 10/10/2026).
 
 /** Símbolo exportado `Metrica`. */

@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Bandeja, chat, envío, edición, borrado, estados y sellos de la acompanante.
 // DEFINES: ver marcadores por bloque.
 import { publish } from '../../../api/modules/events/index.ts';
-import { CreateMessageInput, UsernameSchema } from '../../../contracts/index.ts';
+import { CreateMessageInput, DirectMessageInput, MESSAGE_LIMITS, UsernameSchema } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema/auth.ts';
 import { chatJuicios } from '../../../schema/moderation.ts';
@@ -194,12 +194,13 @@ const validarCuerpoLocal = (raw: string): string => {
  * Envía un directo (crea la conversación si falta, marca solicitud si aplica, notifica y publica).
  * @param originId Quien envía.
  * @param username Destino por nombre.
- * @param cuerpoRaw Texto crudo.
+ * @param cuerpoRaw Texto crudo (puede ir vacío si hay audio).
+ * @param mediaUrl Audio propio opcional (/medios/<uuid>).
  * @returns Id de conversación más el mensaje creado.
  * @throws HTTPException 403 si no puede escribir o la solicitud sigue pendiente; 404 si no existe.
  */
 /** Símbolo exportado `sendDirectMessage`. */
-export const sendDirectMessage = async (originId: string, username: string, cuerpoRaw: string) => {
+export const sendDirectMessage = async (originId: string, username: string, cuerpoRaw: string, mediaUrl?: string) => {
 	const target = await resolveUser(username);
 	if (!(await canWrite(originId, target.id)))
 		throw new HTTPException(403, { message: 'Esta cuenta no acepta mensajes' });
@@ -211,7 +212,7 @@ export const sendDirectMessage = async (originId: string, username: string, cuer
 		if (sol === originId)
 			throw new HTTPException(403, { message: 'La solicitud sigue pendiente: esperá la respuesta para seguir escribiendo' });
 	}
-	const cuerpo = validarCuerpoLocal(cuerpoRaw);
+	const cuerpo = mediaUrl ? cuerpoRaw.trim().slice(0, MESSAGE_LIMITS.cuerpo.max) : validarCuerpoLocal(cuerpoRaw);
 	const conv = await conversacionOCrear(originId, target.id);
 	// Solicitud: si el destino no sigue al origen y el destino nunca respondió
 	// en esta conversación, queda como solicitud hasta que responde.
@@ -236,8 +237,8 @@ export const sendDirectMessage = async (originId: string, username: string, cuer
 	} catch { /* la solicitud es secundaria; el mensaje ya quedó */ }
 	const ins = await orm()
 		.insert(postMessages)
-		.values({ contextType: 'directo', contextId: conv.id, authorId: originId, body: cuerpo })
-		.returning({ id: postMessages.id, cuerpo: postMessages.body, created_at: postMessages.createdAt });
+		.values({ contextType: 'directo', contextId: conv.id, authorId: originId, body: cuerpo, mediaUrl: mediaUrl ?? null })
+		.returning({ id: postMessages.id, cuerpo: postMessages.body, media_url: postMessages.mediaUrl, created_at: postMessages.createdAt });
 	const msg = ins[0];
 	if (!msg) throw new HTTPException(500, { message: 'Error interno del servidor' });
 	await orm().update(conversations).set({ lastMessageAt: sql`now()` }).where(eq(conversations.id, conv.id));
@@ -261,7 +262,7 @@ export const sendDirectMessage = async (originId: string, username: string, cuer
 	} catch { /* el mensaje ya quedó */ }
 	// INFRA-04: el aviso ya publica; el cuerpo del mensaje va directo también.
 	try {
-		await publish(target.id, { type: 'mensaje', datos: { conversacion_id: conv.id, mensaje_id: msg.id, cuerpo: msg.cuerpo } });
+		await publish(target.id, { type: 'mensaje', datos: { conversacion_id: conv.id, mensaje_id: msg.id, cuerpo: msg.cuerpo, media_url: (msg as { media_url?: string | null }).media_url ?? null } });
 		// "escribiendo…" lo manda el cliente por HTTP normal (queda en el canal como tipo aparte si se usa).
 	} catch { /* el mensaje ya quedó */ }
 	void companionTouch(conv.id, originId, cuerpo).catch(() => {});
@@ -318,7 +319,7 @@ export const fetchInbox = async (userId: string, limit = 20, antes?: string | nu
 			.where(eq(users.id, otroId))
 			.limit(1);
 		const ultimo = await orm()
-			.select({ cuerpo: postMessages.body, created_at: postMessages.createdAt, author_id: postMessages.authorId })
+			.select({ cuerpo: postMessages.body, media_url: postMessages.mediaUrl, created_at: postMessages.createdAt, author_id: postMessages.authorId })
 			.from(postMessages)
 			.where(and(eq(postMessages.contextType, 'directo'), eq(postMessages.contextId, c.id), sql`${postMessages.deletedAt} IS NULL`))
 			.orderBy(desc(postMessages.createdAt), desc(postMessages.id))
@@ -377,7 +378,7 @@ export const fetchChat = async (userId: string, convId: string, limit = 50, ante
 				sql`${postMessages.deletedAt} IS NULL`
 			);
 	const rows = await orm()
-		.select({ id: postMessages.id, author_id: postMessages.authorId, cuerpo: postMessages.body, editado_at: postMessages.editedAt, created_at: postMessages.createdAt })
+		.select({ id: postMessages.id, author_id: postMessages.authorId, cuerpo: postMessages.body, media_url: postMessages.mediaUrl, editado_at: postMessages.editedAt, created_at: postMessages.createdAt })
 		.from(postMessages)
 		.where(cond as never)
 		.orderBy(asc(postMessages.createdAt), asc(postMessages.id))
@@ -439,13 +440,13 @@ export const SendDirectContract = {
 	guards: [enforceOrigin, requireSession, limit('mensaje')],
 	I: [
 		{ from: 'params', schema: v.object({ username: UsernameSchema }) },
-		{ from: 'body', schema: CreateMessageInput }
+		{ from: 'body', schema: DirectMessageInput }
 	],
 	O: v.unknown(),
 	outcomes: {
 		201: 'Enviado',
 	},
-	examples: [{ title: 'directo', sends: { cuerpo: 'Hola' }, answers: {} }]
+	examples: [{ title: 'directo', sends: { cuerpo: 'Hola' }, answers: {} }, { title: 'audio', sends: { cuerpo: '', media_url: '/medios/0f3b2a1e-0000-4000-8000-000000000000' }, answers: {} }]
 } satisfies Contract;
 
 
@@ -456,7 +457,7 @@ export const SendDirectContract = {
 export const sendDirect = defineEndpoint(SendDirectContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const out = await sendDirectMessage(ctx.user.userId, String(ctx.params['username']), String(ctx.body['cuerpo']));
+	const out = await sendDirectMessage(ctx.user.userId, String(ctx.params['username']), String(ctx.body['cuerpo'] ?? ''), typeof ctx.body['media_url'] === 'string' ? String(ctx.body['media_url']) : undefined);
 	return { status: 201, body: out };
 });
 

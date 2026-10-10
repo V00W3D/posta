@@ -42,7 +42,7 @@ export const SECCION_RESUMEN: Seccion = {
 				['Tecnologías en uso', `${TECNOLOGIAS_EN_USO.length} (ver Anexo E).`],
 				[
 					'Limitaciones',
-					'sin agente de IA por voz o imagen, sin empaquetado instalable y sin suite de tests en el frontend.'
+					'con notas de voz (audio del micrófono, sin transcripción), sin agente de IA, sin empaquetado instalable y sin suite de tests en el frontend.'
 				]
 			]
 		},

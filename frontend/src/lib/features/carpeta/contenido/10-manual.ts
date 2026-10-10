@@ -119,7 +119,7 @@ export const SECCION_MANUAL: Seccion = {
 					items: [
 						'Tocar Publicar; primero se elige quién la ve (Pública, Seguidores, Amigos, Mejores, Pareja, Grupo o Elegir).',
 						'Luego el canal: mercado pide precio, operación y zona (país y provincia); eventos pide fecha y lugar.',
-						'El editor acepta texto con formato, fotos, listas y tablas; Publicar la deja visible según la audiencia.'
+						'El editor acepta texto con formato, fotos, listas, tablas y notas de voz: el micrófono graba con Opus y la nota queda como bloque de audio.'
 					]
 				},
 				{ tipo: 'subtitulo', texto: 'MU-05 Ver el detalle e interactuar' },
@@ -180,6 +180,7 @@ export const SECCION_MANUAL: Seccion = {
 					items: [
 						'Nuevo empieza una conversación buscando a la persona.',
 						'La pestaña Solicitudes recibe los pedidos de chat: hay que aceptar antes de conversar.',
+						'El micrófono del compositor manda notas de voz (Opus, como WhatsApp); el audio viaja como mensaje y se escucha en el hilo.',
 						'Desde el menú de un chat se exporta o imprime la conversación.'
 					]
 				},

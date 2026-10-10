@@ -32,7 +32,7 @@ export const MEDIA_DIR = env.MEDIOS_DIR;
 /**
  * Tipo de imagen aceptado por firma mágica.
  */
-export type MediaType = 'jpeg' | 'png' | 'webp' | 'pdf' | 'mp3' | 'ogg' | 'wav';
+export type MediaType = 'jpeg' | 'png' | 'webp' | 'pdf' | 'mp3' | 'ogg' | 'wav' | 'webm' | 'mp4';
 
 // Valida el tipo por firma mágica, no por extensión ni Content-Type.
 // Propósito: frenar el .exe renombrado a .jpg. Si la firma no cierra, 400.
@@ -60,6 +60,10 @@ export const typeFromSignature = (b: Uint8Array): MediaType | null => {
 	if (b.length >= 3 && b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) return 'mp3';
 	if (b.length >= 2 && b[0] === 0xff && (b[1] & 0xe0) === 0xe0) return 'mp3';
 	if (b.length >= 4 && b[0] === 0x4f && b[1] === 0x67 && b[2] === 0x67 && b[3] === 0x53) return 'ogg';
+	// WebM del MediaRecorder (Opus adentro): cabecera EBML.
+	if (b.length >= 4 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return 'webm';
+	// Audio de Safari (AAC adentro): caja ftyp corrida 4.
+	if (b.length >= 8 && b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70) return 'mp4';
 	if (
 		b.length >= 12 &&
 		b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
@@ -106,7 +110,7 @@ export const processMedia = async (raw: Uint8Array, ownerId: string): Promise<Sa
 		throw new HTTPException(413, { message: 'el archivo supera los 5 MB' });
 	const kind = typeFromSignature(raw);
 	if (!kind) throw new HTTPException(400, { message: 'el archivo no es una imagen, PDF o audio válido' });
-	if (kind === 'pdf' || kind === 'mp3' || kind === 'ogg' || kind === 'wav') return saveRaw(raw, ownerId, kind);
+	if (kind === 'pdf' || kind === 'mp3' || kind === 'ogg' || kind === 'wav' || kind === 'webm' || kind === 'mp4') return saveRaw(raw, ownerId, kind);
 	const hash = hashMedia(raw);
 	const previous = await orm().select().from(media).where(eq(media.hash, hash)).limit(1);
 	// Si la fila existe pero los archivos se perdieron, se regeneran abajo.
@@ -180,7 +184,7 @@ export const makePdfCover = async (id: string): Promise<boolean> => {
  * @returns Medio guardado (la mini del PDF es su portada si se pudo).
  */
 /** Símbolo exportado `saveRaw`. */
-export const saveRaw = async (raw: Uint8Array, ownerId: string, ext: 'pdf' | 'mp3' | 'ogg' | 'wav'): Promise<SavedMedia> => {
+export const saveRaw = async (raw: Uint8Array, ownerId: string, ext: 'pdf' | 'mp3' | 'ogg' | 'wav' | 'webm' | 'mp4'): Promise<SavedMedia> => {
 	const hash = hashMedia(raw);
 	const previous = await orm().select().from(media).where(eq(media.hash, hash)).limit(1);
 	if (previous[0] && existsSync(path.join(MEDIA_DIR, `${previous[0].id}.${ext}`))) {
@@ -315,7 +319,7 @@ export const readMedia = defineEndpoint(ReadMediaContract, async (ctx, raw) => {
 	// Missing row and missing file answer the same 404: no oracle on existence.
 	const rows = await orm().select().from(media).where(eq(media.id, id)).limit(1);
 	if (!rows[0]) throw new HTTPException(404);
-	const RAWS: Record<string, string> = { pdf: 'application/pdf', mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav' };
+	const RAWS: Record<string, string> = { pdf: 'application/pdf', mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav', webm: 'audio/webm', mp4: 'audio/mp4' };
 	let data: Uint8Array;
 	let mime = 'image/webp';
 	try {

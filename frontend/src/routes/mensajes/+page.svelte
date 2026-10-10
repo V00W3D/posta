@@ -37,6 +37,7 @@
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import BloquearModal from '$lib/features/ventanas/BloquearModal.svelte';
 	import Inbox from '$lib/features/messages/Inbox.svelte';
+	import { displayablePhotoUrl, recordVoice, canRecord, subirMedio, type Grabacion } from '$lib/features/media';
 
 	let conversations = $state<Conversacion[]>([]);
 	let loading = $state(true);
@@ -48,6 +49,9 @@
 	let hiloAjeno = $state(false);
 	let body = $state('');
 	let enviando = $state(false);
+	let recording = $state<Grabacion | null>(null);
+	let voiceSecs = $state(0);
+	let voiceTimer = $state<ReturnType<typeof setInterval> | null>(null);
 	let noAcepta = $state(false);
 	let solicitud = $state(false);
 	let requestedByMe = $state(false);
@@ -165,6 +169,47 @@
 		fallidos = fallidos.filter((_, j) => j !== i);
 		body = f.body;
 		void send();
+	}
+
+	// Propósito: nota de voz del micrófono (Opus, como WhatsApp): graba, sube a /medios/ y la manda como audio del mensaje.
+	const toggleVoice = async () => {
+		if (!otro || !aceptada || enviando) return;
+		if (recording) {
+			const g = recording;
+		recording = null;
+		if (voiceTimer) { clearInterval(voiceTimer); voiceTimer = null; }
+		enviando = true;
+		try {
+			const archivo = await g.parar();
+			const m = await subirMedio(archivo);
+			const r = await mensajesApi.enviar(otro, body.trim(), m.url);
+			body = '';
+			if (!activa) {
+				await loadInbox();
+				await abrir(r.conversacion_id);
+			} else {
+				await abrir(activa);
+			}
+		} catch (e) {
+			toast.show('error', esApiError(e) ? e.message : caida('enviar. Reintentá.'));
+		} finally {
+			enviando = false;
+			voiceSecs = 0;
+		}
+		return;
+	}
+		if (!canRecord()) {
+			toast.show('error', 'Este navegador no deja usar el micrófono');
+		return;
+	}
+		try {
+			recording = await recordVoice();
+		voiceSecs = 0;
+		voiceTimer = setInterval(() => { voiceSecs += 1; }, 1000);
+		} catch {
+			recording = null;
+		toast.show('error', 'No se pudo usar el micrófono');
+		}
 	}
 
 	// Propósito: editar/borrar mensajes propios del hilo (SOC-11); ajeno da 404 idéntico.
@@ -497,6 +542,12 @@
 											class:text-ink={!mio}
 										>
 											<p class="break-words">{m.cuerpo}</p>
+							{#if m.media_url}
+								{@const srcAudio = displayablePhotoUrl(m.media_url)}
+								{#if srcAudio}
+									<audio controls preload="none" src={srcAudio} class="mt-1 max-w-full"></audio>
+								{/if}
+							{/if}
 											<p class="text-right text-micro opacity-70">{shortTime(m.created_at)}{m.editado_at ? ' · editado' : ''}</p>
 											{#if mio}
 												{#if editingId === m.id}
@@ -548,10 +599,15 @@
 						<div class="mt-1 flex items-center justify-between">
 							{#if body.length >= MENSAJE_AVISO}
 								<span class="text-micro text-ink-600">{body.length}/{MENSAJE_MAX}</span>
+							{:else if recording}
+								<span role="status" class="text-micro text-danger">Grabando {voiceSecs}s… tocá el micrófono para mandar</span>
 							{:else}
 								<span></span>
 							{/if}
-							<Button type="submit" variant="brand" size="sm" disabled={!body.trim() || enviando || !aceptada}><Icon name="Send" /> {enviando ? 'Enviando…' : 'Enviar'}</Button>
+							<div class="flex items-center gap-2">
+								<Button type="button" variant="ghost" size="sm" disabled={!aceptada || enviando} onclick={() => void toggleVoice()}><Icon name="Mic" etiqueta={recording ? 'Terminar y mandar el audio' : 'Grabar nota de voz'} /> {recording ? `${voiceSecs}s` : ''}</Button>
+								<Button type="submit" variant="brand" size="sm" disabled={!body.trim() || enviando || !aceptada}><Icon name="Send" /> {enviando ? 'Enviando…' : 'Enviar'}</Button>
+							</div>
 						</div>
 					</form>
 				{/if}

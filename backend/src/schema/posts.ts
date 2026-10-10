@@ -104,6 +104,8 @@ export const postMessages = pgTable('mensajes', {
 		.notNull()
 		.references(() => users.id, { onDelete: 'cascade' }),
 	body: text('cuerpo').notNull(),
+	// SOC-13: audio del micrófono (Opus) en directos; NULL = solo texto.
+	mediaUrl: text('media_url'),
 	// POST-14: hilos anidados — padre opcional del mismo contexto; NULL = raíz.
 	// Borrado del padre → SET NULL (los hijos quedan como raíces, no se pierden).
 	parentId: uuid('parent_id'),

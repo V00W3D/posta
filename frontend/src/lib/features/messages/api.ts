@@ -12,7 +12,7 @@ import { Rutas } from '$lib/core/rutas';
 export type Conversacion = {
 	conversacion_id: string;
 	con: { username: string; foto_url?: string | null } | null;
-	ultimo_mensaje: { cuerpo: string; created_at: string; author_id: string } | null;
+	ultimo_mensaje: { cuerpo: string; media_url?: string | null; created_at: string; author_id: string } | null;
 	no_leidos: number;
 	silenciada: boolean;
 	solicitud: boolean;
@@ -20,11 +20,12 @@ export type Conversacion = {
 	ultimo_mensaje_at: string;
 }
 
-/** Mensaje de un chat directo tal cual lo devuelve GET /mensajes/directos/:id. */
+/** Mensaje de un chat directo tal cual lo devuelve GET /mensajes/directos/:id (media_url: audio del micrófono). */
 export type MensajeDirecto = {
 	id: string;
 	author_id: string;
 	cuerpo: string;
+	media_url: string | null;
 	editado_at: string | null;
 	created_at: string;
 }
@@ -47,8 +48,8 @@ export const mensajesApi = {
 	chat(id: string, limit = 50, antes?: string | null): Promise<{ mensajes: MensajeDirecto[]; tiene_mas: boolean; solicitud: boolean; solicitada_por_mi: boolean; con: string; laya_on: boolean; laya: LayaSignals }> {
 		return http.get(Rutas.ReadChat.path({ id }), { query: { limit, antes: antes ?? undefined } });
 	},
-	enviar(username: string, cuerpo: string): Promise<{ conversacion_id: string }> {
-		return http.post<{ conversacion_id: string }>(Rutas.SendDirect.path({ username }), { cuerpo });
+	enviar(username: string, cuerpo: string, mediaUrl?: string): Promise<{ conversacion_id: string }> {
+		return http.post<{ conversacion_id: string }>(Rutas.SendDirect.path({ username }), { cuerpo, media_url: mediaUrl ?? undefined });
 	},
 	editar(id: string, cuerpo: string): Promise<MensajeDirecto> {
 		return http.patch<MensajeDirecto>(Rutas.EditDirect.path({ id }), { cuerpo });

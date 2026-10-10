@@ -89,7 +89,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Tres contenedores reales (cliente web, API y base de datos) y dos previstos (empaquetado instalable y transcripción local de voz). El backend se organiza por módulos con una sola dirección de dependencias: rutas, controladores, servicios y base de datos vía esquema tipado. El detalle y las figuras están en la subsección 4.9.'
+						'Tres contenedores reales (cliente web, API y base de datos) y un previsto (empaquetado instalable). El backend se organiza por módulos con una sola dirección de dependencias: rutas, controladores, servicios y base de datos vía esquema tipado. El detalle y las figuras están en la subsección 4.9.'
 				}
 			]
 		},

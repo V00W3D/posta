@@ -6,7 +6,7 @@
 	 *              Publicar. Sin pasos, sin autores de grupo.
 	 *
 	 * @prop {(posta: Posta) => void} onCreated - Callback al crear exitosamente.
-	 * @prop {() => void} onCancel - Callback para cancelar y cerrar.
+	 * @prop {() => void} onCancel - Callback para cancelar y closeTracks.
 	 */
 
 	import { createAction } from '$lib/core/async.svelte';
@@ -43,7 +43,7 @@
 	import { validateDoc } from '$lib/utils';
 	import { imageUrls } from '$lib/contracts/doc';
 	import { FONT_LIST, fontIdOf, fontIdOfClass, fontProbeOf, fontClassOf } from '$lib/domain/fonts';
-	import { subirMedio, MAX_FOTOS } from '$lib/features/media';
+	import { subirMedio, MAX_FOTOS, canRecord, recordVoice, type Grabacion } from '$lib/features/media';
 	import { caida } from '$lib/voz/messages';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
@@ -58,7 +58,7 @@
 	type Props = {
 		/** Callback al crear la posta exitosamente. */
 		onCreated: (post: Post) => void;
-		/** Callback para cancelar y cerrar el formulario. */
+		/** Callback para cancelar y closeTracks el formulario. */
 		onCancel: () => void;
 		/** 'crear' publica, 'editar' hace PATCH (requiere `initial.id`). */
 		mode?: 'crear' | 'editar';
@@ -193,11 +193,38 @@
 		});
 	};
 
-	// Propósito: audio directo del dispositivo (mp3, ogg o wav, tope 5 MB).
+	// Propósito: nota de voz del micrófono (Opus, como WhatsApp): graba, sube e inserta como bloque de audio.
+	let voiceRec: Grabacion | null = $state(null);
+	const toggleVoice = async () => {
+		if (voiceRec) {
+			const g = voiceRec;
+			voiceRec = null;
+		subiendo += 1;
+		try {
+			const archivo = await g.parar();
+			await agregarAudios([archivo]);
+		} finally {
+			subiendo -= 1;
+		}
+		return;
+	}
+		if (!canRecord()) {
+			toast.show('error', 'Este navegador no deja usar el micrófono');
+			return;
+	}
+		try {
+			voiceRec = await recordVoice();
+		} catch {
+			voiceRec = null;
+			toast.show('error', 'No se pudo usar el micrófono');
+	}
+	};
+
+	// Propósito: audio directo del dispositivo o del micrófono (mp3, ogg, wav o webm con Opus, tope 5 MB).
 	const agregarAudios = async (archivos: File[]) => {
 		void addMedia(archivos, {
-			mime: /^audio\/(mpeg|ogg|wav|x-wav)$/,
-			typeMessage: 'Elegí audios MP3, OGG o WAV',
+			mime: /^audio\/(mpeg|ogg|wav|x-wav|webm|mp4)$/,
+			typeMessage: 'Elegí audios MP3, OGG, WAV o WebM',
 			sizeMessage: 'Un audio supera los 5 MB',
 			insert: insertAudio
 		});
@@ -861,12 +888,16 @@
 					<Icon name="AudioLines" tamano={20} decorativo />
 					<input
 						type="file"
-						accept="audio/mpeg,audio/ogg,audio/wav"
+						accept="audio/mpeg,audio/ogg,audio/wav,audio/webm,audio/mp4"
 						class="sr-only"
 						disabled={subiendo > 0}
 						onchange={(e) => void agregarAudios([...((e.currentTarget as HTMLInputElement | null)?.files ?? [])])}
 					/>
 				</label>
+				<button type="button" title="Nota de voz" aria-label={voiceRec ? 'Terminar y agregar la nota de voz' : 'Grabar nota de voz'} aria-pressed={voiceRec !== null} onmousedown={(e) => e.preventDefault()}
+			onclick={() => void toggleVoice()} disabled={subiendo > 0 && !voiceRec} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {voiceRec ? 'text-paper bg-danger' : 'text-ink-900'}">
+					<Icon name="Mic" tamano={20} decorativo />
+				</button>
 				{#if esVentaAhora()}
 					<button
 						type="button"

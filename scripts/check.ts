@@ -15,6 +15,7 @@ const ALLOW_NEW_EST = new Set([
   "FormData", "AbortController", "AbortSignal", "Headers", "Request", "Response", "Hono",
   "HTTPException", "CustomEvent", "KeyboardEvent", "IntersectionObserver", "ResizeObserver", "BroadcastChannel",
   "WebSocket", "Image", "Uint8Array", "Previewer", "AsyncLocalStorage", "TextEncoder",
+  "MediaRecorder", "RecorderCtor", "Blob", "File",
 ]);
 
 // Reemplaza comentarios y strings por espacios (preserva \n) para regex deterministas.
