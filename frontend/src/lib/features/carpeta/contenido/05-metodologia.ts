@@ -1,4 +1,4 @@
-// Metodología — proceso real, verificación, tecnologías y pruebas.
+// Metodología — espejo de la sección 7 de FLUXX, con el marco GDS como base.
 
 import type { Seccion } from './tipos';
 import { METRICAS } from './metricas';
@@ -8,34 +8,23 @@ export const SECCION_METODOLOGIA: Seccion = {
 	id: 'metodologia',
 	numero: '5',
 	title: 'Metodología',
-	bloques: [
-		{
-			tipo: 'parrafo',
-			texto:
-				'Se trabajó por iteraciones cortas entre el 16 y el 19/09/2026 (ver cronograma en la sección 7): cada unidad parte de un caso de uso definido por el autor, se investiga en el código real, se implementa en cambios pequeños y se verifica antes de cerrar. Un cambio no se considera terminado porque compila, sino cuando su necesidad, alcance, evidencia y verificación son conocidos; la no-modificación también es un resultado válido y queda registrada. Declaración de uso de IA: se usó un asistente de IA para codificación (agente de programación) bajo dirección del autor; cada cambio propuesto fue verificado contra la aplicación real antes de aceptarse y el historial Git registra las revisiones.'
-		},
-		{
-			tipo: 'parrafo',
-			texto:
-				'El control de versiones con Git es la fuente de verdad del quién, cuándo y porqué: commits en español que explican qué y por qué, historial lineal por funcionalidad y revisiones registradas como unidades de trabajo. El seguimiento académico se realiza por los turnos de pps.tfi.tup@frt.utn.edu.ar (mínimo 3 instancias; fechas en la sección 7).'
-		}
-	],
+	bloques: [],
 	subsecciones: [
 		{
-			id: 'tecnologias',
+			id: 'enfoque',
 			numero: '5.1',
-			title: 'Tecnologías y herramientas',
+			title: 'Enfoque metodológico',
 			bloques: [
 				{
 					tipo: 'parrafo',
 					texto:
-						'Las tecnologías usadas y previstas, con versión, licencia y rol, se listan únicamente en el Anexo I.'
+						'Se trabajó por iteraciones cortas entre el 16 y el 19/09/2026 (ver cronograma en la sección 7): cada unidad parte de un caso de uso definido por el autor, se investiga en el código real, se implementa en cambios pequeños y se verifica antes de cerrar. Un cambio no se considera terminado porque compila, sino cuando su necesidad, alcance, evidencia y verificación son conocidos; la no-modificación también es un resultado válido y queda registrada.'
 				}
 			]
 		},
 		{
 			id: 'marco-gds',
-			numero: '5.3',
+			numero: '5.2',
 			title: 'Marco teórico: clases de Gestión de Desarrollo de Software',
 			bloques: [
 				{
@@ -61,7 +50,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 						['C10', 'Interesados (stakeholders)', 'Portada y sección 6: autor, tutor, tribunal y usuarios'],
 						['C11', 'Criterios de aceptación', 'Sección 8: resultados esperados verificables'],
 						['C12', 'Supuestos', 'Secciones 5 y 7: supuestos documentados'],
-						['C13', 'Restricciones', 'Sección 6: 95\u00a0h, costo cero de licencias, stack fijo'],
+						['C13', 'Restricciones', 'Sección 6: 95 h, costo cero de licencias, stack fijo'],
 						['C14', 'Estimación de tiempos', 'Sección 7: PERT por etapas'],
 						['C15', 'Planning póker', 'Sección 7: historias de usuario con puntos'],
 						['C16', 'Métricas de software', 'Sección 7: puntos de función; sección 5: verificación como métrica'],
@@ -76,9 +65,69 @@ export const SECCION_METODOLOGIA: Seccion = {
 			]
 		},
 		{
-			id: 'verificacion',
-			numero: '5.2',
-			title: 'Verificación y pruebas',
+			id: 'tecnicas',
+			numero: '5.3',
+			title: 'Técnicas y herramientas utilizadas',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'Modelado del sistema: diagrama de contexto y de contenedores (C4 niveles 1 y 2), diagramas de secuencia de los flujos críticos (registro y login, publicación, resolución), ciclo de vida de la publicación, casos de uso y modelo entidad-relación normalizado hasta tercera forma normal. Las tecnologías usadas y previstas, con versión, licencia y rol, se listan únicamente en el Anexo I.'
+				}
+			]
+		},
+		{
+			id: 'diseno-met',
+			numero: '5.4',
+			title: 'Diseño del sistema y arquitectura',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'Tres contenedores reales (cliente web, API y base de datos) y dos previstos (empaquetado instalable y transcripción local de voz). El backend se organiza por módulos con una sola dirección de dependencias: rutas, controladores, servicios y base de datos vía esquema tipado. El detalle y las figuras están en la subsección 4.8.'
+				}
+			]
+		},
+		{
+			id: 'desarrollo',
+			numero: '5.5',
+			title: 'Desarrollo e implementación',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'Declaración de uso de IA: se usó un asistente de IA para codificación (agente de programación) bajo dirección del autor; cada cambio propuesto fue verificado contra la aplicación real antes de aceptarse y el historial Git registra las revisiones. El seguimiento académico se realiza por los turnos de pps.tfi.tup@frt.utn.edu.ar (mínimo 3 instancias; fechas en la sección 7).'
+				}
+			]
+		},
+		{
+			id: 'base-datos',
+			numero: '5.6',
+			title: 'Base de datos',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'El sistema gestor elegido fue PostgreSQL, por su soporte de tipos (tsvector para búsqueda en español, JSONB para documentos de publicación) y su diccionario en español con insensibilidad a tildes. Se implementaron 33 tablas en cinco dominios (identidad, contenido, social y grupos, moderación y soporte), con claves primarias y foráneas y borrado lógico en lugar de físico. No hay vistas, funciones ni triggers en el backend: la lógica vive en servicios tipados. El diccionario completo y el DER están en el Anexo C.'
+				}
+			]
+		},
+		{
+			id: 'versiones',
+			numero: '5.7',
+			title: 'Gestión de versiones y colaboración',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'Durante todo el desarrollo se empleó Git como control de versiones y fuente de verdad del quién, cuándo y porqué: commits que explican qué y por qué, historial lineal por funcionalidad y revisiones registradas como unidades de trabajo. Esta combinación permitió mantener la trazabilidad de cada cambio y documentar los avances.'
+				}
+			]
+		},
+		{
+			id: 'pruebas',
+			numero: '5.8',
+			title: 'Pruebas e integración',
 			bloques: [
 				{
 					tipo: 'parrafo',
@@ -88,6 +137,18 @@ export const SECCION_METODOLOGIA: Seccion = {
 					tipo: 'parrafo',
 					texto:
 						'Qué se prueba: reglas puras del backend, entre ellas el predicado de visibilidad que decide qué ve cada audiencia. Qué no: flujos con base real (requieren PostgreSQL en marcha) ni capturas automatizadas; las del Anexo F se toman a mano sobre el entorno real. Los datos de la carpeta se verifican por otro camino: la numeración falla si una referencia apunta a una tabla o figura inexistente, y carpeta:verificar construye el PDF y controla secciones, tamaño A4, paridad entre pantalla y PDF, y encabezado y pie.'
+				}
+			]
+		},
+		{
+			id: 'implantacion',
+			numero: '5.9',
+			title: 'Implantación y capacitación',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'El cliente web es una SPA estática lista para empaquetar; el empaquetado instalable y la publicación están pendientes. La capacitación se resuelve dentro de la aplicación: ayuda y normas visibles en cada flujo, sin manual externo.'
 				}
 			]
 		}
