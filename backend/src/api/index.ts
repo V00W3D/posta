@@ -105,7 +105,6 @@ import { DeleteAttributeContract, deleteAttribute } from './modules/world/attrib
 import { SetAttributeVisibilityContract, setAttributeVisibility } from './modules/world/attributes.ts';
 import { ListPublicAttributesContract, listPublicAttributes } from './modules/world/attributes.ts';
 import { GetPublicProfileContract, getPublicProfile } from './modules/world/profile.ts';
-import { UpdateStoreContract, updateStore } from './modules/world/profile.ts';
 import { FollowUserContract, followUser } from './modules/social/ties.ts';
 import { UnfollowUserContract, unfollowUser } from './modules/social/ties.ts';
 import { GetTieContract, getTie } from './modules/social/ties.ts';
@@ -149,7 +148,6 @@ import { RejectConversationContract, rejectConversation } from './modules/social
 import { GetRootContract, getRoot } from './modules/health/probes.ts';
 import { HeadRootContract, headRoot } from './modules/health/probes.ts';
 import { GetReadinessContract, getReadiness } from './modules/health/probes.ts';
-import { GetMetricsContract, getMetrics } from './modules/health/probes.ts';
 import { ListUsersContract, listUsers } from './modules/admin/users.ts';
 import { ChangeUserRoleContract, changeUserRole } from './modules/admin/users.ts';
 import { DeleteUserContract, deleteUser } from './modules/admin/users.ts';
@@ -268,7 +266,6 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: SetAttributeVisibilityContract, app: setAttributeVisibility },
 	{ contract: ListPublicAttributesContract, app: listPublicAttributes },
 	{ contract: GetPublicProfileContract, app: getPublicProfile },
-	{ contract: UpdateStoreContract, app: updateStore },
 	{ contract: FollowUserContract, app: followUser },
 	{ contract: UnfollowUserContract, app: unfollowUser },
 	{ contract: GetTieContract, app: getTie },
@@ -310,7 +307,6 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: GetRootContract, app: getRoot },
 	{ contract: HeadRootContract, app: headRoot },
 	{ contract: GetReadinessContract, app: getReadiness },
-	{ contract: GetMetricsContract, app: getMetrics },
 	{ contract: ListUsersContract, app: listUsers },
 	{ contract: ChangeUserRoleContract, app: changeUserRole },
 	{ contract: DeleteUserContract, app: deleteUser },

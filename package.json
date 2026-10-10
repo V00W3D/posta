@@ -5,8 +5,7 @@
 	"type": "module",
 	"workspaces": [
 		"backend",
-		"frontend",
-		"cli"
+		"frontend"
 	],
 	"scripts": {
 		"install:all": "bun install",
@@ -16,7 +15,7 @@
 		"build:backend": "bun --filter 'posta-backend' build",
 		"build:frontend": "bun --filter 'frontend' build",
 		"build": "bun run build:backend && bun run build:frontend",
-		"typecheck": "bun --filter 'posta-backend' typecheck && bun --filter 'frontend' check && bun --filter 'posta-cli' typecheck",
+		"typecheck": "bun --filter 'posta-backend' typecheck && bun --filter 'frontend' check",
 		"lint": "bun --filter 'frontend' lint",
 		"verify": "bun install && bun run typecheck",
 		"docs:code": "bun scripts/check.ts jsdoc",

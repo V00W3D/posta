@@ -120,17 +120,6 @@ export const reputationOf = async (userId: string): Promise<Array<{ rubro: strin
 }
 
 
-// Propósito: aceptar horarios "día franja" legibles sin imponer un formato rígido.
-// Decisión que toma: exige al menos un día (lun..dom) y una franja HH:MM-HH:MM.
-// Falla con false si falta día o franja; si falla, el PUT responde 400 sin persistir.
-// Los valores viven en user_atributos: rige ATTRIBUTE_LIMITS.valor (1–30).
-/**
- * Valida un horario "día + franja" (exige día lun..dom y franja HH:MM-HH:MM válida).
- * @param raw Texto crudo.
- * @returns True si es válido.
- */
-/** Símbolo exportado `horarioValid`. */
-
 // ── get-public-profile.ts:  Endpoints GET /usuarios/:username/perfil (public profile). ──
 const UsernameParams = v.object({ username: UsernameSchema });
 
@@ -473,61 +462,6 @@ export const updateNames = defineEndpoint(UpdateNamesContract, async (ctx) => {
 });
 
 // ── store-names.ts:  Tienda y nombres de usuario. ──
-/**
- * Tienda del dueño (rubro, dirección, horario, contacto; viven como atributos).
- */
-export type Store = { rubro: string | null; direccion: string | null; horario: string | null; contacto: string | null };
-
-/** Valida un horario legible (día + franja HH:MM-HH:MM). */
-export const horarioValid = (raw: string): boolean => {
-	const v = raw.trim().toLowerCase();
-	if (v.length < ATTRIBUTE_LIMITS.valor.min || v.length > ATTRIBUTE_LIMITS.valor.max) return false;
-	const dias = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'];
-	if (!dias.some((d) => v.includes(d))) return false;
-	const m = v.match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
-	if (!m) return false;
-	const h = [Number(m[1]), Number(m[3])];
-	const mi = [Number(m[2]), Number(m[4])];
-	if (h.some((x) => x < 0 || x > 23) || mi.some((x) => x < 0 || x > 59)) return false;
-	return h[0] * 60 + mi[0] < h[1] * 60 + mi[1];
-}
-
-// Guarda la tienda del dueño: solo empresa (persona → 403); horario inválido → 400.
-// Efecto: hace upsert de las claves provistas como atributos visibles.
-/**
- * Guarda la tienda del dueño como atributos visibles (solo empresa).
- * @param userId Dueño.
- * @param body Campos a guardar.
- * @returns La tienda resultante.
- * @throws HTTPException 403 si no es empresa; 400 si el horario u otro campo es inválido.
- */
-/** Símbolo exportado `saveStore`. */
-export const saveStore = async (userId: string, body: Record<string, unknown>): Promise<Store> => {
-	const db = orm();
-	const me = await db.select({ tipo: users.accountType }).from(users).where(eq(users.id, userId)).limit(1);
-	const tipo = (me[0]?.tipo as string | undefined) ?? 'persona';
-	if (tipo !== 'empresa') throw new HTTPException(403, { message: 'No tenés permiso para eso' });
-	const campos: Array<'rubro' | 'direccion' | 'horario' | 'contacto'> = ['rubro', 'direccion', 'horario', 'contacto'];
-	for (const k of campos) {
-		const v = body[k];
-		if (v === undefined) continue;
-		if (typeof v !== 'string' || v.trim().length < ATTRIBUTE_LIMITS.valor.min || v.trim().length > ATTRIBUTE_LIMITS.valor.max)
-			throw new HTTPException(400, { message: `Datos inválidos: ${k}: texto de 1 a 30 caracteres` });
-		if (k === 'horario' && !horarioValid(v))
-			throw new HTTPException(400, { message: 'Datos inválidos: horario: día y franja HH:MM-HH:MM requeridos' });
-	}
-	for (const k of campos) {
-		const v = body[k];
-		if (v === undefined) continue;
-		await saveAttribute(userId, k, { valor: (v as string).trim(), visible: true });
-	}
-	const rows = await db
-		.select({ clave: userAttributes.key, valor: userAttributes.value })
-		.from(userAttributes)
-		.where(eq(userAttributes.userId, userId));
-	const get = (k: string) => rows.find((f) => f.clave === k)?.valor ?? null;
-	return { rubro: get('rubro'), direccion: get('direccion'), horario: get('horario'), contacto: get('contacto') };
-}
 
 /**
  * Valida el nombre (nombre + segundos + apellidos) según límites de cuenta.
@@ -570,30 +504,3 @@ export const namesOf = async (userId: string) => {
 	return { first_name: first, middle_names: middles, last_names: lasts };
 }
 
-// ── update-store.ts:  Endpoint PUT /me/tienda (company store data). ──
-/**
- * The contract removes all doubt: session write (origin + session),
- * company accounts only (persona → 403 from the service).
- */
-export const UpdateStoreContract = {
-	path: '/me/tienda',
-	method: 'PUT',
-	summary: 'Save the company store data.',
-	tags: ['world'],
-	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'body', schema: v.record(v.string(), v.unknown()) }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
-	examples: [{ title: 'tienda', sends: { rubro: 'pan' }, answers: {} }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering PUT /me/tienda.
- * Mount it with `app.route('/', updateStore)`.
- */
-export const updateStore = defineEndpoint(UpdateStoreContract, async (ctx) => {
-	// Session guard ran before: without a caller this line never executes.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	// La regla empresa-vs-persona vive en el servicio a propósito: requiere juicio, no declaración.
-	return saveStore(ctx.user.userId, ctx.body as Record<string, unknown>);
-});

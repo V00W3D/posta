@@ -556,12 +556,12 @@ const ORDEN_METODO = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'];
 /** Acceso visible a partir de los guards del contrato. */
 const accesoOf = (guards: Array<{ name?: string }>): string => {
 	const names = guards.map((g) => g.name ?? '');
-	if (guards.includes(requireAdmin as never) || names.includes('requireAdmin')) return 'Admin';
+	if (names.includes('requireAdmin')) return 'Admin';
 	const anonAdmin = guards.some(
 		(g) => (g.name ?? '') === '' && Function.prototype.toString.call(g).includes('row.rol')
 	);
 	if (anonAdmin) return 'Admin';
-	if (guards.includes(requireSession as never) || names.includes('requireSession')) return 'Sesión';
+	if (names.includes('requireSession')) return 'Sesión';
 	return 'Público';
 };
 
