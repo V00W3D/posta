@@ -13,7 +13,7 @@ import { reports } from '../../../schema/moderation.ts';
 import { roles, users } from '../../../schema/auth.ts';
 import { MODERATION_LIMITS } from '../../../contracts/index.ts';
 import { revokeUser } from '../auth/tokens.ts';
-import { type ReportObject } from '../posts/reports.ts';
+import { type ReportObject } from '../posts/base.ts';
 import { ownerOfObject } from '../../../api/report-target.ts';
 import { audit, type AuditedObject } from './audit.ts';
 import { nowMs } from '../../../time.ts';

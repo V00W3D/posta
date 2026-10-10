@@ -1,28 +1,28 @@
 // TYPE: Functional
-// ROLE: Filas de mensajes (chat paginado, hilos, meetup).
-// RESPONSIBILITY: CRUD de mensajes y profundidad de hilos.
-// MAIN OPERATION: listMessageRows, createMessageRow, setMeetupRow.
-
+// ROLE: Mensajes del chat: hilos paginados, alta, edición y borrado propio.
+// RESPONSIBILITY: Filas de mensajes, publicar, listar, editar y borrar propio.
+// DEFINES: ver marcadores por bloque.
+import { publish } from '../../../api/modules/events/index.ts';
+import { blockedBetween, deleteOwn, editWithDeadline, groupKey, notify, validateBody } from '../../../api/modules/social/index.ts';
+import { CreateMessageInput, MESSAGE_LIMITS, fieldError } from '../../../contracts/index.ts';
+import { orm } from '../../../db.ts';
+import { users } from '../../../schema/auth.ts';
+import { postItems, postMessages, posts } from '../../../schema/posts.ts';
+import { siteAdmin } from '../../authz.ts';
+import { Contract, OffsetPage } from '../../contract.ts';
+import { enforceOrigin, optionalUser, requireSession } from '../../middleware/auth.ts';
+import { limit } from '../../middleware/limits.ts';
+import { defineEndpoint } from '../../mount.ts';
+import { canSee } from '../../visibility.ts';
+import { postDetailById } from './lectura.ts';
+import { postAuthorOf, requireVisiblePost, viewerOf, visible } from './base.ts';
+import { readMessage } from './encuentros.ts';
+import { touchPost } from './juicio.ts';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
-import { orm } from '../../../db.ts';
-import { MESSAGE_LIMITS, fieldError } from '../../../contracts/index.ts';
-import { postItems, postMessages, posts } from '../../../schema/posts.ts';
-import { users } from '../../../schema/auth.ts';
-import { validateBody, editWithDeadline, deleteOwn } from '../../../api/modules/social/index.ts';
-import { postAuthorOf, requireVisiblePost, viewerOf, visible } from './guards.ts';
-import { postDetailById } from './feed-rows.ts';
-import { readMessage } from './meetup-detect.ts';
-import { canSee } from '../../visibility.ts';
-import { blockedBetween, notify, groupKey } from '../../../api/modules/social/index.ts';
-import { publish } from '../../../api/modules/events/index.ts';
-import { touchPost } from './post-judge.ts';
-import { siteAdmin } from '../../authz.ts';
+import * as v from 'valibot';
 
-// Chat: lista paginada (más nuevos al final; limit/offset cargan hacia atrás).
-// Misma guarda que el detalle público: invisible o bloqueado con el autor →
-// 404 sin oráculo (anónimo solo ve postas públicas). Los mensajes son
-// públicos para quien ve la posta.
+// ── message-rows.ts:  Filas de mensajes (chat paginado, hilos, meetup). ──
 /**
  * Chat de la posta paginado (más nuevos al final; bloqueado o invisible → 404).
  * @param id Posta.
@@ -294,3 +294,162 @@ export const setMeetupRow = async (
 /**
  * Detección del lector sobre un mensaje (tipo, resumen y acción).
  */
+
+// ── create-message.ts:  Endpoint POST /posts/:id/mensajes (publishes in the chat). ──
+/**
+ * The contract removes all doubt: session write with message quota,
+ * answers 201 with the message plus the detections the service found.
+ */
+export const CreateMessageContract = {
+	path: '/postas/:id/mensajes',
+	method: 'POST',
+	summary: 'Publish a message in the posta chat.',
+	tags: ['posts'],
+	guards: [enforceOrigin, requireSession, limit('mensaje')],
+	I: [
+		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
+		{ from: 'body', schema: CreateMessageInput }
+	],
+	O: v.unknown(),
+	outcomes: {
+		201: 'Creado',
+	},
+	examples: [
+		{
+			title: 'chat line',
+			sends: { cuerpo: 'Paso mañana a la tarde' },
+			answers: { mensaje: { id: '0f3b2a1e-...' } },
+		}
+	]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering POST /posts/:id/mensajes.
+ * Mount it with `app.route('/', createMessage)`.
+ */
+export const createMessage = defineEndpoint(CreateMessageContract, async (ctx) => {
+	// Session guard ran before: without a caller this line never executes.
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	const parentRaw = ctx.body['parent_id'];
+	const parentId = typeof parentRaw === 'string' && parentRaw.trim() ? parentRaw.trim() : null;
+	const { mensaje, detecciones } = await createMessageRow(
+		ctx.user.userId,
+		String(ctx.params['id']),
+		String(ctx.body['cuerpo']),
+		parentId
+	);
+	return { status: 201, body: { mensaje, detecciones } };
+});
+
+// ── list-messages.ts:  Endpoint GET /posts/:id/mensajes (public read for visible postas). ──
+/**
+ * The contract removes all doubt: public read (no guards), offset page from
+ * the feed caps (def 20, max 50), answers the message array with the paging
+ * headers. Private or blocked postas answer the same 404 as the public
+ * detail (no oracle); writing still needs session (POST keeps its guard).
+ */
+/** Símbolo exportado `ListMessagesContract`. */
+export const ListMessagesContract = {
+	path: '/postas/:id/mensajes',
+	method: 'GET',
+	summary: 'List the chat messages of a posta.',
+	tags: ['posts'],
+	guards: [],
+	page: { kind: 'offset', def: 20, max: 50 },
+	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
+	O: v.array(v.unknown()),
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'chat page', answers: [{ id: '0f3b2a1e-...' }] }]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering GET /posts/:id/mensajes.
+ * Mount it with `app.route('/', listMessages)`.
+ */
+export const listMessages = defineEndpoint(ListMessagesContract, async (ctx, c) => {
+	const page = ctx.page as OffsetPage;
+	const me = await optionalUser(c);
+	const { mensajes, total } = await listMessageRows(String(ctx.params['id']), me?.userId ?? null, {
+		limit: page.limit,
+		offset: page.offset
+	});
+	c.header('X-Total-Count', String(total));
+	c.header('X-Has-More', String(page.offset + page.limit < Number(total)));
+	return mensajes;
+});
+
+// ── update-message.ts:  Endpoint PATCH /posts/:id/mensajes/:mensajeId (edits the own message). ──
+/**
+ * The contract removes all doubt: session write, own message within
+ * 15 minutes, foreign is 403, malformed ids are 404 without oracle.
+ */
+export const UpdateMessageContract = {
+	path: '/postas/:id/mensajes/:mensajeId',
+	method: 'PATCH',
+	summary: 'Edit the own chat message.',
+	tags: ['posts'],
+	guards: [enforceOrigin, requireSession],
+	I: [
+		{
+			from: 'params',
+			schema: v.object({ id: v.pipe(v.string(), v.uuid()), mensajeId: v.pipe(v.string(), v.uuid()) })
+		},
+		{ from: 'body', schema: CreateMessageInput }
+	],
+	O: v.unknown(),
+	outcomes: { 200: 'OK' },
+	examples: [
+		{
+			title: 'fix typo',
+			sends: { cuerpo: 'Paso mañana a las 15' },
+			answers: { id: '0f3b2a1e-...' },
+		}
+	]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering PATCH /posts/:id/mensajes/:mensajeId.
+ * Mount it with `app.route('/', updateMessage)`.
+ */
+export const updateMessage = defineEndpoint(UpdateMessageContract, async (ctx) => {
+	// Session guard ran before: without a caller this line never executes.
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	return editMessageRow(
+		ctx.user.userId,
+		String(ctx.params['id']),
+		String(ctx.params['mensajeId']),
+		String(ctx.body['cuerpo'])
+	);
+});
+
+// ── delete-message.ts:  Endpoint DELETE /posts/:id/mensajes/:mensajeId (deletes the own message). ──
+/**
+ * The contract removes all doubt: session write, own message (foreign 403),
+ * always 204 idempotent, malformed ids are 404 without oracle.
+ */
+export const DeleteMessageContract = {
+	path: '/postas/:id/mensajes/:mensajeId',
+	method: 'DELETE',
+	summary: 'Delete the own chat message.',
+	tags: ['posts'],
+	guards: [enforceOrigin, requireSession],
+	I: [
+		{
+			from: 'params',
+			schema: v.object({ id: v.pipe(v.string(), v.uuid()), mensajeId: v.pipe(v.string(), v.uuid()) })
+		}
+	],
+	outcomes: { 204: 'Borrado' },
+	examples: [{ title: 'remove mine', answers: null }]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering DELETE /posts/:id/mensajes/:mensajeId.
+ * Mount it with `app.route('/', deleteMessage)`.
+ */
+export const deleteMessage = defineEndpoint(DeleteMessageContract, async (ctx) => {
+	// Session guard ran before: without a caller this line never executes.
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	await deleteMessageRow(ctx.user.userId, String(ctx.params['id']), String(ctx.params['mensajeId']));
+	return { status: 204 };
+});

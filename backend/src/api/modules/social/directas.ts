@@ -14,7 +14,7 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { fetchSettings } from '../auth/settings.ts';
-import { touchChat } from '../posts/chat-judge.ts';
+import { touchChat } from '../posts/juicio.ts';
 import { blockedBetween } from './bloqueos.ts';
 import { groupKey, notify } from './avisos.ts';
 import { deleteOwn, editWithDeadline, validateBody } from './post-ops.ts';

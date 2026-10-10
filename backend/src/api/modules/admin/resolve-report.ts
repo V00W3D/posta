@@ -8,7 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, ipOf, requireRole } from '../../middleware/auth.ts';
 import { applyModeration, isModAction } from './moderation.ts';
 import { audit } from './audit.ts';
-import { changeReportStatus, isReportObject, reportById } from '../posts/reports.ts';
+import { changeReportStatus, isReportObject, reportById } from '../posts/base.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
