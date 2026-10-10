@@ -36,7 +36,7 @@
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import BloquearModal from '$lib/features/ventanas/BloquearModal.svelte';
-	import Bandeja from './Bandeja.svelte';
+	import Bandeja from '$lib/features/messages/Bandeja.svelte';
 
 	let conversations = $state<Conversacion[]>([]);
 	let loading = $state(true);

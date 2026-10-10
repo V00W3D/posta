@@ -8,7 +8,7 @@ MAIN OPERATION: post une detalle + mensajes; chat une hilo; 404 honesto.
 	import { onMount } from 'svelte';
 	import { error } from '@sveltejs/kit';
 	import { page } from '$app/state';
-	import HojaExportar from '../../HojaExportar.svelte';
+	import HojaExportar from '$lib/design-system/primitives/HojaExportar.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import { postsApi, messageApi } from '$lib/features/posts/api';
 	import { mensajesApi, type MensajeDirecto } from '$lib/features/messages/api';

@@ -21,12 +21,12 @@ MAIN OPERATION: Lee ?canal&q&origen de la URL, pagina el feed y preserva el scro
 	import { session } from '$lib/stores.svelte';
 	import { toast } from '$lib/stores.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
-	import MarketCard from './MarketCard.svelte';
+	import MarketCard from '$lib/features/posts/MarketCard.svelte';
 import { shortTitle } from '$lib/contracts/doc';
-	import PostExpandido from './PostExpandido.svelte';
+	import PostExpandido from '$lib/features/posts/PostExpandido.svelte';
 	import PostForm from '$lib/features/posts/PostForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import PanelFiltros from './PanelFiltros.svelte';
+	import PanelFiltros from '$lib/features/posts/PanelFiltros.svelte';
 	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
