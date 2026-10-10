@@ -12,11 +12,11 @@
 		"check": "svelte-check-native --tsconfig ./tsconfig.json",
 		"lint": "oxlint --deny import/no-cycle src static",
 		"verify": "bun run check && bun run lint && bun run build",
-		"carpeta:pdf": "bun scripts/carpeta-pdf.ts",
-		"carpeta:verificar": "bun scripts/verificar-carpeta.ts",
-		"carpeta:mmd": "bun scripts/render-mmd.ts",
-		"carpeta:svg": "bun scripts/bake-svg.ts",
-		"carpeta:api": "PG_USER=x PG_DB=x bun scripts/gen-anexo-api.ts"
+		"carpeta:pdf": "bun scripts/carpeta.ts pdf",
+		"carpeta:verificar": "bun scripts/carpeta.ts verificar",
+		"carpeta:mmd": "bun scripts/carpeta.ts mmd",
+		"carpeta:svg": "bun scripts/carpeta.ts svg",
+		"carpeta:api": "PG_USER=x PG_DB=x bun scripts/carpeta.ts anexo-api"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-static": "^3.0.10",
