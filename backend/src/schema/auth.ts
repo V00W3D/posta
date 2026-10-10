@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Declarar las tablas para tipar queries; el DDL versionado vive en drizzle/.
 // DEFINES: roles, sexes, users, userNames, userAttributes, tokens, userSettings.
 
-import { boolean, index, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { boolean, customType, index, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 // Catálogos base (0001).
@@ -24,6 +24,9 @@ export const sexes = pgTable('sexes', {
 	name: text('name').notNull().unique(),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
+
+/** Columna tsvector generada (DDL en drizzle/; el ORM nunca la escribe, solo la lee el SQL crudo). */
+export const tsvector = customType<{ data: string; driverData: string }>({ dataType: () => 'tsvector' });
 
 // Identidad y tokens únicos (0001 + 0010 tokens).
 // Unicidad case-insensitive (AUTH-01): además del UNIQUE exacto, índices
@@ -64,7 +67,9 @@ export const users = pgTable('users', {
 	totpSecreto: text('totp_secreto'),
 	totpActivo: boolean('totp_activo').notNull().default(false),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+	// FT-01: tsvector generado username+bio para búsqueda full-text (0052).
+	searchVector: tsvector('busqueda')
 }, (t) => [
 	uniqueIndex('uq_users_username_ci').on(sql`lower(${t.username})`),
 	uniqueIndex('uq_users_email_ci').on(sql`lower(${t.email})`)

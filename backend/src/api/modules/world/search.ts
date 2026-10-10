@@ -4,7 +4,7 @@
 // MAIN OPERATION: searchPeople/searchGroups are ready Hono apps answering the contracts.
 
 import * as v from 'valibot';
-import { and, eq, ilike, or } from 'drizzle-orm';
+import { and, eq, ilike, or, sql } from 'drizzle-orm';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import { orm } from '../../../db.ts';
@@ -52,11 +52,13 @@ export const SearchGroupsContract = {
 const findPeople = async (raw: string): Promise<unknown[]> => {
 	const q = raw.trim().slice(0, 60);
 	if (!q) return [];
+	const like = `%${q}%`;
+	const tsQuery = sql`plainto_tsquery('spanish', ${q})`;
 	const rows = await orm()
 		.select({ id: users.id, username: users.username, photoUrl: users.photoUrl, bio: users.bio })
 		.from(users)
-		.where(and(eq(users.deleted, false), ilike(users.username, `%${q}%`)))
-		.orderBy(users.username)
+		.where(and(eq(users.deleted, false), sql`("users"."busqueda" @@ ${tsQuery} OR ${users.username} ILIKE ${like})`))
+		.orderBy(sql`ts_rank("users"."busqueda", ${tsQuery}) DESC`, users.username)
 		.limit(20);
 	// Fuera de búsqueda (aparece_en_busqueda=false) no aparece.
 	let hidden = new Set<string>();
@@ -77,11 +79,13 @@ const findPeople = async (raw: string): Promise<unknown[]> => {
 const findGroups = async (raw: string): Promise<unknown[]> => {
 	const q = raw.trim().slice(0, 60);
 	if (!q) return [];
+	const like = `%${q}%`;
+	const tsQuery = sql`plainto_tsquery('spanish', ${q})`;
 	const rows = await orm()
 		.select({ slug: groups.slug, name: groups.name, photoUrl: groups.photoUrl })
 		.from(groups)
-		.where(and(eq(groups.deleted, false), or(ilike(groups.name, `%${q}%`), ilike(groups.slug, `%${q}%`))))
-		.orderBy(groups.name)
+		.where(and(eq(groups.deleted, false), sql`("grupos"."busqueda" @@ ${tsQuery} OR ${groups.name} ILIKE ${like} OR ${groups.slug} ILIKE ${like})`))
+		.orderBy(sql`ts_rank("grupos"."busqueda", ${tsQuery}) DESC`, groups.name)
 		.limit(20);
 	return rows.map((r) => ({ slug: r.slug, nombre: r.name, foto_url: r.photoUrl }));
 };

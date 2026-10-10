@@ -5,7 +5,7 @@
 
 import { boolean, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
-import { users } from './auth.ts';
+import { tsvector, users } from './auth.ts';
 
 // Grupos (GRUP-01): el nombre sí es visible (comentario,
 // decisión del dueño: a diferencia de las cajas de usuarios). PRIV-01 no
@@ -28,7 +28,9 @@ export const groups = pgTable(
 		deleted: boolean('deleted').notNull().default(false),
 		deletedAt: timestamp('deleted_at', { withTimezone: true }),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+		// FT-01: tsvector generado del nombre para búsqueda full-text (0052).
+		searchVector: tsvector('busqueda')
 	},
 	(t) => [uniqueIndex('uq_grupos_slug_ci').on(sql`lower(${t.slug})`)]
 );

@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Filtros, search, view, página y canales.
 // MAIN OPERATION: searchPosts, viewPost, listPostsPage.
 
-import { and, asc, eq, gte, ilike, inArray, lte, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, ilike, inArray, lte, or, sql, type SQL } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 import { orm } from '../../../db.ts';
@@ -68,6 +68,7 @@ export const searchPosts = async (
 	offset: number
 ): Promise<{ rows: Record<string, unknown>[]; total: string }> => {
 	const conds = [vigente(), visibleTo(visor)];
+	let rangoTs: SQL | undefined;
 	if (filtros?.origen === 'siguiendo') {
 		if (!visor) return { rows: [], total: '0' };
 		const v = sql`${visor}::uuid`;
@@ -127,14 +128,12 @@ export const searchPosts = async (
 		const lug = `%${f.lugar.trim()}%`;
 		conds.push(sql`(unaccent("postas"."lugar") ILIKE unaccent(${lug}) OR EXISTS (SELECT 1 FROM "posta_items" WHERE "posta_items"."posta_id" = "postas"."id" AND "posta_items"."kind" = 'attribute' AND "posta_items"."data"->>'key' IN ('lugar', 'pais', 'provincia') AND (unaccent("posta_items"."data"->>'value') ILIKE unaccent(${lug}) OR unaccent("posta_items"."data"->>'start') ILIKE unaccent(${lug}))))`);
 	}
-	if (f.text) {
-		const q = `%${f.text.trim()}%`;
+	if (f.text?.trim()) {
+		const raw = f.text.trim().slice(0, 120);
+		const like = `%${raw}%`;
+		rangoTs = sql`plainto_tsquery('spanish', ${raw})`;
 		conds.push(
-			or(
-				ilike(sql`${posts.doc}::TEXT`, q),
-				ilike(users.username, q),
-				ilike(users.bio, q)
-			)!
+			sql`(("postas"."busqueda" @@ ${rangoTs} OR "users"."busqueda" @@ ${rangoTs}) OR (${posts.doc}::TEXT ILIKE ${like} OR ${users.username} ILIKE ${like} OR ${users.bio} ILIKE ${like}))`
 		);
 	}
 	const filtro = and(...conds)!;
@@ -151,7 +150,9 @@ export const searchPosts = async (
 	const tieneFiltroAtributo = !!(f.atributoKey?.trim());
 	const ordenSql = f.guardadasPor
 		? sql`"posta_interacciones"."created_at" DESC`
-		: sql`"postas"."created_at" DESC`;
+		: rangoTs
+			? sql`ts_rank("postas"."busqueda", ${rangoTs}) DESC, "postas"."created_at" DESC`
+			: sql`"postas"."created_at" DESC`;
 	const condsFinal = [filtro];
 	if (f.guardadasPor) condsFinal.push(eq(postInteractions.userId, f.guardadasPor));
 	if (tieneFiltroAtributo) {
