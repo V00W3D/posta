@@ -4,6 +4,7 @@
 //   tildes) ANTES de que lo mire cualquier modelo, y puntuar eufemismos
 //   conocidos. Determinista, sin IA: barato y sin errores.
 // DEFINES: normalizar, puntuar, EUFEMISMOS, LeetMap.
+/** Tabla leet → letra para desofuscar. */
 export const LEET: Record<string, string> = {
 	'4': 'a', '@': 'a', '3': 'e', '€': 'e', '1': 'i', '0': 'o', '*': 'o', '5': 's', '$': 's', '7': 't', '+': 't', '2': 'z'
 };
@@ -45,6 +46,7 @@ export const normalizar = (crudo: string): string => {
 		.trim();
 };
 
+/** Puntos de sospecha (0-100) y términos hallados. */
 export type Puntaje = { puntos: number; terminos: string[] };
 
 /** Suma pesos de eufemismos presentes en el texto ya normalizado. */
