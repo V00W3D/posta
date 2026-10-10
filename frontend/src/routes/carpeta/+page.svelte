@@ -59,6 +59,8 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 	// Propósito: encabezado/pie como texto DOM real por hoja (extraíble por
 	// pdftotext); las cajas @page nativas no sirven: Chromium las ubica fuera
 	// del área de texto y su `content:` no se extrae. La portada (hoja 1) queda limpia.
+	// Propósito: motivo grafo tenue en la esquina inferior de cada hoja interior.
+	const PAGE_MARK = `<svg viewBox="0 0 100 80" aria-hidden="true"><g stroke="currentColor" stroke-width="1"><line x1="29.0" y1="42.7" x2="39.6" y2="46.2" /><line x1="29.0" y1="42.7" x2="11.1" y2="60.2" /><line x1="29.0" y1="42.7" x2="30.7" y2="24.1" /><line x1="39.6" y1="46.2" x2="11.1" y2="60.2" /><line x1="39.6" y1="46.2" x2="30.7" y2="24.1" /><line x1="60.1" y1="13.9" x2="76.9" y2="38.6" /><line x1="60.1" y1="13.9" x2="61.1" y2="19.0" /><line x1="89.7" y1="38.2" x2="76.9" y2="38.6" /><line x1="89.7" y1="38.2" x2="61.1" y2="19.0" /><line x1="76.9" y1="38.6" x2="61.1" y2="19.0" /></g><g fill="currentColor"><circle cx="29.0" cy="42.7" r="2.2" /><circle cx="39.6" cy="46.2" r="1.4" /><circle cx="60.1" cy="13.9" r="1.4" /><circle cx="11.1" cy="60.2" r="1.4" /><circle cx="30.7" cy="24.1" r="1.4" /><circle cx="89.7" cy="38.2" r="1.4" /><circle cx="76.9" cy="38.6" r="1.4" /><circle cx="61.1" cy="19.0" r="1.4" /></g></svg>`;
 	const inyectarEncabezadoPie = (destino: Element): void => {
 		const hojas = Array.from(destino.querySelectorAll('.pagedjs_page'));
 		const total = hojas.length;
@@ -93,7 +95,11 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 			pieDer.className = 'doc-num-pag';
 			pieDer.textContent = `Página ${i + 1} de ${total}`;
 			pie.append(pieIzq, pieDer);
-			hoja.append(cab, pie);
+			const agua = document.createElement('div');
+			agua.className = 'doc-marca-pagina';
+			agua.setAttribute('aria-hidden', 'true');
+			agua.innerHTML = PAGE_MARK;
+			hoja.append(cab, agua, pie);
 		});
 	}
 	// Propósito: componer hojas A4; avisa y bloquea impresión si Paged.js falla.

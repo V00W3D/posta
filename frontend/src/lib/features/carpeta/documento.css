@@ -247,6 +247,7 @@
 	break-before: page;
 }
 .doc-carpeta .doc-portada {
+	position: relative;
 	page: portada;
 	break-after: page;
 	min-height: 254mm;
@@ -283,6 +284,15 @@
 .doc-carpeta .doc-portada-bloque {
 	position: relative;
 	text-align: center;
+}
+.doc-carpeta .doc-portada-fondo {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	color: var(--doc-tinta);
+	opacity: 0.05;
+	pointer-events: none;
 }
 .doc-carpeta .doc-portada-grafo {
 	position: absolute;
@@ -605,6 +615,16 @@
  * cumplir el mínimo de fuente del verificador. La portada no los lleva. */
 .doc-carpeta .pagedjs_page {
 	position: relative;
+}
+.doc-carpeta .doc-marca-pagina {
+	position: absolute;
+	right: 20mm;
+	bottom: 16mm;
+	width: 34mm;
+	height: auto;
+	color: var(--doc-tinta);
+	opacity: 0.14;
+	pointer-events: none;
 }
 .doc-carpeta .doc-pagina-cabecera,
 .doc-carpeta .doc-pagina-pie {
