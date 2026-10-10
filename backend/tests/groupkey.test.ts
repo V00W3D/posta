@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { groupKey } from '../src/api/modules/social/notifications-svc.ts';
+import { groupKey } from '../src/api/modules/social/avisos.ts';
 
 // H2: los 11 formatos de agrupaKey fijados. Colisión = notificación tragada.
 describe('groupKey', () => {

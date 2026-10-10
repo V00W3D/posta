@@ -12,7 +12,7 @@ import { activePostById } from './feed-rows.ts';
 import { react } from './post-react.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
-import { blockedBetween } from '../social/blocks.ts';
+import { blockedBetween } from '../social/bloqueos.ts';
 
 /** Contrato: escritura con sesión, emoji de lista cerrada (resto 400), idempotente 201/200. */
 export const ReactPostContract = {

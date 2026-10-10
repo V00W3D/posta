@@ -9,9 +9,9 @@ import { orm } from '../../../db.ts';
 import { userNames, users } from '../../../schema/auth.ts';
 import { visibleAttributesByUser } from './attributes.ts';
 import { horarioValid } from './store-names.ts';
-import { blockedBetween } from '../social/blocks.ts';
+import { blockedBetween } from '../social/bloqueos.ts';
 import { profileVisibleTo } from '../../visibility.ts';
-import { countNetwork } from '../social/network.ts';
+import { countNetwork } from '../social/red.ts';
 import { userReputation } from '../../../schema/social.ts';
 import { fetchSettings } from '../auth/settings.ts';
 

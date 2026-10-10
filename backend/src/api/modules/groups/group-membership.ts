@@ -9,7 +9,7 @@ import { orm } from '../../../db.ts';
 import { groupMembers, groups } from '../../../schema/groups.ts';
 import { users } from '../../../schema/auth.ts';
 import { isGroupPrivate } from '../../visibility.ts';
-import { blockedBetween } from '../social/blocks.ts';
+import { blockedBetween } from '../social/bloqueos.ts';
 
 /** Rol de un miembro dentro del grupo. */
 export type GroupRole = 'owner' | 'admin' | 'miembro';

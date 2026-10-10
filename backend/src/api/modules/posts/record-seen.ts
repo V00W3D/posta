@@ -11,7 +11,7 @@ import { activePostById } from './feed-rows.ts';
 import { markSeen } from './post-seen.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
-import { blockedBetween } from '../social/blocks.ts';
+import { blockedBetween } from '../social/bloqueos.ts';
 
 /**
  * The contract: session write, idempotent (201/200), author never records

@@ -15,7 +15,7 @@ import { orm } from '../../../db.ts';
 import { pollVotos } from '../../../schema/posts.ts';
 import { canSee } from '../../visibility.ts';
 import { nowMs, msOf } from '../../../time.ts';
-import { blockedBetween } from '../social/blocks.ts';
+import { blockedBetween } from '../social/bloqueos.ts';
 
 /** Voted options: indexes 0-7, max 8. */
 const OptionList = v.pipe(v.array(v.pipe(v.number(), v.minValue(0), v.maxValue(7))), v.minLength(1), v.maxLength(8));

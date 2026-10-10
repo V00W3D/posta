@@ -233,7 +233,12 @@ const routesOfCli = async (source: string, dir: string): Promise<RutaCli[]> => {
 			const path = bloque.match(/path: `([^`]*)`/)?.[1];
 			const method = bloque.match(/method: '([A-Z]+)'/)?.[1];
 			if (path && method && path.includes(`\${${f[2]}}`)) {
-				const kinds = [...new Set([...source.matchAll(new RegExp(`${f[2]}: '([^']*)'`, 'g'))].map((k) => k[1]))];
+				// Los kinds viven en el arreglo KINDS del recurso, no en todo el archivo
+				// (un `kind: 'offset'` de paginación no es un kind de fábrica).
+				const kindRx = new RegExp(`${f[2]}: '([^']*)'`);
+				const arrAt = lines.findIndex((l, idx) => /^const [A-Z_]+(:[^=]*)? = \[/.test(l) && kindRx.test(lines.slice(idx, idx + 12).join('\n')));
+				const scope = arrAt >= 0 ? lines.slice(arrAt, arrAt + 12).join('\n') : source;
+				const kinds = [...new Set([...scope.matchAll(new RegExp(`${f[2]}: '([^']*)'`, 'g'))].map((k) => k[1]))];
 				for (const kind of kinds)
 					llamadas.push({
 						name: `${f[1]}_${kind}`,

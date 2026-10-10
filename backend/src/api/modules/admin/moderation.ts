@@ -17,7 +17,7 @@ import { type ReportObject } from '../posts/reports.ts';
 import { ownerOfObject } from '../../../api/report-target.ts';
 import { audit, type AuditedObject } from './audit.ts';
 import { nowMs } from '../../../time.ts';
-import { notify, groupKey } from '../social/notifications-svc.ts';
+import { notify, groupKey } from '../social/avisos.ts';
 
 /** Acciones de moderación disponibles sobre un objeto reportado. */
 export const MOD_ACTIONS = [

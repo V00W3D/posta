@@ -10,7 +10,7 @@ import { activePostById } from './feed-rows.ts';
 import { viewersOf } from './post-seen.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
-import { blockedBetween } from '../social/blocks.ts';
+import { blockedBetween } from '../social/bloqueos.ts';
 
 /**
  * The contract: the viewer list is author-only (rest get 403), blocked

@@ -13,7 +13,7 @@ import { requestGroupEntry } from './group-membership.ts';
 import { groupContext } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
-import { notify, groupKey } from '../social/notifications-svc.ts';
+import { notify, groupKey } from '../social/avisos.ts';
 import { SlugParam } from '../../../contracts/index.ts';
 
 /**

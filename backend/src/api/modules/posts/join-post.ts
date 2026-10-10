@@ -12,8 +12,8 @@ import { isResponseAmount, isResponseType, isCanalVerb, RESPONSE_TYPES } from '.
 import { activePostById } from './feed-rows.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
-import { blockedBetween } from '../social/blocks.ts';
-import { notify, groupKey } from '../social/notifications-svc.ts';
+import { blockedBetween } from '../social/bloqueos.ts';
+import { notify, groupKey } from '../social/avisos.ts';
 
 /**
  * The contract removes all doubt: session write with follow quota, verb must

@@ -106,29 +106,29 @@ import { SetAttributeVisibilityContract, setAttributeVisibility } from './module
 import { ListPublicAttributesContract, listPublicAttributes } from './modules/world/list-public-attributes.ts';
 import { GetPublicProfileContract, getPublicProfile } from './modules/world/get-public-profile.ts';
 import { UpdateStoreContract, updateStore } from './modules/world/update-store.ts';
-import { FollowUserContract, followUser } from './modules/social/follow-user.ts';
-import { UnfollowUserContract, unfollowUser } from './modules/social/unfollow-user.ts';
-import { GetTieContract, getTie } from './modules/social/get-tie.ts';
-import { AddCloseContract, addClose } from './modules/social/add-close.ts';
-import { RemoveCloseContract, removeClose } from './modules/social/remove-close.ts';
-import { BOND_APPS } from './modules/social/bond.ts';
-import { BlockUserContract, blockUser } from './modules/social/block-user.ts';
-import { UnblockUserContract, unblockUser } from './modules/social/unblock-user.ts';
-import { MuteUserContract, muteUser } from './modules/social/mute-user.ts';
-import { UnmuteUserContract, unmuteUser } from './modules/social/unmute-user.ts';
-import { ListBlockedContract, listBlocked } from './modules/social/list-blocked.ts';
-import { ListMutedContract, listMuted } from './modules/social/list-muted.ts';
-import { ListFollowersContract, listFollowers } from './modules/social/list-followers.ts';
-import { SuggestAccountsContract, suggestAccounts } from './modules/social/suggest-accounts.ts';
-import { ListFollowingContract, listFollowing } from './modules/social/list-following.ts';
-import { GetCountersContract, getCounters } from './modules/social/get-counters.ts';
-import { ListRequestsContract, listRequests } from './modules/social/list-requests.ts';
-import { AcceptRequestContract, acceptRequest } from './modules/social/accept-request.ts';
-import { RejectRequestContract, rejectRequest } from './modules/social/reject-request.ts';
-import { ListNotificationsContract, listNotifications } from './modules/social/list-notifications.ts';
-import { GetUnreadCountContract, getUnreadCount } from './modules/social/get-unread-count.ts';
-import { MarkNotificationReadContract, markNotificationRead } from './modules/social/mark-notification-read.ts';
-import { MarkAllReadContract, markAllRead } from './modules/social/mark-all-read.ts';
+import { FollowUserContract, followUser } from './modules/social/vinculos.ts';
+import { UnfollowUserContract, unfollowUser } from './modules/social/vinculos.ts';
+import { GetTieContract, getTie } from './modules/social/vinculos.ts';
+import { AddCloseContract, addClose } from './modules/social/vinculos.ts';
+import { RemoveCloseContract, removeClose } from './modules/social/vinculos.ts';
+import { BOND_APPS } from './modules/social/vinculos.ts';
+import { BlockUserContract, blockUser } from './modules/social/bloqueos.ts';
+import { UnblockUserContract, unblockUser } from './modules/social/bloqueos.ts';
+import { MuteUserContract, muteUser } from './modules/social/bloqueos.ts';
+import { UnmuteUserContract, unmuteUser } from './modules/social/bloqueos.ts';
+import { ListBlockedContract, listBlocked } from './modules/social/bloqueos.ts';
+import { ListMutedContract, listMuted } from './modules/social/bloqueos.ts';
+import { ListFollowersContract, listFollowers } from './modules/social/vinculos.ts';
+import { SuggestAccountsContract, suggestAccounts } from './modules/social/red.ts';
+import { ListFollowingContract, listFollowing } from './modules/social/vinculos.ts';
+import { GetCountersContract, getCounters } from './modules/social/red.ts';
+import { ListRequestsContract, listRequests } from './modules/social/vinculos.ts';
+import { AcceptRequestContract, acceptRequest } from './modules/social/vinculos.ts';
+import { RejectRequestContract, rejectRequest } from './modules/social/vinculos.ts';
+import { ListNotificationsContract, listNotifications } from './modules/social/avisos.ts';
+import { GetUnreadCountContract, getUnreadCount } from './modules/social/avisos.ts';
+import { MarkNotificationReadContract, markNotificationRead } from './modules/social/avisos.ts';
+import { MarkAllReadContract, markAllRead } from './modules/social/avisos.ts';
 import {
 	PushKeyContract,
 	RemovePushContract,
@@ -136,16 +136,16 @@ import {
 	pushKey,
 	removePush,
 	subscribePush
-} from './modules/social/push.ts';
-import { ListInboxContract, listInbox } from './modules/social/list-inbox.ts';
-import { ReadChatContract, readChat } from './modules/social/read-chat.ts';
-import { SendDirectContract, sendDirect } from './modules/social/send-direct.ts';
-import { EditDirectContract, editDirect } from './modules/social/edit-direct.ts';
-import { DeleteDirectContract, deleteDirect } from './modules/social/delete-direct.ts';
-import { MarkConversationReadContract, markConversationRead } from './modules/social/mark-conversation-read.ts';
-import { UpdateConversationStateContract, updateConversationState } from './modules/social/update-conversation-state.ts';
-import { AcceptConversationContract, acceptConversation } from './modules/social/accept-conversation.ts';
-import { RejectConversationContract, rejectConversation } from './modules/social/reject-conversation.ts';
+} from './modules/social/avisos.ts';
+import { ListInboxContract, listInbox } from './modules/social/directas.ts';
+import { ReadChatContract, readChat } from './modules/social/directas.ts';
+import { SendDirectContract, sendDirect } from './modules/social/directas.ts';
+import { EditDirectContract, editDirect } from './modules/social/directas.ts';
+import { DeleteDirectContract, deleteDirect } from './modules/social/directas.ts';
+import { MarkConversationReadContract, markConversationRead } from './modules/social/directas.ts';
+import { UpdateConversationStateContract, updateConversationState } from './modules/social/directas.ts';
+import { AcceptConversationContract, acceptConversation } from './modules/social/directas.ts';
+import { RejectConversationContract, rejectConversation } from './modules/social/directas.ts';
 import { GetRootContract, getRoot } from './modules/health/get-root.ts';
 import { HeadRootContract, headRoot } from './modules/health/head-root.ts';
 import { GetReadinessContract, getReadiness } from './modules/health/get-readiness.ts';
