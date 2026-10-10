@@ -24,8 +24,7 @@ export const SECCION_RESULTADOS: Seccion = {
 					tipo: 'tabla',
 					id: 'objetivos-verificados',
 					cabeza: ['Objetivo', 'Evidencia', 'Estado'],
-					leyenda: 'Objetivos verificados.',
-					rows: [
+					leyenda: 'Objetivos verificados.',					rows: [
 						[
 							'OE-01 Cuentas y sesiones',
 							'Registro, login, logout, sesiones, verificación por código, recupero, segundo factor TOTP, exportación de datos y baja (grupos /auth y /me del Anexo B)',
@@ -66,6 +65,16 @@ export const SECCION_RESULTADOS: Seccion = {
 							`${METRICAS.testsFrontend} + ${METRICAS.testsBackend} tests y pipeline en verde al ${METRICAS.fechaMedicion}`,
 							'Cumplido'
 						]
+					]
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'CA-01: cada objetivo cumplido tiene evidencia trazable en el Anexo B (contrato de API) o en el Anexo F (capturas).',
+						'CA-02: el predicado único de visibilidad está cubierto por tests del backend.',
+						'CA-03: el pipeline de verificación está en verde a la fecha de medición.',
+						'CA-04: lo pendiente figura como pendiente (OE-07 parcial, sección 8.5); nada se declara terminado sin evidencia.',
+						'CA-05: el PDF se construye por pipeline y verifica secciones, tamaño A4, paridad pantalla/PDF y encabezado.'
 					]
 				}
 			]

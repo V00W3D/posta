@@ -195,6 +195,16 @@ export const SECCION_DESCRIPCION: Seccion = {
 					tipo: 'parrafo',
 					texto:
 						'Alcance: API REST completa para el ciclo de vida de la posta (alta, detalle, edición, resolución y baja), la red social (seguimiento, cercanos, vínculos, bloqueo y silencio), la conversación (comentarios, mensajes directos y grupos), las notificaciones con canal de eventos en tiempo real, la moderación y la administración; cliente web como SPA estática con panel admin en /admin; verificación de email y teléfono con código, recupero de clave, segundo factor TOTP, exportación de datos y baja con restauración. El feed se ordena por fecha de creación y no usa ranking de recomendación. Laya depende de un servicio de modelo local configurable. Limitaciones explícitas: sin agente de IA por voz o imagen, sin borradores con endpoint, sin federación con otras redes, sin empaquetado instalable y listados paginados con un máximo de 50 resultados por página.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'SUP-01: PostgreSQL disponible en el entorno de ejecución, con extensiones de búsqueda en español.',
+						'SUP-02: desarrollo individual; el tablero Kanban y las estimaciones asumen un solo autor.',
+						'SUP-03: Laya requiere un servicio de modelo local configurable y en marcha.',
+						'SUP-04: costo cero de licencias; todo el stack es open source.',
+						'SUP-05: el empaquetado instalable y la publicación quedan como trabajo futuro declarado.'
+					]
 				}
 			]
 		},
