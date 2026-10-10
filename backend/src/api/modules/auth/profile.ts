@@ -12,7 +12,7 @@ import { orm } from '../../../db.ts';
 import { userNames, users } from '../../../schema/auth.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { field400 } from '../world/attributes.ts';
-import { checkNames, namesOf } from '../world/store-names.ts';
+import { checkNames, namesOf } from '../world/profile.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

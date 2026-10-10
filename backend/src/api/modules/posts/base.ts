@@ -21,7 +21,7 @@ import { enforceOrigin, requireSession, userOf } from '../../middleware/auth.ts'
 import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { type Viewer, visibleTo } from '../../visibility.ts';
-import { canActAs } from '../groups/group-membership.ts';
+import { canActAs } from '../groups/members.ts';
 import { and, asc, desc, eq, gt, gte, ilike, inArray, isNull, like, lt, lte, or, sql } from 'drizzle-orm';
 import { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';

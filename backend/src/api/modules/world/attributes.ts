@@ -1,15 +1,19 @@
 // TYPE: Functional
-// ROLE: Atributos de perfil (clave/valor/visibilidad).
-// RESPONSIBILITY: CRUD de atributos y consultas propio/público/visible.
-// MAIN OPERATION: saveAttribute, ownAttributes, publicAttributes, visibleAttributesByUser.
-
-import { and, eq, sql } from 'drizzle-orm';
-import { HTTPException } from 'hono/http-exception';
-import { ATTRIBUTE_LIMITS, isFieldError, fieldError, checkMapKey, AttributeValueSchema, type Attribute } from '../../../contracts/index.ts';
-import * as v from 'valibot';
+// ROLE: Profile attributes: key/value/visibility set.
+// RESPONSIBILITY: Attribute service, upsert, delete, lists, replace and visibility.
+// DEFINES: ver marcadores por bloque.
+import { ATTRIBUTE_LIMITS, AttributeValueSchema, UsernameSchema, checkAttributeSet, checkMapKey, fieldError, isFieldError, type Attribute } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
 import { userAttributes, users } from '../../../schema/auth.ts';
+import { Contract } from '../../contract.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { defineEndpoint } from '../../mount.ts';
+import { runUpsert } from './profile.ts';
+import { and, eq, sql } from 'drizzle-orm';
+import { HTTPException } from 'hono/http-exception';
+import * as v from 'valibot';
 
+// ── attributes.ts:  Atributos de perfil (clave/valor/visibilidad). ──
 /** Claves de atributos de negocio (tienda). */
 export const BUSINESS_KEYS = ['rubro', 'direccion', 'horario', 'contacto'] as const;
 // Wire: Attribute mirrors backend/src/contracts (external contract, kept as-is).
@@ -210,3 +214,172 @@ export const visibleAttributesByUser = async (userIds: string[]): Promise<Map<st
 /**
  * Perfil público (sin email/teléfono/sexo ni atributos ocultos).
  */
+
+
+
+const AttrKeyParams = v.object({ clave: v.pipe(v.string(), v.minLength(1, 'clave: requerida')) });
+
+// ── delete-attribute.ts:  Endpoints DELETE /cuenta/atributos/:clave (idempotent delete). ──
+
+
+/**
+ * The contract removes all doubt: session write (origin + session), idempotent delete.
+ */
+export const DeleteAttributeContract = {
+	path: '/cuenta/atributos/:clave',
+	method: 'DELETE',
+	summary: 'Delete one owner attribute (idempotent).',
+	tags: ['world'],
+	guards: [enforceOrigin, requireSession],
+	I: [{ from: 'params', schema: AttrKeyParams }],
+	O: v.unknown(),
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'baja', answers: {} }]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering DELETE /cuenta/atributos/:clave.
+ * Mount it with `app.route('/', deleteAttribute)`.
+ */
+export const deleteAttribute = defineEndpoint(DeleteAttributeContract, async (ctx) => {
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	return removeAttribute(ctx.user.userId, String(ctx.params['clave']));
+});
+
+// ── upsert-attribute.ts:  Endpoints PUT /cuenta/atributos/:clave (upsert one pair). ──
+
+const AttrOneBody = v.object({ valor: v.unknown(), visible: v.optional(v.unknown()) });
+
+/**
+ * The contract removes all doubt: session write (origin + session), upserts one pair.
+ */
+export const UpsertAttributeContract = {
+	path: '/cuenta/atributos/:clave',
+	method: 'PUT',
+	summary: 'Upsert one owner attribute.',
+	tags: ['world'],
+	guards: [enforceOrigin, requireSession],
+	I: [{ from: 'params', schema: AttrKeyParams }, { from: 'body', schema: AttrOneBody }],
+	O: v.unknown(),
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'par', sends: { valor: 'x' }, answers: {} }]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering PUT /cuenta/atributos/:clave.
+ * Mount it with `app.route('/', upsertAttribute)`.
+ */
+export const upsertAttribute = defineEndpoint(UpsertAttributeContract, async (ctx) => {
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	return runUpsert(ctx.user.userId, String(ctx.params['clave']), ctx.body);
+});
+
+// ── list-own-attributes.ts:  Endpoint GET /cuenta/atributos (owner attribute set read). ──
+/**
+ * The contract removes all doubt: session read of the owner set (all, incl. private).
+ */
+export const ListOwnAttributesContract = {
+	path: '/cuenta/atributos',
+	method: 'GET',
+	summary: 'List the owner attribute set.',
+	tags: ['world'],
+	guards: [requireSession],
+	I: [],
+	O: v.unknown(),
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'propios', answers: [] }]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering GET /cuenta/atributos.
+ * Mount it with `app.route('/', listOwnAttributes)`.
+ */
+export const listOwnAttributes = defineEndpoint(ListOwnAttributesContract, async (ctx) => {
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	return ownAttributes(ctx.user.userId);
+});
+
+// ── list-public-attributes.ts:  Endpoint GET /usuarios/:username/atributos (public visible-only set). ──
+const UsernameParams = v.object({ username: UsernameSchema });
+
+/**
+ * The contract removes all doubt: public visible-only set.
+ */
+export const ListPublicAttributesContract = {
+	path: '/usuarios/:username/atributos',
+	method: 'GET',
+	summary: 'List the public attributes of a user.',
+	tags: ['world'],
+	guards: [],
+	I: [{ from: 'params', schema: UsernameParams }],
+	O: v.unknown(),
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'públicos', answers: [] }]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering GET /usuarios/:username/atributos.
+ * Mount it with `app.route('/', listPublicAttributes)`.
+ */
+export const listPublicAttributes = defineEndpoint(ListPublicAttributesContract, async (ctx) => publicAttributes(String(ctx.params['username'])));
+
+// ── replace-attributes.ts:  Endpoint PUT /cuenta/atributos (owner attribute set replace). ──
+const AttrSetBody = v.object({ atributos: v.array(v.unknown()) });
+
+/**
+ * The contract removes all doubt: session write (origin + session), replaces the whole set.
+ */
+export const ReplaceAttributesContract = {
+	path: '/cuenta/atributos',
+	method: 'PUT',
+	summary: 'Replace the owner attribute set.',
+	tags: ['world'],
+	guards: [enforceOrigin, requireSession],
+	I: [{ from: 'body', schema: AttrSetBody }],
+	O: v.unknown(),
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'reemplazo', sends: { atributos: [] }, answers: [] }]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering PUT /cuenta/atributos.
+ * Mount it with `app.route('/', replaceAttributes)`.
+ */
+export const replaceAttributes = defineEndpoint(ReplaceAttributesContract, async (ctx) => {
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	let items;
+	try {
+		items = checkAttributeSet((ctx.body as { atributos: unknown[] }).atributos);
+	} catch (e) {
+		if (isFieldError(e)) throw new HTTPException(400, { message: `Datos inválidos: ${e.field}: ${e.message}` });
+		throw e;
+	}
+	return replaceAttributeSet(ctx.user.userId, items);
+});
+
+// ── set-attribute-visibility.ts:  Endpoints PATCH /cuenta/atributos/:clave/visibilidad (visibilidad flip). ──
+const AttrVisibleBody = v.object({ visible: v.unknown() });
+
+/**
+ * The contract removes all doubt: session write (origin + session), flips only visible.
+ */
+export const SetAttributeVisibilityContract = {
+	path: '/cuenta/atributos/:clave/visibilidad',
+	method: 'PATCH',
+	summary: 'Change only the visibility flag.',
+	tags: ['world'],
+	guards: [enforceOrigin, requireSession],
+	I: [{ from: 'params', schema: AttrKeyParams }, { from: 'body', schema: AttrVisibleBody }],
+	O: v.unknown(),
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'visibilidad', sends: { visible: true }, answers: {} }]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering PATCH /cuenta/atributos/:clave/visibilidad.
+ * Mount it with `app.route('/', setAttributeVisibility)`.
+ */
+export const setAttributeVisibility = defineEndpoint(SetAttributeVisibilityContract, async (ctx) => {
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	return changeAttributeVisibility(ctx.user.userId, String(ctx.params['clave']), (ctx.body as { visible?: unknown }).visible);
+});
