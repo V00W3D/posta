@@ -294,19 +294,19 @@ export const SECCION_ANEXOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Capturas tomadas en entorno real a 1440 px: PostgreSQL + backend con seed (12 publicaciones demo en los seis canales) y frontend dev con sesión de prueba (datos no personales). Procedimiento: bun scripts/capturas.ts (CDP contra headless-shell).'
+						'Capturas tomadas en entorno real a 1440 px: PostgreSQL + backend con seed (12 publicaciones demo en los seis canales) y frontend dev con sesión de prueba (datos no personales). Procedimiento: bun scripts/manual-capturas.ts (CDP contra headless-shell).'
 				},
 				{
 					tipo: 'captura',
 					id: 'fig-captura-red-claro',
-					src: '/capturas/red-claro.png',
+					src: '/capturas/manual-feed.png',
 					leyenda: 'Red con datos (claro) — publicaciones y filtros por canal.',
 					fuente: 'Captura 1440 px, tema claro.'
 				},
 				{
 					tipo: 'captura',
 					id: 'fig-captura-formulario',
-					src: '/capturas/formulario.png',
+					src: '/capturas/manual-publicar.png',
 					leyenda: 'Formulario de publicación.',
 					fuente: 'Captura 1440 px.'
 				},
@@ -320,7 +320,7 @@ export const SECCION_ANEXOS: Seccion = {
 				{
 					tipo: 'captura',
 					id: 'fig-captura-detalle',
-					src: '/capturas/detalle-posta.png',
+					src: '/capturas/manual-detalle.png',
 					leyenda: 'Detalle de una publicación con datos de autor.',
 					fuente: 'Captura 1440 px.'
 				}

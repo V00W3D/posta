@@ -80,6 +80,10 @@ await conPagina(9348, async ({ send, expr }) => {
 	await ir(`${FE}/grupos`);
 	await foto('manual-grupos');
 
+	// Estado vacío del feed.
+	await ir(`${FE}/feed?q=zzzsinresultados`);
+	await foto('estado-vacio');
+
 	// Perfil y ajustes.
 	await ir(`${FE}/user/${yo.username}`);
 	await foto('manual-perfil');
