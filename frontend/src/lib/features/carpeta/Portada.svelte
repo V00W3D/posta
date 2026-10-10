@@ -130,7 +130,7 @@ MAIN OPERATION: Componer bloques de carrera arriba, marcas UTN+Posta al centro y
 			</g>
 		</svg>
 		<h1 class="doc-portada-titulo">{portada.proyecto}</h1>
-		<p class="doc-portada-sub">Red social de publicaciones estructuradas</p>
+		<p class="doc-portada-sub">Red social de código abierto</p>
 	</div>
 	<div class="doc-portada-faja">
 		<p class="doc-portada-autor">{portada.autor}</p>
