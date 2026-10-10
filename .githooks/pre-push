@@ -21,7 +21,7 @@ if vacio; then echo "[pre-push] sin cambios: OK"; exit 0; fi
 if ! tiene '\.' ; then echo "[pre-push] sin código: OK"; exit 0; fi
 if ! tiene '\.(ts|svelte|css|sql|json|sh)$'; then
 	echo "[pre-push] solo docs/recursos: check-language"
-	bun scripts/check-language.ts
+	bun scripts/check.ts lenguaje
 	exit $?
 fi
 
@@ -52,8 +52,8 @@ if [ "$backend" = true ]; then
 fi
 if [ "$frontend" = true ]; then
 	(
-		bun --filter 'frontend' check && bun --filter 'frontend' lint && bun --filter 'frontend' build && bun scripts/check-style.ts && bun scripts/check-language.ts \
-		&& bun scripts/check-design.ts && bun scripts/check-typography.ts && bun scripts/check-layout.ts \
+		bun --filter 'frontend' check && bun --filter 'frontend' lint && bun --filter 'frontend' build && bun scripts/check.ts estilo && bun scripts/check.ts lenguaje \
+		&& bun scripts/check.ts diseno && bun scripts/check.ts tipografia && bun scripts/check.ts layout \
 		&& bun run quality:duplication && bun run quality:unused && bun run quality:imports
 	) & fepid=$!
 fi
