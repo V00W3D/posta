@@ -10,6 +10,7 @@ import { posts, postMessages } from '../../../schema/posts.ts';
 import { postInteractions, links } from '../../../schema/social.ts';
 import { tokens, userAttributes, userNames, users } from '../../../schema/auth.ts';
 import { searchLong, consume, emit } from './tokens.ts';
+import { copyFiles, toZip } from './export-format.ts';
 import { nowMs } from '../../../time.ts';
 import { notify } from '../social/notifications-svc.ts';
 
@@ -95,6 +96,51 @@ export const downloadDataCopy = async (userId: string, raw: string): Promise<Rec
 	await consume(row.id);
 	return data;
 }
+
+/** Formatos de descarga de la copia (el ZIP trae JSON + ambos CSV). */
+export type ExportFormat = 'json' | 'zip' | 'csv-postas' | 'csv-mensajes';
+
+/**
+ * Sirve la copia en el formato pedido (misma llave de un solo uso que el JSON).
+ * @param userId Id del dueño; debe coincidir con el del token.
+ * @param raw Token de descarga emitido por `requestDataCopy`.
+ * @param format Formato de salida.
+ * @returns Respuesta con forma explícita (bytes + tipo + nombre de archivo).
+ * @throws HTTPException 404 si el token venció, ya se usó, es ajeno o no existe.
+ */
+/** Símbolo exportado `downloadDataCopyAs`. */
+export const downloadDataCopyAs = async (
+	userId: string,
+	raw: string,
+	format: ExportFormat
+): Promise<{ status: number; body: unknown; headers: Record<string, string> }> => {
+	const data = await downloadDataCopy(userId, raw);
+	const enc = new TextEncoder();
+	if (format === 'zip') {
+		const files = copyFiles(data);
+		return {
+			status: 200,
+			body: toZip(files),
+			headers: {
+				'Content-Type': 'application/zip',
+				'Content-Disposition': 'attachment; filename="mis-datos.zip"'
+			}
+		};
+	}
+	if (format === 'csv-postas' || format === 'csv-mensajes') {
+		const want = format === 'csv-postas' ? 'postas.csv' : 'mensajes.csv';
+		const file = copyFiles(data).find((f) => f.name === want)!;
+		return {
+			status: 200,
+			body: file.data,
+			headers: {
+				'Content-Type': 'text/csv; charset=utf-8',
+				'Content-Disposition': `attachment; filename="${want}"`
+			}
+		};
+	}
+	return { status: 200, body: data, headers: {} };
+};
 
 // Arma la copia: perfil, atributos, posts, mensajes propios, vínculos y
 // guardados. Nunca incluye hashes, tokens ni data de terceros (los vínculos

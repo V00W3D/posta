@@ -12,7 +12,7 @@ import { orm } from '../../../db.ts';
 import { userSettings } from '../../../schema/auth.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { fetchSettings as fetchStoredSettings } from '../auth/settings.ts';
-import { requestDataCopy, downloadDataCopy } from '../auth/export-data.ts';
+import { downloadDataCopyAs, requestDataCopy, type ExportFormat } from '../auth/export-data.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -22,6 +22,11 @@ const PasswordBody = v.object({ password: v.pipe(v.string(), v.minLength(1)) });
 const TokenQuery = v.object({ token: v.pipe(v.string(), v.minLength(1)) });
 /** Link id in the canonical download path. */
 const LinkParams = v.object({ id: v.pipe(v.string(), v.minLength(1)) });
+
+/** Formato de descarga de la copia (?formato=): JSON, ZIP o CSV por tabla. */
+const DownloadFormatQuery = v.object({
+	formato: v.optional(v.picklist(['json', 'zip', 'csv-postas', 'csv-mensajes']), 'json')
+});
 
 /** Reads my merged settings. */
 export const ReadSettingsContract = {
@@ -72,7 +77,10 @@ export const DownloadExportContract = {
 	summary: 'Download my data copy (canonical).',
 	tags: ['auth'],
 	guards: [requireSession],
-	I: [{ from: 'params', schema: LinkParams }],
+	I: [
+		{ from: 'params', schema: LinkParams },
+		{ from: 'query', schema: DownloadFormatQuery }
+	],
 	O: v.looseObject({}),
 	outcomes: { 200: 'Copia' },
 	examples: [{ title: 'descarga copia', answers: {} }]
@@ -137,9 +145,13 @@ export const requestExport = defineEndpoint(RequestExportContract, async (ctx) =
 export const downloadExport = defineEndpoint(DownloadExportContract, async (ctx, c) => {
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const data = await downloadDataCopy(ctx.user.userId, String(ctx.params['id']));
-	c.header('Content-Disposition', 'attachment; filename="mis-datos.json"');
-	return data;
+	const formato = String(ctx.query['formato'] ?? 'json') as ExportFormat;
+	const out = await downloadDataCopyAs(ctx.user.userId, String(ctx.params['id']), formato);
+	if (formato === 'json') {
+		c.header('Content-Disposition', 'attachment; filename="mis-datos.json"');
+		return out.body;
+	}
+	return out;
 });
 
 

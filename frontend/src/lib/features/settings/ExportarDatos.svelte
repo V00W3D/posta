@@ -17,6 +17,14 @@
 	let error = $state<string | null>(null);
 	let pidiendo = $state(false);
 
+	// Formatos de descarga (el ZIP trae JSON + ambos CSV; el enlace es un solo uso).
+	const formats = [
+		{ label: 'Descargar mis-datos.json', query: '' },
+		{ label: 'Descargar mis-datos.zip (JSON + CSV)', query: '&formato=zip' },
+		{ label: 'Descargar postas.csv', query: '&formato=csv-postas' },
+		{ label: 'Descargar mensajes.csv', query: '&formato=csv-mensajes' }
+	];
+
 	// Propósito: pedir la copia con la clave actual; el backend genera el JSON
 	// al momento y devuelve el enlace de 24 h. Si falla, muestra el motivo.
 	const pedir = async () => {
@@ -45,9 +53,15 @@
 	</p>
 	{#if enlace}
 		<p class="mt-2 text-body text-ink-600">
-			Tu archivo está listo (vale 24 horas):
-			<a class="font-bold underline" href={enlace}>Descargar mis-datos.json</a>
+			Tu archivo está listo (vale 24 horas, un solo uso: elegí un formato):
 		</p>
+		<ul class="mt-2 flex flex-col gap-1">
+			{#each formats as f}
+				<li>
+					<a class="font-bold underline" href={`${enlace}${f.query}`}>{f.label}</a>
+				</li>
+			{/each}
+		</ul>
 		<div class="mt-2">
 			<Button variant="secondary" onclick={() => (enlace = null)}>Pedir otra copia</Button>
 		</div>

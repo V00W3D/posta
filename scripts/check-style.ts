@@ -10,7 +10,7 @@ const ALLOW_NEW = new Set([
   "Error", "TypeError", "RangeError", "SyntaxError", "Promise", "RegExp",
   "FormData", "AbortController", "AbortSignal", "Headers", "Request", "Response", "Hono",
   "HTTPException", "CustomEvent", "KeyboardEvent", "IntersectionObserver", "ResizeObserver", "BroadcastChannel",
-  "WebSocket", "Image", "Uint8Array", "Previewer", "AsyncLocalStorage",
+  "WebSocket", "Image", "Uint8Array", "Previewer", "AsyncLocalStorage", "TextEncoder",
 ]);
 
 // Reemplaza comentarios y strings por espacios (preserva \n) para regex deterministas.
