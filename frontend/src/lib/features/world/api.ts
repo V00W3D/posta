@@ -7,7 +7,7 @@
 import { http } from '$lib/core/http';
 import { Rutas } from '$lib/core/rutas';
 import type { Post } from '$lib/domain/post';
-import type { AttributeEdit } from '$lib/features/world/attributes';
+import type { AttributeEdit } from '$lib/features/world/logic';
 
 /** Cuenta sugerida para seguir (GET /suggestions/cuentas). */
 export type AccountSuggestion = {

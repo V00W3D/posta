@@ -7,8 +7,8 @@ import { goto } from '$app/navigation';
 import type { Post } from '$lib/domain/post';
 import { classifyError } from '$lib/features/errores';
 import { worldApi } from '$lib/features/world/api';
-import { session } from '$lib/stores/session.svelte';
-import { toast } from '$lib/stores/toast.svelte';
+import { session } from '$lib/stores.svelte';
+import { toast } from '$lib/stores.svelte';
 import { caida } from '$lib/voz/messages';
 import { mensajeFundadorUnico } from '../../../routes/grupos/adminGrupo';
 

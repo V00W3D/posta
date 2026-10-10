@@ -7,7 +7,7 @@
 
 import { http } from '$lib/core/http';
 import { Rutas } from '$lib/core/rutas';
-import { cabezaIdempotencia } from '$lib/features/posts/idempotencia';
+import { cabezaIdempotencia } from '$lib/features/posts/logic';
 import type {
 	Post,
 	PostInput,

@@ -1,3 +1,33 @@
+// TYPE: Functional
+// ROLE: Error helpers: offline strip and classifier.
+// RESPONSIBILITY: Offline detection and error classification.
+// DEFINES: ver marcadores por bloque.
+
+
+// ── sinConexion.ts: sinConexion.ts ──
+/**
+ * @module sin-conexion
+ * @description Texto y transición de la franja UI-34: aparece sin red y
+ *              desaparece al volverla, con reintento solo al recuperar.
+ */
+
+/** Texto de la franja sin red (muestra lo último visto). */
+export const TEXT_OFFLINE =
+	'Sin conexión. Mostrando lo último que viste.' as const;
+
+/** Estado de red de la franja UI-34: en línea o sin conexión. */
+export type NetworkStatus = 'en-linea' | 'sin-conexion';
+
+/** `offline` muestra la franja; `online` la oculta y pide reintentar. */
+export const networkTransition = (status: NetworkStatus, evento: 'offline' | 'online'): {
+	status: NetworkStatus;
+	retry: boolean;
+} => {
+	if (evento === 'offline') return { status: 'sin-conexion', retry: false };
+	return { status: 'en-linea', retry: status === 'sin-conexion' };
+}
+
+// ── clasificar.ts: clasificar.ts ──
 /**
  * @module clasificar-error
  * @description Clasifica un status HTTP en la pantalla de error única de Posta.

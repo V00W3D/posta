@@ -17,7 +17,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	import { onMount, onDestroy } from 'svelte';
 	import { messageApi } from '$lib/features/posts/api';
 	import { subirMedio } from '$lib/features/media';
-	import { session } from '$lib/stores/session.svelte';
+	import { session } from '$lib/stores.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { MESSAGE_LIMITS, type Detection, type Post, type PostMessage } from '$lib/domain/post';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -27,7 +27,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import PostChatMeetup from '$lib/features/posts/PostChatMeetup.svelte';
 	import PostChatMessage from '$lib/features/posts/PostChatMessage.svelte';
-	import { buildThread, type ThreadNode } from '$lib/features/posts/thread';
+	import { buildThread, type ThreadNode } from '$lib/features/posts/logic';
 
 	type Props = {
 		post: Post;

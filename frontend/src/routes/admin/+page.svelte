@@ -6,8 +6,8 @@
 	 *   diferido — un no-admin nunca recibe ese bundle.
 	 */
 	import type { Component } from 'svelte';
-	import { session } from '$lib/stores/session.svelte';
-	import { TEXT_NOT_FOUND } from '$lib/features/errores/clasificar';
+	import { session } from '$lib/stores.svelte';
+	import { TEXT_NOT_FOUND } from '$lib/features/errores/logic';
 	import { debeCargarPanel } from './logica';
 	let Panel = $state<Component | null>(null);
 

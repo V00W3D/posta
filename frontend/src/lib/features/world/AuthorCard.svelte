@@ -11,8 +11,8 @@
 import { goto } from '$app/navigation';
 import { worldApi } from '$lib/features/world/api';
 import type { Tie, PerfilPublico } from '$lib/features/world/api';
-import { session } from '$lib/stores/session.svelte';
-import { toast } from '$lib/stores/toast.svelte';
+import { session } from '$lib/stores.svelte';
+import { toast } from '$lib/stores.svelte';
 import { ReportModal as ReportPersonModal } from '$lib/features/posts';
 import Modal from '$lib/design-system/primitives/Modal.svelte';
 import Button from '$lib/design-system/primitives/Button.svelte';

@@ -10,29 +10,29 @@
 	import { goto } from '$app/navigation';
 	import { onDestroy } from 'svelte';
 	import { authApi } from '$lib/features/auth/api';
-	import { session } from '$lib/stores/session.svelte';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { session } from '$lib/stores.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
 		import Segmented from '$lib/design-system/primitives/Segmented.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
-	import { swipeAuth } from '$lib/features/auth/auth-nav';
-	import { crearAuthPage } from '$lib/features/auth/auth-page.svelte';
+	import { swipeAuth } from '$lib/features/auth/logic';
+	import { crearAuthPage } from '$lib/features/auth/state.svelte';
 	import {
 		validateUsername,
 		validateEmail,
 		validatePassword,
 		validatePhone,
 		passwordChecks
-	} from '$lib/utils/validation';
-	import { comaALista, desenfocar } from '$lib/utils/forms';
+	} from '$lib/utils';
+	import { comaALista, desenfocar } from '$lib/utils';
 	import {
 		armarRegistro,
 		describirErrorRegistro,
 		fuerzaRegistro,
 		sugerirUsuario
-	} from '$lib/features/auth/register';
+	} from '$lib/features/auth/logic';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';

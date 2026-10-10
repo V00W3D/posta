@@ -7,7 +7,7 @@
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import ListaRed from '$lib/features/world/ListaRed.svelte';
 	import ListaSolicitudes from '$lib/features/world/ListaSolicitudes.svelte';
-	import { session } from '$lib/stores/session.svelte';
+	import { session } from '$lib/stores.svelte';
 
 	type Props = {
 		open: boolean;

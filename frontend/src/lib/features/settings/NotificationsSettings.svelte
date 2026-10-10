@@ -8,9 +8,9 @@
 	import { caida } from '$lib/voz/messages';
 	import { http } from '$lib/core/http';
 	import { Rutas } from '$lib/core/rutas';
-	import { toast } from '$lib/stores/toast.svelte';
-	import { TIPOS_AVISO, patchAvisos, type MapaAvisos } from '$lib/features/settings/notifications-settings';
-	import { disablePush, enablePush, readPushState, type PushState } from '$lib/features/settings/push-client';
+	import { toast } from '$lib/stores.svelte';
+	import { TIPOS_AVISO, patchAvisos, type MapaAvisos } from '$lib/features/settings/logic';
+	import { disablePush, enablePush, readPushState, type PushState } from '$lib/features/settings/logic';
 	import SettingsSection from '$lib/design-system/primitives/SettingsSection.svelte';
 	import Switch from '$lib/design-system/primitives/Switch.svelte';
 

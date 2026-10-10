@@ -6,7 +6,7 @@
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { session } from '$lib/stores/session.svelte';
+	import { session } from '$lib/stores.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import ViewState from '$lib/design-system/primitives/ViewState.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';

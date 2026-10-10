@@ -8,8 +8,8 @@
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import { worldApi } from '$lib/features/world/api';
-import { labelVinculo } from '$lib/features/world/vinculo';
-import { session } from '$lib/stores/session.svelte';
+import { labelVinculo } from '$lib/features/world/logic';
+import { session } from '$lib/stores.svelte';
 import Button from '$lib/design-system/primitives/Button.svelte';
 
 type Props = {

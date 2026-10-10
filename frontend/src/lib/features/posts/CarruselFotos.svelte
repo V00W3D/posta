@@ -22,7 +22,7 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 	import PostChat from '$lib/features/posts/PostChat.svelte';
 import DocRender from '$lib/features/posts/DocRender.svelte';
 import { shortTitle } from '$lib/contracts/doc';
-	import { safeUrl } from '$lib/utils/format';
+	import { safeUrl } from '$lib/utils';
 	import type { Post } from '$lib/domain/post';
 
 	type Props = {

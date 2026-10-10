@@ -17,9 +17,9 @@
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { puedeHacer } from '../../grupos/adminGrupo';
 	import { goto } from '$app/navigation';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import { createGroupDetail } from '$lib/features/world/group-detail.svelte';
-	import { session } from '$lib/stores/session.svelte';
+	import { session } from '$lib/stores.svelte';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
@@ -31,7 +31,7 @@
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import UploadPhoto from '$lib/features/media/UploadPhoto.svelte';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
-	import { safeUrl } from '$lib/utils/format';
+	import { safeUrl } from '$lib/utils';
 	import {
 		labelActionPrincipal,
 		labelRol,

@@ -10,7 +10,7 @@
 	import { http } from '$lib/core/http';
 	import { Rutas } from '$lib/core/rutas';
 	import type { MessagesFrom, DefaultVisibility } from '$lib/contracts/settings';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import SettingsSection from '$lib/design-system/primitives/SettingsSection.svelte';
 	import Switch from '$lib/design-system/primitives/Switch.svelte';
 

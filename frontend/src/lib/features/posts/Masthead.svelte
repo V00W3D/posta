@@ -9,10 +9,10 @@
 	 */
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import { goto } from '$app/navigation';
-	import { session } from '$lib/stores/session.svelte';
-	import { avisos } from '$lib/stores/notifications.svelte';
+	import { session } from '$lib/stores.svelte';
+	import { avisos } from '$lib/stores.svelte';
 	import { authApi } from '$lib/features/auth';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import type { Snippet } from 'svelte';
 

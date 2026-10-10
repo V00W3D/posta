@@ -18,7 +18,7 @@ export { MESSAGE_LIMITS } from '../contracts/limits.ts';
 import type { DocBlock } from '$lib/contracts/doc';
 import { imageUrls } from '$lib/contracts/doc';
 import { priceIssue } from '$lib/contracts/schemas';
-import { formatPrice } from '$lib/utils/format';
+import { formatPrice } from '$lib/utils';
 import { verbsOf } from '../contracts/verbs.ts';
 
 /** Reglas de resolución: valor de API + label + hint juntos (no en 3 lugares). */

@@ -13,8 +13,8 @@ MAIN OPERATION: open() abre y carga; el padre la monta una vez y la abre vía bi
 	 */
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import { reactionsApi } from '$lib/features/posts/api';
-	import { session } from '$lib/stores/session.svelte';
-	import { shortAgo, safeFormatDate } from '$lib/utils/format';
+	import { session } from '$lib/stores.svelte';
+	import { shortAgo, safeFormatDate } from '$lib/utils';
 
 	type ReactorRow = { username: string; created_at: string };
 

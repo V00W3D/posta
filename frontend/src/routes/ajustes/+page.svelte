@@ -4,8 +4,8 @@
 	 * @description Entrada /ajustes (PERF-05 + UI-11): exige sesión y monta el shell en Perfil.
 	 */
 	import { goto } from '$app/navigation';
-	import { session } from '$lib/stores/session.svelte';
-	import { redirectLogin } from '$lib/features/settings/secciones';
+	import { session } from '$lib/stores.svelte';
+	import { redirectLogin } from '$lib/features/settings/logic';
 	import AjustesShell from '$lib/features/settings/SettingsShell.svelte';
 
 	// Propósito: el onMount único perdía la carrera si la sesión no estaba

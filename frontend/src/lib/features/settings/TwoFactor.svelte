@@ -7,7 +7,7 @@
 	 */
 	import { onMount } from 'svelte';
 	import { twoFactorApi } from '$lib/features/auth';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import { esApiError } from '$lib/core/http';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';

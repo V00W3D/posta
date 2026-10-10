@@ -8,8 +8,8 @@
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Switch from '$lib/design-system/primitives/Switch.svelte';
 	import SettingsSection from '$lib/design-system/primitives/SettingsSection.svelte';
-	import { session } from '$lib/stores/session.svelte';
-	import { themeState, initTheme, setTheme } from '$lib/stores/theme.svelte';
+	import { session } from '$lib/stores.svelte';
+	import { themeState, initTheme, setTheme } from '$lib/stores.svelte';
 	import { worldApi } from '$lib/features/world';
 	import {
 		APPEARANCE_DEFAULT,
@@ -19,7 +19,7 @@
 		readLocalAppearance,
 		type CardText,
 		type CardDensity
-	} from '$lib/features/settings/apariencia';
+	} from '$lib/features/settings/logic';
 
 	const THEME_OPTIONS = [
 		{ value: 'claro', label: 'Claro' },

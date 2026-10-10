@@ -11,8 +11,8 @@
 	import EmpresaBadge from '$lib/features/world/BusinessBadge.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
-	import { toast } from '$lib/stores/toast.svelte';
-	import { session } from '$lib/stores/session.svelte';
+	import { toast } from '$lib/stores.svelte';
+	import { session } from '$lib/stores.svelte';
 
 	type Props = {
 		fila: RenglonRed;

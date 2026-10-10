@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Nombres de destino, cuenta regresiva y fecha de suspensión.
 // MAIN OPERATION: nameDestino + formatearCuentaRegresiva + formatearFechaSuspension.
 
-import { safeFormatDate } from '$lib/utils/format';
+import { safeFormatDate } from '$lib/utils';
 
 /** Nombre amable del destino de `?redirect=` para la línea contextual. */
 export const nameDestino = (redirect: string | null): string | null => {

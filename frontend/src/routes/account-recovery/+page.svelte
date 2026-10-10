@@ -11,7 +11,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
-	import { validateEmail } from '$lib/utils/validation';
+	import { validateEmail } from '$lib/utils';
 	import { AVISO_ENLACE_ENVIADO, TITULO_PEDIR } from './recovery-ui';
 	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
 

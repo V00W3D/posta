@@ -11,13 +11,13 @@
 	import { page } from '$app/state';
 	import { verifyApi } from '$lib/features/auth/api';
 	import { authApi } from '$lib/features/auth/api';
-	import { session } from '$lib/stores/session.svelte';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { session } from '$lib/stores.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import CodeInput from '$lib/design-system/primitives/CodeInput.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { esApiError } from '$lib/core/http';
-	import { formatoTiempo } from '$lib/features/auth/verify-codigo';
+	import { formatoTiempo } from '$lib/features/auth/logic';
 	import { maskEmail, maskPhone, intentosDe } from './verificacion';
 	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
 

@@ -19,16 +19,16 @@ test -z "$(grep -rln 'c\.req\.query' backend/src/api backend/src/db.ts backend/s
 # (Excepción: api/mount.ts lee la query cruda solo para paginación, que valida
 # a mano con 400+campo vía parseOffset/parseCursor.)
 # FUND-04: nada lee params a mano fuera del handler. Excepción:
-# api/modules/posts/guards.ts (guards de propiedad pre-validación que
+# api/modules/posts/base.ts (bloque guards: propiedad pre-validación que
 # resuelven el dueño antes de que corran los vValidator del handler).
 # api/alias-redirect.ts (copia params crudos a la ruta canónica sin
 # consumirlos: el canónico valida después del 308).
-test -z "$(grep -rn --include='*.ts' 'c\.req\.param' backend/src 2>/dev/null | grep -v 'api/modules/posts/guards.ts' | grep -v 'api/alias-redirect.ts' | grep -v '\.test\.' || true)"
+test -z "$(grep -rn --include='*.ts' 'c\.req\.param' backend/src 2>/dev/null | grep -v 'api/modules/posts/base.ts' | grep -v 'api/alias-redirect.ts' | grep -v '\.test\.' || true)"
 # FUND-11: ningún controlador cuenta intentos por su cuenta. Solo
 # pueden anotar el almacén (api/stores/counters.ts), el middleware
 # (api/middleware/limits.ts) y la lógica de auth que afina por
-# identificador (common/recovery/verify vía recordAsync de limits).
-test -z "$(grep -rn --include='*.ts' -E 'memCount|memClear|recordAsync|[^_]record\(' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'v\.record(' | grep -v 'api/stores/counters.ts' | grep -v 'api/middleware/limits.ts' | grep -v 'api/modules/auth/common.ts' | grep -v 'api/modules/auth/session-svc.ts' | grep -v 'api/modules/auth/verify.ts' | grep -v 'api/modules/auth/recovery.ts' | grep -v 'api/modules/auth/login.ts' || true)"
+# identificador (session/account vía recordAsync de limits).
+test -z "$(grep -rn --include='*.ts' -E 'memCount|memClear|recordAsync|[^_]record\(' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'v\.record(' | grep -v 'api/stores/counters.ts' | grep -v 'api/middleware/limits.ts' | grep -v 'api/modules/auth/session.ts' | grep -v 'api/modules/auth/account.ts' || true)"
 # E7: el único parseo fecha→ms vive en time.ts (msOf); nadie usa new Date().getTime().
 test -z "$(grep -rn --include='*.ts' -E 'new Date\([^)]*\)\.getTime|\+new Date' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'src/time.ts' || true)"
 # POST-12: el cliente no define verbos propios; la tabla única vive
@@ -44,16 +44,15 @@ test -z "$(grep -rni --include='*.ts' --include='*.svelte' -E 'me_gusta|me gusta
 test -z "$(grep -rn --include='*.ts' -E "=== *'(privado|solo_yo|publica)'|'(privado|solo_yo|publica)' *===" backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/visibility.ts' || true)"
 test -z "$(grep -rn --include='*.ts' -E 'visibilidad.{0,40}(===|!==)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/visibility.ts' | grep -v 'undefined' || true)"
 # POST-20: ningún listado de posts fuera de searchPosts. Solo
-# common.ts de posts lista (searchPosts: SELECT de filas + COUNT); el resto
+# reading.ts de posts lista (searchPosts: SELECT de filas + COUNT); el resto
 # son accesos por id (detalle, mensajes, resolver, borrar, editar, reportes,
-# moderación, autoria), conteos agregados del mapa (world/common.ts),
-# exportación de datos propios (api/modules/auth/export-data.ts), sugerencias
-# de autocompletado (world/common.ts: título top-4, sin paginado ni conteos)
-# e items de una posta. Excepción: scripts/seed.ts (siembra demo en dev,
-# no lista posts a usuarios).
-test -z "$(grep -rn --include='*.ts' '\.from(posts)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/modules/posts/' | grep -v 'api/modules/world/common.ts' | grep -v 'api/modules/social/common.ts' | grep -v 'api/modules/social/bonds-svc.ts' | grep -v 'api/modules/world/get-memoria.ts' | grep -v 'api/modules/auth/export-data.ts' | grep -v 'api/modules/admin/common.ts' | grep -v 'api/modules/admin/moderation.ts' | grep -v 'api/report-target.ts' | grep -v 'src/scripts/seed.ts' | grep -v '\.from(postItems)' || true)"
+# moderación, autoria), memoria opt-in (world/profile.ts: veredictos propios),
+# exportación de datos propios (api/modules/auth/privacy.ts) y conteos de
+# vínculo (social/ties.ts: subconsulta de ids, sin paginado ni conteos).
+# Excepción: scripts/seed.ts (siembra demo en dev, no lista posts a usuarios).
+test -z "$(grep -rn --include='*.ts' '\.from(posts)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/modules/posts/' | grep -v 'api/modules/social/ties.ts' | grep -v 'api/modules/world/profile.ts' | grep -v 'api/modules/auth/privacy.ts' | grep -v 'api/modules/admin/users.ts' | grep -v 'api/modules/admin/moderation.ts' | grep -v 'api/report-target.ts' | grep -v 'src/scripts/seed.ts' | grep -v '\.from(postItems)' || true)"
 # (Excepción: api/report-target.ts resuelve el dueño por id — no es un listado.)
-# (Excepción: get-memoria.ts lee veredictos de postas propias del dueño
+# (Excepción: profile.ts lee veredictos de postas propias del dueño
 # autenticado — no es un listado público, es la memoria opt-in IA-06.)
 # INFRA-12: sin console.* fuera del logger. El logger (api/telemetry.ts)
 # escribe con process.stdout/stderr; los scripts/*.ts (checkers CLI) sí
@@ -68,8 +67,8 @@ test -z "$(grep -rn --include='*.ts' --include='*.svelte' -E 'console\.(log|erro
 test -z "$(grep -rn --include='*.ts' --include='*.svelte' -P '[✓✕⋯▾↑←→‹›＋\x{1F1E6}-\x{1F1FF}\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}]' frontend/src 2>/dev/null | grep -v 'lib/contracts/reacciones.ts' | grep -v 'lib/contracts/all-emojis.ts' | grep -vE ':[0-9]+:\s*(\*|//|/\*\*|<!--)' || true)"
 # DIS-04: sin z-index numérico fuera de los tokens --z-* (salvo SVG generados).
 test -z "$(grep -rn --include='*.svelte' --include='*.css' -E 'z-index:\s*[0-9]|z-\[[0-9]|z-[0-9]+[^a-z-]' frontend/src 2>/dev/null | grep -v 'diagramas/' | grep -vE ':[0-9]+:\s*(\*|//|/\*\*|<!--)' || true)"
-# DIS-33: fechas/números/moneda solo desde lib/utils/format.ts.
-test -z "$(grep -rn --include='*.ts' --include='*.svelte' -E 'toLocale(Date|Time|String)|new Intl\.|Intl\.(Number|DateTime|RelativeTime)Format' frontend/src 2>/dev/null | grep -v 'lib/utils/format.ts' | grep -v '\.test\.' | grep -v 'Intl.Segmenter' | grep -vE ':[0-9]+:\s*(\*|//|/\*\*|<!--)' || true)"
+# DIS-33: fechas/números/moneda solo desde lib/utils.ts.
+test -z "$(grep -rn --include='*.ts' --include='*.svelte' -E 'toLocale(Date|Time|String)|new Intl\.|Intl\.(Number|DateTime|RelativeTime)Format' frontend/src 2>/dev/null | grep -v 'lib/utils.ts' | grep -v '\.test\.' | grep -v 'Intl.Segmenter' | grep -vE ':[0-9]+:\s*(\*|//|/\*\*|<!--)' || true)"
 # DIS-19: los textos de error salen de lib/voz/messages.ts, no a mano.
 test -z "$(grep -rn --include='*.svelte' --include='*.ts' -E \"'(Usuario o contraseña incorrectos|Demasiados intentos|No pudimos|Se cortó la conexión|Ese código|Código inválido|Escribí tu clave|Escribí BAJA|Falta verificar|cuenta está suspendida|Completá tu identidad|No podés enviar mensajes a esta persona|no vale para esta posta)'\" frontend/src 2>/dev/null | grep -v 'lib/voz/messages.ts' || true)"
 # DIS-06: ningún <header> fuera del Shell.

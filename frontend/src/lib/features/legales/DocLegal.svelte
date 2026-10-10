@@ -10,10 +10,10 @@
 	import { page } from '$app/state';
 	import { legalesApi, type DocLegal } from '$lib/features/legales/api';
 	import { authApi } from '$lib/features/auth';
-	import { seccionarLegal } from '$lib/features/legales/secciones';
+	import { seccionarLegal } from '$lib/features/legales/docs';
 	import { createResource } from '$lib/core/async.svelte';
-	import { toast } from '$lib/stores/toast.svelte';
-	import { session } from '$lib/stores/session.svelte';
+	import { toast } from '$lib/stores.svelte';
+	import { session } from '$lib/stores.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Logo from '$lib/design-system/primitives/Logo.svelte';

@@ -5,8 +5,8 @@
 	 * Rendered inside ajustes/bloqueados; /bloqueados redirects there.
 	 */
 	import { worldApi } from '$lib/features/world';
-	import { session } from '$lib/stores/session.svelte';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { session } from '$lib/stores.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 

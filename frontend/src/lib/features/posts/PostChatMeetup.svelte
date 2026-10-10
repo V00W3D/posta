@@ -12,7 +12,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	 * @description Acciones de la charla en ventas (encuentro, precio, cierre).
 	 */
 	import { messageApi, postsApi } from '$lib/features/posts/api';
-	import { session } from '$lib/stores/session.svelte';
+	import { session } from '$lib/stores.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import {
 		MESSAGE_LIMITS,
@@ -20,8 +20,8 @@ import { shortTitle } from '$lib/contracts/doc';
 		type Post,
 		type PostMessage
 	} from '$lib/domain/post';
-	import { hasMinDateTime } from '$lib/utils/format';
-	import { resolveWithReceipt } from '$lib/features/posts/receipt';
+	import { hasMinDateTime } from '$lib/utils';
+	import { resolveWithReceipt } from '$lib/features/posts/logic';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';

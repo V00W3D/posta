@@ -8,8 +8,8 @@
 	 */
 	import { goto } from '$app/navigation';
 	import { createSessions } from '$lib/features/auth';
-	import { session } from '$lib/stores/session.svelte';
-	import { timeAgo } from '$lib/utils/format';
+	import { session } from '$lib/stores.svelte';
+	import { timeAgo } from '$lib/utils';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 

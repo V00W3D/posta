@@ -7,7 +7,7 @@
 	 */
 	import type { PostItem } from '$lib/domain/post';
 	import { precioMoneda, formatearPrecio } from '$lib/domain/post';
-	import { safeFormatDate, safeUrl } from '$lib/utils/format';
+	import { safeFormatDate, safeUrl } from '$lib/utils';
 
 	type Props = {
 		items: PostItem[];

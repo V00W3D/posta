@@ -8,7 +8,7 @@ MAIN OPERATION: Ninguna propia; toggles y navegación salen por callbacks.
 	import ReactionBar from '$lib/features/posts/ReactionBar.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import type { Post } from '$lib/domain/post';
-	import type { ReactionProps } from '$lib/features/posts/reaction-props';
+	import type { ReactionProps } from '$lib/features/posts/logic';
 
 	type Props = {
 		post: Post;

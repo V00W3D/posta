@@ -10,18 +10,18 @@
 	 */
 	import { createAction, createResource } from '$lib/core/async.svelte';
 	import { worldApi } from '$lib/features/world/api';
-	import { safeUrl } from '$lib/utils/format';
-	import { validateBio, validatePhoto } from '$lib/utils/validation';
-	import { MAX_ATTRIBUTES, type AttributeEdit } from '$lib/features/world/attributes';
+	import { safeUrl } from '$lib/utils';
+	import { validateBio, validatePhoto } from '$lib/utils';
+	import { MAX_ATTRIBUTES, type AttributeEdit } from '$lib/features/world/logic';
 	import { checkAttributeSet } from '../../contracts/schemas.ts';
 	import { ACCOUNT_LIMITS, ATTRIBUTE_LIMITS } from '../../contracts/limits.ts';
 	import { isFieldError } from '../../contracts/errors.ts';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
-	import { session } from '$lib/stores/session.svelte';
+	import { session } from '$lib/stores.svelte';
 
 	type Props = {
 		open: boolean;

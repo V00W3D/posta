@@ -14,8 +14,8 @@ MAIN OPERATION: Redirige a /login?redirect=/postas/nueva sin sesión
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import PostEditorPage from '$lib/features/posts/PostEditorPage.svelte';
-	import { keyBorrador } from '$lib/features/posts/borrador';
-	import { session } from '$lib/stores/session.svelte';
+	import { keyBorrador } from '$lib/features/posts/logic';
+	import { session } from '$lib/stores.svelte';
 
 	const BORRADOR = keyBorrador('crear');
 	let listo = $state(false);

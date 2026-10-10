@@ -10,11 +10,11 @@
 	 */
 	import { goto } from '$app/navigation';
 	import { recoveryApi } from '$lib/features/auth/api';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
-	import { validatePassword, passwordChecks } from '$lib/utils/validation';
+	import { validatePassword, passwordChecks } from '$lib/utils';
 	import { esApiError } from '$lib/core/http';
 	import {
 		MENSAJE_ENLACE_VENCIDO,

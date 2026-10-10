@@ -26,9 +26,9 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		type AuditoriaRow,
 		type GrupoModeracion
 	} from '$lib/features/admin/api';
-	import { session } from '$lib/stores/session.svelte';
-	import { safeFormatDate } from '$lib/utils/format';
-	import { coverDate } from '$lib/utils/format';
+	import { session } from '$lib/stores.svelte';
+	import { safeFormatDate } from '$lib/utils';
+	import { coverDate } from '$lib/utils';
 	import Masthead from '$lib/features/posts/Masthead.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';

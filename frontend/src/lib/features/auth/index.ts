@@ -3,6 +3,6 @@
 // RESPONSIBILITY: Reexportar los símbolos que otras features pueden importar.
 // DEFINED: authApi, sessionsApi, twoFactorApi, tipos SessionActive y RegisterInput.
 export { authApi, sessionsApi, accountApi, twoFactorApi } from './api';
-export { createSessions } from './sessions-state.svelte';
+export { createSessions } from './state.svelte';
 /** Tipos públicos de auth. */
 export type { SessionActive, RegisterInput } from './api';

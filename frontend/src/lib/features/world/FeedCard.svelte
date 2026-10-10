@@ -11,14 +11,14 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	 */
 	import { goto } from '$app/navigation';
 	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen, createReactions, type Reactors, resolveWithReceipt } from '$lib/features/posts';
-		import { cardDate } from '$lib/utils/format';
-	import { saveScroll } from '$lib/utils/scroll';
+		import { cardDate } from '$lib/utils';
+	import { saveScroll } from '$lib/utils';
 	import { shareUrl } from '$lib/features/posts';
 	import { shortTitle, extractText } from '$lib/contracts/doc';
 	import { CompartirModal } from '$lib/features/ventanas';
 	import { verboResolver, VERB_LABELS } from '$lib/domain/post';
-	import { session } from '$lib/stores/session.svelte';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { session } from '$lib/stores.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import AuthorCard from './AuthorCard.svelte';
 	import type { Post } from '$lib/domain/post';

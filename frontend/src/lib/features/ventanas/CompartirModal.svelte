@@ -12,7 +12,7 @@
 	 * @prop {string} enlace - Enlace compartible ya armado.
 	 */
 	import { copiarAlPortapapeles } from '$lib/features/posts';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';

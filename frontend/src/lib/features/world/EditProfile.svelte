@@ -7,7 +7,7 @@
 	 * (decisión MED-01: sin subida de archivo).
 	 */
 	import { worldApi } from '$lib/features/world/api';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import { esApiError } from '$lib/core/http';
 	import { displayablePhotoUrl, UploadPhoto } from '$lib/features/media';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';

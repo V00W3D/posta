@@ -1,16 +1,560 @@
 // TYPE: Functional
-// ROLE: Bloques vivos del composer (encuesta, item, enlace, foto, audio, tabla).
-// RESPONSIBILITY: Construir, pintar, leer y montar widgets del editor sin
-// estado propio: el elemento y el toque de reactividad entran por fábrica.
-// MAIN OPERATION: createWidgetOps ata getEditor/touch y devuelve las ops.
-
-import { http } from '$lib/core/http';
+// ROLE: Post helpers: drafts, threads, markdown, metrics and actions.
+// RESPONSIBILITY: Draft, conversation, share, detail, metrics, render and receipt.
+// DEFINES: ver marcadores por bloque.
+import { DocBlock, shortTitle } from '$lib/contracts/doc';
+import { POST_VISIBILITY_LEVELS, type PostVisibilityLevel } from '$lib/contracts/visibility';
+import { BASE_URL, http } from '$lib/core/http';
+import { fontClassOf, fontIdOf, fontIdOfClass } from '$lib/domain/fonts';
 import { blockId, parseRichText } from '$lib/domain/post';
-import type { DocBlock } from '$lib/contracts/doc';
+import type { Post, PostItem, PostMessage } from '$lib/domain/post';
 import { subirMedio } from '$lib/features/media';
-import { toast } from '$lib/stores/toast.svelte';
-import { domToMarkdown } from './post-markdown.ts';
+import { seenApi } from '$lib/features/posts/api';
+import { session } from '$lib/stores.svelte';
+import { toast } from '$lib/stores.svelte';
+import { messageApi, postsApi } from './api';
 
+// ── idempotencia.ts:  Idempotencia del alta — clave por intento de formulario. ──
+/** Genera un uuid v4 (crypto.randomUUID con fallback a Math.random). */
+export const nuevaKey = (): string => {
+	if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+		return crypto.randomUUID();
+	}
+	const b = (): string =>
+		Math.floor(Math.random() * 0xffffffff)
+			.toString(16)
+			.padStart(8, '0');
+	const r = b() + b();
+	return `${r.slice(0, 8)}-${r.slice(8, 12)}-4${r.slice(13, 16)}-${((parseInt(r[16], 16) & 0x3) | 0x8).toString(16)}${r.slice(17, 20)}-${r.slice(20, 32)}`;
+}
+
+/**
+ * Arma el header de idempotencia; clave vacía = sin header.
+ * @param key - Clave del intento de alta.
+ * @returns Headers con Idempotency-Key o vacío.
+ */
+/** Símbolo exportado `cabezaIdempotencia`. */
+export const cabezaIdempotencia = (key: string | null | undefined): Record<string, string> => {
+	const k = (key ?? '').trim();
+	return k ? { 'Idempotency-Key': k } : {};
+}
+
+// ── permisoEdicion.ts:  Decisión cliente de edición de postas (UI-10) ──
+/** Mínimo de la posta para decidir edición en cliente (autor o grupo). */
+export type PostEditableMin = {
+	author_id: string;
+	grupo_slug?: string | null;
+}
+
+/**
+ * Propósito: no negar en cliente lo que el backend permite (posta de grupo
+ * con permiso 'publicar' se edita aunque no seas el autor). Sin grupo, solo
+ * el autor edita; sin sesión nunca se muestra el editor.
+ * Lo que falla si miente: un editor de grupo vería "no disponible" (falso
+ * 404) o un ajeno vería el formulario (oráculo). Efecto: booleano puro.
+ */
+/** Símbolo exportado `puedeEditarEnCliente`. */
+export const puedeEditarEnCliente = (
+	post: PostEditableMin | null | undefined,
+	userId: string
+): boolean => {
+	if (!post || !userId) return false;
+	if (post.author_id === userId) return true;
+	// Con grupo el backend decide (puedeActuarComo 'publicar'); el cliente deja intentar.
+	if (post.grupo_slug) return true;
+	return false;
+}
+
+// ── conversation.ts:  Lógica pura de la conversación del detalle (UI-44) ──
+/** Encuentro fijado (CD): sale de los items o de la constancia del chat. */
+export const encuentroFijadoDe = (
+	items: PostItem[],
+	messages: Pick<PostMessage, 'cuerpo'>[]
+): string | null => {
+	const lugar = items.find((i) => (i.data as Record<string, unknown>)['key'] === 'lugar_encuentro');
+	const cuando = items.find((i) => i.label === 'encuentro');
+	const vl = lugar ? String((lugar.data as Record<string, unknown>)['value'] ?? '') : '';
+	const vc = cuando
+		? String(
+				((cuando.data as Record<string, unknown>)['start'] as string | undefined) ??
+					(cuando.data as Record<string, unknown>)['value'] ??
+					''
+			)
+		: '';
+	if (vl || vc) return [vl, vc].filter(Boolean).join(' — ') || null;
+	const constancia = [...messages]
+		.reverse()
+		.find((m) => m.cuerpo.toLowerCase().startsWith('encuentro fijado:'));
+	if (!constancia) return null;
+	return constancia.cuerpo.slice('encuentro fijado:'.length).trim() || null;
+}
+
+// ── share.ts: share.ts ──
+/**
+ * @module compartir
+ * @description Enlace para compartir una posta fuera de la plataforma.
+ *              Apunta al endpoint `/compartir/postas/:id` del backend, que
+ *              sirve la tarjeta Open Graph y redirige al cliente.
+ *
+ * @example
+ * ```ts
+ * import { shareUrl } from '$lib/features/posts/logic';
+ * const url = shareUrl(posta.id);
+ * ```
+ */
+
+
+/** Arma el enlace compartible de una posta (el que genera la vista previa al pegarlo). */
+export const shareUrl = (id: string, base: string = BASE_URL): string => {
+	return `${base.replace(/\/+$/, '')}/compartir/postas/${id}`;
+}
+
+/** Copia un texto al portapapeles, con fallback para navegadores sin Clipboard API. */
+export const copiarAlPortapapeles = async (text: string): Promise<boolean> => {
+	try {
+		await navigator.clipboard.writeText(text);
+		return true;
+	} catch {
+		const area = document.createElement('textarea');
+		area.value = text;
+		area.setAttribute('readonly', '');
+		area.style.position = 'fixed';
+		area.style.opacity = '0';
+		document.body.appendChild(area);
+		area.select();
+		let ok = false;
+		try {
+			ok = document.execCommand('copy');
+		} catch {
+			ok = false;
+		}
+		area.remove();
+		return ok;
+	}
+}
+
+// ── detail.ts:  Lógica pura del detalle de posta (UI-08) ──
+/** Destino de login para una acción sin sesión desde el detalle inline. */
+export const loginRedirect = (id: string): string => {
+	return `/login?redirect=${encodeURIComponent(`/feed?post=${id}`)}`;
+}
+
+/** Arma el payload de adhesión: verbo válido de la categoría; monto solo con `ofrecer`. */
+export const buildResponsePayload = (
+	type: string,
+	category: string,
+	monto: string | undefined,
+	esVerbo: (category: string, tipo: string) => boolean
+): { tipo: string; monto?: string } | { error: string } => {
+	if (!esVerbo(category, type)) return { error: `«${type}» no vale para esta posta` };
+	const m = (monto ?? '').trim();
+	if (type !== 'ofrecer' && m) return { error: 'El monto solo vale con ofrecer' };
+	if (type === 'ofrecer' && !m) return { tipo: type };
+	return m ? { tipo: type, monto: m } : { tipo: type };
+}
+
+// ── thread.ts:  Hilos de comentarios POST-14 — árbol en memoria desde lista plana. ──
+/** Tope visual de sangría (POST-14): más allá sigue anidado sin más margen. */
+export const MAX_VISUAL_DEPTH = 6;
+
+/** Nodo del hilo: mensaje más hijos en orden cronológico y profundidad. */
+export type ThreadNode = {
+	message: PostMessage;
+	children: ThreadNode[];
+	/** Profundidad lógica (0 = raíz). */
+	depth: number;
+	/** Cantidad de descendientes (para "N respuestas"). */
+	descendants: number;
+};
+
+/** Arma el árbol del hilo desde la lista plana cronológica. */
+export const buildThread = (messages: PostMessage[]): ThreadNode[] => {
+	const byId = new Map<string, ThreadNode>();
+	for (const m of messages) byId.set(m.id, { message: m, children: [], depth: 0, descendants: 0 });
+	const roots: ThreadNode[] = [];
+	for (const node of byId.values()) {
+		const parentId = node.message.parent_id ?? null;
+		const parent = parentId ? byId.get(parentId) : undefined;
+		if (parent && parent !== node) {
+			node.depth = parent.depth + 1;
+			parent.children.push(node);
+		} else {
+			node.depth = 0;
+			roots.push(node);
+		}
+	}
+	const count = (n: ThreadNode): number => {
+		let total = 0;
+		for (const c of n.children) total += 1 + count(c);
+		n.descendants = total;
+		return total;
+	};
+	for (const r of roots) count(r);
+	return roots;
+};
+
+/** Profundidad visual con tope (la sangría no crece más allá del máximo). */
+export const visualDepth = (depth: number): number => Math.min(Math.max(0, depth), MAX_VISUAL_DEPTH);
+
+// ── metrics.ts:  Pure math for post metrics charts (POST-21) ──
+/** One visible metric in the chart. */
+export type MetricRow = {
+	/** Stable key. */
+	key: string;
+	/** Spanish label. */
+	label: string;
+	/** Non-negative integer value. */
+	value: number;
+};
+
+/** Raw input: what the frontend already carries from the detail. */
+export type MetricInput = {
+	comments: number;
+	views: number;
+	reactions: Record<string, number>;
+	responseCounts: Record<string, number>;
+};
+
+const asInt = (n: unknown): number => {
+	const v = typeof n === 'number' && Number.isFinite(n) ? Math.floor(n) : 0;
+	return v < 0 ? 0 : v;
+};
+
+const sumCounts = (r: Record<string, number>): number =>
+	Object.values(r).reduce((acc, n) => acc + asInt(n), 0);
+
+/**
+ * Builds the requested metric rows (2 to 4 of the 4 known keys).
+ * @param input - Counts the frontend already carries.
+ * @param keys - Keys to include (comments, reactions, views, responses).
+ */
+/** Símbolo exportado `buildMetricRows`. */
+export const buildMetricRows = (input: MetricInput, keys: readonly string[]): MetricRow[] => {
+	const all: Record<string, MetricRow> = {
+		comments: { key: 'comments', label: 'Comentarios', value: asInt(input.comments) },
+		reactions: { key: 'reactions', label: 'Reacciones', value: sumCounts(input.reactions) },
+		views: { key: 'views', label: 'Vistos', value: asInt(input.views) },
+		responses: { key: 'responses', label: 'Adhesiones', value: sumCounts(input.responseCounts) }
+	};
+	const wanted = keys.filter((k) => k in all).slice(0, 4);
+	const rows = wanted.map((k) => all[k] as MetricRow);
+	if (rows.length >= 2) return rows;
+	return ['comments', 'reactions'].map((k) => all[k] as MetricRow);
+};
+
+/** Pie slice with precomputed angles. */
+export type PieSlice = MetricRow & { from: number; to: number };
+
+/**
+ * Splits 360 degrees across rows by value.
+ * @param rows - Rows with values already built.
+ */
+export const pieSlices = (rows: MetricRow[]): PieSlice[] => {
+	const total = rows.reduce((acc, r) => acc + r.value, 0);
+	if (total <= 0) return rows.map((r) => ({ ...r, from: 0, to: 0 }));
+	let acc = 0;
+	return rows.map((r) => {
+		const span = (r.value / total) * 360;
+		const s = { ...r, from: acc, to: acc + span };
+		acc += span;
+		return s;
+	});
+};
+
+// ── post-note.ts: post-note.ts ──
+/**
+ * @module posta
+ * @description Lógica pura del Posta (DIS-04): dato clave por canal,
+ *              verbos visibles (≤2 + Más) y renglones recortados.
+ */
+
+
+/** Dato clave CD por canal: una sola cosa, definida por plantilla. */
+export const keyDetailOf = (
+	category: string,
+	post: {
+		precio?: string | null;
+		moneda?: string | null;
+		fecha?: string | null;
+		zona?: string | null;
+		vistoEn?: string | null;
+	}
+): { kind: 'precio' | 'fecha' | 'lugar' | 'nada'; text: string } => {
+	if (category === 'mercado' && post.precio) {
+		return { kind: 'precio', text: post.moneda ? `${post.moneda} ${post.precio}` : post.precio };
+	}
+	if (category === 'eventos' && post.fecha) return { kind: 'fecha', text: post.fecha };
+	const place = post.vistoEn ?? post.zona;
+	if (place) return { kind: 'lugar', text: place };
+	return { kind: 'nada', text: '' };
+}
+
+/** Renglones CC: hasta 3 pares etiqueta/valor de la plantilla. */
+export const rowsOf = (
+	items: Array<{ label: string; value: string }>,
+	max = 3
+): Array<{ label: string; value: string }> => {
+	return items.filter((r) => r.label.trim() && r.value.trim()).slice(0, max);
+}
+
+// ── borrador.ts:  Borrador local del editor de postas (UI-09). ──
+/** Snapshot mínimo del formulario para sobrevivir a un cierre accidental. */
+export type BorradorPosta = {
+	canal: string;
+	body: string;
+	fotos: string[];
+	visibilidad: string;
+	groupSlug: string;
+	ocultos: string[];
+	extra: { id: string; type: string; data: Record<string, unknown> }[];
+	guardadoEn: number;
+}
+
+/** Clave del borrador de alta (el de edición vive bajo `posta-borrador-editar:<id>`). */
+export const keyBorrador = (modo: 'crear' | 'editar', id?: string): string => {
+	return modo === 'editar' && id ? `posta-borrador-editar:${id}` : 'posta-borrador-nueva';
+}
+
+/**
+ * Guarda el borrador solo con campos de texto (sin lat/lng ni estilo).
+ * @param key - Clave del borrador (alta o edición).
+ * @param b - Snapshot del formulario sin fecha.
+ * @returns Snapshot guardado con fecha.
+ */
+/** Símbolo exportado `guardarBorrador`. */
+export const guardarBorrador = (key: string, b: Omit<BorradorPosta, 'guardadoEn'>): BorradorPosta => {
+	const snap: BorradorPosta = { ...b, guardadoEn: Date.now() };
+	try {
+		localStorage.setItem(key, JSON.stringify(snap));
+	} catch {
+		// Sin almacenamiento (privado, lleno): el borrador se pierde en silencio.
+	}
+	return snap;
+}
+
+/** Lee el snapshot o null si no hay o está corrupto (y lo limpia). */
+export const leerBorrador = (key: string): BorradorPosta | null => {
+	let raw: string | null = null;
+	try {
+		raw = localStorage.getItem(key);
+	} catch {
+		return null;
+	}
+	if (!raw) return null;
+	try {
+		const o = JSON.parse(raw) as Partial<BorradorPosta>;
+		if (typeof o.body !== 'string' && !Array.isArray(o.fotos)) return null;
+		const strs = (v: unknown): string[] => Array.isArray(v) ? (v as unknown[]).filter((p): p is string => typeof p === 'string') : [];
+		return {
+			canal: typeof o.canal === 'string' ? o.canal : '',
+			body: typeof o.body === 'string' ? o.body : '',
+			fotos: strs(o.fotos),
+			visibilidad: typeof o.visibilidad === 'string' ? o.visibilidad : 'publica',
+			groupSlug: typeof o.groupSlug === 'string' ? o.groupSlug : '',
+			ocultos: strs(o.ocultos),
+			extra: Array.isArray(o.extra) ? (o.extra as BorradorPosta['extra']) : [],
+			guardadoEn: typeof o.guardadoEn === 'number' ? o.guardadoEn : 0
+		};
+	} catch {
+		try {
+			localStorage.removeItem(key);
+		} catch {
+			// Sin almacenamiento: nada que limpiar.
+		}
+		return null;
+	}
+}
+
+/** Borra el snapshot (tras publicar o descartar). */
+export const limpiarBorrador = (key: string): void => {
+	try {
+		localStorage.removeItem(key);
+	} catch {
+		// Sin almacenamiento: nada que limpiar.
+	}
+}
+
+/** "hace 5 s" para la etiqueta AD del editor; puro y testeable. */
+export const haceCuanto = (guardadoEn: number, ahora: number = Date.now()): string => {
+	const s = Math.max(0, Math.round((ahora - guardadoEn) / 1000));
+	if (s < 5) return 'ahora mismo';
+	if (s < 60) return `hace ${s} s`;
+	const m = Math.floor(s / 60);
+	if (m < 60) return `hace ${m} min`;
+	const h = Math.floor(m / 60);
+	return `hace ${h} h`;
+}
+
+// ── post-markdown.ts:  Motor markdown del composer (ida y vuelta con el DOM). ──
+const inlineMd = (n: Node): string => {
+	let out = '';
+	for (const c of [...(n.childNodes ?? [])]) {
+		if (c.nodeType === 3) out += c.textContent ?? '';
+		else if (c instanceof HTMLElement) {
+			const inner = inlineMd(c);
+			const tag = c.tagName;
+			if (tag === 'STRONG' || tag === 'B') out += `*${inner}*`;
+			else if (tag === 'EM' || tag === 'I') out += `_${inner}_`;
+			else if (tag === 'BR') out += '\n';
+			else if (tag === 'SPAN' || tag === 'FONT') {
+				const st = (c as HTMLElement).style;
+				const w = st.fontWeight.toLowerCase();
+				const it = st.fontStyle.toLowerCase() === 'italic' || st.fontStyle.toLowerCase() === 'oblique';
+				const bold = w === 'bold' || Number(w) >= 600;
+				const fid = fontIdOf(st.fontFamily || (c as HTMLElement).getAttribute('face') || '') || fontIdOfClass((c as HTMLElement).className);
+				let t = inner;
+				if (it) t = `_${t}_`;
+				if (bold) t = `*${t}*`;
+				if (fid) t = `<f:${fid}>${t}</f>`;
+				out += t;
+			} else out += inner;
+		}
+	}
+	return out;
+}
+// Propósito: el navegador anida bloques dentro de DIVs; se camina recursivo.
+const BLOCKS = new Set(['UL', 'OL', 'H1', 'H2', 'BLOCKQUOTE', 'DIV', 'P', 'LI']);
+/** Marca del propio elemento (walk baja al nodo y pierde su estilo). */
+const selfMd = (el: HTMLElement): string => {
+	const inner = inlineMd(el);
+	const tag = el.tagName;
+	if (tag === 'STRONG' || tag === 'B') return `*${inner}*`;
+	if (tag === 'EM' || tag === 'I') return `_${inner}_`;
+	if (tag === 'SPAN' || tag === 'FONT') {
+		const st = el.style;
+		const w = st.fontWeight.toLowerCase();
+		const it = st.fontStyle.toLowerCase() === 'italic' || st.fontStyle.toLowerCase() === 'oblique';
+		const fid = fontIdOf(st.fontFamily || el.getAttribute('face') || '') || fontIdOfClass(el.className);
+		let t = inner;
+		if (it) t = `_${t}_`;
+		if (w === 'bold' || Number(w) >= 600) t = `*${t}*`;
+		if (fid) t = `<f:${fid}>${t}</f>`;
+		return t;
+	}
+	return inner;
+};
+/** Lee el editor y devuelve marcas (*negrita*, listas, tablas). */
+export const domToMarkdown = (root: HTMLElement): string => {
+	const lines: string[] = [];
+	let order = 0;
+	const walk = (n: Node) => {
+		if (n.nodeType === 3) {
+			const t = (n.textContent ?? '').replace(/\u00a0/g, ' ');
+			if (t.trim() !== '') lines.push(t.trim());
+			return;
+		}
+		if (!(n instanceof HTMLElement)) return;
+		if (n.classList.contains('widget')) return;
+		const tag = n.tagName;
+		if (tag === 'TABLE') {
+			for (const tr of [...n.querySelectorAll('tr')]) {
+				const cells = [...tr.querySelectorAll('td, th')].map((c) => inlineMd(c).trim());
+				if (cells.some((c) => c !== '')) lines.push(`| ${cells.join(' | ')} |`);
+			}
+		}
+		else if (tag === 'H1') lines.push(`# ${inlineMd(n).trim()}`);
+		else if (tag === 'H2') lines.push(`## ${inlineMd(n).trim()}`);
+		else if (tag === 'BLOCKQUOTE') lines.push(`> ${inlineMd(n).trim()}`);
+		else if (tag === 'UL') for (const li of [...n.children]) lines.push(`- ${inlineMd(li).trim()}`);
+		else if (tag === 'OL') {
+			let i = 0;
+			for (const li of [...n.children]) {
+				i += 1;
+				lines.push(`${i}. ${inlineMd(li).trim()}`);
+			}
+		} else if (tag === 'LI') lines.push(`- ${inlineMd(n).trim()}`);
+		else if (tag === 'BR') return;
+		else if ([...(n.childNodes ?? [])].some((c) => c instanceof HTMLElement && BLOCKS.has(c.tagName))) {
+			for (const c of [...(n.childNodes ?? [])]) walk(c);
+		} else {
+			const t = n instanceof HTMLElement && ['SPAN', 'FONT', 'STRONG', 'B', 'EM', 'I'].includes(n.tagName) ? selfMd(n) : inlineMd(n);
+			if (t.trim() !== '') lines.push(t.trim());
+		}
+		order = 0;
+	};
+	for (const c of [...root.childNodes]) walk(c);
+	return lines.join('\n');
+}
+const escapeHtml = (s: string): string =>
+	s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// Propósito: las fuentes viajan como <f:id>…</f> y se pintan con su familia.
+const inlineHtml = (s: string): string => {
+	const kept: string[] = [];
+	const hidden = s.replace(/<f:([a-z]+)>(.+?)<\/f>/g, (_m: string, id: string, inner: string) => {
+		kept.push(`<span class="${fontClassOf(id)}">${inlineHtml(inner)}</span>`);
+		return `\u0001${kept.length - 1}\u0002`;
+	});
+	return escapeHtml(hidden)
+		.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+		.replace(/_([^_]+)_/g, '<em>$1</em>')
+		.replace(/\u0001(\d+)\u0002/g, (_m: string, i: string) => kept[Number(i)] ?? '');
+};
+/** Pinta marcas iniciales como HTML del editor. */
+export const markdownToHtml = (md: string): string => {
+	const out: string[] = [];
+	let inTbl = false;
+	const closeTbl = (): void => {
+		if (inTbl) out.push('</table>');
+		inTbl = false;
+	};
+	let list: 'ul' | 'ol' | null = null;
+	const close = () => {
+		if (list) out.push(list === 'ul' ? '</ul>' : '</ol>');
+		list = null;
+	};
+	for (const raw of md.split('\n')) {
+		const line = raw.trim();
+		if (line.startsWith('# ')) {
+			close();
+			closeTbl();
+			out.push(`<h1>${inlineHtml(line.slice(2).trim())}</h1>`);
+		} else if (line.startsWith('## ')) {
+			close();
+			closeTbl();
+		out.push(`<h2>${inlineHtml(line.slice(3).trim())}</h2>`);
+		} else if (line.startsWith('> ')) {
+			close();
+			closeTbl();
+		out.push(`<blockquote>${inlineHtml(line.slice(2).trim())}</blockquote>`);
+		} else if (/^(-|•) /.test(line)) {
+		closeTbl();
+			if (list !== 'ul') {
+				close();
+			out.push('<ul>');
+				list = 'ul';
+			}
+			out.push(`<li>${inlineHtml(line.slice(2).trim())}</li>`);
+			} else if (/^\d+\. /.test(line)) {
+		closeTbl();
+			if (list !== 'ol') {
+				close();
+			out.push('<ol>');
+				list = 'ol';
+			}
+			out.push(`<li>${inlineHtml(line.replace(/^\d+\. /, '').trim())}</li>`);
+			} else if (line === '') {
+			close();
+			closeTbl();
+			} else if (line.startsWith('|') && line.endsWith('|') && line.length > 2) {
+			close();
+			if (!inTbl) {
+				out.push('<table class="rich-table">');
+				inTbl = true;
+			}
+			const cells = line.slice(1, -1).split('|').map((c) => `<td>${inlineHtml(c.trim())}</td>`).join('');
+			out.push(`<tr>${cells}</tr>`);
+			} else {
+			close();
+			closeTbl();
+			out.push(`<div>${inlineHtml(raw.trim())}</div>`);
+			}
+		}
+	close();
+	closeTbl();
+	return out.join('');
+}
+
+// ── post-widgets.ts:  Bloques vivos del composer (encuesta, item, enlace, foto, audio, tabla). ──
 /** Entrada de la fábrica: elemento del editor y toque de reactividad. */
 export type WidgetHost = {
 	getEditor: () => HTMLDivElement | null;
@@ -671,4 +1215,186 @@ export const createWidgetOps = (host: WidgetHost) => {
 		}
 	}
 	return { inWidget, widgetCount, photoCount, cleanText, fieldEl, svgEl, SVG_STAR, SVG_X, SVG_PLUS, SVG_TRASH, SVG_MULTI, SVG_QUIZ, SVG_PHOTO, SVG_FULL, SVG_MINI, SVG_FILE, SVG_AUDIO, URL_RE, actBtn, shellEl, toggleBtn, paintToggles, optionRow, paintStars, placeWidget, insertPoll, insertItem, pairRow, insertLink, insertPhoto, insertAudio, tableCell, tableRowEl, insertTable, onPasteLink, URL_ANY, removeUrlText, scanBareUrls, mountWidget, widgetToBlock, collectWidgetBlocks, collectDoc, paintLinkPreview, paintLinkMode, doLinkFetch, widgetFile, onWidgetAction };
+};
+
+// ── visibility.ts:  Niveles de visibilidad de postas para el composer (PRIV-03) ──
+/** Nivel de visibilidad: deriva del backend (9 de PRIV-01). */
+export type VisibilidadPosta = PostVisibilityLevel;
+
+/** Los 7 niveles con etiqueta, icono y color para el selector. */
+export const VISIBILIDADES: ReadonlyArray<{
+	value: VisibilidadPosta;
+	label: string;
+	icon: 'Earth' | 'UserCheck' | 'HandHeart' | 'BadgeCheck' | 'Heart' | 'Users' | 'SlidersHorizontal';
+	color: string;
+	soft: string;
+}> = [
+	{ value: 'publica', label: 'Pública', icon: 'Earth', color: 'var(--color-ink-900)', soft: 'var(--color-ink-100)' },
+	{ value: 'seguidores', label: 'Seguidores', icon: 'UserCheck', color: 'var(--color-info)', soft: 'var(--color-info-soft)' },
+	{ value: 'amigos', label: 'Amigos', icon: 'HandHeart', color: 'var(--color-success)', soft: 'var(--color-success-soft)' },
+	{ value: 'mejores', label: 'Mejores', icon: 'BadgeCheck', color: 'var(--color-warning)', soft: 'var(--color-warning-soft)' },
+	{ value: 'pareja', label: 'Pareja', icon: 'Heart', color: 'var(--color-danger)', soft: 'var(--color-danger-soft)' },
+	{ value: 'grupo', label: 'Grupo', icon: 'Users', color: 'var(--color-brand)', soft: 'var(--color-brand-soft)' },
+	{ value: 'personalizada', label: 'Elegir', icon: 'SlidersHorizontal', color: 'var(--color-ink-600)', soft: 'var(--color-ink-100)' }
+];
+
+/** Propósito: dice si el nivel es válido (lo que el backend acepta en `visibilidad`). */
+export const esVisibilidad = (v: unknown): v is VisibilidadPosta => {
+	return (POST_VISIBILITY_LEVELS as readonly string[]).includes(v as string);
+}
+
+/**
+ * Etiqueta para un nivel fuera del selector (postas viejas `cercanos`/`solo_yo`):
+ * muestra el valor crudo en vez de mentir con otro.
+ */
+export const labelVisibility = (v: VisibilidadPosta): string => {
+	return VISIBILIDADES.find((o) => o.value === v)?.label ?? v;
+}
+
+/**
+ * Propósito: resuelve el default desde los ajustes de privacidad.
+ * Solo `publica` y `seguidores` pueden ser default; el resto cae a `publica`.
+ */
+/** Símbolo exportado `defaultVisibilidad`. */
+export const defaultVisibilidad = (settings: { visibilidad_default?: unknown } | null): VisibilidadPosta => {
+	const v = settings?.visibilidad_default;
+	if (v === 'publica' || v === 'seguidores') return v;
+	return 'publica';
+}
+
+/**
+ * Propósito: valida visibilidad+grupo+excluidos antes de publicar (el backend
+ * responde 400 con field=visibilidad/ocultos si algo falta).
+ */
+export const validarVisibilidad = (
+	visibility: VisibilidadPosta,
+	groupSlug: string,
+	excluidos: number
+): string | null => {
+	if (!esVisibilidad(visibility)) return 'Elegí quién puede verla';
+	if (visibility === 'grupo' && !groupSlug.trim()) return 'Elegí un grupo';
+	if (visibility === 'personalizada' && excluidos === 0) return 'Marcá a quién no se la mostrás';
+	return null;
+}
+
+// ── reaction-props.ts: reaction-props.ts ──
+/**
+ * Props de reacciones compartidas por PostNote y PostNoteStats (G3: una sola
+ * declaración; el cableado FeedCard/PostExpandido varía en guardias y se queda local).
+ */
+
+/** Quién reaccionó por emoji con fecha ISO (misma forma que el backend). */
+export type Reactors = Record<string, { username: string; created_at: string }[]>;
+
+/** Seis props de reacciones que PostNote pasa tal cual a PostNoteStats. */
+export type ReactionProps = {
+	reactionCounts?: Record<string, number>;
+	reactionMine?: string[];
+	reactionReactors?: Reactors | null;
+	reactionPostId?: string | null;
+	onToggleReaction?: (emoji: string) => void;
+	onComentarios?: () => void;
+};
+
+// ── seenObserver.ts:  Observador de dwell real para el visto (POST-16, estilo WhatsApp). ──
+/** Segundos visibles antes de contar el visto (dwell real, no mero render). */
+export const SEEN_DWELL_MS = 3000;
+
+// Propósito: el visto exige permanencia visible (dwell real): solo tras
+// 3s en viewport con sesión se registra, una sola vez por montaje. Sin
+// sesión no se registra nada (el anónimo +1 lo cuenta el GET del detalle).
+// Si falla el POST, se ignora en silencio (el visto no rompe la lectura).
+/**
+ * Observa el elemento y registra el visto tras el dwell con sesión.
+ * @param element Tarjeta o detalle a observar. @param postId Posta vista. @returns Limpieza del observer y el timer.
+ */
+export const watchSeen = (element: Element, postId: string): (() => void) => {
+	let timer: ReturnType<typeof setTimeout> | null = null;
+	let done = false;
+	let intentos = 0;
+	const fire = (): void => {
+		if (done) return;
+		// La sesión hidrata async (/auth/me): hasta `listo` no se sabe si hay
+		// sesión; reintenta en vez de descartar. Tope ~55s.
+		if (!session.isReady()) {
+			intentos += 1;
+			if (intentos <= 55) timer = setTimeout(fire, 1000);
+			else done = true;
+			return;
+		}
+		// Anónimo: nada que POSTear (el +1 lo cuenta el GET del detalle).
+		if (!session.isAuthenticated()) {
+			done = true;
+			return;
+		}
+		done = true;
+		void seenApi.mark(postId).catch(() => {});
+	};
+	const observer = new IntersectionObserver((entries) => {
+		const visible = entries.some((e) => e.isIntersecting);
+		if (visible && !timer && !done) {
+			timer = setTimeout(() => {
+				timer = null;
+				fire();
+			}, SEEN_DWELL_MS);
+		} else if (!visible && timer) {
+			clearTimeout(timer);
+			timer = null;
+		}
+	});
+	observer.observe(element);
+	return () => {
+		if (timer) clearTimeout(timer);
+		observer.disconnect();
+	};
+};
+
+// ── receipt.ts:  Recibo de venta de la charla (DEAL-01) ──
+/** Datos del trato extraídos del hilo (monto null = no hubo oferta con precio). */
+export type DealReceipt = {
+	buyer: string;
+	amount: string | null;
+	meetup: string | null;
+};
+
+type ThreadRow = Pick<PostMessage, 'cuerpo' | 'author_id' | 'author_username'>;
+
+const OFFER_RX = /^Te ofrezco \$(.+?)\s*$/;
+
+/** Último trato del hilo: última oferta con precio + encuentro fijado, si hay. */
+export const receiptOf = (
+	rows: ThreadRow[],
+	sellerId: string,
+	items: Parameters<typeof encuentroFijadoDe>[0]
+): DealReceipt | null => {
+	const others = rows.filter((m) => m.author_id !== sellerId && m.author_username);
+	if (!others.length) return null;
+	const offers = others.filter((m) => OFFER_RX.test(m.cuerpo.trim()));
+	const last = offers[offers.length - 1];
+	const buyer = last?.author_username ?? others[others.length - 1]?.author_username;
+	if (!buyer) return null;
+	const amount = last ? (last.cuerpo.trim().match(OFFER_RX)?.[1] ?? null) : null;
+	const bodies = rows.map((m) => ({ cuerpo: m.cuerpo }));
+	return { buyer, amount, meetup: encuentroFijadoDe(items, bodies) };
+};
+
+/** Texto de la constancia (lo publica el autor al marcar completada). */
+export const receiptText = (title: string, receipt: DealReceipt): string => {
+	const price = receipt.amount ? ` por $${receipt.amount}` : ' (monto no registrado en la charla)';
+	const place = receipt.meetup ? `. Encuentro: ${receipt.meetup}` : '';
+	return `Recibo · constancia automática: «${title}» se entregó a @${receipt.buyer}${price}${place}.`;
+};
+
+/**
+ * Resuelve la posta y deja el recibo si es venta con trato; punto único de cierre.
+ * @returns El mensaje recibo publicado, o null si no correspondía.
+ */
+export const resolveWithReceipt = async (post: Post): Promise<PostMessage | null> => {
+	await postsApi.resolver(post.id);
+	if (post.canal !== 'mercado') return null;
+	const rows = await messageApi.list(post.id, 200, 0);
+	const receipt = receiptOf(rows, post.author_id, post.items ?? []);
+	if (!receipt) return null;
+	const out = await messageApi.crear(post.id, receiptText(shortTitle(post.doc), receipt));
+	return out.mensaje;
 };

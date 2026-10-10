@@ -60,10 +60,10 @@ import { TransferGroupContract, transferGroup } from './modules/groups/boards.ts
 import { ListMembersContract, listMembers } from './modules/groups/members.ts';
 import { GetMembershipContract, getMembership } from './modules/groups/members.ts';
 import { ListMyGroupsContract, listMyGroups } from './modules/groups/boards.ts';
-import { RegisterContract, register, RegisterWithSessionContract, registerWithSession } from './modules/auth/session.ts';
-import { LoginContract, login } from './modules/auth/session.ts';
+import { RegisterContract, register, RegisterWithSessionContract, registerWithSession } from './modules/auth/access.ts';
+import { LoginContract, login } from './modules/auth/access.ts';
 import { TwoFactorStatusContract, twoFactorStatus, SetupTwoFactorContract, setupTwoFactor, EnableTwoFactorContract, enableTwoFactor, DisableTwoFactorContract, disableTwoFactor, ConfirmChallengeContract, confirmChallenge } from './modules/auth/account.ts';
-import { LogoutContract, logout, SessionMeContract, sessionMe } from './modules/auth/session.ts';
+import { LogoutContract, logout, SessionMeContract, sessionMe } from './modules/auth/access.ts';
 import {
 	RequestEmailVerifyContract,
 	requestEmailVerify,

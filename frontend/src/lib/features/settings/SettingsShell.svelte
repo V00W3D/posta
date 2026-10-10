@@ -21,7 +21,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import SettingsSection from '$lib/design-system/primitives/SettingsSection.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import { session } from '$lib/stores/session.svelte';
+	import { session } from '$lib/stores.svelte';
 	import {
 		AJUSTES_SECCIONES,
 		AYUDA_AJUSTES,
@@ -30,7 +30,7 @@
 		moverSeccion,
 		urlSeccion,
 		type AjusteSeccionId
-	} from '$lib/features/settings/secciones';
+	} from '$lib/features/settings/logic';
 
 	let { seccion }: { seccion: AjusteSeccionId } = $props();
 

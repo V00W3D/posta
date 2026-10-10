@@ -11,15 +11,15 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 	 * ajeno a la izquierda. "Responder" abre la respuesta inline en el padre;
 	 * la sangría se topa en 6 niveles (el hilo lógico sigue sin límite visual).
 	 */
-	import { session } from '$lib/stores/session.svelte';
+	import { session } from '$lib/stores.svelte';
 	import { MESSAGE_LIMITS, type PostMessage } from '$lib/domain/post';
-	import { visualDepth } from '$lib/features/posts/thread';
-	import { cardDate } from '$lib/utils/format';
+	import { visualDepth } from '$lib/features/posts/logic';
+	import { cardDate } from '$lib/utils';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import ReactionBar from '$lib/features/posts/ReactionBar.svelte';
 	import { messageApi } from '$lib/features/posts/api';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import IconButton from '$lib/design-system/primitives/IconButton.svelte';
 

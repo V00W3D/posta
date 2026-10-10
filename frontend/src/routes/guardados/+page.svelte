@@ -10,8 +10,8 @@
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import { postsApi } from '$lib/features/posts/api';
-	import { session } from '$lib/stores/session.svelte';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { session } from '$lib/stores.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 import { shortTitle } from '$lib/contracts/doc';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';

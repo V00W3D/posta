@@ -9,15 +9,15 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { authApi, twoFactorApi, type LoginResult } from '$lib/features/auth/api';
-	import { session } from '$lib/stores/session.svelte';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { session } from '$lib/stores.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Checkbox from '$lib/design-system/primitives/Checkbox.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
-	import { swipeAuth } from '$lib/features/auth/auth-nav';
-	import { crearAuthPage } from '$lib/features/auth/auth-page.svelte';
-	import { destinoSeguro } from '$lib/features/auth/login';
+	import { swipeAuth } from '$lib/features/auth/logic';
+	import { crearAuthPage } from '$lib/features/auth/state.svelte';
+	import { destinoSeguro } from '$lib/features/auth/logic';
 	import {
 		formatearCuentaRegresiva,
 		formatearFechaSuspension,

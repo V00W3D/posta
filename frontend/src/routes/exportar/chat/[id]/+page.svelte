@@ -11,8 +11,8 @@ MAIN OPERATION: GET chat (50/200 mensajes); 404 honesto si no existe o no es pro
 	import HojaExportar from '../../HojaExportar.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import { mensajesApi, type MensajeDirecto } from '$lib/features/messages/api';
-	import { session } from '$lib/stores/session.svelte';
-	import { cardDate, coverDate } from '$lib/utils/format';
+	import { session } from '$lib/stores.svelte';
+	import { cardDate, coverDate } from '$lib/utils';
 
 	const id = $derived(page.params.id ?? '');
 	let peer = $state('');

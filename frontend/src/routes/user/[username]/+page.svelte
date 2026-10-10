@@ -12,7 +12,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { worldApi, type Attribute, type PerfilPublico } from '$lib/features/world/api';
-	import { classifyError } from '$lib/features/errores/clasificar';
+	import { classifyError } from '$lib/features/errores/logic';
 	import type { Post } from '$lib/domain/post';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import EmpresaBadge from '$lib/features/world/BusinessBadge.svelte';
@@ -29,9 +29,9 @@
 	import Menu from '$lib/design-system/primitives/Menu.svelte';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import BloquearModal from '$lib/features/ventanas/BloquearModal.svelte';
-	import { session } from '$lib/stores/session.svelte';
-	import { toast } from '$lib/stores/toast.svelte';
-	import { safeUrl } from '$lib/utils/format';
+	import { session } from '$lib/stores.svelte';
+	import { toast } from '$lib/stores.svelte';
+	import { safeUrl } from '$lib/utils';
 	import { labelPestana, formatearAlta, recortarBio, type PestanaPerfil } from './perfilUi';
 
 	const LOTE = 20;

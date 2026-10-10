@@ -100,5 +100,5 @@ export const toApiFilters = (fq: FeedQuery): Record<string, string | boolean> =>
 	return out;
 };
 
-/** Scroll preservado: vive en `$lib/utils/scroll` (lo usan feed y tarjetas). */
-export { SCROLL_KEY, saveScroll, consumeScroll } from '$lib/utils/scroll';
+/** Scroll preservado: vive en `$lib/utils` (lo usan feed y tarjetas). */
+export { SCROLL_KEY, saveScroll, consumeScroll } from '$lib/utils';

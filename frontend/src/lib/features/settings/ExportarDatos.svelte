@@ -10,7 +10,7 @@
 	import { Rutas } from '$lib/core/rutas';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import SettingsSection from '$lib/design-system/primitives/SettingsSection.svelte';
-	import { AVISO_COPIA_DIARIA, esLimiteDiarioDeDatos } from '$lib/features/settings/datos';
+	import { AVISO_COPIA_DIARIA, esLimiteDiarioDeDatos } from '$lib/features/settings/logic';
 
 	let password = $state('');
 	let enlace = $state<string | null>(null);

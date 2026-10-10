@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Recorte de bio, etiquetas de pestañas y fecha de alta del perfil
 // MAIN OPERATION: recortarBio (bio hasta N líneas con "Ver más")
 
-import { formatMonthYear } from '$lib/utils/format';
+import { formatMonthYear } from '$lib/utils';
 
 /** Cantidad de líneas visibles de la bio antes de "Ver más" (UI-12). */
 export const BIO_LINEAS = 3;

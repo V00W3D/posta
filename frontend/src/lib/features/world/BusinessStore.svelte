@@ -3,7 +3,7 @@
 	// ROLE: Tarjeta de tienda de una cuenta empresa (rubro/dirección/horario/contacto)
 	// RESPONSIBILITY: Presentar los atributos reservados de empresa como ficha de tienda
 	// MAIN OPERATION: EmpresaTienda (filtra rubro/dirección/horario/contacto y los muestra)
-	import { indiceLineaHoy, urlMapaPara } from './store';
+	import { indiceLineaHoy, urlMapaPara } from './logic';
 	/**
 	 * @component EmpresaTienda
 	 * @description Ficha de tienda de una cuenta empresa (UI-46): rubro, dirección

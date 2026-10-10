@@ -16,7 +16,7 @@ MAIN OPERATION: GaleriaFotos (grilla táctil; el carrusel vive en CarruselFotos)
 	 * @prop {string} title - Título de la posta (para el grupo accesible).
 	 * @prop {(i: number) => void} [onOpen] - Índice tocado.
 	 */
-	import { safeUrl } from '$lib/utils/format';
+	import { safeUrl } from '$lib/utils';
 
 	type Props = {
 		photos: string[];

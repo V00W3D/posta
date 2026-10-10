@@ -6,7 +6,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { worldApi } from '$lib/features/world/api';
-	import { quitarResuelta } from '$lib/features/world/requests';
+	import { quitarResuelta } from '$lib/features/world/logic';
 	import FilaRed from '$lib/features/world/FilaRed.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 

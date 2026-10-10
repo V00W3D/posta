@@ -14,8 +14,8 @@
 	 */
 	import { goto } from '$app/navigation';
 	import { reportesApi } from '$lib/features/posts/api';
-	import { session } from '$lib/stores/session.svelte';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { session } from '$lib/stores.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import {
 		REPORT_REASONS_UI,
 		REPORT_DETAIL_MAX,

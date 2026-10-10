@@ -9,8 +9,8 @@
 	 */
 	import { goto } from '$app/navigation';
 	import { worldApi } from '$lib/features/world/api';
-	import { session } from '$lib/stores/session.svelte';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { session } from '$lib/stores.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Textarea from '$lib/design-system/primitives/Textarea.svelte';

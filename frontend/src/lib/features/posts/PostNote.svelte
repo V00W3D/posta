@@ -25,11 +25,11 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 import DocRender from '$lib/features/posts/DocRender.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
-	import { safeUrl } from '$lib/utils/format';
-	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
-	import { formatNumber } from '$lib/utils/format';
+	import { safeUrl } from '$lib/utils';
+	import { keyDetailOf, rowsOf } from '$lib/features/posts/logic';
+	import { formatNumber } from '$lib/utils';
 	import type { Post } from '$lib/domain/post';
-	import type { ReactionProps } from '$lib/features/posts/reaction-props';
+	import type { ReactionProps } from '$lib/features/posts/logic';
 	import type { Snippet } from 'svelte';
 
 	type Row = {

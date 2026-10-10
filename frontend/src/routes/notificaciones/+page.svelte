@@ -19,11 +19,11 @@
 		iconFor,
 		type Pestana
 	} from '$lib/features/social/notifications';
-	import { avisos } from '$lib/stores/notifications.svelte';
-	import { session } from '$lib/stores/session.svelte';
+	import { avisos } from '$lib/stores.svelte';
+	import { session } from '$lib/stores.svelte';
 	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
-	import { toast } from '$lib/stores/toast.svelte';
-	import { timeAgo } from '$lib/utils/format';
+	import { toast } from '$lib/stores.svelte';
+	import { timeAgo } from '$lib/utils';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';

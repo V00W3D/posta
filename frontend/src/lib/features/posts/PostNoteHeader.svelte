@@ -10,7 +10,7 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { verboResolver } from '$lib/domain/post';
-	import { safeFullDate, cardDate } from '$lib/utils/format';
+	import { safeFullDate, cardDate } from '$lib/utils';
 	import type { Post } from '$lib/domain/post';
 
 	type Props = {

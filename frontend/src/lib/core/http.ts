@@ -22,7 +22,7 @@
 
 import { browser } from '$app/environment';
 import { caida } from '$lib/voz/messages';
-import { session } from '$lib/stores/session.svelte';
+import { session } from '$lib/stores.svelte';
 
 /** Error HTTP tipado: mensaje + status (0 = red) + código, campo, sugerencia y request-id del backend. */
 const MARCA_API = 'esApiError';

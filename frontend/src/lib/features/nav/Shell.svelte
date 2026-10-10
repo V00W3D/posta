@@ -20,15 +20,15 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		Sun,
 		Users
 	} from '@lucide/svelte';
-import { initTheme, toggleTheme, isDark } from '$lib/stores/theme.svelte';
+import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 	import { DESTINOS, destinoActivo, destinosVisibles, type Destino } from './destinos';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import SearchField from '$lib/design-system/primitives/SearchField.svelte';
 	import SearchLive from '$lib/features/nav/SearchLive.svelte';
 	import Logo from '$lib/design-system/primitives/Logo.svelte';
 	import { FranjaSinConexion } from '$lib/features/errores';
-	import { session } from '$lib/stores/session.svelte';
-	import { avisos } from '$lib/stores/notifications.svelte';
+	import { session } from '$lib/stores.svelte';
+	import { avisos } from '$lib/stores.svelte';
 
 	let { children, titulo = 'Posta' } = $props<{ children: unknown; titulo?: string }>();
 

@@ -6,7 +6,7 @@
 	 */
 	import { goto } from '$app/navigation';
 	import ListaSolicitudes from '$lib/features/world/ListaSolicitudes.svelte';
-	import { session } from '$lib/stores/session.svelte';
+	import { session } from '$lib/stores.svelte';
 
 	let total = $state(0);
 

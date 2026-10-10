@@ -11,7 +11,7 @@ MAIN OPERATION: Dibuja columnas, filas o torta desde los conteos del frontend
 	 *              selector de 2 a 4 métricas y modo columnas/filas/torta,
 	 *              SVG puro en tinta con un acento y tabla oculta de respaldo.
 	 */
-	import { buildMetricRows, pieSlices } from './metrics';
+	import { buildMetricRows, pieSlices } from './logic';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 
 	type Props = {

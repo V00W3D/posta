@@ -1,8 +1,10 @@
 // TYPE: Functional
-// ROLE: Seccionado de documentos legales para índice e impresión.
-// RESPONSIBILITY: Partir el cuerpo plano en intro y secciones numeradas con anclas.
-// MAIN OPERATION: seccionarLegal — cuerpo → { intro, secciones }.
+// ROLE: Legal docs content and sections.
+// RESPONSIBILITY: Terms/privacy/rules texts and doc sections.
+// DEFINES: ver marcadores por bloque.
 
+
+// ── secciones.ts:  Seccionado de documentos legales para índice e impresión. ──
 /** Símbolo exportado `SeccionLegal`. */
 export type SeccionLegal = {
 	id: string;
@@ -42,4 +44,22 @@ export const seccionarLegal = (cuerpo: string): { intro: string; secciones: Secc
 		secciones.push({ id: `apartado-${i + 1}`, titulo, texto: contenido });
 	}
 	return { intro: primera, secciones };
+}
+
+// ── terminos.ts:  Reglas puras de la pantalla de aceptación de términos (UI-40). ──
+/** Rutas públicas que nunca exigen términos (legales, acceso, raíz). */
+const PUBLICAS = new Set(['/', '/login', '/register', '/verify', '/account-recovery', '/terminos', '/privacidad', '/normas', '/carpeta']);
+
+/** URL de la pantalla de aceptación con destino seguro de vuelta. */
+export const urlAceptacionTerminos = (redirect: string | null): string => {
+	const dest = redirect && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/feed';
+	return `/terminos?pendiente=1&redirect=${encodeURIComponent(dest)}`;
+}
+
+/** true si la ruta es protegida y sin términos vigentes hay que bloquearla. */
+export const exigeTerminos = (ruta: string, terminosAceptados: boolean): boolean => {
+	if (terminosAceptados) return false;
+	const base = `/${ruta.split('?')[0].split('#')[0].split('/').filter(Boolean)[0] ?? ''}`;
+	if (PUBLICAS.has(ruta.split('?')[0].split('#')[0]) || PUBLICAS.has(base)) return false;
+	return true;
 }

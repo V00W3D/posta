@@ -12,7 +12,7 @@ MAIN OPERATION: Muestra el posta ya no clavado con foco al titular
 	 * para que el lector de pantalla anuncie el aviso al cargar.
 	 */
 	import IlustracionVacio from '$lib/design-system/primitives/IlustracionVacio.svelte';
-	import { TEXT_UNAVAILABLE } from '$lib/features/errores/clasificar';
+	import { TEXT_UNAVAILABLE } from '$lib/features/errores/logic';
 
 	let titular: HTMLElement | null = $state(null);
 

@@ -4,7 +4,7 @@
 import type { Post } from '$lib/domain/post';
 import { imageUrls, shortTitle } from '$lib/contracts/doc';
 import { precioMoneda, formatearPrecio } from '$lib/domain/post';
-import { cardDate } from '$lib/utils/format';
+import { cardDate } from '$lib/utils';
 import Icon from '$lib/design-system/primitives/Icon.svelte';
 
 type Props = { post: Post; onOpen: (id: string) => void };

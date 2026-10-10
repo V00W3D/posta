@@ -7,7 +7,7 @@
 	 * La opción de pegar URL externa sigue (se guarda tal cual).
 	 */
 	import { subirMedio, displayablePhotoUrl } from '$lib/features/media/api';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import { esApiError } from '$lib/core/http';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';

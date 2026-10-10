@@ -18,8 +18,8 @@ MAIN OPERATION: Lee ?canal&q&origen de la URL, pagina el feed y preserva el scro
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { worldApi } from '$lib/features/world/api';
-	import { session } from '$lib/stores/session.svelte';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { session } from '$lib/stores.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import MarketCard from './MarketCard.svelte';
 import { shortTitle } from '$lib/contracts/doc';

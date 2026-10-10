@@ -5,8 +5,8 @@
 	 */
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { session } from '$lib/stores/session.svelte';
-	import { AJUSTES_SECCIONES, redirectLogin, type AjusteSeccionId } from '$lib/features/settings/secciones';
+	import { session } from '$lib/stores.svelte';
+	import { AJUSTES_SECCIONES, redirectLogin, type AjusteSeccionId } from '$lib/features/settings/logic';
 	import AjustesShell from '$lib/features/settings/SettingsShell.svelte';
 
 	const id = $derived(page.params.seccion as AjusteSeccionId);

@@ -14,7 +14,7 @@ MAIN OPERATION: GET detalle + lista de mensajes; 404 honesto si no existe.
 	import type { Post, PostMessage, PostItem } from '$lib/domain/post';
 	import { shortTitle, extractText } from '$lib/contracts/doc';
 	import { precioMoneda } from '$lib/domain/post';
-	import { cardDate, coverDate } from '$lib/utils/format';
+	import { cardDate, coverDate } from '$lib/utils';
 
 	const id = $derived(page.params.id ?? '');
 	let post: Post | null = $state(null);

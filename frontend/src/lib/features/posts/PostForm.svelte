@@ -12,8 +12,8 @@
 	import { createAction } from '$lib/core/async.svelte';
 	import { postsApi, plantillasApi } from '$lib/features/posts/api';
 	import { worldApi } from '$lib/features/world';
-	import { session } from '$lib/stores/session.svelte';
-	import { nuevaKey } from '$lib/features/posts/idempotencia';
+	import { session } from '$lib/stores.svelte';
+	import { nuevaKey } from '$lib/features/posts/logic';
 	import { CURRENCIES } from '$lib/contracts/currencies';
 	import {
 		DEFAULT_RULE,
@@ -36,11 +36,11 @@
 		labelVisibility,
 		validarVisibilidad,
 		type VisibilidadPosta
-	} from '$lib/features/posts/visibility';
+	} from '$lib/features/posts/logic';
 	import { http, esApiError } from '$lib/core/http';
 	import { Rutas } from '$lib/core/rutas';
-	import { toast } from '$lib/stores/toast.svelte';
-	import { validateDoc } from '$lib/utils/validation';
+	import { toast } from '$lib/stores.svelte';
+	import { validateDoc } from '$lib/utils';
 	import { imageUrls } from '$lib/contracts/doc';
 	import { FONT_LIST, fontIdOf, fontIdOfClass, fontProbeOf, fontClassOf } from '$lib/domain/fonts';
 	import { subirMedio, MAX_FOTOS } from '$lib/features/media';
@@ -51,7 +51,7 @@
 	import Select from '$lib/design-system/primitives/Select.svelte';
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 	import { onMount } from 'svelte';
-	import { guardarBorrador, leerBorrador, limpiarBorrador, type BorradorPosta } from '$lib/features/posts/borrador';
+	import { guardarBorrador, leerBorrador, limpiarBorrador, type BorradorPosta } from '$lib/features/posts/logic';
 	import { PAISES, PROVINCIAS_AR } from '$lib/places/zonas';
 	import type { DocBlock } from '$lib/contracts/doc';
 
@@ -150,8 +150,8 @@
 		{ id: 'trabajo', label: 'Trabajo' }
 	];
 
-	import { createWidgetOps } from './post-widgets.ts';
-	import { domToMarkdown, markdownToHtml } from './post-markdown.ts';
+	import { createWidgetOps } from './logic';
+	import { domToMarkdown, markdownToHtml } from './logic';
 	// Propósito: las ops de bloques viven en post-widgets (fábrica atada al editor).
 	const ops = createWidgetOps({ getEditor: () => editor, touch: () => { widgetRev += 1; } });
 	const { inWidget, widgetCount, photoCount, cleanText, fieldEl, svgEl, SVG_STAR, SVG_X, SVG_PLUS, SVG_TRASH, SVG_MULTI, SVG_QUIZ, SVG_PHOTO, SVG_FULL, SVG_MINI, SVG_FILE, SVG_AUDIO, URL_RE, actBtn, shellEl, toggleBtn, paintToggles, optionRow, paintStars, placeWidget, insertPoll, insertItem, pairRow, insertLink, insertPhoto, insertAudio, tableCell, tableRowEl, insertTable, onPasteLink, URL_ANY, removeUrlText, scanBareUrls, mountWidget, widgetToBlock, collectWidgetBlocks, collectDoc, paintLinkPreview, paintLinkMode, doLinkFetch, widgetFile, onWidgetAction } = ops;

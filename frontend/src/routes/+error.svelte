@@ -20,7 +20,7 @@ MAIN OPERATION: Clasifica el status y muestra el posta o el error propio
 		extractRequestId,
 		TEXT_SERVER,
 		TEXT_NOT_FOUND
-	} from '$lib/features/errores/clasificar';
+	} from '$lib/features/errores/logic';
 
 	const status = $derived(page.status);
 	const category = $derived(classifyError(status));

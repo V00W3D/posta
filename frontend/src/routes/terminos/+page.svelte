@@ -7,7 +7,7 @@
 	import { page } from '$app/state';
 	import DocLegal from '$lib/features/legales/DocLegal.svelte';
 	import IlustracionVacio from '$lib/design-system/primitives/IlustracionVacio.svelte';
-	import { destinoSeguro } from '$lib/features/auth/login';
+	import { destinoSeguro } from '$lib/features/auth/logic';
 
 	const pending = page.url.searchParams.get('pendiente') === '1';
 	onMount(() => {

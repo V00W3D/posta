@@ -11,7 +11,7 @@ MAIN OPERATION: Escucha online/offline y recarga al recuperar la red
 	 *              Reintenta sola al volver la conexión.
 	 */
 	import { browser } from '$app/environment';
-	import { TEXT_OFFLINE, networkTransition, type NetworkStatus } from './sinConexion';
+	import { TEXT_OFFLINE, networkTransition, type NetworkStatus } from './logic';
 
 	let isOffline = $state(browser ? !navigator.onLine : false);
 

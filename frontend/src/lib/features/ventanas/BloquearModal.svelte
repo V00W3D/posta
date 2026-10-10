@@ -13,7 +13,7 @@
 	 * @prop {() => Promise<void>} onbloquear - Acción de bloquear.
 	 * @prop {() => Promise<void>} [onsilenciar] - Acción alternativa de silenciar.
 	 */
-	import { toast } from '$lib/stores/toast.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Botonera from '$lib/design-system/primitives/Botonera.svelte';

@@ -6,8 +6,8 @@
 	 */
 	import { onMount } from 'svelte';
 	import { accountApi, createSessions } from '$lib/features/auth';
-	import { timeAgo } from '$lib/utils/format';
-	import { session } from '$lib/stores/session.svelte';
+	import { timeAgo } from '$lib/utils';
+	import { session } from '$lib/stores.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import SettingsSection from '$lib/design-system/primitives/SettingsSection.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';

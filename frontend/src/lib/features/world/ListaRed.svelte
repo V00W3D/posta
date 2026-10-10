@@ -7,11 +7,11 @@
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
 	import { worldApi, type RenglonRed } from '$lib/features/world/api';
-	import { filtrarRed, textBuscadorRed } from '$lib/features/world/red';
+	import { filtrarRed, textBuscadorRed } from '$lib/features/world/logic';
 	import FilaRed from '$lib/features/world/FilaRed.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import ListaInfinita from '$lib/design-system/primitives/ListaInfinita.svelte';
-	import { session } from '$lib/stores/session.svelte';
+	import { session } from '$lib/stores.svelte';
 	import { untrack } from 'svelte';
 	import { PAGINATION_LIMITS } from '../../contracts/limits.ts';
 

@@ -6,8 +6,8 @@
 	 */
 	import { goto } from '$app/navigation';
 	import { accountApi } from '$lib/features/auth';
-	import { session } from '$lib/stores/session.svelte';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { session } from '$lib/stores.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';

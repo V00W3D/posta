@@ -16,8 +16,8 @@ MAIN OPERATION: Envuelve PostForm y redirige al detalle ante éxito
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
-	import { haceCuanto } from '$lib/features/posts/borrador';
-	import { toast } from '$lib/stores/toast.svelte';
+	import { haceCuanto } from '$lib/features/posts/logic';
+	import { toast } from '$lib/stores.svelte';
 	import type { Post } from '$lib/domain/post';
 
 	type Props = {

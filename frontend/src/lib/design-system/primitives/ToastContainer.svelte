@@ -7,7 +7,7 @@
 	 *              Persisten mientras tienen el foco (pausa del auto-dismiss).
 	 */
 
-	import { toast } from '$lib/stores/toast.svelte';
+	import { toast } from '$lib/stores.svelte';
 	import { fly, fade } from 'svelte/transition';
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 
