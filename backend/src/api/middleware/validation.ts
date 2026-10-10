@@ -7,7 +7,7 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { vValidator } from '@hono/valibot-validator';
-import { issuesToError, type IssueEntrada } from '../errors/valiboterrors.ts';
+import { issuesToError, type IssueEntrada } from '../errors.ts';
 import type { ContractInput } from '../contract.ts';
 import type { Ctx } from '../mount.ts';
 

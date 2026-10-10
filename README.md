@@ -96,23 +96,29 @@ El objetivo es que el usuario saque una foto y la IA de visión identifique el o
 ```
 backend/src/
 ├── index.ts             # Arranque: lee env, sirve la app (127.0.0.1:8081)
-├── config/              # env Valibot + app Hono + pool postgres
-├── modules/health/      # GET / (liveness) + GET /lista (readiness) + /openapi.json
-├── modules/auth/        # register, login, logout, me, verify×4, recovery×2 (cookie posta_sid, tabla tokens)
-├── modules/postas/      # postas, chat, encuentro, guardar/adherir/reportar, catálogos y zonas
-├── modules/grupos/      # grupos, miembros e invitaciones
-├── modules/world/       # feed, foto/bio/nombres/atributos, perfil
-├── modules/admin/       # ABM de usuarios con rol
-└── schema.ts            # Drizzle espejo de las migraciones (sin DDL)
+├── api/                 # contract, mount, openapi, telemetry, visibility, errors
+├── api/modules/auth/    # session (servicios) + access/account/privacy (endpoints)
+├── api/modules/posts/   # writing, reading, messages, reactions, seen, saved, meetups, verdict, base
+├── api/modules/social/  # ties, blocks, direct, notifications, network, post-ops
+├── api/modules/groups/  # boards, members
+├── api/modules/world/   # profile, attributes, explore
+├── api/modules/admin/   # users, moderation
+├── contracts/           # Límites y esquemas Valibot (fuente única)
+└── schema/              # Drizzle espejo de las migraciones (sin DDL)
+
+Regla de capas: los servicios nunca importan middleware (ej: session.ts no
+importa `middleware/auth.ts`; los endpoints viven en access.ts). Así se
+evita el ciclo middleware → servicio → middleware que rompe la evaluación
+de los guards de los contratos.
 
 frontend/src/
-├── lib/core/            # http (ApiError) + async (Resource/Action)
-├── lib/domain/          # Tipos, límites y reglas (posta.ts)
-├── lib/features/postas/ # UI de postas + api delgada
+├── lib/core/            # http (ApiError) + async (Resource/Action) + rutas
+├── lib/domain/          # Tipos, límites y reglas (post.ts)
+├── lib/features/posts/  # UI de postas + api delgada + logic.ts
 ├── lib/features/carpeta/  # Carpeta TFI web (ruta /carpeta, imprime a PDF)
 ├── lib/design-system/   # Primitivas + Field + ConfirmHost
-├── lib/stores/          # theme, toast, session, categorias
-└── routes/carpeta/      # Página de la carpeta
+├── lib/stores.svelte.ts # theme, toast, session, canales (un solo módulo)
+└── lib/utils.ts         # format, validation, files, scroll (un solo módulo)
 ```
 
 ---

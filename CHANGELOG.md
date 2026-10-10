@@ -7,6 +7,17 @@ y la fecha alcanza para ordenar qué cambió y cuándo. Cada entrada cura los
 commits del día en temas (nuevo / incompatible / correcciones), no es un
 volcado del `git log`.
 
+## 2026.10.10 — Simplificación por recurso (menos archivos, misma API)
+
+- **Correcciones:** backend 233→82 archivos y frontend 288→251 sin cambiar
+  ningún contrato: un recurso = un archivo (ej: `posts/writing.ts`,
+  `social/ties.ts`, `lib/utils.ts`). Scripts y chequeos ya corrían por
+  subcomando (`carpeta.ts`, `check.ts`, `gen.ts`).
+- **Incompatible:** `api/errors/` (6 archivos) → `api/errors.ts`; regla de
+  capas escrita en el README (los servicios nunca importan middleware:
+  `auth/session.ts` vs `auth/access.ts`).
+- **Docs:** árbol de arquitectura del README sincerado a la estructura real.
+
 ## 2026.09.28 — Pulido de identidad y docs sinceras
 
 - **Correcciones:** lenguaje mundo en toda la UI (adiós cartelera/tablón/vecinos: mundo, feed, terreno, casa, user); métricas al día (150 frontend, 54 backend); llms.txt y sitemap con rutas reales; refresh acepta gemelo loopback tras recarga; E2E migrado a world/feed (9 aserciones en verde).

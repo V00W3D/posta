@@ -8,7 +8,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { timeout } from 'hono/timeout';
 // Borde único de errores (onError + notFound de Hono): vive en api/errors.
-import { handleError, handleNotFound } from './api/errors/on-error.ts';
+import { handleError, handleNotFound } from './api/errors.ts';
 import { apiOpenApi } from './api/openapi.ts';
 import { mountApi } from './api/index.ts';
 import { loadConfig, isCorsOpen } from './env.ts';

@@ -1,6 +1,6 @@
-backend/src/api/errors/on-error.ts|codigo
-backend/src/api/errors/on-error.ts|resto
-backend/src/api/errors/valiboterrors.ts|detalle
+backend/src/api/errors.ts|codigo
+backend/src/api/errors.ts|detalle
+backend/src/api/errors.ts|resto
 backend/src/api/index.ts|Suspension
 backend/src/api/jobs/scheduler.ts|tarea
 backend/src/api/jobs/tasks.ts|tarea

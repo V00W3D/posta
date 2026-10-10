@@ -11,7 +11,7 @@ import * as v from 'valibot';
 import { ipOf, userOf, type AuthUser } from './middleware/auth.ts';
 import type { Contract } from './contract.ts';
 import { voicedOutcomes } from './contract.ts';
-import { normalizeThrow } from './errors/throws.ts';
+import { normalizeThrow } from './errors.ts';
 import { runIdempotent } from './idempotency.ts';
 import { readInputs, validatorsFor } from './middleware/validation.ts';
 import type { CursorPage, OffsetPage } from './contract.ts';
