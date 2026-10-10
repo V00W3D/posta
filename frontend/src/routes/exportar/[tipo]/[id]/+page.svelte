@@ -2,7 +2,7 @@
 TYPE: Functional
 ROLE: Exportación imprimible (EXP-02/03): publicación o chat directo.
 RESPONSIBILITY: Cargar el detalle y volcarlo como documento sobrio para imprimir.
-MAIN OPERATION: tipo=post → detalle + mensajes; tipo=chat → hilo; 404 honesto.
+MAIN OPERATION: post une detalle + mensajes; chat une hilo; 404 honesto.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
@@ -18,15 +18,15 @@ MAIN OPERATION: tipo=post → detalle + mensajes; tipo=chat → hilo; 404 honest
 	import { precioMoneda } from '$lib/domain/post';
 	import { cardDate, coverDate } from '$lib/utils';
 
-	const tipoParam = page.params.tipo ?? '';
-	if (tipoParam !== 'post' && tipoParam !== 'chat') error(404, 'Exportación inexistente');
-	const tipo = tipoParam as 'post' | 'chat';
+	const kindParam = page.params.tipo ?? '';
+	if (kindParam !== 'post' && kindParam !== 'chat') error(404, 'Exportación inexistente');
+	const kind = kindParam as 'post' | 'chat';
 	const id = $derived(page.params.id ?? '');
 	const today = coverDate(new Date());
 	const yo = session.getUserId();
 
 	let post: Post | null = $state(null);
-	let hilo: PostMessage[] = $state([]);
+	let thread: PostMessage[] = $state([]);
 	let peer = $state('');
 	let directas: MensajeDirecto[] = $state([]);
 	let status: 'cargando' | 'lista' | 'falta' | 'fallo' = $state('cargando');
@@ -40,10 +40,10 @@ MAIN OPERATION: tipo=post → detalle + mensajes; tipo=chat → hilo; 404 honest
 	/** Propósito: trae publicación + mensajes, o hilo directo; 404/403 ajeno es falta. */
 	onMount(async () => {
 		try {
-			if (tipo === 'post') {
+			if (kind === 'post') {
 				const [p, ms] = await Promise.all([postsApi.detalle(id), messageApi.list(id, 200, 0)]);
 				post = p;
-				hilo = ms;
+				thread = ms;
 			} else {
 				const r = await mensajesApi.chat(id, 200);
 				peer = r.con;
@@ -55,24 +55,24 @@ MAIN OPERATION: tipo=post → detalle + mensajes; tipo=chat → hilo; 404 honest
 			status = s === 404 || s === 403 ? 'falta' : 'fallo';
 		}
 	});
-	const titulo = $derived(tipo === 'post' ? 'Exportar publicación' : 'Exportar chat');
-	const faltaTitulo = $derived(tipo === 'post' ? 'Esa publicación no existe' : 'Ese chat no existe');
-	const faltaTexto = $derived(tipo === 'post' ? 'Puede haber sido borrada.' : 'Puede no ser tuyo o haber sido borrado.');
+	const title = $derived(kind === 'post' ? 'Exportar publicación' : 'Exportar chat');
+	const missingTitle = $derived(kind === 'post' ? 'Esa publicación no existe' : 'Ese chat no existe');
+	const missingText = $derived(kind === 'post' ? 'Puede haber sido borrada.' : 'Puede no ser tuyo o haber sido borrado.');
 </script>
 
-<svelte:head><title>{titulo} · Posta</title></svelte:head>
+<svelte:head><title>{title} · Posta</title></svelte:head>
 
-<EstadoVista cargando={status === 'cargando'} error={status === 'fallo' ? 'No se pudo cargar.' : null} vacio={status === 'falta'} titleVacio={faltaTitulo} textVacio={faltaTexto}>
+<EstadoVista cargando={status === 'cargando'} error={status === 'fallo' ? 'No se pudo cargar.' : null} vacio={status === 'falta'} titleVacio={missingTitle} textVacio={missingText}>
 {#if status === 'lista'}
-	{#if tipo === 'post' && post}
+	{#if kind === 'post' && post}
 		{@const precio = priceOf(post.items)}
 		<HojaExportar title={shortTitle(post.doc ?? [])} when={today}>
 			<p class="meta">@{post.author_username} · {cardDate(post.created_at)}{post.lugar ? ` · ${post.lugar}` : ''}{precio ? ` · ${precio}` : ''}</p>
 			<p class="cuerpo">{extractText(post.doc ?? [])}</p>
-			{#if hilo.length}
-				<h2>Conversación ({hilo.length})</h2>
-				<ol class="hilo">
-					{#each hilo as m (m.id)}
+			{#if thread.length}
+				<h2>Conversación ({thread.length})</h2>
+				<ol class="thread">
+					{#each thread as m (m.id)}
 						<li>
 							<p class="meta"><strong>@{m.author_username ?? '¿?'}</strong> · {cardDate(m.created_at)}{m.editado ? ' · editado' : ''}</p>
 							<p>{m.cuerpo}</p>
@@ -83,10 +83,10 @@ MAIN OPERATION: tipo=post → detalle + mensajes; tipo=chat → hilo; 404 honest
 				<p class="meta">Sin mensajes todavía.</p>
 			{/if}
 		</HojaExportar>
-	{:else if tipo === 'chat'}
+	{:else if kind === 'chat'}
 		<HojaExportar title={`Chat con @${peer}`} when={today}>
 			{#if directas.length}
-				<ol class="hilo">
+				<ol class="thread">
 					{#each directas as m (m.id)}
 						<li>
 							<p class="meta"><strong>{m.author_id === yo ? 'Yo' : `@${peer}`}</strong> · {cardDate(m.created_at)}{m.editado_at ? ' · editado' : ''}</p>
@@ -120,7 +120,7 @@ MAIN OPERATION: tipo=post → detalle + mensajes; tipo=chat → hilo; 404 honest
 		border-bottom: 1px solid var(--color-ink-300);
 		padding-bottom: 0.4rem;
 	}
-	.hilo {
+	.thread {
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -128,7 +128,7 @@ MAIN OPERATION: tipo=post → detalle + mensajes; tipo=chat → hilo; 404 honest
 		flex-direction: column;
 		gap: 1rem;
 	}
-	.hilo li p:last-child {
+	.thread li p:last-child {
 		white-space: pre-wrap;
 		line-height: 1.55;
 	}

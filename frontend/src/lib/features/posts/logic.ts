@@ -1407,8 +1407,8 @@ export const resolveWithReceipt = async (post: Post): Promise<PostMessage | null
 // MAIN OPERATION: parseFeedQuery + buildFeedQuery + contarFiltros + toApiFilters.
 
 /** Canales del muro (CANAL-01). `global` es el canal de Todo: no tiene tab propia. */
-export const VALID_CANALES = ['global', 'mercado', 'eventos', 'ayuda', 'alertas', 'sistema'] as const;
-export type Canal = (typeof VALID_CANALES)[number];
+const VALID_CANALES = ['global', 'mercado', 'eventos', 'ayuda', 'alertas', 'sistema'] as const;
+type Canal = (typeof VALID_CANALES)[number];
 
 /** Operaciones del canal mercado. */
 export const OPERACIONES = ['compra', 'venta', 'permuta', 'servicio', 'trabajo'] as const;
@@ -1534,6 +1534,7 @@ export const reponerEnIndice = (list: Post[], post: Post, indice: number): Post[
  * no visible no llega del GET /cuenta/guardados; la que llega marcada como
  * no disponible se pinta gris con Quitar en vez de posta.
  */
+/** true si la guardada ya no está disponible (borrada o invisible). */
 export const esGris = (p: Post): boolean => {
 	return p.disponible === false;
 }

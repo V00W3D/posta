@@ -13,9 +13,9 @@
 	import { destinoSeguro } from '$lib/features/auth/logic';
 
 	const DOCS = {
-		terminos: { titulo: 'Términos de uso', articulo: 'los', pdf: '/terminos.pdf', conAceptacion: true },
-		privacidad: { titulo: 'Política de privacidad', articulo: 'la', pdf: '/privacidad.pdf', conAceptacion: false },
-		normas: { titulo: 'Normas de la comunidad', articulo: 'las', pdf: '/normas.pdf', conAceptacion: false }
+		terminos: { title: 'Términos de uso', article: 'los', pdf: '/terminos.pdf', conAceptacion: true },
+		privacidad: { title: 'Política de privacidad', article: 'la', pdf: '/privacidad.pdf', conAceptacion: false },
+		normas: { title: 'Normas de la comunidad', article: 'las', pdf: '/normas.pdf', conAceptacion: false }
 	} as const;
 	type DocKey = keyof typeof DOCS;
 
@@ -29,7 +29,7 @@
 	});
 </script>
 
-<svelte:head><title>{doc.titulo} — Posta</title></svelte:head>
+<svelte:head><title>{doc.title} — Posta</title></svelte:head>
 
 {#if pending}
 	<DocLegal
@@ -40,13 +40,13 @@
 {:else}
 	<main class="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center">
 		<IlustracionVacio name="postas" />
-		<h1 class="font-display text-display-lg mt-4 font-bold text-ink-900">{doc.titulo}</h1>
+		<h1 class="font-display text-display-lg mt-4 font-bold text-ink-900">{doc.title}</h1>
 		<p class="mt-3 text-body text-ink-600">El documento se abre en PDF. Si no se abrió solo, tocalo acá:</p>
 		<a
 			href={doc.pdf}
 			class="mt-6 inline-flex h-10 items-center justify-center gap-2 bg-brand px-4 font-bold text-white shadow-sm transition-all hover:bg-brand-hover active:translate-y-[1px]"
 		>
-			Abrir {doc.articulo} {doc.titulo} (PDF)
+			Abrir {doc.article} {doc.title} (PDF)
 		</a>
 	</main>
 {/if}

@@ -81,7 +81,7 @@ export const urlMapaPara = (direccion: string | null): string | null => {
 // TYPE: Functional
 // ROLE: Matriz de permisos de administración de grupo (UI-25).
 // RESPONSIBILITY: Decidir qué acción puede hacer cada rol sin tocar DOM ni red.
-// MAIN OPERATION: puedeHacer + mensajeSinPermiso.
+// MAIN OPERATION: puedeHacer + mensajeFundadorUnico.
 
 /** Rol de una membresía activa (lo que el backend usa: owner/admin/miembro). */
 export type RolAdmin = 'owner' | 'admin' | 'miembro' | string;
@@ -102,6 +102,7 @@ export type AccionAdmin =
  * gestiona nada). Qué falla si: un botón visible llama a un endpoint que
  * responde 403. Efecto: booleano para montar/ocultar la acción.
  */
+/** Permisos de administración del grupo por rol y acción. */
 export const puedeHacer = (role: RolAdmin, action: AccionAdmin): boolean => {
 	if (role === 'owner') return true;
 	if (role === 'admin')
@@ -118,11 +119,6 @@ export const puedeHacer = (role: RolAdmin, action: AccionAdmin): boolean => {
 /** Propósito: explicar el único fundador que no puede salir sin transferir. */
 export const mensajeFundadorUnico = (): string => {
 	return 'Sos la única persona fundadora: transferí la propiedad antes de salir.';
-}
-
-/** Propósito: texto del error cuando algo de gestión falla por permiso. */
-export const mensajeSinPermiso = (): string => {
-	return 'No tenés permiso para eso.';
 }
 
 
@@ -148,6 +144,7 @@ export type VeredictoSlug = {
  * minúsculas, números, - y _, sin guiones/raya en los bordes).
  * Qué falla si: el backend responde 400/409 al crear. Efecto: veredicto.
  */
+/** Valida el slug del grupo (minúsculas, números y guiones). */
 export const validarSlugGrupo = (slug: string): VeredictoSlug => {
 	const value = slug.trim().toLowerCase();
 	if (!value) return { ok: false, mensaje: 'Elegí un @slug para tu grupo.' };
@@ -169,6 +166,7 @@ export const normalizarSlug = (slug: string): string => {
  * (el vivo por GET no trae la del servidor; el 409 sí y tiene prioridad).
  * Qué falla si: la sugerencia también está ocupada. Efecto: slug candidato.
  */
+/** Sugiere un slug válido a partir del nombre del grupo. */
 export const sugerirSlug = (slug: string): string => {
 	const base = normalizarSlug(slug).replace(/[^a-z0-9_-]/g, '') || 'grupo';
 	return `${base}-${Math.floor(100 + Math.random() * 900)}`;
@@ -179,6 +177,7 @@ export const sugerirSlug = (slug: string): string => {
  * (ApiError.sugerencia, del envelope del backend).
  * Qué falla si: el error no es un 409 con sugerencia. Efecto: slug o null.
  */
+/** Mensaje amable para el error de alta de grupo; null si es genérico. */
 export const sugerenciaDeError = (error: unknown): string | null => {
 	if (typeof error !== 'object' || error === null) return null;
 	const suggestion = (error as { status?: unknown; sugerencia?: unknown }).sugerencia;
@@ -230,12 +229,11 @@ export const labelActionPrincipal = (membership: { rol: string; estado: string }
 
 import { formatMonthYear } from '$lib/utils';
 
-/** Cantidad de líneas visibles de la bio antes de "Ver más" (UI-12). */
-export const BIO_LINEAS = 3;
-
 /** Pestañas del perfil (Grupos llega con GRUP-01, fuera de TFI). */
-export const PESTANAS = ['postas', 'sobre-mi'] as const;
-export type PestanaPerfil = (typeof PESTANAS)[number];
+export type PestanaPerfil = 'postas' | 'sobre-mi';
+
+/** Cantidad de líneas visibles de la bio antes de "Ver más" (UI-12). */
+const BIO_LINEAS = 3;
 
 /** Etiqueta visible de cada pestaña. */
 export const labelPestana = (tab: PestanaPerfil): string => {
@@ -244,6 +242,7 @@ export const labelPestana = (tab: PestanaPerfil): string => {
 
 // Propósito: la bio se muestra hasta 3 líneas y el resto va tras "Ver más".
 // Qué falla si: bio vacía o corta. Efecto: no se recorta ni se ofrece ver más.
+/** Recorta la bio a las líneas visibles con marca de recorte. */
 export const recortarBio = (bio: string | null): { visible: string | null; recortada: boolean } => {
 	const text = bio?.trim() ? bio.trim() : null;
 	if (!text) return { visible: null, recortada: false };
@@ -254,6 +253,7 @@ export const recortarBio = (bio: string | null): { visible: string | null; recor
 
 // Propósito: "Se unió en octubre de 2026" desde el alta ISO del perfil.
 // Qué falla si: alta nula o inválida. Efecto: null y la vista oculta la línea.
+/** Fecha de alta legible; null si no se puede leer. */
 export const formatearAlta = (joinedAt: string | null | undefined): string | null => {
 	if (!joinedAt) return null;
 	const date = new Date(joinedAt);
@@ -261,9 +261,3 @@ export const formatearAlta = (joinedAt: string | null | undefined): string | nul
 	return formatMonthYear(date);
 }
 
-// Propósito: el propio perfil ve Editar y sus ocultos con candado; el ajeno no.
-// Qué falla si: perfil nulo. Efecto: false, sin Editar ni ocultos.
-export const esPerfilPropio = (profileUsername: string | null, sessionUsername: string | null, isAuthenticated: boolean): boolean => {
-	if (!isAuthenticated || !profileUsername || !sessionUsername) return false;
-	return profileUsername.toLowerCase() === sessionUsername.toLowerCase();
-}

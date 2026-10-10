@@ -351,6 +351,7 @@ export type FiltrosLocales = {
 	altaHasta: string;
 };
 
+/** Filtros locales del panel admin sin nada pedido. */
 export const FILTROS_LOCALES_VACIOS: FiltrosLocales = { tipo: '', altaDesde: '', altaHasta: '' };
 
 /** Fila mínima para filtrar en cliente (subconjunto de AdminUserRow). */
@@ -399,8 +400,6 @@ export const debeCargarPanel = (isAuthenticated: boolean, role: string | null | 
 /** Acciones de moderación sobre un reporte (CU-UI-29-01, flujo principal paso 3). */
 export type AccionReporte = 'descartar' | 'ocultar' | 'restaurar' | 'advertir' | 'suspender' | 'baja';
 
-export const ACCIONES_REPORTE: AccionReporte[] = ['descartar', 'ocultar', 'restaurar', 'advertir', 'suspender', 'baja'];
-
 const REPORT_LABELS: Record<AccionReporte, string> = {
 	descartar: 'Descartar',
 	ocultar: 'Ocultar contenido',
@@ -413,14 +412,6 @@ const REPORT_LABELS: Record<AccionReporte, string> = {
 /** Propósito: etiqueta visible de cada acción de moderación de reportes. */
 export const labelAccionReporte = (action: AccionReporte): string => {
 	return REPORT_LABELS[action];
-}
-
-/**
- * Propósito: dice si la acción pide motivo obligatorio (toda acción
- * destructiva; sin motivo no se envía — CU-UI-29-01 alternativo).
- */
-export const actionRequiereMotivo = (action: AccionReporte): boolean => {
-	return action !== 'descartar' && action !== 'restaurar';
 }
 
 /**

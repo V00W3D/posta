@@ -1090,12 +1090,11 @@ frontend/src/routes/account-recovery/+page.svelte <script>|pedir
 frontend/src/routes/account-recovery/+page.svelte {markup}|AVISO
 frontend/src/routes/account-recovery/+page.svelte {markup}|TITULO
 frontend/src/routes/account-recovery/+page.svelte {markup}|pedir
-frontend/src/routes/account-recovery/recovery-ui.ts|AVISO
-frontend/src/routes/account-recovery/recovery-ui.ts|De
-frontend/src/routes/account-recovery/recovery-ui.ts|MENSAJE
-frontend/src/routes/account-recovery/recovery-ui.ts|TITULO
-frontend/src/routes/account-recovery/recovery-ui.ts|leer
-frontend/src/routes/account-recovery/recovery-ui.ts|usado
+frontend/src/lib/features/auth/logic.ts|AVISO
+frontend/src/lib/features/auth/logic.ts|De
+frontend/src/lib/features/auth/logic.ts|MENSAJE
+frontend/src/lib/features/auth/logic.ts|TITULO
+frontend/src/lib/features/auth/logic.ts|usado
 frontend/src/routes/account-recovery/reset/+page.svelte <script>|De
 frontend/src/routes/account-recovery/reset/+page.svelte <script>|MENSAJE
 frontend/src/routes/account-recovery/reset/+page.svelte <script>|TITULO
@@ -1111,21 +1110,19 @@ frontend/src/routes/account-recovery/reset/+page.svelte {markup}|nivel
 frontend/src/routes/account-recovery/reset/+page.svelte {markup}|texto
 frontend/src/routes/admin/+page.svelte <script>|Cargar
 frontend/src/routes/admin/+page.svelte {markup}|texto
-frontend/src/routes/admin/logica.ts|Accion
-frontend/src/routes/admin/logica.ts|Cargar
-frontend/src/routes/admin/logica.ts|FILTROS
-frontend/src/routes/admin/logica.ts|Fila
-frontend/src/routes/admin/logica.ts|Filtros
-frontend/src/routes/admin/logica.ts|Hasta
-frontend/src/routes/admin/logica.ts|Motivo
-frontend/src/routes/admin/logica.ts|Pestana
-frontend/src/routes/admin/logica.ts|REPORTE
-frontend/src/routes/admin/logica.ts|Usuarios
-frontend/src/routes/admin/logica.ts|baja
-frontend/src/routes/admin/logica.ts|mover
-frontend/src/routes/admin/logica.ts|pestana
-frontend/src/routes/admin/logica.ts|restaurar
-frontend/src/routes/admin/logica.ts|texto
+frontend/src/lib/features/settings/logic.ts|Accion
+frontend/src/lib/features/settings/logic.ts|Cargar
+frontend/src/lib/features/settings/logic.ts|FILTROS
+frontend/src/lib/features/settings/logic.ts|Fila
+frontend/src/lib/features/settings/logic.ts|Filtros
+frontend/src/lib/features/settings/logic.ts|Hasta
+frontend/src/lib/features/settings/logic.ts|Motivo
+frontend/src/lib/features/settings/logic.ts|Pestana
+frontend/src/lib/features/settings/logic.ts|REPORTE
+frontend/src/lib/features/settings/logic.ts|Usuarios
+frontend/src/lib/features/settings/logic.ts|baja
+frontend/src/lib/features/settings/logic.ts|pestana
+frontend/src/lib/features/settings/logic.ts|restaurar
 frontend/src/routes/admin/panel.svelte <script>|Accion
 frontend/src/routes/admin/panel.svelte <script>|Auditoria
 frontend/src/routes/admin/panel.svelte <script>|De
@@ -1204,15 +1201,13 @@ frontend/src/routes/carpeta/fuente/+page.svelte <script>|numero
 frontend/src/routes/carpeta/fuente/+page.svelte <script>|origen
 frontend/src/routes/carpeta/fuente/+page.svelte {markup}|busqueda
 frontend/src/routes/carpeta/fuente/+page.svelte {markup}|numero
-frontend/src/routes/exportar/chat/[id]/+page.svelte <script>|Estado
-frontend/src/routes/exportar/chat/[id]/+page.svelte <script>|Exportar
-frontend/src/routes/exportar/chat/[id]/+page.svelte <script>|Mensaje
-frontend/src/routes/exportar/chat/[id]/+page.svelte <script>|mensajes
-frontend/src/routes/exportar/post/[id]/+page.svelte <script>|Estado
-frontend/src/routes/exportar/post/[id]/+page.svelte <script>|Exportar
-frontend/src/routes/exportar/post/[id]/+page.svelte <script>|Moneda
-frontend/src/routes/exportar/post/[id]/+page.svelte <script>|moneda
-frontend/src/routes/exportar/post/[id]/+page.svelte {markup}|editado
+frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|Estado
+frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|Exportar
+frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|Mensaje
+frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|mensajes
+frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|Moneda
+frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|moneda
+frontend/src/routes/exportar/[tipo]/[id]/+page.svelte {markup}|editado
 frontend/src/routes/feed/+page.svelte <script>|Crear
 frontend/src/routes/feed/+page.svelte <script>|Detalle
 frontend/src/routes/feed/+page.svelte <script>|Estado
@@ -1262,9 +1257,9 @@ frontend/src/routes/feed/PostExpandido.svelte {markup}|Resolver
 frontend/src/routes/feed/PostExpandido.svelte {markup}|etiqueta
 frontend/src/routes/feed/PostExpandido.svelte {markup}|guardada
 frontend/src/routes/feed/PostExpandido.svelte {markup}|mensajes
-frontend/src/routes/feed/filtros.ts|Canal
-frontend/src/routes/feed/filtros.ts|canal
-frontend/src/routes/feed/filtros.ts|contar
+frontend/src/lib/features/posts/logic.ts|Canal
+frontend/src/lib/features/posts/logic.ts|canal
+frontend/src/lib/features/posts/logic.ts|contar
 frontend/src/routes/grupo/[slug]/+page.svelte <script>|Estado
 frontend/src/routes/grupo/[slug]/+page.svelte <script>|Miembro
 frontend/src/routes/grupo/[slug]/+page.svelte <script>|Pestana
@@ -1302,15 +1297,13 @@ frontend/src/routes/grupo/[slug]/+page.svelte {markup}|rol
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|salir
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|solicitudes
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|transferir
-frontend/src/routes/grupos/adminGrupo.ts|Accion
-frontend/src/routes/grupos/adminGrupo.ts|Rol
-frontend/src/routes/grupos/adminGrupo.ts|mensaje
-frontend/src/routes/grupos/adminGrupo.ts|puede
-frontend/src/routes/grupos/grupoUi.ts|Grupo
-frontend/src/routes/grupos/grupoUi.ts|Rol
-frontend/src/routes/grupos/grupoUi.ts|normalizar
-frontend/src/routes/grupos/grupoUi.ts|puede
-frontend/src/routes/grupos/grupoUi.ts|sugerencia
+frontend/src/lib/features/world/logic.ts|Accion
+frontend/src/lib/features/world/logic.ts|Rol
+frontend/src/lib/features/world/logic.ts|mensaje
+frontend/src/lib/features/world/logic.ts|puede
+frontend/src/lib/features/world/logic.ts|Grupo
+frontend/src/lib/features/world/logic.ts|normalizar
+frontend/src/lib/features/world/logic.ts|sugerencia
 frontend/src/routes/grupos/nuevo/+page.svelte <script>|Cambiar
 frontend/src/routes/grupos/nuevo/+page.svelte <script>|Grupo
 frontend/src/routes/grupos/nuevo/+page.svelte <script>|crear
@@ -1341,10 +1334,10 @@ frontend/src/routes/guardados/+page.svelte {markup}|cargar
 frontend/src/routes/guardados/+page.svelte {markup}|guardada
 frontend/src/routes/guardados/+page.svelte {markup}|quitar
 frontend/src/routes/guardados/+page.svelte {markup}|visibles
-frontend/src/routes/guardados/guardados.ts|Indice
-frontend/src/routes/guardados/guardados.ts|indice
-frontend/src/routes/guardados/guardados.ts|quitar
-frontend/src/routes/guardados/guardados.ts|resto
+frontend/src/lib/features/posts/logic.ts|Indice
+frontend/src/lib/features/posts/logic.ts|indice
+frontend/src/lib/features/posts/logic.ts|quitar
+frontend/src/lib/features/posts/logic.ts|resto
 frontend/src/routes/login/+page.svelte <script>|Cuenta
 frontend/src/routes/login/+page.svelte <script>|Destino
 frontend/src/routes/login/+page.svelte <script>|Estado
@@ -1361,11 +1354,11 @@ frontend/src/routes/login/+page.svelte {markup}|destino
 frontend/src/routes/login/+page.svelte {markup}|limpiar
 frontend/src/routes/login/+page.svelte {markup}|segundos
 frontend/src/routes/login/+page.svelte {markup}|suspendida
-frontend/src/routes/login/login-ui.ts|Cuenta
-frontend/src/routes/login/login-ui.ts|Destino
-frontend/src/routes/login/login-ui.ts|Fecha
-frontend/src/routes/login/login-ui.ts|fecha
-frontend/src/routes/login/login-ui.ts|segundos
+frontend/src/lib/features/auth/logic.ts|Cuenta
+frontend/src/lib/features/auth/logic.ts|Destino
+frontend/src/lib/features/auth/logic.ts|Fecha
+frontend/src/lib/features/auth/logic.ts|fecha
+frontend/src/lib/features/auth/logic.ts|segundos
 frontend/src/routes/mantenimiento/+page.svelte {markup}|texto
 frontend/src/routes/mensajes/+page.svelte <script>|Acepta
 frontend/src/routes/mensajes/+page.svelte <script>|Bandeja
@@ -1477,8 +1470,8 @@ frontend/src/routes/register/+page.svelte {markup}|sugerencia
 frontend/src/routes/sesiones/+page.svelte <script>|Estado
 frontend/src/routes/sesiones/+page.svelte {markup}|actual
 frontend/src/routes/solicitudes/+page.svelte <script>|Lista
-frontend/src/routes/terminos/+page.svelte <script>|destino
-frontend/src/routes/terminos/+page.svelte {markup}|destino
+frontend/src/routes/legal/[doc]/+page.svelte <script>|destino
+frontend/src/routes/legal/[doc]/+page.svelte {markup}|destino
 frontend/src/routes/user/[username]/+page.svelte <script>|Bloquear
 frontend/src/routes/user/[username]/+page.svelte <script>|Bloqueo
 frontend/src/routes/user/[username]/+page.svelte <script>|Boton
@@ -1528,9 +1521,9 @@ frontend/src/routes/user/[username]/+page.svelte {markup}|seguidores
 frontend/src/routes/user/[username]/+page.svelte {markup}|seguidos
 frontend/src/routes/user/[username]/+page.svelte {markup}|silenciar
 frontend/src/routes/user/[username]/+page.svelte {markup}|verificado
-frontend/src/routes/user/[username]/perfilUi.ts|LINEAS
-frontend/src/routes/user/[username]/perfilUi.ts|Perfil
-frontend/src/routes/user/[username]/perfilUi.ts|Pestana
+frontend/src/lib/features/world/logic.ts|LINEAS
+frontend/src/lib/features/world/logic.ts|Perfil
+frontend/src/lib/features/world/logic.ts|Pestana
 frontend/src/routes/verify/+page.svelte <script>|Canal
 frontend/src/routes/verify/+page.svelte <script>|Confirmar
 frontend/src/routes/verify/+page.svelte <script>|De
@@ -1555,6 +1548,6 @@ frontend/src/routes/verify/+page.svelte {markup}|confirmar
 frontend/src/routes/verify/+page.svelte {markup}|destino
 frontend/src/routes/verify/+page.svelte {markup}|pedir
 frontend/src/routes/verify/+page.svelte {markup}|salir
-frontend/src/routes/verify/verificacion.ts|De
 scripts/gen.ts|fábrica
 scripts/gen.ts|multilínea
+frontend/src/routes/legal/[doc]/+page.svelte <script>|privacidad
