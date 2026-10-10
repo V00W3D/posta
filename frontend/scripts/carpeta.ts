@@ -62,7 +62,7 @@ const conPagina = async (
 const PORT_PDF = 1427;
 const BASE_PDF = `http://localhost:${PORT_PDF}/carpeta/fuente`;
 const DIR_PDF = join(dirname(fileURLToPath(import.meta.url)), '..');
-const OUT_PDF = join(DIR_PDF, 'static', 'carpeta-tfi-posta.pdf');
+const OUT_PDF = join(DIR_PDF, '..', 'privado', 'carpeta-tfi-posta.pdf');
 
 const esperarPdf = async (url: string, ms: number): Promise<void> => {
 	const t0 = Date.now();
@@ -106,13 +106,6 @@ const cmdPdf = async (): Promise<void> => {
 			});
 			mkdirSync(dirname(OUT_PDF), { recursive: true });
 			await Bun.write(OUT_PDF, Buffer.from(pdf.data, 'base64'));
-			const outBuild = join(DIR_PDF, 'build', 'carpeta-tfi-posta.pdf');
-			try {
-				mkdirSync(dirname(outBuild), { recursive: true });
-				await Bun.write(outBuild, await Bun.file(OUT_PDF).arrayBuffer());
-			} catch {
-				/* build puede no existir */
-			}
 			const bytes = (await Bun.file(OUT_PDF).arrayBuffer()).byteLength;
 			console.log(`[carpeta:pdf] listo: ${OUT_PDF} (${(bytes / 1024).toFixed(1)} KB)`);
 		});

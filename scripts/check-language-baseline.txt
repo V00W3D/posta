@@ -1556,3 +1556,9 @@ frontend/src/lib/features/messages/Inbox.svelte {markup}|etiqueta
 frontend/src/lib/features/messages/Inbox.svelte {markup}|foto
 frontend/src/lib/features/messages/Inbox.svelte {markup}|ultimo
 frontend/src/lib/features/messages/Inbox.svelte {markup}|solicitud
+backend/src/api/modules/admin/carpeta.ts|carpeta
+backend/src/api/modules/admin/carpeta.ts|Carpeta
+backend/src/api/index.ts|Carpeta
+frontend/src/lib/core/rutas.ts|Carpeta
+frontend/src/routes/carpeta/+page.svelte <script>|estado
+frontend/src/routes/carpeta/+page.svelte {markup}|estado

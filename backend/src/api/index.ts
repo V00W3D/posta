@@ -160,6 +160,7 @@ import { ListQueueContract, listQueue } from './modules/admin/moderation.ts';
 import { ModerateActContract, moderateAct } from './modules/admin/moderation.ts';
 import { LiftSuspensionContract, liftSuspension } from './modules/admin/moderation.ts';
 import { ListAuditContract, listAudit } from './modules/admin/moderation.ts';
+import { ReadCarpetaContract, readCarpeta } from './modules/admin/carpeta.ts';
 
 /** Every migrated endpoint: its contract (for docs) and its app (for mount). */
 export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
@@ -319,7 +320,8 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: ListQueueContract, app: listQueue },
 	{ contract: ModerateActContract, app: moderateAct },
 	{ contract: LiftSuspensionContract, app: liftSuspension },
-	{ contract: ListAuditContract, app: listAudit }
+	{ contract: ListAuditContract, app: listAudit },
+	{ contract: ReadCarpetaContract, app: readCarpeta }
 ];
 
 /** Mounts all api/* endpoints on the main app. Paths come from contracts. */

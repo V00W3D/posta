@@ -21,3 +21,6 @@ backups/
 
 # Referencia generada por TypeDoc (bun run docs:code la regenera; no se versiona)
 docs/api-code/
+
+# PDF privado de la carpeta TFI (lo sirve GET /admin/carpeta)
+privado/

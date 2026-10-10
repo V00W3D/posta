@@ -100,6 +100,7 @@ export const Rutas = {
 	ReactMessage: { method: 'POST' as const, path: (p: { id: string | number }) => `/mensajes/${enc(p.id)}/reaccion` },
 	ReactPost: { method: 'POST' as const, path: (p: { id: string | number }) => `/postas/${enc(p.id)}/reaccion` },
 	ReadBio: { method: 'GET' as const, path: () => `/cuenta/bio` },
+	ReadCarpeta: { method: 'GET' as const, path: () => `/admin/carpeta` },
 	ReadChat: { method: 'GET' as const, path: (p: { id: string | number }) => `/mensajes/directos/${enc(p.id)}` },
 	ReadMedia: { method: 'GET' as const, path: (p: { id: string | number }) => `/medios/${enc(p.id)}` },
 	ReadNames: { method: 'GET' as const, path: () => `/cuenta/nombres` },

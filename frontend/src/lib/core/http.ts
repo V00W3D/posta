@@ -331,5 +331,20 @@ export const http = {
 			throw err;
 		}
 		return (await res.json()) as T;
+	},
+	/** GET binario (p. ej. PDF `application/pdf`): misma base, cookie y 401 que el resto. */
+	getBlob: async (path: string): Promise<Blob> => {
+		let res: Response;
+		try {
+			res = await fetch(buildUrl(path), { method: 'GET', credentials: 'include' });
+		} catch {
+			throw apiError(caida('conectar con el servidor'), 0);
+		}
+		if (!res.ok) {
+			const err = await toApiError(res);
+			if (err.status === 401) expulsarSesion(path);
+			throw err;
+		}
+		return await res.blob();
 	}
 };
