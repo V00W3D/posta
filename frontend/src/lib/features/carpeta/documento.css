@@ -43,7 +43,7 @@
  * (.doc-pagina-cabecera/.doc-pagina-pie), verificable en el PDF. */
 @page {
 	size: A4;
-	margin: 24mm 16mm 20mm 16mm;
+	margin: 20mm 12mm 18mm 12mm;
 	@top-left {
 		content: none;
 		border: none;
@@ -66,7 +66,7 @@
 	}
 }
 @page portada {
-	margin: 20mm 16mm 20mm 16mm;
+	margin: 20mm 12mm 20mm 12mm;
 	@top-left {
 		content: none;
 		border: none;
@@ -90,7 +90,7 @@
 }
 @page apaisada {
 	size: A4 landscape;
-	margin: 20mm 16mm 20mm 16mm;
+	margin: 20mm 12mm 20mm 12mm;
 	@top-left {
 		content: none;
 		border: none;
@@ -343,11 +343,17 @@
 .doc-carpeta td {
 	font-size: 9.5pt;
 	text-align: left;
-	padding: 4pt 8pt;
+	padding: 4pt 6pt;
 	border-bottom: 0.5pt solid var(--doc-filete);
 	vertical-align: top;
-	overflow-wrap: anywhere;
-	word-break: break-word;
+	overflow-wrap: break-word;
+	hyphens: auto;
+}
+/* Tablas densas (5+ columnas): letra menor para que no se corten palabras. */
+.doc-carpeta table.doc-densa th,
+.doc-carpeta table.doc-densa td {
+	font-size: 8.5pt;
+	padding: 3pt 5pt;
 }
 .doc-carpeta td:last-child,
 .doc-carpeta th:last-child {

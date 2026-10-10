@@ -15,7 +15,7 @@ export type PagedPreviewer = {
  *  DOM inyectado por hoja. El test compara size + márgenes (no-frágil). */
 /** Símbolo exportado `AT_PAGE_CARPETA`. */
 export const AT_PAGE_CARPETA =
-	'@page{size:A4;margin:25mm 20mm 25mm 30mm;@top-left{content:none;border:none}@top-center{content:none;border:none}@top-right{content:none;border:none}@bottom-left{content:none;border:none}@bottom-right{content:none;border:none}} @page portada{margin:20mm 16mm 20mm 16mm;@top-left{content:none;border:none}@top-center{content:none;border:none}@top-right{content:none;border:none}@bottom-left{content:none;border:none}@bottom-right{content:none;border:none}} .doc-portada{page:portada;break-after:page} .doc-seccion{break-before:page} .doc-indice{break-after:page} h2{string-set:titulo-corriente content()}';
+	'@page{size:A4;margin:20mm 12mm 18mm 12mm;@top-left{content:none;border:none}@top-center{content:none;border:none}@top-right{content:none;border:none}@bottom-left{content:none;border:none}@bottom-right{content:none;border:none}} @page portada{margin:20mm 12mm 20mm 12mm;@top-left{content:none;border:none}@top-center{content:none;border:none}@top-right{content:none;border:none}@bottom-left{content:none;border:none}@bottom-right{content:none;border:none}} .doc-portada{page:portada;break-after:page} .doc-seccion{break-before:page} .doc-indice{break-after:page} h2{string-set:titulo-corriente content()}';
 
 /** Importa Paged.js diferido (solo se usa en /carpeta). */
 // Propósito: aislar import sin tipos; falla si pagedjs no está instalado.
