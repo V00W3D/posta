@@ -124,11 +124,11 @@ const DIR_MMD = dirname(fileURLToPath(import.meta.url));
 const SRC_MMD = join(DIR_MMD, '..', 'src/lib/features/carpeta/diagramas');
 const OUT_MMD = join(DIR_MMD, '..', 'src/lib/assets/carpeta/diagramas');
 
-const THEME_MMD = `%%{init:{'theme':'base','themeVariables':{'primaryColor':'#f5f1ea','primaryTextColor':'#17171a','primaryBorderColor':'#17171a','lineColor':'#17171a','textColor':'#17171a','tertiaryColor':'#ffffff'}}}%%\n`;
+const THEME_MMD = `%%{init:{'theme':'base','themeVariables':{'primaryColor':'#f5f1ea','primaryTextColor':'#17171a','primaryBorderColor':'#17171a','lineColor':'#17171a','textColor':'#17171a','tertiaryColor':'#ffffff','fontFamily':'Figtree, system-ui, sans-serif','fontSize':'15px'}}}%%\n`;
 
 const cmdMmd = async (): Promise<void> => {
-	const nombre = process.argv[2];
-	if (!nombre) throw new Error('uso: render-mmd.ts <nombre>');
+	const nombre = Bun.argv[3] ?? process.argv[2];
+	if (!nombre || nombre === 'mmd') throw new Error('uso: carpeta.ts mmd <nombre>');
 	const src = readFileSync(join(SRC_MMD, `${nombre}.mmd`), 'utf8');
 	await conPagina(9347, async ({ send, expr }) => {
 		await send('Page.navigate', { url: 'about:blank' });

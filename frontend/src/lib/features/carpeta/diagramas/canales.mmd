@@ -1,0 +1,18 @@
+graph TB
+    Posta([Posta])
+    Global[Global<br/>Me sumo · Voy · Recomendar]
+    Mercado[Mercado<br/>Me interesa · Ofrecer · Pedir turno]
+    Eventos[Eventos<br/>Voy · Me sumo · Difundir]
+    Ayuda[Ayuda<br/>Puedo ayudar · Lo vi · Lo tengo]
+    Alertas[Alertas<br/>Confirmar · Ya pasó · Difundir]
+    Sistema[Sistema<br/>Difundir]
+    Posta --> Global
+    Posta --> Mercado
+    Posta --> Eventos
+    Posta --> Ayuda
+    Posta --> Alertas
+    Posta --> Sistema
+    classDef raiz fill:#17171a,stroke:#17171a,color:#ffffff,stroke-width:1pt
+    classDef canal fill:#ffffff,stroke:#17171a,stroke-width:1pt
+    class Posta raiz
+    class Global,Mercado,Eventos,Ayuda,Alertas,Sistema canal

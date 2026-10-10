@@ -19,6 +19,12 @@ export const SECCION_INTRODUCCION: Seccion = {
 				'El trabajo se justifica porque el problema es real y porque su resolución ejercita de forma integrada los saberes de la carrera: modelado relacional de un grafo social, diseño de una API con contratos, autenticación y seguridad de sesiones, tiempo real, privacidad, moderación y un cliente web. Además obliga a tomar decisiones de producto verificables: feed cronológico sin ranking de recomendación, adhesiones con verbos propios de cada canal en lugar de una reacción genérica y audiencia declarada de forma explícita en cada publicación.'
 		},
 		{
+			tipo: 'figura',
+			id: 'fig-panorama',
+			svg: 'contexto',
+			leyenda: 'Panorama del sistema: quiénes participan y qué contiene Posta.'
+		},
+		{
 			tipo: 'subtitulo',
 			texto: 'Objetivo general'
 		},
@@ -43,6 +49,23 @@ export const SECCION_INTRODUCCION: Seccion = {
 				'OE-07: Entregar un cliente web como SPA estática preparada para empaquetado (previsto, sin código de empaquetado en el repo), con estados de carga, error y vacío.',
 				'OE-08: Sostener verificación automatizada (tests, tipos y lint) en verde sobre cada cambio.'
 			]
+		},
+		{
+			tipo: 'parrafo',
+			texto:
+				'Dos decisiones distinguen a Posta de una red social genérica y por eso se ilustran aquí: los seis canales con verbos de adhesión propios en lugar de una reacción única (OE-02 y OE-04), y el catálogo real de reacciones de emoji que usa el selector de la aplicación (OE-04).'
+		},
+		{
+			tipo: 'figura',
+			id: 'fig-canales',
+			svg: 'canales',
+			leyenda: 'Los seis canales y sus verbos de adhesión: sin reacción genérica.'
+		},
+		{
+			tipo: 'figura',
+			id: 'fig-reacciones',
+			svg: 'reacciones',
+			leyenda: 'Muestra de 48 reacciones del catálogo real (1659 emojis, grupos 0 a 9 de emojibase-data).'
 		}
 	]
 };

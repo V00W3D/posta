@@ -45,7 +45,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			{@const half = Math.ceil(bloque.rows.length / 2)}
 			{@const halves = twin ? [bloque.rows.slice(0, half), bloque.rows.slice(half)] : [bloque.rows]}
 			<div class="doc-tabla" id={bloque.id} class:doc-apaisada={wide} class:doc-columnas={twin}>
-				<p class="doc-tabla-leyenda">Tabla {numTabla(bloque.id)} — {bloque.leyenda}</p>
+				<p class="doc-tabla-leyenda">Tabla {numTabla(bloque.id)} — {bloque.leyenda} <span class="doc-fuente">Fuente: {bloque.fuente ?? 'elaboración propia'}</span></p>
 				{#each halves as halfRows, mi (mi)}<table lang="es" class:doc-densa={bloque.cabeza.length >= 5}>
 				{#if bloque.cabeza.length}<colgroup
 						>{#each bloque.cabeza as _, j (j)}<col />{/each}</colgroup
@@ -77,8 +77,8 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		{:else if bloque.tipo === 'figura'}<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
 				{@html FIGURAS[bloque.svg] ?? ''}
 				<figcaption id="cap-{bloque.id}">
-					Figura {numFigura(bloque.id)} — {bloque.leyenda}{#if bloque.fuente}
-						<span class="doc-fuente">Fuente: {bloque.fuente}</span>{/if}
+					Figura {numFigura(bloque.id)} — {bloque.leyenda}
+						<span class="doc-fuente">Fuente: {bloque.fuente ?? 'elaboración propia'}</span>
 				</figcaption>
 			</figure>
 		{:else if bloque.tipo === 'captura'}<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
@@ -92,8 +92,8 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 					style="width:100%;height:auto;border:1px solid var(--doc-filete);display:block"
 				/>
 				<figcaption id="cap-{bloque.id}">
-					Figura {numFigura(bloque.id)} — {bloque.leyenda}{#if bloque.fuente}
-						<span class="doc-fuente">Fuente: {bloque.fuente}</span>{/if}
+					Figura {numFigura(bloque.id)} — {bloque.leyenda}
+						<span class="doc-fuente">Fuente: {bloque.fuente ?? 'captura de la aplicación'}</span>
 				</figcaption>
 			</figure>
 		{:else if bloque.tipo === 'tarjetas'}

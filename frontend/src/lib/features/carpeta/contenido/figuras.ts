@@ -1,7 +1,7 @@
 /* TYPE: Declarative/Data
  * ROLE: Re-export de SVGs generados por pipeline carpeta:diagramas.
  * RESPONSIBILITY: Expone FIGURAS desde assets generados, sin SVG manual.
- * DEFINES: FIGURAS (13 diagramas Mermaid + D2).
+ * DEFINES: FIGURAS (16 piezas: 15 diagramas Mermaid + tira de emojis del catalogo real).
  */
 import contexto from '$lib/assets/carpeta/diagramas/contexto.svg?raw';
 import contenedores from '$lib/assets/carpeta/diagramas/contenedores.svg?raw';
@@ -17,6 +17,8 @@ import derIdentidad from '$lib/assets/carpeta/diagramas/der-identidad.svg?raw';
 import derContenido from '$lib/assets/carpeta/diagramas/der-contenido.svg?raw';
 import gantt from '$lib/assets/carpeta/diagramas/gantt.svg?raw';
 import pipeline from '$lib/assets/carpeta/diagramas/pipeline.svg?raw';
+import canales from '$lib/assets/carpeta/diagramas/canales.svg?raw';
+import reacciones from '$lib/assets/carpeta/diagramas/reacciones.svg?raw';
 
 /** Símbolo exportado `FIGURAS`. */
 export const FIGURAS: Record<string, string> = {
@@ -34,6 +36,8 @@ export const FIGURAS: Record<string, string> = {
 	'der-contenido': derContenido,
 	gantt,
 	pipeline,
+	canales,
+	reacciones,
 };
 
 /**
