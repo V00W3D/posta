@@ -516,62 +516,61 @@
 	width: auto;
 	display: block;
 }
-.doc-carpeta .doc-indice ol {
-	list-style: none;
-	padding: 0;
-	margin: 0;
+.doc-carpeta .doc-indice-tabla {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 8.5pt;
+	line-height: 1.35;
 }
-.doc-carpeta .doc-indice ol ol {
-	margin-left: 16pt;
-	margin-top: 4pt;
+.doc-carpeta .doc-indice-tabla th,
+.doc-carpeta .doc-indice-tabla td {
+	padding: 1.5pt 4pt;
+	text-align: left;
+	vertical-align: top;
 }
-.doc-carpeta .doc-indice a {
-	display: flex;
-	align-items: baseline;
-	gap: 8pt;
+.doc-carpeta .doc-indice-tabla thead th {
+	font-size: 8.5pt;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	border-bottom: 1pt solid var(--doc-tinta);
+}
+.doc-carpeta .doc-indice-tabla thead tr:first-child th {
+	font-size: 10pt;
+	border-bottom: none;
+	padding-bottom: 0;
+}
+.doc-carpeta .doc-indice-tabla thead tr:first-child th:last-child {
+	border-left: 0.5pt solid var(--doc-filete);
+}
+.doc-carpeta .doc-indice-tabla tbody tr {
+	break-inside: avoid;
+}
+.doc-carpeta .doc-indice-tabla tbody td {
+	border-bottom: 0.25pt dotted var(--doc-filete);
+}
+.doc-carpeta .doc-indice-tabla a {
 	color: var(--doc-tinta);
 	text-decoration: none;
-	font-size: 11.5pt;
+}
+.doc-carpeta .doc-indice-tabla td.sub {
+	padding-left: 12pt;
+}
+.doc-carpeta .doc-indice-num {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	color: var(--doc-tinta-2);
+}
+.doc-carpeta .doc-indice-pag {
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	white-space: nowrap;
+}
+.doc-carpeta .doc-indice-tabla tbody td:nth-child(4) {
+	border-left: 0.5pt solid var(--doc-filete);
 }
 .doc-carpeta .doc-indice .doc-pag-num {
-	font-size: 11.5pt;
 	color: var(--doc-tinta-2);
 	font-variant-numeric: tabular-nums;
-	flex-shrink: 0;
-}
-.doc-carpeta .doc-indice-secciones > li > a .doc-indice-titulo {
-	font-weight: 600;
-}
-.doc-carpeta .doc-indice-secciones > li > a {
-	font-size: 10.5pt;
-}
-.doc-carpeta .doc-indice-secciones > li > a .doc-pag-num {
-	font-size: 10.5pt;
-}
-.doc-carpeta .doc-indice-secciones ol a {
-	font-size: 9.5pt;
-}
-.doc-carpeta .doc-indice-secciones ol .doc-pag-num {
-	font-size: 9.5pt;
-}
-.doc-carpeta .doc-listas h3 {
-	font-size: 10.5pt;
-	text-transform: uppercase;
-	letter-spacing: 1.5pt;
-	margin: 14pt 0 5pt;
-}
-.doc-carpeta .doc-indice .doc-puntos {
-	flex: 1;
-	border-bottom: 1.5pt dotted var(--doc-filete);
-	transform: translateY(-3pt);
-}
-.doc-carpeta .doc-listas li {
-	font-size: 9.5pt;
-	line-height: 1.45;
-	margin-bottom: 4pt;
-}
-.doc-carpeta .doc-listas li .doc-pag-num {
-	font-size: 9.5pt;
 }
 
 /* Barra no-print y aviso. */

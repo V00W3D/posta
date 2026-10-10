@@ -52,11 +52,24 @@ export const SECCION_ESTADO: Seccion = {
 			tipo: 'subtitulo',
 			texto: 'Tabla comparativa'
 		},
-		{
-			tipo: 'parrafo',
-			texto:
-				'Criterios: estructura (publicación con campos definidos por tipo vs. texto libre), estado (se sabe si la publicación sigue vigente y se cierra de forma explícita), relaciones (más que seguir o no seguir: cercanos, vínculos bilaterales y audiencia por nivel), feed (orden cronológico declarado, sin ranking de recomendación) y confianza (señal derivada de conversaciones o tratos para evaluar a otra persona). La valoración es cualitativa y del autor, a partir de la documentación pública consultada; «—» indica que no se verificó.'
-		},
+			{
+				tipo: 'tabla',
+				id: 'criterios-comparativa',
+				cabeza: ['Criterio', 'Definición'],
+				leyenda: 'Criterios de la comparativa de soluciones.',
+				rows: [
+					['Estructura', 'publicación con campos definidos por tipo vs. texto libre'],
+					['Estado', 'se sabe si la publicación sigue vigente y se cierra de forma explícita'],
+					['Relaciones', 'más que seguir o no seguir: cercanos, vínculos bilaterales y audiencia por nivel'],
+					['Feed', 'orden cronológico declarado, sin ranking de recomendación'],
+					['Confianza', 'señal derivada de conversaciones o tratos para evaluar a otra persona']
+				]
+			},
+			{
+				tipo: 'parrafo',
+				texto:
+					'La valoración es cualitativa y del autor, a partir de la documentación pública consultada; «—» indica que no se verificó.'
+			},
 		{
 			tipo: 'tabla',
 			id: 'comparativa-soluciones',

@@ -25,6 +25,13 @@
 
 	let { icono, name, size = 20 }: Props = $props();
 
+	// Propósito: dimensionar un logo vendored (raw) inyectando el <svg
+	// en el script, donde el parser de Svelte no confunde el '<' con etiqueta.
+	const svgDimensionado = (svg: string, side: number): string => {
+		const apertura = '<svg';
+		const sizedOpen = '<svg width="' + String(side) + '" height="' + String(side) + '"';
+		return svg.replace(apertura, sizedOpen);
+	};
 	const TINTA = new Set(['000000']);
 	const CHIP_OSCURO = new Set(['00FF74', 'FFD21E', '24C8D8', '7EBC6F']);
 
@@ -51,6 +58,8 @@
 			<path d={icono.path} />
 		</svg>
 	</span>
+{:else if icono.tipo === 'raw'}
+	<span class="logo-raw" style="width: {size}px; height: {size}px">{@html svgDimensionado(icono.svg, size)}</span>
 {:else}
 	<code class="distintivo" style="font-size: {Math.max(12, size * 0.6)}px">{icono.texto}</code>
 {/if}
@@ -67,6 +76,13 @@
 		display: inline-flex;
 		background: var(--doc-tinta, var(--color-ink-900));
 		padding: 3px;
+	}
+	.logo-raw {
+		display: inline-flex;
+		flex: none;
+	}
+	.logo-raw :global(svg) {
+		display: block;
 	}
 	/* Dentro de .doc-carpeta los logos usan --doc-*; fuera conserva tema. */
 	:global(.doc-carpeta) .distintivo {

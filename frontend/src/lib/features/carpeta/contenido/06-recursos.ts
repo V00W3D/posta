@@ -9,12 +9,18 @@ export const SECCION_RECURSOS: Seccion = {
 	numero: '6',
 	title: 'Recursos Necesarios',
 	bloques: [
-		{
-			tipo: 'lista',
-			items: [
-				'Humanos: autor (diseño, backend, frontend, documentación y verificación) con revisiones registradas. Se declara el uso de un asistente de IA para codificación, siempre bajo dirección y verificación del autor.',
-				'Materiales: PC de desarrollo con base de datos local.',
-				'Software: todo el stack es abierto y sin costo de licencias (ver Anexo E). Costo declarado: cero, porque no se contrató ni licenció nada.'
+				{
+			tipo: 'tabla',
+			id: 'recursos-tipos',
+			cabeza: ['Recurso', 'Detalle'],
+			leyenda: 'Recursos humanos, materiales y de software.',
+			rows: [
+				['Humanos',
+				'autor (diseño, backend, frontend, documentación y verificación) con revisiones registradas. Se declara el uso de un asistente de IA para codificación, siempre bajo dirección y verificación del autor.'],
+				['Materiales',
+				'PC de desarrollo con base de datos local.'],
+				['Software',
+				'todo el stack es abierto y sin costo de licencias (ver Anexo E). Costo declarado: cero, porque no se contrató ni licenció nada.'],
 			]
 		},
 		{

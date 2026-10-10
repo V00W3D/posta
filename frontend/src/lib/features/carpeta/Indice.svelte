@@ -1,7 +1,8 @@
 <!-- TYPE: Functional
-ROLE: Índice paginado con jerarquía y listas de figuras y tablas tituladas.
-RESPONSIBILITY: Listar secciones, figuras y tablas; los números de página los inyecta +page.svelte tras paginar.
-MAIN OPERATION: Renderizar entradas con puntos guía y span.doc-pag-num vacío que el JS rellena.
+ROLE: Índice paginado en tabla de dos paneles (capítulos | figuras y tablas).
+RESPONSIBILITY: Listar secciones con subsecciones y piezas numeradas; los números
+de página los inyecta +page.svelte tras paginar (anchors + span.doc-pag-num).
+MAIN OPERATION: Emparejar lados por índice; tabla plana que Paged.js fragmenta por row.
 -->
 <script lang="ts">
 	import type { Seccion } from '$lib/features/carpeta/contenido/tipos';
@@ -11,58 +12,80 @@ MAIN OPERATION: Renderizar entradas con puntos guía y span.doc-pag-num vacío q
 	};
 	let { secciones }: Props = $props();
 	const nums = $derived(mapaNumeracion());
-	const figs = $derived([...nums.figuras.entries()]);
-	const tabs = $derived([...nums.tablas.entries()]);
+	type RowLeft = { id: string; text: string; sub: boolean };
+	type RowRight = { id: string; text: string } | null;
+	const left: RowLeft[] = $derived(
+		secciones.flatMap((s) => [
+			{ id: s.id, text: `${s.numero}. ${s.title}`, sub: false },
+			...(s.subsecciones ?? []).map((sub) => ({
+				id: sub.id,
+				text: `${sub.numero} ${sub.title}`,
+				sub: true
+			}))
+		])
+	);
+	const right: RowRight[] = $derived([
+		...[...nums.figuras.entries()].map(([fid, fn]) => ({
+			id: fid,
+			text: `Figura ${fn} — ${captionOf(fid)}`
+		})),
+		...[...nums.tablas.entries()].map(([tid, tn]) => ({
+			id: tid,
+			text: `Tabla ${tn} — ${captionOf(tid)}`
+		}))
+	]);
+	const rowCount: number = $derived(Math.max(left.length, right.length));
 	// Propósito: navegación con numeración automática; falla si faltan ids.
 </script>
 
 <nav class="doc-indice" aria-label="Índice">
 	<h2>Índice</h2>
-	<ol class="doc-indice-secciones">
-		{#each secciones as s (s.id)}
-			<li>
-				<a href="#{s.id}"
-					><span class="doc-indice-titulo">{s.numero}. {s.title}</span><span class="doc-puntos"></span
-					><span class="doc-pag-num"></span></a
-				>
-				{#if s.subsecciones}
-					<ol>
-						{#each s.subsecciones as sub (sub.id)}
-							<li>
-								<a href="#{sub.id}"
-									><span>{sub.numero} {sub.title}</span><span class="doc-puntos"></span
-									><span class="doc-pag-num"></span></a
-								>
-							</li>
-						{/each}
-					</ol>
-				{/if}
-			</li>
-		{/each}
-	</ol>
-</nav>
-<nav class="doc-indice doc-listas" aria-label="Lista de figuras y tablas">
-	<h2>Lista de figuras y tablas</h2>
-	<h3>Figuras</h3>
-	<ol>
-		{#each figs as [fid, fn] (fid)}
-			<li>
-				<a href="#{fid}"
-					><span>Figura {fn} — {captionOf(fid)}</span><span class="doc-puntos"></span
-					><span class="doc-pag-num"></span></a
-				>
-			</li>
-		{/each}
-	</ol>
-	<h3>Tablas</h3>
-	<ol>
-		{#each tabs as [tid, tn] (tid)}
-			<li>
-				<a href="#{tid}"
-					><span>Tabla {tn} — {captionOf(tid)}</span><span class="doc-puntos"></span
-					><span class="doc-pag-num"></span></a
-				>
-			</li>
-		{/each}
-	</ol>
+	<table class="doc-indice-tabla">
+		<thead>
+			<tr>
+				<th colspan="3" scope="colgroup">Capítulos</th>
+				<th colspan="3" scope="colgroup">Figuras y tablas</th>
+			</tr>
+			<tr>
+				<th scope="col">#</th>
+				<th scope="col">Capítulo</th>
+				<th scope="col">Pág.</th>
+				<th scope="col">#</th>
+				<th scope="col">Pieza</th>
+				<th scope="col">Pág.</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each Array(rowCount) as _, i (i)}
+				{@const a = left[i]}
+				{@const b = right[i]}
+				<tr>
+					{#if a}
+						<td class="doc-indice-num">{a.text.split(' ')[0]}</td>
+						<td class:sub={a.sub}
+							><a href="#{a.id}"
+								><span>{a.text.slice(a.text.indexOf(' ') + 1)}</span
+								></a
+							></td
+						>
+						<td class="doc-indice-pag"><span class="doc-pag-num"></span></td>
+					{:else}
+						<td></td><td></td><td></td>
+					{/if}
+					{#if b}
+						<td class="doc-indice-num">{b.text.split(' ')[0]} {b.text.split(' ')[1]}</td>
+						<td
+							><a href="#{b.id}"
+								><span>{b.text.slice(b.text.indexOf('—') + 2)}</span
+								></a
+							></td
+						>
+						<td class="doc-indice-pag"><span class="doc-pag-num"></span></td>
+					{:else}
+						<td></td><td></td><td></td>
+					{/if}
+				</tr>
+			{/each}
+		</tbody>
+	</table>
 </nav>

@@ -1,5 +1,5 @@
-// Tarjetas generadas por scripts/gen-tablero.ts desde src/lib/core/rutas.ts.
-// NO editar a mano: regenerar con bun scripts/gen-tablero.ts.
+// Tarjetas generadas por scripts/carpeta.ts tablero desde src/lib/core/rutas.ts.
+// NO editar a mano: regenerar con bun scripts/carpeta.ts tablero.
 // Revisión: 2026-10-10 — 159 endpoints = 159 HDB + 159 HDF.
 
 /** Símbolo exportado `HD_ROWS`. */

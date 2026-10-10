@@ -113,25 +113,49 @@ export const SECCION_DESCRIPCION: Seccion = {
 			title: 'Actores y casos de uso',
 			bloques: [
 				{
-					tipo: 'parrafo',
-					texto:
-						'Actores: visitante (lectura pública de lo que su audiencia permite), persona registrada (publica, reacciona, comenta, sigue, conversa y administra su privacidad), cuenta de empresa (lo anterior más una tienda con datos de negocio), integrante de grupo con rol de propietario, administrador o miembro, administrador de la plataforma (modera reportes, suspende, cambia roles y consulta la auditoría) y Laya, un servicio local de clasificación que actúa sobre publicaciones y conversaciones sin intervenir en ellas.'
+					tipo: 'tabla',
+					id: 'actores',
+					cabeza: ['Actor', 'Rol'],
+					leyenda: 'Actores del sistema y su rol.',
+					rows: [
+						['Visitante', 'lectura pública de lo que su audiencia permite'],
+						['Persona registrada', 'publica, reacciona, comenta, sigue, conversa y administra su privacidad'],
+						['Cuenta de empresa', 'lo anterior más una tienda con datos de negocio'],
+						['Integrante de grupo', 'rol de propietario, administrador o miembro'],
+						['Administrador de la plataforma', 'modera reportes, suspende, cambia roles y consulta la auditoría'],
+						['Laya', 'servicio local de clasificación sobre publicaciones y conversaciones, sin intervenir en ellas']
+					]
 				},
-				{
-					tipo: 'lista',
-					items: [
-						'CU-01 Registrarse, verificar la cuenta e iniciar sesión (con segundo factor si está activo).',
-						'CU-02 Publicar una posta en un canal, con la audiencia elegida.',
-						'CU-03 Recorrer el feed, buscar y filtrar.',
-						'CU-04 Reaccionar, adherir con el verbo del canal, guardar y votar en una encuesta.',
-						'CU-05 Comentar en hilos y reaccionar a comentarios.',
-						'CU-06 Resolver, editar o dar de baja una posta propia.',
-						'CU-07 Seguir a una persona, marcarla como cercana, pedir un vínculo bilateral, bloquearla o silenciarla.',
-						'CU-08 Escribir un mensaje directo, aceptar o rechazar una solicitud de conversación.',
-						'CU-09 Crear un grupo, invitar, solicitar el ingreso, cambiar roles y traspasar la propiedad.',
-						'CU-10 Reportar una posta, un perfil, un grupo o un mensaje.',
-						'CU-11 Moderar: resolver reportes, suspender cuentas y consultar la auditoría.',
-						'CU-12 Gestionar la cuenta: privacidad, sesiones, exportación de datos y baja.'
+								{
+					tipo: 'tabla',
+					id: 'casos-uso',
+					cabeza: ['Caso', 'Descripción'],
+					leyenda: 'Casos de uso del sistema.',
+					rows: [
+						['CU-01',
+						'Registrarse, verificar la cuenta e iniciar sesión (con segundo factor si está activo).'],
+						['CU-02',
+						'Publicar una posta en un canal, con la audiencia elegida.'],
+						['CU-03',
+						'Recorrer el feed, buscar y filtrar.'],
+						['CU-04',
+						'Reaccionar, adherir con el verbo del canal, guardar y votar en una encuesta.'],
+						['CU-05',
+						'Comentar en hilos y reaccionar a comentarios.'],
+						['CU-06',
+						'Resolver, editar o dar de baja una posta propia.'],
+						['CU-07',
+						'Seguir a una persona, marcarla como cercana, pedir un vínculo bilateral, bloquearla o silenciarla.'],
+						['CU-08',
+						'Escribir un mensaje directo, aceptar o rechazar una solicitud de conversación.'],
+						['CU-09',
+						'Crear un grupo, invitar, solicitar el ingreso, cambiar roles y traspasar la propiedad.'],
+						['CU-10',
+						'Reportar una posta, un perfil, un grupo o un mensaje.'],
+						['CU-11',
+						'Moderar: resolver reportes, suspender cuentas y consultar la auditoría.'],
+						['CU-12',
+						'Gestionar la cuenta: privacidad, sesiones, exportación de datos y baja.'],
 					]
 				},
 				{
@@ -182,16 +206,26 @@ export const SECCION_DESCRIPCION: Seccion = {
 			numero: '4.5',
 			title: 'Reglas de negocio',
 			bloques: [
-				{
-					tipo: 'lista',
-					items: [
-						'RN-01 Cuentas y acceso: el registro valida identidad; la sesión es por dispositivo con rotación y detección de robo; el segundo factor es opcional; existen roles Admin y Usuario.',
-						'RN-02 Publicaciones: seis canales fijos; mercado y eventos exigen renglones obligatorios de plantilla; la audiencia se elige por nivel; el feed es cronológico, sin ranking de recomendación.',
-						'RN-03 Zona: el lugar del canal mercado es declarado (país y provincia), sin GPS ni IP.',
-						'RN-04 Red: el seguimiento puede requerir solicitud; el vínculo bilateral exige aceptación mutua; el bloqueo y el silencio cortan la visibilidad; el mensaje directo exige solicitud previa.',
-						'RN-05 Grupos: roles propietario, administrador y miembro; ingreso por invitación o solicitud; la propiedad se traspasa.',
-						'RN-06 Moderación: motivos de reporte cerrados; cola de moderación con descarte, ocultamiento, advertencia, suspensión y baja; auditoría de solo inserción.',
-						'RN-07 Datos: borrado lógico con restauración; exportación de la copia de datos; baja de cuenta reversible.'
+								{
+					tipo: 'tabla',
+					id: 'reglas-negocio',
+					cabeza: ['Regla', 'Descripción'],
+					leyenda: 'Reglas de negocio.',
+					rows: [
+						['RN-01 Cuentas y acceso',
+						'el registro valida identidad; la sesión es por dispositivo con rotación y detección de robo; el segundo factor es opcional; existen roles Admin y Usuario.'],
+						['RN-02 Publicaciones',
+						'seis canales fijos; mercado y eventos exigen renglones obligatorios de plantilla; la audiencia se elige por nivel; el feed es cronológico, sin ranking de recomendación.'],
+						['RN-03 Zona',
+						'el lugar del canal mercado es declarado (país y provincia), sin GPS ni IP.'],
+						['RN-04 Red',
+						'el seguimiento puede requerir solicitud; el vínculo bilateral exige aceptación mutua; el bloqueo y el silencio cortan la visibilidad; el mensaje directo exige solicitud previa.'],
+						['RN-05 Grupos',
+						'roles propietario, administrador y miembro; ingreso por invitación o solicitud; la propiedad se traspasa.'],
+						['RN-06 Moderación',
+						'motivos de reporte cerrados; cola de moderación con descarte, ocultamiento, advertencia, suspensión y baja; auditoría de solo inserción.'],
+						['RN-07 Datos',
+						'borrado lógico con restauración; exportación de la copia de datos; baja de cuenta reversible.'],
 					]
 				}
 			]
@@ -233,14 +267,22 @@ export const SECCION_DESCRIPCION: Seccion = {
 					texto:
 						'Alcance: API REST completa para el ciclo de vida de la posta (alta, detalle, edición, resolución y baja), la red social (seguimiento, cercanos, vínculos, bloqueo y silencio), la conversación (comentarios, mensajes directos y grupos), las notificaciones con canal de eventos en tiempo real, la moderación y la administración; cliente web como SPA estática con panel admin en /admin; verificación de email y teléfono con código, recupero de clave, segundo factor TOTP, exportación de datos y baja con restauración. El feed se ordena por fecha de creación y no usa ranking de recomendación. Laya depende de un servicio de modelo local configurable. Limitaciones explícitas: sin agente de IA por voz o imagen, sin borradores con endpoint, sin federación con otras redes, sin empaquetado instalable y listados paginados con un máximo de 50 resultados por página.'
 				},
-				{
-					tipo: 'lista',
-					items: [
-						'SUP-01: PostgreSQL disponible en el entorno de ejecución, con extensiones de búsqueda en español.',
-						'SUP-02: desarrollo individual; el tablero Kanban y las estimaciones asumen un solo autor.',
-						'SUP-03: Laya requiere un servicio de modelo local configurable y en marcha.',
-						'SUP-04: costo cero de licencias; todo el stack es open source.',
-						'SUP-05: el empaquetado instalable y la publicación quedan como trabajo futuro declarado.'
+								{
+					tipo: 'tabla',
+					id: 'supuestos',
+					cabeza: ['Supuesto', 'Detalle'],
+					leyenda: 'Supuestos del proyecto.',
+					rows: [
+						['SUP-01',
+						'PostgreSQL disponible en el entorno de ejecución, con extensiones de búsqueda en español.'],
+						['SUP-02',
+						'desarrollo individual; el tablero Kanban y las estimaciones asumen un solo autor.'],
+						['SUP-03',
+						'Laya requiere un servicio de modelo local configurable y en marcha.'],
+						['SUP-04',
+						'costo cero de licencias; todo el stack es open source.'],
+						['SUP-05',
+						'el empaquetado instalable y la publicación quedan como trabajo futuro declarado.'],
 					]
 				}
 			]
@@ -321,7 +363,19 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El backend se organiza por módulos con una sola dirección de dependencias: rutas (qué expone cada endpoint: método, ruta y acceso), controladores, servicios (la lógica de cada operación) y base de datos vía esquema tipado. La validación es común y los endpoints no contienen ceremonia.'
+						'El backend se organiza por módulos con una sola dirección de dependencias. La validación es común y los endpoints no contienen ceremonia.'
+				},
+				{
+					tipo: 'tabla',
+					id: 'capas-backend',
+					cabeza: ['Capa', 'Responsabilidad'],
+					leyenda: 'Capas del backend y su responsabilidad.',
+					rows: [
+						['Rutas', 'qué expone cada endpoint: método, ruta y acceso'],
+						['Controladores', 'adaptan el pedido HTTP al servicio'],
+						['Servicios', 'la lógica de cada operación'],
+						['Base de datos', 'persistencia vía esquema tipado']
+					]
 				},
 				{
 					tipo: 'figura',

@@ -141,7 +141,16 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Qué se prueba: reglas puras del backend, entre ellas el predicado de visibilidad que decide qué ve cada audiencia. Qué no: flujos con base real (requieren PostgreSQL en marcha) ni capturas automatizadas; las de la subsección 9.6 se toman a mano sobre el entorno real. Los datos de la carpeta se verifican por otro camino: la numeración falla si una referencia apunta a una tabla o figura inexistente, y carpeta:verificar construye el PDF y controla secciones, tamaño A4, paridad entre pantalla y PDF, y encabezado y pie.'
+						'Los datos de la carpeta se verifican por otro camino: la numeración falla si una referencia apunta a una tabla o figura inexistente, y carpeta:verificar construye el PDF y controla secciones, tamaño A4, paridad entre pantalla y PDF, y encabezado y pie.'
+				},
+				{
+					tipo: 'tabla',
+					id: 'alcance-pruebas',
+					cabeza: ['Alcance', 'Detalle'],
+					leyenda: 'Qué cubren las pruebas y qué queda fuera.',					rows: [
+						['Qué se prueba', 'reglas puras del backend, entre ellas el predicado de visibilidad que decide qué ve cada audiencia'],
+						['Qué no', 'flujos con base real (requieren PostgreSQL en marcha) ni capturas automatizadas; las de la subsección 9.6 se toman a mano sobre el entorno real']
+					]
 				},
 				{
 					tipo: 'figura',

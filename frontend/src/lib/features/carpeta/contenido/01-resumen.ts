@@ -26,17 +26,46 @@ export const SECCION_RESUMEN: Seccion = {
 				'Se implementó una API REST con sesión en cookie HttpOnly única (tabla única de tokens, sin token en el cuerpo ni endpoint de refresco), un canal WebSocket de eventos y un cliente web como SPA estática, sobre un modelo de datos de 40 tablas con borrado lógico y rotación de sesiones con detección de robo. El feed se ordena por fecha, de lo más nuevo a lo más viejo, sin ranking de recomendación.'
 		},
 		{
-			tipo: 'lista',
-			items: [
-				`Alcance real: ${METRICAS.endpoints} endpoints en cuentas, publicaciones, red social, mensajes, grupos, notificaciones, moderación y administración; seis canales fijos; visibilidad por audiencia con un único predicado.`,
-				`Medición al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests de frontend, ${METRICAS.testsBackend} de backend, pipeline de verificación en verde.`,
-				`Tecnologías en uso: ${TECNOLOGIAS_EN_USO.length} (ver Anexo E).`,
-				'Limitaciones: sin agente de IA por voz o imagen, sin empaquetado instalable y sin suite de tests en el frontend.'
+			tipo: 'tabla',
+			id: 'resumen-ficha',
+			cabeza: ['Aspecto', 'Detalle'],
+			leyenda: 'Ficha del proyecto: alcance, medición, tecnologías y limitaciones.',
+			rows: [
+				[
+					'Alcance real',
+					`${METRICAS.endpoints} endpoints en cuentas, publicaciones, red social, mensajes, grupos, notificaciones, moderación y administración; seis canales fijos; visibilidad por audiencia con un único predicado.`
+				],
+				[
+					`Medición al ${METRICAS.fechaMedicion}`,
+					`${METRICAS.testsFrontend} tests de frontend, ${METRICAS.testsBackend} de backend, pipeline de verificación en verde.`
+				],
+				['Tecnologías en uso', `${TECNOLOGIAS_EN_USO.length} (ver Anexo E).`],
+				[
+					'Limitaciones',
+					'sin agente de IA por voz o imagen, sin empaquetado instalable y sin suite de tests en el frontend.'
+				]
 			]
 		},
 		{
 			tipo: 'parrafo',
-			texto: `Palabras clave: red social, código abierto, privacidad por audiencia, moderación, sesión por cookie HttpOnly. Medición al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests frontend / ${METRICAS.testsBackend} backend, ${METRICAS.endpoints} endpoints, ${METRICAS.tablas} tablas, ${METRICAS.vistas} vistas, ${METRICAS.funcionesDb} funciones, ${METRICAS.triggersDb} triggers — pipeline en verde.`
+			texto:
+				'Palabras clave: red social, código abierto, privacidad por audiencia, moderación, sesión por cookie HttpOnly.'
+		},
+		{
+			tipo: 'tabla',
+			id: 'resumen-medicion',
+			cabeza: [`Medición al ${METRICAS.fechaMedicion}`, 'Valor'],
+			leyenda: 'Medición del sistema a la fecha de cierre.',
+			rows: [
+				['Tests de frontend', String(METRICAS.testsFrontend)],
+				['Tests de backend', String(METRICAS.testsBackend)],
+				['Endpoints', String(METRICAS.endpoints)],
+				['Tablas', String(METRICAS.tablas)],
+				['Vistas', String(METRICAS.vistas)],
+				['Funciones en base', String(METRICAS.funcionesDb)],
+				['Triggers en base', String(METRICAS.triggersDb)],
+				['Pipeline de verificación', 'en verde']
+			]
 		}
 	]
 };

@@ -37,17 +37,28 @@ export const SECCION_INTRODUCCION: Seccion = {
 			tipo: 'subtitulo',
 			texto: 'Objetivos específicos'
 		},
-		{
-			tipo: 'lista',
-			items: [
-				'OE-01: Ofrecer cuentas de persona y de empresa con sesión opaca en cookie HttpOnly con rotación y detección de robo, verificación por código, recupero de clave, segundo factor TOTP, gestión de sesiones, exportación de datos propios y baja con restauración (verificado en la sección 9).',
-				'OE-02: Permitir publicar con un creador de documentos por bloques en seis canales con plantillas obligatorias, con ciclo de vida (resolución, baja lógica y vencimiento) y un feed cronológico paginado con búsqueda y filtros (verificado en la sección 9).',
-				'OE-03: Modelar un grafo social —seguimiento con solicitudes, cercanos, vínculos bilaterales, bloqueo y silencio— y resolver la audiencia de publicaciones, perfiles y grupos con un único predicado de visibilidad.',
-				'OE-04: Habilitar la interacción con reacciones de emoji, adhesiones con verbos propios de cada canal, guardados, encuestas, comentarios con hilos y notificaciones agrupadas con entrega en tiempo real.',
-				'OE-05: Habilitar la conversación privada y colectiva con mensajes directos con solicitud y aceptación, y grupos con roles, invitaciones y solicitudes.',
-				'OE-06: Brindar confianza y moderación con reportes de motivos cerrados, cola de moderación con acciones y suspensión, auditoría de acciones administrativas y juicios de Laya sobre publicaciones y conversaciones.',
-				'OE-07: Entregar un cliente web como SPA estática preparada para empaquetado (previsto, sin código de empaquetado en el repo), con estados de carga, error y vacío.',
-				'OE-08: Sostener verificación automatizada (tests, tipos y lint) en verde sobre cada cambio.'
+				{
+			tipo: 'tabla',
+			id: 'objetivos',
+			cabeza: ['Objetivo', 'Descripción'],
+			leyenda: 'Objetivos específicos del proyecto.',
+			rows: [
+				['OE-01',
+				'Ofrecer cuentas de persona y de empresa con sesión opaca en cookie HttpOnly con rotación y detección de robo, verificación por código, recupero de clave, segundo factor TOTP, gestión de sesiones, exportación de datos propios y baja con restauración (verificado en la sección 9).'],
+				['OE-02',
+				'Permitir publicar con un creador de documentos por bloques en seis canales con plantillas obligatorias, con ciclo de vida (resolución, baja lógica y vencimiento) y un feed cronológico paginado con búsqueda y filtros (verificado en la sección 9).'],
+				['OE-03',
+				'Modelar un grafo social —seguimiento con solicitudes, cercanos, vínculos bilaterales, bloqueo y silencio— y resolver la audiencia de publicaciones, perfiles y grupos con un único predicado de visibilidad.'],
+				['OE-04',
+				'Habilitar la interacción con reacciones de emoji, adhesiones con verbos propios de cada canal, guardados, encuestas, comentarios con hilos y notificaciones agrupadas con entrega en tiempo real.'],
+				['OE-05',
+				'Habilitar la conversación privada y colectiva con mensajes directos con solicitud y aceptación, y grupos con roles, invitaciones y solicitudes.'],
+				['OE-06',
+				'Brindar confianza y moderación con reportes de motivos cerrados, cola de moderación con acciones y suspensión, auditoría de acciones administrativas y juicios de Laya sobre publicaciones y conversaciones.'],
+				['OE-07',
+				'Entregar un cliente web como SPA estática preparada para empaquetado (previsto, sin código de empaquetado en el repo), con estados de carga, error y vacío.'],
+				['OE-08',
+				'Sostener verificación automatizada (tests, tipos y lint) en verde sobre cada cambio.'],
 			]
 		},
 		{

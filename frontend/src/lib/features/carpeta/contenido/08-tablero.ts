@@ -62,11 +62,27 @@ export const SECCION_TABLERO: Seccion = {
 					texto:
 						'Proyecto individual: Kanban de flujo continuo, sin sprints. Tres columnas (Por hacer, En curso y Terminado) con límite de una tarjeta en curso. El tablero vivió en Obsidian durante todo el proyecto: cada tarjeta era una nota con su bitácora, y moverla de columna dejaba registro de la decisión.'
 				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'Hay tres tipos de tarjeta. HU: una por historia de usuario, con horas y puntos sumados de sus HD. HU-A: flujo del panel admin, sin costo propio porque cuelga de HU-11. HD: trabajo verificable, generada del registro real con bun scripts/gen-tablero.ts; cada endpoint da dos HD, HDB (backend) y HDF (grupo de componentes del frontend que lo consume). Los puntos TJ del póker (66, sección 7.3) son otra técnica con otro propósito —estimar— y no se subdividen a posteriori.'
-				},
+			{
+				tipo: 'parrafo',
+				texto:
+					'Hay tres tipos de tarjeta.'
+			},
+			{
+				tipo: 'tabla',
+				id: 'tipos-tarjeta',
+				cabeza: ['Tarjeta', 'Definición'],
+				leyenda: 'Tipos de tarjeta del tablero Kanban.',
+				rows: [
+					['HU', 'una por historia de usuario, con horas y puntos sumados de sus HD'],
+					['HU-A', 'flujo del panel admin, sin costo propio porque cuelga de HU-11'],
+					['HD', 'trabajo verificable, generada del registro real con bun scripts/carpeta.ts tablero; cada endpoint da dos HD, HDB (backend) y HDF (grupo de componentes del frontend que lo consume)']
+				]
+			},
+			{
+				tipo: 'parrafo',
+				texto:
+					'Los puntos TJ del póker (66, sección 7.3) son otra técnica con otro propósito —estimar— y no se subdividen a posteriori.'
+			},
 				{
 					tipo: 'parrafo',
 					texto:

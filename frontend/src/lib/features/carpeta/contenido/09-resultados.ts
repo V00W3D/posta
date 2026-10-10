@@ -67,14 +67,22 @@ export const SECCION_RESULTADOS: Seccion = {
 						]
 					]
 				},
-				{
-					tipo: 'lista',
-					items: [
-						'CA-01: cada objetivo cumplido tiene evidencia trazable en el Anexo B (contrato de API) o en el subsección 9.6 (capturas).',
-						'CA-02: el predicado único de visibilidad está cubierto por tests del backend.',
-						'CA-03: el pipeline de verificación está en verde a la fecha de medición.',
-						'CA-04: lo pendiente figura como pendiente (OE-07 parcial, sección 9.5); nada se declara terminado sin evidencia.',
-						'CA-05: el PDF se construye por pipeline y verifica secciones, tamaño A4, paridad pantalla/PDF y encabezado.'
+								{
+					tipo: 'tabla',
+					id: 'criterios-aceptacion',
+					cabeza: ['Criterio', 'Evidencia'],
+					leyenda: 'Criterios de aceptación y su evidencia.',
+					rows: [
+						['CA-01',
+						'cada objetivo cumplido tiene evidencia trazable en el Anexo B (contrato de API) o en el subsección 9.6 (capturas).'],
+						['CA-02',
+						'el predicado único de visibilidad está cubierto por tests del backend.'],
+						['CA-03',
+						'el pipeline de verificación está en verde a la fecha de medición.'],
+						['CA-04',
+						'lo pendiente figura como pendiente (OE-07 parcial, sección 9.5); nada se declara terminado sin evidencia.'],
+						['CA-05',
+						'el PDF se construye por pipeline y verifica secciones, tamaño A4, paridad pantalla/PDF y encabezado.'],
 					]
 				}
 			]

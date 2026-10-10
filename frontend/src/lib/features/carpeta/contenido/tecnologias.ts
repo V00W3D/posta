@@ -8,7 +8,9 @@
 
 import {
 	siBun,
+	siDrizzle,
 	siGit,
+	siHono,
 	siHuggingface,
 	siOpenstreetmap,
 	siPostgresql,
@@ -20,6 +22,7 @@ import {
 	siVite,
 } from 'simple-icons';
 import type { IconBrand } from './tipos';
+import { VALIBOT_SVG } from '../logos/valibot-icon';
 
 const svg = (brandIcon: { path: string; hex: string }): IconBrand => ({
 	tipo: 'svg',
@@ -51,7 +54,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		autor: 'Yusuke Wada',
 		licencia: 'MIT',
 		estado: 'en-uso',
-		icono: texto('hono'),
+		icono: svg(siHono),
 		url: 'https://hono.dev',
 		rol: 'Framework web del backend: rutas, validación con Valibot y respuestas.',
 		justificacion:
@@ -64,7 +67,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		autor: 'Drizzle Team',
 		licencia: 'Apache-2.0',
 		estado: 'en-uso',
-		icono: texto('drizzle'),
+		icono: svg(siDrizzle),
 		url: 'https://orm.drizzle.team',
 		rol: 'Acceso a PostgreSQL con esquema tipado en backend/src/schema.ts.',
 		justificacion:
@@ -77,7 +80,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		autor: 'Fabian Hiller',
 		licencia: 'Apache-2.0',
 		estado: 'en-uso',
-		icono: texto('valibot'),
+		icono: { tipo: 'raw', svg: VALIBOT_SVG },
 		url: 'https://valibot.dev',
 		rol: 'Validación de entradas en el backend (vía @hono/valibot-validator).',
 		justificacion:

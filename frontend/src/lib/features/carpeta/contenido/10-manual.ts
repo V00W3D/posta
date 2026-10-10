@@ -1,5 +1,5 @@
 // Manual de usuario — capítulo 10: guía paso a paso con el frente real.
-// Capturas a 1440 px en tema claro (bun scripts/manual-capturas.ts).
+// Capturas a 1440 px en tema claro (bun scripts/carpeta.ts capturas).
 
 import type { Seccion } from './tipos';
 
@@ -12,7 +12,7 @@ export const SECCION_MANUAL: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Guía paso a paso con el frente real: capturas a 1440 px en tema claro, con sesión de prueba (datos demo, nada personal). Procedimiento: bun scripts/manual-capturas.ts (CDP contra headless-shell).'
+						'Guía paso a paso con el frente real: capturas a 1440 px en tema claro, con sesión de prueba (datos demo, nada personal). Procedimiento: bun scripts/carpeta.ts capturas (CDP contra headless-shell).'
 				},
 				{ tipo: 'subtitulo', texto: 'MU-01 Crear cuenta' },
 				{

@@ -52,8 +52,13 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 		});
 		for (const a of Array.from(destino.querySelectorAll('.doc-indice a[href^="#"]'))) {
 			const id = (a.getAttribute('href') ?? '').slice(1);
-			const slot = a.querySelector('.doc-pag-num');
-			if (slot) slot.textContent = String(pageOf.get(id) ?? '');
+			const celda = a.closest('td');
+			const pag = celda?.nextElementSibling;
+			const slots = [
+				...Array.from(a.querySelectorAll('.doc-pag-num')),
+				...(pag ? Array.from(pag.querySelectorAll('.doc-pag-num')) : [])
+			];
+			for (const slot of slots) slot.textContent = String(pageOf.get(id) ?? '');
 		}
 	};
 	// Propósito: encabezado/pie como texto DOM real por hoja (extraíble por
