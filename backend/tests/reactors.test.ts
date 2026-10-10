@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { groupReactors } from '../src/api/modules/posts/reacciones.ts';
+import { groupReactors } from '../src/api/modules/posts/reactions.ts';
 
 // C2: la forma reactors (agrupar por emoji, ISO, orden cronológico) es una sola.
 describe('groupReactors', () => {

@@ -14,10 +14,10 @@ import { enforceOrigin, optionalUser, requireSession } from '../../middleware/au
 import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { canSee } from '../../visibility.ts';
-import { postDetailById } from './lectura.ts';
+import { postDetailById } from './reading.ts';
 import { postAuthorOf, requireVisiblePost, viewerOf, visible } from './base.ts';
-import { readMessage } from './encuentros.ts';
-import { touchPost } from './juicio.ts';
+import { readMessage } from './meetups.ts';
+import { touchPost } from './verdict.ts';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';

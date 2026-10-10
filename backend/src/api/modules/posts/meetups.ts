@@ -7,11 +7,11 @@ import { Contract } from '../../contract.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { groupKey, notify } from '../social/avisos.ts';
-import { blockedBetween } from '../social/bloqueos.ts';
-import { activePostById } from './lectura.ts';
-import { setMeetupRow } from './mensajes.ts';
-import { respond, unrespond } from './reacciones.ts';
+import { groupKey, notify } from '../social/notifications.ts';
+import { blockedBetween } from '../social/blocks.ts';
+import { activePostById } from './reading.ts';
+import { setMeetupRow } from './messages.ts';
+import { respond, unrespond } from './reactions.ts';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 

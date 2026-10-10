@@ -10,7 +10,7 @@ import { conversationState, conversations, links } from '../../../schema/social.
 import { Contract } from '../../contract.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { resolveUser } from './red.ts';
+import { resolveUser } from './network.ts';
 import { and, eq, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';

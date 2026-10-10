@@ -12,7 +12,7 @@ import { tokens, userAttributes, userNames, users } from '../../../schema/auth.t
 import { searchLong, consume, emit } from './tokens.ts';
 import { copyFiles, toZip } from './export-format.ts';
 import { nowMs } from '../../../time.ts';
-import { notify } from '../social/avisos.ts';
+import { notify } from '../social/notifications.ts';
 
 /** Símbolo exportado `DAY_SECS`. */
 export const DAY_SECS = 24 * 60 * 60;

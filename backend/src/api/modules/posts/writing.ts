@@ -22,7 +22,7 @@ import { fetchSettings } from '../auth/settings.ts';
 import { groupIdBySlug } from '../groups/group-crud.ts';
 import { canActAs } from '../groups/group-membership.ts';
 import { markMediaUsage, ownMediaId } from '../media/common.ts';
-import { activePostById, itemsOf, postDetailById, postJson } from './lectura.ts';
+import { activePostById, itemsOf, postDetailById, postJson } from './reading.ts';
 import { requireAuthorOrGroupRole } from './base.ts';
 import { normalizeStyle } from './base.ts';
 import { templateSchemaOf } from './base.ts';

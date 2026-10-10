@@ -13,7 +13,7 @@ import { inviteGroupMember } from './group-membership.ts';
 import { groupContext } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
-import { notify, groupKey } from '../social/avisos.ts';
+import { notify, groupKey } from '../social/notifications.ts';
 import { SlugParam } from '../../../contracts/index.ts';
 
 const InviteBody = v.object({ username: v.pipe(v.string(), v.minLength(1)) });
