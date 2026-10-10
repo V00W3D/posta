@@ -43,7 +43,7 @@
  * (.doc-pagina-cabecera/.doc-pagina-pie), verificable en el PDF. */
 @page {
 	size: A4;
-	margin: 20mm 12mm 18mm 12mm;
+	margin: 22mm 12mm 20mm 12mm;
 	@top-left {
 		content: none;
 		border: none;
@@ -385,6 +385,7 @@
 .doc-carpeta figure svg,
 .doc-carpeta figure img {
 	max-width: 100%;
+	max-height: 195mm;
 	height: auto;
 	margin-inline: auto;
 	display: block;

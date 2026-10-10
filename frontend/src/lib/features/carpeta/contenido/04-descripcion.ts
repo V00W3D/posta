@@ -101,14 +101,14 @@ export const SECCION_DESCRIPCION: Seccion = {
 					tipo: 'figura',
 					id: 'fig-casos-uso-cuenta',
 					svg: 'usecaseA',
-					leyenda: 'Casos de uso de cuenta, publicación y grupos.',
+					leyenda: 'Casos de uso de cuenta, publicación, resolución, privacidad, reacción y comentario.',
 					fuente: 'Elaboración propia.'
 				},
 				{
 					tipo: 'figura',
 					id: 'fig-casos-uso-busqueda',
 					svg: 'usecaseB',
-					leyenda: 'Casos de uso de red social, mensajería y moderación.',
+					leyenda: 'Casos de uso de feed, vínculos, mensajes, grupos, reportes y moderación.',
 					fuente: 'Elaboración propia.'
 				}
 			]
@@ -240,7 +240,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 							'Alta, lectura (lista + detalle), edición, resolución, baja',
 							'Cumple'
 						],
-						['Persistencia real', 'Base de datos con 33 tablas', 'Cumple'],
+						['Persistencia real', 'Base de datos con 40 tablas', 'Cumple'],
 						[
 							'Red social con interacción entre usuarios',
 							'Seguimiento, vínculos, comentarios, mensajes directos, grupos y notificaciones (Anexo B)',

@@ -1,6 +1,10 @@
-graph TD
-    A[Vendedora<br/>país + provincia] --> B[POST /postas<br/>items pais y provincia]
-    B --> C[lugar = provincia + país]
-    D[Comprador<br/>?lugar=tucuman] --> E[GET /feed<br/>canal mercado]
-    E --> F{ILIKE sin acentos<br/>lugar e items}
-    F --> G[coincide]
+graph LR
+    A[Lector busca árboles] --> B[GET /feed con q + canal + lugar]
+    B --> C{q con texto?}
+    C -->|no| D[orden cronológico paginado]
+    C -->|sí| E[full-text español + ts_rank]
+    E --> F[fallback ILIKE sin acentos]
+    F --> G[200 con postas]
+    D --> G
+    H[filtro lugar] -.-> B
+    L[pais + provincia, sin GPS] -.-> H

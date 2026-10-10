@@ -20,7 +20,7 @@ const conPagina = async (
 		expr: (js: string) => Promise<any>;
 	}) => Promise<void>
 ): Promise<void> => {
-	const proc = Bun.spawn([SHELL, `--remote-debugging-port=${port}`, '--no-sandbox', 'about:blank'], {
+	const proc = Bun.spawn([SHELL, `--remote-debugging-port=${port}`, '--no-sandbox', '--window-size=1600,900', '--force-device-scale-factor=1', 'about:blank'], {
 		stdout: 'ignore',
 		stderr: 'ignore'
 	});

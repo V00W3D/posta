@@ -1,14 +1,14 @@
 graph TB
-    Visitante[Visitante<br/>solo lectura]
-    Vecino[Vecino registrado<br/>publica y resuelve]
-    Grupo[Grupo<br/>caja compartida]
+    Visitante[Visitante<br/>lectura pública]
+    Persona[Persona registrada<br/>publica y conversa]
+    Empresa[Cuenta de empresa<br/>tienda y negocio]
     Admin[Administrador<br/>modera y cambia roles]
-    Posta[(Posta<br/>cartelera hiperlocal)]
+    Posta[(Posta<br/>red social)]
     Visitante --> Posta
-    Vecino --> Posta
-    Grupo --> Posta
+    Persona --> Posta
+    Empresa --> Posta
     Admin -.-> Posta
     classDef actor fill:#ffffff,stroke:#17171a,stroke-width:1pt
     classDef sistema fill:#f5f1ea,stroke:#9c4a24,stroke-width:1pt
-    class Visitante,Vecino,Grupo,Admin actor
+    class Visitante,Persona,Empresa,Admin actor
     class Posta sistema

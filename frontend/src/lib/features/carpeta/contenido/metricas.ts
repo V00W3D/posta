@@ -20,15 +20,15 @@ export const METRICAS_SISTEMA: Record<string, Metrica> = {
 	testsFrontend: { valor: 0, etiqueta: 'Tests frontend', unidad: '' },
 	testsFrontendArchivos: { valor: 0, etiqueta: 'Archivos de test FE' },
 	endpoints: { valor: 159, etiqueta: 'Endpoints' },
-	tablas: { valor: 33, etiqueta: 'Tablas' },
+	tablas: { valor: 40, etiqueta: 'Tablas' },
 	vistas: { valor: 0, etiqueta: 'Vistas' },
-	funcionesDb: { valor: 0, etiqueta: 'Funciones DB' },
+	funcionesDb: { valor: 1, etiqueta: 'Funciones DB' },
 	triggersDb: { valor: 0, etiqueta: 'Triggers' },
-	testsBackend: { valor: 29, etiqueta: 'Tests backend' }
+	testsBackend: { valor: 27, etiqueta: 'Tests backend' }
 };
 
 /** Cifras verificadas en el repo el 05/10/2026 (ver DOC-01). Si cambian, se cambian acá. */
-// Backend: 29 casos en 9 archivos (*.test.ts) en backend/tests; frontend: 0
+// Backend: 27 tests en 9 archivos (*.test.ts) en backend/tests; frontend: 0
 // archivos *.test.ts (verifica con check + lint + build). Rutas: 159 entradas
 // en apiRoutes (verificado por runtime). Tablas: 33 exports pgTable
 // en backend/src/schema/*.ts.

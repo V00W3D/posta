@@ -1,15 +1,14 @@
 sequenceDiagram
     participant C as Cliente
     participant API as POST /postas
-    participant V as Verificación zona
     participant DB as PostgreSQL
     C->>API: POST /postas (cookie)
-    API->>V: punto en polígono?
-    V-->>API: dentro/fuera
-    alt fuera
-        API-->>C: 422 fuera de zona
-    else dentro
+    API->>API: plantilla del canal + renglones obligatorios
+    API->>API: zona = provincia + país (sin GPS)
+    alt plantilla inválida
+        API-->>C: 400 datos inválidos
+    else válida
         API->>DB: INSERT INTO postas
         DB-->>API: id
-        API-->>C: 201 {posta}
+        API-->>C: 201 {posta} + Location
     end

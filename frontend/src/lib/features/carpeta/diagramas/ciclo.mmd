@@ -1,6 +1,7 @@
 stateDiagram-v2
     [*] --> Activa
-    Activa --> Resuelta: resolver (autor/reclamo)
+    Activa --> Resuelta: PATCH resolver (autor)
     Activa --> Baja: DELETE (autor)
     Resuelta --> Baja: DELETE (autor)
     Baja --> [*]
+    note right of Resuelta: expira se cierra sola; claim premia al primer adherido

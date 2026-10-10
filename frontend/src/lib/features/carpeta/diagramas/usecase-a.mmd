@@ -1,15 +1,15 @@
 graph LR
     subgraph Sistema[Posta]
-        UC1[[CU-01<br/>Registrarse y login]]
-        UC2[[CU-02<br/>Publicar posta]]
-        UC4[[CU-04<br/>Resolver posta]]
-        UC5[[CU-05<br/>Verificar email y telefono]]
-        UC7[[CU-07<br/>Recuperar cuenta]]
-        UC8[[CU-08<br/>Crear grupo]]
+        UC1[[CU-01<br/>Cuenta y sesión]]
+        UC2[[CU-02<br/>Publicar]]
+        UC6[[CU-06<br/>Resolver y baja]]
+        UC12[[CU-12<br/>Privacidad y datos]]
+        UC4[[CU-04<br/>Reaccionar y adherir]]
+        UC5[[CU-05<br/>Comentar]]
     end
-    Vecino{{Vecino}} --- UC1
-    Vecino --- UC2
-    Vecino --- UC4
-    Vecino --- UC5
-    Vecino --- UC7
-    Vecino --- UC8
+    Persona{{Persona}} --- UC1
+    Persona --- UC2
+    Persona --- UC6
+    Persona --- UC12
+    Persona --- UC4
+    Persona --- UC5

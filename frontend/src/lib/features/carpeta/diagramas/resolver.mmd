@@ -2,13 +2,14 @@ sequenceDiagram
     participant C as Cliente
     participant API as PATCH /postas/{id}/resolver
     participant DB as PostgreSQL
-    C->>API: PATCH (cookie)
-    API->>DB: SELECT author_id FROM postas
-    DB-->>API: author_id
-    alt no es autor y no es reclamo
+    C->>API: PATCH (cookie, solo autor)
+    alt no es autor
         API-->>C: 403
-    else es autor o reclamo válido
+    else regla expira
+        API-->>C: 400 (se cierra sola)
+    else autor
         API->>DB: UPDATE postas SET resolved=true
         DB-->>API: ok
-        API-->>C: 200 {posta}
+        API-->>C: 200 {posta} (idempotente)
     end
+    Note over API,DB: con regla claim, resolved_by es el primer adherido

@@ -113,7 +113,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El sistema gestor elegido fue PostgreSQL, por su soporte de tipos (tsvector para búsqueda en español, JSONB para documentos de publicación) y su diccionario en español con insensibilidad a tildes. Se implementaron 33 tablas en cinco dominios (identidad, contenido, social y grupos, moderación y soporte), con claves primarias y foráneas y borrado lógico en lugar de físico. No hay vistas, funciones ni triggers en el backend: la lógica vive en servicios tipados. El diccionario completo y el DER están en el Anexo C.'
+						'El sistema gestor elegido fue PostgreSQL, por su soporte de tipos (tsvector para búsqueda en español, JSONB para documentos de publicación) y su diccionario en español con insensibilidad a tildes. Se implementaron 40 tablas en seis dominios (identidad, contenido, social, grupos, moderación y sistema), con claves primarias y foráneas y borrado lógico en lugar de físico. La única pieza SQL fuera de tablas es la función texto_posta (stemming en español para la búsqueda full-text): el resto de la lógica vive en servicios tipados. El diccionario completo y el DER están en el Anexo C.'
 				}
 			]
 		},
