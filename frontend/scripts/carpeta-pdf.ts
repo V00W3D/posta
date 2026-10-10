@@ -1,4 +1,4 @@
-// Genera PDF determinista de /carpeta como entregable principal.
+// Genera PDF determinista de /carpeta/fuente como entregable principal.
 // Uso: bun run carpeta:pdf  (hace build + preview + espera bandera + pdf)
 // Salida: frontend/static/carpeta-tfi-posta.pdf + build/carpeta-tfi-posta.pdf
 import { spawn, type ChildProcess } from 'node:child_process';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { conPagina } from './cdp-pagina';
 
 const PORT = 1427;
-const BASE = `http://localhost:${PORT}/carpeta`;
+const BASE = `http://localhost:${PORT}/carpeta/fuente`;
 const DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_STATIC = join(DIR, 'static', 'carpeta-tfi-posta.pdf');
 

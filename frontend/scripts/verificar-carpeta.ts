@@ -1,4 +1,4 @@
-// Verificación automática de /carpeta — falla con exit !=0 si algo no cumple.
+// Verificación automática de /carpeta/fuente — falla con exit !=0 si algo no cumple.
 // Uso: bun run carpeta:verificar (build+preview+bandera+pdf+controles)
 // Requiere: poppler (pdfinfo, pdftotext).
 import { spawn, type ChildProcess } from 'node:child_process';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { conPagina } from './cdp-pagina';
 
 const PORT = 1428;
-const BASE = `http://localhost:${PORT}/carpeta`;
+const BASE = `http://localhost:${PORT}/carpeta/fuente`;
 const DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = '/tmp/carpeta-verificar.pdf';
 
