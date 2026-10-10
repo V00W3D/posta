@@ -344,32 +344,35 @@ export const SECCION_ANEXOS: Seccion = {
 		{
 			id: 'anexo-tablero',
 			numero: 'H',
-			title: 'Tablero de seguimiento de iteraciones',
+			title: 'Tablero Kanban: tarjetas y estados',
 			bloques: [
 				{
 					tipo: 'parrafo',
-				texto:
-					'Estado del tablero Kanban al cierre del proyecto (C18-19). Cada fila es una tarjeta; la columna indica su estado. Solo queda en curso la defensa oral.'
+					texto:
+						'Tablero al cierre del proyecto (C18-19): tres columnas (Por hacer, En curso y Terminado) con límite de una tarjeta en curso. Cada tarjeta trae identificador, unidad de trabajo, historia de usuario, prioridad, puntos y estado. Solo queda en curso la defensa oral.'
 				},
 				{
 					tipo: 'tabla',
 					id: 'tablero-kanban',
-					cabeza: ['Unidad de trabajo', 'Estado'],
-					leyenda: 'Tablero final: 12 unidades terminadas, 1 en curso.',
+					cabeza: ['ID', 'Unidad de trabajo', 'Historia', 'Prioridad', 'Puntos', 'Estado'],
+					leyenda: 'Tarjetas del tablero: 15 terminadas, 1 en curso.',
 					rows: [
-						['Registro, login, sesiones y segundo factor', 'Terminado'],
-						['Publicación por canales con validación de mercado', 'Terminado'],
-						['Feed, filtros y búsqueda viva', 'Terminado'],
-						['Mensajes directos y encuentros', 'Terminado'],
-						['Grupos y solicitudes', 'Terminado'],
-						['Notificaciones', 'Terminado'],
-						['Perfil, reputación y red', 'Terminado'],
-						['Ajustes, cuenta y exportación de datos', 'Terminado'],
-						['Administración, moderación y auditoría', 'Terminado'],
-						['Carpeta web y PDF', 'Terminado'],
-						['Tests, calidad y correcciones', 'Terminado'],
-						['Despliegue, seed y documentación', 'Terminado'],
-						['Defensa oral', 'En curso']
+						['TJ-01', 'Registro, login, sesiones y segundo factor', 'HU-01', 'Alta', '8', 'Terminado'],
+						['TJ-02', 'Publicación por canales con validación de mercado', 'HU-02', 'Alta', '8', 'Terminado'],
+						['TJ-03', 'Feed, filtros y búsqueda viva', 'HU-03', 'Alta', '8', 'Terminado'],
+						['TJ-04', 'Reacciones, adhesiones, guardados y encuestas', 'HU-04', 'Media', '—', 'Terminado'],
+						['TJ-05', 'Comentarios en hilos', 'HU-05', 'Media', '—', 'Terminado'],
+						['TJ-06', 'Resolución, edición y baja propia', 'HU-06', 'Media', '—', 'Terminado'],
+						['TJ-07', 'Mensajes directos y encuentros', 'HU-08', 'Alta', '5', 'Terminado'],
+						['TJ-08', 'Grupos y solicitudes', 'HU-09', 'Media', '5', 'Terminado'],
+						['TJ-09', 'Notificaciones', 'Transversal (HU-02 a HU-09)', 'Media', '3', 'Terminado'],
+						['TJ-10', 'Perfil, reputación y red', 'HU-07', 'Media', '3', 'Terminado'],
+						['TJ-11', 'Ajustes, cuenta y exportación de datos', 'HU-12', 'Media', '5', 'Terminado'],
+						['TJ-12', 'Administración, moderación y auditoría', 'HU-10, HU-11', 'Alta', '8', 'Terminado'],
+						['TJ-13', 'Carpeta web y PDF', 'Transversal', 'Media', '5', 'Terminado'],
+						['TJ-14', 'Tests, calidad y correcciones', 'Transversal', 'Alta', '5', 'Terminado'],
+						['TJ-15', 'Despliegue, seed y documentación', 'Transversal', 'Media', '3', 'Terminado'],
+						['TJ-16', 'Defensa oral', 'Transversal', 'Alta', '—', 'En curso']
 					]
 				}
 			]

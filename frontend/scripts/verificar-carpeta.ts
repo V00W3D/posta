@@ -97,7 +97,7 @@ const main = async (): Promise<void> => {
 		}
 		if (headerFails > 0) fallos.push(`encabezado/pie faltante en ${headerFails} páginas`);
 		else ok.push('encabezado/pie presente (salvo portada)');
-		for (const clave of ['PERT', 'Planning póker', 'Puntos de función', 'Análoga', 'Tablero de seguimiento', 'Marco teórico']) {
+		for (const clave of ['PERT', 'Planning póker', 'Puntos de función', 'Análoga', 'Tablero Kanban', 'Marco teórico']) {
 			if (!txt.includes(clave)) fallos.push(`contenido nuevo ausente "${clave}"`);
 		}
 		if (!fallos.some((f) => f.includes('contenido nuevo'))) ok.push('contenido nuevo presente (PERT/póker/PF/análoga/tablero/marco)');
