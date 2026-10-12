@@ -43,6 +43,7 @@ export type FichaTec = {
 	autor: string;
 	url: string;
 	licencia: string;
+	reference: string;
 	rol: string;
 	icono: IconBrand;
 };

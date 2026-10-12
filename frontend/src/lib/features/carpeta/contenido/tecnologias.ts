@@ -2,7 +2,12 @@
 // ROLE: Registro de tecnologías — única fuente para logo, versión y rol.
 // RESPONSIBILITY: Cada tecnología con versión tomada de package.json (no de
 //                  memoria), estado en-uso/prevista y justificación breve.
-//                  Los íconos de marca son oficiales (Simple Icons, CC0);
+//                  Los íconos de marca son oficiales (Simple Icons, CC0) o
+//                  logos oficiales vendored (Valibot, Paged.js); JSON usa el
+//                  glifo oficial de Simple Icons. Argon2, el driver postgres
+//                  y Web Push no tienen logo oficial: usan distintivo
+//                  tipográfico neutro (nunca se inventa un logo ni se usa
+//                  el de otra marca).
 //                  el micrófono es el glifo de Material Icons (Apache-2.0).
 // DEFINES: Tecnologia, TECNOLOGIAS.
 
@@ -27,6 +32,7 @@ import {
 } from 'simple-icons';
 import type { IconBrand } from './tipos';
 import { VALIBOT_SVG } from '../logos/valibot-icon';
+import { PAGEDJS_SVG } from '../logos/pagedjs-icon';
 
 const svg = (brandIcon: { path: string; hex: string }): IconBrand => ({
 	tipo: 'svg',
@@ -45,6 +51,7 @@ export type Tecnologia = {
 	url: string;
 	autor: string;
 	licencia: string;
+	reference: string;
 	rol: string;
 	justificacion: string;
 };
@@ -57,6 +64,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '4.13.12',
 		autor: 'Yusuke Wada',
 		licencia: 'MIT',
+	reference: 'Hono Contributors. (2026). Hono (v4.13.12). https://hono.dev. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: svg(siHono),
 		url: 'https://hono.dev',
@@ -70,6 +78,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '0.45.3',
 		autor: 'Drizzle Team',
 		licencia: 'Apache-2.0',
+	reference: 'Drizzle Team. (2026). Drizzle ORM (v0.45.3). https://orm.drizzle.team. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: svg(siDrizzle),
 		url: 'https://orm.drizzle.team',
@@ -83,6 +92,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '1.5.0',
 		autor: 'Fabian Hiller',
 		licencia: 'MIT',
+	reference: 'Valibot Contributors. (2026). Valibot (v1.5.0). https://valibot.dev. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: { tipo: 'raw', svg: VALIBOT_SVG },
 		url: 'https://valibot.dev',
@@ -96,6 +106,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '16 (local)',
 		autor: 'PostgreSQL Global Development Group',
 		licencia: 'PostgreSQL Licence',
+	reference: 'PostgreSQL Global Development Group. (2026). Documentación de PostgreSQL. https://www.postgresql.org/docs/. (Consulta: 19/09/2026).',
 		estado: 'en-uso',
 		icono: svg(siPostgresql),
 		url: 'https://www.postgresql.org/docs/',
@@ -109,6 +120,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: 'vía Bun.password',
 		autor: 'A. Biryukov et al. (PHC)',
 		licencia: 'RFC 9106; implementación en Bun',
+	reference: 'Biryukov, A., et al. (2021). RFC 9106: Argon2 memory-hard function. IRTF. https://datatracker.ietf.org/doc/html/rfc9106. OWASP Foundation. (2026). Password Storage Cheat Sheet. https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Password_Storage_Cheat_Sheet.md. (Consulta: 19/09/2026).',
 		estado: 'en-uso',
 		icono: texto('argon2'),
 		url: 'https://owasp.org/www-community/Password_Storage_Cheat_Sheet',
@@ -122,6 +134,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '5.57.1',
 		autor: 'Rich Harris',
 		licencia: 'MIT',
+	reference: 'Svelte Contributors. (2026). Svelte 5 (v5.57.1). https://svelte.dev. (Consulta: 19/09/2026).',
 		estado: 'en-uso',
 		icono: svg(siSvelte),
 		url: 'https://svelte.dev',
@@ -135,6 +148,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '7.0.2',
 		autor: 'Microsoft',
 		licencia: 'Apache-2.0',
+	reference: 'Microsoft. (2026). TypeScript (v7.0.2). https://www.typescriptlang.org. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: svg(siTypescript),
 		url: 'https://www.typescriptlang.org',
@@ -148,6 +162,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '8.3.0',
 		autor: 'Evan You',
 		licencia: 'MIT',
+	reference: 'Vite Contributors. (2026). Vite (v8.3.0). https://vite.dev. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: svg(siVite),
 		url: 'https://vite.dev',
@@ -160,6 +175,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '4.3.3',
 		autor: 'Tailwind Labs',
 		licencia: 'MIT',
+	reference: 'Tailwind Labs. (2026). Tailwind CSS (v4.3.3). https://tailwindcss.com. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: svg(siTailwindcss),
 		url: 'https://tailwindcss.com',
@@ -172,6 +188,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: 'control de versiones',
 		autor: 'Linus Torvalds',
 		licencia: 'GPL-2.0',
+	reference: 'Git Contributors. (2026). Git. https://git-scm.com. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: svg(siGit),
 		url: 'https://git-scm.com',
@@ -184,6 +201,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '1.3.14',
 		autor: 'Oven (J. Sumner)',
 		licencia: 'MIT',
+	reference: 'Oven. (2026). Bun (v1.3.14). https://bun.sh. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: svg(siBun),
 		url: 'https://bun.sh',
@@ -197,6 +215,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '3.9.8',
 		autor: 'Prettier team',
 		licencia: 'MIT',
+	reference: 'Prettier Contributors. (2026). Prettier (v3.9.8). https://prettier.io. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: svg(siPrettier),
 		url: 'https://prettier.io',
@@ -209,8 +228,9 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: 'RFC 8259 (JSONB en PG 16)',
 		autor: 'Douglas Crockford / ECMA',
 		licencia: 'estándar abierto',
+	reference: 'Bray, T. (Ed.). (2017). The JavaScript Object Notation (JSON) Data Interchange Format (STD 90, RFC 8259). IETF. https://www.rfc-editor.org/rfc/rfc8259. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
-		icono: texto('JSON'),
+		icono: svg(siJson),
 		url: 'https://www.json.org',
 		rol: 'Formato de intercambio entre API y web; columnas JSONB en PostgreSQL (atributos, tarjetas).',
 		justificacion:
@@ -222,6 +242,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '3.4.9',
 		autor: 'Rasmus Porsager',
 		licencia: 'Unlicense (dominio público)',
+	reference: 'Porsager, R. (2026). postgres (v3.4.9, driver). https://github.com/porsager/postgres. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: texto('pg'),
 		url: 'https://github.com/porsager/postgres',
@@ -235,6 +256,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '0.35.5',
 		autor: 'Lovell Fuller',
 		licencia: 'Apache-2.0',
+	reference: 'Fuller, L. (2026). sharp (v0.35.5). https://sharp.pixelplumbing.com. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: svg(siSharp),
 		url: 'https://sharp.pixelplumbing.com',
@@ -248,6 +270,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '2.70.3',
 		autor: 'Svelte team',
 		licencia: 'MIT',
+	reference: 'Svelte Contributors. (2024). SvelteKit (v2.70.3). https://kit.svelte.dev. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: svg(siSvelte),
 		url: 'https://kit.svelte.dev',
@@ -261,6 +284,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '1.8.0',
 		autor: 'Fabian Hiller',
 		licencia: 'MIT',
+	reference: 'Valibot Contributors. (2026). @valibot/to-json-schema (v1.8.0). https://valibot.dev. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: { tipo: 'raw', svg: VALIBOT_SVG },
 		url: 'https://valibot.dev',
@@ -274,6 +298,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '0.31.11',
 		autor: 'Drizzle Team',
 		licencia: 'MIT',
+	reference: 'Drizzle Team. (2026). drizzle-kit (v0.31.11). https://orm.drizzle.team/kit-docs/overview. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: svg(siDrizzle),
 		url: 'https://orm.drizzle.team/kit-docs/overview',
@@ -287,6 +312,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '1.50.0 (vía @lucide/svelte)',
 		autor: 'Lucide contributors',
 		licencia: 'ISC',
+	reference: 'Lucide Contributors. (2026). Lucide (v1.50.0, paquete @lucide/svelte). https://lucide.dev. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: svg(siLucide),
 		url: 'https://lucide.dev',
@@ -299,8 +325,9 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '0.4.3',
 		autor: 'Paged.js contributors',
 		licencia: 'MIT',
+	reference: 'Paged.js Contributors. (2024). Paged.js (v0.4.3). https://pagedjs.org. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
-		icono: texto('paged'),
+		icono: { tipo: 'raw', svg: PAGEDJS_SVG },
 		url: 'https://pagedjs.org',
 		rol: 'Pagina la carpeta web a A4: encabezado, pie, índice con números reales y tabla de 130 rutas sin perder filas.',
 		justificacion:
@@ -312,6 +339,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: '12 (CDN, solo build de carpeta)',
 		autor: 'Knut Sveidqvist',
 		licencia: 'MIT',
+	reference: 'Sveidqvist, K. (2024). Mermaid (v12). https://mermaid.js.org. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: svg(siMermaid),
 		url: 'https://mermaid.js.org',
@@ -325,6 +353,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: 'RFC 8291/8298 (código propio)',
 		autor: 'IETF / W3C',
 		licencia: 'estándares abiertos',
+	reference: 'Thomson, M. (2018). Message Encryption for Web Push (RFC 8291). IETF. https://www.rfc-editor.org/rfc/rfc8291. Thomson, M. y Pironti, A. (2018). Voluntary Application Server Identification (VAPID) for Web Push (RFC 8298). IETF. https://www.rfc-editor.org/rfc/rfc8298. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: texto('push'),
 		url: 'https://www.rfc-editor.org/rfc/rfc8030',
@@ -338,6 +367,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: 'hub de modelos',
 		autor: 'Hugging Face, Inc.',
 		licencia: 'según modelo',
+	reference: 'Hugging Face. (2026). Hugging Face Hub. https://huggingface.co. (Consulta: 12/10/2026).',
 		estado: 'prevista',
 		icono: svg(siHuggingface),
 		url: 'https://huggingface.co',
@@ -351,6 +381,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: 'MediaRecorder + Opus (según navegador)',
 		autor: 'estándar web (W3C)',
 		licencia: 'estándar abierto',
+	reference: 'Mozilla. (2026). MediaRecorder. En MDN Web Docs. https://developer.mozilla.org/docs/Web/API/MediaRecorder. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: svg({
 			path: 'M12 15c1.66 0 2.99-1.34 2.99-3L15 6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 15 6.7 12H5c0 3.42 2.72 6.23 6 6.72V22h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z',
@@ -367,6 +398,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		version: 'prevista (sin src-tauri/)',
 		autor: 'Tauri Programme',
 		licencia: 'Apache-2.0 / MIT',
+	reference: 'Tauri Programme. (2026). Tauri. https://tauri.app. (Consulta: 12/10/2026).',
 		estado: 'prevista',
 		icono: svg(siTauri),
 		url: 'https://tauri.app',

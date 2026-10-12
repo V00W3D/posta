@@ -116,6 +116,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 								<div><dt>Sitio oficial</dt><dd>{f.url}</dd></div>
 								<div><dt>Licencia</dt><dd>{f.licencia}</dd></div>
 								<div><dt>Versión</dt><dd>{f.version}</dd></div>
+								<div><dt>Referencia</dt><dd lang="es">{f.reference}</dd></div>
 								<div><dt>Rol</dt><dd lang="es">{f.rol}</dd></div>
 							</dl>
 						</div>

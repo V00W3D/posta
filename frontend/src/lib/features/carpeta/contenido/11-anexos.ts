@@ -12,6 +12,7 @@ const fichaTec = (t: TecnologiaBase): FichaTec => ({
 	autor: t.autor,
 	url: t.url,
 	licencia: t.licencia,
+	reference: t.reference,
 	version: t.version,
 	rol: t.rol
 });
@@ -195,13 +196,13 @@ export const SECCION_ANEXOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Las tecnologías solo se detallan en este anexo: cada ficha indica creador, sitio oficial, licencia, versión tomada de package.json y rol.'
+						'Las tecnologías solo se detallan en este anexo: cada ficha indica creador, sitio oficial, licencia, versión tomada de package.json, rol y su referencia APA.'
 				},
 				{
 					tipo: 'ficha-tec',
 					id: 'tecnologias-en-uso',
 					leyenda:
-						'Tecnologías en uso (ficha por tecnología: creador, sitio oficial, licencia, versión y rol).',
+						'Tecnologías en uso (ficha por tecnología: creador, sitio oficial, licencia, versión, rol y referencia).',
 					fichas: TECNOLOGIAS_EN_USO.map(fichaTec)
 				},
 				{
@@ -218,41 +219,22 @@ export const SECCION_ANEXOS: Seccion = {
 				},
 				{
 					tipo: 'subtitulo',
-					texto: 'Referencias (APA 7, con año/versión y fecha de consulta)'
+					texto: 'Otras referencias (APA 7: antecedentes, cátedra y normativa)'
 				},
 				{
 					tipo: 'lista',
 					items: [
-						`Hono Contributors. (2026). Hono (v4.13.12). https://hono.dev. (Consulta: 12/10/2026).`,
-						`Biryukov, A., et al. (2021). RFC 9106: Argon2 memory-hard function. IRTF. https://datatracker.ietf.org/doc/html/rfc9106. (Consulta: 19/09/2026).`,
-						`Bray, T. (Ed.). (2017). The JavaScript Object Notation (JSON) Data Interchange Format (STD 90, RFC 8259). IETF. https://www.rfc-editor.org/rfc/rfc8259. (Consulta: 12/10/2026).`,
-						`Drizzle Team. (2026). Drizzle ORM (v0.45.3). https://orm.drizzle.team. (Consulta: 12/10/2026).`,
-						`Drizzle Team. (2026). drizzle-kit (v0.31.11). https://orm.drizzle.team/kit-docs/overview. (Consulta: 12/10/2026).`,
-						`Fuller, L. (2026). sharp (v0.35.5). https://sharp.pixelplumbing.com. (Consulta: 12/10/2026).`,
-						`Lucide Contributors. (2026). Lucide (v1.50.0, paquete @lucide/svelte). https://lucide.dev. (Consulta: 12/10/2026).`,
-						`Mercado Libre, Inc. (2026). About MELI: ecosistema de comercio en 18 países. https://investor.mercadolibre.com/about-meli. (Consulta: 19/09/2026).`,
-						`Meta. (2016). Introducing Marketplace: buy and sell with your local community (M. Ku). https://about.fb.com/news/2016/10/introducing-marketplace-buy-and-sell-with-your-local-community/. (Consulta: 19/09/2026).`,
-						`Nextdoor, Inc. (2026). About Nextdoor: red vecinal, 110M de vecinos. https://about.nextdoor.com. (Consulta: 19/09/2026).`,
-						`OWASP Foundation. (2026). Password Storage Cheat Sheet. https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Password_Storage_Cheat_Sheet.md. (Consulta: 19/09/2026).`,
-						`Paged.js Contributors. (2024). Paged.js (v0.4.3). https://pagedjs.org. (Consulta: 12/10/2026).`,
-						`Politi, R. (2025). Gestión de Desarrollo de Software: clases 1 a 25 [Material de cátedra no publicado]. Universidad Tecnológica Nacional, Facultad Regional Tucumán.`,
-						`Porsager, R. (2026). postgres (v3.4.9, driver). https://github.com/porsager/postgres. (Consulta: 12/10/2026).`,
-						`PostgreSQL Global Development Group. (2026). Documentación de PostgreSQL. https://www.postgresql.org/docs/. (Consulta: 19/09/2026).`,
-						`Svelte Contributors. (2026). Svelte 5 (v5.57.1). https://svelte.dev. (Consulta: 19/09/2026).`,
-						`Svelte Contributors. (2024). SvelteKit (v2.70.3). https://kit.svelte.dev. (Consulta: 12/10/2026).`,
-						`Sveidqvist, K. (2024). Mermaid (v12). https://mermaid.js.org. (Consulta: 12/10/2026).`,
-						`Tailwind Labs. (2026). Tailwind CSS (v4.3.3). https://tailwindcss.com. (Consulta: 19/09/2026).`,
-						`Thomson, M. (2018). Message Encryption for Web Push (RFC 8291). IETF. https://www.rfc-editor.org/rfc/rfc8291. (Consulta: 12/10/2026).`,
-						`Thomson, M. y Pironti, A. (2018). Voluntary Application Server Identification (VAPID) for Web Push (RFC 8298). IETF. https://www.rfc-editor.org/rfc/rfc8298. (Consulta: 12/10/2026).`,
-						`Valibot Contributors. (2026). Valibot (v1.5.0). https://valibot.dev. (Consulta: 12/10/2026).`,
-						`Universidad Tecnológica Nacional, Facultad Regional Tucumán. (2025). Guía para la Carpeta de Presentación del Proyecto PPS-TFI.`,
-						`Universidad Tecnológica Nacional. (2024). Ordenanza Nº 2018: Diseño Curricular TUP Plan 2024; Sobre el TFI (95 hs, seguimiento, defensa).`,
-						`Vite Contributors. (2026). Vite (v8.3.0). https://vite.dev. (Consulta: 19/09/2026).`,
-						`WhatsApp LLC. (2026). WhatsApp. https://www.whatsapp.com. (Consulta: 19/09/2026).`,
-						`World Wide Web Consortium. (2018). ActivityPub (W3C Recommendation, 23 de enero de 2018). https://www.w3.org/TR/activitypub/. (Consulta: 09/10/2026).`
-					]
-				}
-			]
-		}
-	]
+					`Mercado Libre, Inc. (2026). About MELI: ecosistema de comercio en 18 países. https://investor.mercadolibre.com/about-meli. (Consulta: 19/09/2026).`,
+					`Meta. (2016). Introducing Marketplace: buy and sell with your local community (M. Ku). https://about.fb.com/news/2016/10/introducing-marketplace-buy-and-sell-with-your-local-community/. (Consulta: 19/09/2026).`,
+					`Nextdoor, Inc. (2026). About Nextdoor: red vecinal, 110M de vecinos. https://about.nextdoor.com. (Consulta: 19/09/2026).`,
+					`Politi, R. (2025). Gestión de Desarrollo de Software: clases 1 a 25 [Material de cátedra no publicado]. Universidad Tecnológica Nacional, Facultad Regional Tucumán.`,
+					`Universidad Tecnológica Nacional, Facultad Regional Tucumán. (2025). Guía para la Carpeta de Presentación del Proyecto PPS-TFI.`,
+					`Universidad Tecnológica Nacional. (2024). Ordenanza Nº 2018: Diseño Curricular TUP Plan 2024; Sobre el TFI (95 hs, seguimiento, defensa).`,
+					`WhatsApp LLC. (2026). WhatsApp. https://www.whatsapp.com. (Consulta: 19/09/2026).`,
+					`World Wide Web Consortium. (2018). ActivityPub (W3C Recommendation, 23 de enero de 2018). https://www.w3.org/TR/activitypub/. (Consulta: 09/10/2026).`,
+				]
+			}
+		]
+	}
+]
 };
