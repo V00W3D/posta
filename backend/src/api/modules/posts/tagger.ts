@@ -6,6 +6,7 @@
 export const taggerUrl = (): string => process.env['TAGS_URL'] ?? 'http://127.0.0.1:8089';
 
 import { TAG_LIMITS } from '../../../contracts/limites.ts';
+import { conceptTokens, expandConcepts } from './concepts.ts';
 import { extractKeywords, isNewTag } from './keywords.ts';
 
 const GRAMMAR =
@@ -28,11 +29,11 @@ export const cleanTags = (raw: unknown): string[] => {
 	return [...seen];
 };
 
-/** Símbolo exportado `mergeTags`. LLM primero, relleno con claves hasta `max`, sin repetir. */
+/** Símbolo exportado `mergeTags`. Concepto, LLM y claves, en ese orden, sin repetir. */
 export const mergeTags = (llm: string[], text: string, max: number): string[] => {
 	const seen = new Set<string>();
 	const out: string[] = [];
-	for (const t of [...llm, ...extractKeywords(text, max)]) {
+	for (const t of [...expandConcepts(text), ...llm, ...extractKeywords(text, max, conceptTokens(text))]) {
 		if (out.length >= max || !isNewTag(seen, t)) continue;
 		seen.add(t);
 		out.push(t);
