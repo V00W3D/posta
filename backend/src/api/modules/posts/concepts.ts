@@ -21,7 +21,7 @@ const CONCEPTS: Concept[] = [
 	{ match: ['pc', 'computadora', 'cpu', 'gabinete', 'escritorio'], tags: ['computadora', 'hardware'] },
 	{ match: ['procesador', 'ryzen', 'intel', 'core i'], tags: ['procesador', 'hardware'] },
 	{ match: ['memoria ram', 'disco rigido', 'ssd', 'disco solido'], tags: ['componente', 'hardware'] },
-	{ match: ['celular', 'telefono', 'smartphone', 'iphone', 'samsung', 'xiaomi'], tags: ['celular', 'teléfono', 'electrónica'] },
+	{ match: ['celular', 'telefono', 'smartphone', 'iphone', 'xiaomi'], tags: ['celular', 'teléfono', 'electrónica'] },
 	{ match: ['monitor', 'pantalla', 'televisor', 'tv', 'smart tv'], tags: ['pantalla', 'electrónica'] },
 	{ match: ['teclado', 'mouse', 'auriculares', 'parlante', 'joystick'], tags: ['accesorio', 'electrónica'] },
 	{ match: ['consola', 'playstation', 'xbox', 'nintendo'], tags: ['consola', 'videojuegos'] },
