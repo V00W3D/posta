@@ -182,7 +182,7 @@ export const recordView = async (
  * self, blocked authors hide as 404. Reuses posta_interacciones as `visto`.
  */
 export const RecordSeenContract = {
-	path: '/postas/:id/seen',
+	path: '/postas/:id/vistas',
 	method: 'POST',
 	summary: 'Record that I saw a posta (author sees who).',
 	tags: ['posts'],
@@ -226,7 +226,7 @@ export const recordSeen = defineEndpoint(RecordSeenContract, async (ctx) => {
  * pairs hide as 404, missing posts are 404 without oracle.
  */
 export const ListSeenContract = {
-	path: '/postas/:id/seen',
+	path: '/postas/:id/vistas',
 	method: 'GET',
 	summary: 'List who saw a posta (author only).',
 	tags: ['posts'],

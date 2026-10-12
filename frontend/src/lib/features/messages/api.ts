@@ -49,7 +49,11 @@ export const mensajesApi = {
 		return http.get(Rutas.ReadChat.path({ id }), { query: { limit, antes: antes ?? undefined } });
 	},
 	enviar(username: string, cuerpo: string, mediaUrl?: string): Promise<{ conversacion_id: string }> {
-		return http.post<{ conversacion_id: string }>(Rutas.SendDirect.path({ username }), { cuerpo, media_url: mediaUrl ?? undefined });
+		return (async () => {
+			const abierta = await http.post<{ id: string }>(Rutas.OpenConversation.path(), { con: username });
+		await http.post(Rutas.SendDirect.path({ id: abierta.id }), { cuerpo, media_url: mediaUrl ?? undefined });
+			return { conversacion_id: abierta.id };
+		})();
 	},
 	editar(id: string, cuerpo: string): Promise<MensajeDirecto> {
 		return http.patch<MensajeDirecto>(Rutas.EditDirect.path({ id }), { cuerpo });
@@ -57,19 +61,19 @@ export const mensajesApi = {
 	borrar(id: string): Promise<void> {
 		return http.del<void>(Rutas.DeleteDirect.path({ id }));
 	},
-	marcarLeido(id: string): Promise<{ ok: boolean }> {
-		return http.post<{ ok: boolean }>(Rutas.MarkConversationRead.path({ id }), {});
+	marcarLeido(id: string, untilId: string): Promise<{ ok: boolean }> {
+		return http.patch<{ ok: boolean }>(Rutas.UpdateConversation.path({ id }), { leido_hasta: untilId });
 	},
 	estado(id: string, parche: { silenciada?: boolean; oculta?: boolean; laya?: boolean }): Promise<{ ok: boolean }> {
-		return http.patch<{ ok: boolean }>(Rutas.UpdateConversationState.path({ id }), parche);
+		return http.patch<{ ok: boolean }>(Rutas.UpdateConversation.path({ id }), parche);
 	},
 	aceptarSolicitud(convId: string): Promise<{ ok: boolean }> {
-		return http.post<{ ok: boolean }>(Rutas.AcceptConversation.path({ conversation: convId }), {});
+		return http.patch<{ ok: boolean }>(Rutas.UpdateConversation.path({ id: convId }), { estado: 'aceptada' });
 	},
 	rechazarSolicitud(convId: string): Promise<void> {
-		return http.post<void>(Rutas.RejectConversation.path({ conversation: convId }), {});
+		return http.patch<void>(Rutas.UpdateConversation.path({ id: convId }), { estado: 'rechazada' });
 	},
 	bloquear(username: string): Promise<{ estado: string }> {
-		return http.post<{ estado: string }>(Rutas.BlockUser.path({ username }), {});
+		return http.put<{ estado: string }>(Rutas.BlockUser.path({ username }), {});
 	}
 };

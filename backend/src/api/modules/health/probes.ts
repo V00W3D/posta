@@ -70,12 +70,12 @@ export const readinessState = async (): Promise<{
 	};
 }
 
-// ── get-root.ts:  Endpoint GET / (liveness probe, plain object, no-store). ──
+// ── get-root.ts:  Endpoint GET /health (liveness probe, plain object, no-store). ──
 /**
  * The contract removes all doubt: public liveness, no DB touch, no-store.
  */
 export const GetRootContract = {
-	path: '/',
+	path: '/health',
 	method: 'GET',
 	summary: 'Liveness probe (process alive).',
 	tags: ['health'],
@@ -99,12 +99,12 @@ export const getRoot = defineEndpoint(GetRootContract, async () => {
 	return { status: 200, body };
 });
 
-// ── head-root.ts:  Endpoint HEAD / (liveness probe, empty body, no-store). ──
+// ── head-root.ts:  Endpoint HEAD /health (liveness probe, empty body, no-store). ──
 /**
  * The contract removes all doubt: public HEAD liveness, empty 200, no-store.
  */
 export const HeadRootContract = {
-	path: '/',
+	path: '/health',
 	method: 'HEAD',
 	summary: 'Liveness probe (empty answer).',
 	tags: ['health'],
@@ -125,13 +125,13 @@ export const headRoot = defineEndpoint(HeadRootContract, async () => {
 	return { status: 200 };
 });
 
-// ── get-readiness.ts:  Endpoint GET /lista (readiness probe with DB check, no-store). ──
+// ── get-readiness.ts:  Endpoint GET /health/ready (readiness probe with DB check, no-store). ──
 /**
  * The contract removes all doubt: public readiness, 200 ok or 503 degraded
  * with the same diagnostic object, no-store so no probe is ever cached.
  */
 export const GetReadinessContract = {
-	path: '/lista',
+	path: '/health/ready',
 	method: 'GET',
 	summary: 'Readiness probe (checks the database).',
 	tags: ['health'],

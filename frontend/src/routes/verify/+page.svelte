@@ -153,7 +153,7 @@
 				canal === 'email'
 					? await verifyApi.confirmarEmail(codigo)
 					: await verifyApi.confirmarTelefono(codigo);
-			if (r.verified) {
+			if (r.verificado) {
 				status = 'exito';
 				error = '';
 				if (canal === 'email') emailOk = true;

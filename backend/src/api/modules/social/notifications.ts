@@ -224,19 +224,48 @@ export const listNotifications = defineEndpoint(ListNotificationsContract, async
 	return rows;
 });
 
-// ── mark-notification-read.ts:  Endpoints PATCH + POST /notifications/:id/leida (mark one read). ──
+// ── get-unread-count.ts:  Endpoint GET /notifications/contador (unread count). ──
+/**
+ * The contract removes all doubt: own session read, answers the unread count.
+ */
+export const GetUnreadCountContract = {
+	path: '/notificaciones/contador',
+	method: 'GET',
+	summary: 'Count my unread notifications.',
+	tags: ['social'],
+	guards: [requireSession],
+	I: [],
+	O: v.unknown(),
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'contador', answers: { sin_leer: 0 } }]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering GET /notifications/contador.
+ * Mount it with `app.route('/', getUnreadCount)`.
+ */
+export const getUnreadCount = defineEndpoint(GetUnreadCountContract, async (ctx) => {
+	// Session guard ran before: without a caller this line never executes.
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	return { sin_leer: await countUnread(ctx.user.userId) };
+});
+
+// ── mark-notification-read.ts:  Endpoint PATCH /notifications/:id (mark one read). ──
 const ReadParams = v.object({ id: v.pipe(v.string(), v.uuid()) });
 
 /**
  * The contract removes all doubt: session write, someone else's row is 404.
  */
 export const MarkNotificationReadContract = {
-	path: '/notificaciones/:id/leida',
+	path: '/notificaciones/:id',
 	method: 'PATCH',
 	summary: 'Mark one notification as read.',
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'params', schema: ReadParams }],
+	I: [
+		{ from: 'params', schema: ReadParams },
+		{ from: 'body', schema: v.object({ leida: v.literal(true, 'solo se puede marcar leída') }) }
+	],
 	O: v.unknown(),
 	outcomes: { 200: 'Leída' },
 	examples: [{ title: 'lee una', answers: { ok: true } }]
@@ -255,7 +284,7 @@ export const runMarkRead = async (userId: string, id: string): Promise<{ ok: boo
 };
 
 /**
- * Ready Hono app answering PATCH /notifications/:id/leida.
+ * Ready Hono app answering PATCH /notifications/:id.
  * Mount it with `app.route('/', markNotificationRead)`.
  */
 export const markNotificationRead = defineEndpoint(MarkNotificationReadContract, async (ctx) => {
@@ -264,14 +293,14 @@ export const markNotificationRead = defineEndpoint(MarkNotificationReadContract,
 	return runMarkRead(ctx.user.userId, String(ctx.params['id']));
 });
 
-// ── mark-all-read.ts:  Endpoints POST /notifications/leer-todas + POST /notifications/leidas. ──
+// ── mark-all-read.ts:  Endpoint POST /notifications/leer-todas (bulk op, excepción R20). ──
 /**
  * The contract removes all doubt: session write, stamps every unread own row.
  */
 export const MarkAllReadContract = {
 	path: '/notificaciones/leer-todas',
 	method: 'POST',
-	summary: 'Mark all my notifications as read.',
+	summary: 'Mark all my notifications as read (bulk op, no natural resource).',
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
 	I: [],
@@ -300,32 +329,6 @@ export const markAllRead = defineEndpoint(MarkAllReadContract, async (ctx) => {
 	return runMarkAllRead(ctx.user.userId);
 });
 
-// ── get-unread-count.ts:  Endpoint GET /notifications/contador (unread count). ──
-/**
- * The contract removes all doubt: own session read, answers the unread count.
- */
-export const GetUnreadCountContract = {
-	path: '/notificaciones/contador',
-	method: 'GET',
-	summary: 'Count my unread notifications.',
-	tags: ['social'],
-	guards: [requireSession],
-	I: [],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
-	examples: [{ title: 'contador', answers: { sin_leer: 0 } }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering GET /notifications/contador.
- * Mount it with `app.route('/', getUnreadCount)`.
- */
-export const getUnreadCount = defineEndpoint(GetUnreadCountContract, async (ctx) => {
-	// Session guard ran before: without a caller this line never executes.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return { sin_leer: await countUnread(ctx.user.userId) };
-});
-
 // ── push.ts:  Endpoints /me/push (suscripción Web Push) + entrega best-effort. ──
 const PushBody = v.object({
 	endpoint: v.pipe(v.string(), v.minLength(1)),
@@ -333,72 +336,70 @@ const PushBody = v.object({
 	auth: v.pipe(v.string(), v.minLength(1))
 });
 
-const EndpointBody = v.object({ endpoint: v.pipe(v.string(), v.minLength(1)) });
-
-/** The contract removes all doubt: session write, upsert por (usuario, endpoint). */
+/** The contract removes all doubt: session write, crea una suscripción propia (201 con id). */
 export const SubscribePushContract = {
-	path: '/me/push/suscripcion',
+	path: '/me/suscripciones-push',
 	method: 'POST',
-	summary: 'Save the browser push subscription.',
+	summary: 'Save a browser push subscription.',
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: PushBody }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK' },
+	outcomes: { 201: 'Creada' },
 	examples: [{ title: 'push', sends: { endpoint: 'https://x', p256dh: 'y', auth: 'z' }, answers: {} }]
 } satisfies Contract;
 
-/** Ready Hono app answering POST /me/push/suscripcion. */
+/** Ready Hono app answering POST /me/suscripciones-push. */
 export const subscribePush = defineEndpoint(SubscribePushContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const body = ctx.body as Record<string, string>;
-	await orm()
+	const rows = await orm()
 		.insert(pushSubscriptions)
 		.values({ userId: ctx.user.userId, endpoint: body['endpoint'], p256dh: body['p256dh'], auth: body['auth'] })
 		.onConflictDoUpdate({
 			target: [pushSubscriptions.userId, pushSubscriptions.endpoint],
 			set: { p256dh: body['p256dh'], auth: body['auth'] }
-		});
-	return {};
+		})
+		.returning({ id: pushSubscriptions.id });
+	return { status: 201, body: { id: rows[0]?.id ?? null } };
 });
 
-/** The contract removes all doubt: session write, borra una suscripción propia. */
+/** The contract removes all doubt: session write, borra una suscripción propia por id. */
 export const RemovePushContract = {
-	path: '/me/push/suscripcion',
+	path: '/me/suscripciones-push/:id',
 	method: 'DELETE',
-	summary: 'Remove a browser push subscription.',
+	summary: 'Remove one of my push subscriptions.',
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'body', schema: EndpointBody }],
+	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
 	O: v.unknown(),
-	outcomes: { 200: 'OK' },
-	examples: [{ title: 'push', sends: { endpoint: 'https://x' }, answers: {} }]
+	outcomes: { 204: 'Borrada' },
+	examples: [{ title: 'push', answers: null }]
 } satisfies Contract;
 
-/** Ready Hono app answering DELETE /me/push/suscripcion. */
+/** Ready Hono app answering DELETE /me/suscripciones-push/:id. */
 export const removePush = defineEndpoint(RemovePushContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const body = ctx.body as Record<string, string>;
-	await orm().delete(pushSubscriptions).where(eq(pushSubscriptions.endpoint, body['endpoint']));
-	return {};
+	const r = await orm().delete(pushSubscriptions).where(and(eq(pushSubscriptions.id, String(ctx.params['id'])), eq(pushSubscriptions.userId, ctx.user.userId))).returning({ id: pushSubscriptions.id });
+	if (!r[0]) throw new HTTPException(404, { message: 'No encontrado' });
+	return { status: 204 };
 });
 
-/** The contract removes all doubt: lectura con sesión, null si el push está apagado. */
+/** The contract removes all doubt: config pública VAPID, null si el push está apagado. */
 export const PushKeyContract = {
-	path: '/me/push/clave',
+	path: '/push/clave-publica',
 	method: 'GET',
 	summary: 'Read the VAPID public key.',
 	tags: ['social'],
-	guards: [requireSession],
+	guards: [],
 	I: [],
 	O: v.unknown(),
 	outcomes: { 200: 'OK' },
 	examples: [{ title: 'clave', answers: { publicKey: null } }]
 } satisfies Contract;
 
-/** Ready Hono app answering GET /me/push/clave. */
-export const pushKey = defineEndpoint(PushKeyContract, async (ctx) => {
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+/** Ready Hono app answering GET /push/clave-publica. */
+export const pushKey = defineEndpoint(PushKeyContract, async () => {
 	return { publicKey: vapidKeys()?.publicKey ?? null };
 });
 

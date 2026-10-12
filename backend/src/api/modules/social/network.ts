@@ -112,37 +112,6 @@ export const listNetwork = async (
 	return out;
 }
 
-// ── get-counters.ts:  Endpoint GET /usuarios/:username/contadores (red counters). ──
-/**
- * The contract removes all doubt: public read, answers both counters.
- */
-export const GetCountersContract = {
-	path: '/usuarios/:username/contadores',
-	method: 'GET',
-	summary: 'Count the followers and following of a user.',
-	tags: ['social'],
-	guards: [],
-	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
-	examples: [{ title: 'contadores', answers: { seguidores: 0, seguidos: 0 } }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering GET /usuarios/:username/contadores.
- * Mount it with `app.route('/', getCounters)`.
- */
-export const getCounters = defineEndpoint(GetCountersContract, async (ctx, c) => {
-	// Lectura pública: sin sesión el servicio aplica la vista neutra.
-	let visor: string | null = null;
-	try {
-		visor = (await optionalUser(c))?.userId ?? null;
-	} catch {
-		visor = null;
-	}
-	return countNetwork(String(ctx.params['username']), visor);
-});
-
 // ── resolve.ts:  Resolución de username vivo a id. ──
 /** Símbolo exportado `resolveUser`. */
 export const resolveUser = async (username: string): Promise<{ id: string }> => {
@@ -162,7 +131,7 @@ export const resolveUser = async (username: string): Promise<{ id: string }> => 
  */
 /** Símbolo exportado `SuggestAccountsContract`. */
 export const SuggestAccountsContract = {
-	path: '/suggestions/cuentas',
+	path: '/me/sugerencias/usuarios',
 	method: 'GET',
 	summary: 'Sugerir hasta 3 cuentas afines para seguir.',
 	tags: ['social'],

@@ -470,8 +470,8 @@ const OptionList = v.pipe(v.array(v.pipe(v.number(), v.minValue(0), v.maxValue(7
 
 /** Contrato: vota un bloque poll (reemplaza mis votos de ese bloque). */
 export const VotePollContract = {
-	path: '/postas/:id/encuesta',
-	method: 'POST',
+	path: '/postas/:id/encuesta/voto',
+	method: 'PUT',
 	summary: 'Vote on a poll block.',
 	tags: ['posts'],
 	guards: [enforceOrigin, requireSession, limit('seguir')],

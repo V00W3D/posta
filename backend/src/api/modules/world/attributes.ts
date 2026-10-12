@@ -226,7 +226,7 @@ const AttrKeyParams = v.object({ clave: v.pipe(v.string(), v.minLength(1, 'clave
  * The contract removes all doubt: session write (origin + session), idempotent delete.
  */
 export const DeleteAttributeContract = {
-	path: '/cuenta/atributos/:clave',
+	path: '/me/atributos/:clave',
 	method: 'DELETE',
 	summary: 'Delete one owner attribute (idempotent).',
 	tags: ['world'],
@@ -254,7 +254,7 @@ const AttrOneBody = v.object({ valor: v.unknown(), visible: v.optional(v.unknown
  * The contract removes all doubt: session write (origin + session), upserts one pair.
  */
 export const UpsertAttributeContract = {
-	path: '/cuenta/atributos/:clave',
+	path: '/me/atributos/:clave',
 	method: 'PUT',
 	summary: 'Upsert one owner attribute.',
 	tags: ['world'],
@@ -279,7 +279,7 @@ export const upsertAttribute = defineEndpoint(UpsertAttributeContract, async (ct
  * The contract removes all doubt: session read of the owner set (all, incl. private).
  */
 export const ListOwnAttributesContract = {
-	path: '/cuenta/atributos',
+	path: '/me/atributos',
 	method: 'GET',
 	summary: 'List the owner attribute set.',
 	tags: ['world'],
@@ -330,7 +330,7 @@ const AttrSetBody = v.object({ atributos: v.array(v.unknown()) });
  * The contract removes all doubt: session write (origin + session), replaces the whole set.
  */
 export const ReplaceAttributesContract = {
-	path: '/cuenta/atributos',
+	path: '/me/atributos',
 	method: 'PUT',
 	summary: 'Replace the owner attribute set.',
 	tags: ['world'],
@@ -364,7 +364,7 @@ const AttrVisibleBody = v.object({ visible: v.unknown() });
  * The contract removes all doubt: session write (origin + session), flips only visible.
  */
 export const SetAttributeVisibilityContract = {
-	path: '/cuenta/atributos/:clave/visibilidad',
+	path: '/me/atributos/:clave/visibilidad',
 	method: 'PATCH',
 	summary: 'Change only the visibility flag.',
 	tags: ['world'],

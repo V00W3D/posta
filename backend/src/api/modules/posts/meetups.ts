@@ -120,7 +120,7 @@ export const readMessage = (cuerpo: string): Detection[] => {
  */
 export const SetMeetupContract = {
 	path: '/postas/:id/encuentro',
-	method: 'POST',
+	method: 'PUT',
 	summary: 'Set the meetup of a posta.',
 	tags: ['posts'],
 	guards: [enforceOrigin, requireSession],
@@ -165,14 +165,14 @@ export const setMeetup = defineEndpoint(SetMeetupContract, async (ctx) => {
  */
 /** Símbolo exportado `JoinPostContract`. */
 export const JoinPostContract = {
-	path: '/postas/:id/adherir',
-	method: 'POST',
+	path: '/postas/:id/adhesiones/:tipo',
+	method: 'PUT',
 	summary: 'Join a posta with a channel verb.',
 	tags: ['posts'],
 	guards: [enforceOrigin, requireSession, limit('seguir')],
 	I: [
-		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
-		{ from: 'body', schema: v.object({ tipo: v.string(), monto: v.optional(v.unknown()) }) }
+		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()), tipo: v.pipe(v.string(), v.minLength(1)) }) },
+		{ from: 'body', schema: v.object({ monto: v.optional(v.unknown()) }) }
 	],
 	O: v.looseObject({ adherida: v.boolean(), tipo: v.string() }),
 	outcomes: {
@@ -199,7 +199,7 @@ const hasAmount = (monto: unknown): boolean =>
 export const joinPost = defineEndpoint(JoinPostContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const type = String(ctx.body['tipo']);
+	const type = String(ctx.params['tipo']);
 	const monto = ctx.body['monto'];
 	if (!isResponseType(type))
 		throw new HTTPException(400, { message: `Datos inválidos: tipo vale ${RESPONSE_TYPES.join(', ')}` });
@@ -239,7 +239,7 @@ export const joinPost = defineEndpoint(JoinPostContract, async (ctx) => {
  * malformed ids are 404 without oracle.
  */
 export const LeaveJoinContract = {
-	path: '/postas/:id/adherir/:tipo',
+	path: '/postas/:id/adhesiones/:tipo',
 	method: 'DELETE',
 	summary: 'Leave a posta join.',
 	tags: ['posts'],

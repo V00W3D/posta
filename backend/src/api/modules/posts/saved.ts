@@ -20,14 +20,14 @@ import * as v from 'valibot';
  * 200 already saved), invisible or missing posts are 404 without oracle.
  */
 export const SavePostContract = {
-	path: '/postas/:id/guardar',
-	method: 'POST',
-	summary: 'Save a posta as favorite.',
+	path: '/me/guardados/:id',
+	method: 'PUT',
+	summary: 'Save a posta as favorite (idempotent).',
 	tags: ['posts'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
 	O: v.looseObject({ guardada: v.boolean() }),
-	outcomes: { 200: 'Ya guardada', 201: 'Guardada' },
+	outcomes: { 200: 'Ya guardada', 201: 'Guardada', 204: 'Quitada' },
 	examples: [{ title: 'save favorite', answers: { guardada: true } }]
 } satisfies Contract;
 
@@ -59,7 +59,7 @@ export const savePost = defineEndpoint(SavePostContract, async (ctx) => {
  * The contract removes all doubt: session write, always 204 idempotent.
  */
 export const UnsavePostContract = {
-	path: '/postas/:id/guardar',
+	path: '/me/guardados/:id',
 	method: 'DELETE',
 	summary: 'Remove a posta from favorites.',
 	tags: ['posts'],
@@ -86,7 +86,7 @@ export const unsavePost = defineEndpoint(UnsavePostContract, async (ctx) => {
  * feed caps (def 20, max 50), answers the saved rows with paging headers.
  */
 export const ListSavedContract = {
-	path: '/cuenta/guardados',
+	path: '/me/guardados',
 	method: 'GET',
 	summary: 'List the own saved posts.',
 	tags: ['posts'],

@@ -237,7 +237,7 @@ export const liftUserSuspension = async (adminId: string, ip: string, userId: st
  * answers the pending groups with their history.
  */
 export const ListQueueContract = {
-	path: '/admin/moderacion',
+	path: '/admin/veredictos',
 	method: 'GET',
 	summary: 'Pending moderation queue grouped by object (admin).',
 	tags: ['admin'],
@@ -268,7 +268,7 @@ const ReportsQuery = v.object({ estado: v.optional(v.string()) });
  * admin caps (def 20, max 100); estado filters, an invalid one is 400.
  */
 export const ListReportsContract = {
-	path: '/admin/reportes',
+	path: '/admin/reportes/objetos',
 	method: 'GET',
 	summary: 'List reports with posta and reporter (admin).',
 	tags: ['admin'],
@@ -322,7 +322,7 @@ const ActuarBody = v.object({
  * report on the object. Unknown object or action is 400 with field.
  */
 export const ModerateActContract = {
-	path: '/admin/moderacion/actuar',
+	path: '/admin/veredictos',
 	method: 'POST',
 	summary: 'Apply a moderation action on an object (admin).',
 	tags: ['admin'],
@@ -382,7 +382,7 @@ const ReportEstadoBody = v.object({
  */
 /** Símbolo exportado `UpdateReportContract`. */
 export const UpdateReportContract = {
-	path: '/admin/reportes/:id',
+	path: '/admin/reportes/objetos/:id',
 	method: 'PATCH',
 	summary: 'Change a report state or moderate its object (admin).',
 	tags: ['admin'],
@@ -433,7 +433,7 @@ const LevantarBody = v.object({ user_id: v.string() });
  * before its term, answers the updated row.
  */
 export const LiftSuspensionContract = {
-	path: '/admin/moderacion/levantar',
+	path: '/admin/veredictos/levantar',
 	method: 'POST',
 	summary: 'Lift a suspension before its term (admin).',
 	tags: ['admin'],
@@ -535,7 +535,7 @@ const AuditQuery = v.object({
  */
 /** Símbolo exportado `ListAuditContract`. */
 export const ListAuditContract = {
-	path: '/admin/auditoria',
+	path: '/admin/auditoria/eventos',
 	method: 'GET',
 	summary: 'List audit records with filters (admin).',
 	tags: ['admin'],

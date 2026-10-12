@@ -14,7 +14,7 @@ import { clearSessionCookie, enforceOrigin, requireSession } from '../../middlew
 import { defineEndpoint, type Ctx } from '../../mount.ts';
 import { notify } from '../social/notifications.ts';
 import { field400 } from '../world/attributes.ts';
-import { checkNames, namesOf } from '../world/profile.ts';
+import { checkNames, namesOf, photoDef, publicProfileOf, runSaveField } from '../world/profile.ts';
 import { listSessions as fetchSessions, revokeAllExcept, revokeOtherFamily } from './session.ts';
 import { consume, emit, revokeFamily, searchLong } from './session.ts';
 import { and, desc, eq, gt, inArray, sql } from 'drizzle-orm';
@@ -24,8 +24,6 @@ import * as v from 'valibot';
 // ── privacy.ts:  Endpoints /me de privacidad (ajustes y exportación de datos propios). ──
 /** Password body guarding the data-copy request. */
 const PasswordBody = v.object({ password: v.pipe(v.string(), v.minLength(1)) });
-/** Token query downloading the copy through the compat path. */
-const TokenQuery = v.object({ token: v.pipe(v.string(), v.minLength(1)) });
 /** Link id in the canonical download path. */
 const LinkParams = v.object({ id: v.pipe(v.string(), v.minLength(1)) });
 
@@ -65,20 +63,20 @@ export const WriteSettingsContract = {
 
 /** Asks for the data copy with the current password (canonical). */
 export const RequestExportContract = {
-	path: '/me/exportar',
+	path: '/me/exportaciones',
 	method: 'POST',
 	summary: 'Ask for a copy of my data (canonical).',
 	tags: ['auth'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: PasswordBody }],
 	O: v.looseObject({ descarga_url: v.string(), expira_en_secs: v.number() }),
-	outcomes: { 200: 'Pedido tomado', 403: 'Clave incorrecta', 429: 'Ya pedida hoy' },
-	examples: [{ title: 'pide copia', answers: { descarga_url: '/me/datos?token=abc', expira_en_secs: 86400 } }]
+	outcomes: { 202: 'Pedido tomado', 403: 'Clave incorrecta', 429: 'Ya pedida hoy' },
+	examples: [{ title: 'pide copia', answers: { descarga_url: '/me/exportaciones/abc', expira_en_secs: 86400 } }]
 } satisfies Contract;
 
 /** Downloads the copy through the canonical link id (one use, 24 h). */
 export const DownloadExportContract = {
-	path: '/me/exportar/:id',
+	path: '/me/exportaciones/:id',
 	method: 'GET',
 	summary: 'Download my data copy (canonical).',
 	tags: ['auth'],
@@ -98,11 +96,11 @@ export const DownloadExportContract = {
  * Shared copy request: checks the password and emits the 24 h link.
  * The endpoint only declares the door; the service owns the copy rules.
  */
-export const runExportRequest = async (ctx: Ctx): Promise<{ descarga_url: string; expira_en_secs: number }> => {
+export const runExportRequest = async (ctx: Ctx) => {
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const out = await requestDataCopy(ctx.user.userId, String(ctx.body['password']));
-	return { descarga_url: `/me/datos?token=${out.token}`, expira_en_secs: out.expiresInSecs };
+	return { status: 202, body: { descarga_url: `/me/exportaciones/${out.token}`, expira_en_secs: out.expiresInSecs } };
 };
 
 /**
@@ -139,13 +137,13 @@ export const writeSettings = defineEndpoint(WriteSettingsContract, async (ctx) =
 });
 
 /**
- * Ready Hono app answering POST /me/exportar.
+ * Ready Hono app answering POST /me/exportaciones.
  * Mount it with `app.route('/', requestExport)`.
  */
 export const requestExport = defineEndpoint(RequestExportContract, async (ctx) => runExportRequest(ctx));
 
 /**
- * Ready Hono app answering GET /me/exportar/:id.
+ * Ready Hono app answering GET /me/exportaciones/:id.
  * Mount it with `app.route('/', downloadExport)`.
  */
 export const downloadExport = defineEndpoint(DownloadExportContract, async (ctx, c) => {
@@ -184,7 +182,7 @@ export const fetchSettingsFor = async (ids: string[]): Promise<Map<string, Setti
 	return out;
 }
 
-// ── sessions.ts:  Endpoints GET/DELETE /me/sesiones (familias de sesión vigentes). ──
+// ── sessions.ts:  Endpoints GET/DELETE /sesiones (familias de sesión vigentes). ──
 /** Family in the path: valid uuid or 404 without oracle (same as missing). */
 const FamilyParams = v.object({ familia: v.pipe(v.string(), v.uuid()) });
 
@@ -193,7 +191,7 @@ const FamilyParams = v.object({ familia: v.pipe(v.string(), v.uuid()) });
  * Needs session only: no origin, no quota.
  */
 export const ListSessionsContract = {
-	path: '/me/sesiones',
+	path: '/sesiones',
 	method: 'GET',
 	summary: 'List my live session families.',
 	tags: ['auth'],
@@ -209,7 +207,7 @@ export const ListSessionsContract = {
  * Closing the current one also clears the cookie (equals logout).
  */
 export const CloseSessionContract = {
-	path: '/me/sesiones/:familia',
+	path: '/sesiones/:familia',
 	method: 'DELETE',
 	summary: 'Close one of my session families.',
 	tags: ['auth'],
@@ -222,19 +220,19 @@ export const CloseSessionContract = {
 
 /** Closes every family of mine except the current one. */
 export const CloseOtherSessionsContract = {
-	path: '/me/sesiones',
+	path: '/sesiones',
 	method: 'DELETE',
 	summary: 'Close every session family except the current one.',
 	tags: ['auth'],
 	guards: [enforceOrigin, requireSession],
-	I: [],
+	I: [{ from: 'query', schema: v.object({ excepto: v.optional(v.picklist(['actual'])) }) }],
 	O: v.looseObject({ cerradas: v.number() }),
 	outcomes: { 200: 'Cerradas' },
 	examples: [{ title: 'cierra otras', answers: { cerradas: 2 } }]
 } satisfies Contract;
 
 /**
- * Ready Hono app answering GET /me/sesiones.
+ * Ready Hono app answering GET /sesiones.
  * Mount it with `app.route('/', listSessions)`.
  */
 export const listSessions = defineEndpoint(ListSessionsContract, async (ctx) => {
@@ -244,13 +242,15 @@ export const listSessions = defineEndpoint(ListSessionsContract, async (ctx) => 
 });
 
 /**
- * Ready Hono app answering DELETE /me/sesiones/:familia.
+ * Ready Hono app answering DELETE /sesiones/:familia.
  * Mount it with `app.route('/', closeSession)`.
  */
 export const closeSession = defineEndpoint(CloseSessionContract, async (ctx, c) => {
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const family = String(ctx.params['familia']);
+	if (family === 'actual' || family === 'otras')
+		throw new HTTPException(404, { message: 'No encontrado' });
 	if (ctx.user.familyId === family) {
 		await revokeFamily(family);
 		clearSessionCookie(c);
@@ -261,7 +261,7 @@ export const closeSession = defineEndpoint(CloseSessionContract, async (ctx, c) 
 });
 
 /**
- * Ready Hono app answering DELETE /me/sesiones.
+ * Ready Hono app answering DELETE /sesiones.
  * Mount it with `app.route('/', closeOtherSessions)`.
  */
 export const closeOtherSessions = defineEndpoint(CloseOtherSessionsContract, async (ctx) => {
@@ -272,13 +272,41 @@ export const closeOtherSessions = defineEndpoint(CloseOtherSessionsContract, asy
 	return { cerradas: closed };
 });
 
-// ── profile.ts:  Endpoint PATCH /me/perfil (bio y nombres en una sola llamada). ──
+// ── profile.ts:  Endpoints GET/PATCH /me/perfil (bio y nombres en una sola llamada). ──
 /** Bio and/or names in one body: unknown leaves let the shared rules decide. */
 const ProfileBody = v.object({
 	bio: v.optional(v.unknown()),
+	foto_url: v.optional(v.unknown(), undefined),
 	first_name: v.optional(v.unknown()),
 	middle_names: v.optional(v.unknown()),
 	last_names: v.optional(v.unknown())
+});
+
+/**
+ * Own public profile: the same representation as GET /usuarios/:username.
+ */
+export const ReadOwnProfileContract = {
+	path: '/me/perfil',
+	method: 'GET',
+	summary: 'Read my public profile.',
+	tags: ['auth'],
+	guards: [requireSession],
+	I: [],
+	O: v.looseObject({}),
+	outcomes: { 200: 'Perfil' },
+	examples: [{ title: 'mi perfil', answers: {} }]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering GET /me/perfil.
+ * Mount it with `app.route('/', readOwnProfile)`.
+ */
+export const readOwnProfile = defineEndpoint(ReadOwnProfileContract, async (ctx) => {
+	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	const rows = await orm().select({ username: users.username }).from(users).where(eq(users.id, ctx.user.userId)).limit(1);
+	if (!rows[0]) throw new HTTPException(404, { message: 'No encontrado' });
+	return publicProfileOf(rows[0].username, ctx.user.userId);
 });
 
 /**
@@ -288,7 +316,7 @@ const ProfileBody = v.object({
 export const UpdateProfileContract = {
 	path: '/me/perfil',
 	method: 'PATCH',
-	summary: 'Edit my bio and names.',
+	summary: 'Edit my bio, photo and names.',
 	tags: ['auth'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: ProfileBody }],
@@ -306,9 +334,10 @@ export const updateProfile = defineEndpoint(UpdateProfileContract, async (ctx) =
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const raw = ctx.body as Record<string, unknown>;
 	const bringsBio = 'bio' in raw;
+	const bringsPhoto = 'foto_url' in raw;
 	const bringsNames = 'first_name' in raw || 'middle_names' in raw || 'last_names' in raw;
-	if (!bringsBio && !bringsNames) {
-		throw new HTTPException(400, { message: 'Datos inválidos: cuerpo: al menos bio o nombres' });
+	if (!bringsBio && !bringsPhoto && !bringsNames) {
+		throw new HTTPException(400, { message: 'Datos inválidos: cuerpo: al menos bio, foto_url o nombres' });
 	}
 	const callerId = ctx.user.userId;
 	let bio: string | null | undefined;
@@ -351,6 +380,7 @@ export const updateProfile = defineEndpoint(UpdateProfileContract, async (ctx) =
 	}
 	const out: Record<string, unknown> = {};
 	if (bringsBio) out['bio'] = bio;
+	if (bringsPhoto) Object.assign(out, await runSaveField(callerId, photoDef, raw['foto_url']));
 	if (bringsNames) Object.assign(out, names);
 	else if (bringsBio) Object.assign(out, await namesOf(callerId));
 	return out;

@@ -20,7 +20,7 @@ import {HTTPException} from 'hono/http-exception';
 import * as v from 'valibot';
 import {UsernameSchema, EmailSchema, PasswordSchema, PhoneValueSchema, SexSchema, AccountTypeSchema} from '../../../contracts/index.ts';
 
-// ── login.ts:  Endpoints POST /login + POST /auth/login (apertura de sesión única). ──
+// ── login.ts:  Endpoint POST /sesiones (apertura de sesión única). ──
 /** Símbolo exportado `LoginInput`. */
 export const LoginInput = v.object({
 	identifier: v.pipe(
@@ -40,7 +40,7 @@ export type LoginInput = v.InferInput<typeof LoginInput>;
  * The body never carries a token; the session travels by cookie.
  */
 export const LoginContract = {
-	path: '/auth/login',
+	path: '/sesiones',
 	method: 'POST',
 	summary: 'Open a session as an existing user.',
 	tags: ['auth'],
@@ -53,7 +53,7 @@ export const LoginContract = {
 		desafio: v.optional(v.string())
 	}),
 	outcomes: {
-		200: 'Sesión abierta (o desafío 2fa si hay `desafio`)',
+		201: 'Sesión abierta (o desafío 2fa si hay `desafio`)',
 		401: 'Credenciales inválidas',
 		403: 'Suspendida'
 	},
@@ -105,7 +105,7 @@ export const runLogin = async (ctx: Ctx, c: Context): Promise<Record<string, unk
  */
 export const login = defineEndpoint(LoginContract, async (ctx, c) => runLogin(ctx, c));
 
-// ── register.ts:  Endpoints POST /register + POST /auth/register (alta con y sin sesión). ──
+// ── register.ts:  Endpoint POST /usuarios (alta con sesión abierta). ──
 const str = (min: number, max: number, msg: string) =>
 	v.pipe(v.string(), v.minLength(min, msg), v.maxLength(max, msg));
 
@@ -159,35 +159,13 @@ export const normalizeRegister = (val: RegisterInput): RegisterInput => {
 
 
 /**
- * Plain account creation: no session opens, no cookie travels.
- * Idempotent by key (same key + same body replays the 201).
- */
-export const RegisterContract = {
-	path: '/register',
-	method: 'POST',
-	summary: 'Create an account without opening a session.',
-	tags: ['auth'],
-	guards: [enforceOrigin, limit('register')],
-	I: [{ from: 'body', schema: RegisterInput }],
-	O: v.looseObject({ user_id: v.string() }),
-	outcomes: {
-		201: 'Creada',
-	},
-	examples: [
-		{
-			title: 'alta mínima',
-			sends: { username: 'juan', email: 'j@x.com' },
-			answers: { user_id: '0f3b2a1e-...' },
-		}
-	]
-} satisfies Contract;
-
-/**
- * Canonical signup: same account creation plus an open session.
+ * Canonical signup: account creation plus an open session.
  * The cookie travels because the caller just signed up.
+ * Answers 201 with Location of the created user.
  */
-export const RegisterWithSessionContract = {
-	path: '/auth/register',
+/** Símbolo exportado `RegisterContract`. */
+export const RegisterContract = {
+	path: '/usuarios',
 	method: 'POST',
 	summary: 'Create an account and open a session.',
 	tags: ['auth'],
@@ -207,21 +185,11 @@ export const RegisterWithSessionContract = {
 } satisfies Contract;
 
 /**
- * Ready Hono app answering POST /register.
+ * Ready Hono app answering POST /usuarios.
  * Mount it with `app.route('/', register)`.
  */
-export const register = defineEndpoint(RegisterContract, async (ctx) => {
-	// Sin sesión acá: el alta es anónima y no deja cookie ni token.
-	const userId = await registerAccount(ctx.body as unknown as Parameters<typeof registerAccount>[0]);
-	return { status: 201, body: { user_id: userId }, headers: { Location: `/admin/users/${userId}` } };
-});
-
-/**
- * Ready Hono app answering POST /auth/register.
- * Mount it with `app.route('/', registerWithSession)`.
- */
-export const registerWithSession = defineEndpoint(RegisterWithSessionContract, async (ctx, c) => {
-	// Misma creación que /register y además sesión abierta con cookie.
+export const register = defineEndpoint(RegisterContract, async (ctx, c) => {
+	// Alta anónima y además sesión abierta con cookie.
 	const body = ctx.body as unknown as Parameters<typeof registerAccount>[0];
 	const norm = normalizeRegister(body);
 	await registerAccount(body);
@@ -229,6 +197,7 @@ export const registerWithSession = defineEndpoint(RegisterWithSessionContract, a
 	setSessionCookie(c, out.raw, out.persistente);
 	return {
 		status: 201,
+		headers: { Location: `/usuarios/${norm.username}` },
 		body: {
 			user_id: out.userId,
 			username: out.username,
@@ -247,8 +216,13 @@ export const registerWithSession = defineEndpoint(RegisterWithSessionContract, a
 // que email para un campo determinista cuando chocan ambos.
 // Crea la cuenta (sin sesión); devuelve el user_id.
 /** Símbolo exportado `registerAccount`. */
+/** Usernames reservados: alias de recurso propio (`/me`, `/grupos/:slug/miembros/me`). */
+const RESERVED_USERNAMES = new Set(['me', 'actual', 'mios']);
+
 export const registerAccount = async (input: RegisterInput): Promise<string> => {
 	const norm = normalizeRegister(input);
+	if (RESERVED_USERNAMES.has(norm.username.toLowerCase()))
+		throw new HTTPException(400, { message: 'Datos inválidos: username: ese nombre está reservado' });
 	if (norm.last_names.length === 0)
 		throw new HTTPException(400, {
 			message: 'Datos inválidos: ' + 'last_names: de 1 a 10 apellidos'
@@ -346,16 +320,15 @@ export const registerAccount = async (input: RegisterInput): Promise<string> => 
  * Idempotent by behavior (missing or dead cookie still answers 200).
  */
 export const LogoutContract = {
-	path: '/logout',
-	method: 'POST',
+	path: '/sesiones/actual',
+	method: 'DELETE',
 	summary: 'Close the current session.',
 	tags: ['auth'],
 	idempotent: false, // replay skips Set-Cookie/clear: auth must rerun
 	guards: [enforceOrigin],
 	I: [],
-	O: v.looseObject({ revoked: v.boolean() }),
-	outcomes: { 200: 'Sesión cerrada' },
-	examples: [{ title: 'salida', answers: { revoked: true } }]
+	outcomes: { 204: 'Sesión cerrada' },
+	examples: [{ title: 'salida', answers: null }]
 } satisfies Contract;
 
 /**
@@ -363,7 +336,7 @@ export const LogoutContract = {
  * Without a session the guard already answered 401.
  */
 export const SessionMeContract = {
-	path: '/auth/me',
+	path: '/me',
 	method: 'GET',
 	summary: 'Read the current session identity.',
 	tags: ['auth'],
@@ -396,7 +369,7 @@ export const logout = defineEndpoint(LogoutContract, async (_ctx, c) => {
 		}
 	}
 	clearSessionCookie(c);
-	return { revoked: true };
+	return { status: 204 };
 });
 
 /**

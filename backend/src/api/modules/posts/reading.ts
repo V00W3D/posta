@@ -5,6 +5,7 @@
 import { blockedBetween, blockedWith, mutedIds } from '../../../api/modules/social/index.ts';
 import { CANALES, CANAL_LABELS, isCanal } from '../../../contracts/canales.ts';
 import { Doc, extractText, imageUrls } from '../../../contracts/doc.ts';
+import { SEARCH_LIMITS } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
 import { userAttributes, users } from '../../../schema/auth.ts';
 import { groups } from '../../../schema/groups.ts';
@@ -17,6 +18,38 @@ import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { canSee, isPublicPost, type Viewer, visibleTo } from '../../visibility.ts';
 import { viewerOf } from './base.ts';
+
+/** Número de filtro (?precio_min=100): NaN/negativo es "sin filtro". */
+const numFiltro = (raw: string | undefined): number | null => {
+	const t = (raw ?? '').trim().replace(',', '.');
+	if (!t) return null;
+	const n = Number(t);
+	return Number.isFinite(n) && n >= 0 ? n : null;
+};
+
+const RejectedZone = v.optional(
+	v.pipe(v.unknown(), v.check((x) => x === undefined, 'zona: campo desconocido: zona'))
+);
+
+const BoardQuery = v.object({
+	q: v.optional(v.string()),
+	canal: v.optional(v.string()),
+	canales: v.optional(v.string()),
+	autor: v.optional(v.string()),
+	grupo: v.optional(v.string()),
+	desde: v.optional(v.string()),
+	hasta: v.optional(v.string()),
+	atributo_clave: v.optional(v.string()),
+	atributo_valor: v.optional(v.string()),
+	operacion: v.optional(v.string()),
+	lugar: v.optional(v.string()),
+	foto: v.optional(v.picklist(['1', 'true', 'si', 'sí'])),
+	precio_min: v.optional(v.string()),
+	precio_max: v.optional(v.string()),
+	origen: v.optional(v.picklist(['siguiendo'])),
+	zone: RejectedZone,
+	zona: RejectedZone
+});
 import { SAVED_TYPE, mineReacts, mineResponds, reactCounts, respondCounts, savedSetOf } from './reactions.ts';
 import { enrichSocial, homeOf, recordView } from './seen.ts';
 import { viewTemplate } from './base.ts';
@@ -591,15 +624,6 @@ export const viewPost = async (
  * @param userId Visor o null.
  * @returns Filas y total.
  */
-/** Símbolo exportado `listPostsPage`. */
-export const listPostsPage = async (
-	limit: number,
-	offset: number,
-	userId: string | null = null
-): Promise<{ rows: Record<string, unknown>[]; total: string }> => {
-	return searchPosts({}, userId, limit, offset);
-}
-
 
 /**
  * Canales con interacción del usuario (agregado).
@@ -645,11 +669,11 @@ export const canalesByAuthors = async (authorIds: string[]): Promise<Map<string,
 export const ListPostsContract = {
 	path: '/postas',
 	method: 'GET',
-	summary: 'List the active posta board.',
+	summary: 'List the active posta board with filters.',
 	tags: ['posts'],
 	guards: [],
 	page: { kind: 'offset', def: 100, max: 200 },
-	I: [],
+	I: [{ from: 'query', schema: BoardQuery }],
 	O: v.array(v.unknown()),
 	outcomes: { 200: 'OK' },
 	examples: [
@@ -667,8 +691,30 @@ export const ListPostsContract = {
 export const listPosts = defineEndpoint(ListPostsContract, async (ctx, c) => {
 	// Optional caller: the board is public, the service personalizes when known.
 	const page = ctx.page as OffsetPage;
+	const q = ctx.query as Record<string, string | undefined>;
+	const canales = `${q['canal'] ?? ''},${q['canales'] ?? ''}`.split(',').map((s) => s.trim()).filter((s) => isCanal(s) && s.length <= SEARCH_LIMITS.slugCategoria.max);
 	const me = await optionalUser(c);
-	const { rows, total } = await listPostsPage(page.limit, page.offset, me?.userId ?? null);
+	const { rows, total } = await searchPosts(
+		{
+			text: q['q']?.trim() || null,
+			canales,
+			autor: q['autor']?.trim() || null,
+			grupo: q['grupo']?.trim() || null,
+			desde: q['desde']?.trim() || null,
+			hasta: q['hasta']?.trim() || null,
+			atributoKey: q['atributo_clave']?.trim() || null,
+			atributoValor: q['atributo_valor']?.trim() || null,
+			operacion: q['operacion']?.trim() || null,
+			lugar: q['lugar']?.trim() || null,
+			withPhoto: q['foto'] != null,
+			precioMin: numFiltro(q['precio_min']),
+			precioMax: numFiltro(q['precio_max']),
+			origen: (q['origen'] as 'siguiendo' | undefined) ?? null
+		},
+		me?.userId ?? null,
+		page.limit,
+		page.offset
+	);
 	// Same headers the legacy paginado() set: total plus whether more remains.
 	c.header('X-Total-Count', String(total));
 	c.header('X-Has-More', String(page.offset + page.limit < Number(total)));
@@ -753,7 +799,7 @@ export const listCanales = defineEndpoint(ListCanalesContract, async () => {
  * template, cached in public for 5 minutes like the legacy handler did.
  */
 export const GetTemplateContract = {
-	path: '/plantillas/:canal',
+	path: '/canales/:canal/plantilla',
 	method: 'GET',
 	summary: 'Show the template of a channel.',
 	tags: ['catalogs'],
@@ -776,7 +822,7 @@ export const getTemplate = defineEndpoint(GetTemplateContract, async (ctx) => {
 // ── link-preview.ts:  Endpoint GET /enlace/vista (unfurl mínimo para bloques link). ──
 /** Contrato: vista previa de una URL (título, imagen, sitio). */
 export const LinkPreviewContract = {
-	path: '/enlace/vista',
+	path: '/enlaces/vista-previa',
 	method: 'GET',
 	summary: 'Unfurl a URL into a link card.',
 	tags: ['posts'],
@@ -909,7 +955,7 @@ const card = (
  * (generic card with 404 when not public). The 60s/300s caches ride headers.
  */
 export const ShareCardContract = {
-	path: '/compartir/postas/:id',
+	path: '/postas/:id/tarjeta',
 	method: 'GET',
 	summary: 'Public Open Graph card with redirect to the client.',
 	tags: ['posts'],

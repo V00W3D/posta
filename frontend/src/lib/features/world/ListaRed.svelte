@@ -44,12 +44,10 @@
 		fallo = false;
 		try {
 			const lote =
-				l === 'seguidores'
-					? await worldApi.seguidoresDe(u, LIMITE, offset)
-					: await worldApi.seguidosDe(u, LIMITE, offset);
+				l === 'seguidores' ? await worldApi.seguidoresDe(u) : await worldApi.seguidosDe(u);
 			rows = [...rows, ...lote];
 			offset += lote.length;
-			hayMas = lote.length === LIMITE;
+			hayMas = false;
 		} catch (e) {
 			if (e instanceof Error && 'status' in e && (e as { status: number }).status === 404)
 				privada = true;

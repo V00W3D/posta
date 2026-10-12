@@ -31,7 +31,7 @@ export const postsApi = {
 		http.post<Post>(Rutas.CreatePost.path(), input, { headers: cabezaIdempotencia(key) }),
 
 	/** Resuelve un posta — idempotente en el backend. */
-	resolver: (id: string): Promise<Post> => http.patch<Post>(Rutas.ResolvePost.path({ id })),
+	resolver: (id: string): Promise<Post> => http.patch<Post>(Rutas.UpdatePost.path({ id }), { estado: 'resuelta' }),
 
 	/** Baja blanda — 200 idempotente. */
 	borrar: (id: string): Promise<void> => http.del<void>(Rutas.DeletePost.path({ id })),
@@ -41,7 +41,7 @@ export const postsApi = {
 		http.patch<Post>(Rutas.UpdatePost.path({ id }), cambios),
 
 	/** Guarda una posta (201/200 idempotente; requiere sesión). */
-	guardar: (id: string): Promise<void> => http.post<void>(Rutas.SavePost.path({ id })),
+	guardar: (id: string): Promise<void> => http.put<void>(Rutas.SavePost.path({ id }), {}),
 
 	/** Saca una posta de guardadas (204; requiere sesión). */
 	desguardar: (id: string): Promise<void> => http.del<void>(Rutas.UnsavePost.path({ id }))
@@ -63,7 +63,7 @@ export const reportesApi = {
 export const responsesApi = {
 	/** Adhiere (201/200; `monto` solo para `ofrecer`). */
 	adherir: (id: string, type: string, monto?: string): Promise<void> =>
-		http.post<void>(Rutas.JoinPost.path({ id }), monto ? { tipo: type, monto } : { tipo: type }),
+		http.put<void>(Rutas.JoinPost.path({ id, tipo: type }), monto ? { monto } : {}),
 
 	/** Saca la adhesión (204). */
 	sacar: (id: string, type: string): Promise<void> =>
@@ -74,7 +74,7 @@ export const responsesApi = {
 export const reactionsApi = {
 	/** Reacciona con un emoji de la lista (201/200). */
 	reaccionar: (id: string, emoji: string): Promise<void> =>
-		http.post<void>(Rutas.ReactPost.path({ id }), { emoji }),
+		http.put<void>(Rutas.ReactPost.path({ id, emoji }), {}),
 
 	/** Saca la reacción (204). */
 	sacar: (id: string, emoji: string): Promise<void> =>
@@ -134,19 +134,19 @@ export const messageApi = {
 
 	/** Edita el propio mensaje dentro de los 15 minutos. */
 	editar: (id: string, messageId: string, cuerpo: string): Promise<PostMessage> =>
-		http.patch<PostMessage>(Rutas.UpdateMessage.path({ id, messageId }), { cuerpo }),
+		http.patch<PostMessage>(Rutas.UpdateMessage.path({ id: messageId }), { cuerpo }),
 
 	/** Borra el propio mensaje (ajeno → 403). */
 	borrar: (id: string, messageId: string): Promise<void> =>
-		http.del<void>(Rutas.DeleteMessage.path({ id, messageId })),
+		http.del<void>(Rutas.DeleteMessage.path({ id: messageId })),
 
 	/** Fija el encuentro (lugar + cuándo); responde el mensaje de constancia. */
 	encuentro: (id: string, lugar: string, cuando: string): Promise<PostMessage> =>
-		http.post<PostMessage>(Rutas.SetMeetup.path({ id }), { lugar, cuando }),
+		http.put<PostMessage>(Rutas.SetMeetup.path({ id }), { lugar, cuando }),
 
 	/** Reacciona a un comentario (201/200). */
 	reaccionar: (messageId: string, emoji: string): Promise<void> =>
-		http.post<void>(Rutas.ReactMessage.path({ id: messageId }), { emoji }),
+		http.put<void>(Rutas.ReactMessage.path({ id: messageId, emoji }), {}),
 
 	/** Saca la reacción a un comentario (204). */
 	sacar: (messageId: string, emoji: string): Promise<void> =>

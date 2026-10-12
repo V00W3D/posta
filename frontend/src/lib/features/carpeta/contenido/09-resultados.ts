@@ -27,17 +27,17 @@ export const SECCION_RESULTADOS: Seccion = {
 					leyenda: 'Objetivos verificados.',					rows: [
 						[
 							'OE-01 Cuentas y sesiones',
-							'Registro, login, logout, sesiones, verificación por código, recupero, segundo factor TOTP, exportación de datos y baja (grupos /auth y /me del Anexo B)',
+							'Registro, login, logout, sesiones, verificación por código, recupero, segundo factor TOTP, exportación de datos y baja (rutas /usuarios, /sesiones y /me del Anexo B)',
 							'Cumplido'
 						],
 						[
 							'OE-02 Publicaciones y feed',
-							`${METRICAS.endpoints} endpoints en total; /postas con alta, edición, resolución y baja; /feed cronológico con filtros; /canales y /plantillas/{canal} con seis canales fijos`,
+							`${METRICAS.endpoints} endpoints en total; /postas con alta, edición, resolución y baja; GET /postas con filtros (absorbe al ex /feed); /canales y /canales/{canal}/plantilla con seis canales fijos`,
 							'Cumplido'
 						],
 						[
 							'OE-03 Grafo social y privacidad',
-							'/usuarios/{username}/{seguir, cercano, amistad, mejor, pareja, bloquear, silenciar}; un único predicado de visibilidad con nueve niveles de audiencia, cubierto por tests',
+							'/me/seguidos, /me/vinculos/{amistad, mejor, pareja}, /me/cercanos, /me/bloqueos y /me/silencios; un único predicado de visibilidad con nueve niveles de audiencia, cubierto por tests',
 							'Cumplido'
 						],
 						[
@@ -47,12 +47,12 @@ export const SECCION_RESULTADOS: Seccion = {
 						],
 						[
 							'OE-05 Conversación',
-							'/mensajes con solicitud, aceptación y rechazo; /grupos con roles, invitaciones, solicitudes y traspaso',
+							'/conversaciones con solicitud, aceptación y rechazo; /grupos con roles, invitaciones, solicitudes y traspaso de propiedad',
 							'Cumplido'
 						],
 						[
 							'OE-06 Confianza y moderación',
-							'/reportes, /admin/moderacion, /admin/auditoria, suspensión de cuentas y juicios de Laya (/postas/{id}/juicio y /cuenta/memoria)',
+							'/reportes/objetos, /admin/veredictos, /admin/auditoria/eventos, suspensión de cuentas y juicios de Laya (/postas/{id}/juicio y /me/memoria)',
 							'Cumplido'
 						],
 						[

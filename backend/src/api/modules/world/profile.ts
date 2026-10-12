@@ -16,8 +16,10 @@ import { profileVisibleTo } from '../../visibility.ts';
 import { fetchSettings } from '../auth/privacy.ts';
 import { markMediaUsage } from '../media/files.ts';
 import { blockedBetween } from '../social/blocks.ts';
-import { countNetwork } from '../social/network.ts';
+import { countNetwork, listNetwork } from '../social/network.ts';
+import { followState } from '../social/ties.ts';
 import { field400, saveAttribute, visibleAttributesByUser } from './attributes.ts';
+import { findPeople } from './explore.ts';
 import { and, desc, eq, inArray, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
@@ -127,12 +129,15 @@ const UsernameParams = v.object({ username: UsernameSchema });
  * The contract removes all doubt: public profile (404 when blocked or missing).
  */
 export const GetPublicProfileContract = {
-	path: '/usuarios/:username/perfil',
+	path: '/usuarios/:username',
 	method: 'GET',
-	summary: 'Read the public profile of a user.',
+	summary: 'Read the public profile of a user (?incluir=seguidores,seguidos).',
 	tags: ['world'],
 	guards: [],
-	I: [{ from: 'params', schema: UsernameParams }],
+	I: [
+		{ from: 'params', schema: UsernameParams },
+		{ from: 'query', schema: v.object({ incluir: v.optional(v.string()) }) }
+	],
 	O: v.unknown(),
 	outcomes: { 200: 'OK' },
 	examples: [{ title: 'perfil', answers: {} }]
@@ -145,13 +150,41 @@ export const GetPublicProfileContract = {
 export const getPublicProfile = defineEndpoint(GetPublicProfileContract, async (ctx, c) => {
 	let viewer: string | null = null;
 	try { viewer = (await optionalUser(c))?.userId ?? null; } catch { viewer = null; }
-	return publicProfileOf(String(ctx.params['username']), viewer);
+	const username = String(ctx.params['username']);
+	const pub = await publicProfileOf(username, viewer);
+	const pide = new Set(String((ctx.query as Record<string, string | undefined>)['incluir'] ?? '').split(',').map((x) => x.trim()).filter(Boolean));
+	const listas: Record<string, unknown> = {};
+	if (pide.has('seguidores')) listas['seguidores'] = await listNetwork(username, 'seguidores', viewer, 20, 0);
+	if (pide.has('seguidos')) listas['seguidos'] = await listNetwork(username, 'seguidos', viewer, 20, 0);
+	return { ...pub, ...(Object.keys(listas).length > 0 ? { listas } : {}), ...(viewer ? { vinculo: await followState(viewer, username) } : {}) };
+});
+
+/** Usuarios visibles cuyo username contiene ?q= (directorio público). */
+export const SearchUsersContract = {
+	path: '/usuarios',
+	method: 'GET',
+	summary: 'Search users by username.',
+	tags: ['world'],
+	guards: [],
+	I: [{ from: 'query', schema: v.object({ q: v.string() }) }],
+	O: v.unknown(),
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'personas', answers: [] }]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering GET /usuarios.
+ * Mount it with `app.route('/', searchUsers)`.
+ */
+export const searchUsers = defineEndpoint(SearchUsersContract, async (ctx) => {
+	const q = ctx.query as Record<string, string | undefined>;
+	return findPeople(q['q'] ?? '');
 });
 
 // ── get-memoria.ts:  Endpoint GET /cuenta/memoria (la Memoria: veredictos, tratos y reputación propios). ──
 /** Contrato: memoria propia; requiere sesión; apagada = {enabled:false}. */
 export const GetMemoriaContract = {
-	path: '/cuenta/memoria',
+	path: '/me/memoria',
 	method: 'GET',
 	summary: 'Own memory: my verdicts, deals and reputation.',
 	tags: ['world'],
@@ -260,20 +293,10 @@ export const runSaveField = async (userId: string, def: FieldDef, raw: unknown):
 	return { [def.respKey]: value };
 };
 
-/** Shared field read: returns the owner's current value. */
-export const runReadField = async (userId: string, def: FieldDef): Promise<Record<string, string | null>> => {
-	const u = await orm().select({ [def.column]: users[def.column] }).from(users).where(eq(users.id, userId)).limit(1);
-	return { [def.respKey]: (u[0] as Record<string, string | null> | undefined)?.[def.column] ?? null };
-};
-
 /**
  * Definición del campo foto de perfil.
  */
 export const photoDef: FieldDef = { column: 'photoUrl', bodyKey: 'foto_url', respKey: 'foto_url', check: checkPhoto };
-/**
- * Definición del campo bio de perfil.
- */
-export const bioDef: FieldDef = { column: 'bio', bodyKey: 'bio', respKey: 'bio', check: checkBio };
 // Claves libres, visibilidad por dato, filtros solo en mapa (decisión del dueño):
 // la clave se guarda normalizada (trim + minúsculas) para agrupar "Guiso"/"guiso".
 
@@ -284,182 +307,6 @@ export const bioDef: FieldDef = { column: 'bio', bodyKey: 'bio', respKey: 'bio',
 /**
  * Claves de atributo reservadas a cuentas empresa (rubro, dirección, horario, contacto).
  */
-
-// ── read-bio.ts:  Endpoint GET /cuenta/bio (owner bio read). ──
-/**
- * The contract removes all doubt: session read of the owner bio.
- */
-export const ReadBioContract = {
-	path: '/cuenta/bio',
-	method: 'GET',
-	summary: 'Read the owner bio.',
-	tags: ['world'],
-	guards: [requireSession],
-	I: [],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
-	examples: [{ title: 'mi bio', answers: { bio: null } }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering GET /cuenta/bio.
- * Mount it with `app.route('/', readBio)`.
- */
-export const readBio = defineEndpoint(ReadBioContract, async (ctx) => {
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return runReadField(ctx.user.userId, bioDef);
-});
-
-// ── update-bio.ts:  Endpoint PATCH /cuenta/bio (owner bio write). ──
-const BioBody = v.object({ bio: v.optional(v.unknown(), null) });
-
-/**
- * The contract removes all doubt: session write (origin + session), bio up to 280 chars (empty clears).
- */
-export const UpdateBioContract = {
-	path: '/cuenta/bio',
-	method: 'PATCH',
-	summary: 'Update the owner bio.',
-	tags: ['world'],
-	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'body', schema: BioBody }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
-	examples: [{ title: 'bio', sends: { bio: 'Hola' }, answers: { bio: 'Hola' } }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering PATCH /cuenta/bio.
- * Mount it with `app.route('/', updateBio)`.
- */
-export const updateBio = defineEndpoint(UpdateBioContract, async (ctx) => {
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return runSaveField(ctx.user.userId, bioDef, (ctx.body as Record<string, unknown>)['bio']);
-});
-
-// ── read-photo.ts:  Endpoints GET /cuenta/foto (owner photo read). ──
-/**
- * The contract removes all doubt: session read of the owner photo.
- */
-export const ReadPhotoContract = {
-	path: '/cuenta/foto',
-	method: 'GET',
-	summary: 'Read the owner photo.',
-	tags: ['world'],
-	guards: [requireSession],
-	I: [],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
-	examples: [{ title: 'mi foto', answers: { foto_url: null } }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering GET /cuenta/foto.
- * Mount it with `app.route('/', readPhoto)`.
- */
-export const readPhoto = defineEndpoint(ReadPhotoContract, async (ctx) => {
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return runReadField(ctx.user.userId, photoDef);
-});
-
-// ── update-photo.ts:  Endpoints PATCH /cuenta/foto (owner photo write). ──
-const PhotoBody = v.object({ foto_url: v.optional(v.unknown(), null) });
-
-/**
- * The contract removes all doubt: session write (origin + session), photo URL or empty (clears).
- */
-export const UpdatePhotoContract = {
-	path: '/cuenta/foto',
-	method: 'PATCH',
-	summary: 'Update the owner photo.',
-	tags: ['world'],
-	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'body', schema: PhotoBody }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
-	examples: [{ title: 'foto', sends: { foto_url: null }, answers: { foto_url: null } }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering PATCH /cuenta/foto.
- * Mount it with `app.route('/', updatePhoto)`.
- */
-export const updatePhoto = defineEndpoint(UpdatePhotoContract, async (ctx) => {
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return runSaveField(ctx.user.userId, photoDef, (ctx.body as Record<string, unknown>)['foto_url']);
-});
-
-// ── read-names.ts:  Endpoint GET /cuenta/nombres (owner names read). ──
-/**
- * The contract removes all doubt: session read of the owner names.
- */
-export const ReadNamesContract = {
-	path: '/cuenta/nombres',
-	method: 'GET',
-	summary: 'Read the owner names.',
-	tags: ['world'],
-	guards: [requireSession],
-	I: [],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
-	examples: [{ title: 'mis nombres', answers: { first_name: '' } }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering GET /cuenta/nombres.
- * Mount it with `app.route('/', readNames)`.
- */
-export const readNames = defineEndpoint(ReadNamesContract, async (ctx) => {
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return namesOf(ctx.user.userId);
-});
-
-// ── update-names.ts:  Endpoint PATCH /cuenta/nombres (owner names replace in one transaction). ──
-const NamesBody = v.object({
-	first_name: v.optional(v.unknown()),
-	middle_names: v.optional(v.unknown()),
-	last_names: v.optional(v.unknown())
-});
-
-/**
- * The contract removes all doubt: session write (origin + session), replaces names in one transaction.
- */
-export const UpdateNamesContract = {
-	path: '/cuenta/nombres',
-	method: 'PATCH',
-	summary: 'Replace the owner names.',
-	tags: ['world'],
-	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'body', schema: NamesBody }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
-	examples: [{ title: 'nombres', sends: { first_name: 'Juan', last_names: ['Pérez'] }, answers: { first_name: 'Juan' } }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering PATCH /cuenta/nombres.
- * Mount it with `app.route('/', updateNames)`.
- */
-export const updateNames = defineEndpoint(UpdateNamesContract, async (ctx) => {
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const me = ctx.user.userId;
-	let n: { first: string; middles: string[]; lasts: string[] };
-	try {
-		n = checkNames(ctx.body as Record<string, unknown>);
-	} catch (e) {
-		field400(e);
-	}
-	await orm().transaction(async (t) => {
-		await t.delete(userNames).where(eq(userNames.userId, me));
-		const rows: Array<{ userId: string; kind: string; name: string; position: number }> = [
-			{ userId: me, kind: 'first', name: n!.first, position: 1 },
-			...n!.middles.map((m, i) => ({ userId: me, kind: 'additional', name: m, position: i + 1 })),
-			...n!.lasts.map((a, i) => ({ userId: me, kind: 'last', name: a, position: i + 1 }))
-		];
-		for (const f of rows) await t.insert(userNames).values(f);
-	});
-	return { first_name: n!.first, middle_names: n!.middles, last_names: n!.lasts };
-});
 
 // ── store-names.ts:  Tienda y nombres de usuario. ──
 

@@ -220,7 +220,7 @@ const ListUsersQuery = v.object({
  */
 /** Símbolo exportado `ListUsersContract`. */
 export const ListUsersContract = {
-	path: '/admin/users',
+	path: '/admin/usuarios',
 	method: 'GET',
 	summary: 'List users with search and filters (admin).',
 	tags: ['admin'],
@@ -262,7 +262,7 @@ const UserIdParams = v.object({ id: v.pipe(v.string(), v.uuid()) });
  * uuid param (malformed → 404 without oracle), body validated with field.
  */
 export const ChangeUserRoleContract = {
-	path: '/admin/users/:id/rol',
+	path: '/admin/usuarios/:id/rol',
 	method: 'PATCH',
 	summary: 'Change a user role (admin).',
 	tags: ['admin'],
@@ -301,7 +301,7 @@ export const changeUserRole = defineEndpoint(ChangeUserRoleContract, async (ctx,
  * (malformed → 404 without oracle), 204 with no body on success.
  */
 export const DeleteUserContract = {
-	path: '/admin/users/:id',
+	path: '/admin/usuarios/:id',
 	method: 'DELETE',
 	summary: 'Delete a user (logical, admin).',
 	tags: ['admin'],
@@ -335,7 +335,7 @@ export const deleteUser = defineEndpoint(DeleteUserContract, async (ctx, c) => {
  * (malformed → 404 without oracle), answers the restored row.
  */
 export const RestoreUserContract = {
-	path: '/admin/users/:id/restaurar',
+	path: '/admin/usuarios/:id/restaurar',
 	method: 'PATCH',
 	summary: 'Restore a deleted user (admin).',
 	tags: ['admin'],

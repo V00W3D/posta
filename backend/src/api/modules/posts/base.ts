@@ -458,7 +458,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * from the allowed list, idempotent (201 new, 200 already reported).
  */
 export const CreateReportContract = {
-	path: '/reportes',
+	path: '/reportes/objetos',
 	method: 'POST',
 	summary: 'Report any object (posta, profile, group, message).',
 	tags: ['posts'],

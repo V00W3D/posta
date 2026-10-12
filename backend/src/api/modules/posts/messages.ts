@@ -301,7 +301,7 @@ export const setMeetupRow = async (
  * answers 201 with the message plus the detections the service found.
  */
 export const CreateMessageContract = {
-	path: '/postas/:id/mensajes',
+	path: '/postas/:id/comentarios',
 	method: 'POST',
 	summary: 'Publish a message in the posta chat.',
 	tags: ['posts'],
@@ -350,7 +350,7 @@ export const createMessage = defineEndpoint(CreateMessageContract, async (ctx) =
  */
 /** Símbolo exportado `ListMessagesContract`. */
 export const ListMessagesContract = {
-	path: '/postas/:id/mensajes',
+	path: '/postas/:id/comentarios',
 	method: 'GET',
 	summary: 'List the chat messages of a posta.',
 	tags: ['posts'],
@@ -384,7 +384,7 @@ export const listMessages = defineEndpoint(ListMessagesContract, async (ctx, c) 
  * 15 minutes, foreign is 403, malformed ids are 404 without oracle.
  */
 export const UpdateMessageContract = {
-	path: '/postas/:id/mensajes/:mensajeId',
+	path: '/comentarios/:id',
 	method: 'PATCH',
 	summary: 'Edit the own chat message.',
 	tags: ['posts'],
@@ -428,7 +428,7 @@ export const updateMessage = defineEndpoint(UpdateMessageContract, async (ctx) =
  * always 204 idempotent, malformed ids are 404 without oracle.
  */
 export const DeleteMessageContract = {
-	path: '/postas/:id/mensajes/:mensajeId',
+	path: '/comentarios/:id',
 	method: 'DELETE',
 	summary: 'Delete the own chat message.',
 	tags: ['posts'],

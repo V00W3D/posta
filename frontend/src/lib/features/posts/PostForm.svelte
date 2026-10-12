@@ -444,7 +444,7 @@
 		if (!yo) return;
 		loadingFriends = true;
 		worldApi
-			.seguidosDe(yo, 50, 0)
+			.seguidosDe(yo)
 			.then((r) => {
 				friends = r;
 			})

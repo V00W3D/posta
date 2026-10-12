@@ -170,18 +170,6 @@ export const joinGroupMember = async (groupId: string, userId: string, visibilit
  * @param userId - Usuario que solicita.
  * @throws HTTPException 404 si hay bloqueo con la gestión; 409 si ya tiene vínculo.
  */
-/** Símbolo exportado `requestGroupEntry`. */
-export const requestGroupEntry = async (groupId: string, userId: string): Promise<void> => {
-	if (await rowOf(groupId, userId)) throw new HTTPException(409, { message: 'Ya tenés un vínculo con este grupo' });
-	const managers = await orm()
-		.select({ userId: groupMembers.userId })
-		.from(groupMembers)
-		.where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.status, 'activo'), sql`rol IN ('owner','admin')`));
-	for (const g of managers) {
-		if (await blockedBetween(g.userId, userId)) throw new HTTPException(404, { message: 'No encontrado' });
-	}
-	await orm().insert(groupMembers).values({ groupId: groupId, userId, role: 'miembro', status: 'solicitud' });
-}
 
 // Propósito: un admin/owner invita por username; crea fila en estado invitado. Repetir es 409.
 // GRUP-05: bloqueo entre quien invita y el invitado → 404 sin oráculo (EX-02);
@@ -376,41 +364,6 @@ export const myMembership = async (groupId: string, userId: string) => {
  */
 /** Símbolo exportado `visibleAttributesByGroup`. */
 
-// ── make-member-decision.ts:  Fábrica de endpoints POST aceptar/rechazar miembro (C1). ──
-type MemberDecisionSpec = {
-	path: string;
-	summary: string;
-	exampleTitle: string;
-	decide: (groupId: string, userId: string, username: string | undefined, allowed: boolean) => Promise<unknown>;
-};
-
-/** Arma contrato + app de decisión sobre solicitud (spec: ruta, resumen, servicio). */
-export const makeMemberDecision = (spec: MemberDecisionSpec): { Contract: Contract; app: ReturnType<typeof defineEndpoint> } => {
-	const Contract: Contract = {
-		path: spec.path,
-		method: 'POST',
-		summary: spec.summary,
-		tags: ['groups'],
-		guards: [enforceOrigin, requireSession],
-		I: [
-			{ from: 'params', schema: v.object({ slug: SlugParam }) },
-			{ from: 'body', schema: v.object({ username: v.optional(v.pipe(v.string(), v.minLength(1))) }) }
-		],
-		O: v.looseObject({ ok: v.boolean() }),
-		outcomes: { 200: 'OK' },
-		examples: [{ title: spec.exampleTitle, sends: {}, answers: { ok: true } }]
-	};
-	const app = defineEndpoint(Contract, async (ctx) => {
-		// Session guard ran before: without a caller this line never executes.
-		if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-		const { groupId, admin, isManager } = await groupContext(String(ctx.params['slug']), ctx.user.userId);
-		const username = (ctx.body['username'] as string | undefined)?.trim() || undefined;
-		await spec.decide(groupId, ctx.user.userId, username, isManager || admin);
-		return { ok: true };
-	});
-	return { Contract, app };
-};
-
 // ── group-attrs.ts:  Atributos visibles por grupo. ──
 /** Atributos visibles por grupo (dueño → lista). */
 export const visibleAttributesByGroup = async (groupIds: string[]): Promise<Map<string, Attribute[]>> => {
@@ -435,26 +388,6 @@ const InviteBody = v.object({ username: v.pipe(v.string(), v.minLength(1)) });
 const InviteParams = v.object({ slug: SlugParam });
 
 /**
- * The contract removes all doubt: session write (origin + session),
- * only managers invite, 201 with ok (invited gets notified).
- */
-export const InviteMemberContract = {
-	path: '/grupos/:slug/invitar',
-	method: 'POST',
-	summary: 'Invite a user to the group.',
-	tags: ['groups'],
-	guards: [enforceOrigin, requireSession],
-	I: [
-		{ from: 'params', schema: InviteParams },
-		{ from: 'body', schema: InviteBody }
-	],
-	O: v.looseObject({ ok: v.boolean() }),
-	outcomes: { 201: 'Invitado' },
-	examples: [{ title: 'invita gestor', sends: { username: 'juan' }, answers: { ok: true } }]
-} satisfies Contract;
-
-
-/**
  * Shared invite: managers only, then notify the invited user.
  * The endpoint only declares the door; the service owns the rules.
  */
@@ -470,103 +403,62 @@ export const runInvite = async (slug: string, actorId: string, rawUsername: stri
 	return { ok: true };
 };
 
-/**
- * Ready Hono app answering POST /groups/:slug/invitar.
- * Mount it with `app.route('/', inviteMember)`.
- */
-export const inviteMember = defineEndpoint(InviteMemberContract, async (ctx) => {
-	// Session guard ran before: without a caller this line never executes.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const out = await runInvite(String(ctx.params['slug']), ctx.user.userId, String(ctx.body['username']));
-	return { status: 201, body: out };
-});
-
-// ── request-join.ts:  Endpoint POST /groups/:slug/solicitar (ask to join). ──
-/**
- * The contract removes all doubt: session write (origin + session),
- * slug param, 201 with ok (managers get notified).
- */
-export const RequestJoinContract = {
-	path: '/grupos/:slug/solicitar',
-	method: 'POST',
-	summary: 'Ask to join a group.',
-	tags: ['groups'],
-	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
-	O: v.looseObject({ ok: v.boolean() }),
-	outcomes: { 201: 'Solicitado', 409: 'Ya miembro' },
-	examples: [{ title: 'solicitud', answers: { ok: true } }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering POST /groups/:slug/solicitar.
- * Mount it with `app.route('/', requestJoin)`.
- */
-export const requestJoin = defineEndpoint(RequestJoinContract, async (ctx) => {
-	// Session guard ran before: without a caller this line never executes.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const slug = String(ctx.params['slug']);
-	const { groupId } = await groupContext(slug, ctx.user.userId);
-	await requestGroupEntry(groupId, ctx.user.userId);
+/** Avisa a dueños/admins de una nueva solicitud de ingreso al grupo. */
+export const notifyNewRequest = async (groupId: string, actorId: string): Promise<void> => {
 	try {
 		const g = await orm().select({ slug: groups.slug }).from(groups).where(eq(groups.id, groupId)).limit(1);
 		const mgrs = await orm().select({ userId: groupMembers.userId, rol: groupMembers.role }).from(groupMembers).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.status, 'activo')));
 		for (const m of mgrs) {
 			if (!['owner', 'admin'].includes(m.rol)) continue;
-			await notify({ destinatario: m.userId, type: 'solicitud_grupo', actor: ctx.user.userId, objectType: 'grupo', objectId: g[0]?.slug ?? groupId, agrupaKey: groupKey('solicitud', groupId) });
+			await notify({ destinatario: m.userId, type: 'solicitud_grupo', actor: actorId, objectType: 'grupo', objectId: g[0]?.slug ?? groupId, agrupaKey: groupKey('solicitud', groupId) });
 		}
 	} catch { /* la solicitud ya quedó */ }
-	return { status: 201, body: { ok: true } };
-});
+};
 
-// ── join-group.ts:  Endpoint POST /groups/:slug/miembros (join or request, card alias). ──
+/** Username propio (resuelve 'me' y compara el miembro afectado). */
+export const ownUsername = async (userId: string): Promise<string> => {
+	const rows = await orm().select({ username: users.username }).from(users).where(eq(users.id, userId)).limit(1);
+	if (!rows[0]) throw new HTTPException(404, { message: 'No encontrado' });
+	return rows[0].username;
+};
+
+// ── upsert-member.ts:  Endpoint PUT /groups/:slug/miembros/:username (join, request or invite). ──
 /**
- * The contract removes all doubt: session write (origin + session),
- * public groups join at once (200 when already in, 201 new), private ask.
+ * The contract removes all doubt: session write, :username propio se une
+ * (público) o solicita (privado, avisa a gestores), :username ajeno invita
+ * (solo gestores, notifica al invitado).
  */
-export const JoinGroupContract = {
-	path: '/grupos/:slug/miembros',
-	method: 'POST',
-	summary: 'Join a group (public) or ask (private).',
+/** Símbolo exportado `UpsertMemberContract`. */
+export const UpsertMemberContract = {
+	path: '/grupos/:slug/miembros/:username',
+	method: 'PUT',
+	summary: 'Join, request or invite a group member.',
 	tags: ['groups'],
 	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
-	O: v.looseObject({ ok: v.boolean(), estado: v.string() }),
-	outcomes: { 200: 'Ya dentro', 201: 'Dentro o solicitado' },
+	I: [{ from: 'params', schema: v.object({ slug: SlugParam, username: v.pipe(v.string(), v.minLength(1)) }) }],
+	O: v.looseObject({ ok: v.boolean(), estado: v.optional(v.string()) }),
+	outcomes: { 200: 'Ya dentro', 201: 'Dentro, solicitado o invitado', 409: 'Ya miembro' },
 	examples: [{ title: 'unirse a público', answers: { ok: true, estado: 'activo' } }]
 } satisfies Contract;
 
 /**
- * Ready Hono app answering POST /groups/:slug/miembros.
- * Mount it with `app.route('/', joinGroup)`.
+ * Ready Hono app answering PUT /groups/:slug/miembros/:username.
+ * Mount it with `app.route('/', upsertMember)`.
  */
-export const joinGroup = defineEndpoint(JoinGroupContract, async (ctx) => {
+export const upsertMember = defineEndpoint(UpsertMemberContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const { groupId, visibilidad } = await groupContext(String(ctx.params['slug']), ctx.user.userId);
-	const r = await joinGroupMember(groupId, ctx.user.userId, visibilidad);
-	return { status: r.already ? 200 : 201, body: { ok: true, estado: r.estado } };
+	const me = await ownUsername(ctx.user.userId);
+	const target = String(ctx.params['username']);
+	if (target.toLowerCase() === me.toLowerCase() || target.toLowerCase() === 'me') {
+		const { groupId, visibilidad } = await groupContext(String(ctx.params['slug']), ctx.user.userId);
+		const r = await joinGroupMember(groupId, ctx.user.userId, visibilidad);
+		if (r.estado !== 'activo') await notifyNewRequest(groupId, ctx.user.userId);
+		return { status: r.already ? 200 : 201, body: { ok: true, estado: r.estado } };
+	}
+	const out = await runInvite(String(ctx.params['slug']), ctx.user.userId, target);
+	return { status: 201, body: out };
 });
-
-// ── accept-member.ts:  Endpoint POST /groups/:slug/aceptar (accept request or invite). ──
-const { Contract: AcceptMemberContract, app: acceptMember } = makeMemberDecision({
-	path: '/grupos/:slug/aceptar',
-	summary: 'Accept a join request or invitation.',
-	exampleTitle: 'acepta propia',
-	decide: acceptGroupMember
-});
-
-export { AcceptMemberContract, acceptMember };
-
-// ── reject-member.ts:  Endpoint POST /groups/:slug/rechazar (reject request or invite). ──
-const { Contract: RejectMemberContract, app: rejectMember } = makeMemberDecision({
-	path: '/grupos/:slug/rechazar',
-	summary: 'Reject a join request or invitation.',
-	exampleTitle: 'rechaza propia',
-	decide: rejectGroupMember
-});
-
-export { RejectMemberContract, rejectMember };
 
 // ── get-membership.ts:  Endpoint GET /groups/:slug/membresia (my membership). ──
 /**
@@ -574,7 +466,7 @@ export { RejectMemberContract, rejectMember };
  * each one reads its own, 200 with the membership (null when none).
  */
 export const GetMembershipContract = {
-	path: '/grupos/:slug/membresia',
+	path: '/grupos/:slug/miembros/me',
 	method: 'GET',
 	summary: 'Read my membership in a group.',
 	tags: ['groups'],
@@ -625,20 +517,22 @@ export const listMembers = defineEndpoint(ListMembersContract, async (ctx) => {
 	return listGroupMembers(groupId);
 });
 
-// ── change-role.ts:  Endpoint PATCH /groups/:slug/miembros/:username (managers change role). ──
+// ── change-member.ts:  Endpoint PATCH /groups/:slug/miembros/:username (role and/or request state). ──
 /**
- * The contract removes all doubt: session write (origin + session),
- * only managers change roles (owner grants owner), 200 ok.
+ * The contract removes all doubt: session write, {rol} solo gestores,
+ * {estado} acepta/rechaza la solicitud o invitación (propia o de un tercero
+ * por un gestor), al menos un campo presente.
  */
-export const ChangeRoleContract = {
+/** Símbolo exportado `ChangeMemberContract`. */
+export const ChangeMemberContract = {
 	path: '/grupos/:slug/miembros/:username',
 	method: 'PATCH',
-	summary: 'Change the role of a member.',
+	summary: 'Change a member role and/or accept/reject the request.',
 	tags: ['groups'],
 	guards: [enforceOrigin, requireSession],
 	I: [
 		{ from: 'params', schema: v.object({ slug: SlugParam, username: v.pipe(v.string(), v.minLength(1)) }) },
-		{ from: 'body', schema: v.object({ rol: v.picklist(['owner', 'admin', 'miembro']) }) }
+		{ from: 'body', schema: v.object({ rol: v.optional(v.picklist(['owner', 'admin', 'miembro'])), estado: v.optional(v.picklist(['aceptar', 'rechazar'])) }) }
 	],
 	O: v.looseObject({ ok: v.boolean() }),
 	outcomes: { 200: 'OK' },
@@ -647,32 +541,42 @@ export const ChangeRoleContract = {
 
 /**
  * Ready Hono app answering PATCH /groups/:slug/miembros/:username.
- * Mount it with `app.route('/', changeRole)`.
+ * Mount it with `app.route('/', changeMember)`.
  */
-export const changeRole = defineEndpoint(ChangeRoleContract, async (ctx) => {
+export const changeMember = defineEndpoint(ChangeMemberContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	const body = ctx.body as { rol?: 'owner' | 'admin' | 'miembro'; estado?: string };
+	if (body['rol'] === undefined && body['estado'] === undefined)
+		throw new HTTPException(400, { message: 'Datos inválidos: rol o estado requerido' });
 	const { groupId, admin, isManager, own } = await groupContext(String(ctx.params['slug']), ctx.user.userId);
-	if (!isManager && !admin) throw new HTTPException(403, { message: 'Sin permiso' });
-	await changeGroupRole(groupId, ctx.user.userId, String(ctx.params['username']), ctx.body['rol'] as 'owner' | 'admin' | 'miembro', own?.rol === 'owner' || admin);
+	const me = await ownUsername(ctx.user.userId);
+	const target = String(ctx.params['username']);
+	const isOwn = target.toLowerCase() === me.toLowerCase() || target.toLowerCase() === 'me';
+	if (body['estado'] !== undefined)
+		await (body['estado'] === 'aceptar' ? acceptGroupMember : rejectGroupMember)(groupId, ctx.user.userId, isOwn ? undefined : target, isManager || admin);
+	if (body['rol'] !== undefined) {
+		if (!isManager && !admin) throw new HTTPException(403, { message: 'Sin permiso' });
+		await changeGroupRole(groupId, ctx.user.userId, isOwn ? me : target, body['rol'], own?.rol === 'owner' || admin);
+	}
 	return { ok: true };
 });
 
-// ── remove-member.ts:  Endpoint DELETE /groups/:slug/miembros/:username (managers remove). ──
+// ── remove-member.ts:  Endpoint DELETE /groups/:slug/miembros/:username (remove or leave). ──
 /**
- * The contract removes all doubt: session write (origin + session),
- * only managers remove, 200 ok.
+ * The contract removes all doubt: session write, :username propio sale solo
+ * (el dueño transfiere antes), :username ajeno solo lo quita un gestor.
  */
 export const RemoveMemberContract = {
 	path: '/grupos/:slug/miembros/:username',
 	method: 'DELETE',
-	summary: 'Remove a member from the group.',
+	summary: 'Remove a member or leave the group.',
 	tags: ['groups'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ slug: SlugParam, username: v.pipe(v.string(), v.minLength(1)) }) }],
 	O: v.looseObject({ ok: v.boolean() }),
-	outcomes: { 200: 'OK' },
-	examples: [{ title: 'echa gestor', answers: { ok: true } }]
+	outcomes: { 200: 'OK', 409: 'Dueño sin transferir' },
+	examples: [{ title: 'sale miembro', answers: { ok: true } }]
 } satisfies Contract;
 
 /**
@@ -682,37 +586,14 @@ export const RemoveMemberContract = {
 export const removeMember = defineEndpoint(RemoveMemberContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	const me = await ownUsername(ctx.user.userId);
+	const target = String(ctx.params['username']);
 	const { groupId, admin, isManager } = await groupContext(String(ctx.params['slug']), ctx.user.userId);
+	if (target.toLowerCase() === me.toLowerCase() || target.toLowerCase() === 'me') {
+		await leaveGroupMembership(groupId, ctx.user.userId);
+		return { ok: true };
+	}
 	if (!isManager && !admin) throw new HTTPException(403, { message: 'Sin permiso' });
-	await removeActiveMember(groupId, String(ctx.params['username']));
-	return { ok: true };
-});
-
-// ── leave-group.ts:  Endpoint DELETE /groups/:slug/salir (leave the group). ──
-/**
- * The contract removes all doubt: session write (origin + session),
- * each one leaves on its own (owner hands over first), 200 ok.
- */
-export const LeaveGroupContract = {
-	path: '/grupos/:slug/salir',
-	method: 'DELETE',
-	summary: 'Leave a group.',
-	tags: ['groups'],
-	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
-	O: v.looseObject({ ok: v.boolean() }),
-	outcomes: { 200: 'OK', 409: 'Dueño sin transferir' },
-	examples: [{ title: 'sale miembro', answers: { ok: true } }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering DELETE /groups/:slug/salir.
- * Mount it with `app.route('/', leaveGroup)`.
- */
-export const leaveGroup = defineEndpoint(LeaveGroupContract, async (ctx) => {
-	// Session guard ran before: without a caller this line never executes.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const { groupId } = await groupContext(String(ctx.params['slug']), ctx.user.userId);
-	await leaveGroupMembership(groupId, ctx.user.userId);
+	await removeActiveMember(groupId, target);
 	return { ok: true };
 });

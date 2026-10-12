@@ -11,6 +11,7 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { normalizeGroupVisibility, validateGroupVisibility } from '../../visibility.ts';
 import { visibleAttributesByGroup } from './members.ts';
+import { findGroups } from '../world/explore.ts';
 import { groupContext, isAdmin } from './members.ts';
 import { canActAs, transferGroupOwner } from './members.ts';
 import { and, eq, or, sql } from 'drizzle-orm';
@@ -203,7 +204,7 @@ export const UpdateGroupContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [
 		{ from: 'params', schema: v.object({ slug: SlugParam }) },
-		{ from: 'body', schema: v.object({ nombre: v.optional(v.unknown()), bio: v.optional(v.unknown(), undefined), foto_url: v.optional(v.unknown(), undefined), visibilidad: v.optional(v.unknown(), undefined) }) }
+		{ from: 'body', schema: v.object({ nombre: v.optional(v.unknown()), bio: v.optional(v.unknown(), undefined), foto_url: v.optional(v.unknown(), undefined), visibilidad: v.optional(v.unknown(), undefined), propietario: v.optional(v.pipe(v.string(), v.minLength(1))) }) }
 	],
 	O: v.looseObject({ slug: v.string() }),
 	outcomes: { 200: 'OK' },
@@ -222,6 +223,11 @@ export const updateGroup = defineEndpoint(UpdateGroupContract, async (ctx) => {
 	if (!groupId) throw new HTTPException(404, { message: 'No encontrado' });
 	if (!(await canEditGroup(ctx.user.userId, groupId, await isAdmin(ctx.user.userId)))) throw new HTTPException(403, { message: 'Sin permiso' });
 	await editGroup(groupId, ctx.body as { nombre?: string; bio?: string | null; foto_url?: string | null; visibilidad?: string });
+	if ((ctx.body as { propietario?: string })['propietario'] !== undefined) {
+		const { own } = await groupContext(slug, ctx.user.userId);
+		if (own?.rol !== 'owner') throw new HTTPException(403, { message: 'Sin permiso' });
+		await transferGroupOwner(groupId, ctx.user.userId, String((ctx.body as { propietario?: string })['propietario']).trim());
+	}
 	return publicGroup(slug);
 });
 
@@ -285,37 +291,30 @@ export const getGroup = defineEndpoint(GetGroupContract, async (ctx) => {
 	return publicGroup(String(ctx.params['slug']));
 });
 
-// ── transfer-group.ts:  Endpoint POST /groups/:slug/transferir (owner hands over). ──
+// ── list-groups.ts:  Endpoint GET /grupos (public directory, ?q= search). ──
 /**
- * The contract removes all doubt: session write (origin + session),
- * only the owner transfers, 200 ok.
+ * The contract removes all doubt: public read, ?q= searches by name or
+ * slug (up to 20 rows), without q lists... nothing: q is required.
  */
-export const TransferGroupContract = {
-	path: '/grupos/:slug/transferir',
-	method: 'POST',
-	summary: 'Transfer group ownership.',
+export const ListGroupsContract = {
+	path: '/grupos',
+	method: 'GET',
+	summary: 'Search groups by name or slug.',
 	tags: ['groups'],
-	guards: [enforceOrigin, requireSession],
-	I: [
-		{ from: 'params', schema: v.object({ slug: SlugParam }) },
-		{ from: 'body', schema: v.object({ username: v.pipe(v.string(), v.minLength(1)) }) }
-	],
-	O: v.looseObject({ ok: v.boolean() }),
+	guards: [],
+	I: [{ from: 'query', schema: v.object({ q: v.string() }) }],
+	O: v.unknown(),
 	outcomes: { 200: 'OK' },
-	examples: [{ title: 'transfiere dueño', sends: { username: 'juan' }, answers: { ok: true } }]
+	examples: [{ title: 'grupos', answers: [] }]
 } satisfies Contract;
 
 /**
- * Ready Hono app answering POST /groups/:slug/transferir.
- * Mount it with `app.route('/', transferGroup)`.
+ * Ready Hono app answering GET /grupos.
+ * Mount it with `app.route('/', listGroups)`.
  */
-export const transferGroup = defineEndpoint(TransferGroupContract, async (ctx) => {
-	// Session guard ran before: without a caller this line never executes.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const { groupId, own } = await groupContext(String(ctx.params['slug']), ctx.user.userId);
-	if (own?.rol !== 'owner') throw new HTTPException(403, { message: 'Sin permiso' });
-	await transferGroupOwner(groupId, ctx.user.userId, String(ctx.body['username']).trim());
-	return { ok: true };
+export const listGroups = defineEndpoint(ListGroupsContract, async (ctx) => {
+	const q = ctx.query as Record<string, string | undefined>;
+	return findGroups(q['q'] ?? '');
 });
 
 // ── list-my-groups.ts:  Endpoint GET /grupos/mios (mis grupos activos). ──
@@ -324,7 +323,7 @@ export const transferGroup = defineEndpoint(TransferGroupContract, async (ctx) =
  * memberships (slug + nombre + foto) for the group audience picker.
  */
 export const ListMyGroupsContract = {
-	path: '/grupos/mios',
+	path: '/me/grupos',
 	method: 'GET',
 	summary: 'List my active groups.',
 	tags: ['groups'],

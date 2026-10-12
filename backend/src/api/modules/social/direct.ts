@@ -73,6 +73,32 @@ export const conversacionDe = async (a: string, b: string): Promise<{ id: string
 	return f[0] ?? null;
 }
 
+/** Envía un mensaje en una conversación propia (por id). */
+export const sendToConversation = async (originId: string, convId: string, cuerpoRaw: string, mediaUrl?: string) => {
+	const { otroId } = await exigirPropia(convId, originId);
+	const rows = await orm().select({ username: users.username }).from(users).where(eq(users.id, otroId)).limit(1);
+	if (!rows[0]) throw new HTTPException(404, { message: 'No encontrado' });
+	return sendDirectMessage(originId, rows[0].username, cuerpoRaw, mediaUrl);
+};
+
+/** Marca la conversación como leída hasta el mensaje dado (debe pertenecer al hilo). */
+export const markReadUntil = async (userId: string, convId: string, messageId: string): Promise<void> => {
+	await exigirPropia(convId, userId);
+	const m = await orm().select({ id: postMessages.id, createdAt: postMessages.createdAt }).from(postMessages).where(eq(postMessages.id, messageId)).limit(1);
+	const row = m[0];
+	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
+	const full = await orm().select({ contextId: postMessages.contextId }).from(postMessages).where(and(eq(postMessages.id, messageId), eq(postMessages.contextType, 'directo'))).limit(1);
+	if (!full[0] || full[0].contextId !== convId) throw new HTTPException(404, { message: 'No encontrado' });
+	await orm()
+		.insert(conversationReads)
+		.values({ conversationId: convId, userId, readUntil: row.createdAt })
+		.onConflictDoNothing();
+	await orm()
+		.update(conversationReads)
+		.set({ readUntil: row.createdAt })
+		.where(and(eq(conversationReads.conversationId, convId), eq(conversationReads.userId, userId)));
+};
+
 /** Conversación entre a y b, creándola si falta. */
 export const conversacionOCrear = async (a: string, b: string): Promise<{ id: string }> => {
 	const [x, y] = par(a, b);
@@ -282,7 +308,7 @@ export const sendDirectMessage = async (originId: string, username: string, cuer
 
 // ── direct-read.ts:  Lectura de directos (bandeja y chat). ──
 /** Bandeja de directos paginada. */
-export const fetchInbox = async (userId: string, limit = 20, antes?: string | null) => {
+export const fetchInbox = async (userId: string, limit = 20, antes?: string | null, onlyRequests = false) => {
 	const lim = Math.min(50, Math.max(1, limit));
 	const cond = antes
 		? and(
@@ -312,6 +338,8 @@ export const fetchInbox = async (userId: string, limit = 20, antes?: string | nu
 	for (const c of pagina) {
 		const est = estPorConv.get(c.id);
 		if (est?.hidden) continue;
+		const sol = (c as unknown as { requestedBy?: string | null }).requestedBy ?? null;
+		if (onlyRequests && !(sol && sol !== userId)) continue;
 		const otroId = c.aId === userId ? c.bId : c.aId;
 		const ou = await orm()
 			.select({ username: users.username, fotoUrl: users.photoUrl })
@@ -399,25 +427,6 @@ export const fetchChat = async (userId: string, convId: string, limit = 50, ante
 }
 
 /**
- * Marca una conversación como leída hasta ahora.
- * @param userId Miembro.
- * @param convId Conversación.
- * @throws HTTPException 404 si no pertenece.
- */
-/** Símbolo exportado `markRead`. */
-export const markRead = async (userId: string, convId: string): Promise<void> => {
-	await exigirPropia(convId, userId);
-	await orm()
-		.insert(conversationReads)
-		.values({ conversationId: convId, userId, readUntil: sql`now()` })
-		.onConflictDoNothing();
-	await orm()
-		.update(conversationReads)
-		.set({ readUntil: sql`now()` })
-		.where(and(eq(conversationReads.conversationId, convId), eq(conversationReads.userId, userId)));
-}
-
-/**
  * Edita un directo propio dentro del plazo de 15 minutos.
  * @param userId Autor.
  * @param mensajeId Mensaje directo.
@@ -427,19 +436,19 @@ export const markRead = async (userId: string, convId: string): Promise<void> =>
  */
 /** Símbolo exportado `editDirectMessage`. */
 
-// ── send-direct.ts:  Endpoints POST /mensajes/directos/:username + POST /mensajes (send direct). ──
+// ── send-direct.ts:  Endpoint POST /conversaciones/:id/mensajes (send message). ──
 /**
  * The contract removes all doubt: session write with message quota,
  * answers 201 with the sent message.
  */
 export const SendDirectContract = {
-	path: '/mensajes/directos/:username',
+	path: '/conversaciones/:id/mensajes',
 	method: 'POST',
-	summary: 'Send a direct message to a user.',
+	summary: 'Send a message in a conversation.',
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession, limit('mensaje')],
 	I: [
-		{ from: 'params', schema: v.object({ username: UsernameSchema }) },
+		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
 		{ from: 'body', schema: DirectMessageInput }
 	],
 	O: v.unknown(),
@@ -451,13 +460,13 @@ export const SendDirectContract = {
 
 
 /**
- * Ready Hono app answering POST /mensajes/directos/:username.
+ * Ready Hono app answering POST /conversaciones/:id/mensajes.
  * Mount it with `app.route('/', sendDirect)`.
  */
 export const sendDirect = defineEndpoint(SendDirectContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const out = await sendDirectMessage(ctx.user.userId, String(ctx.params['username']), String(ctx.body['cuerpo'] ?? ''), typeof ctx.body['media_url'] === 'string' ? String(ctx.body['media_url']) : undefined);
+	const out = await sendToConversation(ctx.user.userId, String(ctx.params['id']), String(ctx.body['cuerpo'] ?? ''), typeof ctx.body['media_url'] === 'string' ? String(ctx.body['media_url']) : undefined);
 	return { status: 201, body: out };
 });
 
@@ -518,30 +527,24 @@ export const deleteDirect = defineEndpoint(DeleteDirectContract, async (ctx) => 
 	return { status: 204 };
 });
 
-// ── list-inbox.ts:  Endpoint GET /mensajes (own inbox with date cursor). ──
-const InboxQuery = v.object({
-	antes: v.optional(v.string(), undefined),
-	limit: v.optional(v.pipe(v.string(), v.regex(/^-?\d+$/, 'limit no es entero')), undefined)
-});
-
 /**
  * The contract removes all doubt: own session read, date cursor
  * (`antes`) with limit 20, no total (the client follows the cursor).
  */
 export const ListInboxContract = {
-	path: '/mensajes',
+	path: '/conversaciones',
 	method: 'GET',
-	summary: 'List my direct inbox.',
+	summary: 'List my conversations (?estado=solicitud filters pending).',
 	tags: ['social'],
 	guards: [requireSession],
-	I: [{ from: 'query', schema: InboxQuery }],
+	I: [{ from: 'query', schema: v.object({ antes: v.optional(v.string()), limit: v.optional(v.pipe(v.string(), v.regex(/^-?\d+$/, 'limit no es entero'))), estado: v.optional(v.picklist(['solicitud'])) }) }],
 	O: v.unknown(),
 	outcomes: { 200: 'OK' },
 	examples: [{ title: 'bandeja', answers: [] }]
 } satisfies Contract;
 
 /**
- * Ready Hono app answering GET /mensajes.
+ * Ready Hono app answering GET /conversaciones.
  * Mount it with `app.route('/', listInbox)`.
  */
 export const listInbox = defineEndpoint(ListInboxContract, async (ctx) => {
@@ -549,10 +552,11 @@ export const listInbox = defineEndpoint(ListInboxContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const antes = ctx.query['antes'] === undefined ? null : String(ctx.query['antes']);
 	const limit = ctx.query['limit'] === undefined ? 20 : Number(ctx.query['limit']) || 20;
-	return fetchInbox(ctx.user.userId, limit, antes);
+	const onlyRequests = ctx.query['estado'] === 'solicitud';
+	return fetchInbox(ctx.user.userId, limit, antes, onlyRequests);
 });
 
-// ── read-chat.ts:  Endpoint GET /mensajes/directos/:id (chat with date cursor). ──
+// ── read-chat.ts:  Endpoint GET /conversaciones/:id/mensajes (chat with date cursor). ──
 const ChatQuery = v.object({
 	antes: v.optional(v.string(), undefined),
 	limit: v.optional(v.pipe(v.string(), v.regex(/^-?\d+$/, 'limit no es entero')), undefined)
@@ -563,9 +567,9 @@ const ChatQuery = v.object({
  * (`antes`) with limit 50, someone else's chat is 404.
  */
 export const ReadChatContract = {
-	path: '/mensajes/directos/:id',
+	path: '/conversaciones/:id/mensajes',
 	method: 'GET',
-	summary: 'List one direct chat.',
+	summary: 'List one conversation thread.',
 	tags: ['social'],
 	guards: [requireSession],
 	I: [
@@ -578,7 +582,7 @@ export const ReadChatContract = {
 } satisfies Contract;
 
 /**
- * Ready Hono app answering GET /mensajes/directos/:id.
+ * Ready Hono app answering GET /conversaciones/:id/mensajes.
  * Mount it with `app.route('/', readChat)`.
  */
 export const readChat = defineEndpoint(ReadChatContract, async (ctx) => {
@@ -589,114 +593,73 @@ export const readChat = defineEndpoint(ReadChatContract, async (ctx) => {
 	return fetchChat(ctx.user.userId, String(ctx.params['id']), limit, antes);
 });
 
-// ── mark-conversation-read.ts:  Endpoint POST /mensajes/directos/:id/leido (mark chat read). ──
+// ── open-conversation.ts:  Endpoint POST /conversaciones (open or find a chat). ──
 /**
- * The contract removes all doubt: session write, answers 200 ok.
+ * The contract removes all doubt: session write, opens (or finds) the chat
+ * with the username, answers 201 with Location of the conversation.
  */
-export const MarkConversationReadContract = {
-	path: '/mensajes/directos/:id/leido',
+export const OpenConversationContract = {
+	path: '/conversaciones',
 	method: 'POST',
-	summary: 'Mark a direct chat as read.',
+	summary: 'Open (or find) a conversation with a user.',
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
+	I: [{ from: 'body', schema: v.object({ con: UsernameSchema }) }],
 	O: v.unknown(),
-	outcomes: { 200: 'Leído' },
-	examples: [{ title: 'lee chat', answers: { ok: true } }]
+	outcomes: { 201: 'Abierta' },
+	examples: [{ title: 'abre chat', sends: { con: 'laya' }, answers: { id: '0f3b2a1e-0000-4000-8000-000000000000' } }]
 } satisfies Contract;
 
 /**
- * Ready Hono app answering POST /mensajes/directos/:id/leido.
- * Mount it with `app.route('/', markConversationRead)`.
+ * Ready Hono app answering POST /conversaciones.
+ * Mount it with `app.route('/', openConversation)`.
  */
-export const markConversationRead = defineEndpoint(MarkConversationReadContract, async (ctx) => {
+export const openConversation = defineEndpoint(OpenConversationContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await markRead(ctx.user.userId, String(ctx.params['id']));
-	return { ok: true };
+	const target = await resolveUser(String(ctx.body['con']));
+	if (target.id === ctx.user.userId) throw new HTTPException(400, { message: 'Datos inválidos: no podés abrir un chat con vos mismo' });
+	const conv = await conversacionOCrear(ctx.user.userId, target.id);
+	return { status: 201, headers: { Location: `/conversaciones/${conv.id}` }, body: { id: conv.id } };
 });
 
-// ── update-conversation-state.ts:  Endpoint PATCH /mensajes/directos/:id/estado (mute/hide chat). ──
+// ── update-conversation.ts:  Endpoint PATCH /conversaciones/:id (state, mute, read mark). ──
 /**
- * The contract removes all doubt: session write, answers 200 ok.
+ * The contract removes all doubt: session write, every present field applies.
  */
-export const UpdateConversationStateContract = {
-	path: '/mensajes/directos/:id/estado',
+export const UpdateConversationContract = {
+	path: '/conversaciones/:id',
 	method: 'PATCH',
-	summary: 'Mute or hide a direct chat.',
+	summary: 'Accept/reject, mute/hide or mark a conversation read.',
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
 	I: [
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
-		{ from: 'body', schema: v.object({ silenciada: v.optional(v.boolean()), oculta: v.optional(v.boolean()), laya: v.optional(v.boolean()) }) }
+		{ from: 'body', schema: v.object({ estado: v.optional(v.picklist(['aceptada', 'rechazada'])), silenciada: v.optional(v.boolean()), oculta: v.optional(v.boolean()), laya: v.optional(v.boolean()), leido_hasta: v.optional(v.pipe(v.string(), v.uuid())) }) }
 	],
 	O: v.unknown(),
-	outcomes: { 200: 'OK' },
+	outcomes: { 200: 'Actualizada', 204: 'Rechazada' },
 	examples: [{ title: 'silencia chat', sends: { silenciada: true }, answers: { ok: true } }]
 } satisfies Contract;
 
 /**
- * Ready Hono app answering PATCH /mensajes/directos/:id/estado.
- * Mount it with `app.route('/', updateConversationState)`.
+ * Ready Hono app answering PATCH /conversaciones/:id.
+ * Mount it with `app.route('/', updateConversation)`.
  */
-export const updateConversationState = defineEndpoint(UpdateConversationStateContract, async (ctx) => {
+export const updateConversation = defineEndpoint(UpdateConversationContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await setConversationState(ctx.user.userId, String(ctx.params['id']), ctx.body as { silenciada?: boolean; oculta?: boolean; laya?: boolean });
+	const convId = String(ctx.params['id']);
+	const body = ctx.body as { estado?: string; silenciada?: boolean; oculta?: boolean; laya?: boolean; leido_hasta?: string };
+	if (body['estado'] === 'rechazada') {
+		await rejectConversationRequest(ctx.user.userId, convId);
+		return { status: 204 };
+	}
+	if (body['estado'] === 'aceptada') await acceptConversationRequest(ctx.user.userId, convId);
+	if (body['silenciada'] !== undefined || body['oculta'] !== undefined || body['laya'] !== undefined)
+		await setConversationState(ctx.user.userId, convId, { silenciada: body['silenciada'], oculta: body['oculta'], laya: body['laya'] });
+	if (body['leido_hasta'] !== undefined) await markReadUntil(ctx.user.userId, convId, String(body['leido_hasta']));
 	return { ok: true };
-});
-
-// ── accept-conversation.ts:  Endpoint POST /mensajes/:conversacion/aceptar (accept chat request). ──
-/**
- * The contract removes all doubt: session write, answers 200 ok.
- */
-export const AcceptConversationContract = {
-	path: '/mensajes/:conversacion/aceptar',
-	method: 'POST',
-	summary: 'Accept a direct chat request.',
-	tags: ['social'],
-	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'params', schema: v.object({ conversacion: v.pipe(v.string(), v.uuid()) }) }],
-	O: v.unknown(),
-	outcomes: { 200: 'Aceptada' },
-	examples: [{ title: 'acepta chat', answers: { ok: true } }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering POST /mensajes/:conversacion/aceptar.
- * Mount it with `app.route('/', acceptConversation)`.
- */
-export const acceptConversation = defineEndpoint(AcceptConversationContract, async (ctx) => {
-	// Session guard ran before: without a caller this line never executes.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await acceptConversationRequest(ctx.user.userId, String(ctx.params['conversacion']));
-	return { ok: true };
-});
-
-// ── reject-conversation.ts:  Endpoint POST /mensajes/:conversacion/rechazar (reject chat request). ──
-/**
- * The contract removes all doubt: session write, idempotent, always 204.
- */
-export const RejectConversationContract = {
-	path: '/mensajes/:conversacion/rechazar',
-	method: 'POST',
-	summary: 'Reject a direct chat request.',
-	tags: ['social'],
-	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'params', schema: v.object({ conversacion: v.pipe(v.string(), v.uuid()) }) }],
-	outcomes: { 204: 'Rechazada' },
-	examples: [{ title: 'rechaza chat', answers: null }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering POST /mensajes/:conversacion/rechazar.
- * Mount it with `app.route('/', rejectConversation)`.
- */
-export const rejectConversation = defineEndpoint(RejectConversationContract, async (ctx) => {
-	// Session guard ran before: without a caller this line never executes.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await rejectConversationRequest(ctx.user.userId, String(ctx.params['conversacion']));
-	return { status: 204 };
 });
 
 // ── laya.ts:  Laya clasificadora en directos (IA-05): analiza, no habla; solo sellos. ──

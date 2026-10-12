@@ -123,7 +123,8 @@
 			showDigest = false;
 			solicitud = r.solicitud;
 			requestedByMe = r.solicitada_por_mi;
-			void mensajesApi.marcarLeido(id).catch(() => {});
+			const ultimo = r.mensajes.length > 0 ? r.mensajes[r.mensajes.length - 1] : undefined;
+			if (ultimo) void mensajesApi.marcarLeido(id, ultimo.id).catch(() => {});
 			void loadInbox();
 			void bajar();
 		} catch (e) {
@@ -398,7 +399,7 @@
 				const baja = debeBajarAlRecibir(cercaDelFondo());
 				void mensajesApi.chat(cid, 50).then((r) => {
 					messages = r.mensajes;
-					void mensajesApi.marcarLeido(cid).catch(() => {});
+					const ultimo = r.mensajes.at(-1); if (ultimo) void mensajesApi.marcarLeido(cid, ultimo.id).catch(() => {});
 					if (baja) void bajar();
 				}).catch(() => {});
 			}

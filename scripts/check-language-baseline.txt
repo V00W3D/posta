@@ -1,6 +1,7 @@
 backend/src/api/errors.ts|codigo
 backend/src/api/errors.ts|detalle
 backend/src/api/errors.ts|resto
+backend/src/api/index.ts|Carpeta
 backend/src/api/index.ts|Suspension
 backend/src/api/jobs/scheduler.ts|tarea
 backend/src/api/jobs/tasks.ts|tarea
@@ -9,6 +10,8 @@ backend/src/api/middleware/auth.ts|suspendido
 backend/src/api/middleware/auth.ts|valor
 backend/src/api/middleware/limits.ts|reportar
 backend/src/api/middleware/limits.ts|seguir
+backend/src/api/modules/admin/carpeta.ts|Carpeta
+backend/src/api/modules/admin/carpeta.ts|carpeta
 backend/src/api/modules/admin/moderation.ts|Actuar
 backend/src/api/modules/admin/moderation.ts|Estado
 backend/src/api/modules/admin/moderation.ts|Suspension
@@ -27,6 +30,7 @@ backend/src/api/modules/auth/account.ts|baja
 backend/src/api/modules/auth/account.ts|cerrar
 backend/src/api/modules/auth/account.ts|nueva
 backend/src/api/modules/auth/account.ts|restaurar
+backend/src/api/modules/auth/account.ts|verificado
 backend/src/api/modules/auth/privacy.ts|Postas
 backend/src/api/modules/auth/privacy.ts|actual
 backend/src/api/modules/auth/privacy.ts|atributos
@@ -103,6 +107,7 @@ backend/src/api/modules/posts/messages.ts|visor
 backend/src/api/modules/posts/reactions.ts|mapa
 backend/src/api/modules/posts/reading.ts|CANAL
 backend/src/api/modules/posts/reading.ts|Canal
+backend/src/api/modules/posts/reading.ts|Categoria
 backend/src/api/modules/posts/reading.ts|Por
 backend/src/api/modules/posts/reading.ts|adhesiones
 backend/src/api/modules/posts/reading.ts|atributo
@@ -299,6 +304,7 @@ frontend/src/lib/core/http.ts|destino
 frontend/src/lib/core/http.ts|fecha
 frontend/src/lib/core/http.ts|segundos
 frontend/src/lib/core/http.ts|sugerencia
+frontend/src/lib/core/rutas.ts|Carpeta
 frontend/src/lib/core/rutas.ts|Suspension
 frontend/src/lib/design-system/avatar-color.ts|De
 frontend/src/lib/design-system/primitives/Avatar.svelte <script>|De
@@ -427,21 +433,32 @@ frontend/src/lib/features/auth/api.ts|nueva
 frontend/src/lib/features/auth/api.ts|pedir
 frontend/src/lib/features/auth/api.ts|recordarme
 frontend/src/lib/features/auth/api.ts|restaurar
+frontend/src/lib/features/auth/api.ts|verificado
+frontend/src/lib/features/auth/logic.ts|AVISO
+frontend/src/lib/features/auth/logic.ts|Cuenta
+frontend/src/lib/features/auth/logic.ts|De
+frontend/src/lib/features/auth/logic.ts|Destino
+frontend/src/lib/features/auth/logic.ts|Fecha
 frontend/src/lib/features/auth/logic.ts|Lista
+frontend/src/lib/features/auth/logic.ts|MENSAJE
 frontend/src/lib/features/auth/logic.ts|Registro
+frontend/src/lib/features/auth/logic.ts|TITULO
 frontend/src/lib/features/auth/logic.ts|Usuario
 frontend/src/lib/features/auth/logic.ts|acepta
 frontend/src/lib/features/auth/logic.ts|campo
 frontend/src/lib/features/auth/logic.ts|destino
 frontend/src/lib/features/auth/logic.ts|direccion
 frontend/src/lib/features/auth/logic.ts|etiqueta
+frontend/src/lib/features/auth/logic.ts|fecha
 frontend/src/lib/features/auth/logic.ts|inicio
 frontend/src/lib/features/auth/logic.ts|leer
 frontend/src/lib/features/auth/logic.ts|mensaje
 frontend/src/lib/features/auth/logic.ts|nivel
 frontend/src/lib/features/auth/logic.ts|normalizar
+frontend/src/lib/features/auth/logic.ts|segundos
 frontend/src/lib/features/auth/logic.ts|soltar
 frontend/src/lib/features/auth/logic.ts|teclado
+frontend/src/lib/features/auth/logic.ts|usado
 frontend/src/lib/features/auth/state.svelte.ts|actual
 frontend/src/lib/features/auth/state.svelte.ts|cerrar
 frontend/src/lib/features/auth/state.svelte.ts|crear
@@ -457,11 +474,14 @@ frontend/src/lib/features/carpeta/Seccion.svelte <script>|metricas
 frontend/src/lib/features/carpeta/Seccion.svelte <script>|resolver
 frontend/src/lib/features/carpeta/Seccion.svelte {markup}|etiqueta
 frontend/src/lib/features/carpeta/Seccion.svelte {markup}|fuente
+frontend/src/lib/features/carpeta/Seccion.svelte {markup}|grupo
 frontend/src/lib/features/carpeta/Seccion.svelte {markup}|icono
+frontend/src/lib/features/carpeta/Seccion.svelte {markup}|lineas
 frontend/src/lib/features/carpeta/Seccion.svelte {markup}|metricas
 frontend/src/lib/features/carpeta/Seccion.svelte {markup}|numero
 frontend/src/lib/features/carpeta/Seccion.svelte {markup}|resolver
 frontend/src/lib/features/carpeta/Seccion.svelte {markup}|texto
+frontend/src/lib/features/carpeta/Seccion.svelte {markup}|titulo
 frontend/src/lib/features/carpeta/TechIcon.svelte <script>|icono
 frontend/src/lib/features/carpeta/TechIcon.svelte {markup}|icono
 frontend/src/lib/features/carpeta/TechIcon.svelte {markup}|texto
@@ -478,6 +498,7 @@ frontend/src/lib/features/carpeta/contenido/04-descripcion.ts|fuente
 frontend/src/lib/features/carpeta/contenido/04-descripcion.ts|numero
 frontend/src/lib/features/carpeta/contenido/04-descripcion.ts|texto
 frontend/src/lib/features/carpeta/contenido/05-metodologia.ts|METRICAS
+frontend/src/lib/features/carpeta/contenido/05-metodologia.ts|fuente
 frontend/src/lib/features/carpeta/contenido/05-metodologia.ts|numero
 frontend/src/lib/features/carpeta/contenido/05-metodologia.ts|texto
 frontend/src/lib/features/carpeta/contenido/06-recursos.ts|METRICAS
@@ -487,9 +508,14 @@ frontend/src/lib/features/carpeta/contenido/07-plan.ts|METRICAS
 frontend/src/lib/features/carpeta/contenido/07-plan.ts|fuente
 frontend/src/lib/features/carpeta/contenido/07-plan.ts|numero
 frontend/src/lib/features/carpeta/contenido/07-plan.ts|texto
+frontend/src/lib/features/carpeta/contenido/08-tablero.ts|Grupo
+frontend/src/lib/features/carpeta/contenido/08-tablero.ts|Tarjeta
+frontend/src/lib/features/carpeta/contenido/08-tablero.ts|lineas
 frontend/src/lib/features/carpeta/contenido/08-tablero.ts|numero
 frontend/src/lib/features/carpeta/contenido/08-tablero.ts|texto
+frontend/src/lib/features/carpeta/contenido/08-tablero.ts|titulo
 frontend/src/lib/features/carpeta/contenido/09-resultados.ts|METRICAS
+frontend/src/lib/features/carpeta/contenido/09-resultados.ts|fuente
 frontend/src/lib/features/carpeta/contenido/09-resultados.ts|numero
 frontend/src/lib/features/carpeta/contenido/09-resultados.ts|texto
 frontend/src/lib/features/carpeta/contenido/10-manual.ts|fuente
@@ -497,6 +523,7 @@ frontend/src/lib/features/carpeta/contenido/10-manual.ts|numero
 frontend/src/lib/features/carpeta/contenido/10-manual.ts|texto
 frontend/src/lib/features/carpeta/contenido/11-referencias.ts|numero
 frontend/src/lib/features/carpeta/contenido/12-anexos.ts|fuente
+frontend/src/lib/features/carpeta/contenido/12-anexos.ts|icono
 frontend/src/lib/features/carpeta/contenido/12-anexos.ts|numero
 frontend/src/lib/features/carpeta/contenido/12-anexos.ts|texto
 frontend/src/lib/features/carpeta/contenido/figuras.ts|Contenido
@@ -514,10 +541,14 @@ frontend/src/lib/features/carpeta/contenido/numeracion.ts|resolver
 frontend/src/lib/features/carpeta/contenido/numeracion.ts|texto
 frontend/src/lib/features/carpeta/contenido/tecnologias.ts|icono
 frontend/src/lib/features/carpeta/contenido/tecnologias.ts|texto
+frontend/src/lib/features/carpeta/contenido/tipos.ts|Grupo
+frontend/src/lib/features/carpeta/contenido/tipos.ts|Tarjeta
 frontend/src/lib/features/carpeta/contenido/tipos.ts|fuente
 frontend/src/lib/features/carpeta/contenido/tipos.ts|icono
+frontend/src/lib/features/carpeta/contenido/tipos.ts|lineas
 frontend/src/lib/features/carpeta/contenido/tipos.ts|numero
 frontend/src/lib/features/carpeta/contenido/tipos.ts|texto
+frontend/src/lib/features/carpeta/contenido/tipos.ts|titulo
 frontend/src/lib/features/carpeta/paged.ts|CARPETA
 frontend/src/lib/features/carpeta/paged.ts|Lista
 frontend/src/lib/features/carpeta/paged.ts|carpeta
@@ -561,6 +592,18 @@ frontend/src/lib/features/legales/docs.ts|texto
 frontend/src/lib/features/legales/docs.ts|titulo
 frontend/src/lib/features/media/api.ts|alto
 frontend/src/lib/features/media/api.ts|ancho
+frontend/src/lib/features/messages/Bandeja.svelte <script>|Conversacion
+frontend/src/lib/features/messages/Bandeja.svelte <script>|Solicitudes
+frontend/src/lib/features/messages/Bandeja.svelte {markup}|Solicitudes
+frontend/src/lib/features/messages/Bandeja.svelte {markup}|etiqueta
+frontend/src/lib/features/messages/Bandeja.svelte {markup}|foto
+frontend/src/lib/features/messages/Bandeja.svelte {markup}|solicitud
+frontend/src/lib/features/messages/Bandeja.svelte {markup}|ultimo
+frontend/src/lib/features/messages/Inbox.svelte <script>|Conversacion
+frontend/src/lib/features/messages/Inbox.svelte {markup}|etiqueta
+frontend/src/lib/features/messages/Inbox.svelte {markup}|foto
+frontend/src/lib/features/messages/Inbox.svelte {markup}|solicitud
+frontend/src/lib/features/messages/Inbox.svelte {markup}|ultimo
 frontend/src/lib/features/messages/api.ts|Conversacion
 frontend/src/lib/features/messages/api.ts|Leido
 frontend/src/lib/features/messages/api.ts|Mensaje
@@ -625,6 +668,8 @@ frontend/src/lib/features/nav/destinos.ts|Para
 frontend/src/lib/features/nav/destinos.ts|destino
 frontend/src/lib/features/nav/destinos.ts|destinos
 frontend/src/lib/features/nav/destinos.ts|icono
+frontend/src/lib/features/posts/MarketCard.svelte <script>|Moneda
+frontend/src/lib/features/posts/MarketCard.svelte {markup}|moneda
 frontend/src/lib/features/posts/Masthead.svelte <script>|avisos
 frontend/src/lib/features/posts/Masthead.svelte <script>|fecha
 frontend/src/lib/features/posts/Masthead.svelte <script>|salir
@@ -632,6 +677,8 @@ frontend/src/lib/features/posts/Masthead.svelte {markup}|Leer
 frontend/src/lib/features/posts/Masthead.svelte {markup}|avisos
 frontend/src/lib/features/posts/Masthead.svelte {markup}|fecha
 frontend/src/lib/features/posts/Masthead.svelte {markup}|salir
+frontend/src/lib/features/posts/PanelFiltros.svelte <script>|canal
+frontend/src/lib/features/posts/PanelFiltros.svelte {markup}|canal
 frontend/src/lib/features/posts/PostChat.svelte <script>|Mensaje
 frontend/src/lib/features/posts/PostChat.svelte <script>|Reportar
 frontend/src/lib/features/posts/PostChat.svelte <script>|accion
@@ -690,6 +737,23 @@ frontend/src/lib/features/posts/PostEditorPage.svelte {markup}|borrador
 frontend/src/lib/features/posts/PostEditorPage.svelte {markup}|salir
 frontend/src/lib/features/posts/PostEditorPage.svelte {markup}|sucio
 frontend/src/lib/features/posts/PostEditorPage.svelte {markup}|titulo
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Autor
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Canal
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Compartir
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Estado
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Reportar
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Resolver
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|adherir
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|adhesiones
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|borrar
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|encuentro
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|etiqueta
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|guardada
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|guardar
+frontend/src/lib/features/posts/PostExpandido.svelte {markup}|Resolver
+frontend/src/lib/features/posts/PostExpandido.svelte {markup}|etiqueta
+frontend/src/lib/features/posts/PostExpandido.svelte {markup}|guardada
+frontend/src/lib/features/posts/PostExpandido.svelte {markup}|mensajes
 frontend/src/lib/features/posts/PostForm.svelte <script>|Borrador
 frontend/src/lib/features/posts/PostForm.svelte <script>|Canal
 frontend/src/lib/features/posts/PostForm.svelte <script>|Intento
@@ -767,15 +831,22 @@ frontend/src/lib/features/posts/api.ts|plantillas
 frontend/src/lib/features/posts/api.ts|reportar
 frontend/src/lib/features/posts/api.ts|reportes
 frontend/src/lib/features/posts/logic.ts|Borrador
+frontend/src/lib/features/posts/logic.ts|Canal
+frontend/src/lib/features/posts/logic.ts|Indice
 frontend/src/lib/features/posts/logic.ts|Visibilidad
+frontend/src/lib/features/posts/logic.ts|canal
+frontend/src/lib/features/posts/logic.ts|contar
 frontend/src/lib/features/posts/logic.ts|encuentro
 frontend/src/lib/features/posts/logic.ts|grupo
 frontend/src/lib/features/posts/logic.ts|guardar
+frontend/src/lib/features/posts/logic.ts|indice
 frontend/src/lib/features/posts/logic.ts|leer
 frontend/src/lib/features/posts/logic.ts|limpiar
 frontend/src/lib/features/posts/logic.ts|moneda
 frontend/src/lib/features/posts/logic.ts|nueva
 frontend/src/lib/features/posts/logic.ts|puede
+frontend/src/lib/features/posts/logic.ts|quitar
+frontend/src/lib/features/posts/logic.ts|resto
 frontend/src/lib/features/posts/logic.ts|visibilidad
 frontend/src/lib/features/settings/AparienciaAjustes.svelte|Ajustes
 frontend/src/lib/features/settings/ExportarDatos.svelte <script>|AVISO
@@ -830,23 +901,36 @@ frontend/src/lib/features/settings/index.ts|puede
 frontend/src/lib/features/settings/logic.ts|AJUSTES
 frontend/src/lib/features/settings/logic.ts|AVISO
 frontend/src/lib/features/settings/logic.ts|AYUDA
+frontend/src/lib/features/settings/logic.ts|Accion
 frontend/src/lib/features/settings/logic.ts|Aviso
 frontend/src/lib/features/settings/logic.ts|Avisos
+frontend/src/lib/features/settings/logic.ts|Cargar
 frontend/src/lib/features/settings/logic.ts|De
+frontend/src/lib/features/settings/logic.ts|FILTROS
+frontend/src/lib/features/settings/logic.ts|Fila
+frontend/src/lib/features/settings/logic.ts|Filtros
+frontend/src/lib/features/settings/logic.ts|Hasta
 frontend/src/lib/features/settings/logic.ts|Mapa
+frontend/src/lib/features/settings/logic.ts|Motivo
+frontend/src/lib/features/settings/logic.ts|Pestana
+frontend/src/lib/features/settings/logic.ts|REPORTE
 frontend/src/lib/features/settings/logic.ts|Texto
 frontend/src/lib/features/settings/logic.ts|Tipo
+frontend/src/lib/features/settings/logic.ts|Usuarios
 frontend/src/lib/features/settings/logic.ts|actual
 frontend/src/lib/features/settings/logic.ts|adhesion
 frontend/src/lib/features/settings/logic.ts|avisos
+frontend/src/lib/features/settings/logic.ts|baja
 frontend/src/lib/features/settings/logic.ts|clave
 frontend/src/lib/features/settings/logic.ts|datos
 frontend/src/lib/features/settings/logic.ts|destino
 frontend/src/lib/features/settings/logic.ts|moderacion
 frontend/src/lib/features/settings/logic.ts|mover
 frontend/src/lib/features/settings/logic.ts|normalizar
+frontend/src/lib/features/settings/logic.ts|pestana
 frontend/src/lib/features/settings/logic.ts|privacidad
 frontend/src/lib/features/settings/logic.ts|puede
+frontend/src/lib/features/settings/logic.ts|restaurar
 frontend/src/lib/features/settings/logic.ts|resuelta
 frontend/src/lib/features/settings/logic.ts|seguridad
 frontend/src/lib/features/settings/logic.ts|texto
@@ -1040,9 +1124,15 @@ frontend/src/lib/features/world/group-detail.svelte.ts|foto
 frontend/src/lib/features/world/group-detail.svelte.ts|mensaje
 frontend/src/lib/features/world/group-detail.svelte.ts|miembros
 frontend/src/lib/features/world/group-detail.svelte.ts|salir
+frontend/src/lib/features/world/logic.ts|Accion
+frontend/src/lib/features/world/logic.ts|Grupo
 frontend/src/lib/features/world/logic.ts|Hoy
+frontend/src/lib/features/world/logic.ts|LINEAS
 frontend/src/lib/features/world/logic.ts|Mapa
+frontend/src/lib/features/world/logic.ts|Perfil
+frontend/src/lib/features/world/logic.ts|Pestana
 frontend/src/lib/features/world/logic.ts|Red
+frontend/src/lib/features/world/logic.ts|Rol
 frontend/src/lib/features/world/logic.ts|consulta
 frontend/src/lib/features/world/logic.ts|direccion
 frontend/src/lib/features/world/logic.ts|fecha
@@ -1050,9 +1140,13 @@ frontend/src/lib/features/world/logic.ts|hoy
 frontend/src/lib/features/world/logic.ts|indice
 frontend/src/lib/features/world/logic.ts|lado
 frontend/src/lib/features/world/logic.ts|lineas
+frontend/src/lib/features/world/logic.ts|mensaje
+frontend/src/lib/features/world/logic.ts|normalizar
 frontend/src/lib/features/world/logic.ts|por
+frontend/src/lib/features/world/logic.ts|puede
 frontend/src/lib/features/world/logic.ts|quitar
 frontend/src/lib/features/world/logic.ts|qué
+frontend/src/lib/features/world/logic.ts|sugerencia
 frontend/src/lib/stores.svelte.ts|Autor
 frontend/src/lib/stores.svelte.ts|Avisos
 frontend/src/lib/stores.svelte.ts|Canal
@@ -1090,11 +1184,6 @@ frontend/src/routes/account-recovery/+page.svelte <script>|pedir
 frontend/src/routes/account-recovery/+page.svelte {markup}|AVISO
 frontend/src/routes/account-recovery/+page.svelte {markup}|TITULO
 frontend/src/routes/account-recovery/+page.svelte {markup}|pedir
-frontend/src/lib/features/auth/logic.ts|AVISO
-frontend/src/lib/features/auth/logic.ts|De
-frontend/src/lib/features/auth/logic.ts|MENSAJE
-frontend/src/lib/features/auth/logic.ts|TITULO
-frontend/src/lib/features/auth/logic.ts|usado
 frontend/src/routes/account-recovery/reset/+page.svelte <script>|De
 frontend/src/routes/account-recovery/reset/+page.svelte <script>|MENSAJE
 frontend/src/routes/account-recovery/reset/+page.svelte <script>|TITULO
@@ -1110,19 +1199,6 @@ frontend/src/routes/account-recovery/reset/+page.svelte {markup}|nivel
 frontend/src/routes/account-recovery/reset/+page.svelte {markup}|texto
 frontend/src/routes/admin/+page.svelte <script>|Cargar
 frontend/src/routes/admin/+page.svelte {markup}|texto
-frontend/src/lib/features/settings/logic.ts|Accion
-frontend/src/lib/features/settings/logic.ts|Cargar
-frontend/src/lib/features/settings/logic.ts|FILTROS
-frontend/src/lib/features/settings/logic.ts|Fila
-frontend/src/lib/features/settings/logic.ts|Filtros
-frontend/src/lib/features/settings/logic.ts|Hasta
-frontend/src/lib/features/settings/logic.ts|Motivo
-frontend/src/lib/features/settings/logic.ts|Pestana
-frontend/src/lib/features/settings/logic.ts|REPORTE
-frontend/src/lib/features/settings/logic.ts|Usuarios
-frontend/src/lib/features/settings/logic.ts|baja
-frontend/src/lib/features/settings/logic.ts|pestana
-frontend/src/lib/features/settings/logic.ts|restaurar
 frontend/src/routes/admin/panel.svelte <script>|Accion
 frontend/src/routes/admin/panel.svelte <script>|Auditoria
 frontend/src/routes/admin/panel.svelte <script>|De
@@ -1191,6 +1267,8 @@ frontend/src/routes/admin/panel.svelte {markup}|visibles
 frontend/src/routes/ajustes/+page.svelte <script>|Ajustes
 frontend/src/routes/ajustes/[seccion]/+page.svelte <script>|AJUSTES
 frontend/src/routes/ajustes/[seccion]/+page.svelte <script>|Ajustes
+frontend/src/routes/carpeta/+page.svelte <script>|estado
+frontend/src/routes/carpeta/+page.svelte {markup}|estado
 frontend/src/routes/carpeta/fuente/+page.svelte <script>|CARPETA
 frontend/src/routes/carpeta/fuente/+page.svelte <script>|Indice
 frontend/src/routes/carpeta/fuente/+page.svelte <script>|Lista
@@ -1204,8 +1282,8 @@ frontend/src/routes/carpeta/fuente/+page.svelte {markup}|numero
 frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|Estado
 frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|Exportar
 frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|Mensaje
-frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|mensajes
 frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|Moneda
+frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|mensajes
 frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|moneda
 frontend/src/routes/exportar/[tipo]/[id]/+page.svelte {markup}|editado
 frontend/src/routes/feed/+page.svelte <script>|Crear
@@ -1236,30 +1314,6 @@ frontend/src/routes/feed/+page.svelte {markup}|limpiar
 frontend/src/routes/feed/+page.svelte {markup}|nuevas
 frontend/src/routes/feed/+page.svelte {markup}|publicar
 frontend/src/routes/feed/+page.svelte {markup}|ver
-frontend/src/lib/features/posts/MarketCard.svelte <script>|Moneda
-frontend/src/lib/features/posts/MarketCard.svelte {markup}|moneda
-frontend/src/lib/features/posts/PanelFiltros.svelte <script>|canal
-frontend/src/lib/features/posts/PanelFiltros.svelte {markup}|canal
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|Autor
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|Canal
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|Compartir
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|Estado
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|Reportar
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|Resolver
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|adherir
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|adhesiones
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|borrar
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|encuentro
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|etiqueta
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|guardada
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|guardar
-frontend/src/lib/features/posts/PostExpandido.svelte {markup}|Resolver
-frontend/src/lib/features/posts/PostExpandido.svelte {markup}|etiqueta
-frontend/src/lib/features/posts/PostExpandido.svelte {markup}|guardada
-frontend/src/lib/features/posts/PostExpandido.svelte {markup}|mensajes
-frontend/src/lib/features/posts/logic.ts|Canal
-frontend/src/lib/features/posts/logic.ts|canal
-frontend/src/lib/features/posts/logic.ts|contar
 frontend/src/routes/grupo/[slug]/+page.svelte <script>|Estado
 frontend/src/routes/grupo/[slug]/+page.svelte <script>|Miembro
 frontend/src/routes/grupo/[slug]/+page.svelte <script>|Pestana
@@ -1297,13 +1351,6 @@ frontend/src/routes/grupo/[slug]/+page.svelte {markup}|rol
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|salir
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|solicitudes
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|transferir
-frontend/src/lib/features/world/logic.ts|Accion
-frontend/src/lib/features/world/logic.ts|Rol
-frontend/src/lib/features/world/logic.ts|mensaje
-frontend/src/lib/features/world/logic.ts|puede
-frontend/src/lib/features/world/logic.ts|Grupo
-frontend/src/lib/features/world/logic.ts|normalizar
-frontend/src/lib/features/world/logic.ts|sugerencia
 frontend/src/routes/grupos/nuevo/+page.svelte <script>|Cambiar
 frontend/src/routes/grupos/nuevo/+page.svelte <script>|Grupo
 frontend/src/routes/grupos/nuevo/+page.svelte <script>|crear
@@ -1334,10 +1381,9 @@ frontend/src/routes/guardados/+page.svelte {markup}|cargar
 frontend/src/routes/guardados/+page.svelte {markup}|guardada
 frontend/src/routes/guardados/+page.svelte {markup}|quitar
 frontend/src/routes/guardados/+page.svelte {markup}|visibles
-frontend/src/lib/features/posts/logic.ts|Indice
-frontend/src/lib/features/posts/logic.ts|indice
-frontend/src/lib/features/posts/logic.ts|quitar
-frontend/src/lib/features/posts/logic.ts|resto
+frontend/src/routes/legal/[doc]/+page.svelte <script>|destino
+frontend/src/routes/legal/[doc]/+page.svelte <script>|privacidad
+frontend/src/routes/legal/[doc]/+page.svelte {markup}|destino
 frontend/src/routes/login/+page.svelte <script>|Cuenta
 frontend/src/routes/login/+page.svelte <script>|Destino
 frontend/src/routes/login/+page.svelte <script>|Estado
@@ -1354,11 +1400,6 @@ frontend/src/routes/login/+page.svelte {markup}|destino
 frontend/src/routes/login/+page.svelte {markup}|limpiar
 frontend/src/routes/login/+page.svelte {markup}|segundos
 frontend/src/routes/login/+page.svelte {markup}|suspendida
-frontend/src/lib/features/auth/logic.ts|Cuenta
-frontend/src/lib/features/auth/logic.ts|Destino
-frontend/src/lib/features/auth/logic.ts|Fecha
-frontend/src/lib/features/auth/logic.ts|fecha
-frontend/src/lib/features/auth/logic.ts|segundos
 frontend/src/routes/mantenimiento/+page.svelte {markup}|texto
 frontend/src/routes/mensajes/+page.svelte <script>|Acepta
 frontend/src/routes/mensajes/+page.svelte <script>|Bandeja
@@ -1410,13 +1451,6 @@ frontend/src/routes/mensajes/+page.svelte {markup}|solicitud
 frontend/src/routes/mensajes/+page.svelte {markup}|texto
 frontend/src/routes/mensajes/+page.svelte {markup}|ultimo
 frontend/src/routes/mensajes/+page.svelte {markup}|visibles
-frontend/src/lib/features/messages/Bandeja.svelte <script>|Conversacion
-frontend/src/lib/features/messages/Bandeja.svelte <script>|Solicitudes
-frontend/src/lib/features/messages/Bandeja.svelte {markup}|Solicitudes
-frontend/src/lib/features/messages/Bandeja.svelte {markup}|etiqueta
-frontend/src/lib/features/messages/Bandeja.svelte {markup}|foto
-frontend/src/lib/features/messages/Bandeja.svelte {markup}|solicitud
-frontend/src/lib/features/messages/Bandeja.svelte {markup}|ultimo
 frontend/src/routes/notificaciones/+page.svelte <script>|Avisos
 frontend/src/routes/notificaciones/+page.svelte <script>|Estado
 frontend/src/routes/notificaciones/+page.svelte <script>|ICONO
@@ -1470,8 +1504,6 @@ frontend/src/routes/register/+page.svelte {markup}|sugerencia
 frontend/src/routes/sesiones/+page.svelte <script>|Estado
 frontend/src/routes/sesiones/+page.svelte {markup}|actual
 frontend/src/routes/solicitudes/+page.svelte <script>|Lista
-frontend/src/routes/legal/[doc]/+page.svelte <script>|destino
-frontend/src/routes/legal/[doc]/+page.svelte {markup}|destino
 frontend/src/routes/user/[username]/+page.svelte <script>|Bloquear
 frontend/src/routes/user/[username]/+page.svelte <script>|Bloqueo
 frontend/src/routes/user/[username]/+page.svelte <script>|Boton
@@ -1521,9 +1553,6 @@ frontend/src/routes/user/[username]/+page.svelte {markup}|seguidores
 frontend/src/routes/user/[username]/+page.svelte {markup}|seguidos
 frontend/src/routes/user/[username]/+page.svelte {markup}|silenciar
 frontend/src/routes/user/[username]/+page.svelte {markup}|verificado
-frontend/src/lib/features/world/logic.ts|LINEAS
-frontend/src/lib/features/world/logic.ts|Perfil
-frontend/src/lib/features/world/logic.ts|Pestana
 frontend/src/routes/verify/+page.svelte <script>|Canal
 frontend/src/routes/verify/+page.svelte <script>|Confirmar
 frontend/src/routes/verify/+page.svelte <script>|De
@@ -1548,31 +1577,6 @@ frontend/src/routes/verify/+page.svelte {markup}|confirmar
 frontend/src/routes/verify/+page.svelte {markup}|destino
 frontend/src/routes/verify/+page.svelte {markup}|pedir
 frontend/src/routes/verify/+page.svelte {markup}|salir
+frontend/src/routes/verify/+page.svelte <script>|verificado
 scripts/gen.ts|fábrica
 scripts/gen.ts|multilínea
-frontend/src/routes/legal/[doc]/+page.svelte <script>|privacidad
-frontend/src/lib/features/messages/Inbox.svelte <script>|Conversacion
-frontend/src/lib/features/messages/Inbox.svelte {markup}|etiqueta
-frontend/src/lib/features/messages/Inbox.svelte {markup}|foto
-frontend/src/lib/features/messages/Inbox.svelte {markup}|ultimo
-frontend/src/lib/features/messages/Inbox.svelte {markup}|solicitud
-backend/src/api/modules/admin/carpeta.ts|carpeta
-backend/src/api/modules/admin/carpeta.ts|Carpeta
-backend/src/api/index.ts|Carpeta
-frontend/src/lib/core/rutas.ts|Carpeta
-frontend/src/routes/carpeta/+page.svelte <script>|estado
-frontend/src/routes/carpeta/+page.svelte {markup}|estado
-frontend/src/lib/features/carpeta/contenido/08-tablero.ts|Grupo
-frontend/src/lib/features/carpeta/contenido/08-tablero.ts|lineas
-frontend/src/lib/features/carpeta/contenido/08-tablero.ts|Tarjeta
-frontend/src/lib/features/carpeta/contenido/08-tablero.ts|titulo
-frontend/src/lib/features/carpeta/contenido/tipos.ts|Grupo
-frontend/src/lib/features/carpeta/contenido/tipos.ts|lineas
-frontend/src/lib/features/carpeta/contenido/tipos.ts|Tarjeta
-frontend/src/lib/features/carpeta/contenido/tipos.ts|titulo
-frontend/src/lib/features/carpeta/Seccion.svelte {markup}|grupo
-frontend/src/lib/features/carpeta/Seccion.svelte {markup}|lineas
-frontend/src/lib/features/carpeta/Seccion.svelte {markup}|titulo
-frontend/src/lib/features/carpeta/contenido/05-metodologia.ts|fuente
-frontend/src/lib/features/carpeta/contenido/09-resultados.ts|fuente
-frontend/src/lib/features/carpeta/contenido/12-anexos.ts|icono

@@ -70,10 +70,10 @@ export const makeLegalDoc = (spec: LegalDocSpec): { Contract: Contract; app: Ret
 	return { Contract, app };
 };
 
-// ── get-privacy.ts:  Endpoint GET /privacidad (public legal doc). ──
+// ── get-privacy.ts:  Endpoint GET /legales/privacidad (public legal doc). ──
 const { Contract: GetPrivacyContract, app: getPrivacy } = makeLegalDoc({
 	slug: 'privacidad',
-	path: '/privacidad',
+	path: '/legales/privacidad',
 	summary: 'Serve the versioned privacy policy.',
 	sample: 'privacy doc',
 	sampleText: 'Política de privacidad'
@@ -81,10 +81,10 @@ const { Contract: GetPrivacyContract, app: getPrivacy } = makeLegalDoc({
 
 export { GetPrivacyContract, getPrivacy };
 
-// ── get-rules.ts:  Endpoint GET /normas (public legal doc). ──
+// ── get-rules.ts:  Endpoint GET /legales/normas (public legal doc). ──
 const { Contract: GetRulesContract, app: getRules } = makeLegalDoc({
 	slug: 'normas',
-	path: '/normas',
+	path: '/legales/normas',
 	summary: 'Serve the versioned community rules.',
 	sample: 'community rules doc',
 	sampleText: 'Normas de la comunidad'
@@ -92,10 +92,10 @@ const { Contract: GetRulesContract, app: getRules } = makeLegalDoc({
 
 export { GetRulesContract, getRules };
 
-// ── get-terms.ts:  Endpoint GET /terminos (public legal doc). ──
+// ── get-terms.ts:  Endpoint GET /legales/terminos (public legal doc). ──
 const { Contract: GetTermsContract, app: getTerms } = makeLegalDoc({
 	slug: 'terminos',
-	path: '/terminos',
+	path: '/legales/terminos',
 	summary: 'Serve the versioned terms of use.',
 	sample: 'terms doc',
 	sampleText: 'Términos de uso'
@@ -103,7 +103,7 @@ const { Contract: GetTermsContract, app: getTerms } = makeLegalDoc({
 
 export { GetTermsContract, getTerms };
 
-// ── accept-terms.ts:  Endpoint POST /me/terminos (saves the current terms acceptance). ──
+// ── accept-terms.ts:  Endpoint POST /me/aceptaciones (saves the current terms acceptance). ──
 /** Both checkboxes must arrive as true: partial acceptance is rejected. */
 const AcceptTermsBody = v.object({
 	acepta_terminos: v.pipe(
@@ -124,14 +124,14 @@ const AcceptTermsOutput = v.object({ aceptado: v.boolean(), version: v.string() 
  * body with both checkboxes, answers the stamped version, only 200 or 4xx.
  */
 export const AcceptTermsContract = {
-	path: '/me/terminos',
+	path: '/me/aceptaciones',
 	method: 'POST',
 	summary: 'Accept the current terms version for the session user.',
 	tags: ['legales'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: AcceptTermsBody }],
 	O: AcceptTermsOutput,
-	outcomes: { 200: 'Aceptados' },
+	outcomes: { 201: 'Aceptados' },
 	examples: [
 		{
 			title: 'acceptance',
@@ -142,7 +142,7 @@ export const AcceptTermsContract = {
 } satisfies Contract;
 
 /**
- * Ready Hono app answering POST /me/terminos.
+ * Ready Hono app answering POST /me/aceptaciones.
  * Mount it with `app.route('/', acceptTerms)`.
  */
 export const acceptTerms = defineEndpoint(AcceptTermsContract, async (ctx) => {

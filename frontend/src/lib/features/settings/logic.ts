@@ -310,11 +310,12 @@ export const enablePush = async (): Promise<PushState> => {
 	})) as PushSubscription & { toJSON(): { endpoint: string; keys: { p256dh: string; auth: string } } };
 	const json = sub.toJSON();
 	if (!json.keys) throw new Error('Sin claves');
-	await http.post(Rutas.SubscribePush.path(), {
+	const saved = await http.post<{ id: string | null }>(Rutas.SubscribePush.path(), {
 		endpoint: json.endpoint,
 		p256dh: json.keys.p256dh,
 		auth: json.keys.auth
 	});
+	if (saved.id) try { localStorage.setItem('push-sub-id', saved.id); } catch { /* sin storage */ }
 	return 'on';
 };
 
@@ -327,7 +328,11 @@ export const disablePush = async (): Promise<PushState> => {
 	const sub = await currentRaw();
 	if (sub) {
 		try {
-			await http.del(Rutas.RemovePush.path(), { endpoint: sub.endpoint });
+			const saved = localStorage.getItem('push-sub-id');
+			if (saved) {
+				await http.del(Rutas.RemovePush.path({ id: saved }));
+				localStorage.removeItem('push-sub-id');
+			}
 		} catch { /* igual se desuscribe local */ }
 		await sub.unsubscribe();
 	}

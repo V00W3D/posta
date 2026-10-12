@@ -386,14 +386,13 @@ export const reactorsOf = async (postId: string): Promise<Record<string, Reactor
 // ── react-post.ts:  Endpoint POST /posts/:id/reaccion (reacts with a closed-list emoji). ──
 /** Contrato: escritura con sesión, emoji de lista cerrada (resto 400), idempotente 201/200. */
 export const ReactPostContract = {
-	path: '/postas/:id/reaccion',
-	method: 'POST',
+	path: '/postas/:id/reacciones/:emoji',
+	method: 'PUT',
 	summary: 'React to a posta with an emoji.',
 	tags: ['posts'],
 	guards: [enforceOrigin, requireSession, limit('seguir')],
 	I: [
-		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
-		{ from: 'body', schema: v.object({ emoji: v.string() }) }
+		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()), emoji: v.pipe(v.string(), v.minLength(1)) }) }
 	],
 	O: v.looseObject({ reacted: v.boolean(), emoji: v.string() }),
 	outcomes: {
@@ -416,7 +415,7 @@ export const ReactPostContract = {
 export const reactPost = defineEndpoint(ReactPostContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const emoji = String(ctx.body['emoji']);
+	const emoji = String(ctx.params['emoji']);
 	if (!isReactionEmoji(emoji))
 		throw new HTTPException(400, { message: 'Datos inválidos: emoji: tiene que ser un único emoji' });
 	const me = ctx.user.userId;
@@ -431,7 +430,7 @@ export const reactPost = defineEndpoint(ReactPostContract, async (ctx) => {
 
 // ── unreact-post.ts:  Endpoint DELETE /posts/:id/reaccion/:emoji (removes a reaction). ──
 const { Contract: UnreactPostContract, app: unreactPost } = makeUnreact({
-	path: '/postas/:id/reaccion/:emoji',
+	path: '/postas/:id/reacciones/:emoji',
 	summary: 'Remove an emoji reaction.',
 	remove: unreact
 });
@@ -512,14 +511,13 @@ export const mineMessage = async (userId: string, messageId: string): Promise<st
 // ── react-message.ts:  Endpoint POST /mensajes/:id/reaccion (adds an emoji reaction to a comment). ──
 /** Contrato: alta de reacción a comentario con sesión; emoji único cualquiera. */
 export const ReactMessageContract = {
-	path: '/mensajes/:id/reaccion',
-	method: 'POST',
+	path: '/comentarios/:id/reacciones/:emoji',
+	method: 'PUT',
 	summary: 'Add an emoji reaction to a comment.',
 	tags: ['posts'],
 	guards: [enforceOrigin, requireSession],
 	I: [
-		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
-		{ from: 'body', schema: v.object({ emoji: v.pipe(v.string(), v.minLength(1)) }) }
+		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()), emoji: v.pipe(v.string(), v.minLength(1)) }) }
 	],
 	O: v.unknown(),
 	outcomes: { 200: 'Ya estaba', 201: 'Creada' },
@@ -539,7 +537,7 @@ export const ReactMessageContract = {
 export const reactMessageEndpoint = defineEndpoint(ReactMessageContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const emoji = String(ctx.body['emoji']);
+	const emoji = String(ctx.params['emoji']);
 	if (!isReactionEmoji(emoji))
 		throw new HTTPException(400, { message: 'Datos inválidos: emoji: tiene que ser un único emoji' });
 	const m = await messageVisible(String(ctx.params['id']));
@@ -550,7 +548,7 @@ export const reactMessageEndpoint = defineEndpoint(ReactMessageContract, async (
 
 // ── unreact-message.ts:  Endpoint DELETE /mensajes/:id/reaccion/:emoji (removes a comment reaction). ──
 const { Contract: UnreactMessageContract, app: unreactMessageEndpoint } = makeUnreact({
-	path: '/mensajes/:id/reaccion/:emoji',
+	path: '/comentarios/:id/reacciones/:emoji',
 	summary: 'Remove an emoji reaction from a comment.',
 	remove: unreactMessage
 });
@@ -609,7 +607,7 @@ export const listReactions = defineEndpoint(ListReactionsContract, async (ctx, c
 // ── list-message-reactions.ts:  Endpoint GET /mensajes/:id/reacciones (aggregate counts, privileged who). ──
 /** Contrato: conteos públicos, `my_reactions` con sesión, `reactors` solo isAuthor del post o admin (resto 403). */
 export const ListMessageReactionsContract = {
-	path: '/mensajes/:id/reacciones',
+	path: '/comentarios/:id/reacciones',
 	method: 'GET',
 	summary: 'Aggregate emoji counts for a comment; who-reacted only for the post author or admin.',
 	tags: ['posts'],

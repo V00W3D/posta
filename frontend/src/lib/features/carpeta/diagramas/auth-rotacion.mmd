@@ -2,7 +2,7 @@ sequenceDiagram
     participant C as Cliente
     participant API as API Hono
     participant DB as PostgreSQL
-    C->>API: GET /auth/me (Cookie)
+    C->>API: GET /me (Cookie)
     API->>DB: SELECT tokens WHERE token_hash=?
     alt token con mas de 15 min
         API->>DB: nuevo token misma familia + used_at al viejo

@@ -3,10 +3,10 @@
 // RESPONSIBILITY: Centralizar cada cifra con su fecha de medición. Nada de
 //                  números hardcodeados repetidos en las secciones.
 //                  Endpoints = entradas de apiRoutes en backend/src/api/index.ts
-//                  (158, medido por runtime el 11/10/2026; incluye HEAD / y el
+//                  (130, medido por runtime el 12/10/2026; incluye HEAD / y el
 //                  canal WebSocket; más /openapi.json y /api-openapi.json
 //                  estáticas). El Anexo B se genera de ese registry
-//                  (bun run carpeta:api) y hoy trae las mismas 158 rutas.
+//                  (bun run carpeta:api) y hoy trae las mismas 130 rutas.
 //                  Tablas = 33 exports pgTable en backend/src/schema/*.ts.
 //                  Tests = casos test(/it( en backend/tests (9 archivos);
 //                  el frontend verifica con check + lint + build, sin suite.
@@ -19,7 +19,7 @@ export type Metrica = { valor: number; etiqueta: string; unidad?: string };
 export const METRICAS_SISTEMA: Record<string, Metrica> = {
 	testsFrontend: { valor: 0, etiqueta: 'Tests frontend', unidad: '' },
 	testsFrontendArchivos: { valor: 0, etiqueta: 'Archivos de test FE' },
-	endpoints: { valor: 158, etiqueta: 'Endpoints' },
+	endpoints: { valor: 130, etiqueta: 'Endpoints' },
 	tablas: { valor: 40, etiqueta: 'Tablas' },
 	vistas: { valor: 0, etiqueta: 'Vistas' },
 	funcionesDb: { valor: 1, etiqueta: 'Funciones DB' },
@@ -29,7 +29,7 @@ export const METRICAS_SISTEMA: Record<string, Metrica> = {
 
 /** Cifras verificadas en el repo el 05/10/2026 (ver DOC-01). Si cambian, se cambian acá. */
 // Backend: 27 tests en 9 archivos (*.test.ts) en backend/tests; frontend: 0
-// archivos *.test.ts (verifica con check + lint + build). Rutas: 158 entradas
+// archivos *.test.ts (verifica con check + lint + build). Rutas: 130 entradas
 // en apiRoutes (verificado por runtime). Tablas: 33 exports pgTable
 // en backend/src/schema/*.ts.
 /** Estimación GDS (Politi, 2025): parámetros de cátedra y conteos del autor.

@@ -13,7 +13,7 @@ import { clearSessionCookie, enforceOrigin, ipOf, requireSession, setSessionCook
 import { clearAsync, limit, recordAsync } from '../../middleware/limits.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
 import { notify } from '../../notify/channel.ts';
-import { SESSION_DAYS, SESSION_HOURS, checkCredentials, revokeAllExcept } from './session.ts';
+import { SESSION_DAYS, SESSION_HOURS, revokeAllExcept } from './session.ts';
 import { code6, consume, emit, mask, revokeUser, searchCode, searchLong, type TokenKind } from './session.ts';
 import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { Context } from 'hono';
@@ -32,32 +32,6 @@ export const ChangePasswordInput = v.object({
 	nueva: PasswordSchema
 });
 
-/** Símbolo exportado `EmailChangeRequestInput`. */
-export const EmailChangeRequestInput = v.object({
-	password: v.pipe(v.string(), v.minLength(1, 'la clave actual es obligatoria')),
-	email: EmailSchema
-});
-
-/** Símbolo exportado `ConfirmEmailChangeInput`. */
-export const ConfirmEmailChangeInput = v.object({
-	code: v.pipe(v.string(), v.length(6, 'el código debe medir 6 dígitos'))
-});
-
-/** Símbolo exportado `ChangePhoneInput`. */
-export const ChangePhoneInput = v.object({
-	phone: PhoneValueSchema
-});
-
-/** Símbolo exportado `PhoneChangeRequestInput`. */
-export const PhoneChangeRequestInput = v.object({
-	password: v.pipe(v.string(), v.minLength(1, 'la clave actual es obligatoria')),
-	phone: PhoneValueSchema
-});
-
-/** Símbolo exportado `ConfirmPhoneChangeInput`. */
-export const ConfirmPhoneChangeInput = v.object({
-	code: v.pipe(v.string(), v.length(6, 'el código debe medir 6 dígitos'))
-});
 
 /** Símbolo exportado `SelfDeleteInput`. */
 export const SelfDeleteInput = v.object({
@@ -91,7 +65,7 @@ const accountContract = (
 
 /** Changes the password checking the current one; keeps the current session. */
 export const ChangePasswordContract = accountContract(
-	'/me/password',
+	'/me/contrasena',
 	'PATCH',
 	'Change my password.',
 	ChangePasswordInput,
@@ -99,55 +73,18 @@ export const ChangePasswordContract = accountContract(
 	'Cambiada'
 );
 
-/** Asks to change the email: sends the code to the new address. */
-export const RequestEmailChangeContract = accountContract(
-	'/me/email/cambiar',
-	'POST',
-	'Ask to change my email.',
-	EmailChangeRequestInput,
-	v.looseObject({ expires_in_secs: v.number() }),
-	'Código enviado'
-);
-
-
-/** Confirms the email change with the code; leaves vemail unverified. */
-export const ConfirmEmailChangeContract = accountContract(
-	'/me/email/confirmar',
-	'POST',
-	'Confirm my email change.',
-	ConfirmEmailChangeInput,
-	v.looseObject({ email: v.string() }),
-	'Confirmado'
-);
-
-/** Changes the phone straight away and clears vphone. */
-export const ChangePhoneContract = accountContract(
-	'/me/phone',
+/** Cambia el contacto propio: email y/o teléfono con clave actual; dispara el código y queda sin verificar. */
+export const UpdateContactContract = accountContract(
+	'/me/contacto',
 	'PATCH',
-	'Change my phone.',
-	ChangePhoneInput,
-	v.looseObject({ phone: v.string() }),
-	'Cambiado'
-);
-
-/** Asks to change the phone: sends the code to the new number. */
-export const RequestPhoneChangeContract = accountContract(
-	'/me/telefono',
-	'POST',
-	'Ask to change my phone.',
-	PhoneChangeRequestInput,
-	v.looseObject({ expires_in_secs: v.number() }),
-	'Código enviado'
-);
-
-/** Confirms the phone change with the code. */
-export const ConfirmPhoneChangeContract = accountContract(
-	'/me/telefono/confirmar',
-	'POST',
-	'Confirm my phone change.',
-	ConfirmPhoneChangeInput,
-	v.looseObject({ phone: v.string() }),
-	'Confirmado'
+	'Change my email and/or phone (code required, stays unverified).',
+	v.object({
+		password: v.pipe(v.string(), v.minLength(1, 'la clave actual es obligatoria')),
+		email: v.optional(EmailSchema),
+		phone: v.optional(PhoneValueSchema)
+	}),
+	v.looseObject({ email: v.string(), email_verificado: v.boolean(), phone: v.nullable(v.string()), phone_verificado: v.boolean(), expires_in_secs: v.number() }),
+	'Contacto actualizado'
 );
 
 /** Voluntary self-deletion: 30 days to restore, sessions revoked. */
@@ -273,18 +210,6 @@ export const confirmEmailChangeCode = async (userId: string, code: string): Prom
 	return next;
 }
 
-// Cambia el teléfono y lo deja sin verificar.
-// Propósito: actualizar el contacto; la verificación se hace en /verify.
-// Falla si: usuario inexistente (400).
-/** Símbolo exportado `updatePhoneDirect`. */
-export const updatePhoneDirect = async (userId: string, phone: string): Promise<string> => {
-	const phoneNumber = phone.trim();
-	const rows = await orm().select({ id: users.id }).from(users).where(eq(users.id, userId)).limit(1);
-	if (!rows[0]) throw error400('Datos inválidos: usuario inexistente');
-	await orm().update(users).set({ phone: phoneNumber, vphone: null }).where(eq(users.id, userId));
-	return phoneNumber;
-}
-
 // Pide el cambio de teléfono: verifica clave y emite phone_change al número nuevo.
 // Propósito: atar el teléfono nuevo a un código sin tocar el anterior hasta confirmar.
 // Falla si: clave incorrecta (400 con campo password), teléfono duplicado (409).
@@ -367,17 +292,8 @@ export const deleteOwnAccount = async (userId: string, password: string): Promis
 
 
 // ── account.ts:  Endpoints /me de credenciales propias (clave, email, teléfono y baja). ──
-/** Pide el código de cambio de email y devuelve su vencimiento. */
-export const runEmailChangeRequest = async (ctx: Ctx): Promise<{ expires_in_secs: number }> => {
-	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const body = ctx.body as { password: string; email: string };
-	const secs = await requestEmailChangeCode(ctx.user.userId, body.password, body.email);
-	return { expires_in_secs: secs };
-};
-
 /**
- * Ready Hono app answering PATCH /me/password.
+ * Ready Hono app answering PATCH /me/contrasena.
  * Mount it with `app.route('/', changePassword)`.
  */
 export const changePassword = defineEndpoint(ChangePasswordContract, async (ctx) => {
@@ -389,55 +305,32 @@ export const changePassword = defineEndpoint(ChangePasswordContract, async (ctx)
 });
 
 /**
- * Ready Hono app answering POST /me/email/cambiar.
- * Mount it with `app.route('/', requestEmailChange)`.
+ * Ready Hono app answering PATCH /me/contacto.
+ * Mount it with `app.route('/', updateContact)`.
  */
-export const requestEmailChange = defineEndpoint(RequestEmailChangeContract, async (ctx) => runEmailChangeRequest(ctx));
-
-
-/**
- * Ready Hono app answering POST /me/email/confirmar.
- * Mount it with `app.route('/', confirmEmailChange)`.
- */
-export const confirmEmailChange = defineEndpoint(ConfirmEmailChangeContract, async (ctx) => {
-	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
+export const updateContact = defineEndpoint(UpdateContactContract, async (ctx) => {
+	// Cambia email y/o teléfono con la clave actual; cada cambio dispara su código y queda sin verificar.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const email = await confirmEmailChangeCode(ctx.user.userId, String(ctx.body['code']));
-	return { email };
-});
-
-/**
- * Ready Hono app answering PATCH /me/phone.
- * Mount it with `app.route('/', changePhone)`.
- */
-export const changePhone = defineEndpoint(ChangePhoneContract, async (ctx) => {
-	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const phone = await updatePhoneDirect(ctx.user.userId, String(ctx.body['phone']));
-	return { phone };
-});
-
-/**
- * Ready Hono app answering POST /me/telefono.
- * Mount it with `app.route('/', requestPhoneChange)`.
- */
-export const requestPhoneChange = defineEndpoint(RequestPhoneChangeContract, async (ctx) => {
-	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const body = ctx.body as { password: string; phone: string };
-	const secs = await requestPhoneChangeCode(ctx.user.userId, body.password, body.phone);
-	return { expires_in_secs: secs };
-});
-
-/**
- * Ready Hono app answering POST /me/telefono/confirmar.
- * Mount it with `app.route('/', confirmPhoneChange)`.
- */
-export const confirmPhoneChange = defineEndpoint(ConfirmPhoneChangeContract, async (ctx) => {
-	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const phone = await confirmPhoneChangeCode(ctx.user.userId, String(ctx.body['code']));
-	return { phone };
+	const body = ctx.body as { password: string; email?: string; phone?: string };
+	if (!body.email && !body.phone)
+		throw new HTTPException(400, { message: 'Datos inválidos: pasá email o teléfono' });
+	let secs = 0;
+	if (body.email) secs = await requestEmailChangeCode(ctx.user.userId, body.password, body.email);
+	if (body.phone) secs = await requestPhoneChangeCode(ctx.user.userId, body.password, body.phone);
+	const rows = await orm()
+		.select({ email: users.email, vemail: users.vemail, phone: users.phone, vphone: users.vphone })
+		.from(users)
+		.where(eq(users.id, ctx.user.userId))
+		.limit(1);
+	const row = rows[0];
+	if (!row) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	return {
+		email: row.email,
+		email_verificado: row.vemail != null,
+		phone: row.phone,
+		phone_verificado: row.vphone != null,
+		expires_in_secs: secs
+	};
 });
 
 /**
@@ -551,72 +444,79 @@ const confirmContract = (path: string, summary: string): Contract => ({
 	examples: [{ title: 'confirma código', sends: { code: '123456' }, answers: { verified: true } }]
 });
 
-/** Send-code contract for the email channel. */
-export const RequestEmailVerifyContract = sendContract('/auth/verify/email/send', 'Send the email verification code.');
-/** Send-code contract for the phone channel. */
-export const RequestPhoneVerifyContract = sendContract('/auth/verify/phone/send', 'Send the phone verification code.');
-/** Confirm-code contract for the email channel. */
-export const ConfirmEmailVerifyContract = confirmContract('/auth/verify/email/confirm', 'Confirm the email verification code.');
-/** Confirm-code contract for the phone channel. */
-export const ConfirmPhoneVerifyContract = confirmContract('/auth/verify/phone/confirm', 'Confirm the phone verification code.');
+/** Canal válido para pedir o confirmar un código de verificación. */
+export const VerificationChannel = v.picklist(['email', 'telefono']);
+
+/** Request-code contract: asking for a code creates a verification of the channel. */
+export const RequestVerificationContract = {
+	path: '/me/verificaciones',
+	method: 'POST',
+	summary: 'Ask for a verification code on the channel.',
+	tags: ['auth'],
+	guards: [enforceOrigin, requireSession, limit('verify')],
+	I: [{ from: 'body', schema: v.object({ canal: VerificationChannel, destino: str(3, 320, 'el destino no puede estar vacío') }) }],
+	O: v.looseObject({ expires_in_secs: v.number() }),
+	outcomes: { 202: 'Código enviado' },
+	examples: [{ title: 'pide código', sends: { canal: 'email', destino: 'j@x.com' }, answers: { expires_in_secs: 900 } }]
+} satisfies Contract;
+
+/** Confirm-code contract: checking the code verifies the channel. */
+export const ConfirmVerificationContract = {
+	path: '/me/verificaciones/:canal',
+	method: 'PATCH',
+	summary: 'Confirm the verification code of the channel.',
+	tags: ['auth'],
+	guards: [enforceOrigin, requireSession, limit('verify')],
+	I: [
+		{ from: 'params', schema: v.object({ canal: VerificationChannel }) },
+		{ from: 'body', schema: VerifyConfirmInput }
+	],
+	O: v.looseObject({ verificado: v.boolean() }),
+	outcomes: { 200: 'Verificado', 400: 'Código inválido' },
+	examples: [{ title: 'confirma código', sends: { codigo: '123456' }, answers: { verificado: true } }]
+} satisfies Contract;
 
 /**
- * Shared send: asks the service for a code of the given kind.
- * Shared code step: runs the code logic below.
+ * Ready Hono app answering POST /me/verificaciones.
+ * Mount it with `app.route('/', requestVerificationCode)`.
  */
-export const runVerifyRequest = async (ctx: Ctx, kind: VerifyKind): Promise<{ expires_in_secs: number }> => {
+export const requestVerificationCode = defineEndpoint(RequestVerificationContract, async (ctx) => {
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const secs = await requestVerification(ctx.user.userId, kind, String(ctx.body['value']));
-	return { expires_in_secs: secs };
-};
+	const body = ctx.body as { canal: 'email' | 'telefono'; destino: string };
+	const kind: VerifyKind = body.canal === 'email' ? 'email_verify' : 'phone_verify';
+	const secs = await requestVerification(ctx.user.userId, kind, String(body.destino));
+	return { status: 202, body: { expires_in_secs: secs } };
+});
 
 /**
- * Shared confirm: checks the code of the given kind against its column.
- * Shared code step: runs the code logic below.
+ * Ready Hono app answering PATCH /me/verificaciones/:canal.
+ * Mount it with `app.route('/', confirmVerificationCode)`.
  */
-export const runVerifyConfirm = async (
-	ctx: Ctx,
-	kind: VerifyKind,
-	column: 'vemail' | 'vphone'
-): Promise<{ verified: boolean }> => {
-	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
+export const confirmVerificationCode = defineEndpoint(ConfirmVerificationContract, async (ctx) => {
+	// Acepta el código de cambio (flujo PATCH /me/contacto) o el de verificación directa.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await confirmVerification(ctx.user.userId, kind, column, String(ctx.body['code']));
-	return { verified: true };
-};
-
-/**
- * Ready Hono app answering POST /auth/verify/email/send.
- * Mount it with `app.route('/', requestEmailVerify)`.
- */
-export const requestEmailVerify = defineEndpoint(RequestEmailVerifyContract, async (ctx) =>
-	runVerifyRequest(ctx, 'email_verify')
-);
-
-/**
- * Ready Hono app answering POST /auth/verify/phone/send.
- * Mount it with `app.route('/', requestPhoneVerify)`.
- */
-export const requestPhoneVerify = defineEndpoint(RequestPhoneVerifyContract, async (ctx) =>
-	runVerifyRequest(ctx, 'phone_verify')
-);
-
-/**
- * Ready Hono app answering POST /auth/verify/email/confirm.
- * Mount it with `app.route('/', confirmEmailVerify)`.
- */
-export const confirmEmailVerify = defineEndpoint(ConfirmEmailVerifyContract, async (ctx) =>
-	runVerifyConfirm(ctx, 'email_verify', 'vemail')
-);
-
-/**
- * Ready Hono app answering POST /auth/verify/phone/confirm.
- * Mount it with `app.route('/', confirmPhoneVerify)`.
- */
-export const confirmPhoneVerify = defineEndpoint(ConfirmPhoneVerifyContract, async (ctx) =>
-	runVerifyConfirm(ctx, 'phone_verify', 'vphone')
-);
+	const channel = String(ctx.params['canal']);
+	const code = String(ctx.body['code']);
+	if (channel === 'email') {
+		try {
+			const email = await confirmEmailChangeCode(ctx.user.userId, code);
+			return { verificado: true, email };
+		} catch (e) {
+			if (!(e instanceof HTTPException) || e.status !== 400) throw e;
+		}
+		await confirmVerification(ctx.user.userId, 'email_verify', 'vemail', code);
+		return { verificado: true };
+	}
+	try {
+		const phone = await confirmPhoneChangeCode(ctx.user.userId, code);
+		return { verificado: true, phone };
+	} catch (e) {
+		if (!(e instanceof HTTPException) || e.status !== 400) throw e;
+	}
+	await confirmVerification(ctx.user.userId, 'phone_verify', 'vphone', code);
+	return { verificado: true };
+});
 
 // Verificación de email/teléfono, antes en services/verify.ts.
 
@@ -768,7 +668,7 @@ const requestContract = (path: string, summary: string): Contract => ({
 	guards: [enforceOrigin, limit('recovery')],
 	I: [{ from: 'body', schema: RecoveryRequestInput }],
 	O: v.looseObject({ expires_in_secs: v.number() }),
-	outcomes: { 200: 'Pedido tomado' },
+	outcomes: { 202: 'Pedido tomado' },
 	examples: [
 		{
 			title: 'pide recupero',
@@ -801,9 +701,9 @@ const resetContract = (path: string, summary: string): Contract => ({
 });
 
 /** Recovery request: asks for the reset email. */
-export const RequestAccountRecoveryContract = requestContract('/account-recovery', 'Request a password recovery email.');
+export const RequestAccountRecoveryContract = requestContract('/recuperaciones', 'Request a password recovery email.');
 /** Recovery reset: sets the new password with the token. */
-export const ResetAccountRecoveryContract = resetContract('/account-recovery/reset', 'Reset the password with a recovery token.')
+export const ResetAccountRecoveryContract = resetContract('/recuperaciones/restablecer', 'Reset the password with a recovery token.')
 
 /**
  * Shared request: asks the service without revealing if the email exists.
@@ -825,7 +725,7 @@ export const runRecoveryReset = async (ctx: Ctx): Promise<{ reset: boolean }> =>
 };
 
 /**
- * Ready Hono app answering POST /account-recovery.
+ * Ready Hono app answering POST /recuperaciones.
  * Mount it with `app.route('/', requestAccountRecovery)`.
  */
 export const requestAccountRecovery = defineEndpoint(RequestAccountRecoveryContract, async (ctx, c) =>
@@ -833,7 +733,7 @@ export const requestAccountRecovery = defineEndpoint(RequestAccountRecoveryContr
 );
 
 /**
- * Ready Hono app answering POST /account-recovery/reset.
+ * Ready Hono app answering POST /recuperaciones/restablecer.
  * Mount it with `app.route('/', resetAccountRecovery)`.
  */
 export const resetAccountRecovery = defineEndpoint(ResetAccountRecoveryContract, async (ctx) => runRecoveryReset(ctx));
@@ -890,7 +790,7 @@ export const requestRecoveryService = async (email: string, ip: string): Promise
 		void notify({
 			to: mail,
 			template: 'recovery',
-			data: { enlace: `/account-recovery/reset?token=${issued.raw}` }
+			data: { enlace: `/recuperaciones/restablecer?token=${issued.raw}` }
 		});
 	} else {
 		await equalizeTiming();
@@ -956,9 +856,9 @@ const takeChallenge = (id: string): string | null => {
 
 const codeSchema = v.pipe(v.string(), v.regex(/^\d{6}$/, 'el código debe medir 6 dígitos'));
 
-/** Contrato GET /auth/2fa/estado: dice si el TOTP está activo. */
+/** Contrato GET /me/2fa: dice si el TOTP está activo. */
 export const TwoFactorStatusContract = {
-	path: '/auth/2fa/estado',
+	path: '/me/2fa',
 	method: 'GET',
 	summary: 'Whether TOTP is enabled for the current user.',
 	tags: ['auth'],
@@ -979,9 +879,9 @@ export const twoFactorStatus = defineEndpoint(TwoFactorStatusContract, async (ct
 	return { activo: rows[0]?.activo ?? false };
 });
 
-/** Contrato POST /auth/2fa/setup: genera el secreto (se muestra una vez). */
+/** Contrato POST /me/2fa: genera el secreto (se muestra una vez). */
 export const SetupTwoFactorContract = {
-	path: '/auth/2fa/setup',
+	path: '/me/2fa',
 	method: 'POST',
 	summary: 'Start TOTP setup for the current user.',
 	tags: ['auth'],
@@ -989,7 +889,7 @@ export const SetupTwoFactorContract = {
 	guards: [requireSession, enforceOrigin],
 	I: [],
 	O: v.looseObject({ secreto: v.string(), url: v.string() }),
-	outcomes: { 200: 'Secreto generado', 400: 'Ya está activo' },
+	outcomes: { 201: 'Secreto generado', 400: 'Ya está activo' },
 	examples: [{ title: 'alta', answers: { secreto: 'JBSWY3DPEHPK3PXP', url: 'otpauth://totp/Posta:juan?...' } }]
 } satisfies Contract;
 
@@ -1005,74 +905,47 @@ export const setupTwoFactor = defineEndpoint(SetupTwoFactorContract, async (ctx)
 		throw new HTTPException(400, { message: 'Datos inválidos: el segundo factor ya está activo' });
 	const secret = makeSecret();
 	await orm().update(users).set({ totpSecreto: secret }).where(eq(users.id, ctx.user!.userId));
-	return { secreto: secret, url: otpauthUrl(secret, rows[0].username) };
+	return { status: 201, body: { secreto: secret, url: otpauthUrl(secret, rows[0].username) } };
 });
 
-/** Contrato POST /auth/2fa/enable: activa el TOTP con un código válido. */
-export const EnableTwoFactorContract = {
-	path: '/auth/2fa/enable',
-	method: 'POST',
-	summary: 'Enable TOTP after proving a valid code.',
+/** Contrato PATCH /me/2fa: prende o apaga el TOTP probando un código (idempotente). */
+export const UpdateTwoFactorContract = {
+	path: '/me/2fa',
+	method: 'PATCH',
+	summary: 'Enable or disable TOTP after proving a valid code.',
 	tags: ['auth'],
-	idempotent: false,
 	guards: [requireSession, enforceOrigin],
-	I: [{ from: 'body', schema: v.object({ codigo: codeSchema }) }],
+	I: [{ from: 'body', schema: v.object({ activo: v.boolean(), codigo: codeSchema }) }],
 	O: v.looseObject({ activo: v.boolean() }),
-	outcomes: { 200: 'Segundo factor activo', 400: 'Código inválido o sin setup' },
-	examples: [{ title: 'activar', sends: { codigo: '123456' }, answers: { activo: true } }]
+	outcomes: { 200: 'Segundo factor actualizado', 400: 'Código inválido o sin setup' },
+	examples: [{ title: 'prender', sends: { activo: true, codigo: '123456' }, answers: { activo: true } }]
 } satisfies Contract;
 
-/** Símbolo exportado `enableTwoFactor`. */
-export const enableTwoFactor = defineEndpoint(EnableTwoFactorContract, async (ctx) => {
-	const body = ctx.body as { codigo: string };
+/** Símbolo exportado `updateTwoFactor`. */
+export const updateTwoFactor = defineEndpoint(UpdateTwoFactorContract, async (ctx) => {
+	const body = ctx.body as { activo: boolean; codigo: string };
 	const rows = await orm()
 		.select({ secreto: users.totpSecreto, activo: users.totpActivo })
 		.from(users)
 		.where(and(eq(users.id, ctx.user!.userId), eq(users.deleted, false)))
 		.limit(1);
-	if (!rows[0]?.secreto || rows[0].activo)
-		throw new HTTPException(400, { message: 'Datos inválidos: primero generá el secreto' });
-	if (!verifyCode(rows[0].secreto, body.codigo)) {
+	if (!rows[0]) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	if (body.activo === rows[0].activo) return { activo: rows[0].activo };
+	if (body.activo) {
+		if (!rows[0].secreto)
+			throw new HTTPException(400, { message: 'Datos inválidos: primero generá el secreto' });
+		if (!verifyCode(rows[0].secreto, body.codigo)) {
+			log.info(JSON.stringify({ evento: '2fa código inválido', ...{ userId: ctx.user!.userId } }));
+			throw new HTTPException(400, { message: 'Datos inválidos: código incorrecto' });
+		}
+		await orm().update(users).set({ totpActivo: true }).where(eq(users.id, ctx.user!.userId));
+		log.info(JSON.stringify({ evento: '2fa activado', ...{ userId: ctx.user!.userId } }));
+		return { activo: true };
+	}
+	if (!rows[0].secreto || !verifyCode(rows[0].secreto, body.codigo)) {
 		log.info(JSON.stringify({ evento: '2fa código inválido', ...{ userId: ctx.user!.userId } }));
 		throw new HTTPException(400, { message: 'Datos inválidos: código incorrecto' });
 	}
-	await orm()
-		.update(users)
-		.set({ totpActivo: true })
-		.where(eq(users.id, ctx.user!.userId));
-	log.info(JSON.stringify({ evento: '2fa activado', ...{ userId: ctx.user!.userId } }));
-	return { activo: true };
-});
-
-/** Contrato POST /auth/2fa/disable: apaga el TOTP con la clave. */
-export const DisableTwoFactorContract = {
-	path: '/auth/2fa/disable',
-	method: 'POST',
-	summary: 'Disable TOTP after proving the password.',
-	tags: ['auth'],
-	idempotent: false,
-	guards: [requireSession, enforceOrigin],
-	I: [
-		{
-			from: 'body',
-			schema: v.object({ clave: v.pipe(v.string(), v.minLength(1, 'la clave no puede estar vacía')) })
-		}
-	],
-	O: v.looseObject({ activo: v.boolean() }),
-	outcomes: { 200: 'Segundo factor apagado', 401: 'Clave inválida' },
-	examples: [{ title: 'apagar', sends: { clave: 'secreta123' }, answers: { activo: false } }]
-} satisfies Contract;
-
-/** Símbolo exportado `disableTwoFactor`. */
-export const disableTwoFactor = defineEndpoint(DisableTwoFactorContract, async (ctx, c) => {
-	const body = ctx.body as { clave: string };
-	const who = await orm()
-		.select({ username: users.username })
-		.from(users)
-		.where(and(eq(users.id, ctx.user!.userId), eq(users.deleted, false)))
-		.limit(1);
-	if (!who[0]) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await checkCredentials(who[0].username, body.clave, ipOf(c));
 	await orm()
 		.update(users)
 		.set({ totpActivo: false, totpSecreto: null })
@@ -1081,9 +954,9 @@ export const disableTwoFactor = defineEndpoint(DisableTwoFactorContract, async (
 	return { activo: false };
 });
 
-/** Contrato POST /auth/2fa/desafio: cierra el login con desafío + código. */
+/** Contrato POST /sesiones/2fa: cierra el login con desafío + código. */
 export const ConfirmChallengeContract = {
-	path: '/auth/2fa/desafio',
+	path: '/sesiones/2fa',
 	method: 'POST',
 	summary: 'Finish a TOTP login with the pending challenge and code.',
 	tags: ['auth'],
@@ -1100,7 +973,7 @@ export const ConfirmChallengeContract = {
 		}
 	],
 	O: v.looseObject({ user_id: v.string(), username: v.string() }),
-	outcomes: { 200: 'Sesión abierta', 400: 'Desafío vencido', 401: 'Código inválido' },
+	outcomes: { 201: 'Sesión abierta', 400: 'Desafío vencido', 401: 'Código inválido' },
 	opaque: true,
 	examples: [
 		{

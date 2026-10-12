@@ -162,13 +162,13 @@ export const unmute = async (originId: string, username: string): Promise<void> 
 	await orm().delete(links).where(and(eq(links.originId, originId), eq(links.destinationId, rows[0].id), eq(links.type, 'silencio')));
 }
 
-// ── block-user.ts:  Endpoint POST /usuarios/:username/bloquear (block). ──
+// ── block-user.ts:  Endpoint PUT /me/bloqueos/:username (block). ──
 /**
  * The contract removes all doubt: session write, answers 200 blocked.
  */
 export const BlockUserContract = {
-	path: '/usuarios/:username/bloquear',
-	method: 'POST',
+	path: '/me/bloqueos/:username',
+	method: 'PUT',
 	summary: 'Block a user.',
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
@@ -179,7 +179,7 @@ export const BlockUserContract = {
 } satisfies Contract;
 
 /**
- * Ready Hono app answering POST /usuarios/:username/bloquear.
+ * Ready Hono app answering PUT /me/bloqueos/:username.
  * Mount it with `app.route('/', blockUser)`.
  */
 export const blockUser = defineEndpoint(BlockUserContract, async (ctx) => {
@@ -189,12 +189,12 @@ export const blockUser = defineEndpoint(BlockUserContract, async (ctx) => {
 	return { estado: 'bloqueado' };
 });
 
-// ── unblock-user.ts:  Endpoint DELETE /usuarios/:username/bloquear (unblock). ──
+// ── unblock-user.ts:  Endpoint DELETE /me/bloqueos/:username (unblock). ──
 /**
  * The contract removes all doubt: session write, idempotent, always 204.
  */
 export const UnblockUserContract = {
-	path: '/usuarios/:username/bloquear',
+	path: '/me/bloqueos/:username',
 	method: 'DELETE',
 	summary: 'Unblock a user.',
 	tags: ['social'],
@@ -205,7 +205,7 @@ export const UnblockUserContract = {
 } satisfies Contract;
 
 /**
- * Ready Hono app answering DELETE /usuarios/:username/bloquear.
+ * Ready Hono app answering DELETE /me/bloqueos/:username.
  * Mount it with `app.route('/', unblockUser)`.
  */
 export const unblockUser = defineEndpoint(UnblockUserContract, async (ctx) => {
@@ -215,24 +215,24 @@ export const unblockUser = defineEndpoint(UnblockUserContract, async (ctx) => {
 	return { status: 204 };
 });
 
-// ── list-blocked.ts:  Endpoint GET /cuenta/bloqueados (own blocked list). ──
+// ── list-blocked.ts:  Endpoint GET /me/bloqueos (own blocked list). ──
 /**
  * The contract removes all doubt: own session read, full list, no paging.
  */
 export const ListBlockedContract = {
-	path: '/cuenta/bloqueados',
+	path: '/me/bloqueos',
 	method: 'GET',
-	summary: 'List the users I blocked.',
+	summary: 'List my blocks.',
 	tags: ['social'],
 	guards: [requireSession],
 	I: [],
 	O: v.unknown(),
 	outcomes: { 200: 'OK' },
-	examples: [{ title: 'bloqueados', answers: [] }]
+	examples: [{ title: 'bloqueos', answers: [] }]
 } satisfies Contract;
 
 /**
- * Ready Hono app answering GET /cuenta/bloqueados.
+ * Ready Hono app answering GET /me/bloqueos.
  * Mount it with `app.route('/', listBlocked)`.
  */
 export const listBlocked = defineEndpoint(ListBlockedContract, async (ctx) => {
@@ -241,13 +241,39 @@ export const listBlocked = defineEndpoint(ListBlockedContract, async (ctx) => {
 	return blockedUsernames(ctx.user.userId);
 });
 
-// ── mute-user.ts:  Endpoint POST /usuarios/:username/silenciar (mute). ──
+// ── list-muted.ts:  Endpoint GET /me/silencios (own muted list). ──
+/**
+ * The contract removes all doubt: own session read, full list, no paging.
+ */
+export const ListMutedContract = {
+	path: '/me/silencios',
+	method: 'GET',
+	summary: 'List my mutes.',
+	tags: ['social'],
+	guards: [requireSession],
+	I: [],
+	O: v.unknown(),
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'silencios', answers: [] }]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering GET /me/silencios.
+ * Mount it with `app.route('/', listMuted)`.
+ */
+export const listMuted = defineEndpoint(ListMutedContract, async (ctx) => {
+	// Session guard ran before: without a caller this line never executes.
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	return mutedUsernames(ctx.user.userId);
+});
+
+// ── mute-user.ts:  Endpoint PUT /me/silencios/:username (mute). ──
 /**
  * The contract removes all doubt: session write, answers 200 muted.
  */
 export const MuteUserContract = {
-	path: '/usuarios/:username/silenciar',
-	method: 'POST',
+	path: '/me/silencios/:username',
+	method: 'PUT',
 	summary: 'Mute a user.',
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
@@ -258,7 +284,7 @@ export const MuteUserContract = {
 } satisfies Contract;
 
 /**
- * Ready Hono app answering POST /usuarios/:username/silenciar.
+ * Ready Hono app answering PUT /me/silencios/:username.
  * Mount it with `app.route('/', muteUser)`.
  */
 export const muteUser = defineEndpoint(MuteUserContract, async (ctx) => {
@@ -268,12 +294,12 @@ export const muteUser = defineEndpoint(MuteUserContract, async (ctx) => {
 	return { estado: 'silenciado' };
 });
 
-// ── unmute-user.ts:  Endpoint DELETE /usuarios/:username/silenciar (unmute). ──
+// ── unmute-user.ts:  Endpoint DELETE /me/silencios/:username (unmute). ──
 /**
  * The contract removes all doubt: session write, idempotent, always 204.
  */
 export const UnmuteUserContract = {
-	path: '/usuarios/:username/silenciar',
+	path: '/me/silencios/:username',
 	method: 'DELETE',
 	summary: 'Unmute a user.',
 	tags: ['social'],
@@ -284,7 +310,7 @@ export const UnmuteUserContract = {
 } satisfies Contract;
 
 /**
- * Ready Hono app answering DELETE /usuarios/:username/silenciar.
+ * Ready Hono app answering DELETE /me/silencios/:username.
  * Mount it with `app.route('/', unmuteUser)`.
  */
 export const unmuteUser = defineEndpoint(UnmuteUserContract, async (ctx) => {
@@ -292,30 +318,4 @@ export const unmuteUser = defineEndpoint(UnmuteUserContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	await unmute(ctx.user.userId, String(ctx.params['username']));
 	return { status: 204 };
-});
-
-// ── list-muted.ts:  Endpoint GET /cuenta/silenciados (own muted list). ──
-/**
- * The contract removes all doubt: own session read, full list, no paging.
- */
-export const ListMutedContract = {
-	path: '/cuenta/silenciados',
-	method: 'GET',
-	summary: 'List the users I muted.',
-	tags: ['social'],
-	guards: [requireSession],
-	I: [],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
-	examples: [{ title: 'silenciados', answers: [] }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering GET /cuenta/silenciados.
- * Mount it with `app.route('/', listMuted)`.
- */
-export const listMuted = defineEndpoint(ListMutedContract, async (ctx) => {
-	// Session guard ran before: without a caller this line never executes.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return mutedUsernames(ctx.user.userId);
 });

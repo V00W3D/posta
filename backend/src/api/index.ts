@@ -12,7 +12,6 @@ import { CreatePostContract, createPost } from './modules/posts/writing.ts';
 import { ListPostsContract, listPosts } from './modules/posts/reading.ts';
 import { GetPostContract, getPost } from './modules/posts/reading.ts';
 import { UpdatePostContract, updatePost } from './modules/posts/writing.ts';
-import { ResolvePostContract, resolvePost } from './modules/posts/writing.ts';
 import { DeletePostContract, deletePost } from './modules/posts/writing.ts';
 import { ListMessagesContract, listMessages } from './modules/posts/messages.ts';
 import { CreateMessageContract, createMessage } from './modules/posts/messages.ts';
@@ -48,37 +47,24 @@ import { CreateGroupContract, createGroup } from './modules/groups/boards.ts';
 import { GetGroupContract, getGroup } from './modules/groups/boards.ts';
 import { UpdateGroupContract, updateGroup } from './modules/groups/boards.ts';
 import { DeleteGroupContract, deleteGroup } from './modules/groups/boards.ts';
-import { RequestJoinContract, requestJoin } from './modules/groups/members.ts';
-import { JoinGroupContract, joinGroup } from './modules/groups/members.ts';
-import { InviteMemberContract, inviteMember } from './modules/groups/members.ts';
-import { AcceptMemberContract, acceptMember } from './modules/groups/members.ts';
-import { RejectMemberContract, rejectMember } from './modules/groups/members.ts';
-import { LeaveGroupContract, leaveGroup } from './modules/groups/members.ts';
+import { UpsertMemberContract, upsertMember } from './modules/groups/members.ts';
 import { RemoveMemberContract, removeMember } from './modules/groups/members.ts';
-import { ChangeRoleContract, changeRole } from './modules/groups/members.ts';
-import { TransferGroupContract, transferGroup } from './modules/groups/boards.ts';
+import { ChangeMemberContract, changeMember } from './modules/groups/members.ts';
 import { ListMembersContract, listMembers } from './modules/groups/members.ts';
 import { GetMembershipContract, getMembership } from './modules/groups/members.ts';
 import { ListMyGroupsContract, listMyGroups } from './modules/groups/boards.ts';
-import { RegisterContract, register, RegisterWithSessionContract, registerWithSession } from './modules/auth/access.ts';
+import { ListGroupsContract, listGroups } from './modules/groups/boards.ts';
+import { RegisterContract, register } from './modules/auth/access.ts';
 import { LoginContract, login } from './modules/auth/access.ts';
-import { TwoFactorStatusContract, twoFactorStatus, SetupTwoFactorContract, setupTwoFactor, EnableTwoFactorContract, enableTwoFactor, DisableTwoFactorContract, disableTwoFactor, ConfirmChallengeContract, confirmChallenge } from './modules/auth/account.ts';
-import { LogoutContract, logout, SessionMeContract, sessionMe } from './modules/auth/access.ts';
-import {
-	RequestEmailVerifyContract,
-	requestEmailVerify,
-	RequestPhoneVerifyContract,
-	requestPhoneVerify,
-	ConfirmEmailVerifyContract,
-	confirmEmailVerify,
-	ConfirmPhoneVerifyContract,
-	confirmPhoneVerify
-} from './modules/auth/account.ts';
+import { LogoutContract, logout } from './modules/auth/access.ts';
+import { TwoFactorStatusContract, twoFactorStatus, SetupTwoFactorContract, setupTwoFactor, UpdateTwoFactorContract, updateTwoFactor, ConfirmChallengeContract, confirmChallenge } from './modules/auth/account.ts';
+import { SessionMeContract, sessionMe } from './modules/auth/access.ts';
+import { RequestVerificationContract, requestVerificationCode, ConfirmVerificationContract, confirmVerificationCode } from './modules/auth/account.ts';
 import { RequestAccountRecoveryContract, requestAccountRecovery, ResetAccountRecoveryContract, resetAccountRecovery } from './modules/auth/account.ts';
 import { ListSessionsContract, listSessions, CloseSessionContract, closeSession, CloseOtherSessionsContract, closeOtherSessions } from './modules/auth/privacy.ts';
-import { ChangePasswordContract, RequestEmailChangeContract, ConfirmEmailChangeContract, ChangePhoneContract, RequestPhoneChangeContract, ConfirmPhoneChangeContract, SelfDeleteContract } from './modules/auth/account.ts';
-import { changePassword, requestEmailChange, confirmEmailChange, changePhone, requestPhoneChange, confirmPhoneChange, ContactInfoContract, contactInfo, selfDelete } from './modules/auth/account.ts';
-import { UpdateProfileContract, updateProfile } from './modules/auth/privacy.ts';
+import { ChangePasswordContract, UpdateContactContract, SelfDeleteContract } from './modules/auth/account.ts';
+import { changePassword, updateContact, ContactInfoContract, contactInfo, selfDelete } from './modules/auth/account.ts';
+import { ReadOwnProfileContract, readOwnProfile, UpdateProfileContract, updateProfile } from './modules/auth/privacy.ts';
 import {
 	ReadSettingsContract,
 	readSettings,
@@ -89,14 +75,7 @@ import {
 	DownloadExportContract,
 	downloadExport
 } from './modules/auth/privacy.ts';
-import { FeedContract, feed } from './modules/world/explore.ts';
-import { SearchGroupsContract, SearchPeopleContract, searchGroups, searchPeople } from './modules/world/explore.ts';
-import { UpdatePhotoContract, updatePhoto } from './modules/world/profile.ts';
-import { ReadPhotoContract, readPhoto } from './modules/world/profile.ts';
-import { UpdateBioContract, updateBio } from './modules/world/profile.ts';
-import { ReadBioContract, readBio } from './modules/world/profile.ts';
-import { ReadNamesContract, readNames } from './modules/world/profile.ts';
-import { UpdateNamesContract, updateNames } from './modules/world/profile.ts';
+import { SearchUsersContract, searchUsers } from './modules/world/profile.ts';
 import { GetMemoriaContract, getMemoria } from './modules/world/profile.ts';
 import { ListOwnAttributesContract, listOwnAttributes } from './modules/world/attributes.ts';
 import { ReplaceAttributesContract, replaceAttributes } from './modules/world/attributes.ts';
@@ -107,7 +86,6 @@ import { ListPublicAttributesContract, listPublicAttributes } from './modules/wo
 import { GetPublicProfileContract, getPublicProfile } from './modules/world/profile.ts';
 import { FollowUserContract, followUser } from './modules/social/ties.ts';
 import { UnfollowUserContract, unfollowUser } from './modules/social/ties.ts';
-import { GetTieContract, getTie } from './modules/social/ties.ts';
 import { AddCloseContract, addClose } from './modules/social/ties.ts';
 import { RemoveCloseContract, removeClose } from './modules/social/ties.ts';
 import { BOND_APPS } from './modules/social/ties.ts';
@@ -115,17 +93,10 @@ import { BlockUserContract, blockUser } from './modules/social/blocks.ts';
 import { UnblockUserContract, unblockUser } from './modules/social/blocks.ts';
 import { MuteUserContract, muteUser } from './modules/social/blocks.ts';
 import { UnmuteUserContract, unmuteUser } from './modules/social/blocks.ts';
-import { ListBlockedContract, listBlocked } from './modules/social/blocks.ts';
-import { ListMutedContract, listMuted } from './modules/social/blocks.ts';
-import { ListFollowersContract, listFollowers } from './modules/social/ties.ts';
+import { ListBlockedContract, listBlocked, ListMutedContract, listMuted } from './modules/social/blocks.ts';
 import { SuggestAccountsContract, suggestAccounts } from './modules/social/network.ts';
-import { ListFollowingContract, listFollowing } from './modules/social/ties.ts';
-import { GetCountersContract, getCounters } from './modules/social/network.ts';
-import { ListRequestsContract, listRequests } from './modules/social/ties.ts';
-import { AcceptRequestContract, acceptRequest } from './modules/social/ties.ts';
-import { RejectRequestContract, rejectRequest } from './modules/social/ties.ts';
-import { ListNotificationsContract, listNotifications } from './modules/social/notifications.ts';
-import { GetUnreadCountContract, getUnreadCount } from './modules/social/notifications.ts';
+import { ListRequestsContract, listRequests, RespondRequestContract, respondRequest } from './modules/social/ties.ts';
+import { GetUnreadCountContract, getUnreadCount, ListNotificationsContract, listNotifications } from './modules/social/notifications.ts';
 import { MarkNotificationReadContract, markNotificationRead } from './modules/social/notifications.ts';
 import { MarkAllReadContract, markAllRead } from './modules/social/notifications.ts';
 import {
@@ -141,10 +112,8 @@ import { ReadChatContract, readChat } from './modules/social/direct.ts';
 import { SendDirectContract, sendDirect } from './modules/social/direct.ts';
 import { EditDirectContract, editDirect } from './modules/social/direct.ts';
 import { DeleteDirectContract, deleteDirect } from './modules/social/direct.ts';
-import { MarkConversationReadContract, markConversationRead } from './modules/social/direct.ts';
-import { UpdateConversationStateContract, updateConversationState } from './modules/social/direct.ts';
-import { AcceptConversationContract, acceptConversation } from './modules/social/direct.ts';
-import { RejectConversationContract, rejectConversation } from './modules/social/direct.ts';
+import { OpenConversationContract, openConversation } from './modules/social/direct.ts';
+import { UpdateConversationContract, updateConversation } from './modules/social/direct.ts';
 import { GetRootContract, getRoot } from './modules/health/probes.ts';
 import { HeadRootContract, headRoot } from './modules/health/probes.ts';
 import { GetReadinessContract, getReadiness } from './modules/health/probes.ts';
@@ -168,7 +137,6 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: ListPostsContract, app: listPosts },
 	{ contract: GetPostContract, app: getPost },
 	{ contract: UpdatePostContract, app: updatePost },
-	{ contract: ResolvePostContract, app: resolvePost },
 	{ contract: DeletePostContract, app: deletePost },
 	{ contract: ListMessagesContract, app: listMessages },
 	{ contract: CreateMessageContract, app: createMessage },
@@ -203,61 +171,41 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: AcceptTermsContract, app: acceptTerms },
 	{ contract: CreateGroupContract, app: createGroup },
 	{ contract: ListMyGroupsContract, app: listMyGroups },
+	{ contract: ListGroupsContract, app: listGroups },
 	{ contract: GetGroupContract, app: getGroup },
 	{ contract: UpdateGroupContract, app: updateGroup },
 	{ contract: DeleteGroupContract, app: deleteGroup },
-	{ contract: RequestJoinContract, app: requestJoin },
-	{ contract: JoinGroupContract, app: joinGroup },
-	{ contract: InviteMemberContract, app: inviteMember },
-	{ contract: AcceptMemberContract, app: acceptMember },
-	{ contract: RejectMemberContract, app: rejectMember },
-	{ contract: LeaveGroupContract, app: leaveGroup },
+	{ contract: UpsertMemberContract, app: upsertMember },
 	{ contract: RemoveMemberContract, app: removeMember },
-	{ contract: ChangeRoleContract, app: changeRole },
-	{ contract: TransferGroupContract, app: transferGroup },
+	{ contract: ChangeMemberContract, app: changeMember },
 	{ contract: ListMembersContract, app: listMembers },
 	{ contract: GetMembershipContract, app: getMembership },
 	{ contract: RegisterContract, app: register },
-	{ contract: RegisterWithSessionContract, app: registerWithSession },
 	{ contract: LoginContract, app: login },
+	{ contract: LogoutContract, app: logout },
 	{ contract: TwoFactorStatusContract, app: twoFactorStatus },
 	{ contract: SetupTwoFactorContract, app: setupTwoFactor },
-	{ contract: EnableTwoFactorContract, app: enableTwoFactor },
-	{ contract: DisableTwoFactorContract, app: disableTwoFactor },
+	{ contract: UpdateTwoFactorContract, app: updateTwoFactor },
 	{ contract: ConfirmChallengeContract, app: confirmChallenge },
-	{ contract: LogoutContract, app: logout },
 	{ contract: SessionMeContract, app: sessionMe },
-	{ contract: RequestEmailVerifyContract, app: requestEmailVerify },
-	{ contract: RequestPhoneVerifyContract, app: requestPhoneVerify },
-	{ contract: ConfirmEmailVerifyContract, app: confirmEmailVerify },
-	{ contract: ConfirmPhoneVerifyContract, app: confirmPhoneVerify },
+	{ contract: RequestVerificationContract, app: requestVerificationCode },
+	{ contract: ConfirmVerificationContract, app: confirmVerificationCode },
 	{ contract: RequestAccountRecoveryContract, app: requestAccountRecovery },
 	{ contract: ResetAccountRecoveryContract, app: resetAccountRecovery },
 	{ contract: ListSessionsContract, app: listSessions },
 	{ contract: CloseSessionContract, app: closeSession },
 	{ contract: CloseOtherSessionsContract, app: closeOtherSessions },
 	{ contract: ChangePasswordContract, app: changePassword },
-	{ contract: RequestEmailChangeContract, app: requestEmailChange },
-	{ contract: ConfirmEmailChangeContract, app: confirmEmailChange },
-	{ contract: ChangePhoneContract, app: changePhone },
-	{ contract: RequestPhoneChangeContract, app: requestPhoneChange },
-	{ contract: ConfirmPhoneChangeContract, app: confirmPhoneChange },
+	{ contract: UpdateContactContract, app: updateContact },
 	{ contract: ContactInfoContract, app: contactInfo },
 	{ contract: SelfDeleteContract, app: selfDelete },
+	{ contract: ReadOwnProfileContract, app: readOwnProfile },
 	{ contract: UpdateProfileContract, app: updateProfile },
 	{ contract: ReadSettingsContract, app: readSettings },
 	{ contract: WriteSettingsContract, app: writeSettings },
 	{ contract: RequestExportContract, app: requestExport },
 	{ contract: DownloadExportContract, app: downloadExport },
-	{ contract: FeedContract, app: feed },
-	{ contract: SearchPeopleContract, app: searchPeople },
-	{ contract: SearchGroupsContract, app: searchGroups },
-	{ contract: UpdatePhotoContract, app: updatePhoto },
-	{ contract: ReadPhotoContract, app: readPhoto },
-	{ contract: UpdateBioContract, app: updateBio },
-	{ contract: ReadBioContract, app: readBio },
-	{ contract: ReadNamesContract, app: readNames },
-	{ contract: UpdateNamesContract, app: updateNames },
+	{ contract: SearchUsersContract, app: searchUsers },
 	{ contract: GetMemoriaContract, app: getMemoria },
 	{ contract: ListOwnAttributesContract, app: listOwnAttributes },
 	{ contract: ReplaceAttributesContract, app: replaceAttributes },
@@ -268,7 +216,6 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: GetPublicProfileContract, app: getPublicProfile },
 	{ contract: FollowUserContract, app: followUser },
 	{ contract: UnfollowUserContract, app: unfollowUser },
-	{ contract: GetTieContract, app: getTie },
 	{ contract: AddCloseContract, app: addClose },
 	{ contract: RemoveCloseContract, app: removeClose },
 	...BOND_APPS.flatMap(({ ask, drop }) => [
@@ -281,13 +228,9 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: UnmuteUserContract, app: unmuteUser },
 	{ contract: ListBlockedContract, app: listBlocked },
 	{ contract: ListMutedContract, app: listMuted },
-	{ contract: ListFollowersContract, app: listFollowers },
 	{ contract: SuggestAccountsContract, app: suggestAccounts },
-	{ contract: ListFollowingContract, app: listFollowing },
-	{ contract: GetCountersContract, app: getCounters },
 	{ contract: ListRequestsContract, app: listRequests },
-	{ contract: AcceptRequestContract, app: acceptRequest },
-	{ contract: RejectRequestContract, app: rejectRequest },
+	{ contract: RespondRequestContract, app: respondRequest },
 	{ contract: ListNotificationsContract, app: listNotifications },
 	{ contract: GetUnreadCountContract, app: getUnreadCount },
 	{ contract: MarkNotificationReadContract, app: markNotificationRead },
@@ -300,10 +243,8 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: SendDirectContract, app: sendDirect },
 	{ contract: EditDirectContract, app: editDirect },
 	{ contract: DeleteDirectContract, app: deleteDirect },
-	{ contract: MarkConversationReadContract, app: markConversationRead },
-	{ contract: UpdateConversationStateContract, app: updateConversationState },
-	{ contract: AcceptConversationContract, app: acceptConversation },
-	{ contract: RejectConversationContract, app: rejectConversation },
+	{ contract: OpenConversationContract, app: openConversation },
+	{ contract: UpdateConversationContract, app: updateConversation },
 	{ contract: GetRootContract, app: getRoot },
 	{ contract: HeadRootContract, app: headRoot },
 	{ contract: GetReadinessContract, app: getReadiness },

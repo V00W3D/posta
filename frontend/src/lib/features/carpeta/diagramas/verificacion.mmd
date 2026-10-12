@@ -1,5 +1,5 @@
 graph LR
-    A[Lector busca árboles] --> B[GET /feed con q + canal + lugar]
+    A[Lector busca árboles] --> B[GET /postas con q + canal + lugar]
     B --> C{q con texto?}
     C -->|no| D[orden cronológico paginado]
     C -->|sí| E[full-text español + ts_rank]

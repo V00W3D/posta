@@ -59,7 +59,7 @@ export type MeResult = {
 export const authApi = {
 	/** Crea la cuenta (canónica AUTH-01); el backend responde 201 con `{user_id}` (no loguea). */
 	register: (input: RegisterInput): Promise<RegisterResult> =>
-		http.post<RegisterResult>(Rutas.RegisterWithSession.path(), input),
+		http.post<RegisterResult>(Rutas.Register.path(), input),
 
 	/** Inicia sesión con username o email; 200 `{user_id,username,tipo_cuenta,rol}` + cookie. */
 	login: (identifier: string, password: string, recordarme: boolean): Promise<LoginResult> =>
@@ -69,7 +69,7 @@ export const authApi = {
 	me: (): Promise<MeResult> => http.get<MeResult>(Rutas.SessionMe.path()),
 
 	/** Cierra la sesión: revoca y limpia la cookie en el backend. */
-	logout: (): Promise<{ revoked: boolean }> => http.post<{ revoked: boolean }>(Rutas.Logout.path(), {})
+	logout: (): Promise<void> => http.del(Rutas.Logout.path())
 };
 
 /** Segundo factor TOTP (2FA-01): alta, activación, baja y desafío del login. */
@@ -80,11 +80,11 @@ export const twoFactorApi = {
 
 	/** Activa el factor tras probar un código válido de la app. */
 	enable: (code: string): Promise<{ activo: boolean }> =>
-		http.post<{ activo: boolean }>(Rutas.EnableTwoFactor.path(), { codigo: code }),
+		http.patch<{ activo: boolean }>(Rutas.UpdateTwoFactor.path(), { activo: true, codigo: code }),
 
-	/** Apaga el factor tras probar la clave (borra el secreto). */
-	disable: (password: string): Promise<{ activo: boolean }> =>
-		http.post<{ activo: boolean }>(Rutas.DisableTwoFactor.path(), { clave: password }),
+	/** Apaga el factor tras probar un código válido de la app (borra el secreto). */
+	disable: (code: string): Promise<{ activo: boolean }> =>
+		http.patch<{ activo: boolean }>(Rutas.UpdateTwoFactor.path(), { activo: false, codigo: code }),
 
 	/** Completa el login con desafío: verifica el código y abre la sesión. */
 	challenge: (challengeId: string, code: string, remember: boolean): Promise<LoginResult> =>
@@ -126,27 +126,27 @@ export type VerifyRequestResult = {
 
 /** Salida de la confirmación: siempre true si no falló. */
 export type VerifyConfirmResult = {
-	verified: boolean;
+	verificado: boolean;
 }
 
 /** Verificación de email/teléfono: pide código de 6 dígitos y lo confirma.
  *  Request lleva `{value}`, confirm solo `{code}` (el destino sale de la sesión). */
 export const verifyApi = {
-	/** Pide código para el email (200, `{expires_in_secs}`). */
+	/** Pide código para el email (202, `{expires_in_secs}`). */
 	pedirEmail: (value: string): Promise<VerifyRequestResult> =>
-		http.post<VerifyRequestResult>(Rutas.RequestEmailVerify.path(), { value }),
+		http.post<VerifyRequestResult>(Rutas.RequestVerification.path(), { canal: 'email', destino: value }),
 
-	/** Confirma el código del email (200, `{verified}`). */
+	/** Confirma el código del email (200, `{verificado}`). */
 	confirmarEmail: (code: string): Promise<VerifyConfirmResult> =>
-		http.post<VerifyConfirmResult>(Rutas.ConfirmEmailVerify.path(), { code }),
+		http.patch<VerifyConfirmResult>(Rutas.ConfirmVerification.path({ canal: 'email' }), { codigo: code }),
 
-	/** Pide código para el teléfono (200, `{expires_in_secs}`). */
+	/** Pide código para el teléfono (202, `{expires_in_secs}`). */
 	pedirTelefono: (value: string): Promise<VerifyRequestResult> =>
-		http.post<VerifyRequestResult>(Rutas.RequestPhoneVerify.path(), { value }),
+		http.post<VerifyRequestResult>(Rutas.RequestVerification.path(), { canal: 'telefono', destino: value }),
 
-	/** Confirma el código del teléfono (200, `{verified}`). */
+	/** Confirma el código del teléfono (200, `{verificado}`). */
 	confirmarTelefono: (code: string): Promise<VerifyConfirmResult> =>
-		http.post<VerifyConfirmResult>(Rutas.ConfirmPhoneVerify.path(), { code })
+		http.patch<VerifyConfirmResult>(Rutas.ConfirmVerification.path({ canal: 'telefono' }), { codigo: code })
 };
 
 /** Cuenta propia: cambio de clave, email y teléfono (AUTH-11). */
@@ -162,21 +162,21 @@ export const accountApi = {
 	cambiarKey: (actual: string, nueva: string): Promise<{ cambiada: boolean; cerradas: number }> =>
 		http.patch<{ cambiada: boolean; cerradas: number }>(Rutas.ChangePassword.path(), { actual, nueva }),
 
-	/** Pide el cambio de email: código al email nuevo. */
+	/** Pide el cambio de email: actualiza el contacto y manda el código al email nuevo. */
 	pedirEmail: (password: string, email: string): Promise<VerifyRequestResult> =>
-		http.post<VerifyRequestResult>(Rutas.RequestEmailChange.path(), { password, email }),
+		http.patch<VerifyRequestResult>(Rutas.UpdateContact.path(), { password, email }),
 
 	/** Confirma el cambio de email con el código. */
 	confirmarEmail: (code: string): Promise<{ email: string }> =>
-		http.post<{ email: string }>(Rutas.ConfirmEmailChange.path(), { code }),
+		http.patch<{ verificado: boolean; email: string }>(Rutas.ConfirmVerification.path({ canal: 'email' }), { codigo: code }),
 
 	/** Pide el cambio de teléfono: pide clave actual, código al número nuevo. */
 	pedirTelefono: (password: string, phone: string): Promise<VerifyRequestResult> =>
-		http.post<VerifyRequestResult>(Rutas.RequestPhoneChange.path(), { password, phone }),
+		http.patch<VerifyRequestResult>(Rutas.UpdateContact.path(), { password, phone }),
 
 	/** Confirma el cambio de teléfono con el código. */
 	confirmarTelefono: (code: string): Promise<{ phone: string }> =>
-		http.post<{ phone: string }>(Rutas.ConfirmPhoneChange.path(), { code }),
+		http.patch<{ verificado: boolean; phone: string }>(Rutas.ConfirmVerification.path({ canal: 'telefono' }), { codigo: code }),
 
 	/** Baja voluntaria (AUTH-17): verifica la clave + confirmación BAJA, revoca todo y reserva la caja 30 días. */
 	darDeBaja: (password: string): Promise<{ baja: boolean; dias_restaurar: number }> =>

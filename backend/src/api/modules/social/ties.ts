@@ -265,7 +265,7 @@ export const followState = async (
 	return { estado, cercano, reves, admiracion, suAdmiracion, lazo, amistad, pidenAmistad, best, askBest, pareja, askPartner };
 }
 
-// ── bond.ts:  Endpoints POST + DELETE /usuarios/:username/{amistad,mejor,pareja}. ──
+// ── bond.ts:  Endpoints PUT + DELETE /me/vinculos/{amistad,mejor,pareja}/:username. ──
 const BondParams = v.object({ username: UsernameSchema });
 
 const KINDS: Array<{ kind: BondKind; asked: string }> = [
@@ -281,8 +281,8 @@ const KINDS: Array<{ kind: BondKind; asked: string }> = [
  */
 /** Símbolo exportado `bondAskContract`. */
 export const bondAskContract = (kind: BondKind): Contract => ({
-	path: `/usuarios/:username/${kind}`,
-	method: 'POST',
+	path: `/me/vinculos/${kind}/:username`,
+	method: 'PUT',
 	summary: `Ask a user for ${kind} (mutual handshake).`,
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession, limit('seguir')],
@@ -299,7 +299,7 @@ export const bondAskContract = (kind: BondKind): Contract => ({
  */
 /** Símbolo exportado `bondDropContract`. */
 export const bondDropContract = (kind: BondKind): Contract => ({
-	path: `/usuarios/:username/${kind}`,
+	path: `/me/vinculos/${kind}/:username`,
 	method: 'DELETE',
 	summary: `Break ${kind} (both directions).`,
 	tags: ['social'],
@@ -311,7 +311,7 @@ export const bondDropContract = (kind: BondKind): Contract => ({
 });
 
 /**
- * Ready Hono apps answering POST /usuarios/:username/{amistad,mejor,pareja}.
+ * Ready Hono apps answering PUT /me/vinculos/{amistad,mejor,pareja}/:username.
  * Mount each with `app.route('/', app)`.
  */
 /** Símbolo exportado `askBondApp`. */
@@ -323,7 +323,7 @@ export const askBondApp = (kind: BondKind) =>
 	});
 
 /**
- * Ready Hono apps answering DELETE /usuarios/:username/{amistad,mejor,pareja}.
+ * Ready Hono apps answering DELETE /me/vinculos/{amistad,mejor,pareja}/:username.
  * Mount each with `app.route('/', app)`.
  */
 /** Símbolo exportado `dropBondApp`. */
@@ -340,7 +340,7 @@ export const BOND_APPS = KINDS.map(({ kind }) => ({
 	drop: { contract: bondDropContract(kind), app: dropBondApp(kind) }
 }));
 
-// ── follow-user.ts:  Endpoint POST /usuarios/:username/seguir (follow request). ──
+// ── follow-user.ts:  Endpoint PUT /me/seguidos/:username (follow request). ──
 const FollowParams = v.object({ username: UsernameSchema });
 
 /**
@@ -348,8 +348,8 @@ const FollowParams = v.object({ username: UsernameSchema });
  * idempotent (already following answers 200, new follow 201).
  */
 export const FollowUserContract = {
-	path: '/usuarios/:username/seguir',
-	method: 'POST',
+	path: '/me/seguidos/:username',
+	method: 'PUT',
 	summary: 'Follow a user (or request it when private).',
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession, limit('seguir')],
@@ -358,12 +358,13 @@ export const FollowUserContract = {
 	outcomes: {
 		200: 'Ya lo seguía',
 		201: 'Seguido',
+		202: 'Pendiente de aprobación',
 	},
 	examples: [{ title: 'sigue', answers: { estado: 'sigue' } }]
 } satisfies Contract;
 
 /**
- * Ready Hono app answering POST /usuarios/:username/seguir.
+ * Ready Hono app answering PUT /me/seguidos/:username.
  * Mount it with `app.route('/', followUser)`.
  */
 export const followUser = defineEndpoint(FollowUserContract, async (ctx) => {
@@ -379,17 +380,17 @@ export const followUser = defineEndpoint(FollowUserContract, async (ctx) => {
 			if (f[0]) await notify({ destinatario: f[0].id, type: 'seguidor_nuevo', actor: ctx.user.userId, agrupaKey: groupKey('seg', f[0].id) });
 		} catch { /* el vínculo ya quedó; el aviso es secundario */ }
 	}
-	const code = antes.estado === 'sigue' || (r.estado === 'pendiente' && antes.estado === 'pendiente') ? 200 : 201;
+	const code = r.estado === 'pendiente' ? 202 : antes.estado === 'sigue' ? 200 : 201;
 	// Misma forma que GET vinculo: el frontend lee estado+lazo sin adivinar.
 	return { status: code, body: await followState(ctx.user.userId, username) };
 });
 
-// ── unfollow-user.ts:  Endpoint DELETE /usuarios/:username/seguir (unfollow). ──
+// ── unfollow-user.ts:  Endpoint DELETE /me/seguidos/:username (unfollow). ──
 /**
  * The contract removes all doubt: session write, idempotent, always 204.
  */
 export const UnfollowUserContract = {
-	path: '/usuarios/:username/seguir',
+	path: '/me/seguidos/:username',
 	method: 'DELETE',
 	summary: 'Unfollow a user.',
 	tags: ['social'],
@@ -400,7 +401,7 @@ export const UnfollowUserContract = {
 } satisfies Contract;
 
 /**
- * Ready Hono app answering DELETE /usuarios/:username/seguir.
+ * Ready Hono app answering DELETE /me/seguidos/:username.
  * Mount it with `app.route('/', unfollowUser)`.
  */
 export const unfollowUser = defineEndpoint(UnfollowUserContract, async (ctx) => {
@@ -416,6 +417,12 @@ export const unfollowUser = defineEndpoint(UnfollowUserContract, async (ctx) => 
  * @param userId Destino de las solicitudes.
  * @returns Filas con username de quien pide.
  */
+/** Solicitudes pendientes propias: estado aceptado más los usernames en espera. */
+export const runListRequests = async (userId: string): Promise<{ estado: string; pendientes: unknown }> => ({
+	estado: 'aceptado',
+	pendientes: await fetchReceivedRequests(userId)
+});
+
 /** Símbolo exportado `fetchReceivedRequests`. */
 export const fetchReceivedRequests = async (userId: string): Promise<Array<{ username: string }>> => {
 	const rows = await orm()
@@ -464,13 +471,12 @@ export const rejectFollowRequest = async (ownerId: string, username: string): Pr
 	if (!r[0]) throw new HTTPException(404, { message: 'No encontrado' });
 }
 
-// ── list-requests.ts:  Endpoints GET /solicitudes + GET /me/solicitudes (own pending requests). ──
+// ── list-requests.ts:  Endpoints GET + PATCH /me/solicitudes (own pending requests). ──
 /**
- * The contract removes all doubt: own session read, accepted state
- * plus the pending usernames.
+ * The contract removes all doubt: own session read, answers my pending follow requests.
  */
 export const ListRequestsContract = {
-	path: '/solicitudes',
+	path: '/me/solicitudes',
 	method: 'GET',
 	summary: 'List my pending follow requests.',
 	tags: ['social'],
@@ -481,18 +487,8 @@ export const ListRequestsContract = {
 	examples: [{ title: 'solicitudes', answers: { estado: 'aceptado', pendientes: [] } }]
 } satisfies Contract;
 
-
 /**
- * Shared read: accepted state plus the pending usernames.
- * The endpoint only declares the door; the service owns the list.
- */
-export const runListRequests = async (userId: string): Promise<{ estado: string; pendientes: unknown }> => ({
-	estado: 'aceptado',
-	pendientes: await fetchReceivedRequests(userId)
-});
-
-/**
- * Ready Hono app answering GET /solicitudes.
+ * Ready Hono app answering GET /me/solicitudes.
  * Mount it with `app.route('/', listRequests)`.
  */
 export const listRequests = defineEndpoint(ListRequestsContract, async (ctx) => {
@@ -501,180 +497,39 @@ export const listRequests = defineEndpoint(ListRequestsContract, async (ctx) => 
 	return runListRequests(ctx.user.userId);
 });
 
-// ── accept-request.ts:  Endpoints POST /solicitudes/:username/aceptar + POST /me/solicitudes/:username/aceptar. ──
-const AcceptParams = v.object({ username: UsernameSchema });
-
-/**
- * The contract removes all doubt: session write, answers 200 sigue.
- */
-export const AcceptRequestContract = {
-	path: '/solicitudes/:username/aceptar',
-	method: 'POST',
-	summary: 'Accept a pending follow request.',
+/** Responde una solicitud pendiente: aceptar o rechazar por estado. */
+export const RespondRequestContract = {
+	path: '/me/solicitudes/:username',
+	method: 'PATCH',
+	summary: 'Accept or reject a pending follow request.',
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'params', schema: AcceptParams }],
+	I: [
+		{ from: 'params', schema: v.object({ username: UsernameSchema }) },
+		{ from: 'body', schema: v.object({ estado: v.picklist(['aceptada', 'rechazada']) }) }
+	],
 	O: v.unknown(),
-	outcomes: { 200: 'Aceptada' },
-	examples: [{ title: 'acepta', answers: { estado: 'sigue' } }]
+	outcomes: { 200: 'Aceptada', 204: 'Rechazada' },
+	examples: [{ title: 'acepta', sends: { estado: 'aceptada' }, answers: { estado: 'sigue' } }]
 } satisfies Contract;
 
-
 /**
- * Ready Hono app answering POST /solicitudes/:username/aceptar.
- * Mount it with `app.route('/', acceptRequest)`.
+ * Ready Hono app answering PATCH /me/solicitudes/:username.
+ * Mount it with `app.route('/', respondRequest)`.
  */
-export const acceptRequest = defineEndpoint(AcceptRequestContract, async (ctx) => {
+export const respondRequest = defineEndpoint(RespondRequestContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await acceptFollowRequest(ctx.user.userId, String(ctx.params['username']));
+	const username = String(ctx.params['username']);
+	if (String(ctx.body['estado']) === 'rechazada') {
+		await rejectFollowRequest(ctx.user.userId, username);
+		return { status: 204 };
+	}
+	await acceptFollowRequest(ctx.user.userId, username);
 	return { estado: 'sigue' };
 });
 
-// ── reject-request.ts:  Endpoints POST /solicitudes/:username/rechazar + POST /me/solicitudes/:username/rechazar. ──
-const RejectParams = v.object({ username: UsernameSchema });
-
-/**
- * The contract removes all doubt: session write, idempotent, always 204.
- */
-export const RejectRequestContract = {
-	path: '/solicitudes/:username/rechazar',
-	method: 'POST',
-	summary: 'Reject a pending follow request.',
-	tags: ['social'],
-	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'params', schema: RejectParams }],
-	outcomes: { 204: 'Rechazada' },
-	examples: [{ title: 'rechaza', answers: null }]
-} satisfies Contract;
-
-
-/**
- * Ready Hono app answering POST /solicitudes/:username/rechazar.
- * Mount it with `app.route('/', rejectRequest)`.
- */
-export const rejectRequest = defineEndpoint(RejectRequestContract, async (ctx) => {
-	// Session guard ran before: without a caller this line never executes.
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await rejectFollowRequest(ctx.user.userId, String(ctx.params['username']));
-	return { status: 204 };
-});
-
-// ── list-followers.ts:  Endpoint GET /usuarios/:username/seguidores (followers page). ──
-/**
- * The contract removes all doubt: public read, offset page from the
- * feed caps (def 20, max 50), answers the row array with
- * X-Total-Count/X-Has-More headers like the legacy paged().
- */
-/** Símbolo exportado `ListFollowersContract`. */
-export const ListFollowersContract = {
-	path: '/usuarios/:username/seguidores',
-	method: 'GET',
-	summary: 'List the followers of a user.',
-	tags: ['social'],
-	guards: [],
-	page: { kind: 'offset', def: 20, max: 50 },
-	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
-	examples: [{ title: 'seguidores', answers: [] }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering GET /usuarios/:username/seguidores.
- * Mount it with `app.route('/', listFollowers)`.
- */
-export const listFollowers = defineEndpoint(ListFollowersContract, async (ctx, c) => {
-	// Lectura pública: sin sesión el servicio aplica la vista neutra.
-	const page = ctx.page as OffsetPage;
-	let visor: string | null = null;
-	try {
-		visor = (await optionalUser(c))?.userId ?? null;
-	} catch {
-		visor = null;
-	}
-	const rows = await listNetwork(String(ctx.params['username']), 'seguidores', visor, page.limit, page.offset);
-	const cont = await countNetwork(String(ctx.params['username']), visor);
-	// Mismos headers que el paginado() viejo: total más si queda más.
-	c.header('X-Total-Count', String(cont.seguidores));
-	c.header('X-Has-More', String(page.offset + page.limit < Number(cont.seguidores)));
-	return rows;
-});
-
-// ── list-following.ts:  Endpoint GET /usuarios/:username/seguidos (following page). ──
-/**
- * The contract removes all doubt: public read, offset page from the
- * feed caps (def 20, max 50), answers the row array with
- * X-Total-Count/X-Has-More headers like the legacy paged().
- */
-/** Símbolo exportado `ListFollowingContract`. */
-export const ListFollowingContract = {
-	path: '/usuarios/:username/seguidos',
-	method: 'GET',
-	summary: 'List the users someone follows.',
-	tags: ['social'],
-	guards: [],
-	page: { kind: 'offset', def: 20, max: 50 },
-	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
-	examples: [{ title: 'seguidos', answers: [] }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering GET /usuarios/:username/seguidos.
- * Mount it with `app.route('/', listFollowing)`.
- */
-export const listFollowing = defineEndpoint(ListFollowingContract, async (ctx, c) => {
-	// Lectura pública: sin sesión el servicio aplica la vista neutra.
-	const page = ctx.page as OffsetPage;
-	let visor: string | null = null;
-	try {
-		visor = (await optionalUser(c))?.userId ?? null;
-	} catch {
-		visor = null;
-	}
-	const rows = await listNetwork(String(ctx.params['username']), 'seguidos', visor, page.limit, page.offset);
-	const cont = await countNetwork(String(ctx.params['username']), visor);
-	// Mismos headers que el paginado() viejo: total más si queda más.
-	c.header('X-Total-Count', String(cont.seguidos));
-	c.header('X-Has-More', String(page.offset + page.limit < Number(cont.seguidos)));
-	return rows;
-});
-
-// ── get-tie.ts:  Endpoint GET /usuarios/:username/vinculo (tie state). ──
-/**
- * The contract removes all doubt: public read, with session it carries
- * the own state, without it the neutral one.
- */
-export const GetTieContract = {
-	path: '/usuarios/:username/vinculo',
-	method: 'GET',
-	summary: 'Read the tie state with a user.',
-	tags: ['social'],
-	guards: [],
-	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
-	examples: [{ title: 'estado', answers: { estado: 'nada' } }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering GET /usuarios/:username/vinculo.
- * Mount it with `app.route('/', getTie)`.
- */
-export const getTie = defineEndpoint(GetTieContract, async (ctx, c) => {
-	// Lectura pública: sin sesión se responde el estado neutro.
-	let origen: string | null = null;
-	try {
-		origen = (await optionalUser(c))?.userId ?? null;
-	} catch {
-		origen = null;
-	}
-	return followState(origen, String(ctx.params['username']));
-});
-
-// ── add-close.ts:  Endpoints POST /usuarios/:username/cercano + PUT /me/cercanos/:username. ──
+// ── add-close.ts:  Endpoint PUT /me/cercanos/:username. ──
 const CloseParams = v.object({ username: UsernameSchema });
 
 /**
@@ -682,8 +537,8 @@ const CloseParams = v.object({ username: UsernameSchema });
  * answers 200 with the tie state.
  */
 export const AddCloseContract = {
-	path: '/usuarios/:username/cercano',
-	method: 'POST',
+	path: '/me/cercanos/:username',
+	method: 'PUT',
 	summary: 'Mark a user as close.',
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession, limit('seguir')],
@@ -695,7 +550,7 @@ export const AddCloseContract = {
 
 
 /**
- * Ready Hono app answering POST /usuarios/:username/cercano.
+ * Ready Hono app answering PUT /me/cercanos/:username.
  * Mount it with `app.route('/', addClose)`.
  */
 export const addClose = defineEndpoint(AddCloseContract, async (ctx) => {
@@ -704,14 +559,14 @@ export const addClose = defineEndpoint(AddCloseContract, async (ctx) => {
 	return vincular(ctx.user.userId, String(ctx.params['username']), 'cercano');
 });
 
-// ── remove-close.ts:  Endpoints DELETE /usuarios/:username/cercano + DELETE /me/cercanos/:username. ──
+// ── remove-close.ts:  Endpoint DELETE /me/cercanos/:username. ──
 const UncloseParams = v.object({ username: UsernameSchema });
 
 /**
  * The contract removes all doubt: session write, idempotent, always 204.
  */
 export const RemoveCloseContract = {
-	path: '/usuarios/:username/cercano',
+	path: '/me/cercanos/:username',
 	method: 'DELETE',
 	summary: 'Unmark a user as close.',
 	tags: ['social'],
@@ -723,7 +578,7 @@ export const RemoveCloseContract = {
 
 
 /**
- * Ready Hono app answering DELETE /usuarios/:username/cercano.
+ * Ready Hono app answering DELETE /me/cercanos/:username.
  * Mount it with `app.route('/', removeClose)`.
  */
 export const removeClose = defineEndpoint(RemoveCloseContract, async (ctx) => {
