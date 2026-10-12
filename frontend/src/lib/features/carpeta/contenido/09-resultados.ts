@@ -74,7 +74,7 @@ export const SECCION_RESULTADOS: Seccion = {
 					leyenda: 'Criterios de aceptación y su evidencia.',
 					rows: [
 						['CA-01',
-						'cada objetivo cumplido tiene evidencia trazable en el Anexo B (contrato de API) o en el subsección 9.6 (capturas).'],
+						'cada objetivo cumplido tiene evidencia trazable en el Anexo B (contrato de API) o en la subsección 9.6 (capturas).'],
 						['CA-02',
 						'el predicado único de visibilidad está cubierto por tests del backend.'],
 						['CA-03',
@@ -111,7 +111,7 @@ export const SECCION_RESULTADOS: Seccion = {
 						'Aplicación de Kanban en un proyecto individual, con tarjetas, prioridades y puntos de historia.',
 						'Desarrollo de competencias en arquitectura de software: contenedores, capas con una sola dirección de dependencias y contratos tipados.',
 						'Consolidación de habilidades en modelado de datos: 40 tablas en seis dominios, borrado lógico y diccionario completo.',
-						'Aplicación práctica de los conocimientos adquiridos durante la carrera, con 95 h reloj de trabajo registrado.'
+						'Aplicación práctica de los conocimientos adquiridos durante la carrera, con las 95 h reloj que exige la normativa (ver sección 7).'
 					]
 				}
 			]
@@ -125,7 +125,7 @@ export const SECCION_RESULTADOS: Seccion = {
 					tipo: 'lista',
 					items: [
 						'Proyecto demostrativo para futuras cohortes de la Tecnicatura Universitaria en Programación.',
-						'Ejemplo práctico de sistema completo cliente-servidor con verificación honestista: lo pendiente figura como pendiente.',
+						'Ejemplo práctico de sistema completo cliente-servidor con verificación honesta: lo pendiente figura como pendiente.',
 						'Referencia de privacidad por diseño: zona declarada sin GPS ni IP, predicado único de visibilidad y auditoría de solo inserción.',
 						'Potencial escalabilidad a entorno real: empaquetado instalable y publicación como trabajo futuro declarado.'
 					]
@@ -143,7 +143,7 @@ export const SECCION_RESULTADOS: Seccion = {
 						'Agente IA: pendiente; hay notas de voz (audio sin transcripción) pero ningún endpoint de voz para el agente; sin endpoints ni tablas de borradores.',
 						'Laya depende de un servicio de modelo local: su calidad y su disponibilidad condicionan los veredictos, las alertas y la reputación, y los juicios son clasificaciones, no pruebas.',
 						'Frontend sin suite de tests: hoy se verifica con tipos, lint, build y capturas leídas a mano.',
-						'Empaquetado instalable y publicación.',
+						'Empaquetado instalable y publicación de la aplicación: hoy se ejecuta solo en un entorno de desarrollo.',
 						'Paginación por desplazamiento con un máximo de 50 resultados por página; un cursor por fecha, como el de los mensajes directos, sería la mejora natural.',
 						'Federación con otras redes (ActivityPub): fuera de alcance por diseño; Posta es centralizada.'
 					]

@@ -27,6 +27,10 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	const numFigura = (id: string): number => {
 		return numeros.figuras.get(id) ?? 0;
 	}
+	// Una celda es numérica solo si es un valor corto (cifra, %, horas); un texto que
+	// empieza con dígito ("158 endpoints en…") no debe forzarse a la derecha ni sin cortes.
+	const isShortNumber = (v: unknown): boolean =>
+		typeof v === 'string' && v.length <= 14 && /^[+\-−]?\d[\d.,]*\s*(%|h|hs|pts|USD|\$)?$/.test(v.trim());
 	// Propósito: compone cada bloque en clases doc-* con numeración automática; falla si tipo desconocido.
 	// Seguridad {@html}: FIGURAS es lista cerrada de SVGs del pipeline (ver figuras.ts);
 	// figuraSegura() + test fallan si entra <script u on*.
@@ -35,7 +39,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 {#snippet bloques(bloques: Bloque[])}
 	{#each bloques as bloque, i (i)}
 		{#if bloque.tipo === 'parrafo'}<p lang="es">{resolverTexto(bloque.texto)}</p>
-		{:else if bloque.tipo === 'lista'}<ul>
+		{:else if bloque.tipo === 'lista'}<ul class:doc-marcas={bloque.items.every((it) => /^\d+\.\s/.test(it))}>
 				{#each bloque.items as item, ii (ii)}<li lang="es">{resolverTexto(item)}</li>{/each}
 			</ul>
 		{:else if bloque.tipo === 'subtitulo'}<h4>{resolverTexto(bloque.texto)}</h4>
@@ -45,8 +49,8 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			{@const half = Math.ceil(bloque.rows.length / 2)}
 			{@const halves = twin ? [bloque.rows.slice(0, half), bloque.rows.slice(half)] : [bloque.rows]}
 			<div class="doc-tabla" id={bloque.id} class:doc-apaisada={wide} class:doc-columnas={twin}>
-				<p class="doc-tabla-leyenda">Tabla {numTabla(bloque.id)} — {bloque.leyenda} <span class="doc-fuente">Fuente: {bloque.fuente ?? 'elaboración propia'}</span></p>
 				{#each halves as halfRows, mi (mi)}<table lang="es" class:doc-densa={bloque.cabeza.length >= 5}>
+				{#if mi === 0}<caption class="doc-tabla-leyenda"><span class="doc-rotulo">Tabla {numTabla(bloque.id)}.</span> {bloque.leyenda} <span class="doc-fuente">Fuente: {bloque.fuente ?? 'elaboración propia'}</span></caption>{/if}
 				{#if bloque.cabeza.length}<colgroup
 						>{#each bloque.cabeza as _, j (j)}<col />{/each}</colgroup
 					>{/if}
@@ -54,7 +58,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 					><tr
 						>{#each bloque.cabeza as col, ci (ci)}<th
 								scope="col"
-								data-align={/^\d/.test(String(bloque.rows[0]?.[ci] ?? '')) ? 'num' : 'text'}
+								data-align={isShortNumber(bloque.rows[0]?.[ci]) ? 'num' : 'text'}
 								>{col}</th
 							>{/each}</tr
 					></thead
@@ -62,7 +66,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 				<tbody
 					>{#each halfRows as halfRow, fi (fi)}<tr
 							>{#each halfRow as celda, ci2 (ci2)}<td
-									data-align={typeof celda === 'string' && /^\d/.test(celda) ? 'num' : 'text'}
+									data-align={isShortNumber(celda) ? 'num' : 'text'}
 									>{#if typeof celda === 'string'}{celda}{:else}{#if celda.icono}<TechIcon
 												icono={celda.icono}
 												name={celda.texto}
@@ -77,11 +81,11 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		{:else if bloque.tipo === 'figura'}<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
 				{@html FIGURAS[bloque.svg] ?? ''}
 				<figcaption id="cap-{bloque.id}">
-					Figura {numFigura(bloque.id)} — {bloque.leyenda}
+					<span class="doc-rotulo">Figura {numFigura(bloque.id)}.</span> {bloque.leyenda}
 						<span class="doc-fuente">Fuente: {bloque.fuente ?? 'elaboración propia'}</span>
 				</figcaption>
 			</figure>
-		{:else if bloque.tipo === 'captura'}<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
+		{:else if bloque.tipo === 'captura'}<figure class="doc-captura" id={bloque.id} aria-labelledby="cap-{bloque.id}">
 				<img
 					src={bloque.src}
 					alt={bloque.leyenda}
@@ -89,16 +93,15 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 					height="900"
 					loading="lazy"
 					decoding="async"
-					style="width:100%;height:auto;border:1px solid var(--doc-filete);display:block"
 				/>
 				<figcaption id="cap-{bloque.id}">
-					Figura {numFigura(bloque.id)} — {bloque.leyenda}
+					<span class="doc-rotulo">Figura {numFigura(bloque.id)}.</span> {bloque.leyenda}
 						<span class="doc-fuente">Fuente: {bloque.fuente ?? 'captura de la aplicación'}</span>
 				</figcaption>
 			</figure>
 		{:else if bloque.tipo === 'ficha-tec'}
 			<div class="doc-fichas" id={bloque.id}>
-				<p class="doc-fichas-leyenda">Tabla {numTabla(bloque.id)} — {bloque.leyenda}</p>
+				<p class="doc-fichas-leyenda"><span class="doc-rotulo">Tabla {numTabla(bloque.id)}.</span> {bloque.leyenda}</p>
 				{#each bloque.fichas as f (f.nombre)}<article class="doc-ficha">
 						<div class="doc-ficha-logo"><TechIcon icono={f.icono} name={f.nombre} size={30} /></div>
 						<div class="doc-ficha-cuerpo">
@@ -153,7 +156,6 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 
 <section id={seccion.id} class="doc-seccion">
 	<div class="doc-apertura">
-		<p class="doc-kicker" aria-hidden="true">{seccion.numero}</p>
 		<h2><span class="doc-num">{seccion.numero}</span> {seccion.title}</h2>
 	</div>
 	{@render bloques(seccion.bloques)}
@@ -178,7 +180,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	{#if seccion.subsecciones}
 		{#each seccion.subsecciones as sub, si (si)}
 			<section id={sub.id}>
-				<h3>{sub.numero} {sub.title}</h3>
+				<h3><span class="doc-num">{sub.numero}</span> {sub.title}</h3>
 				{@render bloques(sub.bloques)}
 			</section>
 		{/each}

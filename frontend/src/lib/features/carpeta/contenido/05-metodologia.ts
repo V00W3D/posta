@@ -41,7 +41,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 						['C1', 'Definición y características del software', 'Secciones 2 y 4: Posta como sistema real y ejecutable'],
 						['C2', 'Proceso y producto de software', 'Sección 5: iteraciones y verificación; sección 9: producto entregado'],
 						['C3', 'Ingeniería de requerimientos', 'Secciones 4 y 6: casos de uso y alcance'],
-						['C4', 'Elementos de la propuesta', 'Estructura de esta carpeta según la guía (secciones 1 a 10)'],
+						['C4', 'Elementos de la propuesta', 'Estructura de esta carpeta según la guía (secciones 1 a 12)'],
 						['C5', 'Metodología para la propuesta', 'Sección 5: trabajo por iteraciones cortas'],
 						['C6', 'Objetivos del proyecto', 'Sección 2: objetivo general y específicos'],
 						['C7', 'Alcance del proyecto', 'Sección 4: alcance y limitaciones'],

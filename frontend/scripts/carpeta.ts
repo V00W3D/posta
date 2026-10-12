@@ -271,6 +271,11 @@ const cmdVer = async (): Promise<void> => {
 			if (!txt.includes(clave)) fallos.push(`contenido nuevo ausente "${clave}"`);
 		}
 		if (!fallos.some((f) => f.includes('contenido nuevo'))) ok.push('contenido nuevo presente (PERT/póker/PF/análoga/tablero/marco)');
+		// Canario anti-filas-perdidas: la última fila de cada tabla corta debe estar en el texto.
+		for (const canario of ['Tests de backend']) {
+			if (!txt.includes(canario)) fallos.push(`fila de tabla ausente "${canario}" (Paged.js la perdió al cortar)`);
+		}
+		if (!fallos.some((f) => f.includes('fila de tabla'))) ok.push('filas de tablas cortas presentes');
 	}
 	console.log('\n=== carpeta:verificar ===');
 	ok.forEach((m) => console.log(`  OK  ${m}`));

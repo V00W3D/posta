@@ -35,21 +35,12 @@ export const SECCION_RESUMEN: Seccion = {
 					'Alcance real',
 					`${METRICAS.endpoints} endpoints en cuentas, publicaciones, red social, mensajes, grupos, notificaciones, moderación y administración; seis canales fijos; visibilidad por audiencia con un único predicado.`
 				],
-				[
-					`Medición al ${METRICAS.fechaMedicion}`,
-					`${METRICAS.testsFrontend} tests de frontend, ${METRICAS.testsBackend} de backend, pipeline de verificación en verde.`
-				],
 				['Tecnologías en uso', `${TECNOLOGIAS_EN_USO.length} (ver Anexo E).`],
 				[
 					'Limitaciones',
-					'con notas de voz (audio del micrófono, sin transcripción), sin agente de IA, sin empaquetado instalable y sin suite de tests en el frontend.'
+					'Notas de voz sin transcripción, sin agente de IA, sin empaquetado instalable y sin suite de tests en el frontend.'
 				]
 			]
-		},
-		{
-			tipo: 'parrafo',
-			texto:
-				'Palabras clave: red social, código abierto, privacidad por audiencia, moderación, sesión por cookie HttpOnly.'
 		},
 		{
 			tipo: 'tabla',
@@ -66,6 +57,11 @@ export const SECCION_RESUMEN: Seccion = {
 				['Triggers en base', String(METRICAS.triggersDb)],
 				['Pipeline de verificación', 'en verde']
 			]
+		},
+		{
+			tipo: 'nota',
+			texto:
+				'Palabras clave: red social, código abierto, privacidad por audiencia, moderación, sesión por cookie HttpOnly.'
 		}
 	]
 };

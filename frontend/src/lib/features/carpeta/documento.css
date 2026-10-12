@@ -6,7 +6,7 @@
 
 /* Raíz del documento: paleta fija, independiente del tema de la app. */
 .doc-carpeta {
-	--doc-ancho-util: 672px;
+	--doc-ancho-util: 627px;
 	--doc-papel: #ffffff;
 	--doc-tinta: #17171a;
 	--doc-tinta-2: #3a3b40;
@@ -43,7 +43,7 @@
  * (.doc-pagina-cabecera/.doc-pagina-pie), verificable en el PDF. */
 @page {
 	size: A4;
-	margin: 22mm 12mm 20mm 12mm;
+	margin: 24mm 22mm 22mm 22mm;
 	@top-left {
 		content: none;
 		border: none;
@@ -195,8 +195,8 @@
 	break-after: avoid;
 	string-set: titulo-corriente content();
 	border-bottom: 1.5pt solid var(--doc-tinta);
-	padding-bottom: 4pt;
-	margin: 0 0 12pt;
+	padding-bottom: 6pt;
+	margin: 0;
 }
 .doc-carpeta h2 .doc-num {
 	color: var(--doc-acento);
@@ -206,7 +206,7 @@
 	font-size: 16pt;
 	font-weight: 600;
 	break-after: avoid;
-	margin: 16pt 0 8pt;
+	margin: 20pt 0 8pt;
 }
 .doc-carpeta h4 {
 	font-family: 'Figtree', system-ui, sans-serif;
@@ -230,18 +230,32 @@
 	hyphens: auto;
 	margin: 0 0 8pt;
 }
-/* Longitud de línea 45–75 caracteres: el contenedor A4 útil es 672px, así que
- * la columna de texto se acota a 68ch en p/li aunque el contenedor sea ancho. */
-.doc-carpeta p,
-.doc-carpeta li {
-	max-width: 68ch;
-}
+/* El marco de texto lo fija el margen de la hoja (22 mm por lado, unos 78
+ * caracteres por línea): párrafos, tablas, figuras y notas comparten ancho. */
 .doc-carpeta ul,
 .doc-carpeta ol {
-	margin: 0 0 8pt 16pt;
+	margin: 0 0 10pt 0;
+	padding-left: 15pt;
+}
+.doc-carpeta ul {
+	list-style: disc outside;
+}
+.doc-carpeta ol {
+	list-style: decimal outside;
+}
+.doc-carpeta li {
+	text-align: left;
+	hyphens: auto;
+}
+.doc-carpeta ul.doc-marcas {
+	list-style: none;
+	padding-left: 0;
+}
+.doc-carpeta li::marker {
+	color: var(--doc-acento);
 }
 .doc-carpeta li + li {
-	margin-top: 4pt;
+	margin-top: 3pt;
 }
 .doc-carpeta .doc-seccion {
 	break-before: page;
@@ -311,15 +325,11 @@
 
 /* Apertura de sección. */
 .doc-carpeta .doc-apertura {
-	border-top: 2pt solid var(--doc-tinta);
-	padding-top: 8pt;
-	margin-bottom: 16pt;
+	margin-bottom: 14pt;
 }
-.doc-carpeta .doc-kicker {
-	font-size: 9.5pt;
-	letter-spacing: 0.09em;
-	text-transform: uppercase;
-	color: var(--doc-tenue);
+.doc-carpeta h3 .doc-num {
+	color: var(--doc-acento);
+	margin-right: 4pt;
 }
 
 /* Tablas con bandas, sin mayúsculas ni tracking. */
@@ -355,9 +365,22 @@
 	font-size: 8.5pt;
 	padding: 3pt 5pt;
 }
-.doc-carpeta td:last-child,
-.doc-carpeta th:last-child {
+.doc-carpeta td[data-align='num'],
+.doc-carpeta th[data-align='num'] {
 	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.doc-carpeta th {
+	hyphens: none;
+	overflow-wrap: normal;
+}
+.doc-carpeta td:first-child {
+	hyphens: none;
+}
+.doc-carpeta .doc-tabla,
+.doc-carpeta .doc-fichas {
+	margin: 12pt 0 16pt;
 }
 .doc-carpeta thead th {
 	background: var(--doc-banda);
@@ -379,8 +402,14 @@
 .doc-carpeta figure {
 	break-inside: avoid;
 	text-align: center;
-	margin: 16pt 0;
+	margin: 14pt 0 16pt;
 	max-width: 100%;
+}
+.doc-carpeta figure.doc-captura img {
+	width: 85%;
+	height: auto;
+	border: 0.5pt solid var(--doc-filete);
+	margin-inline: auto;
 }
 .doc-carpeta figure svg,
 .doc-carpeta figure img {
@@ -397,7 +426,14 @@
 	text-align: center;
 }
 .doc-carpeta .doc-fuente {
+	display: block;
 	color: var(--doc-tenue);
+	font-size: 8.5pt;
+	margin-top: 1pt;
+}
+.doc-carpeta .doc-rotulo {
+	font-weight: 700;
+	color: var(--doc-tinta);
 }
 
 /* Notas con barra acento. */
@@ -622,21 +658,11 @@
 .doc-carpeta .pagedjs_page {
 	position: relative;
 }
-.doc-carpeta .doc-marca-pagina {
-	position: absolute;
-	right: 20mm;
-	bottom: 16mm;
-	width: 34mm;
-	height: auto;
-	color: var(--doc-tinta);
-	opacity: 0.14;
-	pointer-events: none;
-}
 .doc-carpeta .doc-pagina-cabecera,
 .doc-carpeta .doc-pagina-pie {
 	position: absolute;
-	left: 30mm;
-	right: 20mm;
+	left: 22mm;
+	right: 22mm;
 	display: flex;
 	justify-content: space-between;
 	align-items: baseline;
@@ -779,8 +805,10 @@
 }
 .doc-carpeta .doc-tabla-leyenda {
 	font-size: 9.5pt;
+	text-align: left;
 	color: var(--doc-tinta-2);
-	margin: 0 0 4pt;
+	margin: 0 0 5pt;
+	break-after: avoid;
 }
 .doc-carpeta .doc-columnas {
 	display: grid;
@@ -794,22 +822,20 @@
 .doc-carpeta .doc-columnas table {
 	font-size: 8.5pt;
 }
-.doc-carpeta .doc-fuente::before {
-	content: ' — ';
-}
 
 /* Hoja de aprobación: última página del documento. */
 .doc-carpeta .doc-aprobacion {
 	page: portada;
 	break-before: page;
+	padding-top: 20mm;
 }
 .doc-carpeta .doc-aprobacion h2 {
 	border-bottom: none;
 }
 .doc-carpeta .doc-firmas {
 	display: grid;
-	gap: 20pt;
-	margin-top: 24pt;
+	gap: 44pt;
+	margin-top: 56pt;
 }
 .doc-carpeta .doc-firma {
 	border-top: 0.5pt solid var(--doc-tinta);
