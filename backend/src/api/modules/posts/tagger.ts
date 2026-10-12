@@ -29,11 +29,11 @@ export const cleanTags = (raw: unknown): string[] => {
 	return [...seen];
 };
 
-/** Símbolo exportado `mergeTags`. Concepto, LLM y claves, en ese orden, sin repetir. */
+/** Símbolo exportado `mergeTags`. La IA arma; concepto y claves solo rellenan, sin repetir. */
 export const mergeTags = (llm: string[], text: string, max: number): string[] => {
 	const seen = new Set<string>();
 	const out: string[] = [];
-	for (const t of [...expandConcepts(text), ...llm, ...extractKeywords(text, max, conceptTokens(text))]) {
+	for (const t of [...llm, ...expandConcepts(text), ...extractKeywords(text, max, conceptTokens(text))]) {
 		if (out.length >= max || !isNewTag(seen, t)) continue;
 		seen.add(t);
 		out.push(t);
@@ -41,6 +41,12 @@ export const mergeTags = (llm: string[], text: string, max: number): string[] =>
 	return out;
 };
 
+const FEWSHOT =
+	'Etiquetá con el producto, sus sinónimos, su categoría general y sus materiales. Respondé SOLO el array JSON:\n' +
+	'Publicación: vendo bicicleta BMX todo terreno de titanio\n' +
+	'["bicicleta", "bici", "vehículo", "2 ruedas", "bmx", "titanio", "metal", "todo terreno"]\n' +
+	'Publicación: vendo placa de video RX 550 4GB usada en buen estado\n' +
+	'["placa de video", "gpu", "hardware", "rx 550", "radeon", "usada"]\n';
 /** Símbolo exportado `suggestTags`. Wrapper único con red: nunca lanza. */
 export const suggestTags = async (text: string): Promise<string[]> => {
 	const excerpt = text.replace(/\s+/g, ' ').trim().slice(0, 500);
@@ -50,11 +56,10 @@ export const suggestTags = async (text: string): Promise<string[]> => {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({
-				prompt:
-					`Publicación: ${excerpt}\nRespondé SOLO con un array JSON de 2 a 5 etiquetas cortas en español que describan el producto o tema, en minúsculas, sin repetir:\n[`,
+				prompt: `${FEWSHOT}Publicación: ${excerpt}\n[`, 
 				grammar: GRAMMAR,
-				n_predict: 60,
-				temperature: 0.7
+				n_predict: 120,
+				temperature: 0.5
 			}),
 			signal: AbortSignal.timeout(90000)
 		});
