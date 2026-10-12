@@ -188,39 +188,8 @@ export const SECCION_ANEXOS: Seccion = {
 			]
 		},
 		{
-			id: 'anexo-repo',
-			numero: 'C',
-			title: 'Estructura del repositorio',
-			bloques: [
-				{
-					tipo: 'codigo',
-					lenguaje: 'text',
-					texto:
-						'backend/\n  src/index.ts app.ts db.ts env.ts time.ts\n  src/contracts/    vocabulario compartido: canales, verbos, reacciones, doc, límites\n  src/schema/       40 tablas (auth, posts, groups, social, moderation, system)\n  src/api/modules/  un módulo por dominio, un archivo por endpoint:\n                    admin auth events groups health legales media posts social world\n  src/api/errors/   códigos SQLSTATE/Valibot + borde onError\n  src/api/middleware/ guards de acceso, límites y validación por fuente\n  src/api/jobs/     planificador y seis purgas (tokens, cuentas, postas, medios, avisos, auditoría)\n  src/api/notify/   canales de aviso (log, smtp, sms) con cola y reintentos\n  drizzle/          migraciones SQL generadas (drizzle-kit generate)\n  tests/            27 tests en 9 archivos\nfrontend/src/\n  routes/           feed, mensajes, grupos, notificaciones, user, ajustes, admin, carpeta…\n  lib/core/         http + async (Resource/Action)\n  lib/contracts/    espejo generado de los contratos del backend\n  lib/domain/       tipos, límites y reglas\n  lib/features/     admin auth carpeta errores legales media messages nav posts settings social ventanas world\n  lib/design-system/ primitivas + Field + ConfirmHost\n  lib/stores/       theme, toast, session, canales, notifications\nscripts/            verificaciones de contratos, diseño, idioma, estilo y tipografía'
-				}
-			]
-		},
-		{
-			id: 'anexo-instalacion',
-			numero: 'D',
-			title: 'Instalación y puesta en marcha',
-			bloques: [
-				{
-					tipo: 'codigo',
-					lenguaje: 'bash',
-					texto:
-						'# Backend (requiere PostgreSQL en marcha)\ncp backend/.env.example backend/.env  # editar PG_USER y PG_DB\ncd backend && bun run db:migrate  # aplica drizzle/ (revisar qué pisa antes)\ncd backend && bun run dev  # escucha en 127.0.0.1:8081\n\n# Frontend\ncd frontend && bun install && bun run dev  # puerto 1420'
-				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'Verificado al 09/10/2026: tipos y cliente regenerado en verde en ambos proyectos. El arranque con base real requiere PostgreSQL en marcha.'
-				}
-			]
-		},
-		{
 			id: 'anexo-tecnologias',
-			numero: 'E',
+			numero: 'C',
 			title: 'Tecnologías: versiones y licencias',
 			bloques: [
 				{
