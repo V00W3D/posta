@@ -178,6 +178,8 @@ export type Post = {
 	/** Documento por bloques (pieza 1 del creador). */
 	doc: DocBlock[];
 	tag: string | null;
+	/** Etiquetas del clasificador de texto (TAG-01, sin repetir). */
+	etiquetas: string[];
 	regla_resolucion: ResolutionRule;
 	resolved: boolean;
 	created_at: string;

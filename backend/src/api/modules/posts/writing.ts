@@ -5,7 +5,7 @@
 import { groupKey, notify } from '../../../api/modules/social/index.ts';
 import { log } from '../../../api/telemetry.ts';
 import { isCanal } from '../../../contracts/canales.ts';
-import { Doc, audioUrls, hasContent, imageUrls } from '../../../contracts/doc.ts';
+import { Doc, audioUrls, extractText, hasContent, imageUrls } from '../../../contracts/doc.ts';
 import { CURRENCIES, CreatePostInput, EditPostInput, OPERACIONES_MERCADO, POST_LIMITS, POST_VISIBILITY_LEVELS, PhotoUrlSchema, priceIssue } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema/auth.ts';
@@ -22,6 +22,7 @@ import { fetchSettings } from '../auth/privacy.ts';
 import { groupIdBySlug } from '../groups/boards.ts';
 import { canActAs } from '../groups/members.ts';
 import { markMediaUsage, ownMediaId } from '../media/files.ts';
+import { suggestTags } from './tagger.ts';
 import { activePostById, itemsOf, postDetailById, postJson } from './reading.ts';
 import { requireAuthorOrGroupRole } from './base.ts';
 import { normalizeStyle } from './base.ts';
@@ -154,6 +155,10 @@ export const createPostRow = async (
 	});
 	const row = ins[0];
 	if (!row) throw new HTTPException(500, { message: 'Error interno del servidor' });
+	// TAG-01: etiquetas del clasificador de texto; silencio si la IA no responde.
+	const tagList = await suggestTags(extractText(doc));
+	if (tagList.length > 0)
+		await orm().update(posts).set({ tags: tagList }).where(eq(posts.id, (row as { id: string }).id));
 	log.info(JSON.stringify({ evento: 'publicación creada', ...{ postId: (row as { id: string }).id } }));
 	// MED-01: cada foto con id propio se marca usada (INFRA-02 no la purga).
 	for (const photo of imageUrls(doc)) {

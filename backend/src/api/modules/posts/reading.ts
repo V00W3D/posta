@@ -42,6 +42,7 @@ export type PostRow = {
 	canal: string;
 	doc: Doc;
 	tag: string | null;
+	etiquetas: string[];
 	regla_resolucion: string;
 	resolved: boolean;
 	resolved_by: string | null;
@@ -76,6 +77,7 @@ const feedColumns = () => {
 		canal: posts.canal,
 		doc: posts.doc,
 		tag: posts.tag,
+		etiquetas: posts.tags,
 		regla_resolucion: posts.resolutionRule,
 		resolved: posts.resolved,
 		resolved_by: posts.resolvedBy,
@@ -208,6 +210,7 @@ export const postJson = (r: PostRow, items: unknown[] = []): Record<string, unkn
 		canal: (r as PostRow).canal,
 		doc: r.doc,
 		tag: r.tag,
+		etiquetas: (r as PostRow).etiquetas ?? [],
 		regla_resolucion: r.regla_resolucion,
 		resolved: r.resolved,
 		resolved_by: (r as PostRow).resolved_by ?? null,

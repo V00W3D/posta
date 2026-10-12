@@ -591,6 +591,7 @@
 			canal,
 			doc,
 			tag: null,
+			etiquetas: [],
 			regla_resolucion: regla,
 			resolved: false,
 			created_at: initial?.created_at ?? new Date().toISOString(),

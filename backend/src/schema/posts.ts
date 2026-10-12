@@ -24,6 +24,8 @@ export const posts = pgTable(
 		doc: jsonb('doc').notNull().default([]),
 		docVersion: integer('doc_version').notNull().default(1),
 		tag: text('tag'),
+		// TAG-01: etiquetas del clasificador de texto (sin repetir, max 5).
+		tags: text('tags').array().notNull().default([]),
 		resolutionRule: text('regla_resolucion').notNull().default('expira'),
 		resolved: boolean('resolved').notNull().default(false),
 		resolvedBy: uuid('resolved_by').references(() => users.id, { onDelete: 'set null' }),

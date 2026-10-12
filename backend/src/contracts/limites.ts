@@ -18,6 +18,12 @@ export const POST_LIMITS = {
 	fotos: { max: 6 }
 } as const;
 
+/** Límite de etiquetas por publicación (TAG-01: IA sugiere, sin repetir). */
+export const TAG_LIMITS = {
+	perPost: 5,
+	largo: { min: 3, max: 30 }
+} as const;
+
 /** Límites del chat (backend: valibot; encuentro 1–200 cada campo). */
 export const MESSAGE_LIMITS = {
 	cuerpo: { min: 1, max: 1000 },

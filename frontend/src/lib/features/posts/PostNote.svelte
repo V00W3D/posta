@@ -249,6 +249,9 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 						{#if post.tag}
 							<span class="cc-chip">{post.tag}</span>
 						{/if}
+						{#each post.etiquetas ?? [] as e}
+							<span class="cc-chip">{e}</span>
+						{/each}
 					{/if}
 				</div>
 				{#if showKeyDetail}
