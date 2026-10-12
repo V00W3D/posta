@@ -40,7 +40,6 @@ export const Rutas = {
 	GetReadiness: { method: 'GET' as const, path: () => `/health/ready` },
 	GetRoot: { method: 'GET' as const, path: () => `/health` },
 	GetRules: { method: 'GET' as const, path: () => `/legales/normas` },
-	GetTemplate: { method: 'GET' as const, path: (p: { canal: string | number }) => `/canales/${enc(p.canal)}/plantilla` },
 	GetTerms: { method: 'GET' as const, path: () => `/legales/terminos` },
 	GetUnreadCount: { method: 'GET' as const, path: () => `/notificaciones/contador` },
 	GetVerdict: { method: 'GET' as const, path: (p: { id: string | number }) => `/postas/${enc(p.id)}/juicio` },

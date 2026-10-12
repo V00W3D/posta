@@ -1,7 +1,7 @@
 // TYPE: Declarative/Data
 // ROLE: Tablas Drizzle del dominio posts (postas y sus contenidos asociados).
 // RESPONSIBILITY: Declarar las tablas para tipar queries; el DDL versionado vive en drizzle/.
-// DEFINES: posts, postOcultos, pollVotos, postItems, postMessages, postViews, templates, media.
+// DEFINES: posts, postOcultos, pollVotos, postItems, postMessages, postViews, media.
 
 import { boolean, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
@@ -136,16 +136,6 @@ export const postViews = pgTable(
 	},
 	(t) => [uniqueIndex('uq_posta_vistas_posta_visitante').on(t.postId, t.visitor)]
 );
-
-/**
- * Plantillas de renglones por canal (esquema JSON).
- */
-export const templates = pgTable('plantillas', {
-	id: uuid('id').primaryKey().default(sql`uuidv7()`),
-	canal: text('canal').notNull().unique(),
-	templateSchema: jsonb('esquema').notNull(),
-	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
-});
 
 // Medios subidos (MED-01): fotos propias reencodadas a WebP sin EXIF.
 // hash sha256 del original deduplica; usado_por marca consumo; huérfanos

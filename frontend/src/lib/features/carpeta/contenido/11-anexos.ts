@@ -47,7 +47,7 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'tabla',
 					id: 'contrato-api',
 					cabeza: ['Método', 'Ruta', 'Acceso', 'Éxito', 'Errores'],
-					leyenda: 'Contrato vigente de la API: 130 rutas (generado del registry del backend).',
+					leyenda: 'Contrato vigente de la API: 129 rutas (generado del registry del backend).',
 					rows: [
 						['GET', '/admin/auditoria/eventos', 'Admin', '200', '—'],
 						['GET', '/admin/carpeta', 'Admin', '200', '404'],
@@ -61,7 +61,6 @@ export const SECCION_ANEXOS: Seccion = {
 						['POST', '/admin/veredictos', 'Admin', '200', '—'],
 						['POST', '/admin/veredictos/levantar', 'Admin', '200', '—'],
 						['GET', '/canales', 'Público', '200', '—'],
-						['GET', '/canales/:canal/plantilla', 'Público', '200', '—'],
 						['PATCH', '/comentarios/:id', 'Sesión', '200', '—'],
 						['DELETE', '/comentarios/:id', 'Sesión', '204', '—'],
 						['GET', '/comentarios/:id/reacciones', 'Público', '200', '—'],
@@ -178,7 +177,7 @@ export const SECCION_ANEXOS: Seccion = {
 						['GET', '/usuarios', 'Público', '200', '—'],
 						['POST', '/usuarios', 'Público', '201', '—'],
 						['GET', '/usuarios/:username', 'Público', '200', '—'],
-						['GET', '/usuarios/:username/atributos', 'Público', '200', '—']
+						['GET', '/usuarios/:username/atributos', 'Público', '200', '—'],
 					]
 				},
 				{

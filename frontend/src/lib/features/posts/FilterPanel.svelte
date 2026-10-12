@@ -48,6 +48,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 
 	const apply = (e: SubmitEvent) => {
 		e.preventDefault();
+		onClose();
 		onPatch({
 			q: draftQ.trim() || undefined,
 			autor: sinArroba(draftAuthor) || undefined,

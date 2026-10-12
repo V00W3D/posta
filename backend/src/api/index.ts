@@ -35,7 +35,6 @@ import { SavePostContract, savePost } from './modules/posts/saved.ts';
 import { UnsavePostContract, unsavePost } from './modules/posts/saved.ts';
 import { ListSavedContract, listSaved } from './modules/posts/saved.ts';
 import { CreateReportContract, createReport } from './modules/posts/base.ts';
-import { GetTemplateContract, getTemplate } from './modules/posts/reading.ts';
 import { ShareCardContract, shareCard } from './modules/posts/reading.ts';
 import { UploadMediaContract, uploadMedia } from './modules/media/files.ts';
 import { ReadMediaContract, readMedia } from './modules/media/files.ts';
@@ -161,7 +160,6 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: UnsavePostContract, app: unsavePost },
 	{ contract: ListSavedContract, app: listSaved },
 	{ contract: CreateReportContract, app: createReport },
-	{ contract: GetTemplateContract, app: getTemplate },
 	{ contract: ShareCardContract, app: shareCard },
 	{ contract: UploadMediaContract, app: uploadMedia },
 	{ contract: ReadMediaContract, app: readMedia },

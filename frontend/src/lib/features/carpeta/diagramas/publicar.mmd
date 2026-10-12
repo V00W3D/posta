@@ -3,11 +3,10 @@ sequenceDiagram
     participant API as POST /postas
     participant DB as PostgreSQL
     C->>API: POST /postas (cookie)
-    API->>API: plantilla del canal + renglones obligatorios
-    API->>API: zona = provincia + país (sin GPS)
-    alt plantilla inválida
+    API->>API: valida forma de items + zona (sin GPS)
+    alt datos inválidos
         API-->>C: 400 datos inválidos
-    else válida
+    else válidos
         API->>DB: INSERT INTO postas
         DB-->>API: id
         API-->>C: 201 {posta} + Location

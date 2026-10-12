@@ -99,6 +99,7 @@ import { shortTitle } from '$lib/contracts/doc';
 			desde: undefined,
 			hasta: undefined,
 			foto: undefined,
+			con: undefined,
 			precio_min: undefined,
 			precio_max: undefined,
 			operacion: undefined,

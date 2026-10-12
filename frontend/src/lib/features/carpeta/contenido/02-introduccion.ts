@@ -46,7 +46,7 @@ export const SECCION_INTRODUCCION: Seccion = {
 				['OE-01',
 				'Ofrecer cuentas de persona y de empresa con sesión opaca en cookie HttpOnly con rotación y detección de robo, verificación por código, recupero de clave, segundo factor TOTP, gestión de sesiones, exportación de datos propios y baja con restauración (verificado en la sección 9).'],
 				['OE-02',
-				'Permitir publicar con un creador de documentos por bloques en seis canales con plantillas obligatorias, con ciclo de vida (resolución, baja lógica y vencimiento) y un feed cronológico paginado con búsqueda y filtros (verificado en la sección 9).'],
+				'Permitir publicar con un creador de documentos por bloques en seis canales sin plantillas, con ciclo de vida (resolución, baja lógica y vencimiento) y un feed cronológico paginado con búsqueda y filtros (verificado en la sección 9).'],
 				['OE-03',
 				'Modelar un grafo social —seguimiento con solicitudes, cercanos, vínculos bilaterales, bloqueo y silencio— y resolver la audiencia de publicaciones, perfiles y grupos con un único predicado de visibilidad.'],
 				['OE-04',

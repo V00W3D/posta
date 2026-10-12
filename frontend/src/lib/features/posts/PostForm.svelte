@@ -10,7 +10,7 @@
 	 */
 
 	import { createAction } from '$lib/core/async.svelte';
-	import { postsApi, plantillasApi } from '$lib/features/posts/api';
+	import { postsApi } from '$lib/features/posts/api';
 	import { worldApi } from '$lib/features/world';
 	import { session } from '$lib/stores.svelte';
 	import { nuevaKey } from '$lib/features/posts/logic';
@@ -23,8 +23,6 @@
 		blockId,
 		toPostInput,
 		validarVenta,
-		validarPlantilla,
-		type TemplateItem,
 		type Post,
 		type PostFormState,
 		type ResolutionRule
@@ -118,14 +116,6 @@
 		{ id: 'ayuda', label: 'Ayuda', icon: 'HandHeart' },
 		{ id: 'alertas', label: 'Alertas', icon: 'Megaphone' }
 	];
-	/** Texto guía por canal: al elegir canal con el editor vacío se
-	 *  precarga para ahorrar tiempo (el usuario lo edita o lo borra). */
-	const STARTER: Record<string, string> = {
-		mercado: 'Vendo [qué] en [estado].\nPrecio: $…\nSe retira por [dónde].',
-		eventos: 'Este [día] a las [hora] en [lugar]:\n[qué va a haber].\nEntrada: libre.',
-		ayuda: 'Necesito una mano con [qué].\n¿Cuándo? [día/hora].\n¿Dónde? [lugar].',
-		alertas: 'Atención: [qué pasa].\nZona: [dónde].\n¿Hasta cuándo? [hora].'
-	};
 	const PLACEHOLDER: Record<string, string> = {
 		mercado: '¿Qué vendés? Describilo; el precio va abajo…',
 		eventos: '¿Qué evento? Contá qué va a haber…',
@@ -140,11 +130,6 @@
 		canal = id;
 		showChannels = false;
 		if (esVenta(canal)) showPrice = true;
-		if (mode === 'crear' && body.trim() === '' && STARTER[id]) {
-			body = STARTER[id]!;
-			paintEditor();
-		}
-		void cargarPlantilla(canal);
 	};
 	/** Operaciones válidas del mercado (espejo del 400 del backend). */
 	const OPERATIONS = [
@@ -582,7 +567,6 @@
 				.catch(() => {});
 		}
 		canal = mode === 'editar' && initial ? initial.canal : 'global';
-		void cargarPlantilla(canal);
 		return () => window.removeEventListener('posta-guardar-borrador', guardarYa);
 	});
 
@@ -614,7 +598,6 @@
 		}
 		if (esVentaAhora() && (precio || currency)) showPrice = true;
 		canal = p.canal;
-		void cargarPlantilla(p.canal);
 	}
 
 	// Propósito: autosave silencioso + vista viva para compatibilidad.
@@ -653,34 +636,10 @@
 		onChange?.(view);
 	});
 
-	// Propósito: trae la plantilla del canal (solo el mercado la exige).
-	const templates: Record<string, TemplateItem[]> = {};
-	const cargarPlantilla = async (slug: string): Promise<void> => {
-		const hit = templates[slug];
-		if (hit) {
-			esquema = hit;
-			return;
-		}
-		esquema = [];
-		try {
-			const pl = await plantillasApi.byCanal(slug);
-			if (canal !== slug) return;
-			templates[slug] = pl.esquema ?? [];
-			esquema = templates[slug] ?? [];
-		} catch {
-			if (canal === slug) esquema = [];
-		}
-	}
-	let esquema: TemplateItem[] = $state([]);
-	/** La plantilla del canal pide lugar o fecha (eventos, alertas). */
-	const needsPlace = $derived(esquema.some((r) => r.key === 'lugar'));
-	const needsZone = $derived(esquema.some((r) => r.key === 'pais'));
-	const needsDate = $derived(esquema.some((r) => r.key === 'fecha'));
-
 	const publishAction = createAction(
 		async (state: PostFormState, key: string) => {
-			if (mode === 'editar' && initial) return postsApi.editar(initial.id, toPostInput(state, esquema) as unknown as Record<string, unknown>);
-			return postsApi.crear(toPostInput(state, esquema), key);
+			if (mode === 'editar' && initial) return postsApi.editar(initial.id, toPostInput(state) as unknown as Record<string, unknown>);
+			return postsApi.crear(toPostInput(state), key);
 		},
 		{
 			fallback: 'Error inesperado al publicar',
@@ -745,11 +704,6 @@
 			},
 			estilo: { borde: 'recto', intensidad: 1, textura: 'papel', fuente: 'texto', tinta: 'auto' }
 		};
-		const faltaPlantilla = validarPlantilla(status, esquema);
-		if (faltaPlantilla) {
-			falla(faltaPlantilla);
-			return;
-		}
 		const faltaVenta = validarVenta(status);
 		if (faltaVenta) {
 			falla(faltaVenta);
@@ -1051,12 +1005,12 @@
 		</label>
 	{/if}
 
-	<!-- 4b · Dónde y cuándo: solo si la plantilla del canal los pide.
-	     Mercado = país+provincia a elección (solo para filtrar por zona,
-	     nunca ubicación real). Eventos = lugar libre. Sin GPS ni IP. -->
-	{#if needsZone || needsPlace || needsDate}
+	<!-- 4b · Dónde y cuándo: mercado = país+provincia a elección (solo
+	     para filtrar por zona, nunca ubicación real); eventos y alertas =
+	     lugar y fecha libres. Sin GPS ni IP. -->
+	{#if esVenta(canal) || canal === 'eventos' || canal === 'alertas'}
 		<div class="grid grid-cols-2 gap-2">
-			{#if needsZone}
+			{#if esVenta(canal)}
 				<div>
 					<Input
 						label="País"
@@ -1076,12 +1030,12 @@
 					/>
 				</div>
 			{/if}
-			{#if needsDate}
+			{#if canal === 'eventos' || canal === 'alertas'}
 				<div>
 					<Input label="Fecha" type="date" bind:value={dateText} />
 				</div>
 			{/if}
-			{#if needsPlace}
+			{#if canal === 'eventos' || canal === 'alertas'}
 				<div>
 					<Input
 						label="Lugar"
@@ -1092,8 +1046,7 @@
 				</div>
 			{/if}
 		</div>
-		{#if needsZone}
-			<datalist id="paises-zona">
+		<datalist id="paises-zona">
 				{#each PAISES as p (p.nombre)}
 					<option value={p.nombre}></option>
 				{/each}
@@ -1103,7 +1056,6 @@
 					<option value={p}></option>
 				{/each}
 			</datalist>
-		{/if}
 	{/if}
 
 	<!-- 5 · Publicar: un solo botón -->

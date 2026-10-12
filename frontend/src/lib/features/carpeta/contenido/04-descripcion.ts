@@ -215,7 +215,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 						['RN-01 Cuentas y acceso',
 						'el registro valida identidad; la sesión es por dispositivo con rotación y detección de robo; el segundo factor es opcional; existen roles Admin y Usuario.'],
 						['RN-02 Publicaciones',
-						'seis canales fijos; mercado y eventos exigen renglones obligatorios de plantilla; la audiencia se elige por nivel; el feed es cronológico, sin ranking de recomendación.'],
+						'seis canales fijos; mercado pide precio y foto, eventos aceptan fecha y lugar; la audiencia se elige por nivel; el feed es cronológico, sin ranking de recomendación.'],
 						['RN-03 Zona',
 						'el lugar del canal mercado es declarado (país y provincia), sin GPS ni IP.'],
 						['RN-04 Red',
@@ -439,7 +439,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Las personas publican postas en uno de seis canales fijos, con la audiencia que eligen y un ciclo de vida con resolución, y se relacionan mediante vínculos de seguimiento, cercanía y lazos bilaterales. El lugar es un dato declarado del canal mercado (país y provincia, sin GPS ni IP). Cuarenta tablas en seis dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (plantillas, postas, posta_items, mensajes —tabla única por contexto, con audio opcional en directos—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social (vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion), grupos (grupos, grupo_miembros), moderación (colas y auditoría de solo inserción) y sistema (rate_contadores, idem_claves). Sin tablas de borradores ni endpoints de borradores. Borrado lógico en lugar de físico.'
+						'Las personas publican postas en uno de seis canales fijos, con la audiencia que eligen y un ciclo de vida con resolución, y se relacionan mediante vínculos de seguimiento, cercanía y lazos bilaterales. El lugar es un dato declarado del canal mercado (país y provincia, sin GPS ni IP). Treinta y nueve tablas en seis dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (postas, posta_items, mensajes —tabla única por contexto, con audio opcional en directos—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social (vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion), grupos (grupos, grupo_miembros), moderación (colas y auditoría de solo inserción) y sistema (rate_contadores, idem_claves). Sin tablas de borradores ni endpoints de borradores. Borrado lógico en lugar de físico.'
 				},
 				{
 					tipo: 'parrafo',
@@ -457,13 +457,13 @@ export const SECCION_DESCRIPCION: Seccion = {
 					tipo: 'figura',
 					id: 'fig-der-contenido',
 					svg: 'der-contenido',
-					leyenda: 'DER — dominio contenido (postas, plantillas, interacciones, reportes, vistas).',
+					leyenda: 'DER — dominio contenido (postas, interacciones, reportes, vistas).',
 					fuente: 'Elaboración propia desde backend/src/schema/.'
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'Sin vistas ni triggers en el backend actual; la única función SQL es texto_posta (stemming en español para la búsqueda full-text). Normalización: claves primarias UUID, foráneas explícitas, atributos atómicos (1FN), dependencia total de la clave (2FN) y sin dependencias transitivas (3FN); los seis canales viven en un contrato versionado y las plantillas en tabla propia en vez de repetirse como texto.'
+						'Sin vistas ni triggers en el backend actual; la única función SQL es texto_posta (stemming en español para la búsqueda full-text). Normalización: claves primarias UUID, foráneas explícitas, atributos atómicos (1FN), dependencia total de la clave (2FN) y sin dependencias transitivas (3FN); los seis canales viven en un contrato versionado.'
 				},
 				{
 					tipo: 'figura',

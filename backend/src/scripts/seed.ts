@@ -9,7 +9,7 @@ import { env } from '../env.ts';
 import { orm, closePool } from '../db.ts';
 import { users } from '../schema/auth.ts';
 import { posts, postItems } from '../schema/posts.ts';
-import { CANAL_TEMPLATES, isCanal } from '../contracts/canales.ts';
+import { isCanal } from '../contracts/canales.ts';
 import { eq, and, sql } from 'drizzle-orm';
 
 // Upsert genérico por clave natural: inserta o actualiza columnas de datos.
@@ -49,22 +49,9 @@ const upsert = async (
 export const seed = async (sql: postgres.Sql): Promise<void> => {
 	await upsert(sql, 'roles', 'name', [{ name: 'admin' }, { name: 'user' }]);
 	await upsert(sql, 'sexes', 'name', [{ name: 'masculino' }, { name: 'femenino' }, { name: 'otro' }]);
-	await seedTemplates(sql);
 	await seedDemoUsers(sql);
 	await seedDemoPosts();
 }
-
-// Plantillas por canal: la tabla plantillas se clavea por canal (UNIQUE).
-const seedTemplates = async (sql: postgres.Sql): Promise<void> => {
-	for (const [canal, esquema] of Object.entries(CANAL_TEMPLATES)) {
-		if (!isCanal(canal)) continue;
-		await sql`
-			INSERT INTO plantillas (canal, esquema)
-			VALUES (${canal}, ${JSON.stringify(esquema)}::jsonb)
-			ON CONFLICT (canal) DO UPDATE SET esquema = EXCLUDED.esquema
-		`;
-	}
-};
 
 // Usuarios demo solo para desarrollo/testing (decisión Q-02 del dueño).
 // Opt-in explícito: solo si SEED_DEMO_USERS === '1'. Con '0' o ausente no se

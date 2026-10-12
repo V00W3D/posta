@@ -1,5 +1,4 @@
 erDiagram
-    plantillas ||--o{ postas : "valida por canal"
     users ||--o{ postas : "publica"
     grupos ||--o{ postas : "agrupa"
     postas ||--o{ posta_items : "contiene"
@@ -14,8 +13,4 @@ erDiagram
         uuid author_id FK
         string canal
         string regla_resolucion
-    }
-    plantillas {
-        string canal UK
-        json esquema
     }

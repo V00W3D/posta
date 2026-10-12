@@ -88,7 +88,7 @@ export const SECCION_ESTADO: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'La celda de Posta se justifica por diseño, no por autoevaluación: la estructura la dan los seis canales con sus plantillas; el estado, el ciclo de vida con resolución y borrado lógico; las relaciones, el seguimiento, los cercanos y los vínculos bilaterales junto con los niveles de audiencia; el feed, el orden por fecha de creación; y la confianza, la reputación por rubro derivada de los juicios de Laya sobre las conversaciones (ver secciones 4 y 10).'
+				'La celda de Posta se justifica por diseño, no por autoevaluación: la estructura la dan los seis canales sin plantillas impuestas; el estado, el ciclo de vida con resolución y borrado lógico; las relaciones, el seguimiento, los cercanos y los vínculos bilaterales junto con los niveles de audiencia; el feed, el orden por fecha de creación; y la confianza, la reputación por rubro derivada de los juicios de Laya sobre las conversaciones (ver secciones 4 y 10).'
 		}
 	]
 };

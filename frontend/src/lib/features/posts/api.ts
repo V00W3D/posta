@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Solo mapear endpoint → función tipada. Base URL, auth,
 //                  errores y unwrap de `{data}` viven en lib/core/http.ts.
 //                  Los tipos viven en lib/domain/post.ts.
-// MAIN OPERATION: postsApi, canalesApi, plantillasApi.
+// MAIN OPERATION: postsApi, canalesApi.
 
 import { http } from '$lib/core/http';
 import { Rutas } from '$lib/core/rutas';
@@ -12,7 +12,6 @@ import type {
 	Post,
 	PostInput,
 	CanalInfo,
-	Template,
 	PostMessage,
 	CreateMessageOutput
 } from '$lib/domain/post';
@@ -169,11 +168,4 @@ export const messageApi = {
 /** Catálogo de canales (fuente de verdad del backend). */
 export const canalesApi = {
 	list: (): Promise<CanalInfo[]> => http.get<CanalInfo[]>(Rutas.ListCanales.path())
-};
-
-/** Template de un canal: qué items estructurados pide el alta. */
-export const plantillasApi = {
-	/** Esquema del canal (404 si no tiene plantilla → texto libre). */
-	byCanal: (canal: string): Promise<Template> =>
-		http.get<Template>(Rutas.GetTemplate.path({ canal }))
 };

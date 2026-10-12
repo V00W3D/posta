@@ -239,26 +239,6 @@ export type Post = {
 
 /** Mensaje resumido del preview del feed (máx 2, asc). */
 
-/** Un renglón de la plantilla de un canal (GET /plantillas/:canal). */
-export type TemplateItem = {
-	/** Kind: date, url, image o attribute. */
-	kind: string;
-	/** Clave de negocio del renglón (ej. `precio`). */
-	key: string;
-	/** Etiqueta en español para la UI. */
-	label_es: string;
-	/** Si el alta debe traer un item de este kind. */
-	required: boolean;
-	/** Pista corta del renglón, o null. */
-	hint: string | null;
-};
-
-/** Esquema de items de un canal (`esquema` de GET /plantillas/:canal). */
-export type Template = {
-	canal: string;
-	esquema: TemplateItem[];
-};
-
 /** Un item estructurado del alta: kind más payload libre. */
 export type PostItemInput = {
 	kind: string;
@@ -448,10 +428,9 @@ export type PostFormState = {
  * Puro y testeable.
  *
  * @param s - Estado crudo del form.
- * @param esquema - Renglones de la plantilla vigente (para armar `items`).
  */
 /** Símbolo exportado `toPostInput`. */
-export const toPostInput = (s: PostFormState, esquema: TemplateItem[] = []): PostInput => {
+export const toPostInput = (s: PostFormState): PostInput => {
 	const input: PostInput = {
 		canal: s.canal,
 		doc: s.doc,
@@ -464,7 +443,7 @@ export const toPostInput = (s: PostFormState, esquema: TemplateItem[] = []): Pos
 	if (groupSlug) (input as unknown as Record<string, unknown>).grupo_slug = groupSlug;
 	const visibilidad = (s.visibilidad ?? '').trim();
 	if (visibilidad && visibilidad !== 'publica') input.visibilidad = visibilidad;
-	const items = armarItems(s, esquema);
+	const items = armarItems(s);
 	if (items.length > 0) input.items = items;
 	if (esVenta(s.canal) && s.flexPrecio === true) input.flex_price = true;
 	input.estilo = s.estilo ?? { ...STYLE_DEFAULT };
@@ -472,36 +451,23 @@ export const toPostInput = (s: PostFormState, esquema: TemplateItem[] = []): Pos
 }
 
 /**
- * Arma los `items[]` del alta desde la plantilla y los extras del form:
- * attribute → `{key, value}`, url/image → `{key, url}`, date → `{key, start}`.
- * Omite renglones vacíos (el `required` se valida en el form y en el backend).
+ * Arma los `items[]` del alta desde los extras del form (mapeo fijo, sin
+ * esquema por canal): los atributos de texto, la fecha como date y la
+ * primera imagen como image. Omite vacíos.
  */
 /** Símbolo exportado `armarItems`. */
-export const armarItems = (s: PostFormState, esquema: TemplateItem[]): PostItemInput[] => {
+export const armarItems = (s: PostFormState): PostItemInput[] => {
 	const items: PostItemInput[] = [];
-	for (const r of esquema) {
-		const valor = (s.extras[r.key] ?? '').trim();
-		if (!valor) continue;
-		if (r.kind === 'attribute') {
-			items.push({ kind: 'attribute', label: r.label_es, data: { key: r.key, value: valor } });
-		} else if (r.kind === 'url' || r.kind === 'image') {
-			items.push({ kind: r.kind, label: r.label_es, data: { key: r.key, url: valor } });
-		} else if (r.kind === 'date') {
-			items.push({ kind: 'date', label: r.label_es, data: { key: r.key, start: valor } });
-		}
+	const val = (k: string): string => (s.extras[k] ?? '').trim();
+	for (const key of ['precio', 'moneda', 'operacion', 'pais', 'provincia', 'lugar']) {
+		const v = val(key);
+		if (v) items.push({ kind: 'attribute', data: { key, value: v } });
 	}
+	const fecha = val('fecha');
+	if (fecha) items.push({ kind: 'date', data: { key: 'fecha', start: fecha } });
+	const foto = imageUrls(s.doc)[0];
+	if (foto) items.push({ kind: 'image', data: { key: 'foto', url: foto } });
 	return items;
-}
-
-/**
- * Valida los renglones requeridos de la plantilla (mismo mensaje que el
- * backend: `falta item {kind} ({key})`). Devuelve el mensaje o null.
- */
-export const validarPlantilla = (s: PostFormState, esquema: TemplateItem[]): string | null => {
-	for (const r of esquema.filter((x) => x.required)) {
-		if (!(s.extras[r.key] ?? '').trim()) return `falta item ${r.kind} (${r.key})`;
-	}
-	return null;
 }
 
 /** Mensaje del chat tal como lo devuelve GET /postas/:id/mensajes. */
@@ -534,4 +500,4 @@ export type CreateMessageOutput = {
 	detecciones: Detection[];
 };
 
-/** Límites del chat: duplicados de $lib/contracts (los usa validarPlantilla). */
+/** Límites del chat: duplicados de $lib/contracts. */

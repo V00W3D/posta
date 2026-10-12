@@ -5,7 +5,7 @@
 import { deleteOwn, editWithDeadline, validateBody } from '../../../api/modules/social/index.ts';
 import { ownerOfObject } from '../../../api/report-target.ts';
 import { log } from '../../../api/telemetry.ts';
-import { CANAL_TEMPLATES, isCanal } from '../../../contracts/canales.ts';
+import { isCanal } from '../../../contracts/canales.ts';
 import { extractText, type Doc } from '../../../contracts/doc.ts';
 import { CURRENCIES, MESSAGE_LIMITS, POST_LIMITS, PhotoUrlSchema, REPORT_LIMITS, REPORT_OBJECT, REPORT_REASON, REPORT_STATUS, RESPONSE_TYPES, fieldError, isCanalVerb, isResponseAmount, isResponseType, type ReportObject, type ReportReason, type ReportStatus, type ResponseType } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
@@ -128,33 +128,6 @@ export const requireVisiblePost = async (id: string): Promise<void> => {
 export const postAuthorOf = async (id: string): Promise<string | null> => {
 	const rows = await orm().select({ authorId: posts.authorId }).from(posts).where(eq(posts.id, id)).limit(1);
 	return rows[0]?.authorId ?? null;
-}
-
-// ── templates.ts:  Templates. ──
-/**
- * Esquema de plantilla de un canal (renglones con kind, key y required).
- * @param canal Slug de canal.
- * @returns Esquema (vacío si no hay plantilla).
- * @throws HTTPException 500 si el esquema guardado está corrupto.
- */
-/** Símbolo exportado `templateSchemaOf`. */
-export const templateSchemaOf = async (
-	canal: string
-): Promise<Array<{ kind: string; key: string; required: boolean }>> => {
-	return isCanal(canal) ? CANAL_TEMPLATES[canal] : [];
-};
-
-
-/**
- * Plantilla de un canal (canal + esquema parseado).
- * @param slug Slug de canal.
- * @returns Canal y esquema.
- * @throws HTTPException 404 si no existe o está inactiva.
- */
-/** Símbolo exportado `viewTemplate`. */
-export const viewTemplate = async (canal: string): Promise<{ canal: string; esquema: unknown }> => {
-	if (!isCanal(canal)) throw new HTTPException(404, { message: 'No encontrado' });
-	return { canal, esquema: await templateSchemaOf(canal) };
 }
 
 // ── style.ts:  Post style. ──

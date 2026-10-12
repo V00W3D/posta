@@ -25,7 +25,7 @@ export const GLOSARIO: Termino[] = [
 	{
 		termino: 'Canal',
 		definicion:
-			'Uno de los seis espacios fijos del feed (global, mercado, eventos, ayuda, alertas y sistema); define la plantilla de renglones y los verbos de adhesión disponibles.'
+			'Uno de los seis espacios fijos del feed (global, mercado, eventos, ayuda, alertas y sistema); define los verbos de adhesión disponibles.'
 	},
 	{
 		termino: 'Audiencia',

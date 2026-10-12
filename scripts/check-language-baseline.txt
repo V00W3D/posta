@@ -378,6 +378,8 @@ frontend/src/lib/domain/post.ts|canal
 frontend/src/lib/domain/post.ts|editado
 frontend/src/lib/domain/post.ts|estilo
 frontend/src/lib/domain/post.ts|etiqueta
+frontend/src/lib/domain/post.ts|fecha
+frontend/src/lib/domain/post.ts|foto
 frontend/src/lib/domain/post.ts|fuente
 frontend/src/lib/domain/post.ts|grupo
 frontend/src/lib/domain/post.ts|guardada
@@ -521,11 +523,11 @@ frontend/src/lib/features/carpeta/contenido/09-resultados.ts|texto
 frontend/src/lib/features/carpeta/contenido/10-manual.ts|fuente
 frontend/src/lib/features/carpeta/contenido/10-manual.ts|numero
 frontend/src/lib/features/carpeta/contenido/10-manual.ts|texto
-frontend/src/lib/features/carpeta/contenido/11-referencias.ts|numero
 frontend/src/lib/features/carpeta/contenido/11-anexos.ts|fuente
 frontend/src/lib/features/carpeta/contenido/11-anexos.ts|icono
 frontend/src/lib/features/carpeta/contenido/11-anexos.ts|numero
 frontend/src/lib/features/carpeta/contenido/11-anexos.ts|texto
+frontend/src/lib/features/carpeta/contenido/11-referencias.ts|numero
 frontend/src/lib/features/carpeta/contenido/figuras.ts|Contenido
 frontend/src/lib/features/carpeta/contenido/figuras.ts|contexto
 frontend/src/lib/features/carpeta/contenido/figuras.ts|publicar
@@ -1566,6 +1568,7 @@ frontend/src/routes/verify/+page.svelte <script>|confirmar
 frontend/src/routes/verify/+page.svelte <script>|destino
 frontend/src/routes/verify/+page.svelte <script>|pedir
 frontend/src/routes/verify/+page.svelte <script>|salir
+frontend/src/routes/verify/+page.svelte <script>|verificado
 frontend/src/routes/verify/+page.svelte {markup}|Confirmar
 frontend/src/routes/verify/+page.svelte {markup}|Pedir
 frontend/src/routes/verify/+page.svelte {markup}|Salir
@@ -1577,6 +1580,5 @@ frontend/src/routes/verify/+page.svelte {markup}|confirmar
 frontend/src/routes/verify/+page.svelte {markup}|destino
 frontend/src/routes/verify/+page.svelte {markup}|pedir
 frontend/src/routes/verify/+page.svelte {markup}|salir
-frontend/src/routes/verify/+page.svelte <script>|verificado
 scripts/gen.ts|fábrica
 scripts/gen.ts|multilínea

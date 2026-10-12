@@ -6,7 +6,7 @@ import { groupKey, notify } from '../../../api/modules/social/index.ts';
 import { log } from '../../../api/telemetry.ts';
 import { isCanal } from '../../../contracts/canales.ts';
 import { Doc, audioUrls, extractText, hasContent, imageUrls } from '../../../contracts/doc.ts';
-import { CURRENCIES, CreatePostInput, EditPostInput, OPERACIONES_MERCADO, POST_LIMITS, POST_VISIBILITY_LEVELS, PhotoUrlSchema, priceIssue } from '../../../contracts/index.ts';
+import { CURRENCIES, CreatePostInput, EditPostInput, POST_LIMITS, POST_VISIBILITY_LEVELS, PhotoUrlSchema, priceIssue } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema/auth.ts';
 import { groupMembers, groups } from '../../../schema/groups.ts';
@@ -26,7 +26,6 @@ import { suggestTags } from './tagger.ts';
 import { activePostById, itemsOf, postDetailById, postJson } from './reading.ts';
 import { requireAuthorOrGroupRole } from './base.ts';
 import { normalizeStyle } from './base.ts';
-import { templateSchemaOf } from './base.ts';
 import { and, asc, eq, gt, inArray, isNull, like, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
@@ -72,11 +71,7 @@ export const createPostRow = async (
 			throw new HTTPException(403, { message: 'Sin permiso' });
 		groupId = gid;
 	}
-	validateItems(
-		(raw.items ?? []) as Array<{ kind: string; data: unknown }>,
-		await templateSchemaOf(canal),
-		canal
-	);
+	validateItems((raw.items ?? []) as Array<{ kind: string; data: unknown }>);
 	const estilo = JSON.stringify(normalizeStyle(raw.estilo ?? null));
 	// El composer manda precio/lugar dentro de `items` (plantilla del canal);
 	// si no vienen arriba se derivan del ítem con igual `key`.
@@ -563,7 +558,7 @@ export const deletePost = defineEndpoint(DeletePostContract, async (ctx) => {
 const ITEM_KINDS = ['date', 'url', 'image', 'attribute'];
 
 // Falla 400 con el campo puntual (items[i].data.campo) para que el
-// formulario marque el renglón exacto. Usa el esquema compartido
+// formulario marque el renglón exacto. Usa el contrato compartido
 // (FUND-02): FotoUrl de backend/src/contracts, no rangos a mano.
 const campo = (i: number, sub: string, motivo: string): never => {
 	throw new HTTPException(400, {
@@ -578,18 +573,13 @@ const isValidHttpUrl = (url: string): boolean => {
 }
 
 /**
- * Valida los items contra el esquema de la plantilla (kinds, precio/moneda, requeridos).
+ * Valida la forma de los items (kinds, precio/moneda, fecha, url).
+ * Sin renglones obligatorios: precio, zona y fecha son opcionales.
  * @param items Renglones a validar.
- * @param esquema Esquema de la plantilla.
- * @param canal Canal (mercado exige precio, moneda, operación y foto).
  * @throws HTTPException 400 si algo no cumple.
  */
 /** Símbolo exportado `validateItems`. */
-export const validateItems = (
-	items: Array<{ kind: string; data: unknown }>,
-	esquema: Array<{ kind: string; key: string; required: boolean }>,
-	canal?: string
-): void => {
+export const validateItems = (items: Array<{ kind: string; data: unknown }>): void => {
 	for (let i = 0; i < items.length; i++) {
 		const it = items[i]!;
 		if (!ITEM_KINDS.includes(it.kind))
@@ -629,56 +619,7 @@ export const validateItems = (
 				campo(i, 'url', 'debe ser una URL http/https');
 		}
 	}
-	for (const req of esquema.filter((r) => r.required)) {
-		// Todo renglón obligatorio se exige por kind+key (precio, zona, fecha:
-		// basta cualquier atributo ya no vale, la clave tiene que estar).
-		const tiene = items.some(
-			(it) =>
-				it.kind === req.kind &&
-				((it.data as Record<string, unknown> | null)?.['key'] as string)?.trim?.() === req.key
-		);
-		if (!tiene) {
-			throw new HTTPException(400, {
-				message: 'Datos inválidos: ' + `items: falta el renglón obligatorio ${req.key} (${req.kind})`,
-				cause: { field: 'items' }
-			});
-		}
-	}
-	if (canal === 'mercado') {
-		const attrs = new Map(
-			items
-				.filter((it) => it.kind === 'attribute')
-				.map((it) => {
-					const d = (it.data as Record<string, unknown>) ?? {};
-					return [String(d['key'] ?? '').trim(), String(d['value'] ?? '').trim()];
-				})
-		);
-		if (!attrs.has('precio'))
-			throw new HTTPException(400, {
-				message: 'Datos inválidos: items: el mercado pide el renglón precio',
-				cause: { field: 'items' }
-			});
-		if (!attrs.has('moneda'))
-			throw new HTTPException(400, {
-				message: 'Datos inválidos: items: el mercado pide el renglón moneda',
-				cause: { field: 'items' }
-			});
-		const op = attrs.get('operacion') ?? '';
-		if (!(OPERACIONES_MERCADO as readonly string[]).includes(op))
-			throw new HTTPException(400, {
-				message: 'Datos inválidos: items: la operación vale compra, venta, permuta, servicio o trabajo',
-				cause: { field: 'items' }
-			});
-		const tieneFoto = items.some((it) => it.kind === 'image');
-		if (!tieneFoto)
-			throw new HTTPException(400, {
-				message: 'Datos inválidos: items: el mercado pide una foto',
-				cause: { field: 'items' }
-			});
-	}
 }
-
-
 // Coerce estricta a boolean: true/false, "true"/"1" y 1; resto es 400.
 /**
  * Coerce estricta a booleano (true/false, "true"/"1"/1 y sus falsos).
