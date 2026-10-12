@@ -200,10 +200,17 @@ export const SECCION_PLAN: Seccion = {
 			title: 'Gantt, etapas y entregables',
 			bloques: [
 				{
-					tipo: 'figura',
-					id: 'fig-gantt',
-					svg: 'gantt',
-					leyenda: 'Diagrama de Gantt por etapas.',
+					tipo: 'tabla',
+					id: 'etapas-cronograma',
+					cabeza: ['Etapa', 'Inicio', 'Fin', 'Días'],
+					rows: [
+						['Modelo y base', '16/09/2026', '17/09/2026', '2'],
+						['API backend', '17/09/2026', '18/09/2026', '2'],
+						['Cliente web', '16/09/2026', '18/09/2026', '3'],
+						['Calidad y auditoría', '18/09/2026', '19/09/2026', '2'],
+						['Carpeta y defensa', '19/09/2026', '09/10/2026', '21']
+					],
+					leyenda: 'Etapas del cronograma con fechas de actividad en git.',
 					fuente: 'Elaboración propia (fuente: git log).'
 				},
 				{

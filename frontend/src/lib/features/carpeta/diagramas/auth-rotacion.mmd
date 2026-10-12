@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant C as Cliente
+    participant API as API Hono
+    participant DB as PostgreSQL
+    C->>API: GET /auth/me (Cookie)
+    API->>DB: SELECT tokens WHERE token_hash=?
+    alt token con mas de 15 min
+        API->>DB: nuevo token misma familia + used_at al viejo
+        API-->>C: 200 + Set-Cookie rotada
+    else reuso fuera de gracia
+        API->>DB: revoca familia entera
+        API-->>C: 401 + borra cookie
+    else token vigente
+        API-->>C: 200 {user_id, username}
+    end

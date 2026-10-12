@@ -9,15 +9,4 @@ sequenceDiagram
     API->>DB: INSERT INTO tokens (kind=session)
     DB-->>API: ok
     API-->>C: 200 {user_id, username} + Set-Cookie posta_sid
-    Note over C,DB: la sesion viaja solo en cookie HttpOnly posta_sid
-    C->>API: GET /auth/me (Cookie)
-    API->>DB: SELECT tokens WHERE token_hash=?
-    alt token con mas de 15 min
-        API->>DB: nuevo token misma familia + used_at al viejo
-        API-->>C: 200 + Set-Cookie rotada
-    else reuso fuera de gracia
-        API->>DB: revoca familia entera
-        API-->>C: 401 + borra cookie
-    else token vigente
-        API-->>C: 200 {user_id, username}
-    end
+    Note over C,API: la sesion viaja solo en cookie HttpOnly posta_sid

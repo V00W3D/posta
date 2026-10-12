@@ -1,16 +1,17 @@
 graph LR
-    subgraph Sistema[Posta]
-        UC3[[CU-03<br/>Feed y búsqueda]]
-        UC7[[CU-07<br/>Seguir y vínculos]]
-        UC8[[CU-08<br/>Mensajes]]
-        UC9[[CU-09<br/>Grupos]]
-        UC10[[CU-10<br/>Reportar]]
-        UC11[[CU-11<br/>Moderar]]
-    end
-    Visitante{{Visitante}} --- UC3
-    Persona{{Persona}} --- UC3
+    Visitante{{Visitante}}
+    Persona{{Persona}}
+    Admin{{Administrador}}
+    UC3[[CU-03<br/>Feed y búsqueda]]
+    UC7[[CU-07<br/>Seguir y vínculos]]
+    UC8[[CU-08<br/>Mensajes]]
+    UC9[[CU-09<br/>Grupos]]
+    UC10[[CU-10<br/>Reportar]]
+    UC11[[CU-11<br/>Moderar]]
+    Visitante --- UC3
+    Persona --- UC3
     Persona --- UC7
     Persona --- UC8
     Persona --- UC9
     Persona --- UC10
-    Admin{{Administrador}} --- UC11
+    Admin --- UC11

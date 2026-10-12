@@ -162,7 +162,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 					tipo: 'figura',
 					id: 'fig-casos-uso-cuenta',
 					svg: 'usecaseA',
-					leyenda: 'Casos de uso de cuenta, publicación, resolución, privacidad, reacción y comentario.',
+					leyenda: 'Casos de uso de cuenta, publicación, resolución, privacidad, reacción y comentario. El admin usa la app (CU-01, CU-02) y además modera (CU-11).',
 					fuente: 'Elaboración propia.'
 				},
 				{
@@ -393,7 +393,14 @@ export const SECCION_DESCRIPCION: Seccion = {
 					tipo: 'figura',
 					id: 'fig-flujo-auth',
 					svg: 'auth',
-					leyenda: 'Secuencia de registro y login con verificación Argon2id.',
+					leyenda: 'Secuencia de login con verificación Argon2id y cookie de sesión.',
+					fuente: 'Elaboración propia.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-flujo-rotacion',
+					svg: 'authRotacion',
+					leyenda: 'Rotación de sesión con detección de robo: revoca la familia entera.',
 					fuente: 'Elaboración propia.'
 				},
 				{

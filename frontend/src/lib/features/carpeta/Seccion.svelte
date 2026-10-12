@@ -31,6 +31,9 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	// empieza con dígito ("158 endpoints en…") no debe forzarse a la derecha ni sin cortes.
 	const isShortNumber = (v: unknown): boolean =>
 		typeof v === 'string' && v.length <= 14 && /^[+\-−]?\d[\d.,]*\s*(%|h|hs|pts|USD|\$)?$/.test(v.trim());
+	// Una palabra corta sin espacios nunca se parte con guion ("Cum-plido"); solo texto largo justifica corte.
+	const isFixed = (v: unknown): boolean =>
+		typeof v === 'string' && /^[^\s]{1,10}$/.test(v.trim());
 	// Propósito: compone cada bloque en clases doc-* con numeración automática; falla si tipo desconocido.
 	// Seguridad {@html}: FIGURAS es lista cerrada de SVGs del pipeline (ver figuras.ts);
 	// figuraSegura() + test fallan si entra <script u on*.
@@ -59,6 +62,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 						>{#each bloque.cabeza as col, ci (ci)}<th
 								scope="col"
 								data-align={isShortNumber(bloque.rows[0]?.[ci]) ? 'num' : 'text'}
+								data-fijo={isFixed(col) || undefined}
 								>{col}</th
 							>{/each}</tr
 					></thead
@@ -67,6 +71,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 					>{#each halfRows as halfRow, fi (fi)}<tr
 							>{#each halfRow as celda, ci2 (ci2)}<td
 									data-align={isShortNumber(celda) ? 'num' : 'text'}
+									data-fijo={isFixed(typeof celda === 'string' ? celda : celda.texto) || undefined}
 									>{#if typeof celda === 'string'}{celda}{:else}{#if celda.icono}<TechIcon
 												icono={celda.icono}
 												name={celda.texto}

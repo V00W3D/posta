@@ -1,15 +1,19 @@
 graph LR
-    subgraph Sistema[Posta]
-        UC1[[CU-01<br/>Cuenta y sesión]]
-        UC2[[CU-02<br/>Publicar]]
-        UC6[[CU-06<br/>Resolver y baja]]
-        UC12[[CU-12<br/>Privacidad y datos]]
-        UC4[[CU-04<br/>Reaccionar y adherir]]
-        UC5[[CU-05<br/>Comentar]]
-    end
-    Persona{{Persona}} --- UC1
+    Persona{{Persona}}
+    Admin{{Administrador}}
+    UC1[[CU-01<br/>Cuenta y sesión]]
+    UC2[[CU-02<br/>Publicar]]
+    UC6[[CU-06<br/>Resolver y baja]]
+    UC12[[CU-12<br/>Privacidad y datos]]
+    UC4[[CU-04<br/>Reaccionar<br/>y adherir]]
+    UC5[[CU-05<br/>Comentar]]
+    UC11[[CU-11<br/>Moderar]]
+    Persona --- UC1
     Persona --- UC2
     Persona --- UC6
     Persona --- UC12
     Persona --- UC4
     Persona --- UC5
+    Admin --- UC1
+    Admin --- UC2
+    Admin --- UC11

@@ -9,13 +9,13 @@ import capas from '$lib/assets/carpeta/diagramas/capas.svg?raw';
 import usecaseA from '$lib/assets/carpeta/diagramas/usecase-a.svg?raw';
 import usecaseB from '$lib/assets/carpeta/diagramas/usecase-b.svg?raw';
 import auth from '$lib/assets/carpeta/diagramas/auth.svg?raw';
+import authRotacion from '$lib/assets/carpeta/diagramas/auth-rotacion.svg?raw';
 import publicar from '$lib/assets/carpeta/diagramas/publicar.svg?raw';
 import resolver from '$lib/assets/carpeta/diagramas/resolver.svg?raw';
 import ciclo from '$lib/assets/carpeta/diagramas/ciclo.svg?raw';
 import verificacion from '$lib/assets/carpeta/diagramas/verificacion.svg?raw';
 import derIdentidad from '$lib/assets/carpeta/diagramas/der-identidad.svg?raw';
 import derContenido from '$lib/assets/carpeta/diagramas/der-contenido.svg?raw';
-import gantt from '$lib/assets/carpeta/diagramas/gantt.svg?raw';
 import pipeline from '$lib/assets/carpeta/diagramas/pipeline.svg?raw';
 import canales from '$lib/assets/carpeta/diagramas/canales.svg?raw';
 import reacciones from '$lib/assets/carpeta/diagramas/reacciones.svg?raw';
@@ -28,13 +28,13 @@ export const FIGURAS: Record<string, string> = {
 	usecaseA,
 	usecaseB,
 	auth,
+	authRotacion,
 	publicar,
 	resolver,
 	ciclo,
 	verificacion,
 	'der-identidad': derIdentidad,
 	'der-contenido': derContenido,
-	gantt,
 	pipeline,
 	canales,
 	reacciones,

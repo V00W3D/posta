@@ -124,7 +124,7 @@ const DIR_MMD = dirname(fileURLToPath(import.meta.url));
 const SRC_MMD = join(DIR_MMD, '..', 'src/lib/features/carpeta/diagramas');
 const OUT_MMD = join(DIR_MMD, '..', 'src/lib/assets/carpeta/diagramas');
 
-const THEME_MMD = `%%{init:{'theme':'base','themeVariables':{'primaryColor':'#f5f1ea','primaryTextColor':'#17171a','primaryBorderColor':'#17171a','lineColor':'#17171a','textColor':'#17171a','tertiaryColor':'#ffffff','fontFamily':'Figtree, system-ui, sans-serif','fontSize':'15px'}}}%%\n`;
+const THEME_MMD = `%%{init:{'theme':'base','flowchart':{'htmlLabels':false},'sequence':{'actorFontSize':'15px','noteFontSize':'14px','messageFontSize':'14px'},'gantt':{'todayMarker':'off'},'themeVariables':{'primaryColor':'#f5f1ea','primaryTextColor':'#17171a','primaryBorderColor':'#17171a','lineColor':'#17171a','textColor':'#17171a','tertiaryColor':'#ffffff','actorBkg':'#ffffff','actorTextColor':'#17171a','actorBorder':'#17171a','signalColor':'#17171a','noteBkgColor':'#fdf3c0','noteTextColor':'#17171a','noteBorderColor':'#17171a','labelBoxBkgColor':'#fdf3c0','labelBoxBorderColor':'#17171a','labelTextColor':'#17171a','taskBkgColor':'#f5f1ea','taskTextColor':'#17171a','gridColor':'#c9c4b8','sectionBkgColor':'#ffffff','fontFamily':'Figtree, system-ui, sans-serif','fontSize':'15px'}}}%%\n`;
 
 const cmdMmd = async (): Promise<void> => {
 	const nombre = Bun.argv[3] ?? process.argv[2];
@@ -135,7 +135,7 @@ const cmdMmd = async (): Promise<void> => {
 		await expr(`document.body.innerHTML = '<div id="c"></div>'`);
 		const svg = await expr(`(async () => {
 			const m = await import('https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.esm.min.mjs');
-			m.default.initialize({ startOnLoad: false });
+			m.default.initialize({ startOnLoad: false, flowchart: { htmlLabels: false }, sequence: { actorFontSize: '15px', noteFontSize: '14px', messageFontSize: '14px' }, gantt: { todayMarker: 'off' } });
 			const { svg } = await m.default.render('g', ${JSON.stringify(THEME_MMD + src)});
 			return svg;
 		})()`);
@@ -157,22 +157,40 @@ const cmdMmd = async (): Promise<void> => {
 const DIR_SVG = dirname(fileURLToPath(import.meta.url));
 const OUT_SVG = join(DIR_SVG, '..', 'src/lib/assets/carpeta/diagramas');
 
+const PORT_SVG = 1435;
+
 const cmdSvg = async (): Promise<void> => {
 	const files = readdirSync(OUT_SVG).filter((f) => f.endsWith('.svg')).sort();
 	console.log(`[bake-svg] ${files.length} diagramas`);
-	await conPagina(9346, async ({ send, expr }) => {
-		await send('Page.navigate', { url: 'about:blank' });
+	const dev = spawn('bunx', ['vite', 'dev', '--port', String(PORT_SVG), '--strictPort'], {
+		cwd: join(DIR_SVG, '..'),
+		stdout: 'ignore',
+		stderr: 'ignore'
+	});
+	try {
+		await esperarPdf(`http://localhost:${PORT_SVG}/carpeta/fuente`, 90000);
+		await conPagina(9346, async ({ send, expr }) => {
+			await send('Page.navigate', { url: `http://localhost:${PORT_SVG}/carpeta/fuente` });
+			for (let i = 0; i < 45; i++) {
+				const listo = await expr(`document.body.dataset.carpetaLista === 'true'`);
+				if (listo === true) break;
+				await new Promise((r) => setTimeout(r, 2000));
+			}
 		for (const file of files) {
 			const raw = readFileSync(join(OUT_SVG, file), 'utf8');
+			const uid = 'mmd-' + file.replace(/\.svg$/, '').replace(/[^a-z0-9-]/gi, '');
 			const baked = await expr(
-				`(function(){var holder=document.createElement('div');holder.style.cssText='position:absolute;left:-99999px;top:0;';holder.innerHTML=${JSON.stringify(raw)};document.body.appendChild(holder);var svg=holder.querySelector('svg');if(!svg)return null;var els=svg.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,line,text');els.forEach(function(el){var cs=getComputedStyle(el);if(el.tagName==='text'){el.setAttribute('fill',cs.fill);el.setAttribute('font-family',cs.fontFamily);el.setAttribute('font-size',cs.fontSize);el.setAttribute('font-weight',cs.fontWeight);}else{el.setAttribute('fill',cs.fill);el.setAttribute('stroke',cs.stroke);el.setAttribute('stroke-width',cs.strokeWidth);}});var st=svg.querySelector('style');if(st)st.remove();var out=new XMLSerializer().serializeToString(svg);holder.remove();return out;})()`
+				`(function(){var holder=document.createElement('div');holder.style.cssText='position:absolute;left:-99999px;top:0;';holder.innerHTML=${JSON.stringify(raw)};document.body.appendChild(holder);var svg=holder.querySelector('svg');if(!svg)return null;svg.setAttribute('id',${JSON.stringify(uid)});svg.querySelectorAll('foreignObject').forEach(function(fo){var q=fo.firstElementChild;if(q){q.style.fontSize='';q.style.fontFamily='';q.style.whiteSpace='';}});var st=svg.querySelector('style');if(st){st.textContent=st.textContent.replace(/#mmd-[a-z0-9-]+ text\\.actor\\{[^}]*\\}/gi,'').replace(/#g(?=[\\s,.{:#[])/g,'#'+${JSON.stringify(uid)});if(st.textContent.indexOf('text.actor{fill')<0)st.textContent+='#'+${JSON.stringify(uid)}+' text.actor{fill:#17171a}';}try{var vb=svg.viewBox&&svg.viewBox.baseVal?svg.viewBox.baseVal.width:0;if(vb>0)svg.style.width=vb+'px';var fos=svg.querySelectorAll('foreignObject');var peor=1;fos.forEach(function(fo){var inner=fo.firstElementChild;if(!inner)return;inner.style.whiteSpace=(/\\s/.test(inner.textContent||''))?'normal':'nowrap';var rw=0,rh=0;try{var rg=document.createRange();rg.selectNodeContents(inner);var bb=rg.getBoundingClientRect();rw=bb.width;rh=bb.height;}catch(e){}var w=parseFloat(fo.getAttribute('width')||'0');var h=parseFloat(fo.getAttribute('height')||'0');if(w>0&&rw>w)peor=Math.max(peor,rw/w);if(h>0&&rh>h)peor=Math.max(peor,rh/h);});if(peor>1.02){fos.forEach(function(fo){var inner=fo.firstElementChild;if(!inner)return;var cur=parseFloat(getComputedStyle(inner).fontSize)||15;var val=Math.max(7,cur/(peor*1.15)).toFixed(2)+'px';var ts=[inner].concat(Array.prototype.slice.call(inner.querySelectorAll('span,p,div')));ts.forEach(function(t){t.style.fontSize=val;});});}var fos2=svg.querySelectorAll('foreignObject');fos2.forEach(function(fo){var inner=fo.firstElementChild;if(inner&&!inner.style.fontFamily)inner.style.fontFamily=getComputedStyle(inner).fontFamily;});}catch(e){}svg.style.width='';var els=svg.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,line,text');els.forEach(function(el){var cs=getComputedStyle(el);if(el.tagName==='text'){var f=cs.fill;if(el.textContent.trim()&&f==='rgb(255, 255, 255)')f='rgb(23, 23, 26)';el.setAttribute('fill',f);el.setAttribute('font-family',cs.fontFamily);el.setAttribute('font-size',cs.fontSize);el.setAttribute('font-weight',cs.fontWeight);}else{el.setAttribute('fill',cs.fill);el.setAttribute('stroke',cs.stroke);el.setAttribute('stroke-width',cs.strokeWidth);}});var out=new XMLSerializer().serializeToString(svg);holder.remove();return out;})()`
 			);
 			if (!baked || typeof baked !== 'string' || !baked.includes('<svg'))
 				throw new Error(`horneado vacío: ${file}`);
 			writeFileSync(join(OUT_SVG, file), baked);
 			console.log(`[bake-svg] ${file} (${(baked.length / 1024).toFixed(1)} KB)`);
 		}
-	});
+		});
+	} finally {
+		dev.kill();
+	}
 };
 
 // ── verificar (antes verificar-carpeta.ts) ──
@@ -762,12 +780,112 @@ const cmdTablero = async (): Promise<void> => {
 	console.log(`[gen-tablero] ${totalPts} pts, tarifa ${(rate).toFixed(4)} h/pt, total ${totalH.toFixed(2)} h → ${back.length} HDB + ${front.length} HDF + ${huRows.length} HU + ${huaRows.length} HU-A`);
 };
 
+/** Subcomando `auditar`: geometría del paginado en pantalla (sin PDF).
+ *  Falla si hay filas perdidas, solapes, invasión de cabecera/pie, texto
+ *  SVG recortado, contraste < 3:1, leyenda huérfana, título viudo o índice
+ *  sin número. Requiere build vigente (no construye: usa dist/). */
+const cmdAuditar = async (): Promise<void> => {
+	const PORT_AUD = 1429;
+	const BASE_AUD = `http://localhost:${PORT_AUD}/carpeta/fuente`;
+	let preview: ChildProcess | null = null;
+	let fallos: string[] = [];
+	try {
+		preview = spawn('bunx', ['vite', 'preview', '--port', String(PORT_AUD), '--strictPort'], { cwd: DIR_VER, stdio: ['ignore', 'pipe', 'pipe'] });
+		await esperarVer(BASE_AUD, 20000);
+		await conPagina(9350, async ({ send, expr }) => {
+			await send('Page.navigate', { url: BASE_AUD });
+			let lista = false;
+			for (let i = 0; i < 15; i++) {
+				await Bun.sleep(2000);
+				if ((await expr(`document.body.dataset.carpetaLista === 'true'`)) === true) { lista = true; break; }
+			}
+			if (!lista) { fallos.push('bandera data-carpeta-lista no apareció en 30s'); return; }
+			fallos = (await expr(`(() => {
+				const F = [];
+				const pag = (el) => el?.closest('.pagedjs_page')?.dataset?.pageNumber ?? '?';
+				const caja = (el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+				const solapa = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+				// 1. Filas: cada fila origen (firma de 3 primeras celdas) existe en el paginado.
+				const textoPag = (document.querySelector('#carpeta-paginas')?.textContent ?? '').replace(/\\s+/g, '');
+				for (const t of document.querySelectorAll('#carpeta-origen .doc-tabla')) {
+					const id = t.id; if (!id) continue;
+					for (const tr of t.querySelectorAll('tbody tr')) {
+						const firma = [...tr.children].slice(0, 3).map((c) => c.textContent.replace(/\\s+/g, '')).join('');
+						if (firma && !textoPag.includes(firma)) F.push('fila perdida en #' + id + ': "' + firma.slice(0, 60) + '"');
+					}
+				}
+				// 2/3. Solapes entre bloques e invasión de cabecera/pie.
+				for (const hoja of document.querySelectorAll('.pagedjs_page')) {
+					const n = hoja.dataset.pageNumber;
+					const bloques = [...hoja.querySelectorAll('figure, table, h2, h3, .doc-ficha, .doc-tarjeta')].map((el) => ({ el, r: caja(el) }));
+					for (let i = 0; i < bloques.length; i++) for (let j = i + 1; j < bloques.length; j++) {
+						const a = bloques[i].r, b = bloques[j].r;
+						const area = solapa(a, b);
+						if (area < 25) continue;
+						const men = Math.min(a.w * a.h, b.w * b.h);
+						if (men > 0 && area / men > 0.9) continue;
+						F.push('solape p' + n + ': ' + (bloques[i].el.tagName + '/' + (bloques[i].el.id || bloques[i].el.className)) + ' × ' + (bloques[j].el.tagName + '/' + (bloques[j].el.id || bloques[j].el.className)));
+					}
+					for (const z of hoja.querySelectorAll('.doc-pagina-cabecera, .doc-pagina-pie')) {
+						const zr = caja(z);
+						for (const el of hoja.querySelectorAll('figure, table')) {
+							if (solapa(zr, caja(el)) > 25) F.push('invasión p' + n + ': ' + (el.id || el.tagName) + ' toca ' + z.className);
+						}
+					}
+				}
+				// 4. Texto SVG recortado por foreignObject (medido con rangos: invariante a escala).
+				for (const fo of document.querySelectorAll('#carpeta-paginas figure svg foreignObject')) {
+					const fr = fo.getBoundingClientRect();
+					if (fr.width < 2 || fr.height < 2) continue;
+					try {
+						const rg = document.createRange(); rg.selectNodeContents(fo);
+						const tr = rg.getBoundingClientRect();
+						if (tr.width > fr.width + 3 || tr.height > fr.height + 3) F.push('texto recortado en ' + (fo.closest('figure')?.id ?? 'figura?') + ' (contenido ' + Math.round(tr.width) + '×' + Math.round(tr.height) + ' vs caja ' + Math.round(fr.width) + '×' + Math.round(fr.height) + ')');
+					} catch (e) { /* nodo no medible */ }
+				}
+				// 5. Contraste de texto en figuras sobre fondo claro (< 3:1).
+				const lum = (c) => { const m = c.match(/\\d+(\\.\\d+)?/g)?.map(Number) ?? [0,0,0]; const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+				const ratio = (fg) => { const L1 = lum(fg), L2 = lum('rgb(255,255,255)'); const [a, b] = L1 > L2 ? [L1, L2] : [L2, L1]; return (a + 0.05) / (b + 0.05); };
+				for (const t of document.querySelectorAll('#carpeta-paginas figure svg text, #carpeta-paginas figure svg .nodeLabel span, #carpeta-paginas figure svg .actor')) {
+					if (!t.textContent.trim()) continue;
+					const fg = getComputedStyle(t).fill !== 'none' && t.tagName === 'text' ? getComputedStyle(t).fill : getComputedStyle(t).color;
+					if (ratio(fg) < 3) F.push('contraste bajo en ' + (t.closest('figure')?.id ?? 'figura?') + ': ' + fg + ' (' + ratio(fg).toFixed(2) + ':1)');
+				}
+				// 6. Leyenda huérfana (página distinta al inicio de su tabla).
+				for (const leg of document.querySelectorAll('#carpeta-paginas .doc-tabla-leyenda')) {
+					const tab = leg.parentElement?.querySelector('table');
+					if (tab && pag(leg) !== pag(tab)) F.push('leyenda huérfana: ' + (tab.id || '?') + ' (leyenda p' + pag(leg) + ' vs tabla p' + pag(tab) + ')');
+				}
+				// 7. Título viudo (último elemento visible del contenido de su página; fuera del índice).
+				for (const t of document.querySelectorAll('#carpeta-paginas h2, #carpeta-paginas h3')) {
+					if (t.closest('.doc-indice')) continue;
+					const flujo = t.closest('.pagedjs_page')?.querySelector(':scope .pagedjs_page_content');
+					if (!flujo) continue;
+					const visibles = [...flujo.querySelectorAll('p, figure, table, ul, ol, pre, h2, h3, .doc-ficha, .doc-tarjeta, .doc-registro')].filter((el) => el.getBoundingClientRect().height > 2);
+					if (visibles.length && visibles[visibles.length - 1].contains(t)) F.push('título viudo p' + pag(t) + ': ' + t.textContent.trim().slice(0, 40));
+				}
+				// 8. Índice sin número de página.
+				for (const s of document.querySelectorAll('#carpeta-paginas .doc-pag-num')) {
+					if (!s.textContent.trim()) F.push('índice sin número: ' + (s.closest('tr,li')?.textContent.trim().slice(0, 40) ?? '?'));
+				}
+				return F;
+			})()`)) ?? [];
+		});
+	} finally {
+		if (preview) { preview.kill('SIGTERM'); await Bun.sleep(500); preview.kill('SIGKILL'); }
+	}
+	console.log('\n=== carpeta:auditar ===');
+	if (fallos.length) { fallos.forEach((m) => console.log(`  FALLO ${m}`)); console.log(`\nFALLÓ (${fallos.length})`); process.exit(1); }
+	console.log('  OK sin solapes, recortes ni huérfanos\n\nPASÓ');
+};
+
 /** Subcomandos disponibles. */
 const CMDS: Record<string, () => Promise<void>> = {
 	pdf: cmdPdf,
 	verificar: cmdVer,
 	mmd: cmdMmd,
 	svg: cmdSvg,
+	auditar: cmdAuditar,
 	capturas: cmdCapturas,
 	anotar: cmdAnotar,
 	'anexo-api': cmdAnexo,
