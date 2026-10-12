@@ -20,7 +20,7 @@ export const POST_LIMITS = {
 
 /** Límite de etiquetas por publicación (TAG-01: IA sugiere, sin repetir). */
 export const TAG_LIMITS = {
-	perPost: 5,
+	perPost: 8,
 	largo: { min: 3, max: 30 }
 } as const;
 

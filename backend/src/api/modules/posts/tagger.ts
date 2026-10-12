@@ -6,6 +6,7 @@
 export const taggerUrl = (): string => process.env['TAGS_URL'] ?? 'http://127.0.0.1:8089';
 
 import { TAG_LIMITS } from '../../../contracts/limites.ts';
+import { extractKeywords, isNewTag } from './keywords.ts';
 
 const GRAMMAR =
 	'root ::= "[" ws tag ("," ws tag){0,4} "]"\n' +
@@ -17,16 +18,26 @@ const GRAMMAR =
 export const cleanTags = (raw: unknown): string[] => {
 	if (!Array.isArray(raw)) return [];
 	const seen = new Set<string>();
-	outer: for (const c of raw) {
+	for (const c of raw) {
 		if (typeof c !== 'string') continue;
 		const t = c.toLowerCase().replace(/\s+/g, ' ').trim();
-		if (t.length < TAG_LIMITS.largo.min || t.length > TAG_LIMITS.largo.max || seen.has(t)) continue;
-		// Sin casi-repetidos: si contiene o está contenido en uno ya visto, fuera.
-		for (const v of seen) if (v.includes(t) || t.includes(v)) continue outer;
+		if (t.length < TAG_LIMITS.largo.min || t.length > TAG_LIMITS.largo.max || !isNewTag(seen, t)) continue;
 		seen.add(t);
 		if (seen.size >= TAG_LIMITS.perPost) break;
 	}
 	return [...seen];
+};
+
+/** Símbolo exportado `mergeTags`. LLM primero, relleno con claves hasta `max`, sin repetir. */
+export const mergeTags = (llm: string[], text: string, max: number): string[] => {
+	const seen = new Set<string>();
+	const out: string[] = [];
+	for (const t of [...llm, ...extractKeywords(text, max)]) {
+		if (out.length >= max || !isNewTag(seen, t)) continue;
+		seen.add(t);
+		out.push(t);
+	}
+	return out;
 };
 
 /** Símbolo exportado `suggestTags`. Wrapper único con red: nunca lanza. */
@@ -50,8 +61,8 @@ export const suggestTags = async (text: string): Promise<string[]> => {
 		const data = (await res.json()) as { content?: string };
 		const rawText = (data.content ?? '').trim();
 		const parsed: unknown = JSON.parse(rawText.startsWith('[') ? rawText : `[${rawText}`);
-		return cleanTags(parsed);
+		return mergeTags(cleanTags(parsed), excerpt, TAG_LIMITS.perPost);
 	} catch {
-		return [];
+		return extractKeywords(excerpt, TAG_LIMITS.perPost);
 	}
 };
