@@ -12,8 +12,7 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 	import { loadPaged, esperarLista, AT_PAGE_CARPETA } from '$lib/features/carpeta/paged';
 	import '$lib/features/carpeta/documento.css';
 	import Portada from '$lib/features/carpeta/Portada.svelte';
-	import Aprobacion from '$lib/features/carpeta/Aprobacion.svelte';
-	import logoUtnUrl from '$lib/assets/utn-tuc.png';
+		import logoUtnUrl from '$lib/assets/utn-tuc.png';
 	import brandMarkUrl from '$lib/assets/posta-logo.png';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Indice from '$lib/features/carpeta/Indice.svelte';
@@ -178,7 +177,6 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 		{#each SECCIONES as seccion (seccion.id)}
 			<Seccion {seccion} />
 		{/each}
-		<Aprobacion portada={PORTADA} />
 	</div>
 	<div id="carpeta-paginas"></div>
 </div>

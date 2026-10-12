@@ -828,27 +828,6 @@
 	font-size: 8.5pt;
 }
 
-/* Hoja de aprobación: última página del documento. */
-.doc-carpeta .doc-aprobacion {
-	page: portada;
-	break-before: page;
-	padding-top: 20mm;
-}
-.doc-carpeta .doc-aprobacion h2 {
-	border-bottom: none;
-}
-.doc-carpeta .doc-firmas {
-	display: grid;
-	gap: 44pt;
-	margin-top: 56pt;
-}
-.doc-carpeta .doc-firma {
-	border-top: 0.5pt solid var(--doc-tinta);
-	padding-top: 4pt;
-	font-size: 9.5pt;
-	color: var(--doc-tinta-2);
-}
-
 /* Fichas de tecnología: logo enmarcado + filas uniformes, apiladas a todo
    ancho (Paged.js pierde contenido con grillas al fragmentar). */
 .doc-carpeta .doc-fichas-leyenda {
