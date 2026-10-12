@@ -155,10 +155,17 @@ export const createPostRow = async (
 	});
 	const row = ins[0];
 	if (!row) throw new HTTPException(500, { message: 'Error interno del servidor' });
-	// TAG-01: etiquetas del clasificador de texto; silencio si la IA no responde.
-	const tagList = await suggestTags(extractText(doc));
-	if (tagList.length > 0)
-		await orm().update(posts).set({ tags: tagList }).where(eq(posts.id, (row as { id: string }).id));
+	// TAG-05: la 7B tarda ~10s en CPU; etiqueta en fondo y la publicación sale ya.
+	const postId = (row as { id: string }).id;
+	const plainText = extractText(doc);
+	suggestTags(plainText)
+		.then((tagList) =>
+			tagList.length > 0
+				? orm().update(posts).set({ tags: tagList }).where(eq(posts.id, postId))
+				: undefined
+		)
+		.then(() => log.info(JSON.stringify({ evento: 'etiquetas listas', ...{ postId } })))
+		.catch(() => undefined);
 	log.info(JSON.stringify({ evento: 'publicación creada', ...{ postId: (row as { id: string }).id } }));
 	// MED-01: cada foto con id propio se marca usada (INFRA-02 no la purga).
 	for (const photo of imageUrls(doc)) {
