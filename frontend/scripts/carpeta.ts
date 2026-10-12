@@ -274,7 +274,7 @@ const cmdVer = async (): Promise<void> => {
 			const words = ptxt.trim().split(/\s+/).filter(Boolean).length;
 			if (words < 12) fallos.push(`página ${i} casi vacía (${words} palabras)`);
 		}
-		const secciones = ['Resumen Ejecutivo', 'Introducción', 'Estado del Arte', 'Descripción del Proyecto', 'Metodología', 'Recursos Necesarios', 'Plan de Trabajo', 'Tablero Kanban', 'Resultados', 'Manual de usuario', 'Referencias', 'Anexos'];
+		const secciones = ['Resumen Ejecutivo', 'Introducción', 'Estado del Arte', 'Descripción del Proyecto', 'Metodología', 'Recursos Necesarios', 'Plan de Trabajo', 'Tablero Kanban', 'Resultados', 'Manual de usuario', 'Anexos'];
 		for (const t of secciones) if (!txt.includes(t)) fallos.push(`título no encontrado "${t}"`);
 		if (!fallos.some((f) => f.includes('título'))) ok.push('todas las secciones presentes');
 		let headerFails = 0;
@@ -310,7 +310,7 @@ const FE_CAP = 'http://127.0.0.1:1420';
 const BE_CAP = 'http://127.0.0.1:8081';
 
 const entrarCap = async (identifier: string, password: string): Promise<string> => {
-	const login = await fetch(`${BE_CAP}/auth/login`, {
+	const login = await fetch(`${BE_CAP}/sesiones`, {
 		method: 'POST',
 		headers: { 'content-type': 'application/json', origin: 'http://127.0.0.1:1420' },
 		body: JSON.stringify({ identifier, password })
@@ -324,11 +324,11 @@ const entrarCap = async (identifier: string, password: string): Promise<string> 
 const cmdCapturas = async (): Promise<void> => {
 const sid = await entrarCap('jefe_test', 'Jefe1234');
 const sidAdmin = await entrarCap('admin', 'Admin1234!');
-const yo = (await fetch(`${BE_CAP}/auth/me`, { headers: { cookie: `posta_sid=${sid}` } }).then((r) => r.json())) as {
+const yo = (await fetch(`${BE_CAP}/me`, { headers: { cookie: `posta_sid=${sid}` } }).then((r) => r.json())) as {
 	username: string;
 };
 const postId = (
-	(await fetch(`${BE_CAP}/feed`).then((r) => r.json())) as Array<{ id: string }>
+	(await fetch(`${BE_CAP}/postas`).then((r) => r.json())) as Array<{ id: string }>
 )[0]?.id;
 if (!postId) throw new Error('feed vacío');
 
@@ -357,6 +357,8 @@ await conPagina(9348, async ({ send, expr }) => {
 	await foto('manual-login');
 	await ir(`${FE_CAP}/register`);
 	await foto('manual-registro');
+	await ir(`${FE_CAP}/account-recovery`);
+	await foto('manual-recupero');
 	await send('Network.setCookie', { name: 'posta_sid', value: sid, domain: '127.0.0.1' });
 
 	// Recorrer y publicar.
@@ -389,6 +391,14 @@ await conPagina(9348, async ({ send, expr }) => {
 	await ir(`${FE_CAP}/ajustes`);
 	await foto('manual-ajustes');
 
+	// Avisos, solicitudes y guardados.
+	await ir(`${FE_CAP}/notificaciones`);
+	await foto('manual-notificaciones');
+	await ir(`${FE_CAP}/solicitudes`);
+	await foto('manual-solicitudes');
+	await ir(`${FE_CAP}/guardados`);
+	await foto('manual-guardados');
+
 	// Administración.
 	await send('Network.setCookie', { name: 'posta_sid', value: sidAdmin, domain: '127.0.0.1' });
 	await ir(`${FE_CAP}/admin`);
@@ -404,7 +414,7 @@ const FE_ANO = 'http://127.0.0.1:1420';
 const BE_ANO = 'http://127.0.0.1:8081';
 
 const entrarAno = async (identifier: string, password: string): Promise<string> => {
-	const login = await fetch(`${BE_ANO}/auth/login`, {
+	const login = await fetch(`${BE_ANO}/sesiones`, {
 		method: 'POST',
 		headers: { 'content-type': 'application/json', origin: 'http://127.0.0.1:1420' },
 		body: JSON.stringify({ identifier, password })
@@ -462,11 +472,11 @@ const LIMPIAR_ANO = `( ) => {
 const cmdAnotar = async (): Promise<void> => {
 const sid = await entrarAno('jefe_test', 'Jefe1234');
 const sidAdmin = await entrarAno('admin', 'Admin1234!');
-const yo = (await fetch(`${BE_ANO}/auth/me`, { headers: { cookie: `posta_sid=${sid}` } }).then((r) => r.json())) as {
+const yo = (await fetch(`${BE_ANO}/me`, { headers: { cookie: `posta_sid=${sid}` } }).then((r) => r.json())) as {
 	username: string;
 };
 const postId = (
-	(await fetch(`${BE_ANO}/feed`).then((r) => r.json())) as Array<{ id: string }>
+	(await fetch(`${BE_ANO}/postas`).then((r) => r.json())) as Array<{ id: string }>
 )[0]?.id;
 if (!postId) throw new Error('feed vacío');
 
@@ -560,7 +570,24 @@ await conPagina(9349, async ({ send, expr }) => {
 	]);
 	await foto('manual-paso-perfil');
 
-	// 8. Admin.
+	// 8. Avisos, solicitudes y guardados.
+	await ir(`${FE_ANO}/notificaciones`);
+	await marcar([
+		['texto:Avisos', 1]
+	]);
+	await foto('manual-paso-notificaciones');
+	await ir(`${FE_ANO}/solicitudes`);
+	await marcar([
+		['texto:SOLICITUDES', 1]
+	]);
+	await foto('manual-paso-solicitudes');
+	await ir(`${FE_ANO}/guardados`);
+	await marcar([
+		['texto:GUARDADOS', 1]
+	]);
+	await foto('manual-paso-guardados');
+
+	// 9. Admin.
 	await send('Network.setCookie', { name: 'posta_sid', value: sidAdmin, domain: '127.0.0.1' });
 	await ir(`${FE_ANO}/admin`);
 	await marcar([
@@ -602,7 +629,7 @@ const rows = filas
 	.map((f) => `\t\t\t\t\t\t['${f.metodo}', '${f.ruta}', '${f.acceso}', '${f.exito}', '${f.errores}'],`)
 	.join('\n');
 
-const ruta = new URL('../src/lib/features/carpeta/contenido/12-anexos.ts', import.meta.url);
+const ruta = new URL('../src/lib/features/carpeta/contenido/11-anexos.ts', import.meta.url);
 let s = await Bun.file(ruta).text();
 const ancla = "id: 'contrato-api'";
 const i = s.indexOf(ancla);

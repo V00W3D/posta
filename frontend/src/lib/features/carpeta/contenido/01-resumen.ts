@@ -35,7 +35,7 @@ export const SECCION_RESUMEN: Seccion = {
 					'Alcance real',
 					`${METRICAS.endpoints} endpoints en cuentas, publicaciones, red social, mensajes, grupos, notificaciones, moderación y administración; seis canales fijos; visibilidad por audiencia con un único predicado.`
 				],
-				['Tecnologías en uso', `${TECNOLOGIAS_EN_USO.length} (ver Anexo E).`],
+				['Tecnologías en uso', `${TECNOLOGIAS_EN_USO.length} (ver Anexo C).`],
 				[
 					'Limitaciones',
 					'Notas de voz sin transcripción, sin agente de IA, sin empaquetado instalable y sin suite de tests en el frontend.'

@@ -522,10 +522,10 @@ frontend/src/lib/features/carpeta/contenido/10-manual.ts|fuente
 frontend/src/lib/features/carpeta/contenido/10-manual.ts|numero
 frontend/src/lib/features/carpeta/contenido/10-manual.ts|texto
 frontend/src/lib/features/carpeta/contenido/11-referencias.ts|numero
-frontend/src/lib/features/carpeta/contenido/12-anexos.ts|fuente
-frontend/src/lib/features/carpeta/contenido/12-anexos.ts|icono
-frontend/src/lib/features/carpeta/contenido/12-anexos.ts|numero
-frontend/src/lib/features/carpeta/contenido/12-anexos.ts|texto
+frontend/src/lib/features/carpeta/contenido/11-anexos.ts|fuente
+frontend/src/lib/features/carpeta/contenido/11-anexos.ts|icono
+frontend/src/lib/features/carpeta/contenido/11-anexos.ts|numero
+frontend/src/lib/features/carpeta/contenido/11-anexos.ts|texto
 frontend/src/lib/features/carpeta/contenido/figuras.ts|Contenido
 frontend/src/lib/features/carpeta/contenido/figuras.ts|contexto
 frontend/src/lib/features/carpeta/contenido/figuras.ts|publicar

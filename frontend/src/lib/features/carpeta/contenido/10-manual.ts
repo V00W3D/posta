@@ -53,6 +53,13 @@ export const SECCION_MANUAL: Seccion = {
 					fuente: 'Captura 1440 px.'
 				},
 				{
+					tipo: 'captura',
+					id: 'fig-manual-recupero',
+					src: '/capturas/manual-recupero.png',
+					leyenda: 'Recupero: se pide el enlace al email (respuesta idéntica exista o no la cuenta).',
+					fuente: 'Captura 1440 px.'
+				},
+				{
 					tipo: 'lista',
 					items: [
 						'Abrir /login, escribir usuario o email y contraseña.',
@@ -285,6 +292,93 @@ export const SECCION_MANUAL: Seccion = {
 						'Solo rol administrador: /admin con Usuarios, Reportes y Auditoría.',
 						'Los reportes se resuelven con descarte, ocultamiento, advertencia, suspensión o baja; todo queda en auditoría.'
 					]
-				}
+				},
+				{ tipo: 'subtitulo', texto: 'MU-11 Avisos' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-notificaciones',
+					src: '/capturas/manual-notificaciones.png',
+					leyenda: 'Avisos agrupados por semana, con filtro sin leer.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-notificaciones',
+					src: '/capturas/manual-paso-notificaciones.png',
+					leyenda: 'Avisos: campana con contador (1), pestañas y marcar todo como leído.',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Tocar la campana para abrir los avisos',
+						'2. Filtrar por Sin leer o marcar todo como leído'
+					]
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'La campana muestra el contador de sin leer; cada aviso lleva a su objeto (mensaje, comentario o reporte).',
+						'El engranaje abre las preferencias de avisos.'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-12 Solicitudes' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-solicitudes',
+					src: '/capturas/manual-solicitudes.png',
+					leyenda: 'Solicitudes pendientes con aceptar y rechazar.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-solicitudes',
+					src: '/capturas/manual-paso-solicitudes.png',
+					leyenda: 'Solicitudes: aceptar (1) o rechazar cada pedido.',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Revisar cada solicitud pendiente',
+						'2. Aceptar o rechazar; al aceptar se crea el vínculo'
+					]
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'Las solicitudes llegan por seguimiento, invitación a grupo o conversación pendiente.',
+						'Rechazar no avisa a la otra parte; bloquear evita nuevos pedidos.'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-13 Guardados' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-guardados',
+					src: '/capturas/manual-guardados.png',
+					leyenda: 'Guardados con estrella y acceso al feed.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-guardados',
+					src: '/capturas/manual-paso-guardados.png',
+					leyenda: 'Guardados: solapa en el lateral (1) y estado vacío.',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Abrir Guardados desde el lateral',
+						'2. Quitar con la estrella cuando ya no hace falta'
+					]
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'Cualquier publicación se guarda con su estrella y queda en esta lista privada.',
+						'Vacía muestra el estado con acceso directo al feed para empezar a guardar.'
+					]
+				},
 			]
 };

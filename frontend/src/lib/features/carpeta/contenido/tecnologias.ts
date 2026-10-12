@@ -12,14 +12,18 @@ import {
 	siGit,
 	siHono,
 	siHuggingface,
+	siJson,
+	siLucide,
+	siMermaid,
 	siOpenstreetmap,
 	siPostgresql,
 	siPrettier,
+	siSharp,
 	siSvelte,
 	siTailwindcss,
 	siTauri,
 	siTypescript,
-	siVite,
+	siVite
 } from 'simple-icons';
 import type { IconBrand } from './tipos';
 import { VALIBOT_SVG } from '../logos/valibot-icon';
@@ -43,7 +47,7 @@ export type Tecnologia = {
 	licencia: string;
 	rol: string;
 	justificacion: string;
-}
+};
 
 /** Símbolo exportado `TECNOLOGIAS`. */
 export const TECNOLOGIAS: Tecnologia[] = [
@@ -78,7 +82,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		nombre: 'Valibot',
 		version: '1.5.0',
 		autor: 'Fabian Hiller',
-		licencia: 'Apache-2.0',
+		licencia: 'MIT',
 		estado: 'en-uso',
 		icono: { tipo: 'raw', svg: VALIBOT_SVG },
 		url: 'https://valibot.dev',
@@ -200,6 +204,135 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		justificacion: 'El estilo se discute una vez en config, nunca en reviews.'
 	},
 	{
+		id: 'json',
+		nombre: 'JSON',
+		version: 'RFC 8259 (JSONB en PG 16)',
+		autor: 'Douglas Crockford / ECMA',
+		licencia: 'estándar abierto',
+		estado: 'en-uso',
+		icono: texto('JSON'),
+		url: 'https://www.json.org',
+		rol: 'Formato de intercambio entre API y web; columnas JSONB en PostgreSQL (atributos, tarjetas).',
+		justificacion:
+			'Todo borde habla JSON: respuestas, validación Valibot y exportación de datos; JSONB evita tablas satélite para datos semi-estructurados.'
+	},
+	{
+		id: 'pg-driver',
+		nombre: 'postgres (driver)',
+		version: '3.4.9',
+		autor: 'Rasmus Porsager',
+		licencia: 'Unlicense (dominio público)',
+		estado: 'en-uso',
+		icono: texto('pg'),
+		url: 'https://github.com/porsager/postgres',
+		rol: 'Driver PostgreSQL del backend: una conexión por consulta vía orm().',
+		justificacion:
+			'Sin pool externo: el driver liviano alcanza para el volumen de la app y Drizzle lo usa como transporte.'
+	},
+	{
+		id: 'sharp',
+		nombre: 'sharp',
+		version: '0.35.5',
+		autor: 'Lovell Fuller',
+		licencia: 'Apache-2.0',
+		estado: 'en-uso',
+		icono: svg(siSharp),
+		url: 'https://sharp.pixelplumbing.com',
+		rol: 'Normaliza fotos subidas: rota por EXIF, limita a 1280 px y guarda WebP.',
+		justificacion:
+			'Rechaza firmas falsas y unifica formato/peso antes de guardar; libvips es lo bastante rápido para hacerlo en el request.'
+	},
+	{
+		id: 'sveltekit',
+		nombre: 'SvelteKit',
+		version: '2.70.3',
+		autor: 'Svelte team',
+		licencia: 'MIT',
+		estado: 'en-uso',
+		icono: svg(siSvelte),
+		url: 'https://kit.svelte.dev',
+		rol: 'Routing, prerender y build del frontend con adapter-static (SPA instalable).',
+		justificacion:
+			'Una sola app sirve la red social y la carpeta TFI (/carpeta); el build estático sale listo para empaquetar con Tauri.'
+	},
+	{
+		id: 'valibot-json',
+		nombre: '@valibot/to-json-schema',
+		version: '1.8.0',
+		autor: 'Fabian Hiller',
+		licencia: 'MIT',
+		estado: 'en-uso',
+		icono: { tipo: 'raw', svg: VALIBOT_SVG },
+		url: 'https://valibot.dev',
+		rol: 'Convierte los esquemas Valibot en JSON Schema para servir /openapi.json.',
+		justificacion:
+			'La documentación OpenAPI sale del mismo esquema que valida: si divergen, rompe el build, no el lector.'
+	},
+	{
+		id: 'drizzle-kit',
+		nombre: 'drizzle-kit',
+		version: '0.31.11',
+		autor: 'Drizzle Team',
+		licencia: 'MIT',
+		estado: 'en-uso',
+		icono: svg(siDrizzle),
+		url: 'https://orm.drizzle.team/kit-docs/overview',
+		rol: 'Genera las migraciones SQL versionadas en backend/drizzle/.',
+		justificacion:
+			'El esquema TypeScript es la fuente; el SQL de migración se genera y se revisa como código.'
+	},
+	{
+		id: 'lucide',
+		nombre: 'Lucide',
+		version: '1.50.0 (vía @lucide/svelte)',
+		autor: 'Lucide contributors',
+		licencia: 'ISC',
+		estado: 'en-uso',
+		icono: svg(siLucide),
+		url: 'https://lucide.dev',
+		rol: 'Iconografía de la interfaz (la UI no usa emojis).',
+		justificacion: 'Iconos SVG consistentes por componente; se importan solo los usados.'
+	},
+	{
+		id: 'pagedjs',
+		nombre: 'Paged.js',
+		version: '0.4.3',
+		autor: 'Paged.js contributors',
+		licencia: 'MIT',
+		estado: 'en-uso',
+		icono: texto('paged'),
+		url: 'https://pagedjs.org',
+		rol: 'Pagina la carpeta web a A4: encabezado, pie, índice con números reales y tabla de 130 rutas sin perder filas.',
+		justificacion:
+			'El documento es la misma app web impresa: lo que ve el tribunal es lo que genera el código, verificado por script.'
+	},
+	{
+		id: 'mermaid',
+		nombre: 'Mermaid',
+		version: '12 (CDN, solo build de carpeta)',
+		autor: 'Knut Sveidqvist',
+		licencia: 'MIT',
+		estado: 'en-uso',
+		icono: svg(siMermaid),
+		url: 'https://mermaid.js.org',
+		rol: 'Diagramas versionados como texto: contexto, casos de uso, secuencias, DER y canales.',
+		justificacion:
+			'El diagrama vive en git como .mmd y se renderiza al generar el PDF; cambiar el sistema y su dibujo es un solo commit.'
+	},
+	{
+		id: 'web-push',
+		nombre: 'Web Push + VAPID',
+		version: 'RFC 8291/8298 (código propio)',
+		autor: 'IETF / W3C',
+		licencia: 'estándares abiertos',
+		estado: 'en-uso',
+		icono: texto('push'),
+		url: 'https://www.rfc-editor.org/rfc/rfc8030',
+		rol: 'Avisos push cifrados con claves VAPID propias, sin proveedor externo.',
+		justificacion:
+			'Cifrado aes128gcm implementado en el backend: ni el proveedor de push lee el contenido del aviso.'
+	},
+	{
 		id: 'huggingface',
 		nombre: 'Hugging Face',
 		version: 'hub de modelos',
@@ -240,7 +373,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		rol: 'Empaquetado desktop/móvil del frontend (SPA estática, puerto fijo).',
 		justificacion:
 			'Frente a Electron: binario liviano con backend nativo; el frontend ya compila como SPA estática lista para empaquetar.'
-	},
+	}
 ];
 
 /** Solo las en uso (tablas y franja de portada). */
