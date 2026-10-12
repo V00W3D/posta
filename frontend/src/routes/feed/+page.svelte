@@ -493,9 +493,6 @@ import { shortTitle } from '$lib/contracts/doc';
 
 	/* Reserva bajo la leyenda de canales (UI-52): una sola línea. */
 
-	@media (max-width: 1279px) {
-		.sugerencias-movil { display: block; }
-	}
 	.post-skel {
 		break-inside: avoid;
 		margin-bottom: 16px;

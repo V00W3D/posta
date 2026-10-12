@@ -2,7 +2,7 @@
 TYPE: Functional
 ROLE: Única fuente de la marca Posta (isotipo burbuja-P)
 RESPONSIBILITY: Mostrar el isotipo oficial como imagen con tamaño pedido
-MAIN OPERATION: Renderiza el PNG del isotipo con altura dada y etiqueta accesible
+MAIN OPERATION: Renderiza el WebP del isotipo con altura dada y etiqueta accesible
 -->
 <script lang="ts">
 	/**
@@ -16,7 +16,7 @@ MAIN OPERATION: Renderiza el PNG del isotipo con altura dada y etiqueta accesibl
 	 * @prop {number} height - Altura en px (mínimo 16).
 	 * @prop {string} label - Nombre accesible; por defecto «Posta, inicio».
 	 */
-	import logoPng from '$lib/assets/posta-logo.png';
+	import logoWebp from '$lib/assets/posta-logo.webp';
 
 	type Props = {
 		variant?: 'full' | 'icon_mark' | 'monochrome';
@@ -32,7 +32,7 @@ MAIN OPERATION: Renderiza el PNG del isotipo con altura dada y etiqueta accesibl
 </script>
 
 <img
-	src={logoPng}
+	src={logoWebp}
 	alt={label}
 	width={h}
 	height={h}

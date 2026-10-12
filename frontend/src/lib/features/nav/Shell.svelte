@@ -339,7 +339,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 							aria-disabled="true"
 							aria-label={`${d.label} (requiere cuenta)`}
 							title="Iniciá sesión para usar esta sección"
-							class="relative flex h-16 w-full cursor-not-allowed flex-col items-center justify-center gap-1 text-micro text-ink-400"
+							class="relative flex h-16 w-full cursor-not-allowed flex-col items-center justify-center gap-1 text-micro text-ink-500"
 						>
 							<Icon size={24} strokeWidth={1.75} aria-hidden="true" />
 							{d.label}
@@ -377,7 +377,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 							disabled={!session.isAuthenticated()}
 							aria-label={session.isAuthenticated() ? 'Publicar' : 'Publicar (requiere cuenta)'}
 							title={session.isAuthenticated() ? undefined : 'Iniciá sesión para publicar'}
-							class="absolute -top-3 flex h-14 w-14 items-center justify-center rounded-full shadow-md {session.isAuthenticated() ? 'bg-senal text-on-senal' : 'cursor-not-allowed bg-ink-200 text-ink-400'}"
+							class="absolute -top-3 flex h-14 w-14 items-center justify-center rounded-full shadow-md {session.isAuthenticated() ? 'bg-senal text-on-senal' : 'cursor-not-allowed bg-ink-200 text-ink-500'}"
 						>
 							<Plus size={24} strokeWidth={1.75} aria-hidden="true" />
 						</button>
@@ -405,7 +405,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 								aria-disabled="true"
 								aria-label={d.label + ' (requiere cuenta)'}
 								title="Iniciá sesión para usar esta sección"
-								class="flex flex-1 cursor-not-allowed flex-col items-center justify-center gap-0.5 text-micro text-ink-400"
+								class="flex flex-1 cursor-not-allowed flex-col items-center justify-center gap-0.5 text-micro text-ink-500"
 							>
 								<Icon size={20} strokeWidth={1.75} aria-hidden="true" />
 								{d.label}

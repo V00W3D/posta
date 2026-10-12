@@ -1,5 +1,4 @@
 <script lang="ts">
-	import favicon from '$lib/assets/posta-logo.png';
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -43,7 +42,6 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
 </svelte:head>
 
 <ToastContainer />

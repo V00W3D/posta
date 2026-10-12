@@ -250,7 +250,7 @@
 									{/if}
 								{/snippet}
 								{#snippet counters()}
-									<p class="mt-2 flex items-center justify-center gap-1 text-body sm:justify-start" role="g" aria-label="Contadores">
+									<p class="mt-2 flex items-center justify-center gap-1 text-body sm:justify-start" role="group" aria-label="Contadores">
 										{#if detail.members().length > 0}
 											<strong>{detail.members().filter((m) => m.estado === 'activo').length}</strong> {detail.members().filter((m) => m.estado === 'activo').length === 1 ? 'miembro' : 'miembros'}
 											<span aria-hidden="true">·</span>
