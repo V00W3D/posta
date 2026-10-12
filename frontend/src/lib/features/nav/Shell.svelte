@@ -125,8 +125,8 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 	const salir = async () => {
 		menuAbierto = false;
 		try {
-			const { http } = await import('$lib/core/http');
-			await http.post('/logout', {});
+			const { authApi } = await import('$lib/features/auth');
+			await authApi.logout();
 		} catch {
 			// Idempotente: aunque falle la red se sale igual en el cliente.
 		}
@@ -137,8 +137,8 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 	const switchAccount = async () => {
 		menuAbierto = false;
 		try {
-			const { http } = await import('$lib/core/http');
-			await http.post('/logout', {});
+			const { authApi } = await import('$lib/features/auth');
+			await authApi.logout();
 		} catch {
 			// Idempotente: aunque falle la red se sale igual en el cliente.
 		}

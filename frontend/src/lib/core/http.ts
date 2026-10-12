@@ -10,7 +10,7 @@
  *              HttpOnly: siempre `credentials: 'include'` y jamás
  *              `Authorization: Bearer` ni token en memoria. Sin refresh ni
  *              reintento de 401: ante 401 en acción protegida se limpia y se
- *              va a `/login?redirect=` una sola vez (el 401 de `/auth/me`
+ *              va a `/login?redirect=` una sola vez (el 401 de `/me`
  *              al arrancar NO redirige: es visitante).
  *
  * @example
@@ -22,7 +22,8 @@
 
 import { browser } from '$app/environment';
 import { caida } from '$lib/voz/messages';
-import { session } from '$lib/stores.svelte';
+// NOTA: sin import estático de stores (ciclo http→stores→async→http);
+// la sesión se pide por import dinámico solo al expulsar (401).
 
 /** Error HTTP tipado: mensaje + status (0 = red) + código, campo, sugerencia y request-id del backend. */
 const MARCA_API = 'esApiError';
@@ -85,7 +86,7 @@ export type RequestOptions = RequestInit & {
 
 /** Rutas que nunca expulsan a /login ante 401 (login, registro y /auth/me del arranque). */
 const esRutaPublica = (path: string): boolean => {
-	return path === '/login' || path === '/register' || path === '/auth/me';
+	return path === '/login' || path === '/register' || path === '/me' || path === '/account-recovery' || path.startsWith('/account-recovery/');
 };
 
 const buildUrl = (path: string, query?: RequestOptions['query']): string => {
@@ -160,8 +161,8 @@ const expulsarSesion = (path: string): void => {
 	if (esRutaPublica(path)) return;
 	if (redirigiendoLogin) return;
 	redirigiendoLogin = true;
-	fetch(`${BASE_URL}/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
-	session.logout();
+	fetch(`${BASE_URL}/sesiones/actual`, { method: 'DELETE', credentials: 'include' }).catch(() => {});
+	void import('$lib/stores.svelte').then((m) => m.session.logout());
 	let destino = '/login';
 	try {
 		const actual = window.location.pathname + window.location.search;

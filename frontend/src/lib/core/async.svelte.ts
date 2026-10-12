@@ -14,7 +14,7 @@
  * ```
  */
 
-import { toast } from '$lib/stores.svelte';
+import { toast } from '$lib/core/toast.svelte';
 import { esApiError } from '$lib/core/http';
 
 /** Error normalizado de un recurso: mensaje visible más estado y código. */

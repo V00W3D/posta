@@ -10,8 +10,9 @@ import { blockId, parseRichText } from '$lib/domain/post';
 import type { Post, PostItem, PostMessage } from '$lib/domain/post';
 import { subirMedio } from '$lib/features/media';
 import { seenApi } from '$lib/features/posts/api';
-import { session } from '$lib/stores.svelte';
-import { toast } from '$lib/stores.svelte';
+import { toast } from '$lib/core/toast.svelte';
+// NOTA: sin import estático de stores (ciclo logic→stores→api→logic);
+// la sesión se pide por import dinámico dentro de `fire` (ya async).
 import { messageApi, postsApi } from './api';
 
 // ── idempotencia.ts:  Idempotencia del alta — clave por intento de formulario. ──
@@ -1312,13 +1313,14 @@ export const watchSeen = (element: Element, postId: string): (() => void) => {
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	let done = false;
 	let intentos = 0;
-	const fire = (): void => {
+	const fire = async (): Promise<void> => {
 		if (done) return;
-		// La sesión hidrata async (/auth/me): hasta `listo` no se sabe si hay
+		const { session } = await import('$lib/stores.svelte');
+		// La sesión hidrata async (/me): hasta `listo` no se sabe si hay
 		// sesión; reintenta en vez de descartar. Tope ~55s.
 		if (!session.isReady()) {
 			intentos += 1;
-			if (intentos <= 55) timer = setTimeout(fire, 1000);
+			if (intentos <= 55) timer = setTimeout(() => void fire(), 1000);
 			else done = true;
 			return;
 		}
@@ -1335,7 +1337,7 @@ export const watchSeen = (element: Element, postId: string): (() => void) => {
 		if (visible && !timer && !done) {
 			timer = setTimeout(() => {
 				timer = null;
-				fire();
+				void fire();
 			}, SEEN_DWELL_MS);
 		} else if (!visible && timer) {
 			clearTimeout(timer);
