@@ -324,6 +324,7 @@ const entrarCap = async (identifier: string, password: string): Promise<string> 
 const cmdCapturas = async (): Promise<void> => {
 const sid = await entrarCap('jefe_test', 'Jefe1234');
 const sidAdmin = await entrarCap('admin', 'Admin1234!');
+const sidVecina = await entrarCap('demo_vecina', 'Vecina1234!');
 const yo = (await fetch(`${BE_CAP}/me`, { headers: { cookie: `posta_sid=${sid}` } }).then((r) => r.json())) as {
 	username: string;
 };
@@ -391,18 +392,44 @@ await conPagina(9348, async ({ send, expr }) => {
 	await ir(`${FE_CAP}/ajustes`);
 	await foto('manual-ajustes');
 
-	// Avisos, solicitudes y guardados.
+	// Avisos, solicitudes y guardados (vecina: privada, con solicitud y aviso reales).
+	await send('Network.setCookie', { name: 'posta_sid', value: sidVecina, domain: '127.0.0.1' });
 	await ir(`${FE_CAP}/notificaciones`);
 	await foto('manual-notificaciones');
 	await ir(`${FE_CAP}/solicitudes`);
 	await foto('manual-solicitudes');
+	await send('Network.setCookie', { name: 'posta_sid', value: sid, domain: '127.0.0.1' });
 	await ir(`${FE_CAP}/guardados`);
 	await foto('manual-guardados');
 
-	// Administración.
+	// Buscar, publicar en página, perfil ajeno y grupo.
+	await ir(`${FE_CAP}/feed?q=monitor`);
+	await foto('manual-buscar');
+	await ir(`${FE_CAP}/postas/nueva`);
+	await foto('manual-post-nueva');
+	await ir(`${FE_CAP}/user/demo_vecina`);
+	await foto('manual-perfil-ajeno');
+	await ir(`${FE_CAP}/grupos/nuevo`);
+	await foto('manual-grupo-nuevo');
+	await ir(`${FE_CAP}/grupo/club-lectura`);
+	await foto('manual-grupo-detalle');
+
+	// Ajustes por sección y sesiones.
+	await ir(`${FE_CAP}/ajustes/seguridad`);
+	await foto('manual-seguridad');
+	await ir(`${FE_CAP}/ajustes/datos`);
+	await foto('manual-datos');
+	await ir(`${FE_CAP}/sesiones`);
+	await foto('manual-sesiones');
+
+	// Administración por pestaña.
 	await send('Network.setCookie', { name: 'posta_sid', value: sidAdmin, domain: '127.0.0.1' });
 	await ir(`${FE_CAP}/admin`);
 	await foto('manual-admin');
+	await ir(`${FE_CAP}/admin?tab=reportes`);
+	await foto('manual-admin-reportes');
+	await ir(`${FE_CAP}/admin?tab=auditoria`);
+	await foto('manual-admin-auditoria');
 });
 };
 
@@ -472,6 +499,7 @@ const LIMPIAR_ANO = `( ) => {
 const cmdAnotar = async (): Promise<void> => {
 const sid = await entrarAno('jefe_test', 'Jefe1234');
 const sidAdmin = await entrarAno('admin', 'Admin1234!');
+const sidVecina = await entrarAno('demo_vecina', 'Vecina1234!');
 const yo = (await fetch(`${BE_ANO}/me`, { headers: { cookie: `posta_sid=${sid}` } }).then((r) => r.json())) as {
 	username: string;
 };
@@ -570,24 +598,66 @@ await conPagina(9349, async ({ send, expr }) => {
 	]);
 	await foto('manual-paso-perfil');
 
-	// 8. Avisos, solicitudes y guardados.
+	// 8. Avisos y solicitudes con contenido (vecina privada).
+	await send('Network.setCookie', { name: 'posta_sid', value: sidVecina, domain: '127.0.0.1' });
 	await ir(`${FE_ANO}/notificaciones`);
 	await marcar([
-		['texto:Avisos', 1]
+		['texto:jefe_test', 1]
 	]);
 	await foto('manual-paso-notificaciones');
 	await ir(`${FE_ANO}/solicitudes`);
 	await marcar([
-		['texto:SOLICITUDES', 1]
+		['texto:jefe_test', 1],
+		['texto:Aceptar', 2]
 	]);
 	await foto('manual-paso-solicitudes');
+	await send('Network.setCookie', { name: 'posta_sid', value: sid, domain: '127.0.0.1' });
 	await ir(`${FE_ANO}/guardados`);
 	await marcar([
 		['texto:GUARDADOS', 1]
 	]);
 	await foto('manual-paso-guardados');
 
-	// 9. Admin.
+	// 9. Buscar, perfil ajeno y grupo.
+	await ir(`${FE_ANO}/feed?q=monitor`);
+	await marcar([
+		['input[type="search"], input[placeholder]', 1],
+		['texto:FILTROS', 2]
+	]);
+	await foto('manual-paso-buscar');
+	await ir(`${FE_ANO}/user/demo_vecina`);
+	await marcar([
+		['texto:Solicitado', 1],
+		['texto:Mensaje', 2]
+	]);
+	await foto('manual-paso-perfil-ajeno');
+	await ir(`${FE_ANO}/grupo/club-lectura`);
+	await marcar([
+		['texto:Publicar como grupo', 1],
+		['texto:Miembros', 2]
+	]);
+	await foto('manual-paso-grupo-detalle');
+
+	// 10. Seguridad, datos y sesiones.
+	await ir(`${FE_ANO}/ajustes/seguridad`);
+	await marcar([
+		['texto:CONTRASEÑA', 1],
+		['texto:SEGUNDO FACTOR', 2]
+	]);
+	await foto('manual-paso-seguridad');
+	await ir(`${FE_ANO}/ajustes/datos`);
+	await marcar([
+		['texto:Pedir mis datos', 1]
+	]);
+	await foto('manual-paso-datos');
+	await ir(`${FE_ANO}/sesiones`);
+	await marcar([
+		['texto:Esta sesión', 1],
+		['texto:Cerrar las demás', 2]
+	]);
+	await foto('manual-paso-sesiones');
+
+	// 11. Admin.
 	await send('Network.setCookie', { name: 'posta_sid', value: sidAdmin, domain: '127.0.0.1' });
 	await ir(`${FE_ANO}/admin`);
 	await marcar([
@@ -596,6 +666,12 @@ await conPagina(9349, async ({ send, expr }) => {
 		['texto:Auditoría', 3]
 	]);
 	await foto('manual-paso-admin');
+	await ir(`${FE_ANO}/admin?tab=reportes`);
+	await marcar([
+		['texto:Reportes', 1],
+		['texto:spam', 2]
+	]);
+	await foto('manual-paso-admin-reportes');
 });
 };
 

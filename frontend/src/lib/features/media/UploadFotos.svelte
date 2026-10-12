@@ -13,7 +13,7 @@
 	 * URLs externas de a una. Tope: 6 fotos por posta.
 	 */
 	import { subirMedio, displayablePhotoUrl } from '$lib/features/media/api';
-	import { toast } from '$lib/stores.svelte';
+	import { toast } from '$lib/core/toast.svelte';
 	import { esApiError } from '$lib/core/http';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';

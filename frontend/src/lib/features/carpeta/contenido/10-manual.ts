@@ -363,7 +363,7 @@ export const SECCION_MANUAL: Seccion = {
 					tipo: 'captura',
 					id: 'fig-paso-guardados',
 					src: '/capturas/manual-paso-guardados.png',
-					leyenda: 'Guardados: solapa en el lateral (1) y estado vacío.',
+					leyenda: 'Guardados: lista privada (1) con la publicación guardada.',
 					fuente: 'Captura anotada 1440 px.'
 				},
 				{
@@ -377,7 +377,235 @@ export const SECCION_MANUAL: Seccion = {
 					tipo: 'lista',
 					items: [
 						'Cualquier publicación se guarda con su estrella y queda en esta lista privada.',
-						'Vacía muestra el estado con acceso directo al feed para empezar a guardar.'
+						'Solo la ve su dueña: sirve de archivo personal antes de compartir o para releer.'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-14 Buscar con palabras y filtros' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-buscar',
+					src: '/capturas/manual-buscar.png',
+					leyenda: 'Búsqueda «monitor»: resultado con etiquetas y panel de filtros.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-buscar',
+					src: '/capturas/manual-paso-buscar.png',
+					leyenda: 'Buscar: caja superior (1) y panel FILTROS (2).',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Escribir en la caja superior o abrir /feed?q=palabra',
+						'2. Afinar con FILTROS: palabras, persona, grupo, fechas o solo con fotos',
+						'3. Tocar Aplicar; Quitar filtros vuelve al feed completo'
+					]
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'La búsqueda cubre publicaciones, personas y grupos desde la misma caja.',
+						'Las tarjetas del resultado traen sus etiquetas automáticas: sirven de atajo para buscar por tema.'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-15 Publicar en página propia' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-post-nueva',
+					src: '/capturas/manual-post-nueva.png',
+					leyenda: 'Página /postas/nueva: audiencia, canal y editor con formato.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Abrir /postas/nueva o el botón Publicar del encabezado',
+						'2. Elegir quién la ve: Pública, Seguidores, Amigos, Mejores, Pareja o Grupo',
+						'3. Elegir canal (Mercado, Eventos, Ayuda, Alertas) y escribir con formato, fotos o audio',
+						'4. Tocar Publicar; el borrador se conserva si se sale a mitad de camino'
+					]
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'A diferencia del editor rápido del feed, esta página da lugar al texto largo con títulos y listas.',
+						'En Mercado conviene foto y precio en el texto: la tarjeta genera etiquetas sola.'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-16 Visitar un perfil y seguir' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-perfil-ajeno',
+					src: '/capturas/manual-perfil-ajeno.png',
+					leyenda: 'Perfil ajeno privado: solicitud pendiente y publicaciones ocultas.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-perfil-ajeno',
+					src: '/capturas/manual-paso-perfil-ajeno.png',
+					leyenda: 'Perfil ajeno: estado Solicitado (1) y botón Mensaje (2).',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Abrir /user/nombre desde la búsqueda o tocando un autor',
+						'2. Tocar Seguir; si la cuenta es privada queda Solicitado hasta que acepte',
+						'3. Mensaje abre una conversación directa sin necesidad de seguir'
+					]
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'Las cuentas privadas no muestran publicaciones ni seguidos a quien no aceptaron.',
+						'Quien recibe la solicitud la acepta o rechaza desde Avisos o Solicitudes (MU-11 y MU-12).'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-17 Crear un grupo' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-grupo-nuevo',
+					src: '/capturas/manual-grupo-nuevo.png',
+					leyenda: 'Formulario de grupo: nombre, @slug, descripción, foto y tipo.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Abrir /grupos/nuevo desde la sección Grupos',
+						'2. Poner nombre y @slug único (minúsculas, sin espacios)',
+						'3. Elegir tipo: Público se ve y se pide unirse; Cerrado u Oculto restringen',
+						'4. Crear: quien crea queda administradora del grupo'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-18 Moverse dentro del grupo' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-grupo-detalle',
+					src: '/capturas/manual-grupo-detalle.png',
+					leyenda: 'Grupo Club de lectura: solapas, miembros y publicar como grupo.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-grupo-detalle',
+					src: '/capturas/manual-paso-grupo-detalle.png',
+					leyenda: 'Grupo: publicar como grupo (1) y lista de miembros (2).',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Publicar como grupo firma la tarjeta con el grupo en vez del usuario',
+						'2. Miembros muestra quién está y con qué rol; la admin invita y modera',
+						'3. Acerca de reúne reglas y descripción para visitas nuevas'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-19 Seguridad, sesiones y datos' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-seguridad',
+					src: '/capturas/manual-seguridad.png',
+					leyenda: 'Seguridad: contraseña, email, teléfono, sesiones y segundo factor.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-seguridad',
+					src: '/capturas/manual-paso-seguridad.png',
+					leyenda: 'Seguridad: contraseña (1) y segundo factor (2).',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. La contraseña se cambia desde Mi cuenta; al cambiarla se cierran las demás sesiones',
+						'2. El segundo factor pide un código de 6 dígitos de la app autenticadora en cada ingreso',
+						'3. Cada email o teléfono nuevo se verifica con código antes de quedar activo'
+					]
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-manual-sesiones',
+					src: '/capturas/manual-sesiones.png',
+					leyenda: 'Sesiones abiertas: este dispositivo y botón para cerrar cada una.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-sesiones',
+					src: '/capturas/manual-paso-sesiones.png',
+					leyenda: 'Sesiones: la actual marcada (1) y Cerrar las demás (2).',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Revisar /sesiones si llega un aviso de ingreso desconocido',
+						'2. Cerrar una por una o todas juntas con Cerrar las demás',
+						'3. La lista muestra dispositivo y último uso de cada sesión'
+					]
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-manual-datos',
+					src: '/capturas/manual-datos.png',
+					leyenda: 'Mis datos: descarga de la copia y dar de baja la cuenta.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-datos',
+					src: '/capturas/manual-paso-datos.png',
+					leyenda: 'Datos: pedir la copia con la contraseña actual (1).',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Pedir la copia con la contraseña: baja perfil, publicaciones, mensajes y guardados',
+						'2. El enlace dura 24 horas y solo sirve para esa cuenta; una copia por día',
+						'3. Dar de baja elimina la cuenta en 30 días; volver a entrar en ese plazo la restaura'
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'MU-20 Administración: reportes y auditoría' },
+				{
+					tipo: 'captura',
+					id: 'fig-manual-admin-reportes',
+					src: '/capturas/manual-admin-reportes.png',
+					leyenda: 'Reportes: denuncia por spam pendiente con vista previa.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-paso-admin-reportes',
+					src: '/capturas/manual-paso-admin-reportes.png',
+					leyenda: 'Reportes: solapa con contador (1) y motivo (2).',
+					fuente: 'Captura anotada 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Cada denuncia agrupa objeto, vista previa, motivo frecuente y cantidad',
+						'2. Al abrirla se resuelve: se descarta, se borra el contenido o se sanciona al autor',
+						'3. Todo veredicto queda firmado en auditoría con administradora y fecha'
+					]
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-manual-admin-auditoria',
+					src: '/capturas/manual-admin-auditoria.png',
+					leyenda: 'Auditoría: evento de moderación con actor, acción, IP y fecha.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'1. Filtrar por acción, administradora y rango de fechas',
+						'2. Nada se borra: la auditoría es solo lectura y prueba cada decisión del equipo'
 					]
 				},
 			]
