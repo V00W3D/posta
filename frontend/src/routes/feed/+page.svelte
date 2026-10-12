@@ -68,7 +68,7 @@ import { shortTitle } from '$lib/contracts/doc';
 		// Propósito: recarga solo cuando cambian los filtros reales;
 		// ?post= (expandir/colapsar inline, POST-10) no recarga la lista
 		// ni toca el scroll (antes recargaba por identidad nueva del objeto).
-		const key = `${fq.canal}|${fq.q}|${fq.origen}|${fq.author}|${fq.group}|${fq.since}|${fq.until}|${fq.withPhoto}|${fq.precioMin}|${fq.precioMax}|${fq.operacion}|${fq.lugar}`;
+		const key = `${fq.canal}|${fq.q}|${fq.origen}|${fq.author}|${fq.group}|${fq.since}|${fq.until}|${fq.con.join(',')}|${fq.precioMin}|${fq.precioMax}|${fq.operacion}|${fq.lugar}`;
 		if (key === filterKey) return;
 		filterKey = key;
 		void cargarFeed(true);

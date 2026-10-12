@@ -15,7 +15,8 @@
 export const POST_LIMITS = {
 	title: { min: 3, max: 120 },
 	cuerpo: { max: 2000 },
-	fotos: { max: 6 }
+	fotos: { max: 6 },
+	ocultos: { max: 50 }
 } as const;
 
 /** Límite de etiquetas por publicación (TAG-01: IA sugiere, sin repetir). */

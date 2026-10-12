@@ -42,6 +42,7 @@ export type Settings = {
 	mostrar_reputacion: boolean;
 	mostrar_memoria: boolean;
 	visibilidad_default: DefaultVisibility;
+	excluidos_default: string[];
 	avisos: Record<NoticeKey, boolean>;
 };
 
@@ -56,6 +57,7 @@ export const SETTINGS_DEFAULT: Settings = {
 	mostrar_reputacion: true,
 	mostrar_memoria: false,
 	visibilidad_default: 'publica',
+	excluidos_default: [],
 	avisos: {
 		seguidor_nuevo: true,
 		solicitud_seguimiento: true,

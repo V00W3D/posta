@@ -246,12 +246,16 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 								<span class="cc-etiqueta">{r.label}</span> <span class="cc-valor">{r.value}</span>
 							</p>
 						{/each}
-						{#if post.tag}
-							<span class="cc-chip">{post.tag}</span>
+						{#if post.tag || (post.etiquetas ?? []).length > 0}
+							<div class="cc-tags" role="list" aria-label="Etiquetas">
+								{#if post.tag}
+									<span class="cc-chip" role="listitem">{post.tag}</span>
+								{/if}
+								{#each post.etiquetas ?? [] as e}
+									<span class="cc-chip" role="listitem">{e}</span>
+								{/each}
+							</div>
 						{/if}
-						{#each post.etiquetas ?? [] as e}
-							<span class="cc-chip">{e}</span>
-						{/each}
 					{/if}
 				</div>
 				{#if showKeyDetail}
@@ -441,9 +445,20 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 	}
 	.cc-chip {
 		display: inline-block;
+		flex: 0 0 auto;
 		border: 1px solid currentColor;
 		padding: 0.05rem 0.5rem;
 		font-size: var(--font-caption);
+		white-space: nowrap;
+	}
+	/* Tira horizontal de etiquetas: orden de relevancia, scroll si no caben. */
+	.cc-tags {
+		display: flex;
+		gap: 0.35rem;
+		margin-top: 0.35rem;
+		max-width: 100%;
+		overflow-x: auto;
+		padding-bottom: 0.15rem;
 	}
 	.cd-key {
 		font-weight: 800;

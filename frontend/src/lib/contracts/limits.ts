@@ -8,7 +8,8 @@ import type {} from 'valibot';
 export const POST_LIMITS = {
 	title: { min: 3, max: 120 },
 	cuerpo: { max: 2000 },
-	fotos: { max: 6 }
+	fotos: { max: 6 },
+	ocultos: { max: 50 }
 } as const;
 
 /** Límites del chat (backend: valibot; encuentro 1–200 cada campo). */

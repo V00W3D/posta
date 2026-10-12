@@ -23,6 +23,7 @@
 		mostrar_foto: boolean;
 		mostrar_bio: boolean;
 		visibilidad_default: DefaultVisibility;
+		excluidos_default: string[];
 		avisos: Record<string, boolean>;
 	};
 
@@ -33,10 +34,12 @@
 	let loading = $state(true);
 	let savingKey = $state<string | null>(null);
 	let error = $state<string | null>(null);
+	let exceptText = $state('');
 
 	onMount(async () => {
 		try {
 			ajustes = await http.get<Ajustes>(Rutas.ReadSettings.path());
+			exceptText = (ajustes.excluidos_default ?? []).join(', ');
 		} catch {
 			error = 'No se pudieron cargar tus ajustes. Reintentá.';
 		} finally {
@@ -70,6 +73,13 @@
 	const onSelectField = (e: Event, key: SelectField) => {
 		const value = (e.currentTarget as HTMLSelectElement).value;
 		void persist({ [key]: value } as Partial<Ajustes>);
+	}
+
+	// Propósito: guarda el excepto fijo (usuarios o grupos, separados por coma).
+	const saveExcept = () => {
+		const picked = [...new Set(exceptText.split(/[,\n]/).map((u) => u.trim().replace(/^@+/, '').toLowerCase()).filter(Boolean))].slice(0, 50);
+		exceptText = picked.join(', ');
+		void persist({ excluidos_default: picked } as Partial<Ajustes>);
 	}
 </script>
 
@@ -148,6 +158,16 @@
 							<option value="publica">Pública</option>
 							<option value="seguidores">Amigos</option>
 						</select>
+					</li>
+					<li class="flex flex-col gap-2 px-3 py-2">
+						<div>
+							<p class="font-bold">Excluir siempre de mis publicaciones a:</p>
+							<p class="text-caption text-ink-600">Usuarios o grupos, separados por coma. Se suma al excepto de cada posta.</p>
+						</div>
+						<div class="flex gap-2">
+							<input type="text" bind:value={exceptText} placeholder="usuario, grupo" autocomplete="off" disabled={busy} aria-label="Excluir siempre de mis publicaciones a" class="min-h-[44px] min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 text-body text-ink-900 placeholder:text-ink-500" />
+							<button type="button" onclick={saveExcept} disabled={busy} class="min-h-[44px] shrink-0 border border-ink-900 bg-paper-raised px-3 font-bold text-ink-900">Guardar</button>
+						</div>
 					</li>
 				</ul>
 			</div>

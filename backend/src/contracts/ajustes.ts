@@ -40,6 +40,7 @@ export type Settings = {
 	mostrar_reputacion: boolean;
 	mostrar_memoria: boolean;
 	visibilidad_default: DefaultVisibility;
+	excluidos_default: string[];
 	avisos: Record<NoticeKey, boolean>;
 };
 
@@ -54,6 +55,7 @@ export const SETTINGS_DEFAULT: Settings = {
 	mostrar_reputacion: true,
 	mostrar_memoria: false,
 	visibilidad_default: 'publica',
+	excluidos_default: [],
 	avisos: {
 		seguidor_nuevo: true,
 		solicitud_seguimiento: true,
@@ -78,6 +80,7 @@ const CLAVES_TOP = new Set([
 	'mostrar_reputacion',
 	'mostrar_memoria',
 	'visibilidad_default',
+	'excluidos_default',
 	'avisos'
 ]);
 
@@ -114,6 +117,13 @@ export const checkSettingsPatch = (raw: unknown): Partial<Settings> => {
 		if (!(DEFAULT_VISIBILITY as readonly string[]).includes(String(r.visibilidad_default)))
 			throw fieldError('visibilidad_default', 'vale publica, seguidores, cercanos o solo_yo');
 		out.visibilidad_default = r.visibilidad_default as DefaultVisibility;
+	}
+	if (r.excluidos_default !== undefined) {
+		if (!Array.isArray(r.excluidos_default)) throw fieldError('excluidos_default', 'lista de usuarios o grupos');
+		const items = [...new Set(r.excluidos_default.map((u) => String(u).trim().toLowerCase().replace(/^@+/, '')).filter(Boolean))];
+		if (items.length > 50) throw fieldError('excluidos_default', 'como máximo 50');
+		if (items.some((u) => u.length > 60)) throw fieldError('excluidos_default', 'nombres de hasta 60 caracteres');
+		out.excluidos_default = items;
 	}
 	if (r.avisos !== undefined) {
 		if (!r.avisos || typeof r.avisos !== 'object' || Array.isArray(r.avisos))

@@ -83,6 +83,10 @@
 	let { onCreated, onCancel, mode = 'crear', initial = null, onEdited, onChange, onInvalid, borradorKey = null, onModified, onSaved, grupoInicial = null }: Props = $props();
 
 	let visibilidad: VisibilidadPosta = $state('publica');
+	/** Base cuando el modo es personalizado (el botón chico elige esta). */
+	let base: VisibilidadPosta = $state('amigos');
+	/** Desplegable de canales abierto o cerrado. */
+	let showChannels = $state(false);
 	let body = $state('');
 	let excluidos: string[] = $state([]);
 	let groupSlug = $state('');
@@ -107,12 +111,12 @@
 	let canal: string = $state(mode === 'editar' && initial ? initial.canal : 'global');
 	const esVentaAhora = (): boolean => esVenta(canal);
 	/** Canales elegibles al publicar (sistema lo usa solo la red). */
-	const CANALES_ELEGIBLES = [
-		{ id: 'global', label: 'Global' },
-		{ id: 'mercado', label: 'Mercado' },
-		{ id: 'eventos', label: 'Eventos' },
-		{ id: 'ayuda', label: 'Ayuda' },
-		{ id: 'alertas', label: 'Alertas' }
+	const CANALES_ELEGIBLES: { id: string; label: string; icon: IconName }[] = [
+		{ id: 'global', label: 'Global', icon: 'Earth' },
+		{ id: 'mercado', label: 'Mercado', icon: 'Banknote' },
+		{ id: 'eventos', label: 'Eventos', icon: 'CalendarDays' },
+		{ id: 'ayuda', label: 'Ayuda', icon: 'HandHeart' },
+		{ id: 'alertas', label: 'Alertas', icon: 'Megaphone' }
 	];
 	/** Texto guía por canal: al elegir canal con el editor vacío se
 	 *  precarga para ahorrar tiempo (el usuario lo edita o lo borra). */
@@ -134,6 +138,7 @@
 	let dateText = $state('');
 	const elegirCanal = (id: string): void => {
 		canal = id;
+		showChannels = false;
 		if (esVenta(canal)) showPrice = true;
 		if (mode === 'crear' && body.trim() === '' && STARTER[id]) {
 			body = STARTER[id]!;
@@ -469,29 +474,58 @@
 			});
 	}
 
-	const elegirVisibilidad = (v: VisibilidadPosta) => {
-		visibilidad = v;
-		if (v === 'personalizada') ensureFriends();
-		if (v === 'grupo') ensureGroups();
+	/** Orden del botón único (recorre los 7 niveles). */
+	const VIS_ORDER = VISIBILIDADES.map((o) => o.value);
+	const cycleVisibility = () => {
+		visibilidad = VIS_ORDER[(VIS_ORDER.indexOf(visibilidad) + 1) % VIS_ORDER.length] ?? 'publica';
+		if (visibilidad === 'personalizada') ensureFriends();
+		if (visibilidad === 'grupo') ensureGroups();
 	}
 
-	const alternarExcluido = (username: string) => {
-		if (excluidos.includes(username)) excluidos = excluidos.filter((u) => u !== username);
-		else if (excluidos.length < 50) excluidos = [...excluidos, username];
+	/** Bases elegibles en modo personalizado (todo menos grupo y personalizada). */
+	const VIS_BASE_OPTIONS = VISIBILIDADES.filter((o) => o.value !== 'grupo' && o.value !== 'personalizada');
+	const cycleBase = () => {
+		const ids = VIS_BASE_OPTIONS.map((o) => o.value);
+		base = ids[(ids.indexOf(base) + 1) % ids.length] ?? 'amigos';
 	}
 
-	const visibilidadActual = (): { label: string; icon: string } =>
-		VISIBILIDADES.find((o) => o.value === visibilidad) ?? {
-			...VISIBILIDADES[0],
-			label: labelVisibility(visibilidad)
-		};
+	const baseInfo = (): { label: string; icon: IconName } => {
+		const o = VISIBILIDADES.find((x) => x.value === base);
+		return { label: o?.label ?? labelVisibility(base), icon: (o?.icon ?? 'Users') as IconName };
+	}
+
+	const channelInfo = () => CANALES_ELEGIBLES.find((c) => c.id === canal) ?? CANALES_ELEGIBLES[0];
+
+	/** Visibilidad que se envía (en personalizada se manda la base + ocultos). */
+	const resolvedVisibility = (): VisibilidadPosta => (visibilidad === 'personalizada' ? base : visibilidad);
+
+	/** Texto libre del excepto (usernames o grupos, separados por coma). */
+	const applyExcept = (input: string) => {
+		excluidos = [
+			...new Set(
+				input
+					.split(/[,\n]/)
+					.map((u) => u.trim().replace(/^@+/, '').toLowerCase())
+					.filter(Boolean)
+			)
+		].slice(0, 50);
+	}
+
+	const visibilidadActual = (): { label: string; icon: IconName } => {
+		const o = VISIBILIDADES.find((x) => x.value === visibilidad);
+		return { label: o?.label ?? labelVisibility(visibilidad), icon: (o?.icon ?? 'Earth') as IconName };
+	};
 
 	// Propósito: foto única del borrador (guardado manual y autosave usan la misma).
+	const visInfo = $derived(visibilidadActual());
+	const chanInfo = $derived(channelInfo());
+	const baseVisInfo = $derived(baseInfo());
 	const buildDraft = () => ({
 		canal,
 		body,
 		fotos: imageUrls(collectWidgetBlocks()),
 		visibilidad,
+		base,
 		groupSlug,
 		ocultos: excluidos,
 		extra: collectWidgetBlocks() as BorradorPosta['extra']
@@ -519,6 +553,7 @@
 					...((b.extra ?? []) as DocBlock[])
 				];
 				if (esVisibilidad(b.visibilidad)) visibilidad = b.visibilidad;
+				if (b.base && esVisibilidad(b.base) && b.base !== 'grupo' && b.base !== 'personalizada') base = b.base;
 				groupSlug = b.groupSlug;
 				excluidos = [...b.ocultos];
 			}
@@ -534,9 +569,15 @@
 		window.addEventListener('posta-guardar-borrador', guardarYa);
 		if (mode === 'crear' && !grupoInicial) {
 			http
-				.get<{ visibilidad_default?: unknown }>(Rutas.ReadSettings.path())
+				.get<{ visibilidad_default?: unknown; excluidos_default?: unknown }>(Rutas.ReadSettings.path())
 				.then((a) => {
 					if (visibilidad === 'publica') visibilidad = defaultVisibilidad(a);
+					if (excluidos.length === 0 && Array.isArray(a.excluidos_default)) {
+						excluidos = a.excluidos_default
+							.map((u) => String(u).trim().replace(/^@+/, '').toLowerCase())
+							.filter(Boolean)
+							.slice(0, 50);
+					}
 				})
 				.catch(() => {});
 		}
@@ -689,8 +730,8 @@
 			etiqueta: '',
 			regla,
 			grupo_slug: visibilidad === 'grupo' ? groupSlug.trim() : '',
-			ocultos: visibilidad === 'personalizada' ? excluidos : [],
-			visibilidad,
+			ocultos: excluidos,
+			visibilidad: resolvedVisibility(),
 			flexPrecio,
 			extras: {
 				precio: precio.trim(),
@@ -714,7 +755,7 @@
 			falla(faltaVenta);
 			return;
 		}
-		const faltaVisibilidad = validarVisibilidad(visibilidad, groupSlug, excluidos.length);
+		const faltaVisibilidad = validarVisibilidad(resolvedVisibility(), groupSlug, excluidos.length);
 		if (faltaVisibilidad) {
 			falla(faltaVisibilidad);
 			return;
@@ -724,28 +765,90 @@
 </script>
 
 <form id="posta-form" onsubmit={publish} class="space-y-5">
-	<!-- 1 · Quién la ve: grilla de 7 niveles con icono y color -->
+	<!-- 1 · Quién la ve + canal: un botón cada uno, lado a lado -->
 	<fieldset>
-		<legend class="type-kicker mb-2">Quién la ve</legend>
-		<div class="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Quién la ve">
-			{#each VISIBILIDADES as o (o.value)}
-				<button
-					type="button"
-					role="radio"
-					aria-checked={visibilidad === o.value}
-					title={o.label}
-					onclick={() => elegirVisibilidad(o.value)}
-					class="flex flex-col items-center gap-1 border px-1 py-2 transition-all active:scale-95 {visibilidad === o.value ? 'border-ink-900 bg-paper-raised' : 'border-ink-200 bg-paper'}"
+		<legend class="type-kicker mb-2">Quién la ve y dónde</legend>
+		<div class="flex gap-2">
+			<button
+				type="button"
+				title="Tocar para cambiar quién la ve"
+				onclick={cycleVisibility}
+				aria-label="Quién la ve: {visInfo.label}. Tocar para cambiar"
+				class="flex min-h-[44px] flex-1 items-center gap-2 border border-ink-900 bg-paper-raised px-3 transition-all active:scale-95"
+			>
+				<Icon name={visInfo.icon} tamano={20} decorativo />
+				<span class="text-body font-bold text-ink-900">{visInfo.label}</span>
+			</button>
+			<div class="relative flex-1">
+					<button
+						type="button"
+						onclick={() => (showChannels = !showChannels)}
+						aria-expanded={showChannels}
+						aria-label="Canal: {chanInfo.label}. Tocar para cambiar"
+					class="flex min-h-[44px] w-full items-center gap-2 border border-ink-300 bg-paper px-3 transition-all active:scale-95"
 				>
-					<span
-						class="flex h-10 w-10 items-center justify-center"
-						style="background: {visibilidad === o.value ? o.color : o.soft}; color: {visibilidad === o.value ? 'var(--color-paper)' : o.color};"
-					>
-						<Icon name={o.icon} tamano={20} decorativo />
-					</span>
-					<span class="text-caption {visibilidad === o.value ? 'font-bold text-ink-900' : 'text-ink-600'}">{o.label}</span>
+					<Icon name={chanInfo.icon} tamano={20} decorativo />
+					<span class="text-body font-bold text-ink-900">{chanInfo.label}</span>
+					<span class="ml-auto"><Icon name={showChannels ? 'ChevronUp' : 'ChevronDown'} tamano={20} decorativo /></span>
 				</button>
-			{/each}
+				{#if showChannels}
+					<ul role="menu" aria-label="Canal" style="z-index: var(--z-menu)" class="absolute right-0 mt-1 w-full border border-ink-900 bg-paper shadow-lg">
+						{#each CANALES_ELEGIBLES as c (c.id)}
+							<li>
+								<button
+									type="button"
+									role="menuitemradio"
+									aria-checked={canal === c.id}
+									onclick={() => elegirCanal(c.id)}
+									class="flex min-h-[44px] w-full items-center gap-2 px-3 text-left {canal === c.id ? 'bg-ink-100' : ''}"
+								>
+									<Icon name={c.icon} tamano={20} decorativo />
+									<span class="text-body text-ink-900">{c.label}</span>
+									{#if canal === c.id}
+										<span class="ml-auto"><Icon name="Check" tamano={20} decorativo /></span>
+									{/if}
+								</button>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			</div>
+		</div>
+		{#if visibilidad === 'personalizada'}
+			<button
+				type="button"
+				title="Tocar para cambiar la visibilidad base"
+				onclick={cycleBase}
+				aria-label="La ven: {baseVisInfo.label}. Tocar para cambiar"
+				class="mt-2 flex min-h-[44px] w-full items-center gap-2 border border-ink-300 bg-paper px-3 transition-all active:scale-95"
+			>
+				<Icon name={baseVisInfo.icon} tamano={20} decorativo />
+				<span class="text-body text-ink-900">La ven: <strong>{baseVisInfo.label}</strong></span>
+			</button>
+		{/if}
+		<div class="mt-2">
+			<label for="posta-excepto" class="text-body text-ink-600">Excepto:</label>
+			<input
+				id="posta-excepto"
+				type="text"
+				value={excluidos.join(', ')}
+				oninput={(e) => applyExcept(e.currentTarget.value)}
+				onfocus={() => {
+					ensureFriends();
+					ensureGroups();
+				}}
+				placeholder="usuarios o grupos, separados por coma"
+				list="posta-excepto-sugeridos"
+				autocomplete="off"
+				class="mt-1 min-h-[44px] w-full border border-ink-300 bg-paper px-3 text-body text-ink-900 placeholder:text-ink-500 focus:border-brand focus:outline-none"
+			/>
+			<datalist id="posta-excepto-sugeridos">
+				{#each friends as a (a.username)}<option value={a.username}></option>{/each}
+				{#each groups as g (g.slug)}<option value={g.slug}></option>{/each}
+			</datalist>
+			{#if excluidos.length > 0}
+				<p class="mt-1 text-body font-semibold text-ink-900">{excluidos.length} no la {excluidos.length === 1 ? 've' : 'ven'}</p>
+			{/if}
 		</div>
 		{#if visibilidad === 'grupo'}
 			<div class="mt-2 border border-ink-300" role="radiogroup" aria-label="A qué grupo">
@@ -776,67 +879,6 @@
 				{/if}
 			</div>
 		{/if}
-		{#if visibilidad === 'personalizada'}
-			<div class="mt-2 border border-ink-300 px-3 py-2">
-				<p class="text-body text-ink-600">Tus friends la ven, menos quienes marques.</p>
-				{#if loadingFriends}
-					<p class="mt-2 text-body text-ink-600">Buscando…</p>
-				{:else if friends.length === 0}
-					<p class="mt-2 text-body text-ink-600">Todavía no seguís a nadie.</p>
-				{:else}
-					<ul class="mt-2 flex flex-wrap gap-2" aria-label="A quién no se la mostrás">
-						{#each friends as a (a.username)}
-							<li>
-								<button
-									type="button"
-									aria-label={a.username}
-									aria-pressed={excluidos.includes(a.username)}
-									title={excluidos.includes(a.username) ? 'La ve' : 'No la ve'}
-									onclick={() => alternarExcluido(a.username)}
-									class="relative block h-12 w-12 overflow-hidden border-2 {excluidos.includes(a.username) ? 'border-red-600 opacity-60' : 'border-ink-300'}"
-								>
-									{#if a.foto_url}
-										<img src={a.foto_url} alt="" class="h-full w-full object-cover" />
-									{:else}
-										<span class="flex h-full w-full items-center justify-center bg-ink-200">
-											<Icon name="User" tamano={20} decorativo />
-										</span>
-									{/if}
-									{#if excluidos.includes(a.username)}
-										<span class="absolute inset-0 flex items-center justify-center bg-red-600/30">
-											<Icon name="X" tamano={20} decorativo />
-										</span>
-									{/if}
-								</button>
-							</li>
-						{/each}
-					</ul>
-					{#if excluidos.length > 0}
-						<p class="mt-2 text-body font-semibold text-ink-900">{excluidos.length} no la {excluidos.length === 1 ? 've' : 'ven'}</p>
-					{/if}
-				{/if}
-			</div>
-		{/if}
-	</fieldset>
-
-	<!-- 2 · Canal: dónde vive la publicación -->
-	<fieldset>
-		<legend class="type-kicker mb-2">Canal</legend>
-		<div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Canal">
-			{#each CANALES_ELEGIBLES as c (c.id)}
-				<button
-					type="button"
-					role="radio"
-					aria-checked={canal === c.id}
-					onclick={() => elegirCanal(c.id)}
-					class="min-h-[44px] px-4 text-body transition-all active:scale-95 {canal === c.id
-						? 'bg-ink-900 font-bold text-paper'
-						: 'border border-ink-300 bg-paper text-ink-600'}"
-				>
-					{c.label}
-				</button>
-			{/each}
-		</div>
 		{#if canal === 'mercado'}
 			<p class="mt-2 text-body text-ink-600">El mercado pide foto, precio y operación: se valida al publicar.</p>
 		{:else if canal === 'eventos'}

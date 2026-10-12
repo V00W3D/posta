@@ -7,7 +7,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 -->
 <script lang="ts">
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import { OPERACIONES, type FeedQuery } from '$lib/features/posts/logic';
+	import { CONTENT_OPTIONS, OPERACIONES, type FeedQuery } from '$lib/features/posts/logic';
 	import { PAISES, PROVINCIAS_AR } from '$lib/places/zonas';
 
 	type Props = {
@@ -26,7 +26,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 	let draftGroup = $state(query.group);
 	let draftSince = $state(query.since);
 	let draftUntil = $state(query.until);
-	let draftWithPhoto = $state(query.withPhoto);
+	let draftContent: string[] = $state([...query.con]);
 	let draftPriceMin = $state(query.precioMin);
 	let draftPriceMax = $state(query.precioMax);
 	let draftDeal = $state(query.operacion);
@@ -37,7 +37,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 		draftGroup = query.group;
 		draftSince = query.since;
 		draftUntil = query.until;
-		draftWithPhoto = query.withPhoto;
+		draftContent = [...query.con];
 		draftPriceMin = query.precioMin;
 		draftPriceMax = query.precioMax;
 		draftDeal = query.operacion;
@@ -54,7 +54,8 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 			grupo: sinArroba(draftGroup) || undefined,
 			desde: draftSince || undefined,
 			hasta: draftUntil || undefined,
-			foto: draftWithPhoto ? '1' : undefined,
+			foto: undefined,
+			con: draftContent.length > 0 ? draftContent.join(',') : undefined,
 			precio_min: draftPriceMin.trim() || undefined,
 			precio_max: draftPriceMax.trim() || undefined,
 			operacion: draftDeal || undefined,
@@ -231,10 +232,18 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 					class="mt-2 {inputCls}"
 				/>
 			</div>
-			<label class="mt-4 flex min-h-[44px] cursor-pointer items-center gap-3">
-				<input type="checkbox" bind:checked={draftWithPhoto} class="h-5 w-5 accent-[var(--color-brand)]" />
-				<span class="text-body font-semibold text-ink-900">Solo con fotos</span>
-			</label>
+			<fieldset class="mt-4">
+				<legend class={labelCls}>Contenido</legend>
+				<div class="mt-2 flex flex-wrap gap-2">
+					{#each CONTENT_OPTIONS as c (c.id)}
+						{@const on = draftContent.includes(c.id)}
+						<label class="flex min-h-[44px] cursor-pointer items-center gap-2 border-2 px-3 {on ? 'border-brand bg-brand/10 font-semibold' : 'border-ink-300 bg-paper'}">
+							<input type="checkbox" class="h-5 w-5 accent-[var(--color-brand)]" checked={on} onchange={() => (draftContent = on ? draftContent.filter((t) => t !== c.id) : [...draftContent, c.id])} />
+							<span class="text-body text-ink-900">{c.label}</span>
+						</label>
+					{/each}
+				</div>
+			</fieldset>
 		{:else if activeChannel !== 'sistema'}
 			<div class="mt-4">
 				<label for="filtro-autor" class={labelCls}>De la persona</label>
@@ -271,10 +280,18 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 					</label>
 				</div>
 			</fieldset>
-			<label class="mt-4 flex min-h-[44px] cursor-pointer items-center gap-3">
-				<input type="checkbox" bind:checked={draftWithPhoto} class="h-5 w-5 accent-[var(--color-brand)]" />
-				<span class="text-body font-semibold text-ink-900">Solo con fotos</span>
-			</label>
+			<fieldset class="mt-4">
+				<legend class={labelCls}>Contenido</legend>
+				<div class="mt-2 flex flex-wrap gap-2">
+					{#each CONTENT_OPTIONS as c (c.id)}
+						{@const on = draftContent.includes(c.id)}
+						<label class="flex min-h-[44px] cursor-pointer items-center gap-2 border-2 px-3 {on ? 'border-brand bg-brand/10 font-semibold' : 'border-ink-300 bg-paper'}">
+							<input type="checkbox" class="h-5 w-5 accent-[var(--color-brand)]" checked={on} onchange={() => (draftContent = on ? draftContent.filter((t) => t !== c.id) : [...draftContent, c.id])} />
+							<span class="text-body text-ink-900">{c.label}</span>
+						</label>
+					{/each}
+				</div>
+			</fieldset>
 		{/if}
 		<button
 			type="submit"

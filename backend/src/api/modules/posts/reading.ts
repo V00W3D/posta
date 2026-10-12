@@ -27,6 +27,22 @@ const numFiltro = (raw: string | undefined): number | null => {
 	return Number.isFinite(n) && n >= 0 ? n : null;
 };
 
+/** Etiqueta de filtro (?con=) → tipo de bloque del doc. */
+const CONTENT_TYPES: Record<string, string> = {
+	fotos: 'image',
+	videos: 'video',
+	audio: 'audio',
+	encuestas: 'poll'
+};
+
+/** Lista de tipos de bloque pedidos (?con=fotos,videos + legado foto=1). */
+const contentTypes = (q: Record<string, string | undefined>): string[] | null => {
+	const wanted = (q['con'] ?? '').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean);
+	if (q['foto'] != null && !wanted.includes('fotos')) wanted.push('fotos');
+	const types = [...new Set(wanted.map((p) => CONTENT_TYPES[p]).filter(Boolean) as string[])];
+	return types.length > 0 ? types : null;
+};
+
 const RejectedZone = v.optional(
 	v.pipe(v.unknown(), v.check((x) => x === undefined, 'zona: campo desconocido: zona'))
 );
@@ -44,6 +60,7 @@ const BoardQuery = v.object({
 	operacion: v.optional(v.string()),
 	lugar: v.optional(v.string()),
 	foto: v.optional(v.picklist(['1', 'true', 'si', 'sí'])),
+	con: v.optional(v.string()),
 	precio_min: v.optional(v.string()),
 	precio_max: v.optional(v.string()),
 	origen: v.optional(v.picklist(['siguiendo'])),
@@ -350,8 +367,10 @@ export type PostFilters = {
 	hasta?: string | null;
 	atributoKey?: string | null;
 	atributoValor?: string | null;
-	/** Solo posts con al menos una foto en el doc. */
+	/** Solo posts con al menos una foto en el doc (legado: `foto=1`). */
 	withPhoto?: boolean | null;
+	/** Tipos de contenido exigidos (al menos un bloque de cada tipo pedido). */
+	conTipos?: string[] | null;
 	/** Precio mínimo/máximo del ítem `precio` (canal mercado). */
 	precioMin?: number | null;
 	precioMax?: number | null;
@@ -420,6 +439,15 @@ export const searchPosts = async (
 	if (f.withPhoto) {
 		conds.push(
 			sql`EXISTS (SELECT 1 FROM jsonb_array_elements(${posts.doc}) AS b WHERE b->>'type' = 'image')`
+		);
+	}
+	if (f.conTipos && f.conTipos.length > 0) {
+		const tipos = sql.join(
+			f.conTipos.map((t) => sql`${t}`),
+			sql`, `
+		);
+		conds.push(
+			sql`EXISTS (SELECT 1 FROM jsonb_array_elements(${posts.doc}) AS b WHERE b->>'type' IN (${tipos}))`
 		);
 	}
 	if (f.precioMin != null || f.precioMax != null) {
@@ -707,6 +735,7 @@ export const listPosts = defineEndpoint(ListPostsContract, async (ctx, c) => {
 			operacion: q['operacion']?.trim() || null,
 			lugar: q['lugar']?.trim() || null,
 			withPhoto: q['foto'] != null,
+			conTipos: contentTypes(q),
 			precioMin: numFiltro(q['precio_min']),
 			precioMax: numFiltro(q['precio_max']),
 			origen: (q['origen'] as 'siguiendo' | undefined) ?? null

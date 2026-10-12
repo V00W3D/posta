@@ -305,6 +305,7 @@ export type BorradorPosta = {
 	body: string;
 	fotos: string[];
 	visibilidad: string;
+	base?: string;
 	groupSlug: string;
 	ocultos: string[];
 	extra: { id: string; type: string; data: Record<string, unknown> }[];
@@ -1415,6 +1416,23 @@ type Canal = (typeof VALID_CANALES)[number];
 /** Operaciones del canal mercado. */
 export const OPERACIONES = ['compra', 'venta', 'permuta', 'servicio', 'trabajo'] as const;
 
+/** Contenidos filtrables (?con=): etiquetas que ve el usuario. */
+export const CONTENT_OPTIONS: ReadonlyArray<{ id: string; label: string }> = [
+	{ id: 'fotos', label: 'Fotos' },
+	{ id: 'videos', label: 'Videos' },
+	{ id: 'audio', label: 'Audio' },
+	{ id: 'encuestas', label: 'Encuestas' }
+];
+
+const CONTENT_IDS = new Set(CONTENT_OPTIONS.map((c) => c.id));
+
+/** Lee ?con=fotos,videos (+ legado foto=1) como lista válida. */
+export const parseContentFilter = (params: URLSearchParams): string[] => {
+	const out = (params.get('con') ?? '').split(',').map((t) => t.trim().toLowerCase()).filter((t) => CONTENT_IDS.has(t));
+	if (['1', 'true', 'si', 'sí'].includes((params.get('foto') ?? '').toLowerCase()) && !out.includes('fotos')) out.push('fotos');
+	return [...new Set(out)];
+};
+
 /** Query del feed UI-07. `canal` y `origen` viven en las tabs; el resto en el panel. */
 export type FeedQuery = {
 	canal: Canal | null;
@@ -1424,14 +1442,14 @@ export type FeedQuery = {
 	group: string;
 	since: string;
 	until: string;
-	withPhoto: boolean;
+	con: string[];
 	precioMin: string;
 	precioMax: string;
 	operacion: string;
 	lugar: string;
 };
 
-/** Propósito: leer la URL (?canal=&q=&origen=&autor=&grupo=&desde=&hasta=&foto=&precio_min=&precio_max=&operacion=&lugar=). */
+/** Propósito: leer la URL (?canal=&q=&origen=&autor=&grupo=&desde=&hasta=&con=&foto=&precio_min=&precio_max=&operacion=&lugar=). */
 export const parseFeedQuery = (params: URLSearchParams): FeedQuery => {
 	const raw = params.get('canal')?.trim() ?? '';
 	const canal: Canal | null = (VALID_CANALES as readonly string[]).includes(raw)
@@ -1446,7 +1464,7 @@ export const parseFeedQuery = (params: URLSearchParams): FeedQuery => {
 		group: params.get('grupo')?.trim() ?? '',
 		since: params.get('desde')?.trim() ?? '',
 		until: params.get('hasta')?.trim() ?? '',
-		withPhoto: ['1', 'true', 'si', 'sí'].includes((params.get('foto') ?? '').toLowerCase()),
+		con: parseContentFilter(params),
 		precioMin: params.get('precio_min')?.trim() ?? '',
 		precioMax: params.get('precio_max')?.trim() ?? '',
 		operacion: (OPERACIONES as readonly string[]).includes(rawOp) ? rawOp : '',
@@ -1479,7 +1497,7 @@ export const contarFiltros = (query: FeedQuery): number => {
 		(query.group ? 1 : 0) +
 		(query.since ? 1 : 0) +
 		(query.until ? 1 : 0) +
-		(query.withPhoto ? 1 : 0) +
+		(query.con.length > 0 ? 1 : 0) +
 		(query.precioMin ? 1 : 0) +
 		(query.precioMax ? 1 : 0) +
 		(query.operacion ? 1 : 0) +
@@ -1497,7 +1515,7 @@ export const toApiFilters = (fq: FeedQuery): Record<string, string | boolean> =>
 	if (fq.group) out['grupo'] = fq.group;
 	if (fq.since) out['desde'] = fq.since;
 	if (fq.until) out['hasta'] = fq.until;
-	if (fq.withPhoto) out['foto'] = true;
+	if (fq.con.length > 0) out['con'] = fq.con.join(',');
 	if (fq.precioMin) out['precio_min'] = fq.precioMin;
 	if (fq.precioMax) out['precio_max'] = fq.precioMax;
 	if (fq.operacion) out['operacion'] = fq.operacion;

@@ -9,7 +9,7 @@ import { Doc, audioUrls, extractText, hasContent, imageUrls } from '../../../con
 import { CURRENCIES, CreatePostInput, EditPostInput, OPERACIONES_MERCADO, POST_LIMITS, POST_VISIBILITY_LEVELS, PhotoUrlSchema, priceIssue } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema/auth.ts';
-import { groups } from '../../../schema/groups.ts';
+import { groupMembers, groups } from '../../../schema/groups.ts';
 import { postItems, postOcultos, posts } from '../../../schema/posts.ts';
 import { links, postInteractions } from '../../../schema/social.ts';
 import { siteAdmin } from '../../authz.ts';
@@ -114,8 +114,15 @@ export const createPostRow = async (
 		if (imageUrls(doc).length === 0)
 			throw new HTTPException(400, { message: 'Datos inválidos: doc: el mercado pide al menos 1 foto', cause: { field: 'doc' } });
 	}
-	// Personalizada: excluidos por username (seguidos del autor, máx 50).
-	const ocultoIds = await resolveOcultos(userId, (raw as unknown as Record<string, unknown>).ocultos);
+	// Excluidos: ajuste excluidos_default + los del post (usernames o grupos propios, máx 50).
+	const asked = (raw as unknown as Record<string, unknown>).ocultos;
+	if (asked !== undefined && asked !== null && !Array.isArray(asked))
+		throw new HTTPException(400, { message: 'Datos inválidos: ocultos: lista de usuarios o grupos', cause: { field: 'ocultos' } });
+	let defaults: string[] = [];
+	try {
+		defaults = (await fetchSettings(userId)).excluidos_default ?? [];
+	} catch { /* sin ajustes = sin excluidos fijos */ }
+	const ocultoIds = await resolveOcultos(userId, [...defaults, ...((asked as unknown[] | undefined) ?? [])]);
 	const ins = await orm().transaction(async (tx) => {
 		const head = await tx
 			.insert(posts)
@@ -742,31 +749,67 @@ export const validateVisibility = (v: unknown): string => {
 	return s;
 }
 
+/** Vínculos que cuentan como relación explícita para excluir (cualquier estado). */
+const LINK_TYPES = ['sigue', 'cercano', 'amistad', 'mejor', 'pareja'] as const;
+
 /**
- * Resuelve excluidos de visibilidad personalizada a ids.
- * @param authorId Autor. @param raw Usernames.
+ * Resuelve excluidos a ids (usernames con vínculo o slugs de grupos propios).
+ * @param authorId Autor. @param raw Usernames y/o slugs de grupo.
  */
 export const resolveOcultos = async (authorId: string, raw: unknown): Promise<string[]> => {
 	if (raw === undefined || raw === null) return [];
-	if (!Array.isArray(raw)) throw new HTTPException(400, { message: 'Datos inválidos: ocultos: lista de usuarios', cause: { field: 'ocultos' } });
-	const names = [...new Set(raw.map((u) => String(u).trim().toLowerCase()).filter(Boolean))];
+	if (!Array.isArray(raw)) throw new HTTPException(400, { message: 'Datos inválidos: ocultos: lista de usuarios o grupos', cause: { field: 'ocultos' } });
+	const names = [...new Set(raw.map((u) => String(u).trim().toLowerCase().replace(/^@+/, '')).filter(Boolean))];
 	if (names.length === 0) return [];
+	if (names.length > POST_LIMITS.ocultos.max) throw new HTTPException(400, { message: 'Datos inválidos: ocultos: como máximo 50', cause: { field: 'ocultos' } });
 	const found = await orm()
 		.select({ id: users.id, username: users.username })
 		.from(users)
 		.where(and(inArray(sql`lower(${users.username})`, names), eq(users.deleted, false)));
 	const byName = new Map(found.map((u) => [u.username.toLowerCase(), u.id]));
-	for (const n of names) {
-		if (!byName.has(n)) throw new HTTPException(400, { message: `Datos inválidos: ocultos: ${n} no existe`, cause: { field: 'ocultos' } });
+	const remaining = names.filter((n) => !byName.has(n));
+	const bySlug = new Map<string, string>();
+	if (remaining.length > 0) {
+		const mine = await orm()
+			.select({ slug: sql<string>`lower(${groups.slug})`, id: groups.id })
+			.from(groupMembers)
+			.innerJoin(groups, eq(groups.id, groupMembers.groupId))
+			.where(and(eq(groupMembers.userId, authorId), eq(groupMembers.status, 'activo'), inArray(sql`lower(${groups.slug})`, remaining)));
+		for (const g of mine) bySlug.set(g.slug, g.id);
 	}
-	const ids = names.map((n) => byName.get(n)!);
-	const segs = await orm()
-		.select({ id: links.destinationId })
-		.from(links)
-		.where(and(eq(links.originId, authorId), eq(links.type, 'sigue'), eq(links.status, 'aceptado'), inArray(links.destinationId, ids)));
-	const segSet = new Set(segs.map((s) => s.id));
 	for (const n of names) {
-		if (!segSet.has(byName.get(n)!)) throw new HTTPException(400, { message: `Datos inválidos: ocultos: ${n} no es un amigo`, cause: { field: 'ocultos' } });
+		if (!byName.has(n) && !bySlug.has(n))
+			throw new HTTPException(400, { message: `Datos inválidos: ocultos: ${n} no existe o no es un grupo tuyo`, cause: { field: 'ocultos' } });
 	}
-	return ids;
+	const ids = names.filter((n) => byName.has(n)).map((n) => byName.get(n)!);
+	if (ids.length > 0) {
+		const rows = await orm()
+			.select({ o: links.originId, d: links.destinationId })
+			.from(links)
+			.where(
+				and(
+					or(
+						and(eq(links.originId, authorId), inArray(links.destinationId, ids)),
+						and(inArray(links.originId, ids), eq(links.destinationId, authorId))
+					),
+					inArray(links.type, [...LINK_TYPES])
+				)
+			);
+		const related = new Set<string>();
+		for (const v of rows) related.add(v.o === authorId ? v.d : v.o);
+		for (const n of names) {
+			const id = byName.get(n);
+			if (id && !related.has(id))
+				throw new HTTPException(400, { message: `Datos inválidos: ocultos: ${n} no tiene relación con vos`, cause: { field: 'ocultos' } });
+		}
+	}
+	const groupIds = names.filter((n) => bySlug.has(n)).map((n) => bySlug.get(n)!);
+	if (groupIds.length > 0) {
+		const members = await orm()
+			.select({ id: groupMembers.userId })
+			.from(groupMembers)
+			.where(and(inArray(groupMembers.groupId, groupIds), eq(groupMembers.status, 'activo')));
+		for (const m of members) if (m.id !== authorId) ids.push(m.id);
+	}
+	return [...new Set(ids)];
 }
