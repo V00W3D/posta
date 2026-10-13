@@ -1619,3 +1619,7 @@ frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|grupos
 frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|visibilidad
 frontend/src/lib/features/posts/AlcanceForm.svelte|Alcance
 frontend/src/lib/features/posts/PostForm.svelte <script>|Alcance
+frontend/src/lib/features/posts/MercadoFields.svelte <script>|Venta
+frontend/src/lib/features/posts/MercadoFields.svelte <script>|canal
+frontend/src/lib/features/posts/MercadoFields.svelte {markup}|Venta
+frontend/src/lib/features/posts/MercadoFields.svelte {markup}|canal

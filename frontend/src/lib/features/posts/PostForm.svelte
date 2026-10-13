@@ -14,7 +14,6 @@
 	import { worldApi } from '$lib/features/world';
 	import { session } from '$lib/stores.svelte';
 	import {nuevaKey} from '$lib/features/posts/idempotencia';
-	import { CURRENCIES } from '$lib/contracts/currencies';
 	import {
 		DEFAULT_RULE,
 		esVenta,
@@ -38,13 +37,11 @@
 	import { caida } from '$lib/voz/messages';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
-	import Input from '$lib/design-system/primitives/Input.svelte';
-	import Select from '$lib/design-system/primitives/Select.svelte';
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 	import AlcanceForm from '$lib/features/posts/AlcanceForm.svelte';
+	import MercadoFields from '$lib/features/posts/MercadoFields.svelte';
 	import { onMount } from 'svelte';
 	import {guardarBorrador, leerBorrador, limpiarBorrador, type BorradorPosta} from '$lib/features/posts/borrador';
-	import { PAISES, PROVINCIAS_AR } from '$lib/places/zonas';
 	import type { DocBlock } from '$lib/contracts/doc';
 
 	type Props = {
@@ -117,15 +114,6 @@
 		canal = id;
 		if (esVenta(canal)) showPrice = true;
 	};
-	/** Operaciones válidas del mercado (espejo del 400 del backend). */
-	const OPERATIONS = [
-		{ id: 'compra', label: 'Compra' },
-		{ id: 'venta', label: 'Venta' },
-		{ id: 'permuta', label: 'Permuta' },
-		{ id: 'servicio', label: 'Servicio' },
-		{ id: 'trabajo', label: 'Trabajo' }
-	];
-
 	import {createWidgetOps} from './post-widgets';
 	import {domToMarkdown, markdownToHtml} from './post-markdown';
 	// Propósito: las ops de bloques viven en post-widgets (fábrica atada al editor).
@@ -833,98 +821,18 @@
 		</div>
 	</div>
 
-	<!-- 4 · Precio y operación: siempre visible en el mercado -->
-	{#if esVentaAhora() && showPrice}
-		<div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Operación">
-			{#each OPERATIONS as o (o.id)}
-				<button
-					type="button"
-					role="radio"
-					aria-checked={operation === o.id}
-					onclick={() => (operation = o.id)}
-					class="min-h-[44px] px-4 text-body transition-all active:scale-95 {operation === o.id
-						? 'bg-ink-900 font-bold text-paper'
-						: 'border border-ink-300 bg-paper text-ink-600'}"
-				>
-					{o.label}
-				</button>
-			{/each}
-		</div>
-		<div class="grid grid-cols-2 gap-2">
-			<Input
-				label="Precio"
-				bind:value={precio}
-				inputmode="decimal"
-				placeholder="Ej.: 15000"
-			/>
-			<Select
-				label="Moneda"
-				bind:value={currency}
-				onchange={(e) => {
-					currency = (e.currentTarget as HTMLSelectElement | null)?.value ?? '';
-				}}
-				options={CURRENCIES.map((m) => ({ value: m, label: m }))}
-				placeholder="Elegí"
-			/>
-		</div>
-		<label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-body text-ink-900">
-			<input type="checkbox" bind:checked={flexPrecio} class="h-5 w-5 accent-ink-900" />
-			Precio charlable
-		</label>
-	{/if}
-
-	<!-- 4b · Dónde y cuándo: mercado = país+provincia a elección (solo
-	     para filtrar por zona, nunca ubicación real); eventos y alertas =
-	     lugar y fecha libres. Sin GPS ni IP. -->
-	{#if esVenta(canal) || canal === 'eventos' || canal === 'alertas'}
-		<div class="grid grid-cols-2 gap-2">
-			{#if esVenta(canal)}
-				<div>
-					<Input
-						label="País"
-						bind:value={country}
-						placeholder="Ej.: Argentina"
-						list="paises-zona"
-						autocomplete="off"
-					/>
-				</div>
-				<div>
-					<Input
-						label="Provincia"
-						bind:value={region}
-						placeholder="Ej.: Tucumán"
-						list="provincias-zona"
-						autocomplete="off"
-					/>
-				</div>
-			{/if}
-			{#if canal === 'eventos' || canal === 'alertas'}
-				<div>
-					<Input label="Fecha" type="date" bind:value={dateText} />
-				</div>
-			{/if}
-			{#if canal === 'eventos' || canal === 'alertas'}
-				<div>
-					<Input
-						label="Lugar"
-						bind:value={lugar}
-						placeholder="Ej.: Plaza Independencia"
-						autocomplete="off"
-					/>
-				</div>
-			{/if}
-		</div>
-		<datalist id="paises-zona">
-				{#each PAISES as p (p.nombre)}
-					<option value={p.nombre}></option>
-				{/each}
-			</datalist>
-			<datalist id="provincias-zona">
-				{#each PROVINCIAS_AR as p (p)}
-					<option value={p}></option>
-				{/each}
-			</datalist>
-	{/if}
+	<MercadoFields
+		{canal}
+		bind:operation
+		bind:precio
+		bind:currency
+		bind:flexPrecio
+		bind:showPrice
+		bind:country
+		bind:region
+		bind:dateText
+		bind:lugar
+	/>
 
 	<!-- 5 · Publicar: un solo botón -->
 	{#if errorMsg}
