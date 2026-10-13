@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { POST_VISIBILITY_LEVELS } from '../src/contracts/post.ts';
-import { validateVisibility } from '../src/api/modules/posts/writing.ts';
+import { validateVisibility } from '../src/api/modules/posts/post-validation.ts';
 
 // PRIV-01: nine levels back and front; the composer offers seven,
 // validation accepts all nine (legacy cercanos/solo_yo preserved on edit).
