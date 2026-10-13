@@ -321,7 +321,7 @@
 
 						{#if sugerencia}
 							<p class="text-body">
-								Ese name de usuario ya está ocupado. Probá con
+								Ese nombre de usuario ya está ocupado. Probá con
 								<button
 									type="button"
 									class="font-semibold text-brand underline hover:text-brand-hover"
@@ -349,27 +349,21 @@
 							onblur={onFieldBlur('email')}
 						/>
 
-						<Field label="Teléfono (opcional)" error={errores.phone} ayuda="Con prefijo de país, ej. +54 381 1234567.">
+						<Field label="Teléfono (opcional)" error={errores.phone} ayuda="Opcional, con prefijo de país, ej. +54 381 1234567.">
 							{#snippet children(id)}
-								<div class="flex items-stretch">
-									<span
-										class="flex items-center border border-r-0 border-ink-300 bg-sand px-3 text-body text-ink-600"
-										aria-hidden="true">+54</span
-									>
-									<input
-										{id}
-										bind:value={phone}
-										type="tel"
-										placeholder="381 1234567"
-										autocomplete="tel"
-										data-campo="phone"
-										class="field-control min-h-[44px] flex-1 placeholder:text-ink-600/50 {errores.phone
-											? 'field-control-error'
-											: ''}"
-										onfocus={() => (foco = 'phone')}
-										onblur={onFieldBlur('phone')}
-									/>
-								</div>
+								<input
+									{id}
+									bind:value={phone}
+									type="tel"
+									placeholder="+54 381 1234567"
+									autocomplete="tel"
+									data-campo="phone"
+									class="field-control min-h-[44px] flex-1 placeholder:text-ink-600/50 {errores.phone
+										? 'field-control-error'
+										: ''}"
+									onfocus={() => (foco = 'phone')}
+									onblur={onFieldBlur('phone')}
+								/>
 							{/snippet}
 						</Field>
 
@@ -462,7 +456,6 @@
 										type="button"
 										aria-pressed={sex === o.v}
 										aria-label={o.e}
-										title={o.e}
 										onclick={() => (sex = o.v)}
 										class="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 border px-2 text-body font-semibold {sex === o.v
 											? 'border-ink-900 bg-ink-900 text-white'
@@ -497,7 +490,6 @@
 							<label
 								class="flex min-h-[44px] cursor-pointer items-start gap-2 text-body"
 								data-campo="legales"
-								tabindex="-1"
 							>
 								<input type="checkbox" bind:checked={aceptaTerminos} class="mt-1" />
 								<span>
