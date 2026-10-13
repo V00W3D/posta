@@ -380,7 +380,7 @@ import { shortTitle } from '$lib/contracts/doc';
 									{:else if fq.canal === 'mercado'}
 										<MarketCard post={p} onOpen={(id: string) => irDetalle(id)} />
 									{:else}
-										<FeedCard post={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
+										<FeedCard post={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} ondetalle={irDetalle} />
 									{/if}
 								</article>
 							{/each}

@@ -2,7 +2,7 @@
 TYPE: Functional
 ROLE: Adaptador del feed sobre el Posta único (DIS-04)
 RESPONSIBILITY: Lógica de adhesiones/guardado/reporte y delega el dibujo a Posta
-MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (tope 2) y navbar interno [Comentarios | Métricas] con iconos
+MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (tope 2); el fondo abre el detalle que le pase el padre
 -->
 <script lang="ts">
 	/**
@@ -21,6 +21,9 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	import { toast } from '$lib/stores.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import AuthorCard from './AuthorCard.svelte';
+	import Modal from '$lib/design-system/primitives/Modal.svelte';
+	import Input from '$lib/design-system/primitives/Input.svelte';
+	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 	import type { Post } from '$lib/domain/post';
 	import { PostNote, ReportModal as ReportarModal } from '$lib/features/posts';
 	import { SeenViewers, PostChat } from '$lib/features/posts';
@@ -32,9 +35,10 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		onresolver?: () => void;
 		onadherir?: () => void;
 		onguardar?: () => void;
+		ondetalle?: (id: string) => void;
 	};
 
-	let { post, onresolver, onadherir, onguardar }: Props = $props();
+	let { post, onresolver, onadherir, onguardar, ondetalle }: Props = $props();
 	let notaRef = $state<{ openPhoto: (i?: number) => void } | null>(null);
 
 	let counts = $state<Record<string, number>>({});
@@ -135,13 +139,18 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	const toggleReaction = (emoji: string): Promise<void> => reacciones.alternar(emoji);
 	// simple y el backend valida el decimal (400 si no corresponde).
 	// Efecto: adhiere con monto o avisa y no llama.
-	// Propósito: `ofrecer` lleva monto opcional; se pide con un diálogo
-	// simple y el backend valida el decimal (400 si no corresponde).
-	// Efecto: adhiere con monto o avisa y no llama.
-	const offerAmount = async () => {
-		const monto = prompt('¿Cuánto ofrecés? (número mayor a 0, hasta 2 decimales)');
-		if (monto === null) return;
-		await toggle('ofrecer', monto.trim() || undefined);
+	// Propósito: `ofrecer` lleva monto opcional; se pide en un diálogo
+	// propio (el prompt nativo bloquea y no se ve en celular) y el
+	// backend valida el decimal (400 si no corresponde).
+	let ofertaAbierta = $state(false);
+	let montoOferta = $state('');
+	const offerAmount = () => {
+		montoOferta = '';
+		ofertaAbierta = true;
+	};
+	const confirmarOferta = async () => {
+		ofertaAbierta = false;
+		await toggle('ofrecer', montoOferta.trim() || undefined);
 	};
 
 	let cardOpen = $state(false);
@@ -280,18 +289,20 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	class="cursor-pointer"
 	role="button"
 	tabindex="0"
-	aria-label="Abrir foto de la publicación"
+	aria-label="Abrir la publicación"
 	onclick={(e) => {
 		const t = e.target as HTMLElement | null;
 		if (t?.closest('button, a, input, textarea, select, form, [role="dialog"], video, audio, [data-charla], [data-freno]')) return;
-		notaRef?.openPhoto(0);
+		if (ondetalle) ondetalle(post.id);
+		else notaRef?.openPhoto(0);
 	}}
 	onkeydown={(e) => {
 		if (e.key !== 'Enter' && e.key !== ' ') return;
 		const t = e.target as HTMLElement | null;
 		if (t !== card) return;
 		e.preventDefault();
-		notaRef?.openPhoto(0);
+		if (ondetalle) ondetalle(post.id);
+		else notaRef?.openPhoto(0);
 	}}
 >
 {#snippet pie()}
@@ -333,9 +344,13 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		onComentarios={irComentarios}
 	/>
 	<SeenViewers {viewers} />
-	<!-- Navbar interno: iconos Comentarios | Métricas (parte de la tarjeta). -->
-
 </div>
+<Modal bind:open={ofertaAbierta} title="¿Cuánto ofrecés?">
+	<Input bind:value={montoOferta} label="Monto" inputmode="decimal" placeholder="Número mayor a 0, hasta 2 decimales" />
+	{#snippet pie()}
+		<Botonera confirmar="Ofrecer" deshabilitado={!montoOferta.trim()} onconfirmar={() => void confirmarOferta()} oncancelar={() => (ofertaAbierta = false)} />
+	{/snippet}
+</Modal>
 <ReportarModal
 	bind:this={reportRef}
 	bind:open={reportModal}
