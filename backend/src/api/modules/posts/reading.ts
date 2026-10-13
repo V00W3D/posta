@@ -507,45 +507,41 @@ export const searchPosts = async (
 			sql`EXISTS (SELECT 1 FROM "user_atributos" WHERE "user_atributos"."user_id" = "postas"."author_id" AND lower("user_atributos"."clave") = lower(${ key}) AND "user_atributos"."visible" = true${valor ? sql` AND "user_atributos"."valor" ILIKE ${'%' + valor + '%'}` : sql``})`
 		);
 	}
-	const rows = await q
+	// Filas y total en paralelo: el COUNT espeja los joins de la principal
+	// pero corre concurrente en vez de secuencial (misma conexión no: el
+	// pool presta otra; el muro pasa de suma a máximo de ambas).
+	const rowsP = q
 		.where(and(...condsFinal)!)
 		.orderBy(ordenSql)
 		.limit(limit)
 		.offset(offset);
 	// Total con los mismos filtros (joins espejo de la consulta principal).
-	let total = '0';
-	if (f.guardadasPor) {
-		const c = await orm()
-			.select({ total: sql<string>`COUNT(*)`.as('total') })
-			.from(posts)
-			.innerJoin(
-				postInteractions,
-				and(
-					eq(postInteractions.postId, posts.id),
-					eq(postInteractions.type, SAVED_TYPE)
+	const countP = f.guardadasPor
+		? orm()
+				.select({ total: sql<string>`COUNT(*)`.as('total') })
+				.from(posts)
+				.innerJoin(
+					postInteractions,
+					and(eq(postInteractions.postId, posts.id), eq(postInteractions.type, SAVED_TYPE))
 				)
-			)
-			.innerJoin(users, eq(users.id, posts.authorId))
-			.leftJoin(groups, eq(groups.id, posts.groupId))
-			.where(and(...condsFinal)!);
-		total = String(c[0]?.total ?? '0');
-	} else if (tieneFiltroAtributo) {
-		const c = await orm()
-			.select({ total: sql<string>`COUNT(*)`.as('total') })
-			.from(posts)
-			.innerJoin(users, eq(users.id, posts.authorId))
-			.leftJoin(groups, eq(groups.id, posts.groupId))
-			.where(and(...condsFinal)!);
-		total = String(c[0]?.total ?? '0');
-	} else {
-		const c = await orm()
-			.select({ total: sql<string>`COUNT(*)`.as('total') })
-			.from(posts)
-			.innerJoin(users, eq(users.id, posts.authorId))
-			.leftJoin(groups, eq(groups.id, posts.groupId))
-			.where(and(...conds)!);
-		total = String(c[0]?.total ?? '0');
-	}
+				.innerJoin(users, eq(users.id, posts.authorId))
+				.leftJoin(groups, eq(groups.id, posts.groupId))
+				.where(and(...condsFinal)!)
+		: tieneFiltroAtributo
+			? orm()
+					.select({ total: sql<string>`COUNT(*)`.as('total') })
+					.from(posts)
+					.innerJoin(users, eq(users.id, posts.authorId))
+					.leftJoin(groups, eq(groups.id, posts.groupId))
+					.where(and(...condsFinal)!)
+			: orm()
+					.select({ total: sql<string>`COUNT(*)`.as('total') })
+					.from(posts)
+					.innerJoin(users, eq(users.id, posts.authorId))
+					.leftJoin(groups, eq(groups.id, posts.groupId))
+					.where(and(...conds)!);
+	const [rows, counted] = await Promise.all([rowsP, countP]);
+	const total = String(counted[0]?.total ?? '0');
 	const normalizadas = (rows as Record<string, unknown>[]).map((r) => normalizeRowExport(r));
 	const ids = normalizadas.map((r) => (r as PostRow).id);
 	const [extras, items, social, guardadasSet] = await Promise.all([

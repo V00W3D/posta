@@ -33,7 +33,7 @@ let {
 }: Props = $props();
 </script>
 
-<main class="auth-marco vista-formulario" data-auth-marco={ancho}>
+<section class="auth-marco vista-formulario" data-auth-marco={ancho}>
 	<div class="auth-ciudad" aria-hidden="true"></div>
 	<div class="auth-grilla">
 		<div class="auth-ai" aria-hidden="true"></div>
@@ -51,7 +51,7 @@ let {
 		</section>
 		{#if nota}<p class="auth-bc">{nota}</p>{/if}
 	</div>
-</main>
+</section>
 
 <style>
 	.auth-marco {

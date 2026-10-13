@@ -66,6 +66,72 @@
 	size-adjust: 88%;
 }
 
+/* Familias del composer autoalojadas (sin Google Fonts: cero terceros,
+ * cero CSS bloqueante; cada archivo baja solo si un post lo usa). */
+@font-face {
+	font-family: 'Roboto Slab';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/roboto-slab-400-latin.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Roboto Slab';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('/fonts/roboto-slab-700-latin.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Space Mono';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/space-mono-400-latin.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Space Mono';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('/fonts/space-mono-700-latin.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Quicksand';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/quicksand-400-latin.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Quicksand';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('/fonts/quicksand-700-latin.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Caveat';
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src: url('/fonts/caveat-500-latin.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Caveat';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('/fonts/caveat-700-latin.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Archivo Black';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/archivo-black-400-latin.woff2') format('woff2');
+}
+
 /* El tema por defecto es siempre el claro (DIS-01 + D-09): `data-tema`
  * en <html> admite `claro` (default), `oscuro` y `auto` (DIS-24); sin
  * elección guardada queda `claro` y la preferencia del sistema nunca

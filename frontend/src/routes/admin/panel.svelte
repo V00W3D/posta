@@ -329,7 +329,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 
 <Masthead {fecha} />
 
-<main class="mx-auto w-full max-w-7xl px-4 py-6">
+<section class="mx-auto w-full max-w-7xl px-4 py-6">
 	<!-- AI: título · pestañas · buscador -->
 	<div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
 		<h1 class="font-display text-2xl font-semibold tracking-wide text-ink-900">ADMINISTRACIÓN</h1>
@@ -735,7 +735,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 			</aside>
 		{/if}
 	</div>
-</main>
+</section>
 
 <!-- Modal de acción destructiva con motivo obligatorio -->
 <Modal open={modal !== null} title={modal?.titulo ?? ''} onclose={() => (modal = null)}>

@@ -28,7 +28,7 @@
 {#if Panel}
 	<Panel />
 {:else}
-	<main class="mx-auto max-w-5xl px-4 py-8">
+	<section class="mx-auto max-w-5xl px-4 py-8">
 		{#if !session.isReady()}
 			<div class="flex flex-col gap-2" aria-busy="true" aria-label="Cargando">
 				<div class="h-12 animate-pulse bg-ink-100" aria-hidden="true"></div>
@@ -51,5 +51,5 @@
 				<div class="h-12 animate-pulse bg-ink-100" aria-hidden="true"></div>
 			</div>
 		{/if}
-	</main>
+	</section>
 {/if}

@@ -87,6 +87,8 @@ MAIN OPERATION: Componer bloques de carrera arriba, marcas UTN+Posta al centro y
 		class="doc-marca-utn"
 		src={facultyMark}
 		alt="UTN Facultad Regional Tucumán"
+		width="1200"
+		height="372"
 		decoding="async"
 	/>
 	<p class="doc-portada-carrera">{portada.carrera}</p>

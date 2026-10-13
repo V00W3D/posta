@@ -113,7 +113,7 @@
 
 <svelte:head><title>Crear grupo — Posta</title></svelte:head>
 
-<main class="mx-auto w-full max-w-reading px-3 py-6">
+<section class="mx-auto w-full max-w-reading px-3 py-6">
 	<div class="flex min-h-[44px] items-center justify-between gap-2">
 		<button
 			type="button"
@@ -203,4 +203,4 @@
 			</form>
 		</section>
 	{/if}
-</main>
+</section>

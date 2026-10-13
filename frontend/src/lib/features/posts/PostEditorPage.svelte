@@ -69,7 +69,7 @@ MAIN OPERATION: Envuelve PostForm y redirige al detalle ante éxito
 
 <svelte:head><title>{tituloPagina} — Posta</title></svelte:head>
 
-<main class="mx-auto w-full max-w-reading px-4 py-6">
+<section class="mx-auto w-full max-w-reading px-4 py-6">
 	<EstadoVista
 		cargando={loading}
 		error={null}
@@ -110,4 +110,4 @@ MAIN OPERATION: Envuelve PostForm y redirige al detalle ante éxito
 			/>
 		{/if}
 	</EstadoVista>
-</main>
+</section>

@@ -41,7 +41,7 @@
 {#if estado === 'lista' && url}
 	<iframe title="Carpeta TFI" src={url} class="h-[calc(100dvh-var(--h-header))] w-full border-0"></iframe>
 {:else}
-	<main class="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center">
+	<section class="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center">
 		<IlustracionVacio name="postas" />
 		<h1 class="font-display text-display-lg mt-4 font-bold text-ink-900">Carpeta del Trabajo Final</h1>
 		{#if estado === 'cargando'}
@@ -59,5 +59,5 @@
 		{:else}
 			<p class="mt-3 text-body text-ink-600">No se pudo cargar el documento. Probá de nuevo.</p>
 		{/if}
-	</main>
+	</section>
 {/if}

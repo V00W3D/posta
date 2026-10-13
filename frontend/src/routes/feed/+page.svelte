@@ -315,7 +315,7 @@ import { shortTitle } from '$lib/contracts/doc';
 
 	<div class="mt-4 flex flex-col gap-6 lg:flex-row lg:items-start {filtersOpen ? 'contenido-filtros' : ''}">
 		<!-- CC: tablón -->
-		<main aria-label="Muro del feed" class="order-2 min-w-0 flex-1 lg:order-1">
+		<section aria-label="Muro del feed" class="order-2 min-w-0 flex-1 lg:order-1">
 			{#if nuevas.length}
 				<div class="sticky top-2 z-flotante mb-2 flex justify-center">
 					<button
@@ -406,7 +406,7 @@ import { shortTitle } from '$lib/contracts/doc';
 					{/snippet}
 				</EstadoVista>
 			{/if}
-		</main>
+		</section>
 		{#if filtersOpen}
 			<div class="order-1 lg:order-2">
 				<FilterPanel

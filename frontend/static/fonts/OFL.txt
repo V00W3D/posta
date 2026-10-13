@@ -1,3 +1,9 @@
+Copyright 2020 The Roboto Slab Project Authors (https://github.com/google/fonts)
+Copyright 2016 The Space Mono Project Authors (https://github.com/googlefonts/spacemono)
+Copyright 2011 The Quicksand Project Authors (https://github.com/andrew-paglinawan/QuicksandFamily)
+Copyright 2014 The Caveat Project Authors (https://github.com/google/fonts)
+Copyright 2012 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+
 Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
