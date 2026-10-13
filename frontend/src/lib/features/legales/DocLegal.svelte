@@ -287,14 +287,6 @@
 		text-transform: uppercase;
 		color: var(--color-brand-ink);
 	}
-	.legal-punto {
-		display: inline-block;
-		width: 6px;
-		height: 6px;
-		margin-left: 2px;
-		background: var(--color-senal);
-		vertical-align: super;
-	}
 	.legal-titulo {
 		text-align: center;
 	}
@@ -307,7 +299,7 @@
 		font-size: var(--text-caption);
 		color: var(--color-ink-600);
 	}
-	.legal-actiones {
+	.legal-acciones {
 		justify-self: end;
 		display: flex;
 		gap: 0.5rem;
@@ -384,7 +376,8 @@
 		margin-bottom: 0.5rem;
 	}
 	.legal-ancla {
-		margin-left: 0.5rem;
+		margin-left: 0.25rem;
+		padding: 0.25rem 0.5rem;
 		color: var(--color-ink-500);
 	}
 	.legal-ancla:hover {
