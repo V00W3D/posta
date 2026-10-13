@@ -115,7 +115,9 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		Italic,
 		Heading1,
 		Heading2,
-		ListOrdered
+		ListOrdered,
+		Undo2,
+		Redo2
 	} from '@lucide/svelte';
 
 	const MAPA = {
@@ -213,7 +215,9 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		Italic,
 		Heading1,
 		Heading2,
-		ListOrdered
+		ListOrdered,
+		Undo2,
+		Redo2
 	} as const;
 
 	/** Nombres válidos de icono (derivan de MAPA, no se editan a mano). */

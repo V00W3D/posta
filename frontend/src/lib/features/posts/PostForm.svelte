@@ -723,6 +723,8 @@
 				{@render fmtBtn('Subtítulo', fmt.h2, 'Heading2', () => toggleBlock('h2'))}
 				{@render fmtBtn('Lista con viñetas', fmt.ul, 'List', () => rich('insertUnorderedList'))}
 				{@render fmtBtn('Lista numerada', fmt.ol, 'ListOrdered', () => rich('insertOrderedList'))}
+				{@render fmtBtn('Deshacer', false, 'Undo2', () => rich('undo'))}
+				{@render fmtBtn('Rehacer', false, 'Redo2', () => rich('redo'))}
 				{#if photoCount() < MAX_FOTOS}
 					<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90" title="Foto" aria-label="Foto">
 						<Icon name="Image" tamano={20} decorativo />
@@ -730,7 +732,6 @@
 							type="file"
 							accept="image/jpeg,image/png,image/webp"
 							multiple
-							capture="environment"
 							class="sr-only"
 							disabled={subiendo > 0}
 							onchange={(e) => void agregarFotos([...((e.currentTarget as HTMLInputElement | null)?.files ?? [])])}
