@@ -13,7 +13,7 @@ import {Contract} from '../../contract.ts';
 import {clearSessionCookie, enforceOrigin, ipOf, rawSessionCookie, requireSession, setSessionCookie} from '../../middleware/auth.ts';
 import {limit} from '../../middleware/limits.ts';
 import {defineEndpoint, type Ctx} from '../../mount.ts';
-import {createChallenge} from './account.ts';
+import {createChallenge} from './two-factor.ts';
 import {and, eq, or, sql} from 'drizzle-orm';
 import {Context} from 'hono';
 import {HTTPException} from 'hono/http-exception';

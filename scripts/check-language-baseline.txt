@@ -1,3 +1,4 @@
+
 backend/src/api/errors.ts|codigo
 backend/src/api/errors.ts|detalle
 backend/src/api/errors.ts|resto
@@ -10,28 +11,31 @@ backend/src/api/middleware/auth.ts|suspendido
 backend/src/api/middleware/auth.ts|valor
 backend/src/api/middleware/limits.ts|reportar
 backend/src/api/middleware/limits.ts|seguir
-backend/src/api/modules/admin/carpeta.ts|Carpeta
 backend/src/api/modules/admin/carpeta.ts|carpeta
-backend/src/api/modules/admin/moderation.ts|Actuar
-backend/src/api/modules/admin/moderation.ts|Estado
-backend/src/api/modules/admin/moderation.ts|Suspension
+backend/src/api/modules/admin/carpeta.ts|Carpeta
 backend/src/api/modules/admin/moderation.ts|accion
+backend/src/api/modules/admin/moderation.ts|Actuar
 backend/src/api/modules/admin/moderation.ts|agrupa
 backend/src/api/modules/admin/moderation.ts|destinatario
+backend/src/api/modules/admin/moderation.ts|Estado
 backend/src/api/modules/admin/moderation.ts|reportes
 backend/src/api/modules/admin/moderation.ts|suspension
+backend/src/api/modules/admin/moderation.ts|Suspension
 backend/src/api/modules/admin/users.ts|filas
 backend/src/api/modules/admin/users.ts|propio
 backend/src/api/modules/auth/access.ts|rol
 backend/src/api/modules/auth/access.ts|segundos
 backend/src/api/modules/auth/access.ts|sugerencia
+backend/src/api/modules/auth/account-schemas.ts|actual
+backend/src/api/modules/auth/account-schemas.ts|baja
+backend/src/api/modules/auth/account-schemas.ts|nueva
+backend/src/api/modules/auth/account-schemas.ts|restaurar
 backend/src/api/modules/auth/account.ts|actual
 backend/src/api/modules/auth/account.ts|baja
 backend/src/api/modules/auth/account.ts|cerrar
 backend/src/api/modules/auth/account.ts|nueva
 backend/src/api/modules/auth/account.ts|restaurar
 backend/src/api/modules/auth/account.ts|verificado
-backend/src/api/modules/auth/privacy.ts|Postas
 backend/src/api/modules/auth/privacy.ts|actual
 backend/src/api/modules/auth/privacy.ts|atributos
 backend/src/api/modules/auth/privacy.ts|contexto
@@ -42,12 +46,15 @@ backend/src/api/modules/auth/privacy.ts|foto
 backend/src/api/modules/auth/privacy.ts|guardados
 backend/src/api/modules/auth/privacy.ts|mensajes
 backend/src/api/modules/auth/privacy.ts|perfil
+backend/src/api/modules/auth/privacy.ts|Postas
 backend/src/api/modules/auth/privacy.ts|vinculos
+backend/src/api/modules/auth/recovery.ts|cerrar
 backend/src/api/modules/auth/session.ts|actual
 backend/src/api/modules/auth/session.ts|baja
 backend/src/api/modules/auth/session.ts|hasta
 backend/src/api/modules/auth/session.ts|suspendido
 backend/src/api/modules/auth/session.ts|suspension
+backend/src/api/modules/auth/verify.ts|verificado
 backend/src/api/modules/events/socket.ts|datos
 backend/src/api/modules/events/socket.ts|vigente
 backend/src/api/modules/groups/boards.ts|foto
@@ -60,13 +67,13 @@ backend/src/api/modules/legales/content.ts|titulo
 backend/src/api/modules/legales/docs.ts|aceptado
 backend/src/api/modules/legales/docs.ts|aviso
 backend/src/api/modules/legales/docs.ts|titulo
-backend/src/api/modules/media/files.ts|MEDIOS
 backend/src/api/modules/media/files.ts|alto
 backend/src/api/modules/media/files.ts|ancho
+backend/src/api/modules/media/files.ts|MEDIOS
 backend/src/api/modules/media/files.ts|meta
-backend/src/api/modules/posts/base.ts|CANAL
-backend/src/api/modules/posts/base.ts|Canal
 backend/src/api/modules/posts/base.ts|canal
+backend/src/api/modules/posts/base.ts|Canal
+backend/src/api/modules/posts/base.ts|CANAL
 backend/src/api/modules/posts/base.ts|detalle
 backend/src/api/modules/posts/base.ts|estado
 backend/src/api/modules/posts/base.ts|fuente
@@ -75,21 +82,21 @@ backend/src/api/modules/posts/base.ts|motivo
 backend/src/api/modules/posts/base.ts|nuevo
 backend/src/api/modules/posts/base.ts|posta
 backend/src/api/modules/posts/base.ts|tipo
-backend/src/api/modules/posts/meetups.ts|Canal
+backend/src/api/modules/posts/meetups.ts|á
 backend/src/api/modules/posts/meetups.ts|accion
 backend/src/api/modules/posts/meetups.ts|activa
 backend/src/api/modules/posts/meetups.ts|agrupa
+backend/src/api/modules/posts/meetups.ts|Canal
 backend/src/api/modules/posts/meetups.ts|cuerpo
 backend/src/api/modules/posts/meetups.ts|destinatario
 backend/src/api/modules/posts/meetups.ts|detalle
-backend/src/api/modules/posts/meetups.ts|nuevo
-backend/src/api/modules/posts/meetups.ts|resto
-backend/src/api/modules/posts/meetups.ts|tiene
-backend/src/api/modules/posts/meetups.ts|á
 backend/src/api/modules/posts/meetups.ts|é
 backend/src/api/modules/posts/meetups.ts|í
+backend/src/api/modules/posts/meetups.ts|nuevo
 backend/src/api/modules/posts/meetups.ts|ñ
 backend/src/api/modules/posts/meetups.ts|ó
+backend/src/api/modules/posts/meetups.ts|resto
+backend/src/api/modules/posts/meetups.ts|tiene
 backend/src/api/modules/posts/meetups.ts|ú
 backend/src/api/modules/posts/meetups.ts|ü
 backend/src/api/modules/posts/messages.ts|agrupa
@@ -105,13 +112,12 @@ backend/src/api/modules/posts/messages.ts|mensajes
 backend/src/api/modules/posts/messages.ts|posta
 backend/src/api/modules/posts/messages.ts|visor
 backend/src/api/modules/posts/reactions.ts|mapa
-backend/src/api/modules/posts/reading.ts|CANAL
-backend/src/api/modules/posts/reading.ts|Canal
-backend/src/api/modules/posts/reading.ts|Categoria
-backend/src/api/modules/posts/reading.ts|Por
 backend/src/api/modules/posts/reading.ts|adhesiones
 backend/src/api/modules/posts/reading.ts|atributo
 backend/src/api/modules/posts/reading.ts|autor
+backend/src/api/modules/posts/reading.ts|Canal
+backend/src/api/modules/posts/reading.ts|CANAL
+backend/src/api/modules/posts/reading.ts|Categoria
 backend/src/api/modules/posts/reading.ts|destino
 backend/src/api/modules/posts/reading.ts|estilo
 backend/src/api/modules/posts/reading.ts|filtros
@@ -120,6 +126,7 @@ backend/src/api/modules/posts/reading.ts|guardada
 backend/src/api/modules/posts/reading.ts|guardados
 backend/src/api/modules/posts/reading.ts|mensajes
 backend/src/api/modules/posts/reading.ts|orden
+backend/src/api/modules/posts/reading.ts|Por
 backend/src/api/modules/posts/reading.ts|regla
 backend/src/api/modules/posts/reading.ts|sumo
 backend/src/api/modules/posts/reading.ts|tiene
@@ -128,18 +135,18 @@ backend/src/api/modules/posts/reading.ts|titulo
 backend/src/api/modules/posts/reading.ts|valor
 backend/src/api/modules/posts/reading.ts|vigente
 backend/src/api/modules/posts/reading.ts|visor
-backend/src/api/modules/posts/saved.ts|Por
 backend/src/api/modules/posts/saved.ts|autor
 backend/src/api/modules/posts/saved.ts|grupo
 backend/src/api/modules/posts/saved.ts|guardada
 backend/src/api/modules/posts/saved.ts|nuevo
+backend/src/api/modules/posts/saved.ts|Por
 backend/src/api/modules/posts/seen.ts|adhesiones
-backend/src/api/modules/posts/writing.ts|Canal
 backend/src/api/modules/posts/writing.ts|adhesiones
 backend/src/api/modules/posts/writing.ts|agrupa
 backend/src/api/modules/posts/writing.ts|autor
 backend/src/api/modules/posts/writing.ts|campo
 backend/src/api/modules/posts/writing.ts|canal
+backend/src/api/modules/posts/writing.ts|Canal
 backend/src/api/modules/posts/writing.ts|destinatario
 backend/src/api/modules/posts/writing.ts|estilo
 backend/src/api/modules/posts/writing.ts|grupo
@@ -148,13 +155,11 @@ backend/src/api/modules/posts/writing.ts|regla
 backend/src/api/modules/posts/writing.ts|tiene
 backend/src/api/modules/posts/writing.ts|titulo
 backend/src/api/modules/posts/writing.ts|visibilidad
-backend/src/api/modules/social/direct.ts|Cuerpo
-backend/src/api/modules/social/direct.ts|Por
-backend/src/api/modules/social/direct.ts|Propia
 backend/src/api/modules/social/direct.ts|agrupa
 backend/src/api/modules/social/direct.ts|conversacion
 backend/src/api/modules/social/direct.ts|conversaciones
 backend/src/api/modules/social/direct.ts|cuerpo
+backend/src/api/modules/social/direct.ts|Cuerpo
 backend/src/api/modules/social/direct.ts|datos
 backend/src/api/modules/social/direct.ts|destinatario
 backend/src/api/modules/social/direct.ts|fila
@@ -163,20 +168,22 @@ backend/src/api/modules/social/direct.ts|hasta
 backend/src/api/modules/social/direct.ts|lecturas
 backend/src/api/modules/social/direct.ts|mensaje
 backend/src/api/modules/social/direct.ts|otro
+backend/src/api/modules/social/direct.ts|Por
 backend/src/api/modules/social/direct.ts|previa
+backend/src/api/modules/social/direct.ts|Propia
 backend/src/api/modules/social/direct.ts|sigue
 backend/src/api/modules/social/direct.ts|solicitud
 backend/src/api/modules/social/direct.ts|tiene
 backend/src/api/modules/social/direct.ts|ultimo
 backend/src/api/modules/social/network.ts|CANAL
-backend/src/api/modules/social/network.ts|Seguidores
-backend/src/api/modules/social/network.ts|Seguidos
 backend/src/api/modules/social/network.ts|fija
 backend/src/api/modules/social/network.ts|foto
 backend/src/api/modules/social/network.ts|lado
 backend/src/api/modules/social/network.ts|red
 backend/src/api/modules/social/network.ts|seguidores
+backend/src/api/modules/social/network.ts|Seguidores
 backend/src/api/modules/social/network.ts|seguidos
+backend/src/api/modules/social/network.ts|Seguidos
 backend/src/api/modules/social/network.ts|visor
 backend/src/api/modules/social/notifications.ts|adhesion
 backend/src/api/modules/social/notifications.ts|agrupa
@@ -194,7 +201,6 @@ backend/src/api/modules/social/post-ops.ts|codigo
 backend/src/api/modules/social/post-ops.ts|contexto
 backend/src/api/modules/social/post-ops.ts|cuerpo
 backend/src/api/modules/social/post-ops.ts|mensaje
-backend/src/api/modules/social/ties.ts|Seguidores
 backend/src/api/modules/social/ties.ts|agrupa
 backend/src/api/modules/social/ties.ts|cercano
 backend/src/api/modules/social/ties.ts|cuenta
@@ -203,15 +209,16 @@ backend/src/api/modules/social/ties.ts|estado
 backend/src/api/modules/social/ties.ts|origen
 backend/src/api/modules/social/ties.ts|previa
 backend/src/api/modules/social/ties.ts|seguidores
+backend/src/api/modules/social/ties.ts|Seguidores
 backend/src/api/modules/social/ties.ts|seguidos
 backend/src/api/modules/social/ties.ts|visor
 backend/src/api/modules/world/attributes.ts|por
 backend/src/api/modules/world/attributes.ts|reservada
 backend/src/api/modules/world/attributes.ts|tipo
 backend/src/api/modules/world/attributes.ts|valor
+backend/src/api/modules/world/explore.ts|atributo
 backend/src/api/modules/world/explore.ts|Canal
 backend/src/api/modules/world/explore.ts|Categoria
-backend/src/api/modules/world/explore.ts|atributo
 backend/src/api/modules/world/explore.ts|foto
 backend/src/api/modules/world/profile.ts|contacto
 backend/src/api/modules/world/profile.ts|direccion
@@ -223,15 +230,15 @@ backend/src/api/modules/world/profile.ts|segundos
 backend/src/api/modules/world/profile.ts|telefono
 backend/src/api/modules/world/profile.ts|tipo
 backend/src/api/modules/world/profile.ts|visibles
-backend/src/api/notify/channel.ts|PLANTILLAS
-backend/src/api/notify/channel.ts|Plantilla
 backend/src/api/notify/channel.ts|intento
 backend/src/api/notify/channel.ts|para
 backend/src/api/notify/channel.ts|plantilla
+backend/src/api/notify/channel.ts|Plantilla
+backend/src/api/notify/channel.ts|PLANTILLAS
 backend/src/api/notify/channel.ts|texto
-backend/src/api/notify/templates.ts|PLANTILLAS
-backend/src/api/notify/templates.ts|Plantilla
 backend/src/api/notify/templates.ts|datos
+backend/src/api/notify/templates.ts|Plantilla
+backend/src/api/notify/templates.ts|PLANTILLAS
 backend/src/api/notify/templates.ts|sesion
 backend/src/api/notify/templates.ts|verificar
 backend/src/api/stores/counters.ts|CONTADORES
@@ -242,10 +249,10 @@ backend/src/api/telemetry.ts|nivel
 backend/src/api/telemetry.ts|por
 backend/src/api/telemetry.ts|resto
 backend/src/api/telemetry.ts|valor
-backend/src/api/visibility.ts|Miembro
 backend/src/api/visibility.ts|autor
 backend/src/api/visibility.ts|cercanos
 backend/src/api/visibility.ts|grupo
+backend/src/api/visibility.ts|Miembro
 backend/src/api/visibility.ts|publica
 backend/src/api/visibility.ts|seguidores
 backend/src/api/visibility.ts|visibilidad
@@ -256,26 +263,26 @@ backend/src/contracts/ajustes.ts|foto
 backend/src/contracts/ajustes.ts|moderacion
 backend/src/contracts/ajustes.ts|resuelta
 backend/src/contracts/ajustes.ts|visibilidad
-backend/src/contracts/canales.ts|CANAL
 backend/src/contracts/canales.ts|Canal
+backend/src/contracts/canales.ts|CANAL
 backend/src/contracts/esquemas.ts|estilo
 backend/src/contracts/esquemas.ts|medios
 backend/src/contracts/esquemas.ts|regla
 backend/src/contracts/limites.ts|Categoria
 backend/src/contracts/limites.ts|limites
 backend/src/contracts/limites.ts|segundos
-backend/src/contracts/verbos.ts|CANAL
 backend/src/contracts/verbos.ts|Canal
-backend/src/env.ts|MEDIOS
+backend/src/contracts/verbos.ts|CANAL
 backend/src/env.ts|campo
 backend/src/env.ts|detalle
+backend/src/env.ts|MEDIOS
 backend/src/env.ts|secreto
 backend/src/schema/auth.ts|suspension
 backend/src/scripts/check-drift.ts|tipo
 backend/src/scripts/check-drift.ts|valor
-backend/src/scripts/seed.ts|CANAL
-backend/src/scripts/seed.ts|Canal
 backend/src/scripts/seed.ts|canal
+backend/src/scripts/seed.ts|Canal
+backend/src/scripts/seed.ts|CANAL
 backend/tests/env.test.ts|MEDIOS
 backend/tests/tokens.test.ts|datos
 backend/tests/visibility.test.ts|cercanos
@@ -283,8 +290,8 @@ backend/tests/visibility.test.ts|seguidores
 dir:backend/src/api/modules/legales|legales
 dir:backend/uploads/medios|medios
 dir:frontend/src/lib/assets/carpeta|carpeta
-dir:frontend/src/lib/features/carpeta/contenido|contenido
 dir:frontend/src/lib/features/carpeta|carpeta
+dir:frontend/src/lib/features/carpeta/contenido|contenido
 dir:frontend/src/lib/features/legales|legales
 dir:frontend/src/lib/voz|voz
 frontend/src/lib/contracts/limits.ts|segundos
@@ -295,86 +302,81 @@ frontend/src/lib/contracts/settings.ts|foto
 frontend/src/lib/contracts/settings.ts|moderacion
 frontend/src/lib/contracts/settings.ts|resuelta
 frontend/src/lib/contracts/settings.ts|visibilidad
-frontend/src/lib/contracts/verbs.ts|CANAL
 frontend/src/lib/contracts/verbs.ts|Canal
-frontend/src/lib/core/http.ts|Publica
-frontend/src/lib/core/http.ts|Sesion
+frontend/src/lib/contracts/verbs.ts|CANAL
 frontend/src/lib/core/http.ts|actual
 frontend/src/lib/core/http.ts|destino
 frontend/src/lib/core/http.ts|fecha
+frontend/src/lib/core/http.ts|Publica
 frontend/src/lib/core/http.ts|segundos
+frontend/src/lib/core/http.ts|Sesion
 frontend/src/lib/core/http.ts|sugerencia
 frontend/src/lib/core/rutas.ts|Carpeta
 frontend/src/lib/core/rutas.ts|Suspension
 frontend/src/lib/design-system/avatar-color.ts|De
-frontend/src/lib/design-system/primitives/Avatar.svelte <script>|De
-frontend/src/lib/design-system/primitives/Avatar.svelte <script>|Propio
-frontend/src/lib/design-system/primitives/Avatar.svelte <script>|cargando
-frontend/src/lib/design-system/primitives/Avatar.svelte <script>|foto
 frontend/src/lib/design-system/primitives/Avatar.svelte {markup}|cargando
 frontend/src/lib/design-system/primitives/Avatar.svelte {markup}|foto
-frontend/src/lib/design-system/primitives/Botonera.svelte <script>|Confirmar
-frontend/src/lib/design-system/primitives/Botonera.svelte <script>|cargando
-frontend/src/lib/design-system/primitives/Botonera.svelte <script>|confirmar
-frontend/src/lib/design-system/primitives/Botonera.svelte <script>|tipo
-frontend/src/lib/design-system/primitives/Botonera.svelte <script>|titulo
-frontend/src/lib/design-system/primitives/Botonera.svelte {markup}|Confirmar
+frontend/src/lib/design-system/primitives/Avatar.svelte <script>|cargando
+frontend/src/lib/design-system/primitives/Avatar.svelte <script>|De
+frontend/src/lib/design-system/primitives/Avatar.svelte <script>|foto
+frontend/src/lib/design-system/primitives/Avatar.svelte <script>|Propio
 frontend/src/lib/design-system/primitives/Botonera.svelte {markup}|cargando
 frontend/src/lib/design-system/primitives/Botonera.svelte {markup}|confirmar
+frontend/src/lib/design-system/primitives/Botonera.svelte {markup}|Confirmar
 frontend/src/lib/design-system/primitives/Botonera.svelte {markup}|tipo
 frontend/src/lib/design-system/primitives/Botonera.svelte {markup}|titulo
+frontend/src/lib/design-system/primitives/Botonera.svelte <script>|cargando
+frontend/src/lib/design-system/primitives/Botonera.svelte <script>|confirmar
+frontend/src/lib/design-system/primitives/Botonera.svelte <script>|Confirmar
+frontend/src/lib/design-system/primitives/Botonera.svelte <script>|tipo
+frontend/src/lib/design-system/primitives/Botonera.svelte <script>|titulo
 frontend/src/lib/design-system/primitives/Button.svelte <script>|texto
-frontend/src/lib/design-system/primitives/ConfirmHost.svelte <script>|texto
 frontend/src/lib/design-system/primitives/ConfirmHost.svelte {markup}|texto
-frontend/src/lib/design-system/primitives/Field.svelte <script>|Contador
-frontend/src/lib/design-system/primitives/Field.svelte <script>|ayuda
-frontend/src/lib/design-system/primitives/Field.svelte {markup}|Contador
+frontend/src/lib/design-system/primitives/ConfirmHost.svelte <script>|texto
+frontend/src/lib/design-system/primitives/confirm.svelte.ts|texto
 frontend/src/lib/design-system/primitives/Field.svelte {markup}|ayuda
-frontend/src/lib/design-system/primitives/Icon.svelte <script>|ICONO
-frontend/src/lib/design-system/primitives/Icon.svelte <script>|MAPA
-frontend/src/lib/design-system/primitives/Icon.svelte <script>|etiqueta
-frontend/src/lib/design-system/primitives/Icon.svelte <script>|solo
+frontend/src/lib/design-system/primitives/Field.svelte {markup}|Contador
+frontend/src/lib/design-system/primitives/Field.svelte <script>|ayuda
+frontend/src/lib/design-system/primitives/Field.svelte <script>|Contador
 frontend/src/lib/design-system/primitives/Icon.svelte {markup}|etiqueta
 frontend/src/lib/design-system/primitives/Icon.svelte {markup}|solo
-frontend/src/lib/design-system/primitives/ListaInfinita.svelte <script>|cargando
+frontend/src/lib/design-system/primitives/Icon.svelte <script>|etiqueta
+frontend/src/lib/design-system/primitives/Icon.svelte <script>|ICONO
+frontend/src/lib/design-system/primitives/Icon.svelte <script>|MAPA
+frontend/src/lib/design-system/primitives/Icon.svelte <script>|solo
 frontend/src/lib/design-system/primitives/ListaInfinita.svelte {markup}|cargando
+frontend/src/lib/design-system/primitives/ListaInfinita.svelte <script>|cargando
 frontend/src/lib/design-system/primitives/ListaInfinita.svelte|Lista
+frontend/src/lib/design-system/primitives/menu-nav.ts|actual
+frontend/src/lib/design-system/primitives/menu-nav.ts|indice
+frontend/src/lib/design-system/primitives/Menu.svelte {markup}|caja
 frontend/src/lib/design-system/primitives/Menu.svelte <script>|caja
 frontend/src/lib/design-system/primitives/Menu.svelte <script>|cerrar
 frontend/src/lib/design-system/primitives/Menu.svelte <script>|indice
-frontend/src/lib/design-system/primitives/Menu.svelte {markup}|caja
+frontend/src/lib/design-system/primitives/Modal.svelte {markup}|ancho
 frontend/src/lib/design-system/primitives/Modal.svelte <script>|ancho
 frontend/src/lib/design-system/primitives/Modal.svelte <script>|cerrar
 frontend/src/lib/design-system/primitives/Modal.svelte <script>|disparador
-frontend/src/lib/design-system/primitives/Modal.svelte {markup}|ancho
-frontend/src/lib/design-system/primitives/PasswordField.svelte <script>|aviso
 frontend/src/lib/design-system/primitives/PasswordField.svelte {markup}|aviso
-frontend/src/lib/design-system/primitives/SettingsSection.svelte <script>|titulo
+frontend/src/lib/design-system/primitives/PasswordField.svelte <script>|aviso
 frontend/src/lib/design-system/primitives/SettingsSection.svelte {markup}|titulo
-frontend/src/lib/design-system/primitives/Tabs.svelte <script>|activa
-frontend/src/lib/design-system/primitives/Tabs.svelte <script>|etiqueta
+frontend/src/lib/design-system/primitives/SettingsSection.svelte <script>|titulo
 frontend/src/lib/design-system/primitives/Tabs.svelte {markup}|activa
 frontend/src/lib/design-system/primitives/Tabs.svelte {markup}|etiqueta
-frontend/src/lib/design-system/primitives/Textarea.svelte <script>|caja
+frontend/src/lib/design-system/primitives/Tabs.svelte <script>|activa
+frontend/src/lib/design-system/primitives/Tabs.svelte <script>|etiqueta
 frontend/src/lib/design-system/primitives/Textarea.svelte {markup}|caja
+frontend/src/lib/design-system/primitives/Textarea.svelte <script>|caja
 frontend/src/lib/design-system/primitives/ToastContainer.svelte {markup}|rol
-frontend/src/lib/design-system/primitives/ViewState.svelte <script>|cargando
-frontend/src/lib/design-system/primitives/ViewState.svelte <script>|etiqueta
 frontend/src/lib/design-system/primitives/ViewState.svelte {markup}|cargando
 frontend/src/lib/design-system/primitives/ViewState.svelte {markup}|etiqueta
-frontend/src/lib/design-system/primitives/confirm.svelte.ts|texto
-frontend/src/lib/design-system/primitives/menu-nav.ts|actual
-frontend/src/lib/design-system/primitives/menu-nav.ts|indice
-frontend/src/lib/domain/post.ts|CANAL
-frontend/src/lib/domain/post.ts|Canal
-frontend/src/lib/domain/post.ts|Moneda
-frontend/src/lib/domain/post.ts|Plantilla
-frontend/src/lib/domain/post.ts|Resolver
-frontend/src/lib/domain/post.ts|Ultimo
-frontend/src/lib/domain/post.ts|Venta
+frontend/src/lib/design-system/primitives/ViewState.svelte <script>|cargando
+frontend/src/lib/design-system/primitives/ViewState.svelte <script>|etiqueta
 frontend/src/lib/domain/post.ts|accion
 frontend/src/lib/domain/post.ts|adhesiones
 frontend/src/lib/domain/post.ts|canal
+frontend/src/lib/domain/post.ts|Canal
+frontend/src/lib/domain/post.ts|CANAL
 frontend/src/lib/domain/post.ts|editado
 frontend/src/lib/domain/post.ts|estilo
 frontend/src/lib/domain/post.ts|etiqueta
@@ -387,48 +389,47 @@ frontend/src/lib/domain/post.ts|guardados
 frontend/src/lib/domain/post.ts|intensidad
 frontend/src/lib/domain/post.ts|mensajes
 frontend/src/lib/domain/post.ts|moneda
+frontend/src/lib/domain/post.ts|Moneda
 frontend/src/lib/domain/post.ts|pendiente
+frontend/src/lib/domain/post.ts|Plantilla
 frontend/src/lib/domain/post.ts|regla
+frontend/src/lib/domain/post.ts|Resolver
+frontend/src/lib/domain/post.ts|Ultimo
 frontend/src/lib/domain/post.ts|valor
+frontend/src/lib/domain/post.ts|Venta
 frontend/src/lib/domain/post.ts|visibilidad
-frontend/src/lib/events.ts|Evento
-frontend/src/lib/events.ts|Eventos
 frontend/src/lib/events.ts|cerrar
 frontend/src/lib/events.ts|crear
 frontend/src/lib/events.ts|datos
+frontend/src/lib/events.ts|Evento
 frontend/src/lib/events.ts|eventos
+frontend/src/lib/events.ts|Eventos
 frontend/src/lib/events.ts|intento
 frontend/src/lib/events.ts|ultimo
-frontend/src/lib/features/admin/api.ts|Auditoria
-frontend/src/lib/features/admin/api.ts|De
-frontend/src/lib/features/admin/api.ts|Filtros
-frontend/src/lib/features/admin/api.ts|Grupo
-frontend/src/lib/features/admin/api.ts|Moderacion
-frontend/src/lib/features/admin/api.ts|Reporte
-frontend/src/lib/features/admin/api.ts|Suspension
 frontend/src/lib/features/admin/api.ts|accion
 frontend/src/lib/features/admin/api.ts|actuar
+frontend/src/lib/features/admin/api.ts|Auditoria
 frontend/src/lib/features/admin/api.ts|cambiar
 frontend/src/lib/features/admin/api.ts|cola
+frontend/src/lib/features/admin/api.ts|De
 frontend/src/lib/features/admin/api.ts|estado
 frontend/src/lib/features/admin/api.ts|filtros
+frontend/src/lib/features/admin/api.ts|Filtros
+frontend/src/lib/features/admin/api.ts|Grupo
 frontend/src/lib/features/admin/api.ts|listar
+frontend/src/lib/features/admin/api.ts|Moderacion
 frontend/src/lib/features/admin/api.ts|posta
+frontend/src/lib/features/admin/api.ts|Reporte
 frontend/src/lib/features/admin/api.ts|reportes
 frontend/src/lib/features/admin/api.ts|resolver
 frontend/src/lib/features/admin/api.ts|restaurar
-frontend/src/lib/features/auth/AuthLayout.svelte <script>|Texto
-frontend/src/lib/features/auth/AuthLayout.svelte <script>|ancho
-frontend/src/lib/features/auth/AuthLayout.svelte <script>|titulo
-frontend/src/lib/features/auth/AuthLayout.svelte {markup}|Texto
-frontend/src/lib/features/auth/AuthLayout.svelte {markup}|ancho
-frontend/src/lib/features/auth/AuthLayout.svelte {markup}|titulo
-frontend/src/lib/features/auth/api.ts|De
+frontend/src/lib/features/admin/api.ts|Suspension
 frontend/src/lib/features/auth/api.ts|actual
 frontend/src/lib/features/auth/api.ts|baja
 frontend/src/lib/features/auth/api.ts|cambiar
 frontend/src/lib/features/auth/api.ts|cerrar
 frontend/src/lib/features/auth/api.ts|confirmar
+frontend/src/lib/features/auth/api.ts|De
 frontend/src/lib/features/auth/api.ts|familia
 frontend/src/lib/features/auth/api.ts|listar
 frontend/src/lib/features/auth/api.ts|nueva
@@ -436,88 +437,74 @@ frontend/src/lib/features/auth/api.ts|pedir
 frontend/src/lib/features/auth/api.ts|recordarme
 frontend/src/lib/features/auth/api.ts|restaurar
 frontend/src/lib/features/auth/api.ts|verificado
+frontend/src/lib/features/auth/AuthLayout.svelte {markup}|ancho
+frontend/src/lib/features/auth/AuthLayout.svelte {markup}|Texto
+frontend/src/lib/features/auth/AuthLayout.svelte {markup}|titulo
+frontend/src/lib/features/auth/AuthLayout.svelte <script>|ancho
+frontend/src/lib/features/auth/AuthLayout.svelte <script>|Texto
+frontend/src/lib/features/auth/AuthLayout.svelte <script>|titulo
+frontend/src/lib/features/auth/logic.ts|acepta
 frontend/src/lib/features/auth/logic.ts|AVISO
+frontend/src/lib/features/auth/logic.ts|campo
 frontend/src/lib/features/auth/logic.ts|Cuenta
 frontend/src/lib/features/auth/logic.ts|De
-frontend/src/lib/features/auth/logic.ts|Destino
-frontend/src/lib/features/auth/logic.ts|Fecha
-frontend/src/lib/features/auth/logic.ts|Lista
-frontend/src/lib/features/auth/logic.ts|MENSAJE
-frontend/src/lib/features/auth/logic.ts|Registro
-frontend/src/lib/features/auth/logic.ts|TITULO
-frontend/src/lib/features/auth/logic.ts|Usuario
-frontend/src/lib/features/auth/logic.ts|acepta
-frontend/src/lib/features/auth/logic.ts|campo
 frontend/src/lib/features/auth/logic.ts|destino
+frontend/src/lib/features/auth/logic.ts|Destino
 frontend/src/lib/features/auth/logic.ts|direccion
 frontend/src/lib/features/auth/logic.ts|etiqueta
 frontend/src/lib/features/auth/logic.ts|fecha
+frontend/src/lib/features/auth/logic.ts|Fecha
 frontend/src/lib/features/auth/logic.ts|inicio
 frontend/src/lib/features/auth/logic.ts|leer
+frontend/src/lib/features/auth/logic.ts|Lista
 frontend/src/lib/features/auth/logic.ts|mensaje
+frontend/src/lib/features/auth/logic.ts|MENSAJE
 frontend/src/lib/features/auth/logic.ts|nivel
 frontend/src/lib/features/auth/logic.ts|normalizar
+frontend/src/lib/features/auth/logic.ts|Registro
 frontend/src/lib/features/auth/logic.ts|segundos
 frontend/src/lib/features/auth/logic.ts|soltar
 frontend/src/lib/features/auth/logic.ts|teclado
+frontend/src/lib/features/auth/logic.ts|TITULO
 frontend/src/lib/features/auth/logic.ts|usado
+frontend/src/lib/features/auth/logic.ts|Usuario
 frontend/src/lib/features/auth/state.svelte.ts|actual
 frontend/src/lib/features/auth/state.svelte.ts|cerrar
 frontend/src/lib/features/auth/state.svelte.ts|crear
 frontend/src/lib/features/auth/state.svelte.ts|limpiar
 frontend/src/lib/features/auth/state.svelte.ts|listar
 frontend/src/lib/features/auth/state.svelte.ts|puede
-frontend/src/lib/features/carpeta/Indice.svelte <script>|mapa
-frontend/src/lib/features/carpeta/Indice.svelte {markup}|numero
-frontend/src/lib/features/carpeta/Indice.svelte|Indice
-frontend/src/lib/features/carpeta/Seccion.svelte <script>|METRICAS
-frontend/src/lib/features/carpeta/Seccion.svelte <script>|mapa
-frontend/src/lib/features/carpeta/Seccion.svelte <script>|metricas
-frontend/src/lib/features/carpeta/Seccion.svelte <script>|resolver
-frontend/src/lib/features/carpeta/Seccion.svelte {markup}|etiqueta
-frontend/src/lib/features/carpeta/Seccion.svelte {markup}|fuente
-frontend/src/lib/features/carpeta/Seccion.svelte {markup}|grupo
-frontend/src/lib/features/carpeta/Seccion.svelte {markup}|icono
-frontend/src/lib/features/carpeta/Seccion.svelte {markup}|lineas
-frontend/src/lib/features/carpeta/Seccion.svelte {markup}|metricas
-frontend/src/lib/features/carpeta/Seccion.svelte {markup}|numero
-frontend/src/lib/features/carpeta/Seccion.svelte {markup}|resolver
-frontend/src/lib/features/carpeta/Seccion.svelte {markup}|texto
-frontend/src/lib/features/carpeta/Seccion.svelte {markup}|titulo
-frontend/src/lib/features/carpeta/TechIcon.svelte <script>|icono
-frontend/src/lib/features/carpeta/TechIcon.svelte {markup}|icono
-frontend/src/lib/features/carpeta/TechIcon.svelte {markup}|texto
 frontend/src/lib/features/carpeta/contenido/01-resumen.ts|METRICAS
 frontend/src/lib/features/carpeta/contenido/01-resumen.ts|numero
 frontend/src/lib/features/carpeta/contenido/01-resumen.ts|texto
 frontend/src/lib/features/carpeta/contenido/02-introduccion.ts|numero
 frontend/src/lib/features/carpeta/contenido/02-introduccion.ts|texto
-frontend/src/lib/features/carpeta/contenido/03-estado.ts|ESTADO
 frontend/src/lib/features/carpeta/contenido/03-estado.ts|estado
+frontend/src/lib/features/carpeta/contenido/03-estado.ts|ESTADO
 frontend/src/lib/features/carpeta/contenido/03-estado.ts|numero
 frontend/src/lib/features/carpeta/contenido/03-estado.ts|texto
 frontend/src/lib/features/carpeta/contenido/04-descripcion.ts|fuente
 frontend/src/lib/features/carpeta/contenido/04-descripcion.ts|numero
 frontend/src/lib/features/carpeta/contenido/04-descripcion.ts|texto
-frontend/src/lib/features/carpeta/contenido/05-metodologia.ts|METRICAS
 frontend/src/lib/features/carpeta/contenido/05-metodologia.ts|fuente
+frontend/src/lib/features/carpeta/contenido/05-metodologia.ts|METRICAS
 frontend/src/lib/features/carpeta/contenido/05-metodologia.ts|numero
 frontend/src/lib/features/carpeta/contenido/05-metodologia.ts|texto
 frontend/src/lib/features/carpeta/contenido/06-recursos.ts|METRICAS
 frontend/src/lib/features/carpeta/contenido/06-recursos.ts|numero
 frontend/src/lib/features/carpeta/contenido/06-recursos.ts|texto
-frontend/src/lib/features/carpeta/contenido/07-plan.ts|METRICAS
 frontend/src/lib/features/carpeta/contenido/07-plan.ts|fuente
+frontend/src/lib/features/carpeta/contenido/07-plan.ts|METRICAS
 frontend/src/lib/features/carpeta/contenido/07-plan.ts|numero
 frontend/src/lib/features/carpeta/contenido/07-plan.ts|texto
 frontend/src/lib/features/carpeta/contenido/08-tablero.ts|Grupo
-frontend/src/lib/features/carpeta/contenido/08-tablero.ts|Tarjeta
 frontend/src/lib/features/carpeta/contenido/08-tablero.ts|lineas
 frontend/src/lib/features/carpeta/contenido/08-tablero.ts|numero
+frontend/src/lib/features/carpeta/contenido/08-tablero.ts|Tarjeta
 frontend/src/lib/features/carpeta/contenido/08-tablero.ts|texto
 frontend/src/lib/features/carpeta/contenido/08-tablero.ts|titulo
-frontend/src/lib/features/carpeta/contenido/09-resultados.ts|METRICAS
 frontend/src/lib/features/carpeta/contenido/09-resultados.ts|fuente
+frontend/src/lib/features/carpeta/contenido/09-resultados.ts|METRICAS
 frontend/src/lib/features/carpeta/contenido/09-resultados.ts|numero
 frontend/src/lib/features/carpeta/contenido/09-resultados.ts|texto
 frontend/src/lib/features/carpeta/contenido/10-manual.ts|fuente
@@ -533,294 +520,182 @@ frontend/src/lib/features/carpeta/contenido/figuras.ts|contexto
 frontend/src/lib/features/carpeta/contenido/figuras.ts|publicar
 frontend/src/lib/features/carpeta/contenido/figuras.ts|resolver
 frontend/src/lib/features/carpeta/contenido/index.ts|ESTADO
-frontend/src/lib/features/carpeta/contenido/metricas.ts|METRICAS
 frontend/src/lib/features/carpeta/contenido/metricas.ts|etiqueta
 frontend/src/lib/features/carpeta/contenido/metricas.ts|fecha
 frontend/src/lib/features/carpeta/contenido/metricas.ts|metricas
-frontend/src/lib/features/carpeta/contenido/numeracion.ts|Orden
+frontend/src/lib/features/carpeta/contenido/metricas.ts|METRICAS
 frontend/src/lib/features/carpeta/contenido/numeracion.ts|mapa
+frontend/src/lib/features/carpeta/contenido/numeracion.ts|Orden
 frontend/src/lib/features/carpeta/contenido/numeracion.ts|resolver
 frontend/src/lib/features/carpeta/contenido/numeracion.ts|texto
 frontend/src/lib/features/carpeta/contenido/tecnologias.ts|icono
 frontend/src/lib/features/carpeta/contenido/tecnologias.ts|texto
-frontend/src/lib/features/carpeta/contenido/tipos.ts|Grupo
-frontend/src/lib/features/carpeta/contenido/tipos.ts|Tarjeta
 frontend/src/lib/features/carpeta/contenido/tipos.ts|fuente
+frontend/src/lib/features/carpeta/contenido/tipos.ts|Grupo
 frontend/src/lib/features/carpeta/contenido/tipos.ts|icono
 frontend/src/lib/features/carpeta/contenido/tipos.ts|lineas
 frontend/src/lib/features/carpeta/contenido/tipos.ts|numero
+frontend/src/lib/features/carpeta/contenido/tipos.ts|Tarjeta
 frontend/src/lib/features/carpeta/contenido/tipos.ts|texto
 frontend/src/lib/features/carpeta/contenido/tipos.ts|titulo
+frontend/src/lib/features/carpeta/Indice.svelte {markup}|numero
+frontend/src/lib/features/carpeta/Indice.svelte <script>|mapa
+frontend/src/lib/features/carpeta/Indice.svelte|Indice
+frontend/src/lib/features/carpeta/paged.ts|carpeta
 frontend/src/lib/features/carpeta/paged.ts|CARPETA
 frontend/src/lib/features/carpeta/paged.ts|Lista
-frontend/src/lib/features/carpeta/paged.ts|carpeta
 frontend/src/lib/features/carpeta/paged.ts|origen
-frontend/src/lib/features/errores/ResourceUnavailable.svelte {markup}|texto
+frontend/src/lib/features/carpeta/Seccion.svelte {markup}|etiqueta
+frontend/src/lib/features/carpeta/Seccion.svelte {markup}|fuente
+frontend/src/lib/features/carpeta/Seccion.svelte {markup}|grupo
+frontend/src/lib/features/carpeta/Seccion.svelte {markup}|icono
+frontend/src/lib/features/carpeta/Seccion.svelte {markup}|lineas
+frontend/src/lib/features/carpeta/Seccion.svelte {markup}|metricas
+frontend/src/lib/features/carpeta/Seccion.svelte {markup}|numero
+frontend/src/lib/features/carpeta/Seccion.svelte {markup}|resolver
+frontend/src/lib/features/carpeta/Seccion.svelte {markup}|texto
+frontend/src/lib/features/carpeta/Seccion.svelte {markup}|titulo
+frontend/src/lib/features/carpeta/Seccion.svelte <script>|mapa
+frontend/src/lib/features/carpeta/Seccion.svelte <script>|metricas
+frontend/src/lib/features/carpeta/Seccion.svelte <script>|METRICAS
+frontend/src/lib/features/carpeta/Seccion.svelte <script>|resolver
+frontend/src/lib/features/carpeta/TechIcon.svelte {markup}|icono
+frontend/src/lib/features/carpeta/TechIcon.svelte {markup}|texto
+frontend/src/lib/features/carpeta/TechIcon.svelte <script>|icono
 frontend/src/lib/features/errores/logic.ts|evento
 frontend/src/lib/features/errores/logic.ts|texto
-frontend/src/lib/features/legales/DocLegal.svelte <script>|Ancla
-frontend/src/lib/features/legales/DocLegal.svelte <script>|ORDEN
-frontend/src/lib/features/legales/DocLegal.svelte <script>|aceptar
-frontend/src/lib/features/legales/DocLegal.svelte <script>|activa
-frontend/src/lib/features/legales/DocLegal.svelte <script>|anterior
-frontend/src/lib/features/legales/DocLegal.svelte <script>|destino
-frontend/src/lib/features/legales/DocLegal.svelte <script>|legales
-frontend/src/lib/features/legales/DocLegal.svelte <script>|pendiente
-frontend/src/lib/features/legales/DocLegal.svelte <script>|salir
-frontend/src/lib/features/legales/DocLegal.svelte <script>|titulo
-frontend/src/lib/features/legales/DocLegal.svelte {markup}|Ancla
-frontend/src/lib/features/legales/DocLegal.svelte {markup}|ORDEN
-frontend/src/lib/features/legales/DocLegal.svelte {markup}|aceptar
-frontend/src/lib/features/legales/DocLegal.svelte {markup}|activa
-frontend/src/lib/features/legales/DocLegal.svelte {markup}|anterior
-frontend/src/lib/features/legales/DocLegal.svelte {markup}|aviso
-frontend/src/lib/features/legales/DocLegal.svelte {markup}|pendiente
-frontend/src/lib/features/legales/DocLegal.svelte {markup}|salir
-frontend/src/lib/features/legales/DocLegal.svelte {markup}|texto
-frontend/src/lib/features/legales/DocLegal.svelte {markup}|titulo
+frontend/src/lib/features/errores/ResourceUnavailable.svelte {markup}|texto
 frontend/src/lib/features/legales/api.ts|aceptado
 frontend/src/lib/features/legales/api.ts|aceptar
 frontend/src/lib/features/legales/api.ts|aviso
 frontend/src/lib/features/legales/api.ts|legales
 frontend/src/lib/features/legales/api.ts|titulo
-frontend/src/lib/features/legales/docs.ts|Terminos
+frontend/src/lib/features/legales/DocLegal.svelte {markup}|aceptar
+frontend/src/lib/features/legales/DocLegal.svelte {markup}|activa
+frontend/src/lib/features/legales/DocLegal.svelte {markup}|Ancla
+frontend/src/lib/features/legales/DocLegal.svelte {markup}|anterior
+frontend/src/lib/features/legales/DocLegal.svelte {markup}|aviso
+frontend/src/lib/features/legales/DocLegal.svelte {markup}|ORDEN
+frontend/src/lib/features/legales/DocLegal.svelte {markup}|pendiente
+frontend/src/lib/features/legales/DocLegal.svelte {markup}|salir
+frontend/src/lib/features/legales/DocLegal.svelte {markup}|texto
+frontend/src/lib/features/legales/DocLegal.svelte {markup}|titulo
+frontend/src/lib/features/legales/DocLegal.svelte <script>|aceptar
+frontend/src/lib/features/legales/DocLegal.svelte <script>|activa
+frontend/src/lib/features/legales/DocLegal.svelte <script>|Ancla
+frontend/src/lib/features/legales/DocLegal.svelte <script>|anterior
+frontend/src/lib/features/legales/DocLegal.svelte <script>|destino
+frontend/src/lib/features/legales/DocLegal.svelte <script>|legales
+frontend/src/lib/features/legales/DocLegal.svelte <script>|ORDEN
+frontend/src/lib/features/legales/DocLegal.svelte <script>|pendiente
+frontend/src/lib/features/legales/DocLegal.svelte <script>|salir
+frontend/src/lib/features/legales/DocLegal.svelte <script>|titulo
 frontend/src/lib/features/legales/docs.ts|contenido
 frontend/src/lib/features/legales/docs.ts|cuerpo
 frontend/src/lib/features/legales/docs.ts|lineas
 frontend/src/lib/features/legales/docs.ts|primera
 frontend/src/lib/features/legales/docs.ts|resto
 frontend/src/lib/features/legales/docs.ts|terminos
+frontend/src/lib/features/legales/docs.ts|Terminos
 frontend/src/lib/features/legales/docs.ts|texto
 frontend/src/lib/features/legales/docs.ts|titulo
 frontend/src/lib/features/media/api.ts|alto
 frontend/src/lib/features/media/api.ts|ancho
-frontend/src/lib/features/messages/Bandeja.svelte <script>|Conversacion
-frontend/src/lib/features/messages/Bandeja.svelte <script>|Solicitudes
-frontend/src/lib/features/messages/Bandeja.svelte {markup}|Solicitudes
-frontend/src/lib/features/messages/Bandeja.svelte {markup}|etiqueta
-frontend/src/lib/features/messages/Bandeja.svelte {markup}|foto
-frontend/src/lib/features/messages/Bandeja.svelte {markup}|solicitud
-frontend/src/lib/features/messages/Bandeja.svelte {markup}|ultimo
-frontend/src/lib/features/messages/Inbox.svelte <script>|Conversacion
-frontend/src/lib/features/messages/Inbox.svelte {markup}|etiqueta
-frontend/src/lib/features/messages/Inbox.svelte {markup}|foto
-frontend/src/lib/features/messages/Inbox.svelte {markup}|solicitud
-frontend/src/lib/features/messages/Inbox.svelte {markup}|ultimo
-frontend/src/lib/features/messages/api.ts|Conversacion
-frontend/src/lib/features/messages/api.ts|Leido
-frontend/src/lib/features/messages/api.ts|Mensaje
 frontend/src/lib/features/messages/api.ts|aceptar
 frontend/src/lib/features/messages/api.ts|bandeja
 frontend/src/lib/features/messages/api.ts|bloquear
 frontend/src/lib/features/messages/api.ts|borrar
+frontend/src/lib/features/messages/api.ts|Conversacion
 frontend/src/lib/features/messages/api.ts|conversaciones
 frontend/src/lib/features/messages/api.ts|cuerpo
 frontend/src/lib/features/messages/api.ts|editar
 frontend/src/lib/features/messages/api.ts|enviar
 frontend/src/lib/features/messages/api.ts|estado
 frontend/src/lib/features/messages/api.ts|foto
+frontend/src/lib/features/messages/api.ts|Leido
+frontend/src/lib/features/messages/api.ts|Mensaje
 frontend/src/lib/features/messages/api.ts|mensajes
 frontend/src/lib/features/messages/api.ts|rechazar
 frontend/src/lib/features/messages/api.ts|solicitud
 frontend/src/lib/features/messages/api.ts|tiene
 frontend/src/lib/features/messages/api.ts|ultimo
+frontend/src/lib/features/messages/Bandeja.svelte {markup}|etiqueta
+frontend/src/lib/features/messages/Bandeja.svelte {markup}|foto
+frontend/src/lib/features/messages/Bandeja.svelte {markup}|solicitud
+frontend/src/lib/features/messages/Bandeja.svelte {markup}|Solicitudes
+frontend/src/lib/features/messages/Bandeja.svelte {markup}|ultimo
+frontend/src/lib/features/messages/Bandeja.svelte <script>|Conversacion
+frontend/src/lib/features/messages/Bandeja.svelte <script>|Solicitudes
 frontend/src/lib/features/messages/chat.ts|Bandeja
 frontend/src/lib/features/messages/chat.ts|Conversacion
 frontend/src/lib/features/messages/chat.ts|Fondo
-frontend/src/lib/features/messages/chat.ts|MENSAJE
-frontend/src/lib/features/messages/chat.ts|Mensaje
-frontend/src/lib/features/messages/chat.ts|Pestana
-frontend/src/lib/features/messages/chat.ts|Ultimo
 frontend/src/lib/features/messages/chat.ts|hoy
 frontend/src/lib/features/messages/chat.ts|inicio
+frontend/src/lib/features/messages/chat.ts|Mensaje
+frontend/src/lib/features/messages/chat.ts|MENSAJE
 frontend/src/lib/features/messages/chat.ts|otro
 frontend/src/lib/features/messages/chat.ts|pestana
+frontend/src/lib/features/messages/chat.ts|Pestana
 frontend/src/lib/features/messages/chat.ts|solicitud
 frontend/src/lib/features/messages/chat.ts|ultimo
-frontend/src/lib/features/nav/SearchLive.svelte <script>|foto
+frontend/src/lib/features/messages/chat.ts|Ultimo
+frontend/src/lib/features/messages/Inbox.svelte {markup}|etiqueta
+frontend/src/lib/features/messages/Inbox.svelte {markup}|foto
+frontend/src/lib/features/messages/Inbox.svelte {markup}|solicitud
+frontend/src/lib/features/messages/Inbox.svelte {markup}|ultimo
+frontend/src/lib/features/messages/Inbox.svelte <script>|Conversacion
+frontend/src/lib/features/nav/destinos.ts|Contexto
+frontend/src/lib/features/nav/destinos.ts|destino
+frontend/src/lib/features/nav/destinos.ts|Destino
+frontend/src/lib/features/nav/destinos.ts|destinos
+frontend/src/lib/features/nav/destinos.ts|DESTINOS
+frontend/src/lib/features/nav/destinos.ts|icono
+frontend/src/lib/features/nav/destinos.ts|Para
 frontend/src/lib/features/nav/SearchLive.svelte {markup}|foto
-frontend/src/lib/features/nav/Shell.svelte <script>|Clic
-frontend/src/lib/features/nav/Shell.svelte <script>|DESTINOS
-frontend/src/lib/features/nav/Shell.svelte <script>|Destino
-frontend/src/lib/features/nav/Shell.svelte <script>|Leer
+frontend/src/lib/features/nav/SearchLive.svelte <script>|foto
+frontend/src/lib/features/nav/Shell.svelte {markup}|boton
+frontend/src/lib/features/nav/Shell.svelte {markup}|busqueda
+frontend/src/lib/features/nav/Shell.svelte {markup}|cerrar
+frontend/src/lib/features/nav/Shell.svelte {markup}|Clic
+frontend/src/lib/features/nav/Shell.svelte {markup}|destino
+frontend/src/lib/features/nav/Shell.svelte {markup}|Leer
+frontend/src/lib/features/nav/Shell.svelte {markup}|publicar
+frontend/src/lib/features/nav/Shell.svelte {markup}|salir
+frontend/src/lib/features/nav/Shell.svelte {markup}|titulo
 frontend/src/lib/features/nav/Shell.svelte <script>|avisos
 frontend/src/lib/features/nav/Shell.svelte <script>|boton
 frontend/src/lib/features/nav/Shell.svelte <script>|busqueda
 frontend/src/lib/features/nav/Shell.svelte <script>|cerrar
+frontend/src/lib/features/nav/Shell.svelte <script>|Clic
 frontend/src/lib/features/nav/Shell.svelte <script>|destino
+frontend/src/lib/features/nav/Shell.svelte <script>|Destino
 frontend/src/lib/features/nav/Shell.svelte <script>|destinos
+frontend/src/lib/features/nav/Shell.svelte <script>|DESTINOS
 frontend/src/lib/features/nav/Shell.svelte <script>|devolver
 frontend/src/lib/features/nav/Shell.svelte <script>|guardados
+frontend/src/lib/features/nav/Shell.svelte <script>|Leer
 frontend/src/lib/features/nav/Shell.svelte <script>|publicar
 frontend/src/lib/features/nav/Shell.svelte <script>|salir
 frontend/src/lib/features/nav/Shell.svelte <script>|titulo
-frontend/src/lib/features/nav/Shell.svelte {markup}|Clic
-frontend/src/lib/features/nav/Shell.svelte {markup}|Leer
-frontend/src/lib/features/nav/Shell.svelte {markup}|boton
-frontend/src/lib/features/nav/Shell.svelte {markup}|busqueda
-frontend/src/lib/features/nav/Shell.svelte {markup}|cerrar
-frontend/src/lib/features/nav/Shell.svelte {markup}|destino
-frontend/src/lib/features/nav/Shell.svelte {markup}|publicar
-frontend/src/lib/features/nav/Shell.svelte {markup}|salir
-frontend/src/lib/features/nav/Shell.svelte {markup}|titulo
-frontend/src/lib/features/nav/destinos.ts|Contexto
-frontend/src/lib/features/nav/destinos.ts|DESTINOS
-frontend/src/lib/features/nav/destinos.ts|Destino
-frontend/src/lib/features/nav/destinos.ts|Para
-frontend/src/lib/features/nav/destinos.ts|destino
-frontend/src/lib/features/nav/destinos.ts|destinos
-frontend/src/lib/features/nav/destinos.ts|icono
-frontend/src/lib/features/posts/MarketCard.svelte <script>|Moneda
-frontend/src/lib/features/posts/MarketCard.svelte {markup}|moneda
-frontend/src/lib/features/posts/Masthead.svelte <script>|avisos
-frontend/src/lib/features/posts/Masthead.svelte <script>|fecha
-frontend/src/lib/features/posts/Masthead.svelte <script>|salir
-frontend/src/lib/features/posts/Masthead.svelte {markup}|Leer
-frontend/src/lib/features/posts/Masthead.svelte {markup}|avisos
-frontend/src/lib/features/posts/Masthead.svelte {markup}|fecha
-frontend/src/lib/features/posts/Masthead.svelte {markup}|salir
-frontend/src/lib/features/posts/PanelFiltros.svelte <script>|canal
-frontend/src/lib/features/posts/PanelFiltros.svelte {markup}|canal
-frontend/src/lib/features/posts/PostChat.svelte <script>|Mensaje
-frontend/src/lib/features/posts/PostChat.svelte <script>|Reportar
-frontend/src/lib/features/posts/PostChat.svelte <script>|accion
-frontend/src/lib/features/posts/PostChat.svelte <script>|borrar
-frontend/src/lib/features/posts/PostChat.svelte <script>|cargar
-frontend/src/lib/features/posts/PostChat.svelte <script>|editado
-frontend/src/lib/features/posts/PostChat.svelte <script>|editar
-frontend/src/lib/features/posts/PostChat.svelte <script>|encuentro
-frontend/src/lib/features/posts/PostChat.svelte <script>|enviar
-frontend/src/lib/features/posts/PostChat.svelte <script>|pendiente
-frontend/src/lib/features/posts/PostChat.svelte <script>|posta
-frontend/src/lib/features/posts/PostChat.svelte <script>|texto
-frontend/src/lib/features/posts/PostChat.svelte <script>|zona
-frontend/src/lib/features/posts/PostChat.svelte {markup}|Mensaje
-frontend/src/lib/features/posts/PostChat.svelte {markup}|borrar
-frontend/src/lib/features/posts/PostChat.svelte {markup}|cargar
-frontend/src/lib/features/posts/PostChat.svelte {markup}|enviar
-frontend/src/lib/features/posts/PostChat.svelte {markup}|formulario
-frontend/src/lib/features/posts/PostChat.svelte {markup}|texto
-frontend/src/lib/features/posts/PostChat.svelte {markup}|zona
-frontend/src/lib/features/posts/PostChatMeetup.svelte <script>|Autor
-frontend/src/lib/features/posts/PostChatMeetup.svelte <script>|Encuentro
-frontend/src/lib/features/posts/PostChatMeetup.svelte <script>|Venta
-frontend/src/lib/features/posts/PostChatMeetup.svelte <script>|accion
-frontend/src/lib/features/posts/PostChatMeetup.svelte <script>|confirmar
-frontend/src/lib/features/posts/PostChatMeetup.svelte <script>|editar
-frontend/src/lib/features/posts/PostChatMeetup.svelte <script>|encuentro
-frontend/src/lib/features/posts/PostChatMeetup.svelte <script>|puede
-frontend/src/lib/features/posts/PostChatMeetup.svelte {markup}|Autor
-frontend/src/lib/features/posts/PostChatMeetup.svelte {markup}|Encuentro
-frontend/src/lib/features/posts/PostChatMeetup.svelte {markup}|Venta
-frontend/src/lib/features/posts/PostChatMeetup.svelte {markup}|accion
-frontend/src/lib/features/posts/PostChatMeetup.svelte {markup}|confirmar
-frontend/src/lib/features/posts/PostChatMeetup.svelte {markup}|encuentro
-frontend/src/lib/features/posts/PostChatMeetup.svelte {markup}|puede
-frontend/src/lib/features/posts/PostChatMessage.svelte <script>|Autor
-frontend/src/lib/features/posts/PostChatMessage.svelte <script>|Texto
-frontend/src/lib/features/posts/PostChatMessage.svelte <script>|propio
-frontend/src/lib/features/posts/PostChatMessage.svelte <script>|puede
-frontend/src/lib/features/posts/PostChatMessage.svelte {markup}|Texto
-frontend/src/lib/features/posts/PostChatMessage.svelte {markup}|editado
-frontend/src/lib/features/posts/PostChatMessage.svelte {markup}|pendiente
-frontend/src/lib/features/posts/PostChatMessage.svelte {markup}|propio
-frontend/src/lib/features/posts/PostChatMessage.svelte {markup}|puede
-frontend/src/lib/features/posts/PostDetails.svelte <script>|Moneda
-frontend/src/lib/features/posts/PostDetails.svelte <script>|texto
-frontend/src/lib/features/posts/PostDetails.svelte {markup}|Moneda
-frontend/src/lib/features/posts/PostDetails.svelte {markup}|moneda
-frontend/src/lib/features/posts/PostDetails.svelte {markup}|texto
-frontend/src/lib/features/posts/PostEditorPage.svelte <script>|Estado
-frontend/src/lib/features/posts/PostEditorPage.svelte <script>|borrador
-frontend/src/lib/features/posts/PostEditorPage.svelte <script>|salir
-frontend/src/lib/features/posts/PostEditorPage.svelte <script>|sucio
-frontend/src/lib/features/posts/PostEditorPage.svelte <script>|titulo
-frontend/src/lib/features/posts/PostEditorPage.svelte {markup}|borrador
-frontend/src/lib/features/posts/PostEditorPage.svelte {markup}|salir
-frontend/src/lib/features/posts/PostEditorPage.svelte {markup}|sucio
-frontend/src/lib/features/posts/PostEditorPage.svelte {markup}|titulo
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|Autor
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|Canal
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|Compartir
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|Estado
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|Reportar
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|Resolver
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|adherir
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|adhesiones
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|borrar
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|encuentro
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|etiqueta
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|guardada
-frontend/src/lib/features/posts/PostExpandido.svelte <script>|guardar
-frontend/src/lib/features/posts/PostExpandido.svelte {markup}|Resolver
-frontend/src/lib/features/posts/PostExpandido.svelte {markup}|etiqueta
-frontend/src/lib/features/posts/PostExpandido.svelte {markup}|guardada
-frontend/src/lib/features/posts/PostExpandido.svelte {markup}|mensajes
-frontend/src/lib/features/posts/PostForm.svelte <script>|Borrador
-frontend/src/lib/features/posts/PostForm.svelte <script>|Canal
-frontend/src/lib/features/posts/PostForm.svelte <script>|Intento
-frontend/src/lib/features/posts/PostForm.svelte <script>|Plantilla
-frontend/src/lib/features/posts/PostForm.svelte <script>|Venta
-frontend/src/lib/features/posts/PostForm.svelte <script>|Visibilidad
-frontend/src/lib/features/posts/PostForm.svelte <script>|borrador
-frontend/src/lib/features/posts/PostForm.svelte <script>|canal
-frontend/src/lib/features/posts/PostForm.svelte <script>|cargar
-frontend/src/lib/features/posts/PostForm.svelte <script>|editar
-frontend/src/lib/features/posts/PostForm.svelte <script>|estilo
-frontend/src/lib/features/posts/PostForm.svelte <script>|etiqueta
-frontend/src/lib/features/posts/PostForm.svelte <script>|fuente
-frontend/src/lib/features/posts/PostForm.svelte <script>|grupo
-frontend/src/lib/features/posts/PostForm.svelte <script>|guardar
-frontend/src/lib/features/posts/PostForm.svelte <script>|intensidad
-frontend/src/lib/features/posts/PostForm.svelte <script>|leer
-frontend/src/lib/features/posts/PostForm.svelte <script>|limpiar
-frontend/src/lib/features/posts/PostForm.svelte <script>|mensaje
-frontend/src/lib/features/posts/PostForm.svelte <script>|mis
-frontend/src/lib/features/posts/PostForm.svelte <script>|moneda
-frontend/src/lib/features/posts/PostForm.svelte <script>|nueva
-frontend/src/lib/features/posts/PostForm.svelte <script>|plantillas
-frontend/src/lib/features/posts/PostForm.svelte <script>|primer
-frontend/src/lib/features/posts/PostForm.svelte <script>|regla
-frontend/src/lib/features/posts/PostForm.svelte <script>|seguidos
-frontend/src/lib/features/posts/PostForm.svelte <script>|sucio
-frontend/src/lib/features/posts/PostForm.svelte <script>|visibilidad
-frontend/src/lib/features/posts/PostForm.svelte <script>|vista
-frontend/src/lib/features/posts/PostForm.svelte {markup}|Canal
-frontend/src/lib/features/posts/PostForm.svelte {markup}|Venta
-frontend/src/lib/features/posts/PostForm.svelte {markup}|Visibilidad
-frontend/src/lib/features/posts/PostForm.svelte {markup}|canal
-frontend/src/lib/features/posts/PostForm.svelte {markup}|etiqueta
-frontend/src/lib/features/posts/PostForm.svelte {markup}|foto
-frontend/src/lib/features/posts/PostForm.svelte {markup}|icono
-frontend/src/lib/features/posts/PostForm.svelte {markup}|visibilidad
-frontend/src/lib/features/posts/PostNote.svelte <script>|detalle
-frontend/src/lib/features/posts/PostNote.svelte <script>|moneda
-frontend/src/lib/features/posts/PostNote.svelte {markup}|detalle
-frontend/src/lib/features/posts/PostNote.svelte {markup}|estilo
-frontend/src/lib/features/posts/PostNoteDetail.svelte <script>|Resolver
-frontend/src/lib/features/posts/PostNoteDetail.svelte {markup}|Resolver
-frontend/src/lib/features/posts/PostNoteHeader.svelte <script>|Resolver
-frontend/src/lib/features/posts/PostNoteStats.svelte {markup}|guardados
-frontend/src/lib/features/posts/PostNoteStats.svelte {markup}|mensajes
-frontend/src/lib/features/posts/PostPaper.svelte <script>|estilo
-frontend/src/lib/features/posts/ReactionBar.svelte {markup}|cat
-frontend/src/lib/features/posts/ReactionDetail.svelte {markup}|filas
-frontend/src/lib/features/posts/ReportModal.svelte <script>|cerrar
-frontend/src/lib/features/posts/ReportModal.svelte <script>|detalle
-frontend/src/lib/features/posts/ReportModal.svelte <script>|enviar
-frontend/src/lib/features/posts/ReportModal.svelte <script>|motivo
-frontend/src/lib/features/posts/ReportModal.svelte <script>|reportar
-frontend/src/lib/features/posts/ReportModal.svelte <script>|reportes
-frontend/src/lib/features/posts/ReportModal.svelte <script>|titulo
-frontend/src/lib/features/posts/ReportModal.svelte {markup}|cerrar
-frontend/src/lib/features/posts/ReportModal.svelte {markup}|detalle
-frontend/src/lib/features/posts/ReportModal.svelte {markup}|enviar
-frontend/src/lib/features/posts/ReportModal.svelte {markup}|motivo
-frontend/src/lib/features/posts/ReportModal.svelte {markup}|titulo
-frontend/src/lib/features/posts/api.ts|Canal
+frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|canal
+frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|Canal
+frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|cargando
+frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|Grupo
+frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|grupos
+frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|visibilidad
+frontend/src/lib/features/posts/AlcanceForm.svelte <script>|canal
+frontend/src/lib/features/posts/AlcanceForm.svelte <script>|Canal
+frontend/src/lib/features/posts/AlcanceForm.svelte <script>|cargando
+frontend/src/lib/features/posts/AlcanceForm.svelte <script>|Grupo
+frontend/src/lib/features/posts/AlcanceForm.svelte <script>|grupos
+frontend/src/lib/features/posts/AlcanceForm.svelte <script>|texto
+frontend/src/lib/features/posts/AlcanceForm.svelte <script>|visibilidad
+frontend/src/lib/features/posts/AlcanceForm.svelte <script>|Visibilidad
+frontend/src/lib/features/posts/AlcanceForm.svelte|Alcance
 frontend/src/lib/features/posts/api.ts|adherir
 frontend/src/lib/features/posts/api.ts|borrar
 frontend/src/lib/features/posts/api.ts|canal
+frontend/src/lib/features/posts/api.ts|Canal
 frontend/src/lib/features/posts/api.ts|cuerpo
 frontend/src/lib/features/posts/api.ts|detalle
 frontend/src/lib/features/posts/api.ts|editar
@@ -832,16 +707,22 @@ frontend/src/lib/features/posts/api.ts|objeto
 frontend/src/lib/features/posts/api.ts|plantillas
 frontend/src/lib/features/posts/api.ts|reportar
 frontend/src/lib/features/posts/api.ts|reportes
+frontend/src/lib/features/posts/borrador.ts|borrador
+frontend/src/lib/features/posts/borrador.ts|Borrador
+frontend/src/lib/features/posts/borrador.ts|guardar
+frontend/src/lib/features/posts/borrador.ts|leer
+frontend/src/lib/features/posts/borrador.ts|limpiar
+frontend/src/lib/features/posts/conversation.ts|encuentro
+frontend/src/lib/features/posts/idempotencia.ts|nueva
 frontend/src/lib/features/posts/logic.ts|Borrador
-frontend/src/lib/features/posts/logic.ts|Canal
-frontend/src/lib/features/posts/logic.ts|Indice
-frontend/src/lib/features/posts/logic.ts|Visibilidad
 frontend/src/lib/features/posts/logic.ts|canal
+frontend/src/lib/features/posts/logic.ts|Canal
 frontend/src/lib/features/posts/logic.ts|contar
 frontend/src/lib/features/posts/logic.ts|encuentro
 frontend/src/lib/features/posts/logic.ts|grupo
 frontend/src/lib/features/posts/logic.ts|guardar
 frontend/src/lib/features/posts/logic.ts|indice
+frontend/src/lib/features/posts/logic.ts|Indice
 frontend/src/lib/features/posts/logic.ts|leer
 frontend/src/lib/features/posts/logic.ts|limpiar
 frontend/src/lib/features/posts/logic.ts|moneda
@@ -850,246 +731,290 @@ frontend/src/lib/features/posts/logic.ts|puede
 frontend/src/lib/features/posts/logic.ts|quitar
 frontend/src/lib/features/posts/logic.ts|resto
 frontend/src/lib/features/posts/logic.ts|visibilidad
+frontend/src/lib/features/posts/logic.ts|Visibilidad
+frontend/src/lib/features/posts/MarketCard.svelte {markup}|moneda
+frontend/src/lib/features/posts/MarketCard.svelte <script>|Moneda
+frontend/src/lib/features/posts/Masthead.svelte {markup}|avisos
+frontend/src/lib/features/posts/Masthead.svelte {markup}|fecha
+frontend/src/lib/features/posts/Masthead.svelte {markup}|Leer
+frontend/src/lib/features/posts/Masthead.svelte {markup}|salir
+frontend/src/lib/features/posts/Masthead.svelte <script>|avisos
+frontend/src/lib/features/posts/Masthead.svelte <script>|fecha
+frontend/src/lib/features/posts/Masthead.svelte <script>|salir
+frontend/src/lib/features/posts/MercadoFields.svelte {markup}|canal
+frontend/src/lib/features/posts/MercadoFields.svelte {markup}|Venta
+frontend/src/lib/features/posts/MercadoFields.svelte <script>|canal
+frontend/src/lib/features/posts/MercadoFields.svelte <script>|Venta
+frontend/src/lib/features/posts/PanelFiltros.svelte {markup}|canal
+frontend/src/lib/features/posts/PanelFiltros.svelte <script>|canal
+frontend/src/lib/features/posts/permisoEdicion.ts|grupo
+frontend/src/lib/features/posts/permisoEdicion.ts|puede
+frontend/src/lib/features/posts/PostChatMeetup.svelte {markup}|accion
+frontend/src/lib/features/posts/PostChatMeetup.svelte {markup}|Autor
+frontend/src/lib/features/posts/PostChatMeetup.svelte {markup}|confirmar
+frontend/src/lib/features/posts/PostChatMeetup.svelte {markup}|encuentro
+frontend/src/lib/features/posts/PostChatMeetup.svelte {markup}|Encuentro
+frontend/src/lib/features/posts/PostChatMeetup.svelte {markup}|puede
+frontend/src/lib/features/posts/PostChatMeetup.svelte {markup}|Venta
+frontend/src/lib/features/posts/PostChatMeetup.svelte <script>|accion
+frontend/src/lib/features/posts/PostChatMeetup.svelte <script>|Autor
+frontend/src/lib/features/posts/PostChatMeetup.svelte <script>|confirmar
+frontend/src/lib/features/posts/PostChatMeetup.svelte <script>|editar
+frontend/src/lib/features/posts/PostChatMeetup.svelte <script>|encuentro
+frontend/src/lib/features/posts/PostChatMeetup.svelte <script>|Encuentro
+frontend/src/lib/features/posts/PostChatMeetup.svelte <script>|puede
+frontend/src/lib/features/posts/PostChatMeetup.svelte <script>|Venta
+frontend/src/lib/features/posts/PostChatMessage.svelte {markup}|editado
+frontend/src/lib/features/posts/PostChatMessage.svelte {markup}|pendiente
+frontend/src/lib/features/posts/PostChatMessage.svelte {markup}|propio
+frontend/src/lib/features/posts/PostChatMessage.svelte {markup}|puede
+frontend/src/lib/features/posts/PostChatMessage.svelte {markup}|Texto
+frontend/src/lib/features/posts/PostChatMessage.svelte <script>|Autor
+frontend/src/lib/features/posts/PostChatMessage.svelte <script>|propio
+frontend/src/lib/features/posts/PostChatMessage.svelte <script>|puede
+frontend/src/lib/features/posts/PostChatMessage.svelte <script>|Texto
+frontend/src/lib/features/posts/PostChat.svelte {markup}|borrar
+frontend/src/lib/features/posts/PostChat.svelte {markup}|cargar
+frontend/src/lib/features/posts/PostChat.svelte {markup}|enviar
+frontend/src/lib/features/posts/PostChat.svelte {markup}|formulario
+frontend/src/lib/features/posts/PostChat.svelte {markup}|Mensaje
+frontend/src/lib/features/posts/PostChat.svelte {markup}|texto
+frontend/src/lib/features/posts/PostChat.svelte {markup}|zona
+frontend/src/lib/features/posts/PostChat.svelte <script>|accion
+frontend/src/lib/features/posts/PostChat.svelte <script>|borrar
+frontend/src/lib/features/posts/PostChat.svelte <script>|cargar
+frontend/src/lib/features/posts/PostChat.svelte <script>|editado
+frontend/src/lib/features/posts/PostChat.svelte <script>|editar
+frontend/src/lib/features/posts/PostChat.svelte <script>|encuentro
+frontend/src/lib/features/posts/PostChat.svelte <script>|enviar
+frontend/src/lib/features/posts/PostChat.svelte <script>|Mensaje
+frontend/src/lib/features/posts/PostChat.svelte <script>|pendiente
+frontend/src/lib/features/posts/PostChat.svelte <script>|posta
+frontend/src/lib/features/posts/PostChat.svelte <script>|Reportar
+frontend/src/lib/features/posts/PostChat.svelte <script>|texto
+frontend/src/lib/features/posts/PostChat.svelte <script>|zona
+frontend/src/lib/features/posts/PostDetails.svelte {markup}|moneda
+frontend/src/lib/features/posts/PostDetails.svelte {markup}|Moneda
+frontend/src/lib/features/posts/PostDetails.svelte {markup}|texto
+frontend/src/lib/features/posts/PostDetails.svelte <script>|Moneda
+frontend/src/lib/features/posts/PostDetails.svelte <script>|texto
+frontend/src/lib/features/posts/PostEditorPage.svelte {markup}|borrador
+frontend/src/lib/features/posts/PostEditorPage.svelte {markup}|salir
+frontend/src/lib/features/posts/PostEditorPage.svelte {markup}|sucio
+frontend/src/lib/features/posts/PostEditorPage.svelte {markup}|titulo
+frontend/src/lib/features/posts/PostEditorPage.svelte <script>|borrador
+frontend/src/lib/features/posts/PostEditorPage.svelte <script>|Estado
+frontend/src/lib/features/posts/PostEditorPage.svelte <script>|salir
+frontend/src/lib/features/posts/PostEditorPage.svelte <script>|sucio
+frontend/src/lib/features/posts/PostEditorPage.svelte <script>|titulo
+frontend/src/lib/features/posts/PostExpandido.svelte {markup}|etiqueta
+frontend/src/lib/features/posts/PostExpandido.svelte {markup}|guardada
+frontend/src/lib/features/posts/PostExpandido.svelte {markup}|mensajes
+frontend/src/lib/features/posts/PostExpandido.svelte {markup}|Resolver
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|adherir
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|adhesiones
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Autor
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|borrar
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Canal
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Compartir
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|encuentro
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Estado
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|etiqueta
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|guardada
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|guardar
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Reportar
+frontend/src/lib/features/posts/PostExpandido.svelte <script>|Resolver
+frontend/src/lib/features/posts/PostForm.svelte {markup}|canal
+frontend/src/lib/features/posts/PostForm.svelte {markup}|Canal
+frontend/src/lib/features/posts/PostForm.svelte {markup}|etiqueta
+frontend/src/lib/features/posts/PostForm.svelte {markup}|foto
+frontend/src/lib/features/posts/PostForm.svelte {markup}|icono
+frontend/src/lib/features/posts/PostForm.svelte {markup}|Venta
+frontend/src/lib/features/posts/PostForm.svelte {markup}|visibilidad
+frontend/src/lib/features/posts/PostForm.svelte {markup}|Visibilidad
+frontend/src/lib/features/posts/PostForm.svelte <script>|Alcance
+frontend/src/lib/features/posts/PostForm.svelte <script>|borrador
+frontend/src/lib/features/posts/PostForm.svelte <script>|Borrador
+frontend/src/lib/features/posts/PostForm.svelte <script>|canal
+frontend/src/lib/features/posts/PostForm.svelte <script>|Canal
+frontend/src/lib/features/posts/PostForm.svelte <script>|cargar
+frontend/src/lib/features/posts/PostForm.svelte <script>|editar
+frontend/src/lib/features/posts/PostForm.svelte <script>|estilo
+frontend/src/lib/features/posts/PostForm.svelte <script>|etiqueta
+frontend/src/lib/features/posts/PostForm.svelte <script>|fuente
+frontend/src/lib/features/posts/PostForm.svelte <script>|grupo
+frontend/src/lib/features/posts/PostForm.svelte <script>|guardar
+frontend/src/lib/features/posts/PostForm.svelte <script>|intensidad
+frontend/src/lib/features/posts/PostForm.svelte <script>|Intento
+frontend/src/lib/features/posts/PostForm.svelte <script>|leer
+frontend/src/lib/features/posts/PostForm.svelte <script>|limpiar
+frontend/src/lib/features/posts/PostForm.svelte <script>|mensaje
+frontend/src/lib/features/posts/PostForm.svelte <script>|mis
+frontend/src/lib/features/posts/PostForm.svelte <script>|moneda
+frontend/src/lib/features/posts/PostForm.svelte <script>|nueva
+frontend/src/lib/features/posts/PostForm.svelte <script>|Plantilla
+frontend/src/lib/features/posts/PostForm.svelte <script>|plantillas
+frontend/src/lib/features/posts/PostForm.svelte <script>|primer
+frontend/src/lib/features/posts/PostForm.svelte <script>|regla
+frontend/src/lib/features/posts/PostForm.svelte <script>|seguidos
+frontend/src/lib/features/posts/PostForm.svelte <script>|sucio
+frontend/src/lib/features/posts/PostForm.svelte <script>|Venta
+frontend/src/lib/features/posts/PostForm.svelte <script>|visibilidad
+frontend/src/lib/features/posts/PostForm.svelte <script>|Visibilidad
+frontend/src/lib/features/posts/PostForm.svelte <script>|vista
+frontend/src/lib/features/posts/PostNoteDetail.svelte {markup}|Resolver
+frontend/src/lib/features/posts/PostNoteDetail.svelte <script>|Resolver
+frontend/src/lib/features/posts/PostNoteHeader.svelte <script>|Resolver
+frontend/src/lib/features/posts/PostNoteStats.svelte {markup}|guardados
+frontend/src/lib/features/posts/PostNoteStats.svelte {markup}|mensajes
+frontend/src/lib/features/posts/PostNote.svelte {markup}|detalle
+frontend/src/lib/features/posts/PostNote.svelte {markup}|estilo
+frontend/src/lib/features/posts/PostNote.svelte <script>|detalle
+frontend/src/lib/features/posts/PostNote.svelte <script>|moneda
+frontend/src/lib/features/posts/post-note.ts|moneda
+frontend/src/lib/features/posts/PostPaper.svelte <script>|estilo
+frontend/src/lib/features/posts/ReactionBar.svelte {markup}|cat
+frontend/src/lib/features/posts/ReactionDetail.svelte {markup}|filas
+frontend/src/lib/features/posts/receipt.ts|canal
+frontend/src/lib/features/posts/receipt.ts|Canal
+frontend/src/lib/features/posts/receipt.ts|contar
+frontend/src/lib/features/posts/receipt.ts|encuentro
+frontend/src/lib/features/posts/receipt.ts|indice
+frontend/src/lib/features/posts/receipt.ts|Indice
+frontend/src/lib/features/posts/receipt.ts|quitar
+frontend/src/lib/features/posts/receipt.ts|resto
+frontend/src/lib/features/posts/ReportModal.svelte {markup}|cerrar
+frontend/src/lib/features/posts/ReportModal.svelte {markup}|detalle
+frontend/src/lib/features/posts/ReportModal.svelte {markup}|enviar
+frontend/src/lib/features/posts/ReportModal.svelte {markup}|motivo
+frontend/src/lib/features/posts/ReportModal.svelte {markup}|titulo
+frontend/src/lib/features/posts/ReportModal.svelte <script>|cerrar
+frontend/src/lib/features/posts/ReportModal.svelte <script>|detalle
+frontend/src/lib/features/posts/ReportModal.svelte <script>|enviar
+frontend/src/lib/features/posts/ReportModal.svelte <script>|motivo
+frontend/src/lib/features/posts/ReportModal.svelte <script>|reportar
+frontend/src/lib/features/posts/ReportModal.svelte <script>|reportes
+frontend/src/lib/features/posts/ReportModal.svelte <script>|titulo
+frontend/src/lib/features/posts/visibility.ts|visibilidad
+frontend/src/lib/features/posts/visibility.ts|Visibilidad
 frontend/src/lib/features/settings/AparienciaAjustes.svelte|Ajustes
+frontend/src/lib/features/settings/ExportarDatos.svelte {markup}|pedir
 frontend/src/lib/features/settings/ExportarDatos.svelte <script>|AVISO
 frontend/src/lib/features/settings/ExportarDatos.svelte <script>|De
 frontend/src/lib/features/settings/ExportarDatos.svelte <script>|pedir
-frontend/src/lib/features/settings/ExportarDatos.svelte {markup}|pedir
 frontend/src/lib/features/settings/ExportarDatos.svelte|Exportar
-frontend/src/lib/features/settings/NotificationsSettings.svelte <script>|AVISO
-frontend/src/lib/features/settings/NotificationsSettings.svelte <script>|Avisos
-frontend/src/lib/features/settings/NotificationsSettings.svelte <script>|Cambiar
-frontend/src/lib/features/settings/NotificationsSettings.svelte <script>|Mapa
-frontend/src/lib/features/settings/NotificationsSettings.svelte <script>|anterior
-frontend/src/lib/features/settings/NotificationsSettings.svelte <script>|avisos
-frontend/src/lib/features/settings/NotificationsSettings.svelte <script>|valor
-frontend/src/lib/features/settings/NotificationsSettings.svelte {markup}|AVISO
-frontend/src/lib/features/settings/NotificationsSettings.svelte {markup}|Cambiar
-frontend/src/lib/features/settings/NotificationsSettings.svelte {markup}|avisos
-frontend/src/lib/features/settings/NotificationsSettings.svelte {markup}|titulo
-frontend/src/lib/features/settings/PrivacySettings.svelte <script>|Ajustes
-frontend/src/lib/features/settings/PrivacySettings.svelte <script>|ajustes
-frontend/src/lib/features/settings/PrivacySettings.svelte <script>|cuenta
-frontend/src/lib/features/settings/PrivacySettings.svelte <script>|foto
-frontend/src/lib/features/settings/PrivacySettings.svelte <script>|visibilidad
-frontend/src/lib/features/settings/PrivacySettings.svelte {markup}|ajustes
-frontend/src/lib/features/settings/PrivacySettings.svelte {markup}|cuenta
-frontend/src/lib/features/settings/PrivacySettings.svelte {markup}|foto
-frontend/src/lib/features/settings/PrivacySettings.svelte {markup}|visibilidad
-frontend/src/lib/features/settings/SeguridadResumen.svelte {markup}|actual
-frontend/src/lib/features/settings/SeguridadResumen.svelte|Seguridad
-frontend/src/lib/features/settings/SettingsShell.svelte <script>|AJUSTES
-frontend/src/lib/features/settings/SettingsShell.svelte <script>|AYUDA
-frontend/src/lib/features/settings/SettingsShell.svelte <script>|Ajustes
-frontend/src/lib/features/settings/SettingsShell.svelte <script>|Avisos
-frontend/src/lib/features/settings/SettingsShell.svelte <script>|Editar
-frontend/src/lib/features/settings/SettingsShell.svelte <script>|Exportar
-frontend/src/lib/features/settings/SettingsShell.svelte <script>|Privacidad
-frontend/src/lib/features/settings/SettingsShell.svelte <script>|Seguridad
-frontend/src/lib/features/settings/SettingsShell.svelte <script>|Teclado
-frontend/src/lib/features/settings/SettingsShell.svelte <script>|ayuda
-frontend/src/lib/features/settings/SettingsShell.svelte <script>|datos
-frontend/src/lib/features/settings/SettingsShell.svelte <script>|indice
-frontend/src/lib/features/settings/SettingsShell.svelte <script>|mover
-frontend/src/lib/features/settings/SettingsShell.svelte <script>|visibles
-frontend/src/lib/features/settings/SettingsShell.svelte {markup}|Teclado
-frontend/src/lib/features/settings/SettingsShell.svelte {markup}|Texto
-frontend/src/lib/features/settings/SettingsShell.svelte {markup}|ayuda
-frontend/src/lib/features/settings/SettingsShell.svelte {markup}|datos
-frontend/src/lib/features/settings/SettingsShell.svelte {markup}|texto
-frontend/src/lib/features/settings/SettingsShell.svelte {markup}|titulo
-frontend/src/lib/features/settings/SettingsShell.svelte {markup}|visibles
 frontend/src/lib/features/settings/index.ts|puede
-frontend/src/lib/features/settings/logic.ts|AJUSTES
-frontend/src/lib/features/settings/logic.ts|AVISO
-frontend/src/lib/features/settings/logic.ts|AYUDA
 frontend/src/lib/features/settings/logic.ts|Accion
-frontend/src/lib/features/settings/logic.ts|Aviso
-frontend/src/lib/features/settings/logic.ts|Avisos
-frontend/src/lib/features/settings/logic.ts|Cargar
-frontend/src/lib/features/settings/logic.ts|De
-frontend/src/lib/features/settings/logic.ts|FILTROS
-frontend/src/lib/features/settings/logic.ts|Fila
-frontend/src/lib/features/settings/logic.ts|Filtros
-frontend/src/lib/features/settings/logic.ts|Hasta
-frontend/src/lib/features/settings/logic.ts|Mapa
-frontend/src/lib/features/settings/logic.ts|Motivo
-frontend/src/lib/features/settings/logic.ts|Pestana
-frontend/src/lib/features/settings/logic.ts|REPORTE
-frontend/src/lib/features/settings/logic.ts|Texto
-frontend/src/lib/features/settings/logic.ts|Tipo
-frontend/src/lib/features/settings/logic.ts|Usuarios
 frontend/src/lib/features/settings/logic.ts|actual
 frontend/src/lib/features/settings/logic.ts|adhesion
+frontend/src/lib/features/settings/logic.ts|AJUSTES
+frontend/src/lib/features/settings/logic.ts|Aviso
+frontend/src/lib/features/settings/logic.ts|AVISO
 frontend/src/lib/features/settings/logic.ts|avisos
+frontend/src/lib/features/settings/logic.ts|Avisos
+frontend/src/lib/features/settings/logic.ts|AYUDA
 frontend/src/lib/features/settings/logic.ts|baja
+frontend/src/lib/features/settings/logic.ts|Cargar
 frontend/src/lib/features/settings/logic.ts|clave
 frontend/src/lib/features/settings/logic.ts|datos
+frontend/src/lib/features/settings/logic.ts|De
 frontend/src/lib/features/settings/logic.ts|destino
+frontend/src/lib/features/settings/logic.ts|Fila
+frontend/src/lib/features/settings/logic.ts|Filtros
+frontend/src/lib/features/settings/logic.ts|FILTROS
+frontend/src/lib/features/settings/logic.ts|Hasta
+frontend/src/lib/features/settings/logic.ts|Mapa
 frontend/src/lib/features/settings/logic.ts|moderacion
+frontend/src/lib/features/settings/logic.ts|Motivo
 frontend/src/lib/features/settings/logic.ts|mover
 frontend/src/lib/features/settings/logic.ts|normalizar
 frontend/src/lib/features/settings/logic.ts|pestana
+frontend/src/lib/features/settings/logic.ts|Pestana
 frontend/src/lib/features/settings/logic.ts|privacidad
 frontend/src/lib/features/settings/logic.ts|puede
+frontend/src/lib/features/settings/logic.ts|REPORTE
 frontend/src/lib/features/settings/logic.ts|restaurar
 frontend/src/lib/features/settings/logic.ts|resuelta
 frontend/src/lib/features/settings/logic.ts|seguridad
 frontend/src/lib/features/settings/logic.ts|texto
+frontend/src/lib/features/settings/logic.ts|Texto
+frontend/src/lib/features/settings/logic.ts|Tipo
 frontend/src/lib/features/settings/logic.ts|titulo
+frontend/src/lib/features/settings/logic.ts|Usuarios
 frontend/src/lib/features/settings/logic.ts|valor
-frontend/src/lib/features/social/api.ts|Leida
+frontend/src/lib/features/settings/NotificationsSettings.svelte {markup}|AVISO
+frontend/src/lib/features/settings/NotificationsSettings.svelte {markup}|avisos
+frontend/src/lib/features/settings/NotificationsSettings.svelte {markup}|Cambiar
+frontend/src/lib/features/settings/NotificationsSettings.svelte {markup}|titulo
+frontend/src/lib/features/settings/NotificationsSettings.svelte <script>|anterior
+frontend/src/lib/features/settings/NotificationsSettings.svelte <script>|AVISO
+frontend/src/lib/features/settings/NotificationsSettings.svelte <script>|avisos
+frontend/src/lib/features/settings/NotificationsSettings.svelte <script>|Avisos
+frontend/src/lib/features/settings/NotificationsSettings.svelte <script>|Cambiar
+frontend/src/lib/features/settings/NotificationsSettings.svelte <script>|Mapa
+frontend/src/lib/features/settings/NotificationsSettings.svelte <script>|valor
+frontend/src/lib/features/settings/PrivacySettings.svelte {markup}|ajustes
+frontend/src/lib/features/settings/PrivacySettings.svelte {markup}|cuenta
+frontend/src/lib/features/settings/PrivacySettings.svelte {markup}|foto
+frontend/src/lib/features/settings/PrivacySettings.svelte {markup}|visibilidad
+frontend/src/lib/features/settings/PrivacySettings.svelte <script>|ajustes
+frontend/src/lib/features/settings/PrivacySettings.svelte <script>|Ajustes
+frontend/src/lib/features/settings/PrivacySettings.svelte <script>|cuenta
+frontend/src/lib/features/settings/PrivacySettings.svelte <script>|foto
+frontend/src/lib/features/settings/PrivacySettings.svelte <script>|visibilidad
+frontend/src/lib/features/settings/SeguridadResumen.svelte {markup}|actual
+frontend/src/lib/features/settings/SeguridadResumen.svelte|Seguridad
+frontend/src/lib/features/settings/SettingsShell.svelte {markup}|ayuda
+frontend/src/lib/features/settings/SettingsShell.svelte {markup}|datos
+frontend/src/lib/features/settings/SettingsShell.svelte {markup}|Teclado
+frontend/src/lib/features/settings/SettingsShell.svelte {markup}|texto
+frontend/src/lib/features/settings/SettingsShell.svelte {markup}|Texto
+frontend/src/lib/features/settings/SettingsShell.svelte {markup}|titulo
+frontend/src/lib/features/settings/SettingsShell.svelte {markup}|visibles
+frontend/src/lib/features/settings/SettingsShell.svelte <script>|Ajustes
+frontend/src/lib/features/settings/SettingsShell.svelte <script>|AJUSTES
+frontend/src/lib/features/settings/SettingsShell.svelte <script>|Avisos
+frontend/src/lib/features/settings/SettingsShell.svelte <script>|ayuda
+frontend/src/lib/features/settings/SettingsShell.svelte <script>|AYUDA
+frontend/src/lib/features/settings/SettingsShell.svelte <script>|datos
+frontend/src/lib/features/settings/SettingsShell.svelte <script>|Editar
+frontend/src/lib/features/settings/SettingsShell.svelte <script>|Exportar
+frontend/src/lib/features/settings/SettingsShell.svelte <script>|indice
+frontend/src/lib/features/settings/SettingsShell.svelte <script>|mover
+frontend/src/lib/features/settings/SettingsShell.svelte <script>|Privacidad
+frontend/src/lib/features/settings/SettingsShell.svelte <script>|Seguridad
+frontend/src/lib/features/settings/SettingsShell.svelte <script>|Teclado
+frontend/src/lib/features/settings/SettingsShell.svelte <script>|visibles
 frontend/src/lib/features/social/api.ts|contador
 frontend/src/lib/features/social/api.ts|leer
 frontend/src/lib/features/social/api.ts|leida
+frontend/src/lib/features/social/api.ts|Leida
 frontend/src/lib/features/social/api.ts|listar
 frontend/src/lib/features/social/api.ts|notificaciones
 frontend/src/lib/features/social/notifications.ts|Avisos
-frontend/src/lib/features/social/notifications.ts|Pestana
 frontend/src/lib/features/social/notifications.ts|destino
 frontend/src/lib/features/social/notifications.ts|leida
 frontend/src/lib/features/social/notifications.ts|mapa
 frontend/src/lib/features/social/notifications.ts|orden
 frontend/src/lib/features/social/notifications.ts|pestana
-frontend/src/lib/features/ventanas/BloquearModal.svelte <script>|bloquear
-frontend/src/lib/features/ventanas/BloquearModal.svelte <script>|cerrar
-frontend/src/lib/features/ventanas/BloquearModal.svelte <script>|foto
-frontend/src/lib/features/ventanas/BloquearModal.svelte <script>|silenciar
+frontend/src/lib/features/social/notifications.ts|Pestana
 frontend/src/lib/features/ventanas/BloquearModal.svelte {markup}|bloquear
 frontend/src/lib/features/ventanas/BloquearModal.svelte {markup}|cerrar
 frontend/src/lib/features/ventanas/BloquearModal.svelte {markup}|foto
 frontend/src/lib/features/ventanas/BloquearModal.svelte {markup}|silenciar
+frontend/src/lib/features/ventanas/BloquearModal.svelte <script>|bloquear
+frontend/src/lib/features/ventanas/BloquearModal.svelte <script>|cerrar
+frontend/src/lib/features/ventanas/BloquearModal.svelte <script>|foto
+frontend/src/lib/features/ventanas/BloquearModal.svelte <script>|silenciar
 frontend/src/lib/features/ventanas/BloquearModal.svelte|Bloquear
-frontend/src/lib/features/ventanas/CompartirModal.svelte <script>|compartir
 frontend/src/lib/features/ventanas/CompartirModal.svelte {markup}|compartir
+frontend/src/lib/features/ventanas/CompartirModal.svelte <script>|compartir
 frontend/src/lib/features/ventanas/CompartirModal.svelte|Compartir
 frontend/src/lib/features/ventanas/index.ts|Compartir
 frontend/src/lib/features/ventanas/ventanas.ts|detalle
 frontend/src/lib/features/ventanas/ventanas.ts|motivo
 frontend/src/lib/features/ventanas/ventanas.ts|texto
 frontend/src/lib/features/ventanas/ventanas.ts|titulo
-frontend/src/lib/features/world/AuthorCard.svelte <script>|De
-frontend/src/lib/features/world/AuthorCard.svelte <script>|Perfil
-frontend/src/lib/features/world/AuthorCard.svelte <script>|perfil
-frontend/src/lib/features/world/AuthorCard.svelte <script>|seguir
-frontend/src/lib/features/world/AuthorCard.svelte {markup}|accion
-frontend/src/lib/features/world/AuthorCard.svelte {markup}|etiqueta
-frontend/src/lib/features/world/AuthorCard.svelte {markup}|fondo
-frontend/src/lib/features/world/AuthorCard.svelte {markup}|foto
-frontend/src/lib/features/world/AuthorCard.svelte {markup}|icono
-frontend/src/lib/features/world/BusinessBadge.svelte <script>|tipo
-frontend/src/lib/features/world/BusinessBadge.svelte {markup}|tipo
-frontend/src/lib/features/world/BusinessStore.svelte <script>|Direccion
-frontend/src/lib/features/world/BusinessStore.svelte <script>|Hoy
-frontend/src/lib/features/world/BusinessStore.svelte <script>|Mapa
-frontend/src/lib/features/world/BusinessStore.svelte <script>|ORDEN
-frontend/src/lib/features/world/BusinessStore.svelte <script>|atributos
-frontend/src/lib/features/world/BusinessStore.svelte <script>|etiqueta
-frontend/src/lib/features/world/BusinessStore.svelte <script>|hoy
-frontend/src/lib/features/world/BusinessStore.svelte <script>|indice
-frontend/src/lib/features/world/BusinessStore.svelte {markup}|Direccion
-frontend/src/lib/features/world/BusinessStore.svelte {markup}|Hoy
-frontend/src/lib/features/world/BusinessStore.svelte {markup}|Mapa
-frontend/src/lib/features/world/BusinessStore.svelte {markup}|etiqueta
-frontend/src/lib/features/world/EditProfile.svelte <script>|cargar
-frontend/src/lib/features/world/EditProfile.svelte <script>|foto
-frontend/src/lib/features/world/EditProfile.svelte <script>|guardar
-frontend/src/lib/features/world/EditProfile.svelte <script>|mis
-frontend/src/lib/features/world/EditProfile.svelte <script>|segundos
-frontend/src/lib/features/world/EditProfile.svelte <script>|vista
-frontend/src/lib/features/world/EditProfile.svelte {markup}|guardar
-frontend/src/lib/features/world/EditProfile.svelte {markup}|segundos
-frontend/src/lib/features/world/EditProfile.svelte {markup}|vista
-frontend/src/lib/features/world/FeedCard.svelte <script>|Autor
-frontend/src/lib/features/world/FeedCard.svelte <script>|Compartir
-frontend/src/lib/features/world/FeedCard.svelte <script>|Reportar
-frontend/src/lib/features/world/FeedCard.svelte <script>|Resolver
-frontend/src/lib/features/world/FeedCard.svelte <script>|Venta
-frontend/src/lib/features/world/FeedCard.svelte <script>|adherir
-frontend/src/lib/features/world/FeedCard.svelte <script>|adhesiones
-frontend/src/lib/features/world/FeedCard.svelte <script>|borrar
-frontend/src/lib/features/world/FeedCard.svelte <script>|cambiar
-frontend/src/lib/features/world/FeedCard.svelte <script>|editar
-frontend/src/lib/features/world/FeedCard.svelte <script>|etiqueta
-frontend/src/lib/features/world/FeedCard.svelte <script>|guardada
-frontend/src/lib/features/world/FeedCard.svelte <script>|guardar
-frontend/src/lib/features/world/FeedCard.svelte <script>|tiene
-frontend/src/lib/features/world/FeedCard.svelte {markup}|Autor
-frontend/src/lib/features/world/FeedCard.svelte {markup}|Resolver
-frontend/src/lib/features/world/FeedCard.svelte {markup}|Venta
-frontend/src/lib/features/world/FeedCard.svelte {markup}|cambiar
-frontend/src/lib/features/world/FeedCard.svelte {markup}|etiqueta
-frontend/src/lib/features/world/FeedCard.svelte {markup}|guardada
-frontend/src/lib/features/world/FilaRed.svelte <script>|Boton
-frontend/src/lib/features/world/FilaRed.svelte <script>|Empresa
-frontend/src/lib/features/world/FilaRed.svelte <script>|Propio
-frontend/src/lib/features/world/FilaRed.svelte <script>|Red
-frontend/src/lib/features/world/FilaRed.svelte <script>|aceptada
-frontend/src/lib/features/world/FilaRed.svelte <script>|aceptar
-frontend/src/lib/features/world/FilaRed.svelte <script>|fila
-frontend/src/lib/features/world/FilaRed.svelte <script>|rechazar
-frontend/src/lib/features/world/FilaRed.svelte <script>|resolver
-frontend/src/lib/features/world/FilaRed.svelte <script>|solicitud
-frontend/src/lib/features/world/FilaRed.svelte {markup}|Cercano
-frontend/src/lib/features/world/FilaRed.svelte {markup}|Propio
-frontend/src/lib/features/world/FilaRed.svelte {markup}|bloquear
-frontend/src/lib/features/world/FilaRed.svelte {markup}|fila
-frontend/src/lib/features/world/FilaRed.svelte {markup}|foto
-frontend/src/lib/features/world/FilaRed.svelte {markup}|resolver
-frontend/src/lib/features/world/FilaRed.svelte {markup}|silenciar
-frontend/src/lib/features/world/FilaRed.svelte {markup}|solicitud
-frontend/src/lib/features/world/FilaRed.svelte|Fila
-frontend/src/lib/features/world/FollowButton.svelte <script>|De
-frontend/src/lib/features/world/FollowButton.svelte <script>|Propio
-frontend/src/lib/features/world/FollowButton.svelte <script>|cargar
-frontend/src/lib/features/world/FollowButton.svelte <script>|etiqueta
-frontend/src/lib/features/world/FollowButton.svelte <script>|seguir
-frontend/src/lib/features/world/FollowButton.svelte {markup}|Propio
-frontend/src/lib/features/world/FollowButton.svelte {markup}|etiqueta
-frontend/src/lib/features/world/ListaRed.svelte <script>|Estado
-frontend/src/lib/features/world/ListaRed.svelte <script>|Fila
-frontend/src/lib/features/world/ListaRed.svelte <script>|Lista
-frontend/src/lib/features/world/ListaRed.svelte <script>|Propia
-frontend/src/lib/features/world/ListaRed.svelte <script>|Red
-frontend/src/lib/features/world/ListaRed.svelte <script>|cargar
-frontend/src/lib/features/world/ListaRed.svelte <script>|consulta
-frontend/src/lib/features/world/ListaRed.svelte <script>|lado
-frontend/src/lib/features/world/ListaRed.svelte <script>|lote
-frontend/src/lib/features/world/ListaRed.svelte <script>|privada
-frontend/src/lib/features/world/ListaRed.svelte <script>|seguidores
-frontend/src/lib/features/world/ListaRed.svelte <script>|seguidos
-frontend/src/lib/features/world/ListaRed.svelte <script>|visibles
-frontend/src/lib/features/world/ListaRed.svelte {markup}|Propia
-frontend/src/lib/features/world/ListaRed.svelte {markup}|Red
-frontend/src/lib/features/world/ListaRed.svelte {markup}|cargar
-frontend/src/lib/features/world/ListaRed.svelte {markup}|consulta
-frontend/src/lib/features/world/ListaRed.svelte {markup}|lado
-frontend/src/lib/features/world/ListaRed.svelte {markup}|privada
-frontend/src/lib/features/world/ListaRed.svelte {markup}|visibles
-frontend/src/lib/features/world/ListaRed.svelte|Lista
-frontend/src/lib/features/world/ListaSolicitudes.svelte <script>|Estado
-frontend/src/lib/features/world/ListaSolicitudes.svelte <script>|Fila
-frontend/src/lib/features/world/ListaSolicitudes.svelte <script>|cargar
-frontend/src/lib/features/world/ListaSolicitudes.svelte <script>|mis
-frontend/src/lib/features/world/ListaSolicitudes.svelte <script>|quitar
-frontend/src/lib/features/world/ListaSolicitudes.svelte <script>|resuelta
-frontend/src/lib/features/world/ListaSolicitudes.svelte {markup}|cargar
-frontend/src/lib/features/world/ListaSolicitudes.svelte {markup}|foto
-frontend/src/lib/features/world/ListaSolicitudes.svelte {markup}|resuelta
-frontend/src/lib/features/world/ListaSolicitudes.svelte|Lista
-frontend/src/lib/features/world/RedModal.svelte <script>|Lista
-frontend/src/lib/features/world/RedModal.svelte <script>|Propia
-frontend/src/lib/features/world/RedModal.svelte <script>|pestana
-frontend/src/lib/features/world/RedModal.svelte {markup}|Propia
-frontend/src/lib/features/world/RedModal.svelte {markup}|pestana
-frontend/src/lib/features/world/RedModal.svelte|Red
-frontend/src/lib/features/world/VerifiedBadge.svelte <script>|texto
-frontend/src/lib/features/world/VerifiedBadge.svelte {markup}|texto
-frontend/src/lib/features/world/api.ts|Cercano
-frontend/src/lib/features/world/api.ts|De
-frontend/src/lib/features/world/api.ts|Grupo
-frontend/src/lib/features/world/api.ts|Perfil
-frontend/src/lib/features/world/api.ts|Red
 frontend/src/lib/features/world/api.ts|aceptar
 frontend/src/lib/features/world/api.ts|atributo
 frontend/src/lib/features/world/api.ts|atributos
@@ -1097,19 +1022,24 @@ frontend/src/lib/features/world/api.ts|baja
 frontend/src/lib/features/world/api.ts|bloquear
 frontend/src/lib/features/world/api.ts|cambiar
 frontend/src/lib/features/world/api.ts|cercano
+frontend/src/lib/features/world/api.ts|Cercano
 frontend/src/lib/features/world/api.ts|contadores
 frontend/src/lib/features/world/api.ts|crear
+frontend/src/lib/features/world/api.ts|De
 frontend/src/lib/features/world/api.ts|editar
 frontend/src/lib/features/world/api.ts|foto
+frontend/src/lib/features/world/api.ts|Grupo
 frontend/src/lib/features/world/api.ts|guardados
 frontend/src/lib/features/world/api.ts|guardar
 frontend/src/lib/features/world/api.ts|invitar
 frontend/src/lib/features/world/api.ts|miembros
 frontend/src/lib/features/world/api.ts|mis
 frontend/src/lib/features/world/api.ts|perfil
+frontend/src/lib/features/world/api.ts|Perfil
 frontend/src/lib/features/world/api.ts|privado
 frontend/src/lib/features/world/api.ts|quitar
 frontend/src/lib/features/world/api.ts|rechazar
+frontend/src/lib/features/world/api.ts|Red
 frontend/src/lib/features/world/api.ts|rol
 frontend/src/lib/features/world/api.ts|salir
 frontend/src/lib/features/world/api.ts|seguidores
@@ -1119,224 +1049,317 @@ frontend/src/lib/features/world/api.ts|silenciar
 frontend/src/lib/features/world/api.ts|sugerencias
 frontend/src/lib/features/world/api.ts|telefono
 frontend/src/lib/features/world/api.ts|transferir
-frontend/src/lib/features/world/group-detail.svelte.ts|De
-frontend/src/lib/features/world/group-detail.svelte.ts|Grupo
+frontend/src/lib/features/world/AuthorCard.svelte {markup}|accion
+frontend/src/lib/features/world/AuthorCard.svelte {markup}|etiqueta
+frontend/src/lib/features/world/AuthorCard.svelte {markup}|fondo
+frontend/src/lib/features/world/AuthorCard.svelte {markup}|foto
+frontend/src/lib/features/world/AuthorCard.svelte {markup}|icono
+frontend/src/lib/features/world/AuthorCard.svelte <script>|De
+frontend/src/lib/features/world/AuthorCard.svelte <script>|perfil
+frontend/src/lib/features/world/AuthorCard.svelte <script>|Perfil
+frontend/src/lib/features/world/AuthorCard.svelte <script>|seguir
+frontend/src/lib/features/world/BusinessBadge.svelte {markup}|tipo
+frontend/src/lib/features/world/BusinessBadge.svelte <script>|tipo
+frontend/src/lib/features/world/BusinessStore.svelte {markup}|Direccion
+frontend/src/lib/features/world/BusinessStore.svelte {markup}|etiqueta
+frontend/src/lib/features/world/BusinessStore.svelte {markup}|Hoy
+frontend/src/lib/features/world/BusinessStore.svelte {markup}|Mapa
+frontend/src/lib/features/world/BusinessStore.svelte <script>|atributos
+frontend/src/lib/features/world/BusinessStore.svelte <script>|Direccion
+frontend/src/lib/features/world/BusinessStore.svelte <script>|etiqueta
+frontend/src/lib/features/world/BusinessStore.svelte <script>|hoy
+frontend/src/lib/features/world/BusinessStore.svelte <script>|Hoy
+frontend/src/lib/features/world/BusinessStore.svelte <script>|indice
+frontend/src/lib/features/world/BusinessStore.svelte <script>|Mapa
+frontend/src/lib/features/world/BusinessStore.svelte <script>|ORDEN
+frontend/src/lib/features/world/EditProfile.svelte {markup}|guardar
+frontend/src/lib/features/world/EditProfile.svelte {markup}|segundos
+frontend/src/lib/features/world/EditProfile.svelte {markup}|vista
+frontend/src/lib/features/world/EditProfile.svelte <script>|cargar
+frontend/src/lib/features/world/EditProfile.svelte <script>|foto
+frontend/src/lib/features/world/EditProfile.svelte <script>|guardar
+frontend/src/lib/features/world/EditProfile.svelte <script>|mis
+frontend/src/lib/features/world/EditProfile.svelte <script>|segundos
+frontend/src/lib/features/world/EditProfile.svelte <script>|vista
+frontend/src/lib/features/world/FeedCard.svelte {markup}|Autor
+frontend/src/lib/features/world/FeedCard.svelte {markup}|cambiar
+frontend/src/lib/features/world/FeedCard.svelte {markup}|etiqueta
+frontend/src/lib/features/world/FeedCard.svelte {markup}|guardada
+frontend/src/lib/features/world/FeedCard.svelte {markup}|Resolver
+frontend/src/lib/features/world/FeedCard.svelte {markup}|Venta
+frontend/src/lib/features/world/FeedCard.svelte <script>|adherir
+frontend/src/lib/features/world/FeedCard.svelte <script>|adhesiones
+frontend/src/lib/features/world/FeedCard.svelte <script>|Autor
+frontend/src/lib/features/world/FeedCard.svelte <script>|borrar
+frontend/src/lib/features/world/FeedCard.svelte <script>|cambiar
+frontend/src/lib/features/world/FeedCard.svelte <script>|Compartir
+frontend/src/lib/features/world/FeedCard.svelte <script>|editar
+frontend/src/lib/features/world/FeedCard.svelte <script>|etiqueta
+frontend/src/lib/features/world/FeedCard.svelte <script>|guardada
+frontend/src/lib/features/world/FeedCard.svelte <script>|guardar
+frontend/src/lib/features/world/FeedCard.svelte <script>|Reportar
+frontend/src/lib/features/world/FeedCard.svelte <script>|Resolver
+frontend/src/lib/features/world/FeedCard.svelte <script>|tiene
+frontend/src/lib/features/world/FeedCard.svelte <script>|Venta
+frontend/src/lib/features/world/FilaRed.svelte {markup}|bloquear
+frontend/src/lib/features/world/FilaRed.svelte {markup}|Cercano
+frontend/src/lib/features/world/FilaRed.svelte {markup}|fila
+frontend/src/lib/features/world/FilaRed.svelte {markup}|foto
+frontend/src/lib/features/world/FilaRed.svelte {markup}|Propio
+frontend/src/lib/features/world/FilaRed.svelte {markup}|resolver
+frontend/src/lib/features/world/FilaRed.svelte {markup}|silenciar
+frontend/src/lib/features/world/FilaRed.svelte {markup}|solicitud
+frontend/src/lib/features/world/FilaRed.svelte <script>|aceptada
+frontend/src/lib/features/world/FilaRed.svelte <script>|aceptar
+frontend/src/lib/features/world/FilaRed.svelte <script>|Boton
+frontend/src/lib/features/world/FilaRed.svelte <script>|Empresa
+frontend/src/lib/features/world/FilaRed.svelte <script>|fila
+frontend/src/lib/features/world/FilaRed.svelte <script>|Propio
+frontend/src/lib/features/world/FilaRed.svelte <script>|rechazar
+frontend/src/lib/features/world/FilaRed.svelte <script>|Red
+frontend/src/lib/features/world/FilaRed.svelte <script>|resolver
+frontend/src/lib/features/world/FilaRed.svelte <script>|solicitud
+frontend/src/lib/features/world/FilaRed.svelte|Fila
+frontend/src/lib/features/world/FollowButton.svelte {markup}|etiqueta
+frontend/src/lib/features/world/FollowButton.svelte {markup}|Propio
+frontend/src/lib/features/world/FollowButton.svelte <script>|cargar
+frontend/src/lib/features/world/FollowButton.svelte <script>|De
+frontend/src/lib/features/world/FollowButton.svelte <script>|etiqueta
+frontend/src/lib/features/world/FollowButton.svelte <script>|Propio
+frontend/src/lib/features/world/FollowButton.svelte <script>|seguir
 frontend/src/lib/features/world/group-detail.svelte.ts|aceptar
+frontend/src/lib/features/world/group-detail.svelte.ts|De
 frontend/src/lib/features/world/group-detail.svelte.ts|foto
+frontend/src/lib/features/world/group-detail.svelte.ts|Grupo
 frontend/src/lib/features/world/group-detail.svelte.ts|mensaje
 frontend/src/lib/features/world/group-detail.svelte.ts|miembros
 frontend/src/lib/features/world/group-detail.svelte.ts|salir
+frontend/src/lib/features/world/ListaRed.svelte {markup}|cargar
+frontend/src/lib/features/world/ListaRed.svelte {markup}|consulta
+frontend/src/lib/features/world/ListaRed.svelte {markup}|lado
+frontend/src/lib/features/world/ListaRed.svelte {markup}|privada
+frontend/src/lib/features/world/ListaRed.svelte {markup}|Propia
+frontend/src/lib/features/world/ListaRed.svelte {markup}|Red
+frontend/src/lib/features/world/ListaRed.svelte {markup}|visibles
+frontend/src/lib/features/world/ListaRed.svelte <script>|cargar
+frontend/src/lib/features/world/ListaRed.svelte <script>|consulta
+frontend/src/lib/features/world/ListaRed.svelte <script>|Estado
+frontend/src/lib/features/world/ListaRed.svelte <script>|Fila
+frontend/src/lib/features/world/ListaRed.svelte <script>|lado
+frontend/src/lib/features/world/ListaRed.svelte <script>|Lista
+frontend/src/lib/features/world/ListaRed.svelte <script>|lote
+frontend/src/lib/features/world/ListaRed.svelte <script>|privada
+frontend/src/lib/features/world/ListaRed.svelte <script>|Propia
+frontend/src/lib/features/world/ListaRed.svelte <script>|Red
+frontend/src/lib/features/world/ListaRed.svelte <script>|seguidores
+frontend/src/lib/features/world/ListaRed.svelte <script>|seguidos
+frontend/src/lib/features/world/ListaRed.svelte <script>|visibles
+frontend/src/lib/features/world/ListaRed.svelte|Lista
+frontend/src/lib/features/world/ListaSolicitudes.svelte {markup}|cargar
+frontend/src/lib/features/world/ListaSolicitudes.svelte {markup}|foto
+frontend/src/lib/features/world/ListaSolicitudes.svelte {markup}|resuelta
+frontend/src/lib/features/world/ListaSolicitudes.svelte <script>|cargar
+frontend/src/lib/features/world/ListaSolicitudes.svelte <script>|Estado
+frontend/src/lib/features/world/ListaSolicitudes.svelte <script>|Fila
+frontend/src/lib/features/world/ListaSolicitudes.svelte <script>|mis
+frontend/src/lib/features/world/ListaSolicitudes.svelte <script>|quitar
+frontend/src/lib/features/world/ListaSolicitudes.svelte <script>|resuelta
+frontend/src/lib/features/world/ListaSolicitudes.svelte|Lista
 frontend/src/lib/features/world/logic.ts|Accion
-frontend/src/lib/features/world/logic.ts|Grupo
-frontend/src/lib/features/world/logic.ts|Hoy
-frontend/src/lib/features/world/logic.ts|LINEAS
-frontend/src/lib/features/world/logic.ts|Mapa
-frontend/src/lib/features/world/logic.ts|Perfil
-frontend/src/lib/features/world/logic.ts|Pestana
-frontend/src/lib/features/world/logic.ts|Red
-frontend/src/lib/features/world/logic.ts|Rol
 frontend/src/lib/features/world/logic.ts|consulta
 frontend/src/lib/features/world/logic.ts|direccion
 frontend/src/lib/features/world/logic.ts|fecha
+frontend/src/lib/features/world/logic.ts|Grupo
 frontend/src/lib/features/world/logic.ts|hoy
+frontend/src/lib/features/world/logic.ts|Hoy
 frontend/src/lib/features/world/logic.ts|indice
 frontend/src/lib/features/world/logic.ts|lado
 frontend/src/lib/features/world/logic.ts|lineas
+frontend/src/lib/features/world/logic.ts|LINEAS
+frontend/src/lib/features/world/logic.ts|Mapa
 frontend/src/lib/features/world/logic.ts|mensaje
 frontend/src/lib/features/world/logic.ts|normalizar
+frontend/src/lib/features/world/logic.ts|Perfil
+frontend/src/lib/features/world/logic.ts|Pestana
 frontend/src/lib/features/world/logic.ts|por
 frontend/src/lib/features/world/logic.ts|puede
-frontend/src/lib/features/world/logic.ts|quitar
 frontend/src/lib/features/world/logic.ts|qué
+frontend/src/lib/features/world/logic.ts|quitar
+frontend/src/lib/features/world/logic.ts|Red
+frontend/src/lib/features/world/logic.ts|Rol
 frontend/src/lib/features/world/logic.ts|sugerencia
+frontend/src/lib/features/world/RedModal.svelte {markup}|pestana
+frontend/src/lib/features/world/RedModal.svelte {markup}|Propia
+frontend/src/lib/features/world/RedModal.svelte <script>|Lista
+frontend/src/lib/features/world/RedModal.svelte <script>|pestana
+frontend/src/lib/features/world/RedModal.svelte <script>|Propia
+frontend/src/lib/features/world/RedModal.svelte|Red
+frontend/src/lib/features/world/VerifiedBadge.svelte {markup}|texto
+frontend/src/lib/features/world/VerifiedBadge.svelte <script>|texto
 frontend/src/lib/stores.svelte.ts|Autor
+frontend/src/lib/stores.svelte.ts|avisos
 frontend/src/lib/stores.svelte.ts|Avisos
 frontend/src/lib/stores.svelte.ts|Canal
-frontend/src/lib/stores.svelte.ts|Leer
-frontend/src/lib/stores.svelte.ts|Tipo
-frontend/src/lib/stores.svelte.ts|avisos
 frontend/src/lib/stores.svelte.ts|cerrar
 frontend/src/lib/stores.svelte.ts|contador
 frontend/src/lib/stores.svelte.ts|crear
 frontend/src/lib/stores.svelte.ts|eventos
 frontend/src/lib/stores.svelte.ts|iniciar
 frontend/src/lib/stores.svelte.ts|leer
+frontend/src/lib/stores.svelte.ts|Leer
 frontend/src/lib/stores.svelte.ts|limpiar
 frontend/src/lib/stores.svelte.ts|notificaciones
-frontend/src/lib/utils.ts|Lista
-frontend/src/lib/utils.ts|Salir
+frontend/src/lib/stores.svelte.ts|Tipo
 frontend/src/lib/utils.ts|baja
 frontend/src/lib/utils.ts|etiqueta
 frontend/src/lib/utils.ts|foto
 frontend/src/lib/utils.ts|hoy
+frontend/src/lib/utils.ts|Lista
 frontend/src/lib/utils.ts|mañana
 frontend/src/lib/utils.ts|miércoles
 frontend/src/lib/utils.ts|sábado
-frontend/src/lib/voz/messages.ts|RED
-frontend/src/lib/voz/messages.ts|ZONA
+frontend/src/lib/utils.ts|Salir
 frontend/src/lib/voz/messages.ts|red
+frontend/src/lib/voz/messages.ts|RED
 frontend/src/lib/voz/messages.ts|zona
-frontend/src/routes/+error.svelte {markup}|texto
-frontend/src/routes/+layout.svelte <script>|Terminos
-frontend/src/routes/+layout.svelte <script>|avisos
-frontend/src/routes/+layout.svelte <script>|iniciar
-frontend/src/routes/account-recovery/+page.svelte <script>|AVISO
-frontend/src/routes/account-recovery/+page.svelte <script>|TITULO
-frontend/src/routes/account-recovery/+page.svelte <script>|pedir
+frontend/src/lib/voz/messages.ts|ZONA
 frontend/src/routes/account-recovery/+page.svelte {markup}|AVISO
-frontend/src/routes/account-recovery/+page.svelte {markup}|TITULO
 frontend/src/routes/account-recovery/+page.svelte {markup}|pedir
-frontend/src/routes/account-recovery/reset/+page.svelte <script>|De
-frontend/src/routes/account-recovery/reset/+page.svelte <script>|MENSAJE
-frontend/src/routes/account-recovery/reset/+page.svelte <script>|TITULO
-frontend/src/routes/account-recovery/reset/+page.svelte <script>|cerrar
-frontend/src/routes/account-recovery/reset/+page.svelte <script>|guardar
-frontend/src/routes/account-recovery/reset/+page.svelte <script>|leer
-frontend/src/routes/account-recovery/reset/+page.svelte {markup}|MENSAJE
-frontend/src/routes/account-recovery/reset/+page.svelte {markup}|TITULO
+frontend/src/routes/account-recovery/+page.svelte {markup}|TITULO
+frontend/src/routes/account-recovery/+page.svelte <script>|AVISO
+frontend/src/routes/account-recovery/+page.svelte <script>|pedir
+frontend/src/routes/account-recovery/+page.svelte <script>|TITULO
 frontend/src/routes/account-recovery/reset/+page.svelte {markup}|cerrar
 frontend/src/routes/account-recovery/reset/+page.svelte {markup}|etiqueta
 frontend/src/routes/account-recovery/reset/+page.svelte {markup}|guardar
+frontend/src/routes/account-recovery/reset/+page.svelte {markup}|MENSAJE
 frontend/src/routes/account-recovery/reset/+page.svelte {markup}|nivel
 frontend/src/routes/account-recovery/reset/+page.svelte {markup}|texto
-frontend/src/routes/admin/+page.svelte <script>|Cargar
+frontend/src/routes/account-recovery/reset/+page.svelte {markup}|TITULO
+frontend/src/routes/account-recovery/reset/+page.svelte <script>|cerrar
+frontend/src/routes/account-recovery/reset/+page.svelte <script>|De
+frontend/src/routes/account-recovery/reset/+page.svelte <script>|guardar
+frontend/src/routes/account-recovery/reset/+page.svelte <script>|leer
+frontend/src/routes/account-recovery/reset/+page.svelte <script>|MENSAJE
+frontend/src/routes/account-recovery/reset/+page.svelte <script>|TITULO
 frontend/src/routes/admin/+page.svelte {markup}|texto
-frontend/src/routes/admin/panel.svelte <script>|Accion
-frontend/src/routes/admin/panel.svelte <script>|Auditoria
-frontend/src/routes/admin/panel.svelte <script>|De
-frontend/src/routes/admin/panel.svelte <script>|Estado
-frontend/src/routes/admin/panel.svelte <script>|FILTROS
-frontend/src/routes/admin/panel.svelte <script>|Filtros
-frontend/src/routes/admin/panel.svelte <script>|Grupo
-frontend/src/routes/admin/panel.svelte <script>|Hasta
-frontend/src/routes/admin/panel.svelte <script>|Moderacion
-frontend/src/routes/admin/panel.svelte <script>|Motivo
-frontend/src/routes/admin/panel.svelte <script>|Pestana
-frontend/src/routes/admin/panel.svelte <script>|Reporte
-frontend/src/routes/admin/panel.svelte <script>|Rol
-frontend/src/routes/admin/panel.svelte <script>|Usuario
-frontend/src/routes/admin/panel.svelte <script>|Usuarios
+frontend/src/routes/admin/+page.svelte <script>|Cargar
+frontend/src/routes/admin/panel.svelte {markup}|accion
+frontend/src/routes/admin/panel.svelte {markup}|auditoria
+frontend/src/routes/admin/panel.svelte {markup}|Auditoria
+frontend/src/routes/admin/panel.svelte {markup}|buscar
+frontend/src/routes/admin/panel.svelte {markup}|cargar
+frontend/src/routes/admin/panel.svelte {markup}|confirmar
+frontend/src/routes/admin/panel.svelte {markup}|detalle
+frontend/src/routes/admin/panel.svelte {markup}|Estado
+frontend/src/routes/admin/panel.svelte {markup}|etiqueta
+frontend/src/routes/admin/panel.svelte {markup}|fecha
+frontend/src/routes/admin/panel.svelte {markup}|filtros
+frontend/src/routes/admin/panel.svelte {markup}|Hasta
+frontend/src/routes/admin/panel.svelte {markup}|limpiar
+frontend/src/routes/admin/panel.svelte {markup}|motivo
+frontend/src/routes/admin/panel.svelte {markup}|Motivo
+frontend/src/routes/admin/panel.svelte {markup}|pestana
+frontend/src/routes/admin/panel.svelte {markup}|Pestana
+frontend/src/routes/admin/panel.svelte {markup}|Reporte
+frontend/src/routes/admin/panel.svelte {markup}|reportes
+frontend/src/routes/admin/panel.svelte {markup}|Rol
+frontend/src/routes/admin/panel.svelte {markup}|texto
+frontend/src/routes/admin/panel.svelte {markup}|titulo
+frontend/src/routes/admin/panel.svelte {markup}|Usuario
+frontend/src/routes/admin/panel.svelte {markup}|usuarios
+frontend/src/routes/admin/panel.svelte {markup}|visibles
 frontend/src/routes/admin/panel.svelte <script>|accion
+frontend/src/routes/admin/panel.svelte <script>|Accion
 frontend/src/routes/admin/panel.svelte <script>|actuar
 frontend/src/routes/admin/panel.svelte <script>|auditoria
+frontend/src/routes/admin/panel.svelte <script>|Auditoria
 frontend/src/routes/admin/panel.svelte <script>|buscar
 frontend/src/routes/admin/panel.svelte <script>|cambiar
 frontend/src/routes/admin/panel.svelte <script>|cargar
 frontend/src/routes/admin/panel.svelte <script>|cola
 frontend/src/routes/admin/panel.svelte <script>|confirmar
+frontend/src/routes/admin/panel.svelte <script>|De
 frontend/src/routes/admin/panel.svelte <script>|detalle
+frontend/src/routes/admin/panel.svelte <script>|Estado
 frontend/src/routes/admin/panel.svelte <script>|etiqueta
 frontend/src/routes/admin/panel.svelte <script>|fecha
 frontend/src/routes/admin/panel.svelte <script>|filtros
+frontend/src/routes/admin/panel.svelte <script>|Filtros
+frontend/src/routes/admin/panel.svelte <script>|FILTROS
+frontend/src/routes/admin/panel.svelte <script>|Grupo
+frontend/src/routes/admin/panel.svelte <script>|Hasta
 frontend/src/routes/admin/panel.svelte <script>|limpiar
 frontend/src/routes/admin/panel.svelte <script>|listar
+frontend/src/routes/admin/panel.svelte <script>|Moderacion
 frontend/src/routes/admin/panel.svelte <script>|motivo
+frontend/src/routes/admin/panel.svelte <script>|Motivo
 frontend/src/routes/admin/panel.svelte <script>|mover
 frontend/src/routes/admin/panel.svelte <script>|nuevo
 frontend/src/routes/admin/panel.svelte <script>|pedir
 frontend/src/routes/admin/panel.svelte <script>|pestana
+frontend/src/routes/admin/panel.svelte <script>|Pestana
+frontend/src/routes/admin/panel.svelte <script>|Reporte
 frontend/src/routes/admin/panel.svelte <script>|restaurar
+frontend/src/routes/admin/panel.svelte <script>|Rol
 frontend/src/routes/admin/panel.svelte <script>|texto
 frontend/src/routes/admin/panel.svelte <script>|titulo
 frontend/src/routes/admin/panel.svelte <script>|todos
+frontend/src/routes/admin/panel.svelte <script>|Usuario
 frontend/src/routes/admin/panel.svelte <script>|usuarios
+frontend/src/routes/admin/panel.svelte <script>|Usuarios
 frontend/src/routes/admin/panel.svelte <script>|visibles
-frontend/src/routes/admin/panel.svelte {markup}|Auditoria
-frontend/src/routes/admin/panel.svelte {markup}|Estado
-frontend/src/routes/admin/panel.svelte {markup}|Hasta
-frontend/src/routes/admin/panel.svelte {markup}|Motivo
-frontend/src/routes/admin/panel.svelte {markup}|Pestana
-frontend/src/routes/admin/panel.svelte {markup}|Reporte
-frontend/src/routes/admin/panel.svelte {markup}|Rol
-frontend/src/routes/admin/panel.svelte {markup}|Usuario
-frontend/src/routes/admin/panel.svelte {markup}|accion
-frontend/src/routes/admin/panel.svelte {markup}|auditoria
-frontend/src/routes/admin/panel.svelte {markup}|buscar
-frontend/src/routes/admin/panel.svelte {markup}|cargar
-frontend/src/routes/admin/panel.svelte {markup}|confirmar
-frontend/src/routes/admin/panel.svelte {markup}|detalle
-frontend/src/routes/admin/panel.svelte {markup}|etiqueta
-frontend/src/routes/admin/panel.svelte {markup}|fecha
-frontend/src/routes/admin/panel.svelte {markup}|filtros
-frontend/src/routes/admin/panel.svelte {markup}|limpiar
-frontend/src/routes/admin/panel.svelte {markup}|motivo
-frontend/src/routes/admin/panel.svelte {markup}|pestana
-frontend/src/routes/admin/panel.svelte {markup}|reportes
-frontend/src/routes/admin/panel.svelte {markup}|texto
-frontend/src/routes/admin/panel.svelte {markup}|titulo
-frontend/src/routes/admin/panel.svelte {markup}|usuarios
-frontend/src/routes/admin/panel.svelte {markup}|visibles
 frontend/src/routes/ajustes/+page.svelte <script>|Ajustes
-frontend/src/routes/ajustes/[seccion]/+page.svelte <script>|AJUSTES
 frontend/src/routes/ajustes/[seccion]/+page.svelte <script>|Ajustes
-frontend/src/routes/carpeta/+page.svelte <script>|estado
-frontend/src/routes/carpeta/+page.svelte {markup}|estado
-frontend/src/routes/carpeta/fuente/+page.svelte <script>|CARPETA
-frontend/src/routes/carpeta/fuente/+page.svelte <script>|Indice
-frontend/src/routes/carpeta/fuente/+page.svelte <script>|Lista
-frontend/src/routes/carpeta/fuente/+page.svelte <script>|busqueda
-frontend/src/routes/carpeta/fuente/+page.svelte <script>|carpeta
-frontend/src/routes/carpeta/fuente/+page.svelte <script>|destino
-frontend/src/routes/carpeta/fuente/+page.svelte <script>|numero
-frontend/src/routes/carpeta/fuente/+page.svelte <script>|origen
+frontend/src/routes/ajustes/[seccion]/+page.svelte <script>|AJUSTES
 frontend/src/routes/carpeta/fuente/+page.svelte {markup}|busqueda
 frontend/src/routes/carpeta/fuente/+page.svelte {markup}|numero
+frontend/src/routes/carpeta/fuente/+page.svelte <script>|busqueda
+frontend/src/routes/carpeta/fuente/+page.svelte <script>|carpeta
+frontend/src/routes/carpeta/fuente/+page.svelte <script>|CARPETA
+frontend/src/routes/carpeta/fuente/+page.svelte <script>|destino
+frontend/src/routes/carpeta/fuente/+page.svelte <script>|Indice
+frontend/src/routes/carpeta/fuente/+page.svelte <script>|Lista
+frontend/src/routes/carpeta/fuente/+page.svelte <script>|numero
+frontend/src/routes/carpeta/fuente/+page.svelte <script>|origen
+frontend/src/routes/carpeta/+page.svelte {markup}|estado
+frontend/src/routes/carpeta/+page.svelte <script>|estado
+frontend/src/routes/+error.svelte {markup}|texto
+frontend/src/routes/exportar/[tipo]/[id]/+page.svelte {markup}|editado
 frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|Estado
 frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|Exportar
 frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|Mensaje
-frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|Moneda
 frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|mensajes
 frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|moneda
-frontend/src/routes/exportar/[tipo]/[id]/+page.svelte {markup}|editado
-frontend/src/routes/feed/+page.svelte <script>|Crear
-frontend/src/routes/feed/+page.svelte <script>|Detalle
-frontend/src/routes/feed/+page.svelte <script>|Estado
-frontend/src/routes/feed/+page.svelte <script>|Filtros
-frontend/src/routes/feed/+page.svelte <script>|Guardar
-frontend/src/routes/feed/+page.svelte <script>|Nuevas
-frontend/src/routes/feed/+page.svelte <script>|cargar
-frontend/src/routes/feed/+page.svelte <script>|cerrar
-frontend/src/routes/feed/+page.svelte <script>|contar
-frontend/src/routes/feed/+page.svelte <script>|guardada
-frontend/src/routes/feed/+page.svelte <script>|guardados
-frontend/src/routes/feed/+page.svelte <script>|limpiar
-frontend/src/routes/feed/+page.svelte <script>|lote
-frontend/src/routes/feed/+page.svelte <script>|nuevas
-frontend/src/routes/feed/+page.svelte <script>|publicar
-frontend/src/routes/feed/+page.svelte <script>|ultimo
-frontend/src/routes/feed/+page.svelte <script>|ver
-frontend/src/routes/feed/+page.svelte {markup}|Crear
-frontend/src/routes/feed/+page.svelte {markup}|Detalle
-frontend/src/routes/feed/+page.svelte {markup}|Filtros
-frontend/src/routes/feed/+page.svelte {markup}|Guardar
+frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|Moneda
 frontend/src/routes/feed/+page.svelte {markup}|cargar
 frontend/src/routes/feed/+page.svelte {markup}|cerrar
+frontend/src/routes/feed/+page.svelte {markup}|Crear
+frontend/src/routes/feed/+page.svelte {markup}|Detalle
 frontend/src/routes/feed/+page.svelte {markup}|etiqueta
+frontend/src/routes/feed/+page.svelte {markup}|Filtros
+frontend/src/routes/feed/+page.svelte {markup}|Guardar
 frontend/src/routes/feed/+page.svelte {markup}|limpiar
 frontend/src/routes/feed/+page.svelte {markup}|nuevas
 frontend/src/routes/feed/+page.svelte {markup}|publicar
 frontend/src/routes/feed/+page.svelte {markup}|ver
-frontend/src/routes/grupo/[slug]/+page.svelte <script>|Estado
-frontend/src/routes/grupo/[slug]/+page.svelte <script>|Miembro
-frontend/src/routes/grupo/[slug]/+page.svelte <script>|Pestana
-frontend/src/routes/grupo/[slug]/+page.svelte <script>|Privado
-frontend/src/routes/grupo/[slug]/+page.svelte <script>|Reportar
-frontend/src/routes/grupo/[slug]/+page.svelte <script>|Reporte
-frontend/src/routes/grupo/[slug]/+page.svelte <script>|Rol
-frontend/src/routes/grupo/[slug]/+page.svelte <script>|baja
-frontend/src/routes/grupo/[slug]/+page.svelte <script>|foto
-frontend/src/routes/grupo/[slug]/+page.svelte <script>|invitar
-frontend/src/routes/grupo/[slug]/+page.svelte <script>|pestana
-frontend/src/routes/grupo/[slug]/+page.svelte <script>|puede
-frontend/src/routes/grupo/[slug]/+page.svelte <script>|puedo
-frontend/src/routes/grupo/[slug]/+page.svelte <script>|quitar
-frontend/src/routes/grupo/[slug]/+page.svelte <script>|reportar
-frontend/src/routes/grupo/[slug]/+page.svelte <script>|transferir
-frontend/src/routes/grupo/[slug]/+page.svelte {markup}|Miembro
-frontend/src/routes/grupo/[slug]/+page.svelte {markup}|Pestana
-frontend/src/routes/grupo/[slug]/+page.svelte {markup}|Privado
-frontend/src/routes/grupo/[slug]/+page.svelte {markup}|Reporte
-frontend/src/routes/grupo/[slug]/+page.svelte {markup}|Rol
+frontend/src/routes/feed/+page.svelte <script>|cargar
+frontend/src/routes/feed/+page.svelte <script>|cerrar
+frontend/src/routes/feed/+page.svelte <script>|contar
+frontend/src/routes/feed/+page.svelte <script>|Crear
+frontend/src/routes/feed/+page.svelte <script>|Detalle
+frontend/src/routes/feed/+page.svelte <script>|Estado
+frontend/src/routes/feed/+page.svelte <script>|Filtros
+frontend/src/routes/feed/+page.svelte <script>|guardada
+frontend/src/routes/feed/+page.svelte <script>|guardados
+frontend/src/routes/feed/+page.svelte <script>|Guardar
+frontend/src/routes/feed/+page.svelte <script>|limpiar
+frontend/src/routes/feed/+page.svelte <script>|lote
+frontend/src/routes/feed/+page.svelte <script>|nuevas
+frontend/src/routes/feed/+page.svelte <script>|Nuevas
+frontend/src/routes/feed/+page.svelte <script>|publicar
+frontend/src/routes/feed/+page.svelte <script>|ultimo
+frontend/src/routes/feed/+page.svelte <script>|ver
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|aceptar
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|baja
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|editar
@@ -1344,282 +1367,265 @@ frontend/src/routes/grupo/[slug]/+page.svelte {markup}|etiqueta
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|foto
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|invitaciones
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|invitar
+frontend/src/routes/grupo/[slug]/+page.svelte {markup}|Miembro
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|pestana
+frontend/src/routes/grupo/[slug]/+page.svelte {markup}|Pestana
+frontend/src/routes/grupo/[slug]/+page.svelte {markup}|Privado
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|puede
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|puedo
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|rechazar
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|reportar
+frontend/src/routes/grupo/[slug]/+page.svelte {markup}|Reporte
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|rol
+frontend/src/routes/grupo/[slug]/+page.svelte {markup}|Rol
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|salir
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|solicitudes
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|transferir
-frontend/src/routes/grupos/nuevo/+page.svelte <script>|Cambiar
-frontend/src/routes/grupos/nuevo/+page.svelte <script>|Grupo
-frontend/src/routes/grupos/nuevo/+page.svelte <script>|crear
-frontend/src/routes/grupos/nuevo/+page.svelte <script>|editar
-frontend/src/routes/grupos/nuevo/+page.svelte <script>|foto
-frontend/src/routes/grupos/nuevo/+page.svelte <script>|normalizar
-frontend/src/routes/grupos/nuevo/+page.svelte <script>|sugerencia
-frontend/src/routes/grupos/nuevo/+page.svelte <script>|visibilidad
+frontend/src/routes/grupo/[slug]/+page.svelte <script>|baja
+frontend/src/routes/grupo/[slug]/+page.svelte <script>|Estado
+frontend/src/routes/grupo/[slug]/+page.svelte <script>|foto
+frontend/src/routes/grupo/[slug]/+page.svelte <script>|invitar
+frontend/src/routes/grupo/[slug]/+page.svelte <script>|Miembro
+frontend/src/routes/grupo/[slug]/+page.svelte <script>|pestana
+frontend/src/routes/grupo/[slug]/+page.svelte <script>|Pestana
+frontend/src/routes/grupo/[slug]/+page.svelte <script>|Privado
+frontend/src/routes/grupo/[slug]/+page.svelte <script>|puede
+frontend/src/routes/grupo/[slug]/+page.svelte <script>|puedo
+frontend/src/routes/grupo/[slug]/+page.svelte <script>|quitar
+frontend/src/routes/grupo/[slug]/+page.svelte <script>|reportar
+frontend/src/routes/grupo/[slug]/+page.svelte <script>|Reportar
+frontend/src/routes/grupo/[slug]/+page.svelte <script>|Reporte
+frontend/src/routes/grupo/[slug]/+page.svelte <script>|Rol
+frontend/src/routes/grupo/[slug]/+page.svelte <script>|transferir
 frontend/src/routes/grupos/nuevo/+page.svelte {markup}|Cambiar
 frontend/src/routes/grupos/nuevo/+page.svelte {markup}|crear
 frontend/src/routes/grupos/nuevo/+page.svelte {markup}|foto
 frontend/src/routes/grupos/nuevo/+page.svelte {markup}|sugerencia
 frontend/src/routes/grupos/nuevo/+page.svelte {markup}|visibilidad
-frontend/src/routes/guardados/+page.svelte <script>|Estado
-frontend/src/routes/guardados/+page.svelte <script>|Guardar
-frontend/src/routes/guardados/+page.svelte <script>|Indice
+frontend/src/routes/grupos/nuevo/+page.svelte <script>|Cambiar
+frontend/src/routes/grupos/nuevo/+page.svelte <script>|crear
+frontend/src/routes/grupos/nuevo/+page.svelte <script>|editar
+frontend/src/routes/grupos/nuevo/+page.svelte <script>|foto
+frontend/src/routes/grupos/nuevo/+page.svelte <script>|Grupo
+frontend/src/routes/grupos/nuevo/+page.svelte <script>|normalizar
+frontend/src/routes/grupos/nuevo/+page.svelte <script>|sugerencia
+frontend/src/routes/grupos/nuevo/+page.svelte <script>|visibilidad
+frontend/src/routes/guardados/+page.svelte {markup}|cargar
+frontend/src/routes/guardados/+page.svelte {markup}|guardada
+frontend/src/routes/guardados/+page.svelte {markup}|Guardar
+frontend/src/routes/guardados/+page.svelte {markup}|quitar
+frontend/src/routes/guardados/+page.svelte {markup}|visibles
 frontend/src/routes/guardados/+page.svelte <script>|cargar
+frontend/src/routes/guardados/+page.svelte <script>|Estado
 frontend/src/routes/guardados/+page.svelte <script>|guardada
 frontend/src/routes/guardados/+page.svelte <script>|guardados
 frontend/src/routes/guardados/+page.svelte <script>|guardar
+frontend/src/routes/guardados/+page.svelte <script>|Guardar
 frontend/src/routes/guardados/+page.svelte <script>|indice
+frontend/src/routes/guardados/+page.svelte <script>|Indice
 frontend/src/routes/guardados/+page.svelte <script>|lote
 frontend/src/routes/guardados/+page.svelte <script>|quitar
 frontend/src/routes/guardados/+page.svelte <script>|resto
 frontend/src/routes/guardados/+page.svelte <script>|visibles
-frontend/src/routes/guardados/+page.svelte {markup}|Guardar
-frontend/src/routes/guardados/+page.svelte {markup}|cargar
-frontend/src/routes/guardados/+page.svelte {markup}|guardada
-frontend/src/routes/guardados/+page.svelte {markup}|quitar
-frontend/src/routes/guardados/+page.svelte {markup}|visibles
+frontend/src/routes/+layout.svelte <script>|avisos
+frontend/src/routes/+layout.svelte <script>|iniciar
+frontend/src/routes/+layout.svelte <script>|Terminos
+frontend/src/routes/legal/[doc]/+page.svelte {markup}|destino
 frontend/src/routes/legal/[doc]/+page.svelte <script>|destino
 frontend/src/routes/legal/[doc]/+page.svelte <script>|privacidad
-frontend/src/routes/legal/[doc]/+page.svelte {markup}|destino
-frontend/src/routes/login/+page.svelte <script>|Cuenta
-frontend/src/routes/login/+page.svelte <script>|Destino
-frontend/src/routes/login/+page.svelte <script>|Estado
-frontend/src/routes/login/+page.svelte <script>|Fecha
-frontend/src/routes/login/+page.svelte <script>|crear
-frontend/src/routes/login/+page.svelte <script>|destino
-frontend/src/routes/login/+page.svelte <script>|limpiar
-frontend/src/routes/login/+page.svelte <script>|segundos
-frontend/src/routes/login/+page.svelte <script>|suspendida
-frontend/src/routes/login/+page.svelte {markup}|Cuenta
-frontend/src/routes/login/+page.svelte {markup}|Fecha
 frontend/src/routes/login/+page.svelte {markup}|aviso
+frontend/src/routes/login/+page.svelte {markup}|Cuenta
 frontend/src/routes/login/+page.svelte {markup}|destino
+frontend/src/routes/login/+page.svelte {markup}|Fecha
 frontend/src/routes/login/+page.svelte {markup}|limpiar
 frontend/src/routes/login/+page.svelte {markup}|segundos
 frontend/src/routes/login/+page.svelte {markup}|suspendida
+frontend/src/routes/login/+page.svelte <script>|crear
+frontend/src/routes/login/+page.svelte <script>|Cuenta
+frontend/src/routes/login/+page.svelte <script>|destino
+frontend/src/routes/login/+page.svelte <script>|Destino
+frontend/src/routes/login/+page.svelte <script>|Estado
+frontend/src/routes/login/+page.svelte <script>|Fecha
+frontend/src/routes/login/+page.svelte <script>|limpiar
+frontend/src/routes/login/+page.svelte <script>|segundos
+frontend/src/routes/login/+page.svelte <script>|suspendida
 frontend/src/routes/mantenimiento/+page.svelte {markup}|texto
+frontend/src/routes/mensajes/+page.svelte {markup}|Acepta
+frontend/src/routes/mensajes/+page.svelte {markup}|aceptada
+frontend/src/routes/mensajes/+page.svelte {markup}|activa
+frontend/src/routes/mensajes/+page.svelte {markup}|Bloqueo
+frontend/src/routes/mensajes/+page.svelte {markup}|foto
+frontend/src/routes/mensajes/+page.svelte {markup}|hilo
+frontend/src/routes/mensajes/+page.svelte {markup}|Hilo
+frontend/src/routes/mensajes/+page.svelte {markup}|MENSAJE
+frontend/src/routes/mensajes/+page.svelte {markup}|nuevo
+frontend/src/routes/mensajes/+page.svelte {markup}|otro
+frontend/src/routes/mensajes/+page.svelte {markup}|para
+frontend/src/routes/mensajes/+page.svelte {markup}|solicitud
+frontend/src/routes/mensajes/+page.svelte {markup}|Solicitudes
+frontend/src/routes/mensajes/+page.svelte {markup}|texto
+frontend/src/routes/mensajes/+page.svelte {markup}|ultimo
+frontend/src/routes/mensajes/+page.svelte {markup}|visibles
 frontend/src/routes/mensajes/+page.svelte <script>|Acepta
-frontend/src/routes/mensajes/+page.svelte <script>|Bandeja
-frontend/src/routes/mensajes/+page.svelte <script>|Bloquear
-frontend/src/routes/mensajes/+page.svelte <script>|Bloqueo
-frontend/src/routes/mensajes/+page.svelte <script>|Conversacion
-frontend/src/routes/mensajes/+page.svelte <script>|Estado
-frontend/src/routes/mensajes/+page.svelte <script>|Fondo
-frontend/src/routes/mensajes/+page.svelte <script>|Hilo
-frontend/src/routes/mensajes/+page.svelte <script>|Leido
-frontend/src/routes/mensajes/+page.svelte <script>|MENSAJE
-frontend/src/routes/mensajes/+page.svelte <script>|Mensaje
-frontend/src/routes/mensajes/+page.svelte <script>|Solicitudes
-frontend/src/routes/mensajes/+page.svelte <script>|Ultimo
 frontend/src/routes/mensajes/+page.svelte <script>|aceptada
 frontend/src/routes/mensajes/+page.svelte <script>|aceptar
 frontend/src/routes/mensajes/+page.svelte <script>|activa
 frontend/src/routes/mensajes/+page.svelte <script>|baja
 frontend/src/routes/mensajes/+page.svelte <script>|bandeja
+frontend/src/routes/mensajes/+page.svelte <script>|Bandeja
 frontend/src/routes/mensajes/+page.svelte <script>|bloquear
+frontend/src/routes/mensajes/+page.svelte <script>|Bloquear
+frontend/src/routes/mensajes/+page.svelte <script>|Bloqueo
 frontend/src/routes/mensajes/+page.svelte <script>|borrar
+frontend/src/routes/mensajes/+page.svelte <script>|Conversacion
 frontend/src/routes/mensajes/+page.svelte <script>|conversaciones
 frontend/src/routes/mensajes/+page.svelte <script>|datos
 frontend/src/routes/mensajes/+page.svelte <script>|editar
 frontend/src/routes/mensajes/+page.svelte <script>|enviar
+frontend/src/routes/mensajes/+page.svelte <script>|Estado
+frontend/src/routes/mensajes/+page.svelte <script>|Fondo
 frontend/src/routes/mensajes/+page.svelte <script>|hilo
+frontend/src/routes/mensajes/+page.svelte <script>|Hilo
+frontend/src/routes/mensajes/+page.svelte <script>|Leido
+frontend/src/routes/mensajes/+page.svelte <script>|Mensaje
+frontend/src/routes/mensajes/+page.svelte <script>|MENSAJE
 frontend/src/routes/mensajes/+page.svelte <script>|mensajes
 frontend/src/routes/mensajes/+page.svelte <script>|nuevo
 frontend/src/routes/mensajes/+page.svelte <script>|otro
 frontend/src/routes/mensajes/+page.svelte <script>|para
 frontend/src/routes/mensajes/+page.svelte <script>|rechazar
 frontend/src/routes/mensajes/+page.svelte <script>|solicitud
+frontend/src/routes/mensajes/+page.svelte <script>|Solicitudes
 frontend/src/routes/mensajes/+page.svelte <script>|texto
 frontend/src/routes/mensajes/+page.svelte <script>|ultimo
+frontend/src/routes/mensajes/+page.svelte <script>|Ultimo
 frontend/src/routes/mensajes/+page.svelte <script>|visibles
-frontend/src/routes/mensajes/+page.svelte {markup}|Acepta
-frontend/src/routes/mensajes/+page.svelte {markup}|Bloqueo
-frontend/src/routes/mensajes/+page.svelte {markup}|Hilo
-frontend/src/routes/mensajes/+page.svelte {markup}|MENSAJE
-frontend/src/routes/mensajes/+page.svelte {markup}|Solicitudes
-frontend/src/routes/mensajes/+page.svelte {markup}|aceptada
-frontend/src/routes/mensajes/+page.svelte {markup}|activa
-frontend/src/routes/mensajes/+page.svelte {markup}|foto
-frontend/src/routes/mensajes/+page.svelte {markup}|hilo
-frontend/src/routes/mensajes/+page.svelte {markup}|nuevo
-frontend/src/routes/mensajes/+page.svelte {markup}|otro
-frontend/src/routes/mensajes/+page.svelte {markup}|para
-frontend/src/routes/mensajes/+page.svelte {markup}|solicitud
-frontend/src/routes/mensajes/+page.svelte {markup}|texto
-frontend/src/routes/mensajes/+page.svelte {markup}|ultimo
-frontend/src/routes/mensajes/+page.svelte {markup}|visibles
-frontend/src/routes/notificaciones/+page.svelte <script>|Avisos
-frontend/src/routes/notificaciones/+page.svelte <script>|Estado
-frontend/src/routes/notificaciones/+page.svelte <script>|ICONO
-frontend/src/routes/notificaciones/+page.svelte <script>|Icono
-frontend/src/routes/notificaciones/+page.svelte <script>|Leida
-frontend/src/routes/notificaciones/+page.svelte <script>|Pestana
-frontend/src/routes/notificaciones/+page.svelte <script>|avisos
-frontend/src/routes/notificaciones/+page.svelte <script>|cargar
-frontend/src/routes/notificaciones/+page.svelte <script>|destino
-frontend/src/routes/notificaciones/+page.svelte <script>|leida
-frontend/src/routes/notificaciones/+page.svelte <script>|listar
-frontend/src/routes/notificaciones/+page.svelte <script>|notificaciones
-frontend/src/routes/notificaciones/+page.svelte <script>|pestana
-frontend/src/routes/notificaciones/+page.svelte <script>|recurso
-frontend/src/routes/notificaciones/+page.svelte <script>|titulo
-frontend/src/routes/notificaciones/+page.svelte <script>|ver
-frontend/src/routes/notificaciones/+page.svelte {markup}|Icono
 frontend/src/routes/notificaciones/+page.svelte {markup}|cargar
 frontend/src/routes/notificaciones/+page.svelte {markup}|etiqueta
+frontend/src/routes/notificaciones/+page.svelte {markup}|Icono
 frontend/src/routes/notificaciones/+page.svelte {markup}|leida
 frontend/src/routes/notificaciones/+page.svelte {markup}|pestana
 frontend/src/routes/notificaciones/+page.svelte {markup}|recurso
 frontend/src/routes/notificaciones/+page.svelte {markup}|titulo
 frontend/src/routes/notificaciones/+page.svelte {markup}|ver
+frontend/src/routes/notificaciones/+page.svelte <script>|avisos
+frontend/src/routes/notificaciones/+page.svelte <script>|Avisos
+frontend/src/routes/notificaciones/+page.svelte <script>|cargar
+frontend/src/routes/notificaciones/+page.svelte <script>|destino
+frontend/src/routes/notificaciones/+page.svelte <script>|Estado
+frontend/src/routes/notificaciones/+page.svelte <script>|Icono
+frontend/src/routes/notificaciones/+page.svelte <script>|ICONO
+frontend/src/routes/notificaciones/+page.svelte <script>|leida
+frontend/src/routes/notificaciones/+page.svelte <script>|Leida
+frontend/src/routes/notificaciones/+page.svelte <script>|listar
+frontend/src/routes/notificaciones/+page.svelte <script>|notificaciones
+frontend/src/routes/notificaciones/+page.svelte <script>|pestana
+frontend/src/routes/notificaciones/+page.svelte <script>|Pestana
+frontend/src/routes/notificaciones/+page.svelte <script>|recurso
+frontend/src/routes/notificaciones/+page.svelte <script>|titulo
+frontend/src/routes/notificaciones/+page.svelte <script>|ver
+frontend/src/routes/postas/[id]/editar/+page.svelte {markup}|detalle
 frontend/src/routes/postas/[id]/editar/+page.svelte <script>|detalle
 frontend/src/routes/postas/[id]/editar/+page.svelte <script>|puede
-frontend/src/routes/postas/[id]/editar/+page.svelte {markup}|detalle
-frontend/src/routes/postas/nueva/+page.svelte <script>|BORRADOR
-frontend/src/routes/postas/nueva/+page.svelte <script>|Borrador
 frontend/src/routes/postas/nueva/+page.svelte {markup}|BORRADOR
-frontend/src/routes/register/+page.svelte <script>|Campo
-frontend/src/routes/register/+page.svelte <script>|Lista
-frontend/src/routes/register/+page.svelte <script>|ORDEN
-frontend/src/routes/register/+page.svelte <script>|Red
-frontend/src/routes/register/+page.svelte <script>|Registro
-frontend/src/routes/register/+page.svelte <script>|Usuario
-frontend/src/routes/register/+page.svelte <script>|acepta
-frontend/src/routes/register/+page.svelte <script>|campo
-frontend/src/routes/register/+page.svelte <script>|crear
-frontend/src/routes/register/+page.svelte <script>|legales
-frontend/src/routes/register/+page.svelte <script>|mensaje
-frontend/src/routes/register/+page.svelte <script>|sugerencia
-frontend/src/routes/register/+page.svelte {markup}|Campo
-frontend/src/routes/register/+page.svelte {markup}|Red
+frontend/src/routes/postas/nueva/+page.svelte <script>|Borrador
+frontend/src/routes/postas/nueva/+page.svelte <script>|BORRADOR
 frontend/src/routes/register/+page.svelte {markup}|acepta
 frontend/src/routes/register/+page.svelte {markup}|aviso
+frontend/src/routes/register/+page.svelte {markup}|Campo
 frontend/src/routes/register/+page.svelte {markup}|etiqueta
 frontend/src/routes/register/+page.svelte {markup}|legales
 frontend/src/routes/register/+page.svelte {markup}|nivel
+frontend/src/routes/register/+page.svelte {markup}|Red
 frontend/src/routes/register/+page.svelte {markup}|sugerencia
-frontend/src/routes/sesiones/+page.svelte <script>|Estado
+frontend/src/routes/register/+page.svelte <script>|acepta
+frontend/src/routes/register/+page.svelte <script>|campo
+frontend/src/routes/register/+page.svelte <script>|Campo
+frontend/src/routes/register/+page.svelte <script>|crear
+frontend/src/routes/register/+page.svelte <script>|legales
+frontend/src/routes/register/+page.svelte <script>|Lista
+frontend/src/routes/register/+page.svelte <script>|mensaje
+frontend/src/routes/register/+page.svelte <script>|ORDEN
+frontend/src/routes/register/+page.svelte <script>|Red
+frontend/src/routes/register/+page.svelte <script>|Registro
+frontend/src/routes/register/+page.svelte <script>|sugerencia
+frontend/src/routes/register/+page.svelte <script>|Usuario
 frontend/src/routes/sesiones/+page.svelte {markup}|actual
+frontend/src/routes/sesiones/+page.svelte <script>|Estado
 frontend/src/routes/solicitudes/+page.svelte <script>|Lista
-frontend/src/routes/user/[username]/+page.svelte <script>|Bloquear
-frontend/src/routes/user/[username]/+page.svelte <script>|Bloqueo
-frontend/src/routes/user/[username]/+page.svelte <script>|Boton
-frontend/src/routes/user/[username]/+page.svelte <script>|Empresa
-frontend/src/routes/user/[username]/+page.svelte <script>|Estado
-frontend/src/routes/user/[username]/+page.svelte <script>|LOTE
-frontend/src/routes/user/[username]/+page.svelte <script>|Mensaje
-frontend/src/routes/user/[username]/+page.svelte <script>|Perfil
-frontend/src/routes/user/[username]/+page.svelte <script>|Pestana
-frontend/src/routes/user/[username]/+page.svelte <script>|Propio
-frontend/src/routes/user/[username]/+page.svelte <script>|Red
-frontend/src/routes/user/[username]/+page.svelte <script>|Reportar
-frontend/src/routes/user/[username]/+page.svelte <script>|Reporte
-frontend/src/routes/user/[username]/+page.svelte <script>|Texto
-frontend/src/routes/user/[username]/+page.svelte <script>|Verificado
-frontend/src/routes/user/[username]/+page.svelte <script>|cargar
-frontend/src/routes/user/[username]/+page.svelte <script>|compartir
-frontend/src/routes/user/[username]/+page.svelte <script>|foto
-frontend/src/routes/user/[username]/+page.svelte <script>|lote
-frontend/src/routes/user/[username]/+page.svelte <script>|perfil
-frontend/src/routes/user/[username]/+page.svelte <script>|pestana
-frontend/src/routes/user/[username]/+page.svelte <script>|privado
-frontend/src/routes/user/[username]/+page.svelte <script>|red
-frontend/src/routes/user/[username]/+page.svelte <script>|reportar
-frontend/src/routes/user/[username]/+page.svelte <script>|silenciar
-frontend/src/routes/user/[username]/+page.svelte <script>|telefono
-frontend/src/routes/user/[username]/+page.svelte <script>|verificado
-frontend/src/routes/user/[username]/+page.svelte {markup}|Bloqueo
-frontend/src/routes/user/[username]/+page.svelte {markup}|Empresa
-frontend/src/routes/user/[username]/+page.svelte {markup}|Mensaje
-frontend/src/routes/user/[username]/+page.svelte {markup}|Pestana
-frontend/src/routes/user/[username]/+page.svelte {markup}|Propio
-frontend/src/routes/user/[username]/+page.svelte {markup}|Red
-frontend/src/routes/user/[username]/+page.svelte {markup}|Reporte
-frontend/src/routes/user/[username]/+page.svelte {markup}|Texto
 frontend/src/routes/user/[username]/+page.svelte {markup}|bloquear
+frontend/src/routes/user/[username]/+page.svelte {markup}|Bloqueo
 frontend/src/routes/user/[username]/+page.svelte {markup}|cargar
 frontend/src/routes/user/[username]/+page.svelte {markup}|compartir
+frontend/src/routes/user/[username]/+page.svelte {markup}|Empresa
 frontend/src/routes/user/[username]/+page.svelte {markup}|etiqueta
 frontend/src/routes/user/[username]/+page.svelte {markup}|foto
+frontend/src/routes/user/[username]/+page.svelte {markup}|Mensaje
 frontend/src/routes/user/[username]/+page.svelte {markup}|perfil
 frontend/src/routes/user/[username]/+page.svelte {markup}|pestana
+frontend/src/routes/user/[username]/+page.svelte {markup}|Pestana
 frontend/src/routes/user/[username]/+page.svelte {markup}|privado
+frontend/src/routes/user/[username]/+page.svelte {markup}|Propio
 frontend/src/routes/user/[username]/+page.svelte {markup}|red
+frontend/src/routes/user/[username]/+page.svelte {markup}|Red
 frontend/src/routes/user/[username]/+page.svelte {markup}|reportar
+frontend/src/routes/user/[username]/+page.svelte {markup}|Reporte
 frontend/src/routes/user/[username]/+page.svelte {markup}|seguidores
 frontend/src/routes/user/[username]/+page.svelte {markup}|seguidos
 frontend/src/routes/user/[username]/+page.svelte {markup}|silenciar
+frontend/src/routes/user/[username]/+page.svelte {markup}|Texto
 frontend/src/routes/user/[username]/+page.svelte {markup}|verificado
-frontend/src/routes/verify/+page.svelte <script>|Canal
-frontend/src/routes/verify/+page.svelte <script>|Confirmar
-frontend/src/routes/verify/+page.svelte <script>|De
-frontend/src/routes/verify/+page.svelte <script>|Pedir
-frontend/src/routes/verify/+page.svelte <script>|Salir
-frontend/src/routes/verify/+page.svelte <script>|bloqueo
-frontend/src/routes/verify/+page.svelte <script>|cambiar
-frontend/src/routes/verify/+page.svelte <script>|canal
-frontend/src/routes/verify/+page.svelte <script>|codigo
-frontend/src/routes/verify/+page.svelte <script>|confirmar
-frontend/src/routes/verify/+page.svelte <script>|destino
-frontend/src/routes/verify/+page.svelte <script>|pedir
-frontend/src/routes/verify/+page.svelte <script>|salir
-frontend/src/routes/verify/+page.svelte <script>|verificado
-frontend/src/routes/verify/+page.svelte {markup}|Confirmar
-frontend/src/routes/verify/+page.svelte {markup}|Pedir
-frontend/src/routes/verify/+page.svelte {markup}|Salir
+frontend/src/routes/user/[username]/+page.svelte <script>|Bloquear
+frontend/src/routes/user/[username]/+page.svelte <script>|Bloqueo
+frontend/src/routes/user/[username]/+page.svelte <script>|Boton
+frontend/src/routes/user/[username]/+page.svelte <script>|cargar
+frontend/src/routes/user/[username]/+page.svelte <script>|compartir
+frontend/src/routes/user/[username]/+page.svelte <script>|Empresa
+frontend/src/routes/user/[username]/+page.svelte <script>|Estado
+frontend/src/routes/user/[username]/+page.svelte <script>|foto
+frontend/src/routes/user/[username]/+page.svelte <script>|lote
+frontend/src/routes/user/[username]/+page.svelte <script>|LOTE
+frontend/src/routes/user/[username]/+page.svelte <script>|Mensaje
+frontend/src/routes/user/[username]/+page.svelte <script>|perfil
+frontend/src/routes/user/[username]/+page.svelte <script>|Perfil
+frontend/src/routes/user/[username]/+page.svelte <script>|pestana
+frontend/src/routes/user/[username]/+page.svelte <script>|Pestana
+frontend/src/routes/user/[username]/+page.svelte <script>|privado
+frontend/src/routes/user/[username]/+page.svelte <script>|Propio
+frontend/src/routes/user/[username]/+page.svelte <script>|red
+frontend/src/routes/user/[username]/+page.svelte <script>|Red
+frontend/src/routes/user/[username]/+page.svelte <script>|reportar
+frontend/src/routes/user/[username]/+page.svelte <script>|Reportar
+frontend/src/routes/user/[username]/+page.svelte <script>|Reporte
+frontend/src/routes/user/[username]/+page.svelte <script>|silenciar
+frontend/src/routes/user/[username]/+page.svelte <script>|telefono
+frontend/src/routes/user/[username]/+page.svelte <script>|Texto
+frontend/src/routes/user/[username]/+page.svelte <script>|verificado
+frontend/src/routes/user/[username]/+page.svelte <script>|Verificado
 frontend/src/routes/verify/+page.svelte {markup}|bloqueo
 frontend/src/routes/verify/+page.svelte {markup}|cambiar
 frontend/src/routes/verify/+page.svelte {markup}|canal
 frontend/src/routes/verify/+page.svelte {markup}|codigo
 frontend/src/routes/verify/+page.svelte {markup}|confirmar
+frontend/src/routes/verify/+page.svelte {markup}|Confirmar
 frontend/src/routes/verify/+page.svelte {markup}|destino
 frontend/src/routes/verify/+page.svelte {markup}|pedir
+frontend/src/routes/verify/+page.svelte {markup}|Pedir
 frontend/src/routes/verify/+page.svelte {markup}|salir
+frontend/src/routes/verify/+page.svelte {markup}|Salir
+frontend/src/routes/verify/+page.svelte <script>|bloqueo
+frontend/src/routes/verify/+page.svelte <script>|cambiar
+frontend/src/routes/verify/+page.svelte <script>|canal
+frontend/src/routes/verify/+page.svelte <script>|Canal
+frontend/src/routes/verify/+page.svelte <script>|codigo
+frontend/src/routes/verify/+page.svelte <script>|confirmar
+frontend/src/routes/verify/+page.svelte <script>|Confirmar
+frontend/src/routes/verify/+page.svelte <script>|De
+frontend/src/routes/verify/+page.svelte <script>|destino
+frontend/src/routes/verify/+page.svelte <script>|pedir
+frontend/src/routes/verify/+page.svelte <script>|Pedir
+frontend/src/routes/verify/+page.svelte <script>|salir
+frontend/src/routes/verify/+page.svelte <script>|Salir
+frontend/src/routes/verify/+page.svelte <script>|verificado
 scripts/gen.ts|fábrica
 scripts/gen.ts|multilínea
-frontend/src/lib/features/posts/borrador.ts|Borrador
-frontend/src/lib/features/posts/borrador.ts|guardar
-frontend/src/lib/features/posts/borrador.ts|leer
-frontend/src/lib/features/posts/borrador.ts|limpiar
-frontend/src/lib/features/posts/conversation.ts|encuentro
-frontend/src/lib/features/posts/idempotencia.ts|nueva
-frontend/src/lib/features/posts/post-note.ts|moneda
-frontend/src/lib/features/posts/receipt.ts|canal
-frontend/src/lib/features/posts/receipt.ts|Canal
-frontend/src/lib/features/posts/receipt.ts|contar
-frontend/src/lib/features/posts/receipt.ts|encuentro
-frontend/src/lib/features/posts/receipt.ts|indice
-frontend/src/lib/features/posts/receipt.ts|Indice
-frontend/src/lib/features/posts/receipt.ts|quitar
-frontend/src/lib/features/posts/receipt.ts|resto
-frontend/src/lib/features/posts/visibility.ts|visibilidad
-frontend/src/lib/features/posts/visibility.ts|Visibilidad
-frontend/src/lib/features/posts/permisoEdicion.ts|grupo
-frontend/src/lib/features/posts/permisoEdicion.ts|puede
-frontend/src/lib/features/posts/borrador.ts|borrador
-
-frontend/src/lib/features/posts/AlcanceForm.svelte <script>|Visibilidad
-frontend/src/lib/features/posts/AlcanceForm.svelte <script>|cargando
-frontend/src/lib/features/posts/AlcanceForm.svelte <script>|Canal
-frontend/src/lib/features/posts/AlcanceForm.svelte <script>|texto
-frontend/src/lib/features/posts/AlcanceForm.svelte <script>|Grupo
-frontend/src/lib/features/posts/AlcanceForm.svelte <script>|visibilidad
-frontend/src/lib/features/posts/AlcanceForm.svelte <script>|canal
-frontend/src/lib/features/posts/AlcanceForm.svelte <script>|grupos
-frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|canal
-frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|Canal
-frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|cargando
-frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|Grupo
-frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|grupos
-frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|visibilidad
-frontend/src/lib/features/posts/AlcanceForm.svelte|Alcance
-frontend/src/lib/features/posts/PostForm.svelte <script>|Alcance
-frontend/src/lib/features/posts/MercadoFields.svelte <script>|Venta
-frontend/src/lib/features/posts/MercadoFields.svelte <script>|canal
-frontend/src/lib/features/posts/MercadoFields.svelte {markup}|Venta
-frontend/src/lib/features/posts/MercadoFields.svelte {markup}|canal

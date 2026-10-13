@@ -27,8 +27,9 @@ test -z "$(grep -rn --include='*.ts' 'c\.req\.param' backend/src 2>/dev/null | g
 # FUND-11: ningún controlador cuenta intentos por su cuenta. Solo
 # pueden anotar el almacén (api/stores/counters.ts), el middleware
 # (api/middleware/limits.ts) y la lógica de auth que afina por
-# identificador (session/account vía recordAsync de limits).
-test -z "$(grep -rn --include='*.ts' -E 'memCount|memClear|recordAsync|[^_]record\(' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'v\.record(' | grep -v 'api/stores/counters.ts' | grep -v 'api/middleware/limits.ts' | grep -v 'api/modules/auth/session.ts' | grep -v 'api/modules/auth/account.ts' || true)"
+# identificador (session/account vía recordAsync de limits; account.ts se
+# partió en account/verify/recovery/two-factor: misma lógica, mismos archivos).
+test -z "$(grep -rn --include='*.ts' -E 'memCount|memClear|recordAsync|[^_]record\(' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'v\.record(' | grep -v 'api/stores/counters.ts' | grep -v 'api/middleware/limits.ts' | grep -v 'api/modules/auth/session.ts' | grep -v 'api/modules/auth/account.ts' | grep -v 'api/modules/auth/verify.ts' | grep -v 'api/modules/auth/recovery.ts' | grep -v 'api/modules/auth/two-factor.ts' || true)"
 # E7: el único parseo fecha→ms vive en time.ts (msOf); nadie usa new Date().getTime().
 test -z "$(grep -rn --include='*.ts' -E 'new Date\([^)]*\)\.getTime|\+new Date' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'src/time.ts' || true)"
 # POST-12: el cliente no define verbos propios; la tabla única vive

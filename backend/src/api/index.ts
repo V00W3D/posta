@@ -56,12 +56,12 @@ import { ListGroupsContract, listGroups } from './modules/groups/boards.ts';
 import { RegisterContract, register } from './modules/auth/access.ts';
 import { LoginContract, login } from './modules/auth/access.ts';
 import { LogoutContract, logout } from './modules/auth/access.ts';
-import { TwoFactorStatusContract, twoFactorStatus, SetupTwoFactorContract, setupTwoFactor, UpdateTwoFactorContract, updateTwoFactor, ConfirmChallengeContract, confirmChallenge } from './modules/auth/account.ts';
+import { TwoFactorStatusContract, twoFactorStatus, SetupTwoFactorContract, setupTwoFactor, UpdateTwoFactorContract, updateTwoFactor, ConfirmChallengeContract, confirmChallenge } from './modules/auth/two-factor.ts';
 import { SessionMeContract, sessionMe } from './modules/auth/access.ts';
-import { RequestVerificationContract, requestVerificationCode, ConfirmVerificationContract, confirmVerificationCode } from './modules/auth/account.ts';
-import { RequestAccountRecoveryContract, requestAccountRecovery, ResetAccountRecoveryContract, resetAccountRecovery } from './modules/auth/account.ts';
+import { RequestVerificationContract, requestVerificationCode, ConfirmVerificationContract, confirmVerificationCode } from './modules/auth/verify.ts';
+import { RequestAccountRecoveryContract, requestAccountRecovery, ResetAccountRecoveryContract, resetAccountRecovery } from './modules/auth/recovery.ts';
 import { ListSessionsContract, listSessions, CloseSessionContract, closeSession, CloseOtherSessionsContract, closeOtherSessions } from './modules/auth/privacy.ts';
-import { ChangePasswordContract, UpdateContactContract, SelfDeleteContract } from './modules/auth/account.ts';
+import { ChangePasswordContract, UpdateContactContract, SelfDeleteContract } from './modules/auth/account-schemas.ts';
 import { changePassword, updateContact, ContactInfoContract, contactInfo, selfDelete } from './modules/auth/account.ts';
 import { ReadOwnProfileContract, readOwnProfile, UpdateProfileContract, updateProfile } from './modules/auth/privacy.ts';
 import {
