@@ -19,6 +19,7 @@
 	import { esApiError } from '$lib/core/http';
 	import { mensajesApi, type Conversacion, type LayaSignals, type MensajeDirecto } from '$lib/features/messages/api';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import {
 		groupByDay,
 		debeBajarAlRecibir,
@@ -452,7 +453,7 @@
 			{:else}
 				<!-- AC · cabecera -->
 				<div class="flex items-center gap-2 border-b border-ink-200 px-3 py-2">
-					<button type="button" class=" px-2 py-1 md:hidden" aria-label="Volver a la bandeja" onclick={() => (mobileInChat = false)}><Icon name="ArrowLeft" /></button>
+					<button type="button" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center md:hidden" aria-label="Volver a la bandeja" onclick={() => (mobileInChat = false)}><Icon name="ArrowLeft" /></button>
 					<Avatar username={otro || '?'} fotoUrl={activaConv?.con?.foto_url} tamano={40} />
 					<div class="min-w-0 flex-1">
 						<p class="truncate font-bold text-body">{otro || '…'}</p>
@@ -466,12 +467,12 @@
 						<Button variant="ghost" size="sm" onclick={() => (menuAbierto = !menuAbierto)} aria-label="Opciones del chat" aria-expanded={menuAbierto}><Icon name="Ellipsis" /></Button>
 						{#if menuAbierto}
 							<ul class="absolute right-0 z-menu w-48 border border-ink-200 bg-paper-raised py-1 shadow">
-								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={mute}>{activaConv?.silenciada ? 'Dejar de silenciar' : 'Silenciar chat'}</button></li>
-								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={toggleLaya}>{layaOn ? 'Apagar la IA' : 'Prender la IA'}</button></li>
-								<li><a class="block px-3 py-2 text-body hover:bg-paper" href={`/user/${otro}`}>Ver perfil</a></li>
-								{#if activaConv}<li><a class="block px-3 py-2 text-body hover:bg-paper" href={`/exportar/chat/${activaConv.conversacion_id}`}>Exportar / Imprimir</a></li>{/if}
-								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={() => { menuAbierto = false; modalBloqueo = true; }}>Bloquear</button></li>
-								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={deleteConversation}>Borrar conversación</button></li>
+								<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={mute}>{activaConv?.silenciada ? 'Dejar de silenciar' : 'Silenciar chat'}</button></li>
+								<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={toggleLaya}>{layaOn ? 'Apagar la IA' : 'Prender la IA'}</button></li>
+								<li><a class="flex min-h-[44px] items-center px-3 py-2 text-body hover:bg-paper" href={`/user/${otro}`}>Ver perfil</a></li>
+								{#if activaConv}<li><a class="flex min-h-[44px] items-center px-3 py-2 text-body hover:bg-paper" href={`/exportar/chat/${activaConv.conversacion_id}`}>Exportar / Imprimir</a></li>{/if}
+								<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={() => { menuAbierto = false; modalBloqueo = true; }}>Bloquear</button></li>
+								<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={deleteConversation}>Borrar conversación</button></li>
 							</ul>
 						{/if}
 					</div>
@@ -554,13 +555,13 @@
 												{#if editingId === m.id}
 													<div class="mt-1 flex gap-1">
 														<input bind:value={editingText} maxlength={MENSAJE_MAX} aria-label="Editar mensaje" class="w-full bg-white/20 px-1 text-body" />
-														<button type="button" class="font-bold underline" onclick={saveEdit}>Guardar</button>
-														<button type="button" class="underline" onclick={() => (editingId = null)}>Cancelar</button>
+														<button type="button" class="inline-flex min-h-[24px] items-center font-bold underline" onclick={saveEdit}>Guardar</button>
+														<button type="button" class="inline-flex min-h-[24px] items-center underline" onclick={() => (editingId = null)}>Cancelar</button>
 													</div>
 												{:else}
 													<p class="mt-0.5 flex justify-end gap-2 text-micro opacity-80">
-														<button type="button" class="underline" onclick={() => startEditing(m)}>Editar</button>
-														<button type="button" class="underline" onclick={() => deleteMessage(m.id)}>Borrar</button>
+														<button type="button" class="inline-flex min-h-[24px] items-center underline" onclick={() => startEditing(m)}>Editar</button>
+														<button type="button" class="inline-flex min-h-[24px] items-center underline" onclick={() => deleteMessage(m.id)}>Borrar</button>
 													</p>
 												{/if}
 											{/if}
@@ -617,9 +618,8 @@
 	</div>
 
 	{#if nuevoAbierto}
-		<div role="dialog" aria-modal="true" aria-label="Nuevo mensaje" class="fixed inset-0 z-hoja flex items-center justify-center bg-ink-900/50 p-4">
-			<form class="w-full max-w-sm bg-paper-raised p-4" onsubmit={(e) => { e.preventDefault(); void createNew(); }}>
-				<h2 class="font-bold text-title">Nuevo mensaje</h2>
+		<Modal bind:open={nuevoAbierto} title="Nuevo mensaje">
+			<form onsubmit={(e) => { e.preventDefault(); void createNew(); }}>
 				<label class="mt-2 block text-body" for="nuevo-para">Para (@usuario)</label>
 				<input id="nuevo-para" bind:value={nuevoPara} autocomplete="off" class="mt-1 w-full border border-ink-200 bg-paper px-2 py-1 text-body" />
 				<label class="mt-2 block text-body" for="nuevo-texto">Mensaje</label>
@@ -632,7 +632,7 @@
 					deshabilitado={!nuevoPara.trim() || !nuevoTexto.trim() || enviando}
 				/>
 			</form>
-		</div>
+		</Modal>
 	{/if}
 </div>
 
