@@ -50,7 +50,7 @@
 			<p class="mt-3 text-body text-ink-600">Este documento es solo para administradores. Iniciá sesión con una cuenta admin para verlo.</p>
 			<a
 				href="/login?redirect=/carpeta"
-				class="mt-6 inline-flex h-10 items-center justify-center gap-2 bg-brand px-4 font-bold text-white shadow-sm transition-all hover:bg-brand-hover active:translate-y-[1px]"
+				class="mt-6 inline-flex min-h-[44px] items-center justify-center gap-2 bg-brand px-4 font-bold text-white shadow-sm transition-all hover:bg-brand-hover active:translate-y-[1px]"
 			>
 				Ir al login
 			</a>

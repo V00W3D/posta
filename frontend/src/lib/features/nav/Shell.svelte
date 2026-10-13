@@ -239,10 +239,9 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 							type="button"
 							bind:this={botonAvatar}
 							onclick={() => { if (menuAbierto) cerrarMenu(true); else menuAbierto = true; }}
-							aria-haspopup="menu"
 							aria-expanded={menuAbierto}
 							aria-label="Menú de cuenta"
-							class="flex h-9 w-9 items-center justify-center"
+							class="flex h-11 w-11 items-center justify-center"
 						>
 							<span class="pointer-events-none flex"><Avatar username={session.getUsername()} tamano={36} /></span>
 						</button>

@@ -197,7 +197,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		type="button"
 		bind:this={triggerEl}
 		class="disparador"
-		aria-haspopup="true"
+		aria-haspopup="dialog"
 		aria-expanded={open}
 		aria-label={myFirst
 			? `Mi reacción ${myFirst}, ${total} en total. Elegir reacción`
