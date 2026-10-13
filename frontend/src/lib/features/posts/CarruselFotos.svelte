@@ -49,9 +49,21 @@ import { shortTitle } from '$lib/contracts/doc';
 		index = (n + urls.length) % urls.length;
 	};
 
-	// Propósito: flechas del teclado solo cuando este modal está abierto.
+	// Propósito: patrón APG tabs — ←/→/Inicio/Fin mueven entre pestañas
+	// con activación automática, como en un tablist nativo.
+	const onTabsKey = (e: KeyboardEvent, actual: Tab, orden: Tab[]): void => {
+		if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') return;
+		e.preventDefault();
+		const at = orden.indexOf(actual);
+		const next = e.key === 'Home' ? 0 : e.key === 'End' ? orden.length - 1 : (at + (e.key === 'ArrowRight' ? 1 : -1) + orden.length) % orden.length;
+		tab = orden[next];
+		document.getElementById(`carrusel-tab-${orden[next]}`)?.focus();
+	};
+	// y nunca mientras se escribe en un campo (el comentario usa ←/→).
 	const onKey = (e: KeyboardEvent): void => {
 		if (!open) return;
+		const t = e.target as HTMLElement | null;
+		if (t?.closest('input, textarea, select, [contenteditable="true"]')) return;
 		if (e.key === 'ArrowLeft') go(i - 1);
 		else if (e.key === 'ArrowRight') go(i + 1);
 	};
@@ -72,12 +84,18 @@ import { shortTitle } from '$lib/contracts/doc';
 					{/if}
 				</div>
 				{#if urls.length > 1}
-					<div class="tira" role="tablist" aria-label="Miniaturas">
+					<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+					<div class="tira" role="group" aria-label="Miniaturas" onkeydown={(e) => {
+						if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+						e.preventDefault();
+						const next = (i + (e.key === 'ArrowRight' ? 1 : -1) + urls.length) % urls.length;
+						go(next);
+						(e.currentTarget.querySelectorAll('button')[next] as HTMLElement | undefined)?.focus();
+					}}>
 						{#each urls as url, n (url)}
 							<button
 								type="button"
-								role="tab"
-								aria-selected={n === i}
+								aria-current={n === i}
 								aria-label={`Ver foto ${n + 1}`}
 								class="mini"
 								class:activa={n === i}
@@ -92,13 +110,17 @@ import { shortTitle } from '$lib/contracts/doc';
 		</div>
 		<div class="lado">
 			<div class="pestanas" role="tablist" aria-label="Vista del post">
-				<button type="button" role="tab" aria-selected={tab === 'post'} class:active={tab === 'post'} onclick={() => (tab = 'post')}>Post</button>
-				<button type="button" role="tab" aria-selected={tab === 'comentarios'} class:active={tab === 'comentarios'} onclick={() => (tab = 'comentarios')}>Comentarios</button>
+				<button type="button" role="tab" id="carrusel-tab-post" aria-selected={tab === 'post'} aria-controls="carrusel-panel-post" tabindex={tab === 'post' ? 0 : -1} class:active={tab === 'post'} onclick={() => (tab = 'post')} onkeydown={(e) => onTabsKey(e, tab, ['post', 'comentarios'])}>Post</button>
+				<button type="button" role="tab" id="carrusel-tab-comentarios" aria-selected={tab === 'comentarios'} aria-controls="carrusel-panel-comentarios" tabindex={tab === 'comentarios' ? 0 : -1} class:active={tab === 'comentarios'} onclick={() => (tab = 'comentarios')} onkeydown={(e) => onTabsKey(e, tab, ['post', 'comentarios'])}>Comentarios</button>
 			</div>
 			{#if tab === 'post'}
-				<DocRender doc={post.doc} postId={post.id} />
+				<div role="tabpanel" id="carrusel-panel-post" tabindex="0" aria-labelledby="carrusel-tab-post">
+					<DocRender doc={post.doc} postId={post.id} />
+				</div>
 			{:else}
-				<PostChat {post} hideTitle colapsable={false} />
+				<div role="tabpanel" id="carrusel-panel-comentarios" tabindex="0" aria-labelledby="carrusel-tab-comentarios">
+					<PostChat {post} hideTitle colapsable={false} />
+				</div>
 			{/if}
 		</div>
 	</div>
