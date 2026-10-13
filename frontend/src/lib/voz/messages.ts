@@ -5,7 +5,7 @@
 /** Símbolo exportado `ERROR_RED`. */
 export const ERROR_RED = 'Se cortó la conexión. Revisá tu internet y reintentá.';
 /** Símbolo exportado `ERROR_CARGA`. */
-export const ERROR_CARGA = 'No pudimos cargar esto';
+export const ERROR_CARGA = 'No pudimos cargar esto.';
 /** Símbolo exportado `ERROR_ZONA_MAPA`. */
 export const ERROR_ZONA_MAPA = 'No pudimos cargar esta zona';
 /** Símbolo exportado `VACIO_404`. */
@@ -20,9 +20,9 @@ export const ERRORES = { red: ERROR_RED, carga: ERROR_CARGA, zonaMapa: ERROR_ZON
  */
 /** Símbolo exportado `caida`. */
 export const caida = (action: string): string => {
-	const a = action.trim();
+	const a = action.trim().replace(/\.+$/, '');
 	if (!a) return ERROR_CARGA;
-	return `No se pudo ${a}`;
+	return `No se pudo ${a}. Reintentá.`;
 }
 /** Error inesperado con tono sobrio: sin tecnicismos, con voseo. */
 export const ERROR_INESPERADO = 'No pudimos hacer eso. Reintentá.';

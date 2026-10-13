@@ -105,11 +105,15 @@
 		cargando={loading && rows.length === 0}
 		error={fallo && rows.length === 0 ? caida('cargar la lista.') : null}
 		vacio={rows.length === 0 && !loading && !fallo}
-		titleVacio="Lista vacía"
-		textVacio={esPropia
+		titleVacio={esPropia
 			? lado === 'seguidores'
 				? 'Todavía no tenés seguidores.'
 				: 'Todavía no seguís a nadie.'
+			: `Acá van ${lado === 'seguidores' ? 'los seguidores' : 'los seguidos'} de ${username}.`}
+		textVacio={esPropia
+			? lado === 'seguidores'
+				? 'Cuando alguien te siga, aparece en esta lista.'
+				: 'Recorré el feed y seguí a la gente que te interese.'
 			: `${username} todavía no tiene ${lado === 'seguidores' ? 'seguidores' : 'seguidos'}.`}
 		onreintentar={() => cargarMas()}
 	>

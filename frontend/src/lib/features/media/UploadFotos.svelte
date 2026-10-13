@@ -38,11 +38,11 @@
 		if (input) input.value = '';
 		for (const archivo of archivos) {
 			if (!/^image\/(jpeg|png|webp)$/.test(archivo.type)) {
-				toast.show('error', 'elegí imágenes JPEG, PNG o WebP');
+				toast.show('error', 'Elegí imágenes JPEG, PNG o WebP.');
 				continue;
 			}
 			if (archivo.size > 5 * 1024 * 1024) {
-				toast.show('error', 'una imagen supera los 5 MB');
+				toast.show('error', 'Una imagen supera los 5 MB. Probá con una más liviana.');
 				continue;
 			}
 			uploading += 1;

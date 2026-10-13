@@ -40,7 +40,7 @@
 			return;
 		}
 		if (archivo.size > 5 * 1024 * 1024) {
-			toast.show('error', 'la imagen supera los 5 MB');
+			toast.show('error', 'La imagen supera los 5 MB. Probá con una más liviana.');
 			return;
 		}
 		previousLocal = URL.createObjectURL(archivo);

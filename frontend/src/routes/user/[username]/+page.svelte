@@ -314,8 +314,10 @@
 										cargando={loadingPosts}
 										error={null}
 										vacio={posts.length === 0}
-										titleVacio="Todavía no publicó nada."
-										textVacio={esPropio ? 'Todavía no publicaste nada.' : `${perfil.username} todavía no publicó nada.`}
+										titleVacio={esPropio ? 'Tu muro está vacío.' : 'Todavía no publicó nada.'}
+										textVacio={esPropio ? 'Contá algo de tu barrio y rompé el hielo.' : `${perfil.username} todavía no publicó nada.`}
+										etiquetaActionVacio={esPropio ? 'Publicar la primera' : undefined}
+										onactionVacio={esPropio ? () => goto('/feed?publicar=1') : undefined}
 									>
 										<div class="flex flex-col gap-3">
 											{#each posts as p (p.id)}

@@ -46,8 +46,8 @@
 		cargando={st.loading()}
 		error={st.failed() ? ERROR_SESSIONS_LOAD : null}
 		vacio={st.sessions().length === 0}
-		titleVacio="Sin sesiones"
-		textVacio="No hay sesiones abiertas."
+		titleVacio="Solo esta sesión"
+		textVacio="No entraste desde otro dispositivo todavía. Cuando lo hagas, aparece acá."
 		onreintentar={() => st.load()}
 	>
 		{#if st.sessions().filter((s) => !s.actual).length > 0}
