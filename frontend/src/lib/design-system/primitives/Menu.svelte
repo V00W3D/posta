@@ -133,8 +133,8 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 				onAbrir();
 			}}
 		>
-			<Icon name="Reply" />
 			{triggerLabel}
+			<Icon name="ChevronDown" />
 		</button>
 	{:else}
 	<button

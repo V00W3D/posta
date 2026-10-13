@@ -50,7 +50,6 @@
 	let fotoGrupo = $state('');
 	let modalReporte = $state(false);
 	let reportarRef = $state<{ abrir: () => void } | null>(null);
-	let menuMiembro = $state(false);
 	let adminTab = $state<'datos' | 'miembros' | 'solicitudes' | 'invitaciones'>('datos');
 	let editName = $state('');
 	let editBio = $state('');
@@ -174,26 +173,13 @@
 					</button>
 					<div class="flex items-center gap-2">
 						{#if detail.membership()?.estado === 'activo'}
-							<div class="relative">
-								<Button variant="secondary" disabled={detail.acting()} onclick={() => (menuMiembro = !menuMiembro)} aria-expanded={menuMiembro}>
-									Miembro <Icon name="ChevronDown" />
-								</Button>
-								{#if menuMiembro}
-									<div class="absolute right-0 z-flotante mt-1 w-52 border border-ink-300 bg-paper-raised p-1 shadow-lg" role="menu">
-										<button
-											type="button"
-											role="menuitem"
-											class="block min-h-[44px] w-full cursor-pointer px-3 py-2 text-left text-body font-semibold text-danger hover:bg-danger hover:text-white"
-											onclick={() => {
-												menuMiembro = false;
-												detail.runAction(() => worldApi.salirGrupo(slug), 'Saliste del grupo', caida('salir'));
-											}}
-										>
-											Salir del grupo
-										</button>
-									</div>
-								{/if}
-							</div>
+							<Menu
+								buttonLabel="Opciones de membresía"
+								triggerLabel="Miembro"
+								items={[
+									{ label: 'Salir del grupo', danger: true, action: () => detail.runAction(() => worldApi.salirGrupo(slug), 'Saliste del grupo', caida('salir')) }
+								]}
+							/>
 						{:else}
 							<Button
 								variant="brand"
@@ -448,22 +434,14 @@
 								</Button>
 							{/if}
 						</div>
-						<div class="mt-2 flex gap-1 border-b border-ink-200" role="tablist" aria-label="Administrar">
-							{#each [{ id: 'datos', etiqueta: 'Datos' }, { id: 'miembros', etiqueta: 'Miembros' }, { id: 'solicitudes', etiqueta: 'Solicitudes' }, { id: 'invitaciones', etiqueta: 'Invitaciones' }] as t}
-								<button
-									type="button"
-									role="tab"
-									aria-selected={adminTab === t.id}
-									class="min-h-[44px] flex-1 cursor-pointer border-b-2 px-2 text-body font-bold {adminTab === t.id ? 'border-brand text-brand' : 'border-transparent text-ink-600 hover:text-ink-900'}"
-									onclick={() => (adminTab = t.id as typeof adminTab)}
-								>
-									{t.etiqueta}
-								</button>
-							{/each}
-						</div>
+						<Tabs
+							tabs={[{ id: 'datos', etiqueta: 'Datos' }, { id: 'miembros', etiqueta: 'Miembros' }, { id: 'solicitudes', etiqueta: 'Solicitudes' }, { id: 'invitaciones', etiqueta: 'Invitaciones' }]}
+							activa={adminTab}
+							oncambio={(id) => (adminTab = id as typeof adminTab)}
+						/>
 						{#if adminTab === 'datos'}
 							<div class="mt-3 flex flex-col gap-2">
-								<label class="text-body font-bold" for="admin-nombre">Name</label>
+								<label class="text-body font-bold" for="admin-nombre">Nombre</label>
 								<input id="admin-nombre" class=" border border-ink-300 bg-paper-raised px-2 py-1 text-body" bind:value={editName} />
 								<label class="text-body font-bold" for="admin-bio">Descripción</label>
 								<textarea id="admin-bio" class=" border border-ink-300 bg-paper-raised px-2 py-1 text-body" rows={3} bind:value={editBio}></textarea>
@@ -571,8 +549,8 @@
 										);
 								}}
 							>
-								<label class="sr-only" for="invitar-nombre">Name de usuarix a invitar</label>
-								<input id="invitar-nombre" class="min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="usuarix a invitar" bind:value={invitarName} />
+								<label class="sr-only" for="invitar-nombre">Nombre de usuario a invitar</label>
+								<input id="invitar-nombre" class="min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="usuario a invitar" bind:value={invitarName} />
 								<Button variant="secondary" disabled={detail.acting() || !invitarName.trim()}>Invitar</Button>
 							</form>
 							<ul class="mt-3 flex flex-col gap-2">
