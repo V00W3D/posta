@@ -148,8 +148,7 @@ import { shortTitle } from '$lib/contracts/doc';
 
 <svelte:head><title>Guardados — Posta</title></svelte:head>
 
-<div class="relative flex h-dvh flex-col overflow-hidden bg-ink-200">
-	<div class="min-h-0 flex-1 overflow-y-auto">
+<div class="bg-ink-200">
 		<div class="mx-auto flex w-[95%] max-w-6xl flex-col gap-4 py-4">
 			<!-- AI: título+contador, sin filtros (categorías y vencimiento eliminados). -->
 			<div data-cabecera-contenido class="rounded-none border-2 border-ink-700 bg-paper p-4">
@@ -163,8 +162,8 @@ import { shortTitle } from '$lib/contracts/doc';
 					cargando={false}
 					error={null}
 					vacio={true}
-					titleVacio="Todavía no guardaste nada"
-					textVacio="Guardá publicaciones para encontrarlas después."
+					titleVacio="Guardá lo que te importe"
+					textVacio="Con una cuenta podés guardar publicaciones y encontrarlas acá."
 					ilustracion="marcador"
 					etiquetaActionVacio="Iniciar sesión"
 					onactionVacio={() => goto('/login')}
@@ -226,7 +225,6 @@ import { shortTitle } from '$lib/contracts/doc';
 				{/if}
 			{/if}
 		</div>
-	</div>
 
 	<!-- Aviso de quitada con Deshacer (5 s) -->
 	{#if quitadas.length > 0}

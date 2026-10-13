@@ -27,6 +27,7 @@
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
+	import Menu from '$lib/design-system/primitives/Menu.svelte';
 
 	// Propósito: iconFor devuelve slugs ('user-plus'); Icono pide nombres
 	// PascalCase. Tabla local porque el slug es contrato del backend.
@@ -212,7 +213,7 @@
 		/>
 		{#if items.length > 0}
 		<div class="flex items-center gap-2">
-			<button type="button" class="min-h-[44px] text-body underline" onclick={marcarTodas}>
+			<button type="button" class="min-h-[44px] cursor-pointer text-body underline" onclick={marcarTodas}>
 				Marcar todo como leído
 			</button>
 			<a href="/ajustes/avisos" aria-label="Ajustes de avisos" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center">
@@ -260,23 +261,20 @@
 							<span class="block truncate text-body" class:font-bold={!n.leida}>{titulo(n)}</span>
 							<span class="block text-caption text-ink-600">{timeAgo(n.created_at)}</span>
 						</button>
-						{#if !n.leida}<span class="h-2 w-2 shrink-0  bg-brand" aria-label="Sin leer"></span>{/if}
+						{#if !n.leida}<span class="h-2 w-2 shrink-0 bg-brand" role="img" aria-label="Sin leer"></span>{/if}
 						<!-- CD: actiones -->
 						{#if action(n) === 'solicitud'}
-							<span class="flex shrink-0 gap-1">
-								<button type="button" class="min-h-[44px] bg-brand px-2 text-caption text-on-brand" onclick={() => abrir(n)}>Aceptar</button>
-								<button type="button" class="min-h-[44px] border border-ink-300 px-2 text-caption" onclick={() => marcarUna(n)}>Rechazar</button>
-							</span>
+							<button type="button" class="min-h-[44px] shrink-0 bg-brand px-3 text-caption font-bold text-on-brand" onclick={() => abrir(n)}>Responder</button>
 						{:else if action(n) === 'seguir'}
 							<button type="button" class="min-h-[44px] shrink-0 border border-ink-300 px-2 text-caption" onclick={() => abrir(n)}>Seguir también</button>
 						{/if}
-						<details class="relative shrink-0">
-							<summary class="flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center" aria-label="Más acciones"><Icon name="Ellipsis" /></summary>
-							<div class="absolute right-0 z-menu w-44 border border-ink-200 bg-paper-raised p-1 shadow-md">
-								<button type="button" class="block min-h-[44px] w-full px-2 text-left text-body" onclick={() => marcarUna(n)}>Marcar como leída</button>
-								<a href="/ajustes/avisos" class="block px-2 py-2 text-left text-body">Silenciar este tipo</a>
-							</div>
-						</details>
+						<Menu
+							buttonLabel="Más acciones del aviso"
+							items={[
+								...(!n.leida ? [{ label: 'Marcar como leída', action: () => marcarUna(n) }] : []),
+								{ label: 'Silenciar este tipo', action: () => goto('/ajustes/avisos') }
+							]}
+						/>
 					</li>
 				{/each}
 			</ul>

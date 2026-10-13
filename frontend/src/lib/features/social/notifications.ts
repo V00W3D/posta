@@ -50,8 +50,10 @@ export const destinoAviso = (n: Notificacion): string => {
 	if (n.objeto_tipo === 'posta' && n.objeto_id) return `/feed?post=${n.objeto_id}`;
 	if (n.objeto_tipo === 'grupo' && n.objeto_id) return `/grupo/${n.objeto_id}`;
 	if (n.objeto_tipo === 'conversacion' && n.objeto_id) return `/mensajes?conv=${n.objeto_id}`;
-	// Avisos de vínculo (seguidor, solicitud, mejor/amistad/pareja): van al perfil
-	// del actor, donde está el botón para seguir de vuelta o gestionar.
+	// Solicitud de seguimiento: se decide en /solicitudes (Aceptar/Rechazar reales).
+	if (n.tipo === 'solicitud_seguimiento') return '/solicitudes';
+	// Resto de vínculos: van al perfil del actor, donde está el botón
+	// para seguir de vuelta o gestionar.
 	if (n.actor) return `/user/${n.actor}`;
 	return '/feed';
 }
