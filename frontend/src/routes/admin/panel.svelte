@@ -440,13 +440,13 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 						<table class="w-full border-collapse text-left text-body" aria-label="Usuarios">
 							<thead class="sticky top-0 bg-paper-raised">
 								<tr class="border-b border-ink-300 text-caption text-ink-600">
-									<th class="px-3 py-2 font-medium">Usuario</th>
-									<th class="px-3 py-2 font-medium">Email</th>
-									<th class="px-3 py-2 font-medium">Rol</th>
-									<th class="px-3 py-2 font-medium">Tipo</th>
-									<th class="px-3 py-2 font-medium">Estado</th>
-									<th class="px-3 py-2 font-medium">Alta</th>
-									<th class="px-3 py-2 font-medium"><span class="sr-only">Acciones</span></th>
+									<th scope="col" class="px-3 py-2 font-medium">Usuario</th>
+									<th scope="col" class="px-3 py-2 font-medium">Email</th>
+									<th scope="col" class="px-3 py-2 font-medium">Rol</th>
+									<th scope="col" class="px-3 py-2 font-medium">Tipo</th>
+									<th scope="col" class="px-3 py-2 font-medium">Estado</th>
+									<th scope="col" class="px-3 py-2 font-medium">Alta</th>
+									<th scope="col" class="px-3 py-2 font-medium"><span class="sr-only">Acciones</span></th>
 								</tr>
 							</thead>
 							<tbody>
@@ -504,11 +504,11 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 						<table class="w-full border-collapse text-left text-body" aria-label="Reportes">
 							<thead class="sticky top-0 bg-paper-raised">
 								<tr class="border-b border-ink-300 text-caption text-ink-600">
-									<th class="px-3 py-2 font-medium">Contenido</th>
-									<th class="px-3 py-2 font-medium">Vista previa</th>
-									<th class="px-3 py-2 font-medium">Motivo frecuente</th>
-									<th class="px-3 py-2 font-medium">Cantidad</th>
-									<th class="px-3 py-2 font-medium">Antigüedad</th>
+									<th scope="col" class="px-3 py-2 font-medium">Contenido</th>
+									<th scope="col" class="px-3 py-2 font-medium">Vista previa</th>
+									<th scope="col" class="px-3 py-2 font-medium">Motivo frecuente</th>
+									<th scope="col" class="px-3 py-2 font-medium">Cantidad</th>
+									<th scope="col" class="px-3 py-2 font-medium">Antigüedad</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -558,11 +558,11 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 						<table class="w-full border-collapse text-left text-body" aria-label="Auditoría">
 							<thead class="sticky top-0 bg-paper-raised">
 								<tr class="border-b border-ink-300 text-caption text-ink-600">
-									<th class="px-3 py-2 font-medium">Actor</th>
-									<th class="px-3 py-2 font-medium">Acción</th>
-									<th class="px-3 py-2 font-medium">Contenido</th>
-									<th class="px-3 py-2 font-medium">IP</th>
-									<th class="px-3 py-2 font-medium">Fecha</th>
+									<th scope="col" class="px-3 py-2 font-medium">Actor</th>
+									<th scope="col" class="px-3 py-2 font-medium">Acción</th>
+									<th scope="col" class="px-3 py-2 font-medium">Contenido</th>
+									<th scope="col" class="px-3 py-2 font-medium">IP</th>
+									<th scope="col" class="px-3 py-2 font-medium">Fecha</th>
 								</tr>
 							</thead>
 							<tbody>
