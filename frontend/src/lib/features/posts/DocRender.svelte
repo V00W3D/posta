@@ -81,6 +81,7 @@
 		{:else if b.type === 'file'}
 			<a class="doc-archivo" href={(b.data as { url: string }).url} target="_blank" rel="noreferrer">
 				{(b.data as { name?: string }).name ?? 'Archivo adjunto'}
+				<span class="sr-only">(se abre en otra pestaña)</span>
 			</a>
 		{:else if b.type === 'audio'}
 			<audio class="doc-audio" src={(b.data as { url: string }).url} controls preload="none" aria-label="Audio adjunto"></audio>
@@ -101,7 +102,7 @@
 						<img class="doc-foto" src={item.photo} alt={item.title} loading="lazy" />
 					</button>
 				{:else if item.file}
-					<a class="doc-item-media doc-item-archivo" href={item.file.url} target="_blank" rel="noreferrer" aria-label="Abrir {item.file.name ?? 'archivo'}">
+					<a class="doc-item-media doc-item-archivo" href={item.file.url} target="_blank" rel="noreferrer" aria-label="Abrir {item.file.name ?? 'archivo'} (otra pestaña)">
 						<img class="doc-item-portada" src="{item.file.url}?t=mini" alt="" loading="lazy" onerror={(e) => (e.currentTarget as HTMLImageElement | null)?.remove()} />
 						<span class="doc-item-archivo-nombre">{item.file.name ?? 'Archivo'}</span>
 					</a>
@@ -143,6 +144,7 @@
 					<span class="doc-link-titulo">{link.title ?? link.url}</span>
 				{#if link.description}<span class="doc-link-desc">{link.description}</span>{/if}
 					{#if link.site}<span class="doc-link-sitio">{link.site}</span>{/if}
+					<span class="sr-only">(se abre en otra pestaña)</span>
 				</span>
 			</a>
 		{/if}

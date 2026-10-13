@@ -75,7 +75,7 @@
 									{href}
 									target="_blank"
 									rel="noopener noreferrer"
-									class="text-brand hover:underline">{href}</a
+									class="text-brand hover:underline">{href}<span class="sr-only">(se abre en otra pestaña)</span></a
 								>
 							</dd>
 						</div>
