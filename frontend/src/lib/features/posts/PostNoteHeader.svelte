@@ -159,7 +159,6 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 					data-zona="fecha"
 					data-ui="fecha"
 					datetime={post.created_at}
-					title={screenReaderDate ?? undefined}
 					>{cardDateText}{#if screenReaderDate}<span class="sr-only">
 							({screenReaderDate})</span
 						>{/if}</time

@@ -169,7 +169,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	{#if seccion.id === 'resultados'}
 		<div class="doc-metricas">
 			{#each metricas as [k, v], mi (mi)}<div class="doc-metrica">
-					<b>{v.valor}{v.unidad ?? ''}</b><span>{v.etiqueta}</span>
+					<strong>{v.valor}{v.unidad ?? ''}</strong><span>{v.etiqueta}</span>
 				</div>{/each}
 		</div>
 	{/if}
@@ -177,7 +177,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		<div class="doc-tecgrid">
 			{#each TECNOLOGIAS as t, ti (ti)}<div class="doc-tec">
 					<TechIcon icono={t.icono} name={t.nombre} size={16} /><span
-						><b>{t.nombre}</b>
+						><strong>{t.nombre}</strong>
 						<span class="doc-chip">{t.estado === 'en-uso' ? t.version : t.estado}</span><br
 						/>{t.rol}</span
 					>

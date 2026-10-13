@@ -259,6 +259,14 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		zone?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 	};
 
+	// Atajo de mouse: abrir el detalle al tocar el fondo de la tarjeta.
+	// El teclado usa el botón real «Ver detalle» del encabezado.
+	const abrirConMouse = (e: MouseEvent): void => {
+		const t = e.target as HTMLElement | null;
+		if (t?.closest('button, a, input, textarea, select, form, [role="dialog"], video, audio, [data-charla], [data-freno]')) return;
+		if (ondetalle) ondetalle(post.id);
+		else notaRef?.openPhoto(0);
+	};
 	// Propósito: visto realista (POST-16): tras 3s visible con sesión se
 	// registra una sola vez por tarjeta; sin sesión no se registra nada.
 	$effect(() => {
@@ -284,26 +292,12 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	});
 </script>
 
+<!-- svelte-ignore a11y_click_events_have_key_events -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
 	bind:this={card}
 	class="cursor-pointer"
-	role="button"
-	tabindex="0"
-	aria-label="Abrir la publicación"
-	onclick={(e) => {
-		const t = e.target as HTMLElement | null;
-		if (t?.closest('button, a, input, textarea, select, form, [role="dialog"], video, audio, [data-charla], [data-freno]')) return;
-		if (ondetalle) ondetalle(post.id);
-		else notaRef?.openPhoto(0);
-	}}
-	onkeydown={(e) => {
-		if (e.key !== 'Enter' && e.key !== ' ') return;
-		const t = e.target as HTMLElement | null;
-		if (t !== card) return;
-		e.preventDefault();
-		if (ondetalle) ondetalle(post.id);
-		else notaRef?.openPhoto(0);
-	}}
+	onclick={abrirConMouse}
 >
 {#snippet pie()}
 	<div data-charla class="cursor-default">

@@ -81,7 +81,7 @@
 						<span class="min-w-0 flex-1">
 							<span class="flex items-baseline justify-between gap-2">
 								<strong class="truncate text-body" class:font-bold={c.no_leidos > 0}>{c.con?.username ?? '¿?'}</strong>
-								<time class="shrink-0 text-micro text-ink-600">{c.ultimo_mensaje ? shortTime(c.ultimo_mensaje.created_at) : ''}</time>
+								{#if c.ultimo_mensaje}<time class="shrink-0 text-micro text-ink-600" datetime={c.ultimo_mensaje.created_at}>{shortTime(c.ultimo_mensaje.created_at)}</time>{/if}
 							</span>
 							<span class="flex items-center justify-between gap-2">
 								<span class="truncate text-caption text-ink-600" class:font-bold={c.no_leidos > 0}>{c.solicitud ? 'Te escribió por primera vez' : (c.ultimo_mensaje?.cuerpo || (c.ultimo_mensaje?.media_url ? 'Audio' : 'Todavía no hay mensajes'))}</span>
