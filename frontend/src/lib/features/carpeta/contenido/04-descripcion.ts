@@ -276,7 +276,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 						['SUP-01',
 						'PostgreSQL disponible en el entorno de ejecución, con extensiones de búsqueda en español.'],
 						['SUP-02',
-						'desarrollo individual; el tablero Kanban y las estimaciones asumen un solo autor.'],
+						'desarrollo individual; el backlog y las estimaciones asumen un solo autor.'],
 						['SUP-03',
 						'Laya requiere un servicio de modelo local configurable y en marcha.'],
 						['SUP-04',

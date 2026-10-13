@@ -1,4 +1,4 @@
-// Tablero Kanban — capítulo 8: método, tarjetas TJ (póker), HU (partes del
+// Tablero del proyecto (backlog de Scrum) — capítulo 8: método, tarjetas TJ (póker), HU (partes del
 // frontend), HU-A (flujos admin) y HD (un endpoint por tarjeta, generadas del
 // registro real). TJ-16 (defensa oral) sigue en curso.
 
@@ -49,7 +49,7 @@ const hdGroups = (): GrupoRegistro[] => {
 export const SECCION_TABLERO: Seccion = {
 	id: 'tablero',
 	numero: '8',
-	title: 'Tablero Kanban',
+	title: 'Backlog y seguimiento',
 	bloques: [],
 	subsecciones: [
 		{
@@ -60,7 +60,7 @@ export const SECCION_TABLERO: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Proyecto individual: Kanban de flujo continuo, sin sprints. Tres columnas (Por hacer, En curso y Terminado) con límite de una tarjeta en curso. El tablero vivió en Obsidian durante todo el proyecto: cada tarjeta era una nota con su bitácora, y moverla de columna dejaba registro de la decisión.'
+						'Proyecto individual con Scrum (ver 7.1): el tablero es el backlog priorizado, trabajado por sprints de una semana con una sola tarjeta en curso. Vivió en Obsidian durante todo el proyecto: cada tarjeta era una nota con su bitácora, y moverla de columna dejaba registro de la decisión.'
 				},
 			{
 				tipo: 'parrafo',
@@ -71,7 +71,7 @@ export const SECCION_TABLERO: Seccion = {
 				tipo: 'tabla',
 				id: 'tipos-tarjeta',
 				cabeza: ['Tarjeta', 'Definición'],
-				leyenda: 'Tipos de tarjeta del tablero Kanban.',
+				leyenda: 'Tipos de tarjeta del backlog.',
 				rows: [
 					['HU', 'una por historia de usuario, con horas y puntos sumados de sus HD'],
 					['HU-A', 'flujo del panel admin, sin costo propio porque cuelga de HU-11'],

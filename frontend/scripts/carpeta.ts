@@ -274,7 +274,7 @@ const cmdVer = async (): Promise<void> => {
 			const words = ptxt.trim().split(/\s+/).filter(Boolean).length;
 			if (words < 12) fallos.push(`página ${i} casi vacía (${words} palabras)`);
 		}
-		const secciones = ['Resumen Ejecutivo', 'Introducción', 'Estado del Arte', 'Descripción del Proyecto', 'Metodología', 'Recursos Necesarios', 'Plan de Trabajo', 'Tablero Kanban', 'Resultados', 'Manual de usuario', 'Anexos'];
+		const secciones = ['Resumen Ejecutivo', 'Introducción', 'Estado del Arte', 'Descripción del Proyecto', 'Metodología', 'Recursos Necesarios', 'Plan de Trabajo', 'Backlog y seguimiento', 'Resultados', 'Manual de usuario', 'Anexos'];
 		for (const t of secciones) if (!txt.includes(t)) fallos.push(`título no encontrado "${t}"`);
 		if (!fallos.some((f) => f.includes('título'))) ok.push('todas las secciones presentes');
 		let headerFails = 0;
@@ -285,7 +285,7 @@ const cmdVer = async (): Promise<void> => {
 		}
 		if (headerFails > 0) fallos.push(`encabezado/pie faltante en ${headerFails} páginas`);
 		else ok.push('encabezado/pie presente (salvo portada)');
-		for (const clave of ['PERT', 'Planning póker', 'Puntos de función', 'Análoga', 'Tablero Kanban', 'Marco teórico']) {
+		for (const clave of ['PERT', 'Planning póker', 'Puntos de función', 'Análoga', 'Backlog y seguimiento', 'Marco teórico']) {
 			if (!txt.includes(clave)) fallos.push(`contenido nuevo ausente "${clave}"`);
 		}
 		if (!fallos.some((f) => f.includes('contenido nuevo'))) ok.push('contenido nuevo presente (PERT/póker/PF/análoga/tablero/marco)');

@@ -1,4 +1,4 @@
-// Plan de Trabajo — Kanban (sin sprints: proyecto individual), cronograma,
+// Plan de Trabajo — Scrum adaptado a proyecto individual (sin dailies), cronograma,
 // estimación con cuatro técnicas, Gantt y seguimiento.
 
 import type { Seccion } from './tipos';
@@ -12,14 +12,14 @@ export const SECCION_PLAN: Seccion = {
 	bloques: [],
 	subsecciones: [
 		{
-			id: 'metodo-kanban',
+			id: 'metodo-scrum',
 			numero: '7.1',
-			title: 'Método: Kanban sin sprints',
+			title: 'Método: Scrum adaptado a proyecto individual',
 			bloques: [
 				{
 					tipo: 'parrafo',
 					texto:
-						'El proyecto es individual, así que no hay sprints de Scrum: planificar por iteraciones fijas no aporta nada cuando no hay un equipo con quien sincronizar. Se trabajó con Kanban de flujo continuo, con tres columnas (Por hacer, En curso y Terminado) y límite de una tarjeta en curso. Cada tarjeta trae seis propiedades: identificador, unidad de trabajo, historia de usuario relacionada, prioridad, puntos de historia y estado. El tablero completo, tarjeta por tarjeta, está en el capítulo 8.'
+						'El tribunal exige Scrum, adaptado a un proyecto de un solo integrante: el autor asume a la vez los roles de desarrollador y de dueño del producto (prioriza el backlog). Se trabaja por sprints de una semana con tres eventos: planificación (se eligen las tarjetas del sprint desde el backlog del capítulo 8), revisión (demo sobre la aplicación real) y retrospectiva (qué ajustar del proceso). Las dailies no se hacen: sin equipo con quien sincronizar, son ceremonia sin valor. Cada tarjeta trae seis propiedades: identificador, unidad de trabajo, historia de usuario relacionada, prioridad, puntos de historia y estado.'
 				}
 			]
 		},

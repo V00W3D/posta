@@ -892,7 +892,7 @@
 	overflow-wrap: anywhere;
 	word-break: break-word;
 }
-/* Tarjetas Kanban: apiladas a todo ancho (Paged.js pierde contenido con
+/* Tarjetas del backlog: apiladas a todo ancho (Paged.js pierde contenido con
    grillas y multicolumna al fragmentar: bloques simples que sí paginean). */
 .doc-carpeta .doc-tarjetas-leyenda,
 .doc-carpeta .doc-registro-leyenda {

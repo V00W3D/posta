@@ -14,7 +14,7 @@ export type IconBrand =
 /** Celda de tabla: texto o texto con ícono identificatorio. */
 export type Celda = string | { texto: string; icono?: IconBrand };
 
-/** Tarjeta Kanban: unidad de trabajo con historia, prioridad y costo. */
+/** Tarjeta del backlog: unidad de trabajo con historia, prioridad y costo. */
 export type Tarjeta = {
 	id: string;
 	titulo: string;

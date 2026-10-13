@@ -11,6 +11,11 @@ export const SECCION_INTRODUCCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
+				'Marco académico: este trabajo se presenta en Metodología de Sistemas II (Mesa I) como proyecto de la materia; no es todavía el TFI, pero su aprobación habilita la inscripción a la materia TFI, donde el proyecto se somete a un mínimo de dos revisiones antes de su presentación final. Tutora: Ing. Ruth Díaz Lamberti.'
+		},
+		{
+			tipo: 'parrafo',
+			texto:
 				'Buena parte de lo que las personas comparten en línea —qué venden, qué buscan, qué organizan, qué avisan, qué opinan— se reparte hoy entre redes generalistas, grupos de mensajería y sitios de compraventa. Cada uno resuelve una parte del problema: alcance, inmediatez o transacción. Ninguno reúne en un mismo lugar publicación estructurada, control fino de la audiencia, relaciones graduadas entre personas y señales de confianza para tratar con desconocidos.'
 		},
 		{

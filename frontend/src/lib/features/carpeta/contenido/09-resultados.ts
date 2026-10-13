@@ -108,7 +108,7 @@ export const SECCION_RESULTADOS: Seccion = {
 					tipo: 'lista',
 					items: [
 						'Integración interdisciplinaria de contenidos: Metodología de Sistemas (requerimientos, casos de uso, MER), Base de Datos (modelo normalizado, SQL real) y Gestión de Desarrollo de Software (estimación, métricas, tablero).',
-						'Aplicación de Kanban en un proyecto individual, con tarjetas, prioridades y puntos de historia.',
+						'Aplicación de Scrum en un proyecto individual (sin dailies), con backlog, prioridades y puntos de historia.',
 						'Desarrollo de competencias en arquitectura de software: contenedores, capas con una sola dirección de dependencias y contratos tipados.',
 						'Consolidación de habilidades en modelado de datos: 40 tablas en seis dominios, borrado lógico y diccionario completo.',
 						'Aplicación práctica de los conocimientos adquiridos durante la carrera, con las 95 h reloj que exige la normativa (ver sección 7).'
