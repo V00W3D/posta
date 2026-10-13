@@ -13,7 +13,7 @@ MAIN OPERATION: Renderiza un SVG de línea según la prop `nombre`
 	let { name = 'postas' }: Props = $props();
 </script>
 
-<svg width="120" height="96" viewBox="0 0 120 96" role="img" aria-hidden="true" class="ilustracion-vacio text-ink-400">
+<svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true" class="ilustracion-vacio text-ink-400">
 	{#if name === 'ciudad'}
 		<rect x="8" y="40" width="28" height="40" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" rx="2" />
 		<rect x="46" y="24" width="28" height="56" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" rx="2" />
