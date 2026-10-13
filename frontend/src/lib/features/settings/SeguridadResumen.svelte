@@ -75,7 +75,7 @@
 			<Button variant="secondary" onclick={() => void st.closeOthers()} disabled={st.closing() !== null || st.sessions().filter((s) => !s.actual).length === 0}>
 				{st.closing() !== null ? 'Cerrando…' : 'Cerrar todas las demás'}
 			</Button>
-			<a class="self-center font-bold underline" href="/sesiones">Ver todas</a>
+			<a class="inline-flex min-h-[24px] items-center self-center font-bold underline" href="/sesiones">Ver todas</a>
 		</div>
 	{/if}
 </SettingsSection>
