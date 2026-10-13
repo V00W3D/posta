@@ -178,7 +178,7 @@ import { shortTitle } from '$lib/contracts/doc';
 				<p class="text-body text-ink-900">{d.resumen}</p>
 				<div class="flex gap-2">
 					{#if d.accion === 'fijar_encuentro'}
-						<Button variant="brand" size="sm" onclick={() => (encuentroAbierto = true)}>
+						<Button variant="brand" size="sm" aria-expanded={encuentroAbierto} aria-controls={`form-encuentro-${post.id}`} onclick={() => (encuentroAbierto = true)}>
 							Aceptar
 						</Button>
 					{:else if d.accion === 'proponer_cierre'}
@@ -210,6 +210,7 @@ import { shortTitle } from '$lib/contracts/doc';
 
 {#if encuentroAbierto}
 	<form
+		id={`form-encuentro-${post.id}`}
 		class="mt-3 flex flex-col gap-2 border-t border-ink-200 pt-3"
 		onsubmit={(e) => {
 			e.preventDefault();
