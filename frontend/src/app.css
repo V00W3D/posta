@@ -252,34 +252,34 @@
  * ============================================================ */
 @theme {
 	/* Pino: acción primaria, enlaces y foco. Blanco sobre brand: 7.8 AA. */
-	--color-brand: #6a5aa8;
-	--color-brand-hover: #544586;
-	--color-brand-active: #42366b;
-	--color-brand-ink: #6a5aa8;
-	--color-brand-deep: #2c2547;
-	--color-brand-soft: #e1daf2;
+	--color-brand: #5b21b6;
+	--color-brand-hover: #4a1a94;
+	--color-brand-active: #3a1478;
+	--color-brand-ink: #5b21b6;
+	--color-brand-deep: #22103f;
+	--color-brand-soft: #e3d8f9;
 	--color-on-brand: #ffffff;
-	--color-disabled-bg: #eae2f5;
-	--color-disabled-ink: #8e82ac;
+	--color-disabled-bg: #eae1f8;
+	--color-disabled-ink: #8478a3;
 
-	--color-paper: #f6f2fb;
-	--color-paper-sunken: #eae2f5;
-	--color-paper-raised: #fdfbff;
+	--color-paper: #f7f4fd;
+	--color-paper-sunken: #eae1f8;
+	--color-paper-raised: #fdfcff;
 	--color-field: #ffffff;
-	--color-field-border: #8e82ac;
-	--color-field-border-hover: #5b5170;
-	--color-field-border-focus: #6a5aa8;
-	--color-field-disabled: #eae2f5;
+	--color-field-border: #8478a3;
+	--color-field-border-hover: #544b6e;
+	--color-field-border-focus: #5b21b6;
+	--color-field-disabled: #eae1f8;
 
-	--color-ink-100: #e9e3f1;
-	--color-ink-200: #d7cde5;
-	--color-ink-300: #b4a8cf;
-	--color-ink-400: #8e82ac;
-	--color-ink-500: #706489;
-	--color-ink-600: #5b5170;
-	--color-ink-700: #453f56;
-	--color-ink-800: #333040;
-	--color-ink-900: #242131;
+	--color-ink-100: #e9e2f5;
+	--color-ink-200: #d5c9e8;
+	--color-ink-300: #b0a2d1;
+	--color-ink-400: #8478a3;
+	--color-ink-500: #675d85;
+	--color-ink-600: #544b6e;
+	--color-ink-700: #413a54;
+	--color-ink-800: #302b3f;
+	--color-ink-900: #221f2e;
 
 	/* Semánticos (DIS-01: siempre con icono y texto) */
 	--color-success: #55805c;
@@ -315,7 +315,7 @@
 	 * `senal` pasan a pino (DIS-01: sin amarillo como botón); `caution`
 	 * equivale a `warning`. Se mantienen los nombres para no tocar
 	 * las clases que los usan; el valor es el de la spec. */
-	--color-senal: #6a5aa8;
+	--color-senal: #5b21b6;
 	--color-on-senal: #ffffff;
 	--color-caution: #8a5a12;
 	--color-caution-soft: #f2e4c6;
@@ -373,8 +373,8 @@
 	 * peldaño más cercano para no inventar matices) */
 	--color-ink-100: #2b2720;
 	--color-ink-200: #3a362d;
-	--color-ink-300: #8e82ac;
-	--color-ink-400: #8e82ac;
+	--color-ink-300: #8478a3;
+	--color-ink-400: #8478a3;
 	--color-ink-500: #9a9384;
 	--color-ink-600: #b3ac9c;
 	--color-ink-700: #d3cdbf;
@@ -392,7 +392,7 @@
 	--color-on-brand: #0f2a22;
 
 	/* Campo: borde ink-400 (3.9:1 sobre field), hover ink-600, foco brand */
-	--color-field-border: #8e82ac;
+	--color-field-border: #8478a3;
 	--color-field-border-hover: #b3ac9c;
 	--color-field-border-focus: #6fb5a0;
 	--color-field-disabled: #243448;
@@ -403,7 +403,7 @@
 	 * da ~1.5:1 y no llega al mínimo 3:1 de borde. */
 	--rule-hairline: 1px solid var(--color-ink-400);
 
-	--color-senal: #6a5aa8;
+	--color-senal: #5b21b6;
 	--color-on-senal: #ffffff;
 	--color-success: #9dc08f;
 	--color-success-deep: #c4d9ba;
@@ -434,8 +434,8 @@
 		--color-field: #2b2720;
 		--color-ink-100: #2b2720;
 		--color-ink-200: #3a362d;
-		--color-ink-300: #8a8376;
-		--color-ink-400: #8a8376;
+		--color-ink-300: #8478a3;
+		--color-ink-400: #8478a3;
 		--color-ink-500: #9a9384;
 		--color-ink-600: #b3ac9c;
 		--color-ink-700: #d3cdbf;
@@ -448,14 +448,14 @@
 		--color-brand-deep: #a8dcc9;
 		--color-brand-soft: #1e3a31;
 		--color-on-brand: #0f2a22;
-		--color-field-border: #8a8376;
+		--color-field-border: #8478a3;
 		--color-field-border-hover: #b3ac9c;
 		--color-field-border-focus: #6fb5a0;
 		--color-field-disabled: #243448;
 		--color-disabled-bg: #243448;
 		--color-disabled-ink: #7a8fa3;
 		--rule-hairline: 1px solid var(--color-ink-400);
-		--color-senal: #1f5c4d;
+		--color-senal: #5b21b6;
 		--color-on-senal: #ffffff;
 		--color-success: #9dc08f;
 		--color-success-deep: #c4d9ba;
@@ -466,8 +466,8 @@
 		--color-warning-soft: #2f2211;
 		--color-danger: #ef9a86;
 		--color-danger-soft: #301b16;
-		--color-info: #2f5f7e;
-		--color-info-soft: #dce8ee;
+		--color-info: #4a6fa0;
+		--color-info-soft: #dbe5f2;
 		--color-scrim: rgb(3 8 16 / 0.6);
 		--color-papel-mercado: #38300f;
 		--color-papel-ayuda: #152419;
@@ -981,10 +981,10 @@ code {
  * más oscuras (el estado nunca depende solo del color). */
 @media (prefers-contrast: more) {
 	:root {
-		--color-ink-600: #453f56;
-		--color-ink-300: #706489;
-		--color-brand: #544586;
-		--color-brand-ink: #42366b;
+		--color-ink-600: #413a54;
+		--color-ink-300: #675d85;
+		--color-brand: #4a1a94;
+		--color-brand-ink: #3a1478;
 		--color-danger: #7a1e14;
 		--color-success: #3d5c44;
 		--color-warning: #6b450e;
