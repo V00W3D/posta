@@ -157,7 +157,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 		{ key: 'guardados' },
 		null,
 		{ key: 'mensajes' },
-		{ key: 'ajustes' }
+		{ key: 'grupos' }
 	];
 	const destinoBarra = (key: Destino['key']): Destino & { habilitado: boolean } =>
 		barra.find((x) => x.key === key) ?? {
@@ -253,8 +253,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 							>
 								<a href={`/user/${session.getUsername()}`} onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Perfil</a>
 								<a href="/ajustes/datos" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Mi cuenta</a>
-								<a href="/grupos" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Mis grupos</a>
-								<a href="/normas.pdf" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Ayuda</a>
+								<a href="/normas.pdf" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Normas</a>
 								<button type="button" onclick={switchAccount} class="block w-full px-4 py-2 text-left hover:bg-ink-100">Cambiar cuenta</button>
 								{#if session.getRole() === 'admin'}
 									<a href="/admin" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Panel admin</a>
@@ -322,36 +321,27 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 						<a
 							href={d.ruta}
 							aria-current={activo === d.key ? 'page' : undefined}
-							class="relative flex h-16 flex-col items-center justify-center gap-1 text-micro {activo === d.key
+							class="flex h-16 flex-col items-center justify-center gap-1 text-micro {activo === d.key
 								? 'bg-brand-soft font-semibold text-brand'
 								: 'text-ink-700 hover:bg-ink-100'}"
 						>
-							{#if activo === d.key}
-								<span aria-hidden="true" class="absolute top-0 left-0 h-full w-[3px] bg-brand"></span>
-							{/if}
 							<Icon size={24} strokeWidth={1.75} aria-hidden="true" />
 							{d.label}
 						</a>
 						{:else}
-						<button
-							type="button"
-							disabled
-							aria-disabled="true"
+						<a
+							href={`/login?redirect=${encodeURIComponent(d.ruta)}`}
 							aria-label={`${d.label} (requiere cuenta)`}
 							title="Iniciá sesión para usar esta sección"
-							class="relative flex h-16 w-full cursor-not-allowed flex-col items-center justify-center gap-1 text-micro text-ink-500"
+							class="flex h-16 w-full flex-col items-center justify-center gap-1 text-micro text-ink-500 hover:bg-ink-100"
 						>
 							<Icon size={24} strokeWidth={1.75} aria-hidden="true" />
 							{d.label}
-						</button>
+						</a>
 						{/if}
 					</li>
 				{/each}
 			</ul>
-			<!-- BI: pie del riel con hairline superior, aire simétrico. -->
-			<div class="mt-auto border-t border-ink-200 px-2 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-center">
-				<p class="text-micro text-ink-600">v0.1.0</p>
-			</div>
 		</nav>
 
 		<!-- CC · en lienzo (/mensajes) sin padding inferior ni scroll de documento;
@@ -361,7 +351,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 		</main>
 	</div>
 
-	<!-- BC móvil: barra inferior Feed · Guardados · Publicar · Mensajes · Perfil -->
+	<!-- BC móvil: barra inferior Feed · Guardados · Publicar · Mensajes · Grupos -->
 	<nav
 		aria-label="Principal móvil"
 		class="print:hidden fixed inset-x-0 bottom-0 z-nav border-t border-ink-200 bg-paper-raised sm:hidden"
@@ -392,24 +382,22 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 								aria-current={activo === d.key ? 'page' : undefined}
 								aria-label={d.label}
 								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-micro {activo === d.key
-									? 'font-semibold text-brand'
+									? 'rounded-full bg-brand-soft font-semibold text-brand'
 									: 'text-ink-700'}"
 							>
 								<Icon size={20} strokeWidth={1.75} aria-hidden="true" />
 								{d.label}
 							</a>
 						{:else}
-							<button
-								type="button"
-								disabled
-								aria-disabled="true"
+							<a
+								href={`/login?redirect=${encodeURIComponent(d.ruta)}`}
 								aria-label={d.label + ' (requiere cuenta)'}
 								title="Iniciá sesión para usar esta sección"
-								class="flex flex-1 cursor-not-allowed flex-col items-center justify-center gap-0.5 text-micro text-ink-500"
+								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-micro text-ink-500"
 							>
 								<Icon size={20} strokeWidth={1.75} aria-hidden="true" />
 								{d.label}
-							</button>
+							</a>
 						{/if}
 					</li>
 				{/if}
