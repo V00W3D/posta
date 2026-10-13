@@ -405,7 +405,7 @@ await conPagina(9348, async ({ send, expr }) => {
 	// Buscar, publicar en página, perfil ajeno y grupo.
 	await ir(`${FE_CAP}/feed?q=monitor`);
 	await foto('manual-buscar');
-	await ir(`${FE_CAP}/postas/nueva`);
+	await ir(`${FE_CAP}/feed?publicar=1`);
 	await foto('manual-post-nueva');
 	await ir(`${FE_CAP}/user/demo_vecina`);
 	await foto('manual-perfil-ajeno');

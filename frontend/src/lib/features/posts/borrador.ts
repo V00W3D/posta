@@ -16,7 +16,7 @@ export type BorradorPosta = {
 }
 
 /** Clave del borrador de alta (el de edición vive bajo `posta-borrador-editar:<id>`). */
-export const keyBorrador = (modo: 'crear' | 'editar', id?: string): string => {
+export const keyDraft = (modo: 'crear' | 'editar', id?: string): string => {
 	return modo === 'editar' && id ? `posta-borrador-editar:${id}` : 'posta-borrador-nueva';
 }
 

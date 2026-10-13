@@ -1,7 +1,5 @@
-// RESPONSIBILITY: sección "Quién la ve y dónde" del composer (PRIV-03):
-//   botón cíclico de visibilidad, desplegable de canal, base personalizada,
-//   excepto libre y picker de grupo. Presentacional: el estado vive en PostForm.
 <script lang="ts">
+	// AlcanceForm: sección «Quién la ve y dónde» del composer (PRIV-03):
 
 import { VISIBILIDADES, labelVisibility, type VisibilidadPosta } from './visibility';
 import Avatar from '$lib/design-system/primitives/Avatar.svelte';

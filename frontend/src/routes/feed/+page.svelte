@@ -25,6 +25,7 @@ MAIN OPERATION: Lee ?canal&q&origen de la URL, pagina el feed y preserva el scro
 import { shortTitle } from '$lib/contracts/doc';
 	import PostExpandido from '$lib/features/posts/PostExpandido.svelte';
 	import PostForm from '$lib/features/posts/PostForm.svelte';
+	import { keyDraft } from '$lib/features/posts/borrador';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import FilterPanel from '$lib/features/posts/FilterPanel.svelte';
 	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
@@ -423,7 +424,7 @@ import { shortTitle } from '$lib/contracts/doc';
 
 
 	<Modal bind:open={formAbierto} title="Nueva publicación" ancho="panoramica" onclose={cerrarForm}>
-		<PostForm onCreated={trasCrear} onCancel={cerrarForm} />
+		<PostForm onCreated={trasCrear} onCancel={cerrarForm} borradorKey={keyDraft('crear')} />
 	</Modal>
 
 

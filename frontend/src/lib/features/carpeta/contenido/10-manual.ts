@@ -410,18 +410,18 @@ export const SECCION_MANUAL: Seccion = {
 						'Las tarjetas del resultado traen sus etiquetas automáticas: sirven de atajo para buscar por tema.'
 					]
 				},
-				{ tipo: 'subtitulo', texto: 'MU-15 Publicar en página propia' },
+				{ tipo: 'subtitulo', texto: 'MU-15 Publicar desde el feed' },
 				{
 					tipo: 'captura',
 					id: 'fig-manual-post-nueva',
 					src: '/capturas/manual-post-nueva.png',
-					leyenda: 'Página /postas/nueva: audiencia, canal y editor con formato.',
+					leyenda: 'Modal Publicar del feed: audiencia, canal y editor con formato.',
 					fuente: 'Captura 1440 px.'
 				},
 				{
 					tipo: 'lista',
 					items: [
-						'1. Abrir /postas/nueva o el botón Publicar del encabezado',
+						'1. Tocar el botón Publicar del encabezado (abre el modal sin salir del feed)',
 						'2. Elegir quién la ve: Pública, Seguidores, Amigos, Mejores, Pareja o Grupo',
 						'3. Elegir canal (Mercado, Eventos, Ayuda, Alertas) y escribir con formato, fotos o audio',
 						'4. Tocar Publicar; el borrador se conserva si se sale a mitad de camino'
@@ -430,7 +430,7 @@ export const SECCION_MANUAL: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'A diferencia del editor rápido del feed, esta página da lugar al texto largo con títulos y listas.',
+						'A diferencia de antes, no hay página separada: se publica sin salir del feed.',
 						'En Mercado conviene foto y precio en el texto: la tarjeta genera etiquetas sola.'
 					]
 				},
