@@ -192,6 +192,15 @@
 		}
 	});
 
+	const alCambiarDestino = () => {
+		if (!pedido) return;
+		pedido = false;
+		codigo = '';
+		status = 'idle';
+		error = '';
+		venceEn = 0;
+	}
+
 	const alEscribir = () => {
 		if (status === 'error') {
 			status = pedido ? 'idle' : status;
@@ -221,10 +230,10 @@
 	enlaceHref="/"
 	nota="¿No te llegó? Revisá spam."
 >
-		<div class="flex gap-2" role="tablist" aria-label="Canal de verificación">
+		<div class="flex gap-2" role="group" aria-label="Canal de verificación">
 				<button
-					role="tab"
-					aria-selected={canal === 'email'}
+					type="button"
+					aria-pressed={canal === 'email'}
 					onclick={() => cambiarCanal('email')}
 					class="border-b-2 px-2 py-1 text-body font-medium {canal === 'email'
 						? 'border-brand text-ink-900'
@@ -233,8 +242,8 @@
 					Email {#if emailOk}<Icon name="Check" />{/if}
 				</button>
 				<button
-					role="tab"
-					aria-selected={canal === 'phone'}
+					type="button"
+					aria-pressed={canal === 'phone'}
 					onclick={() => cambiarCanal('phone')}
 					class="border-b-2 px-2 py-1 text-body font-medium {canal === 'phone'
 						? 'border-brand text-ink-900'
@@ -247,15 +256,14 @@
 			{#if status === 'exito'}
 				<div class="py-6 text-center">
 					<p aria-hidden="true" class="text-5xl text-success"><Icon name="Check" tamano={24} /></p>
-					<h1 class="mt-2 font-display text-xl font-bold text-ink-900">
+					<p class="mt-2 font-display text-xl font-bold text-ink-900">
 						¡Listo, tu cuenta está verificada!
-					</h1>
+					</p>
 					<Button variant="brand" size="sm" onclick={() => void goto('/feed')} class="mt-4"
 						>Ir ahora</Button
 					>
 				</div>
 			{:else}
-				<h1 class="sr-only">{title}</h1>
 				{#if pedido && destinoMascara}
 					<p class="mt-1 text-body text-ink-700">
 						Te enviamos un código de 6 dígitos a <strong>{destinoMascara}</strong>
@@ -272,14 +280,15 @@
 						{canal === 'email' ? 'Email' : 'Teléfono'}
 						<input
 							bind:value={destino}
+							oninput={alCambiarDestino}
 							placeholder={canal === 'email' ? 'Ej.: juan@ejemplo.com' : 'Ej.: +5493811234567'}
 							autocomplete={canal === 'email' ? 'email' : 'tel'}
 							class="mt-1 w-full border border-ink-300 bg-paper px-3 py-2 text-body text-ink-900 focus:border-brand focus:outline-none"
 						/>
 					</label>
 				</div>
-				<button onclick={() => (pedido = false)} class="mt-1 text-caption text-brand underline">
-					Cambiar el email
+				<button type="button" onclick={() => (pedido = false)} class="mt-1 text-caption text-brand underline">
+					Cambiar el {canal === 'email' ? 'email' : 'teléfono'}
 				</button>
 
 				{#if pedido}
