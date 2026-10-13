@@ -39,7 +39,7 @@ const hdLine = (row: string[]): string => {
 	return `${row[0]} · ${name} · ${row[3]} · ${row[5]} h · ${row[6]} pts`;
 };
 
-// Propósito: agrupa las 316 HD por historia con sus totales al pie del grupo.
+// Propósito: agrupa las 258 HD por historia con sus totales al pie del grupo.
 /** Símbolo exportado `hdGroups`. */
 const hdGroups = (): GrupoRegistro[] => {
 	const names = new Map(HU_ROWS.map((r) => [r[0], r[1]]));
@@ -105,7 +105,7 @@ export const SECCION_TABLERO: Seccion = {
 				{
 					tipo: 'codigo',
 					lenguaje: 'texto',
-					texto: 'horas(HD) = puntos(HD) × 95 h / 530 pts   (tarifa 0.1792 h por punto)'
+					texto: 'horas(HD) = puntos(HD) × 95 h / 430 pts   (tarifa 0.2209 h por punto)'
 				},
 				{
 					tipo: 'parrafo',
@@ -208,12 +208,12 @@ export const SECCION_TABLERO: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'316 tarjetas HD (158 HDB de backend + 158 HDF de frontend, una pareja por cada entrada del cliente generado en src/lib/core/rutas.ts), verificadas contra el Anexo B. Fechas de flujo continuo entre el 16/09 y el 09/10/2026. Puntos: 530 en total; tarifa 0.1792 h por punto; total exacto 95.0 h (ver fórmula en 8.1). Todas terminadas.'
+						'258 tarjetas HD (129 HDB de backend + 129 HDF de frontend, una pareja por cada entrada del cliente generado en src/lib/core/rutas.ts), verificadas contra el Anexo B. Fechas de flujo continuo entre el 16/09 y el 09/10/2026. Puntos: 430 en total; tarifa 0.2209 h por punto; total exacto 95.0 h (ver fórmula en 8.1). Todas terminadas.'
 				},
 				{
 					tipo: 'registro',
 					id: 'tablero-hd',
-					leyenda: 'Registro HD: 316 tarjetas agrupadas por historia, todas terminadas, 95.0 h en total.',
+					leyenda: 'Registro HD: 258 tarjetas agrupadas por historia, todas terminadas, 95.0 h en total.',
 					grupos: hdGroups()
 				}
 			]

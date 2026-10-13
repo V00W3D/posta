@@ -727,60 +727,47 @@ const ROOT_TAB = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RUTAS_TAB = join(ROOT_TAB, 'src/lib/core/rutas.ts');
 const DEST_TAB = join(ROOT_TAB, 'src/lib/features/carpeta/contenido/tablero-cards.ts');
 
-/** Historia de usuario por ruta y método. */
+/** Historia de usuario por ruta y método (esquema canónico: /sesiones, /me/*, /postas, /conversaciones). */
 const areaTab = (method: string, path: string): string => {
 	if (path.startsWith('/admin')) return 'HU-11';
-	if (path === '/reportes') return 'HU-10';
-	if (path.startsWith('/grupos')) return 'HU-09';
-	if (path.startsWith('/solicitudes')) return 'HU-07';
-	if (path.startsWith('/mensajes')) return 'HU-08';
-	if (path === '/feed' || path.startsWith('/buscar')) return 'HU-03';
-	if (path.startsWith('/notificaciones') || path === '/eventos') return 'Transversal';
-	if (path.startsWith('/usuarios')) return 'HU-07';
+	if (path.startsWith('/reportes')) return 'HU-10';
+	if (path.startsWith('/grupos') || path === '/me/grupos') return 'HU-09';
+	if (path.startsWith('/conversaciones') || path.startsWith('/mensajes')) return 'HU-08';
+	if (path.startsWith('/me/solicitudes') || path.startsWith('/me/vinculos') || path.startsWith('/me/seguidos') || path.startsWith('/me/cercanos') || path.startsWith('/me/bloqueos') || path.startsWith('/me/silencios')) return 'HU-07';
+	if (path.startsWith('/usuarios')) return method === 'POST' ? 'HU-01' : 'HU-07';
+	if (path.startsWith('/me/guardados') || path.includes('/reaccion') || path.includes('/adhesion') || path.includes('/encuesta/voto') || path.includes('/vistas')) return 'HU-04';
+	if (path.startsWith('/comentarios') || path.includes('/comentarios')) return 'HU-05';
 	if (path.startsWith('/postas/')) {
-		if (path.includes('/mensajes')) return 'HU-08';
-		if (path.includes('/reaccion') || path.includes('/adherir') || path.includes('/guardar') || path.includes('/encuesta') || path.includes('/seen')) return 'HU-04';
-		if (path.includes('/comentario') || path.includes('/respuesta')) return 'HU-05';
-		if (path.includes('/resolver') || path.includes('/encuentro') || path.includes('/juicio')) return 'HU-06';
+		if (path.includes('/encuentro') || path.includes('/juicio')) return 'HU-06';
 		if (method === 'PATCH' || method === 'DELETE') return 'HU-06';
 		return 'HU-03';
 	}
-	if (path === '/postas' || path === '/medios' || path.startsWith('/medios/') || path.startsWith('/plantillas') || path === '/canales' || path === '/me/tienda')
+	if (path === '/postas' || path === '/medios' || path.startsWith('/medios/') || path === '/canales')
 		return method === 'GET' && path !== '/postas' ? 'Transversal' : 'HU-02';
-	if (path === '/cuenta/guardados') return 'HU-04';
-	if (path.startsWith('/cuenta') || path === '/privacidad') return 'HU-12';
-	if (path.startsWith('/auth') || path === '/register' || path === '/logout' || path.startsWith('/account-recovery')) return 'HU-01';
-	if (path.startsWith('/me/') || path === '/me') {
-		if (path.includes('/sesiones') || path.includes('/password') || path.includes('/email') || path.includes('/telefono') || path.includes('/phone')) return 'HU-01';
-		return 'HU-12';
-	}
+	if (path.startsWith('/sesiones') || path.startsWith('/recuperaciones') || path === '/me/2fa' || path.startsWith('/me/2fa') || path.startsWith('/me/verificaciones') || path === '/me/contrasena' || path === '/me/aceptaciones') return 'HU-01';
+	if (path.startsWith('/me/') || path === '/me') return 'HU-12';
 	return 'Transversal';
 };
 
 /** Grupo de componentes del frontend que consume el endpoint. */
 const frontTab = (method: string, path: string): string => {
 	if (path.startsWith('/admin')) return 'Panel admin';
-	if (path === '/reportes') return 'Diálogo reportar';
-	if (path.startsWith('/grupos')) return 'Página grupos';
-	if (path.startsWith('/solicitudes') || path.startsWith('/usuarios')) return 'Perfil y vínculos';
-	if (path.startsWith('/mensajes') || (path.startsWith('/postas/') && path.includes('/mensajes'))) return 'Bandeja mensajes';
-	if (path === '/feed' || path.startsWith('/buscar')) return 'Feed y filtros';
-	if (path.startsWith('/notificaciones') || path === '/eventos') return 'Campana y socket';
-	if (path === '/cuenta/guardados') return 'Guardados';
-	if (path === '/postas' || path === '/medios' || path.startsWith('/medios/') || path.startsWith('/plantillas') || path === '/canales' || path === '/me/tienda')
+	if (path.startsWith('/reportes')) return 'Diálogo reportar';
+	if (path.startsWith('/grupos') || path === '/me/grupos') return 'Página grupos';
+	if (path.startsWith('/conversaciones') || path.startsWith('/mensajes')) return 'Bandeja mensajes';
+	if (path.startsWith('/me/solicitudes') || path.startsWith('/me/vinculos') || path.startsWith('/me/seguidos') || path.startsWith('/me/cercanos') || path.startsWith('/me/bloqueos') || path.startsWith('/me/silencios') || path.startsWith('/usuarios')) return 'Perfil y vínculos';
+	if (path.startsWith('/me/guardados') || path.includes('/reaccion') || path.includes('/adhesion') || path.includes('/encuesta/voto') || path.includes('/vistas')) return 'Tarjeta y detalle';
+	if (path.startsWith('/comentarios') || path.includes('/comentarios')) return 'Hilos de comentarios';
+	if ((path === '/postas' && method !== 'GET') || path === '/medios' || path.startsWith('/medios/'))
 		return 'Editor publicación';
+	if (path === '/postas' || path === '/canales' || path === '/enlaces/vista-previa') return 'Feed y filtros';
 	if (path.startsWith('/postas/')) {
-		if (path.includes('/comentario') || path.includes('/respuesta')) return 'Hilos de comentarios';
-		if (path.includes('/reaccion') || path.includes('/adherir') || path.includes('/guardar') || path.includes('/encuesta') || path.includes('/seen')) return 'Tarjeta y detalle';
-		if (path.includes('/resolver') || path.includes('/encuentro') || path.includes('/juicio') || method === 'PATCH' || method === 'DELETE') return 'Detalle y editor';
+		if (path.includes('/encuentro') || path.includes('/juicio') || method === 'PATCH' || method === 'DELETE') return 'Detalle y editor';
 		return 'Detalle y tarjeta';
 	}
-	if (path.startsWith('/auth') || path === '/register' || path === '/logout' || path.startsWith('/account-recovery')) return 'Login y registro';
-	if (path.startsWith('/me/') || path === '/me') {
-		if (path.includes('/sesiones') || path.includes('/password') || path.includes('/email') || path.includes('/telefono') || path.includes('/phone')) return 'Login y registro';
-		return 'Ajustes y perfil';
-	}
-	if (path.startsWith('/cuenta') || path === '/privacidad') return 'Ajustes y perfil';
+	if (path.startsWith('/notificaciones') || path === '/eventos' || path.startsWith('/push/')) return 'Campana y socket';
+	if (path.startsWith('/sesiones') || path.startsWith('/recuperaciones') || path.includes('/2fa') || path.startsWith('/me/verificaciones') || path === '/me/contrasena' || path === '/me/aceptaciones') return 'Login y registro';
+	if (path.startsWith('/me/') || path === '/me') return 'Ajustes y perfil';
 	return 'Transversal';
 };
 

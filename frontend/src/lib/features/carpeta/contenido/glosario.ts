@@ -71,5 +71,25 @@ export const GLOSARIO: Termino[] = [
 		termino: 'Sesión opaca (JWT-less)',
 		definicion:
 			'Autenticación por tokens aleatorios cuyo hash se guarda en base de datos (tokens.token_hash, SHA-256 para tokens largos; HMAC-SHA256 para códigos de 6 dígitos), en lugar de tokens auto-contenidos firmados (JWT). Revocar es marcar revoked_at en la fila.'
+	},
+	{
+		termino: 'Historia de usuario (HU)',
+		definicion:
+			'Unidad de alcance del capítulo 4: una necesidad del actor con sus requerimientos. Son 12 y cada una agrupa sus N casos de uso.'
+	},
+	{
+		termino: 'Caso de uso (CU)',
+		definicion:
+			'Una interacción concreta actor-sistema dentro de una historia. Son 46 y viven dentro de su HU: 1 HU = 1 tarjeta = N CU.'
+	},
+	{
+		termino: 'Tarjeta (HD, HU, HU-A)',
+		definicion:
+			'Unidad del tablero Scrum del capítulo 8: HD (tarea técnica por endpoint, 258), HU (una por historia, suma las horas y puntos de sus HD) y HU-A (flujo del panel admin, sin costo propio).'
+	},
+	{
+		termino: 'Scrum adaptado',
+		definicion:
+			'Marco del capítulo 8 para equipo de una persona: sprints semanales con planificación, revisión y retrospectiva, sin dailies; el tablero vive en 8.2 a 8.5.'
 	}
 ];

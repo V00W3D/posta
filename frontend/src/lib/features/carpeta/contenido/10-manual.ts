@@ -14,6 +14,25 @@ export const SECCION_MANUAL: Seccion = {
 					texto:
 						'Guía paso a paso con el frente real: capturas a 1440 px en tema claro, con sesión de prueba (datos demo, nada personal). Procedimiento: bun scripts/carpeta.ts capturas (CDP contra headless-shell).'
 				},
+				{
+					tipo: 'tabla',
+					id: 'manual-trazabilidad',
+					cabeza: ['Guía', 'Historia', 'Casos de uso'],
+					leyenda: 'Trazabilidad: cada paso del manual ejecuta casos de uso del capítulo 4.',
+					rows: [
+						['MU-01, MU-02', 'HU-01', 'CU-01 a CU-04'],
+						['MU-03, MU-14', 'HU-03', 'CU-11 a CU-13'],
+						['MU-04, MU-15', 'HU-02', 'CU-07 a CU-10'],
+						['MU-05, MU-13', 'HU-04, HU-05, HU-06', 'CU-14 a CU-23'],
+						['MU-06', 'HU-08', 'CU-29 a CU-31'],
+						['MU-07, MU-17, MU-18', 'HU-09', 'CU-32 a CU-35'],
+						['MU-08, MU-12, MU-16', 'HU-07', 'CU-24 a CU-28'],
+						['MU-09', 'HU-12', 'CU-41 a CU-44'],
+						['MU-10, MU-20', 'HU-10, HU-11', 'CU-36 a CU-40'],
+						['MU-11', 'Transversal', '—'],
+						['MU-19', 'HU-01, HU-12', 'CU-05, CU-06, CU-43']
+					]
+				},
 				{ tipo: 'subtitulo', texto: 'MU-01 Crear cuenta' },
 				{
 					tipo: 'captura',
