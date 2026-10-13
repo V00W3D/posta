@@ -52,7 +52,7 @@ MAIN OPERATION: Clasifica el status y muestra el posta o el error propio
 	<title>{category === 'no-disponible' ? '404' : status} — Posta</title>
 </svelte:head>
 
-<main class="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center">
+<div class="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center">
 	<IlustracionVacio name="postas" />
 	{#if category === 'no-disponible' && sinRuta}
 		<h1
@@ -93,4 +93,4 @@ MAIN OPERATION: Clasifica el status y muestra el posta o el error propio
 			<p class="mt-4 text-micro text-ink-600 tabular-nums">Código: {requestId}</p>
 		{/if}
 	{/if}
-</main>
+</div>

@@ -36,7 +36,7 @@
 
 <svelte:head><title>Mis sesiones — Posta</title></svelte:head>
 
-<main class="mx-auto w-full max-w-xl px-3 py-4">
+<div class="mx-auto w-full max-w-xl px-3 py-4">
 	<h1 class="font-display text-xl font-bold text-ink-900">Sesiones abiertas</h1>
 	<p class="mt-1 text-body text-ink-600">
 		Los dispositivos donde tu cuenta está abierta. Si no reconocés alguno, cerralo.
@@ -89,4 +89,4 @@
 			{/each}
 		</ul>
 	</EstadoVista>
-</main>
+</div>

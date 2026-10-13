@@ -162,7 +162,7 @@
 	>
 		{#if detail.group()}
 			{@const g = detail.group()!}
-			<main class="mx-auto w-full max-w-5xl px-3 py-4">
+			<div class="mx-auto w-full max-w-5xl px-3 py-4">
 				<!-- AI / AD: Volver + acción principal + [icono: Ellipsis] -->
 				<div class="flex min-h-[44px] flex-wrap items-center justify-between gap-2">
 					<button
@@ -597,7 +597,7 @@
 						titulo="Reportar grupo"
 					/>
 				{/if}
-			</main>
+			</div>
 		{/if}
 	</EstadoVista>
 	{/if}

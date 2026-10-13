@@ -33,7 +33,7 @@ export const DESTINOS: readonly Destino[] = [
 	{ key: 'guardados', ruta: '/guardados', icono: 'Bookmark', label: 'Guardados', visiblePara: 'usuario', prefijos: ['/guardados'] },
 	{ key: 'mensajes', ruta: '/mensajes', icono: 'MessagesSquare', label: 'Mensajes', visiblePara: 'usuario', prefijos: ['/mensajes'] },
 	{ key: 'grupos', ruta: '/grupos', icono: 'Users', label: 'Grupos', visiblePara: 'usuario', prefijos: ['/grupos', '/grupo'] },
-	{ key: 'ajustes', ruta: '/ajustes', icono: 'Settings', label: 'Ajustes', visiblePara: 'usuario', prefijos: ['/ajustes', '/user'] },
+	{ key: 'ajustes', ruta: '/ajustes', icono: 'Settings', label: 'Ajustes', visiblePara: 'usuario', prefijos: ['/ajustes'] },
 	{ key: 'admin', ruta: '/admin', icono: 'ShieldCheck', label: 'Admin', visiblePara: 'admin', prefijos: ['/admin'] }
 ];
 
@@ -58,7 +58,7 @@ export const destinosVisibles = (ctx: ContextoSesion): Destino[] => {
 
 /**
  * Clave del destino activo para una ruta: coincide por prefijo
- * (`/postas/…` marca Feed; `/user/yo` marca Ajustes). `null` si ninguno.
+ * (`/postas/…` marca Feed; `/user/…` no marca nada: no hay destino Perfil). `null` si ninguno.
  */
 export const destinoActivo = (ruta: string): Destino['key'] | null => {
 	const limpio = ruta.split('?')[0].split('#')[0];

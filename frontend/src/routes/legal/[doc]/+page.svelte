@@ -38,7 +38,7 @@
 		destino={destinoSeguro(page.url.searchParams.get('redirect'))}
 	/>
 {:else}
-	<main class="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center">
+	<div class="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center">
 		<IlustracionVacio name="postas" />
 		<h1 class="font-display text-display-lg mt-4 font-bold text-ink-900">{doc.title}</h1>
 		<p class="mt-3 text-body text-ink-600">El documento se abre en PDF. Si no se abrió solo, tocalo acá:</p>
@@ -48,5 +48,5 @@
 		>
 			Abrir {doc.article} {doc.title} (PDF)
 		</a>
-	</main>
+	</div>
 {/if}

@@ -24,7 +24,7 @@ MAIN OPERATION: Renderiza el aviso fijo sin red ni estado remoto
 	<title>Mantenimiento — Posta</title>
 </svelte:head>
 
-<main class="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center">
+<div class="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center">
 	<IlustracionVacio name="postas" />
 	<h1
 		bind:this={titular}
@@ -34,4 +34,4 @@ MAIN OPERATION: Renderiza el aviso fijo sin red ni estado remoto
 		{TEXT_MAINTENANCE.titular}
 	</h1>
 	<p class="mt-3 text-body text-ink-600">{TEXT_MAINTENANCE.texto}</p>
-</main>
+</div>

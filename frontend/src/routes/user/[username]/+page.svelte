@@ -192,7 +192,7 @@
 		onreintentar={() => cargarPerfil()}
 	>
 		{#if perfil}
-			<main class="mx-auto w-full max-w-5xl px-3 py-4">
+			<div class="mx-auto w-full max-w-5xl px-3 py-4">
 				<!-- AI / AD: Volver + menú [icono: Ellipsis] -->
 				<div class="flex items-center justify-between">
 					<button
@@ -248,7 +248,7 @@
 										{#if bio.recortada}
 											<button
 												type="button"
-												class="cursor-pointer text-caption font-bold underline hover:text-brand"
+												class="inline-flex min-h-[24px] cursor-pointer items-center text-caption font-bold underline hover:text-brand"
 												onclick={() => (bioAbierta = !bioAbierta)}
 											>
 												{bioAbierta ? 'Ver menos' : 'Ver más'}
@@ -325,11 +325,6 @@
 											{/each}
 										</div>
 									</EstadoVista>
-									{#if !loadingPosts && posts.length === 0 && esPropio}
-										<div class="mt-3 text-center">
-											<Button variant="brand" onclick={() => goto('/feed')}>Publicá tu primera posta</Button>
-										</div>
-									{/if}
 									<!-- BC: paginación -->
 									{#if !loadingPosts && posts.length > 0}
 										<div class="mt-4 text-center">
@@ -399,7 +394,7 @@
 					onbloquear={() => worldApi.bloquearA(perfil!.username).then(() => {})}
 					onsilenciar={() => worldApi.silenciarA(perfil!.username).then(() => {})}
 				/>
-			</main>
+			</div>
 		{/if}
 	</EstadoVista>
 	{/if}

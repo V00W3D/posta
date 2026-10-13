@@ -198,7 +198,7 @@
 
 <svelte:head><title>Avisos — Posta</title></svelte:head>
 
-<main class="mx-auto max-w-2xl px-4 py-6">
+<div class="mx-auto max-w-2xl px-4 py-6">
 	<!-- AI · AC · AD -->
 	<div class="masthead-rule flex flex-wrap items-center gap-3">
 		<h1 class="text-display font-bold">Avisos</h1>
@@ -292,4 +292,4 @@
 			<p class="mt-6 text-center text-caption text-ink-600">No hay más avisos.</p>
 		{/if}
 	</EstadoVista>
-</main>
+</div>
