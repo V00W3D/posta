@@ -7,6 +7,7 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { onDestroy } from 'svelte';
 	import SearchField from '$lib/design-system/primitives/SearchField.svelte';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import { worldApi } from '$lib/features/world';
@@ -132,6 +133,10 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 		}
 		onkeydown?.(e);
 	};
+
+	onDestroy(() => {
+		if (timer) clearTimeout(timer);
+	});
 
 	$effect(() => {
 		window.addEventListener('click', onWindowClick);

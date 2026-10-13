@@ -296,8 +296,17 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 				/>
 			</div>
 		{:else if !isCanvas}
-			<div class="px-4 py-2 sm:hidden">
+			<div class="flex flex-col gap-1 px-4 py-2 sm:hidden">
 				<p class="truncate text-center font-display text-lg font-bold">{titulo}</p>
+				<label for="buscador-movil" class="sr-only">Buscar en Posta</label>
+				<SearchLive
+					id="buscador-movil"
+					bind:value={busqueda}
+					oninput={alEscribir}
+					onkeydown={alEnter}
+					dropdown={true}
+					placeholder="Buscar: publicaciones, personas, grupos…"
+				/>
 			</div>
 		{/if}
 		{#if navigating.to}
