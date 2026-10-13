@@ -197,6 +197,8 @@ import { shortTitle } from '$lib/contracts/doc';
 				{#if d.accion === 'fijar_encuentro' && encuentroAbierto}
 					<button
 						class="text-caption underline opacity-70"
+						aria-expanded={encuentroAbierto}
+						aria-controls={`form-encuentro-${post.id}`}
 						onclick={() => (encuentroAbierto = !encuentroAbierto)}
 					>
 						{encuentroAbierto ? 'Ocultar encuentro' : 'Fijar encuentro'}

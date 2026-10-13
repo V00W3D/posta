@@ -244,12 +244,14 @@
 								{/snippet}
 								{#snippet resumen()}
 									{#if bioVisible}
-										<p class="mt-1 max-w-[60ch] text-body break-words whitespace-pre-line text-ink-800">{bioVisible}</p>
+										<p id="bio-texto" class="mt-1 max-w-[60ch] text-body break-words whitespace-pre-line text-ink-800">{bioVisible}</p>
 										{#if bio.recortada}
 											<button
 												type="button"
 												class="inline-flex min-h-[24px] cursor-pointer items-center text-caption font-bold underline hover:text-brand"
 												onclick={() => (bioAbierta = !bioAbierta)}
+														aria-expanded={bioAbierta}
+														aria-controls="bio-texto"
 											>
 												{bioAbierta ? 'Ver menos' : 'Ver más'}
 											</button>
