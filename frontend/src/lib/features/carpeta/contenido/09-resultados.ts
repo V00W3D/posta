@@ -140,7 +140,7 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'Agente IA: pendiente; hay notas de voz (audio sin transcripción) pero ningún endpoint de voz para el agente; sin endpoints ni tablas de borradores.',
+						'Agente IA: gestión por IA local (Laya) implementada —etiquetado, juicios, veredictos, memoria y reputación—; pendiente el agente de voz (notas de voz sin transcripción, sin endpoints de voz ni de borradores).',
 						'Laya depende de un servicio de modelo local: su calidad y su disponibilidad condicionan los veredictos, las alertas y la reputación, y los juicios son clasificaciones, no pruebas.',
 						'Frontend sin suite de tests: hoy se verifica con tipos, lint, build y capturas leídas a mano.',
 						'Empaquetado instalable y publicación de la aplicación: hoy se ejecuta solo en un entorno de desarrollo.',

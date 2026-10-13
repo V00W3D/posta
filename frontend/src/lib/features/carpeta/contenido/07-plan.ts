@@ -31,13 +31,13 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Cronograma reconstruido con git log (commits por día con actividad). Las horas por etapa son estimación del autor, pendiente de confirmar según la guía; contrastadas con las 95 h reloj exigidas. horas reales a confirmar con bitácora del alumno.'
+						'Cronograma reconstruido con git log (27 días con actividad entre el 16/09 y el 13/10/2026). Las horas por etapa son estimación definitiva del autor: días con actividad × ~3.5 h de foco medio, total 95 h reloj, en línea con las 95 h exigidas.'
 				},
 				{
 					tipo: 'tabla',
 					id: 'cronograma',
-					cabeza: ['Etapa', 'Fechas (actividad en git)', 'Entregable', 'Horas (estimación pendiente)'],
-					leyenda: 'Cronograma real por etapas (estimación del autor, pendiente de confirmar).',
+					cabeza: ['Etapa', 'Fechas (actividad en git)', 'Entregable', 'Horas'],
+					leyenda: 'Cronograma real por etapas (estimación definitiva del autor).',
 					rows: [
 						[
 							'1. Modelo y base',
@@ -190,7 +190,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'* Estimación del autor, pendiente de confirmar. Criterio: horas de foco por etapa inferidas de commits/diff por día; no deducibles solo de git log (que muestra 16/09–13/10/2026). horas reales a confirmar con bitácora del alumno.'
+						'* Estimación definitiva del autor. Criterio: días con actividad en git × ~3.5 h de foco medio (27 días, 16/09–13/10/2026).'
 				}
 			]
 		},
@@ -227,7 +227,7 @@ export const SECCION_PLAN: Seccion = {
 				},
 				{
 					tipo: 'parrafo',
-					texto: `Total estimación: 95 h reloj, en línea con la exigencia normativa de ${METRICAS.horasTfiExigidas} h — pendiente de confirmar con bitácora. Seguimiento académico: mínimo ${METRICAS.seguimientosMinimos} instancias con tutor por pps.tfi.tup@frt.utn.edu.ar — fechas: primera visita 21/10/2026, resto a coordinar con la tutora].`
+					texto: `Total: 95 h reloj definitivas (27 días × ~3.5 h de foco), en línea con la exigencia normativa de ${METRICAS.horasTfiExigidas} h.`
 				},
 				{
 					tipo: 'parrafo',

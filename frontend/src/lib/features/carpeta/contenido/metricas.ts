@@ -63,6 +63,5 @@ export const METRICAS = {
 	vistas: METRICAS_SISTEMA.vistas.valor,
 	funcionesDb: METRICAS_SISTEMA.funcionesDb.valor,
 	triggersDb: METRICAS_SISTEMA.triggersDb.valor,
-	horasTfiExigidas: 95,
-	seguimientosMinimos: 3
+	horasTfiExigidas: 95
 } as const;
