@@ -1,7 +1,6 @@
 // TYPE: Declarative/Data
 // ROLE: Portada de la carpeta — datos institucionales.
 // RESPONSIBILITY: Proyecto, autor, carrera, institución, tutor y fecha.
-//                  Tutor y fecha quedan [COMPLETAR] hasta tener el dato.
 // DEFINES: PORTADA.
 
 import type { Portada } from './tipos';

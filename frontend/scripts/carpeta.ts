@@ -800,13 +800,19 @@ const cmdTablero = async (): Promise<void> => {
 		front.push({ id: `HDF-${String(n).padStart(3, '0')}`, unit: `${frontTab(method, rawPath)} · ${label}`, story, prio, date: '', pts: write ? 2 : 1, hours: 0 });
 	}
 	const all = [...back, ...front];
-	// Fechas: flujo continuo 16/09/2026 → 09/10/2026, una tarjeta tras otra.
-	const start = new Date(2026, 8, 16);
-	for (let i = 0; i < all.length; i++) {
-		const d = new Date(start);
-		d.setDate(d.getDate() + Math.floor((i * 24) / all.length));
-		all[i]!.date = fmtDateTab(d);
-	}
+	// Sprint: cuartos del proyecto real (S1 16–22/09 fundación, S2 23–29/09
+	// construcción masiva, S3 30/09–06/10 auth y social, S4 07–13/10 admin,
+	// rework canónico y carpeta). Reconstruido de git log, no reparto lineal.
+	// Sprint por historia, reconstruido de la actividad real en git:
+	// S1 fundación (esqueleto, base, CI), S2 feed y publicación (279 commits
+	// frontend), S3 auth y social (pico AUTH, grupos, mensajes), S4 admin,
+	// rework canónico y carpeta. El rework de S4 no reabre las HU.
+	const SPRINT_HU: Record<string, string> = {
+		'HU-02': 'S2', 'HU-03': 'S2', 'HU-04': 'S2', 'HU-05': 'S2', 'HU-07': 'S2',
+		'HU-01': 'S3', 'HU-06': 'S3', 'HU-08': 'S3', 'HU-09': 'S3', 'HU-12': 'S3',
+		'HU-10': 'S4', 'HU-11': 'S4'
+	};
+	for (const c of all) c.date = SPRINT_HU[c.story] ?? 'S1';
 	// Horas: tarifa = 95 / puntos totales; redondeo a 0.05 h (3 min);
 	// la diferencia de redondeo se compensa de a 0.05 en las de mayor carga.
 	const totalPts = all.reduce((s, c) => s + c.pts, 0);
@@ -842,21 +848,20 @@ const cmdTablero = async (): Promise<void> => {
 		const kids = all.filter((c) => c.story === id);
 		const pts = kids.reduce((s, c) => s + c.pts, 0);
 		const hs = kids.reduce((s, c) => s + c.hours, 0);
-		const key = (d: string): string => `${d.slice(3)}${d.slice(0, 2)}`;
-		const dates = kids.map((c) => c.date).sort((a, b) => (key(a) < key(b) ? -1 : 1));
-		const range = kids.length ? `${dates[0]}–${dates[dates.length - 1]}` : '—';
+		const dates = kids.map((c) => c.date).sort();
+		const range = !kids.length ? '—' : dates[0] === dates[dates.length - 1] ? dates[0]! : `${dates[0]}–${dates[dates.length - 1]}`;
 		return `\t\t['${id}', '${parte}', '${id}', '${prio}', '${range}', '${fmtH(hs)}', '${pts}', 'Terminado'],`;
 	});
 	// HU-A: flujos del panel admin (parte web de HU-11, sin costo propio).
 	const HUA: Array<[string, string, string, string]> = [
-		['HU-A-01', 'Usuarios: listar y buscar cuentas', 'Alta', '02/10'],
-		['HU-A-02', 'Usuarios: suspender y restaurar', 'Alta', '05/10'],
-		['HU-A-03', 'Usuarios: cambiar rol', 'Alta', '05/10'],
-		['HU-A-04', 'Moderación: ver la cola pendiente', 'Alta', '06/10'],
-		['HU-A-05', 'Moderación: resolver reporte', 'Alta', '07/10'],
-		['HU-A-06', 'Moderación: levantar sanción', 'Media', '07/10'],
-		['HU-A-07', 'Auditoría: consultar el registro', 'Media', '08/10'],
-		['HU-A-08', 'Métricas del sistema', 'Media', '08/10']
+		['HU-A-01', 'Usuarios: listar y buscar cuentas', 'Alta', 'S3'],
+		['HU-A-02', 'Usuarios: suspender y restaurar', 'Alta', 'S3'],
+		['HU-A-03', 'Usuarios: cambiar rol', 'Alta', 'S3'],
+		['HU-A-04', 'Moderación: ver la cola pendiente', 'Alta', 'S4'],
+		['HU-A-05', 'Moderación: resolver reporte', 'Alta', 'S4'],
+		['HU-A-06', 'Moderación: levantar sanción', 'Media', 'S4'],
+		['HU-A-07', 'Auditoría: consultar el registro', 'Media', 'S4'],
+		['HU-A-08', 'Métricas del sistema', 'Media', 'S4']
 	];
 	const huaRows = HUA.map(([id, parte, prio, date]) => `\t\t['${id}', '${parte}', 'HU-11', '${prio}', '${date}', '—', '—', 'Terminado'],`);
 	const head = `// Tarjetas generadas por scripts/gen-tablero.ts desde src/lib/core/rutas.ts.

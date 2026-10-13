@@ -208,7 +208,7 @@ export const SECCION_TABLERO: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'258 tarjetas HD (129 HDB de backend + 129 HDF de frontend, una pareja por cada entrada del cliente generado en src/lib/core/rutas.ts), verificadas contra el Anexo B. Fechas de flujo continuo entre el 16/09 y el 09/10/2026. Puntos: 430 en total; tarifa 0.2209 h por punto; total exacto 95.0 h (ver fórmula en 8.1). Todas terminadas.'
+						'258 tarjetas HD (129 HDB de backend + 129 HDF de frontend, una pareja por cada entrada del cliente generado en src/lib/core/rutas.ts), verificadas contra el Anexo B. Cada tarjeta lleva el sprint donde se cerró su HU (S1 fundación 16–22/09, S2 23–29/09, S3 30/09–06/10, S4 07–13/10; reconstruido de git log). Puntos: 430 en total; tarifa 0.2209 h por punto; total exacto 95.0 h (ver fórmula en 8.1). Todas terminadas.'
 				},
 				{
 					tipo: 'registro',

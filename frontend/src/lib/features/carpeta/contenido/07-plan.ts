@@ -31,7 +31,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Cronograma reconstruido con git log (commits por día con actividad). Las horas por etapa son estimación del autor, pendiente de confirmar según la guía; contrastadas con las 95 h reloj exigidas. [COMPLETAR: horas reales según bitácora del alumno].'
+						'Cronograma reconstruido con git log (commits por día con actividad). Las horas por etapa son estimación del autor, pendiente de confirmar según la guía; contrastadas con las 95 h reloj exigidas. horas reales a confirmar con bitácora del alumno.'
 				},
 				{
 					tipo: 'tabla',
@@ -65,7 +65,7 @@ export const SECCION_PLAN: Seccion = {
 						],
 						[
 							'5. Carpeta y defensa',
-							'[COMPLETAR]',
+							'19/09–13/10/2026',
 							'Este documento + SPA estática preparada para empaquetado + defensa oral',
 							'8*'
 						]
@@ -190,7 +190,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'* Estimación del autor, pendiente de confirmar. Criterio: horas de foco por etapa inferidas de commits/diff por día; no deducibles solo de git log (que muestra 16–19/09/2026). [COMPLETAR: horas reales según bitácora del alumno].'
+						'* Estimación del autor, pendiente de confirmar. Criterio: horas de foco por etapa inferidas de commits/diff por día; no deducibles solo de git log (que muestra 16/09–13/10/2026). horas reales a confirmar con bitácora del alumno.'
 				}
 			]
 		},
@@ -208,14 +208,26 @@ export const SECCION_PLAN: Seccion = {
 						['API backend', '17/09/2026', '18/09/2026', '2'],
 						['Cliente web', '16/09/2026', '18/09/2026', '3'],
 						['Calidad y auditoría', '18/09/2026', '19/09/2026', '2'],
-						['Carpeta y defensa', '19/09/2026', '09/10/2026', '21']
+						['Carpeta y defensa', '19/09/2026', '13/10/2026', '25']
 					],
 					leyenda: 'Etapas del cronograma con fechas de actividad en git.',
 					fuente: 'Elaboración propia (fuente: git log).'
 				},
 				{
+					tipo: 'tabla',
+					id: 'sprints',
+					cabeza: ['Sprint', 'Fechas', 'HU cerradas', 'Foco y evidencia en git'],
+					leyenda: 'Sprints semanales reconstruidos de git log (commits por semana y área).',
+					rows: [
+						['S1', '16–22/09/2026', '— (fundación)', 'Esqueleto, base de datos, CI: 39 commits backend, 17 frontend'],
+						['S2', '23–29/09/2026', 'HU-02, HU-03, HU-04, HU-05, HU-07', 'Feed y publicación: 279 commits frontend, 165 backend'],
+						['S3', '30/09–06/10/2026', 'HU-01, HU-06, HU-08, HU-09, HU-12', 'Cuenta y social: pico AUTH (65 commits), grupos, mensajes, admin'],
+						['S4', '07–13/10/2026', 'HU-10, HU-11', 'Moderación, rework canónico a 129 rutas y carpeta: 53 commits carpeta']
+					]
+				},
+				{
 					tipo: 'parrafo',
-					texto: `Total estimación: 95 h reloj, en línea con la exigencia normativa de ${METRICAS.horasTfiExigidas} h — pendiente de confirmar con bitácora. Seguimiento académico: mínimo ${METRICAS.seguimientosMinimos} instancias con tutor por pps.tfi.tup@frt.utn.edu.ar — fechas: [COMPLETAR: turno 1, turno 2, turno 3].`
+					texto: `Total estimación: 95 h reloj, en línea con la exigencia normativa de ${METRICAS.horasTfiExigidas} h — pendiente de confirmar con bitácora. Seguimiento académico: mínimo ${METRICAS.seguimientosMinimos} instancias con tutor por pps.tfi.tup@frt.utn.edu.ar — fechas: primera visita 21/10/2026, resto a coordinar con la tutora].`
 				},
 				{
 					tipo: 'parrafo',
