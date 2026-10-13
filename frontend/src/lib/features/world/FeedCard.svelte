@@ -260,9 +260,11 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 
 	// Propósito: quién vio lo ve SOLO el autor; se pide una sola vez por
 	// tarjeta y solo si soy el autor. Si falla, queda null y no se dibuja nada.
+	// El rol no abre este endpoint: el backend contesta 403 "Sin permiso" al
+	// admin que no es autor, así que no se pide salvo autoría real.
 	$effect(() => {
 		const id = post.id;
-		const soy = session.esAutor(post.author_id) || session.getRole() === 'admin';
+		const soy = session.esAutor(post.author_id);
 		if (!soy || !session.isAuthenticated() || viewers) return;
 		void seenApi
 			.viewers(id)

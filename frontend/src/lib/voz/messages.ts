@@ -44,6 +44,8 @@ export const ERROR_LOGIN_SUSPENDED = 'Tu cuenta está suspendida.';
 export const ERROR_LOGIN_UNVERIFIED = 'Falta verificar tu email.';
 /** Credenciales. */
 export const ERROR_LOGIN_CREDENCIALES = 'Usuario o contraseña incorrectos.';
+/** La sesión se abrió pero no se pudo leer la identidad: no son credenciales. */
+export const ERROR_LOGIN_IDENTIDAD_FALLA = 'Ingresaste, pero no pudimos cargar tu cuenta. Recargá la página e intentá de nuevo.';
 /** Textos de verificación. */
 export const ERROR_VERIFY_VENCIDO = 'Ese código venció. Pedí uno nuevo.';
 /** Límite de intentos. */

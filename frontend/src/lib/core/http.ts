@@ -4,8 +4,10 @@
  *              unwrap de `{data}` y errores tipados. Toda feature habla con
  *              la API a través de este objeto; nada hace `fetch` directo.
  *
- *              La base sale de `VITE_API_URL` (`.env`) con fallback local,
- *              así `vite dev --host` funciona desde cualquier dispositivo
+ *              La base sale de `VITE_API_URL` (`.env`); vacía en dev se deriva
+ *              del host de la página (mismo sitio que la app) para que la
+ *              cookie de sesión no se pierda por ser de tercer sitio, así
+ *              `vite dev --host` funciona desde cualquier dispositivo
  *              de la red. La sesión viaja solo en la cookie `posta_sid`
  *              HttpOnly: siempre `credentials: 'include'` y jamás
  *              `Authorization: Bearer` ni token en memoria. Sin refresh ni
@@ -73,8 +75,22 @@ export const esApiError = (e: unknown): e is ApiError =>
 	e instanceof Error && (e as unknown as Record<string, unknown>)[MARCA_API] === true;
 
 /** Base configurable por entorno (`VITE_API_URL`, único prefijo que expone
- *  Vite por `import.meta.env`); fallback al backend local. */
-export const BASE_URL: string = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8081';
+ *  Vite por `import.meta.env`); sin valor explícito se arma con el host de la
+ *  página para que la app y el API queden en EL MISMO SITIO.
+ *  Por qué: la sesión viaja en la cookie `posta_sid` HttpOnly SameSite=Lax;
+ *  `localhost:1420` → `127.0.0.1:8081` es un pedido entre sitios distintos, el
+ *  navegador tira la cookie como de tercer sitio y `/me` responde 401 aunque
+ *  el login haya contestado 201 (el form de login lo mostraba como "usuario o
+ *  contraseña incorrectos"). Mismo host + distinto puerto sí es mismo sitio. */
+const PUERTO_API = '8081';
+/** Origen del API derivado de la página (vacío en SSR o fuera de http(s)). */
+const baseDelSitio = (): string => {
+	if (typeof location === 'undefined' || !/^https?:$/.test(location.protocol)) return '';
+	return `${location.protocol}//${location.hostname}:${PUERTO_API}`;
+};
+/** Valor explícito de entorno (build/prod): manda sobre el derivado. */
+const baseExplicita = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').trim();
+export const BASE_URL: string = baseExplicita || baseDelSitio() || 'http://127.0.0.1:8081';
 
 /** Opciones de request: init de fetch más query serializada y control del 401. */
 export type RequestOptions = RequestInit & {

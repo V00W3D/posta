@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida, ERROR_LOGIN_CREDENCIALES, ERROR_LOGIN_IDENTIDAD, ERROR_LOGIN_LIMITE, ERROR_LOGIN_UNVERIFIED, ERROR_LOGIN_SUSPENDED, ERROR_LOGIN_TERMS } from '$lib/voz/messages';
+	import { caida, ERROR_LOGIN_CREDENCIALES, ERROR_LOGIN_IDENTIDAD_FALLA, ERROR_LOGIN_IDENTIDAD, ERROR_LOGIN_LIMITE, ERROR_LOGIN_UNVERIFIED, ERROR_LOGIN_SUSPENDED, ERROR_LOGIN_TERMS } from '$lib/voz/messages';
 	/**
 	 * @component LoginPage
 	 * @description Ingreso por zonas (UI-03): AI logo, AD crear cuenta, CC tarjeta
@@ -33,9 +33,10 @@
 	let error = $state('');
 	let loading = $state(false);
 
-	/** Estado visible del formulario: idle, credenciales (401), límite (429 con
+	/** Estado visible del formulario: idle, credenciales (401), identidad (el
+	    login abrió sesión pero /me falló: NO son credenciales), límite (429 con
 	    cuenta regresiva), suspendida (403) o sin verificar (defensivo). */
-	type EstadoLogin = 'idle' | 'credenciales' | 'limite' | 'suspendida' | 'sin_verificar';
+	type EstadoLogin = 'idle' | 'credenciales' | 'identidad' | 'limite' | 'suspendida' | 'sin_verificar';
 	let status = $state<EstadoLogin>('idle');
 	let segundosRestantes = $state(0);
 	let suspendidaHasta = $state<string | null>(null);
@@ -99,6 +100,19 @@
 		await goto(destinoSeguro(redirect));
 	}
 
+	/**
+	 * El login ya contestó 201 y abrió la sesión, pero `GET /me` falló: eso no
+	 * es "usuario o contraseña incorrectos" (el catch genérico lo pintaba así y
+	 * vaciaba la clave sin motivo). Se avisa aparte y sin tocar la contraseña:
+	 * la cookie ya está puesta, recargar la página revalida la sesión.
+	 */
+	const falloIdentidad = (e: unknown): void => {
+		status = 'identidad';
+		error = esApiError(e) && e.status === 0 ? caida('cargar tu cuenta, revisá la conexión.') : ERROR_LOGIN_IDENTIDAD_FALLA;
+		toast.show('error', error);
+		auth.agitar();
+	};
+
 	/** 2FA-01: completa el login con desafío enviando el código TOTP. */
 	const confirmCode = async (event: SubmitEvent) => {
 		event.preventDefault();
@@ -112,7 +126,12 @@
 		try {
 			const r = await twoFactorApi.challenge(desafio, code.trim(), recordar);
 			desafio = null;
-			await afterSession(r);
+			try {
+				await afterSession(r);
+			} catch (e) {
+				// La sesión ya está abierta: un fallo de /me no son credenciales.
+				falloIdentidad(e);
+			}
 		} catch (e) {
 			if (esApiError(e) && e.status === 429) {
 				status = 'limite';
@@ -150,7 +169,12 @@
 				code = '';
 				return;
 			}
-			await afterSession(r);
+			try {
+				await afterSession(r);
+			} catch (e) {
+				// La sesión ya está abierta: un fallo de /me no son credenciales.
+				falloIdentidad(e);
+			}
 		} catch (e) {
 			if (esApiError(e) && e.status === 429) {
 				status = 'limite';
@@ -273,7 +297,7 @@
 
 				<Checkbox inline bind:checked={recordar} label="Recordarme en este dispositivo" />
 
-				{#if status === 'credenciales' && error}
+				{#if (status === 'credenciales' || status === 'identidad') && error}
 					<p role="alert" class="border border-danger bg-danger-soft px-3 py-2 text-caption text-danger">
 						{error}
 					</p>
