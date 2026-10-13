@@ -250,6 +250,7 @@
 							<div class="sticky top-0 z-flotante -mx-3 mt-4 border-y border-ink-200 bg-paper px-3">
 								<div class="mx-auto max-w-reading">
 									<Tabs
+										prefijo="grupo"
 										tabs={[{ id: 'postas', etiqueta: 'Publicaciones' }, { id: 'miembros', etiqueta: 'Miembros' }, { id: 'acerca', etiqueta: 'Acerca de' }]}
 										activa={pestana}
 										oncambio={(id) => (pestana = id as Pestana)}
@@ -435,6 +436,7 @@
 							{/if}
 						</div>
 						<Tabs
+							prefijo="grupo-admin"
 							tabs={[{ id: 'datos', etiqueta: 'Datos' }, { id: 'miembros', etiqueta: 'Miembros' }, { id: 'solicitudes', etiqueta: 'Solicitudes' }, { id: 'invitaciones', etiqueta: 'Invitaciones' }]}
 							activa={adminTab}
 							oncambio={(id) => (adminTab = id as typeof adminTab)}

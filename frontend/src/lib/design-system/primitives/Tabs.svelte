@@ -26,10 +26,11 @@ MAIN OPERATION: Renderiza tabs; la activa lleva subrayado 3px brand
 		tabs: Tab[];
 		activa: string;
 		oncambio?: (id: string) => void;
+		prefijo?: string;
 		children?: Snippet<[string]>;
 	};
 
-	let { tabs, activa = $bindable(''), oncambio, children }: Props = $props();
+	let { tabs, activa = $bindable(''), oncambio, prefijo = 'tabs', children }: Props = $props();
 
 	const elegir = (id: string) => {
 		activa = id;
@@ -61,8 +62,10 @@ MAIN OPERATION: Renderiza tabs; la activa lleva subrayado 3px brand
 		<button
 			type="button"
 			role="tab"
+			id={`${prefijo}-tab-${t.id}`}
 			data-tab={t.id}
 			aria-selected={t.id === activa}
+			aria-controls={`${prefijo}-panel`}
 			tabindex={t.id === activa ? 0 : -1}
 			class="cursor-pointer px-3 py-2 font-display text-display-sm whitespace-nowrap {t.id === activa
 				? 'font-semibold text-ink-900'
@@ -71,7 +74,6 @@ MAIN OPERATION: Renderiza tabs; la activa lleva subrayado 3px brand
 				? 'box-shadow: inset 0 -3px 0 var(--color-ink-900);'
 				: 'box-shadow: inset 0 -3px 0 transparent;'}
 			aria-label={t.icon ? t.etiqueta : undefined}
-			title={t.icon ? t.etiqueta : undefined}
 			onclick={() => elegir(t.id)}
 		>
 			{#if t.icon}<Icon name={t.icon} tamano={20} decorativo />{:else}{t.etiqueta}{/if}
@@ -80,7 +82,7 @@ MAIN OPERATION: Renderiza tabs; la activa lleva subrayado 3px brand
 </div>
 
 {#if children}
-	<div role="tabpanel">
+	<div role="tabpanel" id={`${prefijo}-panel`} aria-labelledby={`${prefijo}-tab-${activa}`} tabindex="0">
 		{@render children(activa)}
 	</div>
 {/if}
