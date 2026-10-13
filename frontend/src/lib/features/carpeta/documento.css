@@ -937,6 +937,10 @@
 	font-weight: 700;
 	font-size: 11.5pt;
 }
+.doc-carpeta .doc-tarjeta-casos {
+	font-size: 9.5pt;
+	margin: 0 0 2pt;
+}
 .doc-carpeta .doc-tarjeta-pie {
 	font-size: 9.5pt;
 	color: var(--doc-tinta-2);

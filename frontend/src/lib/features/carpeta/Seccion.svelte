@@ -130,6 +130,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 					{#each grupo.tarjetas as t, ti (ti)}
 						<article class="doc-tarjeta" data-prioridad={t.prioridad}>
 							<p class="doc-tarjeta-cabeza"><span class="doc-tarjeta-id">{t.id}</span><span class="doc-tarjeta-titulo" lang="es">{t.titulo}</span></p>
+							{#if t.casos}<p class="doc-tarjeta-casos" lang="es">{t.casos.join(' · ')}</p>{/if}
 							<p class="doc-tarjeta-pie">{t.historia} · {t.linea} · {t.estado}</p>
 						</article>
 					{/each}

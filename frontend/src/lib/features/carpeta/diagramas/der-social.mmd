@@ -1,0 +1,39 @@
+erDiagram
+    users ||--o{ vinculos : "sigue/bloquea"
+    users ||--o{ conversaciones : "conversa"
+    conversaciones ||--o{ conversacion_lecturas : "lee"
+    conversaciones ||--o{ conversacion_estado : "estado"
+    users ||--o{ notificaciones : "recibe"
+    users ||--o{ push_suscripciones : "suscribe"
+    users ||--o{ usuario_reputacion : "reputa"
+    users ||--o{ grupo_miembros : "integra"
+    grupos ||--o{ grupo_miembros : "agrupa"
+    reportes ||--o{ post_juicios : "juzga"
+    reportes ||--o{ chat_juicios : "juzga"
+    post_juicios ||--o{ post_veredictos : "resuelve"
+    post_veredictos ||--o{ auditoria : "registra"
+
+    vinculos {
+        uuid id PK
+        uuid origen_id FK
+        uuid destino_id FK
+        string tipo
+    }
+    conversaciones {
+        uuid id PK
+        string estado
+    }
+    grupos {
+        uuid id PK
+        string slug UK
+    }
+    reportes {
+        uuid id PK
+        string objeto_tipo
+        string estado
+    }
+    jobs {
+        uuid id PK
+        string tipo
+        string estado
+    }

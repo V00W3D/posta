@@ -4,17 +4,31 @@
 
 import type { GrupoRegistro, Seccion, Tarjeta } from './tipos';
 import { HD_ROWS, HU_ROWS, HUA_ROWS } from './tablero-cards';
+import { CU_ROWS } from './casos-uso';
+
+// Propósito: los CU de una historia (regla 1 HU = 1 tarjeta = N CU).
+/** Símbolo exportado `cusOf`. */
+const cusOf = (hu: string): string[] => CU_ROWS.filter((r) => r[1] === hu).map((r) => r[0]);
+
+// Propósito: el CU de cada flujo admin (todos cuelgan de HU-11).
+/** Símbolo exportado `cusOfHua`. */
+const cusOfHua = (id: string): string[] => {
+	if (id === 'HU-A-04' || id === 'HU-A-05') return ['CU-38'];
+	if (id === 'HU-A-06') return ['CU-39'];
+	return ['CU-40'];
+};
 
 // Propósito: una fila de agregados (TJ/HU/HU-A) como tarjeta con su costo.
 // Seguridad: `prioridad` solo admite los dos valores del tablero.
 /** Símbolo exportado `toCard`. */
-const toCard = (row: string[], linea: string): Tarjeta => ({
+const toCard = (row: string[], linea: string, casos?: string[]): Tarjeta => ({
 	id: row[0],
 	titulo: row[1],
 	historia: row[2],
 	prioridad: row[3] === 'Alta' ? 'Alta' : 'Media',
 	linea,
-	estado: row[7]
+	estado: row[7],
+	...(casos ? { casos } : {})
 });
 
 // Propósito: una fila HD como línea de registro de a una por tarjeta.
@@ -73,8 +87,8 @@ export const SECCION_TABLERO: Seccion = {
 				cabeza: ['Tarjeta', 'Definición'],
 				leyenda: 'Tipos de tarjeta del backlog.',
 				rows: [
-					['HU', 'una por historia de usuario, con horas y puntos sumados de sus HD'],
-					['HU-A', 'flujo del panel admin, sin costo propio porque cuelga de HU-11'],
+					['HU', 'una por historia de usuario: la tarjeta lista sus N casos de uso y suma las horas y puntos de sus HD'],
+					['HU-A', 'flujo del panel admin con su CU, sin costo propio porque cuelga de HU-11'],
 					['HD', 'trabajo verificable, generada del registro real con bun scripts/carpeta.ts tablero; cada endpoint da dos HD, HDB (backend) y HDF (grupo de componentes del frontend que lo consume)']
 				]
 			},
@@ -148,16 +162,16 @@ export const SECCION_TABLERO: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Una tarjeta por cada parte del frontend, atada a su historia de usuario. Las horas y los puntos de cada HU son la suma de sus HD (ver 8.5).'
+						'Una tarjeta por cada historia de usuario, con sus N casos de uso adentro (regla 1 HU = 1 tarjeta = N CU; los CU viven en 4.3). Las horas y los puntos de cada HU son la suma de sus HD (ver 8.5).'
 				},
 				{
 					tipo: 'tarjetas',
 					id: 'tablero-hu',
-					leyenda: 'Tarjetas HU: 12 partes del frontend, todas terminadas.',
+					leyenda: 'Tarjetas HU: 12 historias con 46 casos de uso, todas terminadas.',
 					grupos: [
 						{
 							titulo: 'Terminado (12)',
-							tarjetas: HU_ROWS.map((r) => toCard(r, `${r[4]} · ${r[5]} h · ${r[6]} pts`))
+							tarjetas: HU_ROWS.map((r) => toCard(r, `${r[4]} · ${r[5]} h · ${r[6]} pts`, cusOf(r[0])))
 						}
 					]
 				}
@@ -171,7 +185,7 @@ export const SECCION_TABLERO: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Una tarjeta por cada flujo del panel /admin. Todas cuelgan de HU-11 y reutilizan sus endpoints, así que no llevan horas ni puntos propios: el costo ya está contado en HU-11 y en sus HD.'
+						'Una tarjeta por cada flujo del panel /admin, con su caso de uso. Todas cuelgan de HU-11 y reutilizan sus endpoints, así que no llevan horas ni puntos propios: el costo ya está contado en HU-11 y en sus HD.'
 				},
 				{
 					tipo: 'tarjetas',
@@ -180,7 +194,7 @@ export const SECCION_TABLERO: Seccion = {
 					grupos: [
 						{
 							titulo: 'Terminado (8)',
-							tarjetas: HUA_ROWS.map((r) => toCard(r, `${r[4]} · costo en HU-11`))
+							tarjetas: HUA_ROWS.map((r) => toCard(r, `${r[4]} · costo en HU-11`, cusOfHua(r[0])))
 						}
 					]
 				}

@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant A as Persona A
+    participant API as POST /conversaciones
+    participant B as Persona B
+    participant DB as PostgreSQL
+    A->>API: POST /conversaciones (cookie)
+    API->>DB: INSERT conversación pendiente
+    DB-->>API: id
+    API-->>A: 201 {conversación}
+    A->>API: POST /conversaciones/{id}/mensajes
+    API->>DB: INSERT mensaje + aviso a B
+    alt B acepta
+        B->>API: PATCH /conversaciones/{id}
+        API->>DB: UPDATE estado=aceptada
+        A->>API: POST mensaje con encuentro
+        API->>DB: INSERT mensaje + encuentro
+        API-->>A: 201 {mensaje}
+    else B rechaza
+        B->>API: PATCH /conversaciones/{id}
+        API->>DB: UPDATE estado=rechazada
+    end

@@ -14,7 +14,7 @@ export type IconBrand =
 /** Celda de tabla: texto o texto con ícono identificatorio. */
 export type Celda = string | { texto: string; icono?: IconBrand };
 
-/** Tarjeta del backlog: unidad de trabajo con historia, prioridad y costo. */
+/** Tarjeta del backlog: 1 HU = 1 tarjeta = N CU, con historia, prioridad y costo. */
 export type Tarjeta = {
 	id: string;
 	titulo: string;
@@ -22,6 +22,7 @@ export type Tarjeta = {
 	prioridad: 'Alta' | 'Media';
 	linea: string;
 	estado: string;
+	casos?: string[];
 };
 
 /** Grupo de tarjetas bajo una columna del tablero (Terminado, En curso). */

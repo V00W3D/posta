@@ -1,0 +1,11 @@
+flowchart TB
+    R([CU-36<br/>reporte]) --> Q([cola de<br/>moderación])
+    Q --> D{admin<br/>decide}
+    D -->|descarta| F([cierra])
+    D -->|veredicto| V([CU-38<br/>oculta/advierte])
+    V --> S{suspende?}
+    S -->|sí| U([CU-39<br/>suspende cuenta])
+    S -->|no| G([auditoría])
+    U --> G
+    F --> G
+    G --> M([CU-37<br/>mis reportes])

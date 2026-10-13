@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant P as Persona
+    participant API as POST /reportes/objetos
+    participant M as POST /admin/veredictos
+    participant DB as PostgreSQL
+    P->>API: POST /reportes/objetos (cookie)
+    API->>DB: INSERT reporte + cola
+    DB-->>API: id
+    API-->>P: 201 {reporte}
+    M->>DB: SELECT cola pendiente
+    alt descarta
+        M->>DB: UPDATE reporte=cerrado + auditoría
+    else veredicto
+        M->>DB: UPDATE reporte, oculta/advirtió/suspendió + auditoría
+        DB-->>M: 200 {veredicto}
+    end
+    P->>API: GET mis reportes
+    API-->>P: 200 [{reporte, estado}]

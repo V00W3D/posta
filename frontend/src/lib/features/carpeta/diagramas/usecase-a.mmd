@@ -1,19 +1,33 @@
 graph LR
     Persona{{Persona}}
     Admin{{Administrador}}
-    UC1[[CU-01<br/>Cuenta y sesión]]
-    UC2[[CU-02<br/>Publicar]]
-    UC6[[CU-06<br/>Resolver y baja]]
-    UC12[[CU-12<br/>Privacidad y datos]]
-    UC4[[CU-04<br/>Reaccionar<br/>y adherir]]
-    UC5[[CU-05<br/>Comentar]]
-    UC11[[CU-11<br/>Moderar]]
-    Persona --- UC1
-    Persona --- UC2
-    Persona --- UC6
-    Persona --- UC12
-    Persona --- UC4
-    Persona --- UC5
-    Admin --- UC1
-    Admin --- UC2
-    Admin --- UC11
+    subgraph HU01[HU-01 · Cuenta]
+        UC0106[[CU-01 a CU-06<br/>registro, verificación,<br/>login, 2FA, sesiones]]
+    end
+    subgraph HU02[HU-02 · Publicar]
+        UC0710[[CU-07 a CU-10<br/>posta, audiencia,<br/>excepto, mercado]]
+    end
+    subgraph HU06[HU-06 · Resolver]
+        UC2123[[CU-21 a CU-23<br/>resolver, editar,<br/>dar de baja]]
+    end
+    subgraph HU12[HU-12 · Privacidad]
+        UC4144[[CU-41 a CU-44<br/>ajustes, clave,<br/>exportar, baja]]
+    end
+    subgraph HU04[HU-04 · Reaccionar]
+        UC1417[[CU-14 a CU-17<br/>emoji, adherir,<br/>guardar, votar]]
+    end
+    subgraph HU05[HU-05 · Comentar]
+        UC1820[[CU-18 a CU-20<br/>hilos, reacciones,<br/>edición propia]]
+    end
+    subgraph HU11[HU-11 · Moderar]
+        UC3840[[CU-38 a CU-40<br/>veredicto, sanción,<br/>roles, auditoría]]
+    end
+    Persona --- UC0106
+    Persona --- UC0710
+    Persona --- UC2123
+    Persona --- UC4144
+    Persona --- UC1417
+    Persona --- UC1820
+    Admin --- UC0106
+    Admin --- UC0710
+    Admin --- UC3840

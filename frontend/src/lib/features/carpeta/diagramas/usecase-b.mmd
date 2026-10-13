@@ -2,16 +2,28 @@ graph LR
     Visitante{{Visitante}}
     Persona{{Persona}}
     Admin{{Administrador}}
-    UC3[[CU-03<br/>Feed y búsqueda]]
-    UC7[[CU-07<br/>Seguir y vínculos]]
-    UC8[[CU-08<br/>Mensajes]]
-    UC9[[CU-09<br/>Grupos]]
-    UC10[[CU-10<br/>Reportar]]
-    UC11[[CU-11<br/>Moderar]]
-    Visitante --- UC3
-    Persona --- UC3
-    Persona --- UC7
-    Persona --- UC8
-    Persona --- UC9
-    Persona --- UC10
-    Admin --- UC11
+    subgraph HU03[HU-03 · Feed]
+        UC1113[[CU-11 a CU-13<br/>feed, búsqueda,<br/>filtros]]
+    end
+    subgraph HU07[HU-07 · Red]
+        UC2428[[CU-24 a CU-28<br/>seguir, cercana,<br/>vínculo, bloqueo]]
+    end
+    subgraph HU08[HU-08 · Mensajes]
+        UC2931[[CU-29 a CU-31<br/>directo, solicitud,<br/>encuentro]]
+    end
+    subgraph HU09[HU-09 · Grupos]
+        UC3235[[CU-32 a CU-35<br/>crear, ingreso,<br/>roles, traspaso]]
+    end
+    subgraph HU10[HU-10 · Reportar]
+        UC3637[[CU-36 y CU-37<br/>reportar,<br/>mis reportes]]
+    end
+    subgraph HU11[HU-11 · Moderar]
+        UC3840[[CU-38 a CU-40<br/>veredicto, sanción,<br/>roles, auditoría]]
+    end
+    Visitante --- UC1113
+    Persona --- UC1113
+    Persona --- UC2428
+    Persona --- UC2931
+    Persona --- UC3235
+    Persona --- UC3637
+    Admin --- UC3840

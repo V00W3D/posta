@@ -19,6 +19,12 @@ import derContenido from '$lib/assets/carpeta/diagramas/der-contenido.svg?raw';
 import pipeline from '$lib/assets/carpeta/diagramas/pipeline.svg?raw';
 import canales from '$lib/assets/carpeta/diagramas/canales.svg?raw';
 import reacciones from '$lib/assets/carpeta/diagramas/reacciones.svg?raw';
+import flowAuth from '$lib/assets/carpeta/diagramas/flow-auth.svg?raw';
+import flowPublish from '$lib/assets/carpeta/diagramas/flow-publicar.svg?raw';
+import flowModerate from '$lib/assets/carpeta/diagramas/flow-moderar.svg?raw';
+import seqMessages from '$lib/assets/carpeta/diagramas/seq-mensajes.svg?raw';
+import seqModeration from '$lib/assets/carpeta/diagramas/seq-moderacion.svg?raw';
+import derSocial from '$lib/assets/carpeta/diagramas/der-social.svg?raw';
 
 /** Símbolo exportado `FIGURAS`. */
 export const FIGURAS: Record<string, string> = {
@@ -38,6 +44,12 @@ export const FIGURAS: Record<string, string> = {
 	pipeline,
 	canales,
 	reacciones,
+	flowAuth,
+	flowPublish,
+	flowModerate,
+	seqMessages,
+	seqModeration,
+	'der-social': derSocial,
 };
 
 /**

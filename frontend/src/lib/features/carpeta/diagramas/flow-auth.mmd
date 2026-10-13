@@ -1,0 +1,12 @@
+flowchart TB
+    R([CU-01<br/>registro]) --> V[verificada?]
+    V -->|no| C([CU-02<br/>código])
+    C --> V
+    V -->|sí| L([CU-03<br/>login])
+    L --> F[2FA?]
+    F -->|sí| T([CU-04<br/>TOTP])
+    F -->|no| S([CU-05<br/>sesión])
+    T --> S
+    S --> O([app])
+    O --> X([CU-06<br/>recupero])
+    X --> C

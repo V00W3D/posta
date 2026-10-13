@@ -72,7 +72,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Modelado del sistema: diagrama de contexto y de contenedores (C4 niveles 1 y 2), diagramas de secuencia de los flujos críticos (registro y login, publicación, resolución), ciclo de vida de la publicación, casos de uso y modelo entidad-relación normalizado hasta tercera forma normal.'
+						'Modelado del sistema: diagrama de contexto y de contenedores (C4 niveles 1 y 2), diagramas de flujo de los procesos críticos (cuenta, publicación, moderación), diagramas de secuencia (registro y login, publicación, resolución, mensajes, moderación), ciclo de vida de la publicación, casos de uso por historia (46 CU en 12 HU) y modelo entidad-relación en tres dominios normalizado hasta tercera forma normal.'
 				},
 				{
 					tipo: 'parrafo',

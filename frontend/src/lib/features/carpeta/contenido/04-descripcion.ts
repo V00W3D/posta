@@ -2,6 +2,14 @@
 // limitaciones, cumplimiento, diseño y modelo (resumen).
 
 import type { Seccion } from './tipos';
+import { CU_ROWS } from './casos-uso';
+
+// Propósito: rango de CU de una historia para la matriz (CU-01 a CU-06).
+/** Símbolo exportado `rangoCU`. */
+const rangoCU = (hu: string): string => {
+	const ids = CU_ROWS.filter((r) => r[1] === hu).map((r) => r[0]);
+	return ids.length > 1 ? `${ids[0]} a ${ids[ids.length - 1]}` : (ids[0] ?? hu);
+};
 
 /** Símbolo exportado `SECCION_DESCRIPCION`. */
 export const SECCION_DESCRIPCION: Seccion = {
@@ -129,40 +137,15 @@ export const SECCION_DESCRIPCION: Seccion = {
 								{
 					tipo: 'tabla',
 					id: 'casos-uso',
-					cabeza: ['Caso', 'Descripción'],
-					leyenda: 'Casos de uso del sistema.',
-					rows: [
-						['CU-01',
-						'Registrarse, verificar la cuenta e iniciar sesión (con segundo factor si está activo).'],
-						['CU-02',
-						'Publicar una posta en un canal, con la audiencia elegida.'],
-						['CU-03',
-						'Recorrer el feed, buscar y filtrar.'],
-						['CU-04',
-						'Reaccionar, adherir con el verbo del canal, guardar y votar en una encuesta.'],
-						['CU-05',
-						'Comentar en hilos y reaccionar a comentarios.'],
-						['CU-06',
-						'Resolver, editar o dar de baja una posta propia.'],
-						['CU-07',
-						'Seguir a una persona, marcarla como cercana, pedir un vínculo bilateral, bloquearla o silenciarla.'],
-						['CU-08',
-						'Escribir un mensaje directo, aceptar o rechazar una solicitud de conversación.'],
-						['CU-09',
-						'Crear un grupo, invitar, solicitar el ingreso, cambiar roles y traspasar la propiedad.'],
-						['CU-10',
-						'Reportar una posta, un perfil, un grupo o un mensaje.'],
-						['CU-11',
-						'Moderar: resolver reportes, suspender cuentas y consultar la auditoría.'],
-						['CU-12',
-						'Gestionar la cuenta: privacidad, sesiones, exportación de datos y baja.'],
-					]
+					cabeza: ['Caso', 'Historia', 'Título'],
+					leyenda: 'Casos de uso del sistema: 46 CU en 12 historias (regla 1 HU = N CU).',
+					rows: CU_ROWS.map((r) => [r[0], r[1], r[2]]),
 				},
 				{
 					tipo: 'figura',
 					id: 'fig-casos-uso-cuenta',
 					svg: 'usecaseA',
-					leyenda: 'Casos de uso de cuenta, publicación, resolución, privacidad, reacción y comentario. El admin usa la app (CU-01, CU-02) y además modera (CU-11).',
+					leyenda: 'Casos de uso de cuenta, publicación, resolución, privacidad, reacción y comentario por HU. El admin usa la app (HU-01, HU-02) y además modera (HU-11).',
 					fuente: 'Elaboración propia.'
 				},
 				{
@@ -170,6 +153,32 @@ export const SECCION_DESCRIPCION: Seccion = {
 					id: 'fig-casos-uso-busqueda',
 					svg: 'usecaseB',
 					leyenda: 'Casos de uso de feed, vínculos, mensajes, grupos, reportes y moderación.',
+					fuente: 'Elaboración propia.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'Cada tarjeta HU ejecuta sus N casos de uso en un flujo. Los tres críticos —cuenta, publicación y moderación— se modelan como diagramas de flujo.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-flow-auth',
+					svg: 'flowAuth',
+					leyenda: 'Flujo de cuenta (HU-01): registro, verificación, login, 2FA y sesiones.',
+					fuente: 'Elaboración propia.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-flow-publicar',
+					svg: 'flowPublicar',
+					leyenda: 'Flujo de publicación (HU-02): canal, audiencia, excepto y cola de etiquetado.',
+					fuente: 'Elaboración propia.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-flow-moderar',
+					svg: 'flowModerar',
+					leyenda: 'Flujo de moderación (HU-10 y HU-11): reporte, cola, veredicto, sanción y auditoría.',
 					fuente: 'Elaboración propia.'
 				}
 			]
@@ -238,21 +247,21 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'tabla',
 					id: 'matriz-trazabilidad',
-					cabeza: ['Historia', 'Requerimientos', 'Caso de uso'],
-					leyenda: 'Trazabilidad: historia, requerimientos y caso de uso.',
+					cabeza: ['Historia', 'Requerimientos', 'Casos de uso'],
+					leyenda: 'Trazabilidad: historia, requerimientos y sus N casos de uso.',
 					rows: [
-						['HU-01', 'RF-01, RF-02, RF-03, RF-04, RF-05', 'CU-01'],
-						['HU-02', 'RF-07, RF-08, RF-14', 'CU-02'],
-						['HU-03', 'RF-09, RF-23', 'CU-03'],
-						['HU-04', 'RF-11, RF-12', 'CU-04'],
-						['HU-05', 'RF-13', 'CU-05'],
-						['HU-06', 'RF-10', 'CU-06'],
-						['HU-07', 'RF-15', 'CU-07'],
-						['HU-08', 'RF-16', 'CU-08'],
-						['HU-09', 'RF-17', 'CU-09'],
-						['HU-10', 'RF-19', 'CU-10'],
-						['HU-11', 'RF-19, RF-20, RF-26', 'CU-11'],
-						['HU-12', 'RF-06, RF-22, RF-25', 'CU-12']
+						['HU-01', 'RF-01, RF-02, RF-03, RF-04, RF-05', rangoCU('HU-01')],
+						['HU-02', 'RF-07, RF-08, RF-14', rangoCU('HU-02')],
+						['HU-03', 'RF-09, RF-23', rangoCU('HU-03')],
+						['HU-04', 'RF-11, RF-12', rangoCU('HU-04')],
+						['HU-05', 'RF-13', rangoCU('HU-05')],
+						['HU-06', 'RF-10', rangoCU('HU-06')],
+						['HU-07', 'RF-15', rangoCU('HU-07')],
+						['HU-08', 'RF-16', rangoCU('HU-08')],
+						['HU-09', 'RF-17', rangoCU('HU-09')],
+						['HU-10', 'RF-19', rangoCU('HU-10')],
+						['HU-11', 'RF-19, RF-20, RF-26', rangoCU('HU-11')],
+						['HU-12', 'RF-06, RF-22, RF-25', rangoCU('HU-12')]
 					]
 				}
 			]
@@ -424,6 +433,20 @@ export const SECCION_DESCRIPCION: Seccion = {
 				},
 				{
 					tipo: 'figura',
+					id: 'fig-seq-mensajes',
+					svg: 'seqMensajes',
+					leyenda: 'Secuencia de mensajes (HU-08): solicitud, aceptación y encuentro.',
+					fuente: 'Elaboración propia.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-seq-moderacion',
+						svg: 'seqModeracion',
+					leyenda: 'Secuencia de moderación (HU-10 y HU-11): reporte, cola, veredicto y auditoría.',
+					fuente: 'Elaboración propia.'
+				},
+				{
+					tipo: 'figura',
 					id: 'fig-ciclo',
 					svg: 'ciclo',
 					leyenda: 'Ciclo de vida de una publicación.',
@@ -463,6 +486,13 @@ export const SECCION_DESCRIPCION: Seccion = {
 					id: 'fig-der-contenido',
 					svg: 'der-contenido',
 					leyenda: 'DER — dominio contenido (postas, interacciones, reportes, vistas).',
+					fuente: 'Elaboración propia desde backend/src/schema/.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-der-social',
+					svg: 'der-social',
+					leyenda: 'DER — dominios social, grupos, moderación y sistema (vínculos, conversaciones, notificaciones, reportes, veredictos, auditoría, jobs).',
 					fuente: 'Elaboración propia desde backend/src/schema/.'
 				},
 				{

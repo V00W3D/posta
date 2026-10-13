@@ -1,0 +1,10 @@
+flowchart TB
+    N([CU-07<br/>nueva posta]) --> K{canal}
+    K -->|mercado| M([CU-10<br/>precio + foto + lugar])
+    K -->|otro| A([CU-08<br/>audiencia])
+    M --> A
+    A --> E{excepto?}
+    E -->|sí| X([CU-09<br/>excluidos])
+    E -->|no| P([publicar])
+    X --> P
+    P --> J([cola jobs<br/>etiquetado])
