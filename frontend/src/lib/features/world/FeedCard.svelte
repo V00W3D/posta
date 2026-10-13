@@ -142,15 +142,15 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	// Propósito: `ofrecer` lleva monto opcional; se pide en un diálogo
 	// propio (el prompt nativo bloquea y no se ve en celular) y el
 	// backend valida el decimal (400 si no corresponde).
-	let ofertaAbierta = $state(false);
-	let montoOferta = $state('');
-	const offerAmount = () => {
-		montoOferta = '';
-		ofertaAbierta = true;
+	let offerOpen = $state(false);
+	let offerAmount = $state('');
+	const openOffer = () => {
+		offerAmount = '';
+		offerOpen = true;
 	};
-	const confirmarOferta = async () => {
-		ofertaAbierta = false;
-		await toggle('ofrecer', montoOferta.trim() || undefined);
+	const confirmOffer = async () => {
+		offerOpen = false;
+		await toggle('ofrecer', offerAmount.trim() || undefined);
 	};
 
 	let cardOpen = $state(false);
@@ -315,7 +315,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		verbLabels={etiquetaVerbo}
 		{rows}
 		onRespond={(t) => void toggle(t)}
-		onMore={() => void offerAmount()}
+		onMore={() => void openOffer()}
 		onSave={() => void savePost()}
 		onShare={() => (shareOpen = true)}
 		onReport={() => reportRef?.abrir()}
@@ -339,10 +339,10 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	/>
 	<SeenViewers {viewers} />
 </div>
-<Modal bind:open={ofertaAbierta} title="¿Cuánto ofrecés?">
-	<Input bind:value={montoOferta} label="Monto" inputmode="decimal" placeholder="Número mayor a 0, hasta 2 decimales" />
+<Modal bind:open={offerOpen} title="¿Cuánto ofrecés?">
+	<Input bind:value={offerAmount} label="Monto" inputmode="decimal" placeholder="Número mayor a 0, hasta 2 decimales" />
 	{#snippet pie()}
-		<Botonera confirmar="Ofrecer" deshabilitado={!montoOferta.trim()} onconfirmar={() => void confirmarOferta()} oncancelar={() => (ofertaAbierta = false)} />
+		<Botonera confirmar="Ofrecer" deshabilitado={!offerAmount.trim()} onconfirmar={() => void confirmOffer()} oncancelar={() => (offerOpen = false)} />
 	{/snippet}
 </Modal>
 <ReportarModal

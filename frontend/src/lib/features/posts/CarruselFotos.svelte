@@ -51,13 +51,13 @@ import { shortTitle } from '$lib/contracts/doc';
 
 	// Propósito: patrón APG tabs — ←/→/Inicio/Fin mueven entre pestañas
 	// con activación automática, como en un tablist nativo.
-	const onTabsKey = (e: KeyboardEvent, actual: Tab, orden: Tab[]): void => {
+	const onTabsKey = (e: KeyboardEvent, current: Tab, order: Tab[]): void => {
 		if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') return;
 		e.preventDefault();
-		const at = orden.indexOf(actual);
-		const next = e.key === 'Home' ? 0 : e.key === 'End' ? orden.length - 1 : (at + (e.key === 'ArrowRight' ? 1 : -1) + orden.length) % orden.length;
-		tab = orden[next];
-		document.getElementById(`carrusel-tab-${orden[next]}`)?.focus();
+		const at = order.indexOf(current);
+		const next = e.key === 'Home' ? 0 : e.key === 'End' ? order.length - 1 : (at + (e.key === 'ArrowRight' ? 1 : -1) + order.length) % order.length;
+		tab = order[next];
+		document.getElementById(`carrusel-tab-${order[next]}`)?.focus();
 	};
 	// y nunca mientras se escribe en un campo (el comentario usa ←/→).
 	const onKey = (e: KeyboardEvent): void => {

@@ -35,7 +35,7 @@ MAIN OPERATION: Renderiza contenedor relative con zona de icono flex centrada e 
 
 <!-- Contenedor relative de 40 px: la zona del icono se estira al alto real (inset-y-0) y centra con flex, así la lupa queda centrada aunque cambie la altura. -->
 <div class="relative h-11">
-	<span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-ink-500">
+	<span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 flex w-10 items-center justify-center text-ink-500">
 		<Icon name="Search" tamano={16} decorativo />
 	</span>
 	<input
@@ -44,7 +44,7 @@ MAIN OPERATION: Renderiza contenedor relative con zona de icono flex centrada e 
 		bind:value
 		{placeholder}
 		aria-label={label}
-		class="h-11 w-full border border-field-border bg-field pr-3 pl-11 text-body placeholder:text-ink-500 focus:border-field-border-focus focus:ring-2 focus:ring-brand"
+		class="h-11 w-full border border-field-border bg-field pr-3 pl-10 text-body placeholder:text-ink-500 focus:border-field-border-focus focus:ring-2 focus:ring-brand"
 		{...rest}
 	/>
 </div>
