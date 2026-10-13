@@ -282,7 +282,6 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 				role="tab"
 				aria-selected={cat.id === category}
 				aria-label={cat.nombre}
-				title={cat.nombre}
 				class="cat {cat.id === category ? 'activa' : ''}"
 				onclick={() => (category = cat.id)}
 			><span aria-hidden="true">{cat.icon}</span></button>
@@ -321,7 +320,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		height: 24px;
 		margin-left: -6px;
 		padding: 0 3px;
-		font-size: 12px;
+		font-size: 0.75rem;
 		border: 2px solid var(--color-paper-raised);
 		background: var(--color-paper);
 		line-height: 1;
