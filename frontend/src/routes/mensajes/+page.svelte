@@ -591,6 +591,7 @@
 						<textarea
 							id="compositor"
 							bind:value={body}
+							enterkeyhint="send"
 							onkeydown={alTeclear}
 							rows={Math.min(6, Math.max(1, body.split('\n').length))}
 							maxlength={MENSAJE_MAX}

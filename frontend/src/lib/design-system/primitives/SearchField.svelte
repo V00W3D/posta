@@ -40,6 +40,7 @@ MAIN OPERATION: Renderiza contenedor relative con zona de icono flex centrada e 
 	</span>
 	<input
 		type="search"
+		enterkeyhint="search"
 		bind:value
 		{placeholder}
 		aria-label={label}

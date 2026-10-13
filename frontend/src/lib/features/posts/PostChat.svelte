@@ -355,6 +355,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				<textarea
 					id="chat-field-{post.id}"
 					bind:this={field}
+					enterkeyhint="send"
 					class="max-h-[120px] min-h-[64px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 pr-8 text-body text-ink-900"
 					bind:value={texto}
 					oninput={() => adjustField()}
