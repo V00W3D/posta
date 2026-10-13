@@ -75,6 +75,9 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	let reportModal = $state(false);
 	let reportRef = $state<{ abrir: () => void } | null>(null);
 
+	/** Total a mostrar: el del servidor si vino, si no el de la página. */
+	const mostrarTotal = $derived(Math.max(post.n_mensajes ?? 0, total));
+
 	/** Mensaje nuevo desde el encuentro/precio: se suma y se actualizan detecciones. */
 	const alRecibirMensaje = (m: PostMessage, d: Detection[]) => {
 		messages = [...messages, m];
@@ -233,16 +236,41 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 			: [...collapsedIds, id];
 	}
 
+	// La charla vive en cada tarjeta del feed: cargar las 40 al montar es
+	// una tormenta de pedidos. Se carga al entrar al viewport y el polling
+	// solo corre visible (pestaña + tarjeta). En detalle siempre se ve.
+	let chatVisible = $state(false);
+	let chatLoaded = $state(false);
+	let chatObserver: IntersectionObserver | null = null;
 	onMount(() => {
-		void refrescar();
+		if (zonaCharla && typeof IntersectionObserver !== 'undefined') {
+			chatObserver = new IntersectionObserver(
+				(entries) => {
+					const seen = entries.some((e) => e.isIntersecting);
+					chatVisible = seen;
+					if (seen && !chatLoaded) {
+						chatLoaded = true;
+						void refrescar();
+					}
+				},
+				{ rootMargin: '200px' }
+			);
+			chatObserver.observe(zonaCharla);
+		} else {
+			chatVisible = true;
+			chatLoaded = true;
+			void refrescar();
+		}
 		// Polling simple cada 10 s, solo con pestaña visible (no hay realtime).
 		timer = setInterval(() => {
-			if (document.visibilityState === 'visible') void refrescar();
+			if (document.visibilityState === 'visible' && chatVisible) void refrescar();
 		}, 10_000);
 	});
 
 	onDestroy(() => {
 		if (timer) clearInterval(timer);
+		chatObserver?.disconnect();
+		chatObserver = null;
 	});
 </script>
 
@@ -259,7 +287,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 			aria-label="Abrir comentarios"
 			onclick={() => (abierto = true)}
 		>
-			<span class="font-display text-base font-semibold text-ink-900">Comentarios{total ? ` · ${total}` : ''}</span>
+			<span class="font-display text-base font-semibold text-ink-900">Comentarios{mostrarTotal ? ` · ${mostrarTotal}` : ''}</span>
 			<span class="text-body text-ink-600" aria-hidden="true"><Icon name="ChevronDown" /></span>
 		</button>
 	{:else}
@@ -271,13 +299,13 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 			aria-label="Cerrar comentarios"
 			onclick={() => (abierto = false)}
 		>
-			<span class="font-display text-base font-semibold text-ink-900">Comentarios{total ? ` · ${total}` : ''}</span>
-			<span class="text-body text-ink-600" aria-hidden="true">▴</span>
+			<span class="font-display text-base font-semibold text-ink-900">Comentarios{mostrarTotal ? ` · ${mostrarTotal}` : ''}</span>
+			<span class="text-body text-ink-600" aria-hidden="true"><Icon name="ChevronUp" /></span>
 		</button>
 	{/if}
 	{#if !hideTitle}
 		<h2 class="font-display text-lg font-semibold text-ink-900">
-			Conversación · {total}
+			Conversación · {mostrarTotal}
 		</h2>
 		<p class="mt-0.5 text-caption text-ink-600">Conversación con lector — propone, no decide</p>
 	{/if}
@@ -317,7 +345,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 					</button>
 				</p>
 			{/if}
-			<label class="sr-only" for="chat-field">Escribir algo</label>
+			<label class="sr-only" for="chat-field-{post.id}">Escribir algo</label>
 			<div class="flex items-start gap-2">
 				<div class="flex w-10 shrink-0 flex-col items-center gap-0.5 pt-1">
 					<Avatar username={session.getUsername() || '?'} tamano={32} />
@@ -325,7 +353,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				</div>
 				<div class="relative min-w-0 flex-1">
 				<textarea
-					id="chat-field"
+					id="chat-field-{post.id}"
 					bind:this={field}
 					class="max-h-[120px] min-h-[64px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 pr-8 text-body text-ink-900"
 					bind:value={texto}
@@ -334,7 +362,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 					maxlength={MESSAGE_LIMITS.cuerpo.max}
 					placeholder="Escribir algo..."
 					aria-label="Escribir algo"
-					aria-describedby="contador-charla"
+					aria-describedby="contador-charla-{post.id}"
 				></textarea>
 				<button
 					type="button"
@@ -359,7 +387,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 			{/if}
 			<div class="mt-0.5 flex items-center justify-between gap-2">
 				{#if texto.length > 0}
-					<span id="contador-charla" class="text-caption text-ink-600" aria-live="polite">
+					<span id="contador-charla-{post.id}" class="text-caption text-ink-600" aria-live="polite">
 						{texto.length}/{MESSAGE_LIMITS.cuerpo.max}
 					</span>
 				{:else}

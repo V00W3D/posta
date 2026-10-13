@@ -50,7 +50,6 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	const MAX_CIRCULOS = 5;
 	const emojisConteo = $derived(Object.entries(counts).filter(([, c]) => (c ?? 0) > 0));
 	const visible = $derived(emojisConteo.slice(0, MAX_CIRCULOS));
-	const rest = $derived(emojisConteo.length - visible.length);
 	let triggerEl = $state<HTMLElement | null>(null);
 	let detailRef = $state<ReactionDetail | null>(null);
 	const openDetail = (): void => {
@@ -193,7 +192,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 <!-- El deslizamiento del hold sale del botón: se escucha en la ventana. -->
 <svelte:window onpointermove={onPressMove} onpointerup={onPressEnd} />
 
-<div class="reacciones" aria-label="Reacciones con emoji">
+<div class="reacciones" role="group" aria-label="Reacciones con emoji">
 	<button
 		type="button"
 		bind:this={triggerEl}
@@ -215,7 +214,11 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 			e.preventDefault();
 		}}
 	>
-		<Icon name="Plus" tamano={16} decorativo />
+		{#if myFirst}
+			<span aria-hidden="true" class="mi-emoji">{myFirst}</span>
+		{:else}
+			<Icon name="Plus" tamano={16} decorativo />
+		{/if}
 	</button>
 	{#if open}
 		<!-- svelte-ignore a11y_no_static_element_interactions a11y_click_events_have_key_events -->
@@ -264,9 +267,6 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 				onclick={() => onToggle?.(emoji)}
 			><span aria-hidden="true">{emoji}</span>{#if (c ?? 0) > 1}<span class="n">{c}</span>{/if}</button>
 		{/each}
-		{#if rest > 0}
-			<button type="button" class="circulo mas" aria-label="Ver las {emojisConteo.length} reacciones" onclick={() => void openDetail()}>…</button>
-		{/if}
 		<button type="button" class="total-circulos" aria-label="Ver detail de reacciones" onclick={() => void openDetail()}>{total}</button>
 	</span>
 {/if}
@@ -346,10 +346,6 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		color: var(--color-ink-700);
 		cursor: pointer;
 	}
-	.circulo.mas {
-		font-size: 0.8rem;
-		color: var(--color-ink-700);
-	}
 
 	.disparador {
 		display: inline-flex;
@@ -370,6 +366,10 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		-webkit-user-select: none;
 		-webkit-touch-callout: none;
 		touch-action: none;
+	}
+	.mi-emoji {
+		font-size: 1.1rem;
+		line-height: 1;
 	}
 	.disparador:hover {
 		background: var(--color-ink-100);
