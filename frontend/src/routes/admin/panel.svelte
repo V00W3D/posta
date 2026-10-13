@@ -9,7 +9,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	/**
 	 * @component Panel
 	 * @description Panel admin sobrio (UI-17): AI título+tabs+buscador, CI filtros
-	 *   de 220 px, CC tabla de 48 px con sticky+hover+multiselección, CD detalle
+	 *   de 220 px, CC tabla de 48 px con sticky+hover, CD detalle
 	 *   de 400 px, BI conteo+BC paginación+BD filas-por-página. En celular las
 	 *   tablas son tarjetas, los filtros van en hoja y el detalle a pantalla
 	 *   completa. Cada modal destructivo pide motivo y muestra qué actor queda
@@ -50,6 +50,9 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 
 	// Buscador de la pestaña activa (AD).
 	let q = $state('');
+	// Filtros plegados en móvil (ahorran pantalla), abiertos en escritorio
+	// donde el resumen está oculto: sin open la tarjeta sería inalcanzable.
+	let filtrosAbiertos = $state(typeof window === 'undefined' ? true : window.innerWidth >= 1024);
 	// Filtros usuarios (CI): rol+estado van al backend; tipo+alta se filtran en cliente.
 	let filtroRol = $state<'' | 'admin' | 'user'>('');
 	let filtroEstado = $state<'' | 'activo' | 'baja'>('');
@@ -73,10 +76,9 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	let loading = $state(false);
 	let error = $state<string | null>(null);
 
-	// Selección: índice con foco (teclado), fila en detalle (CD) y multiselección (CC).
+	// Selección: índice con foco (teclado) y fila en detalle (CD).
 	let foco = $state(-1);
 	let detalleId = $state<string | null>(null);
-	let seleccion = $state<Set<string>>(new Set());
 
 	// Modal de acción: título, consecuencia, si pide motivo y qué ejecutar.
 	let modal = $state<{
@@ -93,7 +95,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	let actuando = $state(false);
 	let errorModal = $state<string | null>(null);
 
-// Friendly label for the reported content kind (wire: posta, perfil, grupo, mensaje).
+// Etiqueta legible del tipo reportado (cable: posta, perfil, grupo, mensaje).
 	const OBJECT_LABEL: Record<string, string> = {
 		posta: 'Publicación',
 		perfil: 'Perfil',
@@ -120,7 +122,6 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		error = null;
 		foco = -1;
 		detalleId = null;
-		seleccion = new Set();
 		try {
 			if (pestana === 'usuarios') {
 				usuarios = await adminApi.listar(byPage, offset, {
@@ -292,13 +293,6 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		}
 	}
 
-	const alternarSeleccion = (id: string) => {
-		const next = new Set(seleccion);
-		if (next.has(id)) next.delete(id);
-		else next.add(id);
-		seleccion = next;
-	}
-
 	const placeholderBuscador = $derived(
 		pestana === 'usuarios'
 			? 'Buscar por usuario o email'
@@ -356,7 +350,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		<!-- CI: filtros verticales de 220 px (hoja en celular). En reportes no hay
 		 * filtros: el buscador de arriba alcanza, así que la tarjeta se oculta. -->
 		{#if pestana !== 'reportes'}
-		<details open class="border border-ink-200 bg-paper-raised lg:w-[220px] lg:shrink-0">
+		<details bind:open={filtrosAbiertos} class="border border-ink-200 bg-paper-raised lg:w-[220px] lg:shrink-0">
 			<summary class="cursor-pointer px-4 py-2 text-body font-medium text-ink-900 lg:hidden">Filtros</summary>
 			<div class="flex flex-col gap-3 px-4 py-3">
 				{#if pestana === 'usuarios'}
@@ -446,7 +440,6 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 						<table class="w-full border-collapse text-left text-body" aria-label="Usuarios">
 							<thead class="sticky top-0 bg-paper-raised">
 								<tr class="border-b border-ink-300 text-caption text-ink-600">
-									<th class="px-3 py-2 font-medium"><span class="sr-only">Seleccionar</span></th>
 									<th class="px-3 py-2 font-medium">Usuario</th>
 									<th class="px-3 py-2 font-medium">Email</th>
 									<th class="px-3 py-2 font-medium">Rol</th>
@@ -466,14 +459,6 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 										onclick={() => (detalleId = detalleId === u.id ? null : u.id)}
 										onkeydown={(e) => teclaTabla(e, visibles.length)}
 									>
-										<td class="px-3 py-2" onclick={(e) => e.stopPropagation()}>
-											<input
-												type="checkbox"
-												checked={seleccion.has(u.id)}
-												aria-label={`Seleccionar a ${u.username}`}
-												onchange={() => alternarSeleccion(u.id)}
-											/>
-										</td>
 										<td class="px-3 py-2 text-ink-900">@{u.username}</td>
 										<td class="px-3 py-2 text-ink-700">{u.email}</td>
 										<td class="px-3 py-2 text-ink-700">{u.role}</td>
@@ -481,7 +466,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 										<td class="px-3 py-2 text-ink-700">{u.deleted ? 'Dada de baja' : 'Activa'}</td>
 										<td class="px-3 py-2 text-ink-600">{safeFormatDate(u.created_at)}</td>
 										<td class="px-3 py-2" onclick={(e) => e.stopPropagation()}>
-											<button type="button" class="text-caption underline hover:text-brand" onclick={() => (detalleId = u.id)}>
+											<button type="button" class="inline-flex min-h-[24px] items-center text-caption underline hover:text-brand" onclick={() => (detalleId = u.id)}>
 												Ver
 											</button>
 										</td>
@@ -505,9 +490,6 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 							</li>
 						{/each}
 					</ul>
-					{#if seleccion.size > 0}
-						<p class="mt-2 text-caption text-ink-600" role="status">{seleccion.size} seleccionados</p>
-					{/if}
 				</EstadoVista>
 			{:else if pestana === 'reportes'}
 				<EstadoVista
@@ -656,13 +638,18 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 
 		<!-- CD: detalle de 400 px (pantalla completa en celular) -->
 		{#if detalleUsuario ?? detalleGrupo ?? detalleAuditoria}
-			<aside
+			<div
+				role="dialog"
+				tabindex="-1"
 				class="fixed inset-0 z-hoja overflow-y-auto border border-ink-200 bg-paper-raised px-4 py-4 lg:static lg:z-auto lg:w-[400px] lg:shrink-0"
 				aria-label="Detalle"
+				onkeydown={(e) => {
+					if (e.key === 'Escape') detalleId = null;
+				}}
 			>
 				<div class="mb-3 flex items-center justify-between">
 					<h2 class="font-display text-lg font-semibold text-ink-900">Detalle</h2>
-					<button type="button" class="text-caption underline hover:text-brand" onclick={() => (detalleId = null)}>
+					<button type="button" class="inline-flex min-h-[24px] items-center text-caption underline hover:text-brand" onclick={() => (detalleId = null)}>
 						Cerrar
 					</button>
 				</div>
@@ -727,7 +714,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 						</dl>
 					{/if}
 				{/if}
-			</aside>
+			</div>
 		{/if}
 	</div>
 </section>
