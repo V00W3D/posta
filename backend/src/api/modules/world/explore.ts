@@ -6,7 +6,7 @@ import { orm } from '../../../db.ts';
 import { users } from '../../../schema/auth.ts';
 import { groups } from '../../../schema/groups.ts';
 import { optionalUser } from '../../middleware/auth.ts';
-import { fetchSettingsFor } from '../auth/privacy.ts';
+import { fetchSettingsFor } from '../auth/settings.ts';
 import { and, eq, or, sql } from 'drizzle-orm';
 import * as v from 'valibot';
 

@@ -10,7 +10,7 @@ import { postItems, postOcultos, posts } from '../../../schema/posts.ts';
 import { postInteractions } from '../../../schema/social.ts';
 import { siteAdmin } from '../../authz.ts';
 import { isGroupPost } from '../../visibility.ts';
-import { fetchSettings } from '../auth/privacy.ts';
+import { fetchSettings } from '../auth/settings.ts';
 import { groupIdBySlug } from '../groups/boards.ts';
 import { canActAs } from '../groups/members.ts';
 import { markMediaUsage, ownMediaId } from '../media/files.ts';

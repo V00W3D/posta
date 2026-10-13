@@ -12,7 +12,7 @@ import { enforceOrigin, optionalUser, requireSession } from '../../middleware/au
 import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { hasTie } from '../../visibility.ts';
-import { fetchSettings } from '../auth/privacy.ts';
+import { fetchSettings } from '../auth/settings.ts';
 import { blockedBetween } from './blocks.ts';
 import { countNetwork, listNetwork } from './network.ts';
 import { groupKey, notify } from './notifications.ts';

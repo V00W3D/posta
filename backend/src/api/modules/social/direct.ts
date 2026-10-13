@@ -13,7 +13,7 @@ import { Contract } from '../../contract.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { fetchSettings } from '../auth/privacy.ts';
+import { fetchSettings } from '../auth/settings.ts';
 import { touchChat } from '../posts/verdict.ts';
 import { blockedBetween } from './blocks.ts';
 import { groupKey, notify } from './notifications.ts';

@@ -60,10 +60,10 @@ import { TwoFactorStatusContract, twoFactorStatus, SetupTwoFactorContract, setup
 import { SessionMeContract, sessionMe } from './modules/auth/access.ts';
 import { RequestVerificationContract, requestVerificationCode, ConfirmVerificationContract, confirmVerificationCode } from './modules/auth/verify.ts';
 import { RequestAccountRecoveryContract, requestAccountRecovery, ResetAccountRecoveryContract, resetAccountRecovery } from './modules/auth/recovery.ts';
-import { ListSessionsContract, listSessions, CloseSessionContract, closeSession, CloseOtherSessionsContract, closeOtherSessions } from './modules/auth/privacy.ts';
+import { ListSessionsContract, listSessions, CloseSessionContract, closeSession, CloseOtherSessionsContract, closeOtherSessions } from './modules/auth/sessions.ts';
 import { ChangePasswordContract, UpdateContactContract, SelfDeleteContract } from './modules/auth/account-schemas.ts';
 import { changePassword, updateContact, ContactInfoContract, contactInfo, selfDelete } from './modules/auth/account.ts';
-import { ReadOwnProfileContract, readOwnProfile, UpdateProfileContract, updateProfile } from './modules/auth/privacy.ts';
+import { ReadOwnProfileContract, readOwnProfile, UpdateProfileContract, updateProfile } from './modules/auth/profile.ts';
 import {
 	ReadSettingsContract,
 	readSettings,

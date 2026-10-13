@@ -51,7 +51,7 @@ test -z "$(grep -rn --include='*.ts' -E 'visibilidad.{0,40}(===|!==)' backend/sr
 # exportación de datos propios (api/modules/auth/privacy.ts) y conteos de
 # vínculo (social/ties.ts: subconsulta de ids, sin paginado ni conteos).
 # Excepción: scripts/seed.ts (siembra demo en dev, no lista posts a usuarios).
-test -z "$(grep -rn --include='*.ts' '\.from(posts)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/modules/posts/' | grep -v 'api/modules/social/ties.ts' | grep -v 'api/modules/world/profile.ts' | grep -v 'api/modules/auth/privacy.ts' | grep -v 'api/modules/admin/users.ts' | grep -v 'api/modules/admin/moderation.ts' | grep -v 'api/report-target.ts' | grep -v 'src/scripts/seed.ts' | grep -v '\.from(postItems)' || true)"
+test -z "$(grep -rn --include='*.ts' '\.from(posts)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/modules/posts/' | grep -v 'api/modules/social/ties.ts' | grep -v 'api/modules/world/profile.ts' | grep -v 'api/modules/auth/privacy.ts' | grep -v 'api/modules/auth/export-data.ts' | grep -v 'api/modules/admin/users.ts' | grep -v 'api/modules/admin/moderation.ts' | grep -v 'api/report-target.ts' | grep -v 'src/scripts/seed.ts' | grep -v '\.from(postItems)' || true)"
 # (Excepción: api/report-target.ts resuelve el dueño por id — no es un listado.)
 # (Excepción: profile.ts lee veredictos de postas propias del dueño
 # autenticado — no es un listado público, es la memoria opt-in IA-06.)
