@@ -366,6 +366,11 @@ export const SECCION_DESCRIPCION: Seccion = {
 						'El backend se organiza por módulos con una sola dirección de dependencias. La validación es común y los endpoints no contienen ceremonia.'
 				},
 				{
+					tipo: 'parrafo',
+					texto:
+						'El trabajo async vive en el mismo proceso: un planificador corre tareas de limpieza con lock de aviso (una sola instancia ejecuta) y una cola durable en la tabla jobs atiende el etiquetado automático con reintento y backoff (al quinto fallo el trabajo queda muerto). Agentes externos usan la misma API pública mediante el CLI de primera parte (cli/posta.ts) o el servidor MCP por stdio (cli/mcp.ts): login, ver feed, publicar y responder.'
+				},
+				{
 					tipo: 'tabla',
 					id: 'capas-backend',
 					cabeza: ['Capa', 'Responsabilidad'],
@@ -439,7 +444,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Las personas publican postas en uno de seis canales fijos, con la audiencia que eligen y un ciclo de vida con resolución, y se relacionan mediante vínculos de seguimiento, cercanía y lazos bilaterales. El lugar es un dato declarado del canal mercado (país y provincia, sin GPS ni IP). Treinta y nueve tablas en seis dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (postas, posta_items, mensajes —tabla única por contexto, con audio opcional en directos—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social (vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion), grupos (grupos, grupo_miembros), moderación (colas y auditoría de solo inserción) y sistema (rate_contadores, idem_claves). Sin tablas de borradores ni endpoints de borradores. Borrado lógico en lugar de físico.'
+						'Las personas publican postas en uno de seis canales fijos, con la audiencia que eligen y un ciclo de vida con resolución, y se relacionan mediante vínculos de seguimiento, cercanía y lazos bilaterales. El lugar es un dato declarado del canal mercado (país y provincia, sin GPS ni IP). Treinta y nueve tablas en seis dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (postas, posta_items, mensajes —tabla única por contexto, con audio opcional en directos—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social (vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion), grupos (grupos, grupo_miembros), moderación (colas y auditoría de solo inserción) y sistema (rate_contadores, idem_claves, jobs). Sin tablas de borradores ni endpoints de borradores. Borrado lógico en lugar de físico.'
 				},
 				{
 					tipo: 'parrafo',
