@@ -60,8 +60,8 @@ export type Contract = {
 	summary: string;
 	/** Group in the docs (OpenAPI/Scalar tags). */
 	tags: string[];
-	/** Middlewares in run order: origin, session, admin, limits. Read = run. */
-	guards: MiddlewareHandler[];
+	/** Middlewares in run order: origin, session, admin, limits. Read = run. Omitted means public. */
+	guards?: MiddlewareHandler[];
 	/** Every input with its source. Empty means nothing enters. */
 	I: ContractInput[];
 	/**
@@ -85,7 +85,8 @@ export type Contract = {
 	 * HTTPException(404)`) responds with the voiced message; passing your
 	 * own message always wins.
 	 */
-	outcomes: Record<number, string>;
+	/** Omitted means { 200: 'OK' }: the generic voice covers the rest. */
+	outcomes?: Record<number, string>;
 	examples?: Array<{ title: string; sends?: unknown; answers: unknown }>;
 	/** Opaco de seguridad: en este endpoint el 4xx nunca lleva campo ni detalle (login). */
 	opaque?: boolean;

@@ -125,7 +125,7 @@ const answer = async <T>(c: Context, contract: Contract, out: Out<T>): Promise<R
 	// Plain data: the happy path. The code comes from the contract, not from the function.
 	// Self-policing: in dev/test the shape is checked against O before answering.
 	checkOutput(contract, out);
-	const voiced = voicedOutcomes(contract.outcomes);
+	const voiced = voicedOutcomes(contract.outcomes ?? { 200: 'OK' });
 	const code = Number(Object.keys(voiced).find((x) => Number(x) >= 200 && Number(x) < 300) ?? 200) as 200;
 	return c.json(out as T, code);
 };
@@ -165,11 +165,11 @@ export const defineEndpoint = <T>(
 	// Guards first: no point validating a caller the contract rejects.
 	// A handler taking no `next` still fits MiddlewareHandler (fewer params).
 	const voice: MiddlewareHandler = async (c, next) => {
-		(c.set as (k: string, v: unknown) => void)('outcomes', voicedOutcomes(contract.outcomes));
+		(c.set as (k: string, v: unknown) => void)('outcomes', voicedOutcomes(contract.outcomes ?? { 200: 'OK' }));
 		(c.set as (k: string, v: unknown) => void)('opaque', contract.opaque ?? false);
 		await next();
 	};
-	const steps: MiddlewareHandler[] = [voice, ...contract.guards, ...validatorsFor(contract.I)];
+	const steps: MiddlewareHandler[] = [voice, ...(contract.guards ?? []), ...validatorsFor(contract.I)];
 	// Finally the function: validated inputs, resolved caller, JSON answer.
 	// The contract outcomes ride the context so the error edge can voice
 	// bare throws (empty message) with the declared human message.

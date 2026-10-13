@@ -154,7 +154,7 @@ const pathNamesOf = (path: string): string[] => {
  * contract params schemas refine the schema when available, else string.
  */
 const pathItemOf = (contract: Contract): Record<string, unknown> => {
-	const voiced = voicedOutcomes(contract.outcomes);
+	const voiced = voicedOutcomes(contract.outcomes ?? { 200: 'OK' });
 	const codes = Object.keys(voiced).map(Number);
 	const ok = codes.find((x) => x >= 200 && x < 300) ?? 200;
 	const responses: Record<string, unknown> = {};
@@ -187,7 +187,7 @@ const pathItemOf = (contract: Contract): Record<string, unknown> => {
 		}
 	}
 	const body = contract.I.find((i) => i.from === 'body');
-	const authed = contract.guards.some(needsAuth);
+	const authed = (contract.guards ?? []).some(needsAuth);
 	const parameters = parametersOf(contract);
 	for (const name of pathNamesOf(contract.path)) {
 		if (parameters.some((p) => p['name'] === name && p['in'] === 'path')) continue;

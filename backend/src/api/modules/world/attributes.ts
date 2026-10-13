@@ -232,8 +232,6 @@ export const DeleteAttributeContract = {
 	tags: ['world'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: AttrKeyParams }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'baja', answers: {} }]
 } satisfies Contract;
 
@@ -260,8 +258,6 @@ export const UpsertAttributeContract = {
 	tags: ['world'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: AttrKeyParams }, { from: 'body', schema: AttrOneBody }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'par', sends: { valor: 'x' }, answers: {} }]
 } satisfies Contract;
 
@@ -285,8 +281,6 @@ export const ListOwnAttributesContract = {
 	tags: ['world'],
 	guards: [requireSession],
 	I: [],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'propios', answers: [] }]
 } satisfies Contract;
 
@@ -310,10 +304,7 @@ export const ListPublicAttributesContract = {
 	method: 'GET',
 	summary: 'List the public attributes of a user.',
 	tags: ['world'],
-	guards: [],
 	I: [{ from: 'params', schema: UsernameParams }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'públicos', answers: [] }]
 } satisfies Contract;
 
@@ -336,8 +327,6 @@ export const ReplaceAttributesContract = {
 	tags: ['world'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: AttrSetBody }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'reemplazo', sends: { atributos: [] }, answers: [] }]
 } satisfies Contract;
 
@@ -370,8 +359,6 @@ export const SetAttributeVisibilityContract = {
 	tags: ['world'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: AttrKeyParams }, { from: 'body', schema: AttrVisibleBody }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'visibilidad', sends: { visible: true }, answers: {} }]
 } satisfies Contract;
 

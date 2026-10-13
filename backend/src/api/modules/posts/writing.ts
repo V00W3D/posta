@@ -496,8 +496,6 @@ export const UpdatePostContract = {
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
 		{ from: 'body', schema: EditPostBody }
 	],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [
 		{
 			title: 'title fix',

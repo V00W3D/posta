@@ -79,11 +79,8 @@ export const GetRootContract = {
 	method: 'GET',
 	summary: 'Liveness probe (process alive).',
 	tags: ['health'],
-	guards: [],
 	I: [],
-	O: v.unknown(),
 	cache: 'no-store',
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'vivo', answers: { status: 'ok' } }]
 } satisfies Contract;
 
@@ -108,11 +105,8 @@ export const HeadRootContract = {
 	method: 'HEAD',
 	summary: 'Liveness probe (empty answer).',
 	tags: ['health'],
-	guards: [],
 	I: [],
-	O: v.unknown(),
 	cache: 'no-store',
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'vivo', answers: null }]
 } satisfies Contract;
 
@@ -135,9 +129,7 @@ export const GetReadinessContract = {
 	method: 'GET',
 	summary: 'Readiness probe (checks the database).',
 	tags: ['health'],
-	guards: [],
 	I: [],
-	O: v.unknown(),
 	cache: 'no-store',
 	outcomes: {
 		200: 'OK',

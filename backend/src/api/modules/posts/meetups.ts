@@ -128,7 +128,6 @@ export const SetMeetupContract = {
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
 		{ from: 'body', schema: MeetupInput }
 	],
-	O: v.unknown(),
 	outcomes: {
 		201: 'Fijado',
 	},

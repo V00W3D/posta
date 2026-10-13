@@ -519,7 +519,6 @@ export const ReactMessageContract = {
 	I: [
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()), emoji: v.pipe(v.string(), v.minLength(1)) }) }
 	],
-	O: v.unknown(),
 	outcomes: { 200: 'Ya estaba', 201: 'Creada' },
 	examples: [
 		{
@@ -562,13 +561,10 @@ export const ListReactionsContract = {
 	method: 'GET',
 	summary: 'Aggregate emoji counts; who-reacted only for the author.',
 	tags: ['posts'],
-	guards: [],
 	I: [
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
 		{ from: 'query', schema: v.object({ detalle: v.optional(v.string()) }) }
 	],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [
 		{
 			title: 'aggregate counts',
@@ -611,13 +607,10 @@ export const ListMessageReactionsContract = {
 	method: 'GET',
 	summary: 'Aggregate emoji counts for a comment; who-reacted only for the post author or admin.',
 	tags: ['posts'],
-	guards: [],
 	I: [
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
 		{ from: 'query', schema: v.object({ detalle: v.optional(v.string()) }) }
 	],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [
 		{
 			title: 'aggregate counts',

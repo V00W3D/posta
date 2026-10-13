@@ -173,7 +173,6 @@ export const BlockUserContract = {
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
-	O: v.unknown(),
 	outcomes: { 200: 'Bloqueado' },
 	examples: [{ title: 'bloquea', answers: { estado: 'bloqueado' } }]
 } satisfies Contract;
@@ -226,8 +225,6 @@ export const ListBlockedContract = {
 	tags: ['social'],
 	guards: [requireSession],
 	I: [],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'bloqueos', answers: [] }]
 } satisfies Contract;
 
@@ -252,8 +249,6 @@ export const ListMutedContract = {
 	tags: ['social'],
 	guards: [requireSession],
 	I: [],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'silencios', answers: [] }]
 } satisfies Contract;
 
@@ -278,7 +273,6 @@ export const MuteUserContract = {
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
-	O: v.unknown(),
 	outcomes: { 200: 'Silenciado' },
 	examples: [{ title: 'silencia', answers: { estado: 'silenciado' } }]
 } satisfies Contract;

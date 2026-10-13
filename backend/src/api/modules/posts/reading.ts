@@ -694,11 +694,9 @@ export const ListPostsContract = {
 	method: 'GET',
 	summary: 'List the active posta board with filters.',
 	tags: ['posts'],
-	guards: [],
 	page: { kind: 'offset', def: 100, max: 200 },
 	I: [{ from: 'query', schema: BoardQuery }],
 	O: v.array(v.unknown()),
-	outcomes: { 200: 'OK' },
 	examples: [
 		{
 			title: 'first board page',
@@ -755,10 +753,7 @@ export const GetPostContract = {
 	method: 'GET',
 	summary: 'Show the live detail of a posta.',
 	tags: ['posts'],
-	guards: [],
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [
 		{
 			title: 'live detail',
@@ -795,11 +790,9 @@ export const ListCanalesContract = {
 	method: 'GET',
 	summary: 'List the fixed channel catalog.',
 	tags: ['catalogs'],
-	guards: [],
 	I: [],
 	O: v.array(CanalOutput),
 	cache: 'public, max-age=300',
-	outcomes: { 200: 'OK' },
 	examples: [
 		{
 			title: 'catalog with the 6 channels',
@@ -957,9 +950,7 @@ export const ShareCardContract = {
 	method: 'GET',
 	summary: 'Public Open Graph card with redirect to the client.',
 	tags: ['posts'],
-	guards: [],
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'tarjeta pública', answers: '(html con og:*)' }]
 } satisfies Contract;
 

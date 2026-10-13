@@ -233,7 +233,6 @@ export const ListSeenContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
 	O: v.looseObject({ viewers: v.array(v.string()) }),
-	outcomes: { 200: 'OK' },
 	examples: [
 		{
 			title: 'author lists viewers',

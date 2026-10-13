@@ -137,8 +137,6 @@ export const SuggestAccountsContract = {
 	tags: ['social'],
 	guards: [requireSession],
 	I: [],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'suggestions', answers: { suggestions: [] } }]
 } satisfies Contract;
 

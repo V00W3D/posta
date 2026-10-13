@@ -473,7 +473,6 @@ export const GetMembershipContract = {
 	guards: [requireSession],
 	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
 	O: v.looseObject({ membresia: v.unknown() }),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'soy miembro', answers: { membresia: { rol: 'miembro' } } }]
 } satisfies Contract;
 
@@ -501,7 +500,6 @@ export const ListMembersContract = {
 	guards: [requireSession],
 	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
 	O: v.array(v.looseObject({ username: v.string() })),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'lista gestores', answers: [{ username: 'juan' }] }]
 } satisfies Contract;
 
@@ -535,7 +533,6 @@ export const ChangeMemberContract = {
 		{ from: 'body', schema: v.object({ rol: v.optional(v.picklist(['owner', 'admin', 'miembro'])), estado: v.optional(v.picklist(['aceptar', 'rechazar'])) }) }
 	],
 	O: v.looseObject({ ok: v.boolean() }),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'hace admin', sends: { rol: 'admin' }, answers: { ok: true } }]
 } satisfies Contract;
 

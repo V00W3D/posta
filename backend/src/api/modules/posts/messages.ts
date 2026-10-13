@@ -310,7 +310,6 @@ export const CreateMessageContract = {
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
 		{ from: 'body', schema: CreateMessageInput }
 	],
-	O: v.unknown(),
 	outcomes: {
 		201: 'Creado',
 	},
@@ -354,11 +353,9 @@ export const ListMessagesContract = {
 	method: 'GET',
 	summary: 'List the chat messages of a posta.',
 	tags: ['posts'],
-	guards: [],
 	page: { kind: 'offset', def: 20, max: 50 },
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
 	O: v.array(v.unknown()),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'chat page', answers: [{ id: '0f3b2a1e-...' }] }]
 } satisfies Contract;
 
@@ -396,8 +393,6 @@ export const UpdateMessageContract = {
 		},
 		{ from: 'body', schema: CreateMessageInput }
 	],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [
 		{
 			title: 'fix typo',

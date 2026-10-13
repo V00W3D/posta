@@ -300,12 +300,10 @@ export const ReadMediaContract = {
 	method: 'GET',
 	summary: 'Read a stored image (normal or mini).',
 	tags: ['media'],
-	guards: [],
 	I: [
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
 		{ from: 'query', schema: v.object({ t: v.optional(v.picklist(['mini'])) }) }
 	],
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'foto normal', answers: '(bytes webp)' }]
 } satisfies Contract;
 

@@ -451,7 +451,6 @@ export const SendDirectContract = {
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
 		{ from: 'body', schema: DirectMessageInput }
 	],
-	O: v.unknown(),
 	outcomes: {
 		201: 'Enviado',
 	},
@@ -485,7 +484,6 @@ export const EditDirectContract = {
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
 		{ from: 'body', schema: CreateMessageInput }
 	],
-	O: v.unknown(),
 	outcomes: { 200: 'Editado' },
 	examples: [{ title: 'edita', sends: { cuerpo: 'Perdón, mañana' }, answers: {} }]
 } satisfies Contract;
@@ -538,8 +536,6 @@ export const ListInboxContract = {
 	tags: ['social'],
 	guards: [requireSession],
 	I: [{ from: 'query', schema: v.object({ antes: v.optional(v.string()), limit: v.optional(v.pipe(v.string(), v.regex(/^-?\d+$/, 'limit no es entero'))), estado: v.optional(v.picklist(['solicitud'])) }) }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'bandeja', answers: [] }]
 } satisfies Contract;
 
@@ -576,8 +572,6 @@ export const ReadChatContract = {
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
 		{ from: 'query', schema: ChatQuery }
 	],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'chat', answers: [] }]
 } satisfies Contract;
 
@@ -605,7 +599,6 @@ export const OpenConversationContract = {
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: v.object({ con: UsernameSchema }) }],
-	O: v.unknown(),
 	outcomes: { 201: 'Abierta' },
 	examples: [{ title: 'abre chat', sends: { con: 'laya' }, answers: { id: '0f3b2a1e-0000-4000-8000-000000000000' } }]
 } satisfies Contract;
@@ -637,7 +630,6 @@ export const UpdateConversationContract = {
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
 		{ from: 'body', schema: v.object({ estado: v.optional(v.picklist(['aceptada', 'rechazada'])), silenciada: v.optional(v.boolean()), oculta: v.optional(v.boolean()), laya: v.optional(v.boolean()), leido_hasta: v.optional(v.pipe(v.string(), v.uuid())) }) }
 	],
-	O: v.unknown(),
 	outcomes: { 200: 'Actualizada', 204: 'Rechazada' },
 	examples: [{ title: 'silencia chat', sends: { silenciada: true }, answers: { ok: true } }]
 } satisfies Contract;

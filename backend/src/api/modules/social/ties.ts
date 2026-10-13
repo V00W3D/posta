@@ -287,8 +287,6 @@ export const bondAskContract = (kind: BondKind): Contract => ({
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession, limit('seguir')],
 	I: [{ from: 'params', schema: BondParams }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'pedido', answers: { [kind]: 'pendiente' } }]
 });
 
@@ -305,8 +303,6 @@ export const bondDropContract = (kind: BondKind): Contract => ({
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: BondParams }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'ruptura', answers: { [kind]: 'nada' } }]
 });
 
@@ -354,7 +350,6 @@ export const FollowUserContract = {
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession, limit('seguir')],
 	I: [{ from: 'params', schema: FollowParams }],
-	O: v.unknown(),
 	outcomes: {
 		200: 'Ya lo seguía',
 		201: 'Seguido',
@@ -482,8 +477,6 @@ export const ListRequestsContract = {
 	tags: ['social'],
 	guards: [requireSession],
 	I: [],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'solicitudes', answers: { estado: 'aceptado', pendientes: [] } }]
 } satisfies Contract;
 
@@ -508,7 +501,6 @@ export const RespondRequestContract = {
 		{ from: 'params', schema: v.object({ username: UsernameSchema }) },
 		{ from: 'body', schema: v.object({ estado: v.picklist(['aceptada', 'rechazada']) }) }
 	],
-	O: v.unknown(),
 	outcomes: { 200: 'Aceptada', 204: 'Rechazada' },
 	examples: [{ title: 'acepta', sends: { estado: 'aceptada' }, answers: { estado: 'sigue' } }]
 } satisfies Contract;
@@ -543,8 +535,6 @@ export const AddCloseContract = {
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession, limit('seguir')],
 	I: [{ from: 'params', schema: CloseParams }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'cercano', answers: { cercano: true } }]
 } satisfies Contract;
 

@@ -328,7 +328,6 @@ export const ModerateActContract = {
 	tags: ['admin'],
 	guards: [enforceOrigin, requireRole('admin')],
 	I: [{ from: 'body', schema: ActuarBody }],
-	O: v.unknown(),
 	outcomes: {
 		200: 'Acción aplicada',
 	},
@@ -391,7 +390,6 @@ export const UpdateReportContract = {
 		{ from: 'params', schema: ReportIdParams },
 		{ from: 'body', schema: ReportEstadoBody }
 	],
-	O: v.unknown(),
 	outcomes: {
 		200: 'Resuelto',
 	},
@@ -439,7 +437,6 @@ export const LiftSuspensionContract = {
 	tags: ['admin'],
 	guards: [enforceOrigin, requireRole('admin')],
 	I: [{ from: 'body', schema: LevantarBody }],
-	O: v.unknown(),
 	outcomes: {
 		200: 'Suspensión levantada',
 	},

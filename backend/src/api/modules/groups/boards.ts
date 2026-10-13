@@ -207,7 +207,6 @@ export const UpdateGroupContract = {
 		{ from: 'body', schema: v.object({ nombre: v.optional(v.unknown()), bio: v.optional(v.unknown(), undefined), foto_url: v.optional(v.unknown(), undefined), visibilidad: v.optional(v.unknown(), undefined), propietario: v.optional(v.pipe(v.string(), v.minLength(1))) }) }
 	],
 	O: v.looseObject({ slug: v.string() }),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'cambia nombre', sends: { nombre: 'Club de lectura abierto' }, answers: { slug: 'club-de-lectura' } }]
 } satisfies Contract;
 
@@ -244,7 +243,6 @@ export const DeleteGroupContract = {
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
 	O: v.looseObject({ ok: v.boolean() }),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'baja del dueño', answers: { ok: true } }]
 } satisfies Contract;
 
@@ -274,11 +272,9 @@ export const GetGroupContract = {
 	method: 'GET',
 	summary: 'Read the public card of a group.',
 	tags: ['groups'],
-	guards: [],
 	I: [{ from: 'params', schema: v.object({ slug: SlugParam }) }],
 	O: v.looseObject({ slug: v.string() }),
 	cache: 'public, max-age=60',
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'card pública', answers: { slug: 'club-de-lectura' } }]
 } satisfies Contract;
 
@@ -301,10 +297,7 @@ export const ListGroupsContract = {
 	method: 'GET',
 	summary: 'Search groups by name or slug.',
 	tags: ['groups'],
-	guards: [],
 	I: [{ from: 'query', schema: v.object({ q: v.string() }) }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'grupos', answers: [] }]
 } satisfies Contract;
 
@@ -329,8 +322,6 @@ export const ListMyGroupsContract = {
 	tags: ['groups'],
 	guards: [requireSession],
 	I: [],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'mis grupos', answers: [] }]
 } satisfies Contract;
 

@@ -94,7 +94,6 @@ export const ListSavedContract = {
 	page: { kind: 'offset', def: 20, max: 50 },
 	I: [],
 	O: v.array(v.unknown()),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'my favorites', answers: [{ id: '0f3b2a1e-...' }] }]
 } satisfies Contract;
 

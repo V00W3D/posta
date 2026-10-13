@@ -133,13 +133,10 @@ export const GetPublicProfileContract = {
 	method: 'GET',
 	summary: 'Read the public profile of a user (?incluir=seguidores,seguidos).',
 	tags: ['world'],
-	guards: [],
 	I: [
 		{ from: 'params', schema: UsernameParams },
 		{ from: 'query', schema: v.object({ incluir: v.optional(v.string()) }) }
 	],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'perfil', answers: {} }]
 } satisfies Contract;
 
@@ -165,10 +162,7 @@ export const SearchUsersContract = {
 	method: 'GET',
 	summary: 'Search users by username.',
 	tags: ['world'],
-	guards: [],
 	I: [{ from: 'query', schema: v.object({ q: v.string() }) }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'personas', answers: [] }]
 } satisfies Contract;
 
@@ -190,8 +184,6 @@ export const GetMemoriaContract = {
 	tags: ['world'],
 	guards: [enforceOrigin, requireSession],
 	I: [],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'apagada', answers: { enabled: false } }]
 } satisfies Contract;
 

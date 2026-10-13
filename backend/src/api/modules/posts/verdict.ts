@@ -409,13 +409,10 @@ export const GetVerdictContract = {
 	method: 'GET',
 	summary: 'Public verdict; who-said-what only for the author.',
 	tags: ['posts'],
-	guards: [],
 	I: [
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
 		{ from: 'query', schema: v.object({ detalle: v.optional(v.string()) }) }
 	],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [
 		{
 			title: 'silencio (stub sin Laya)',

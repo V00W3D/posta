@@ -38,11 +38,9 @@ export const makeLegalDoc = (spec: LegalDocSpec): { Contract: Contract; app: Ret
 		method: 'GET',
 		summary: spec.summary,
 		tags: ['legales'],
-		guards: [],
 		I: [],
 		O: LegalDocOutput,
 		cache: 'public, max-age=300',
-		outcomes: { 200: 'OK' },
 		examples: [
 			{
 				title: spec.sample,

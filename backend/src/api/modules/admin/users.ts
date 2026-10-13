@@ -271,7 +271,6 @@ export const ChangeUserRoleContract = {
 		{ from: 'params', schema: UserIdParams },
 		{ from: 'body', schema: ChangeRoleInput }
 	],
-	O: v.unknown(),
 	outcomes: {
 		200: 'Rol cambiado',
 	},
@@ -307,7 +306,6 @@ export const DeleteUserContract = {
 	tags: ['admin'],
 	guards: [enforceOrigin, requireRole('admin')],
 	I: [{ from: 'params', schema: UserIdParams }],
-	O: v.unknown(),
 	outcomes: {
 		204: 'Dado de baja',
 	},
@@ -341,7 +339,6 @@ export const RestoreUserContract = {
 	tags: ['admin'],
 	guards: [enforceOrigin, requireRole('admin')],
 	I: [{ from: 'params', schema: UserIdParams }],
-	O: v.unknown(),
 	outcomes: {
 		200: 'Restaurado',
 	},

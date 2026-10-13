@@ -229,5 +229,5 @@ export const eventChannel = app;
 (app.get as (path: string, ...handlers: never[]) => void).call(
 	app,
 	EventsContract.path,
-	...([...EventsContract.guards, upgradeWebSocket(handlerFor)] as never[])
+	...([...(EventsContract.guards ?? []), upgradeWebSocket(handlerFor)] as never[])
 );

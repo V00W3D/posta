@@ -200,8 +200,6 @@ export const ListNotificationsContract = {
 	guards: [requireSession],
 	page: { kind: 'offset', def: 20, max: 50 },
 	I: [],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'avisos', answers: [] }]
 } satisfies Contract;
 
@@ -235,8 +233,6 @@ export const GetUnreadCountContract = {
 	tags: ['social'],
 	guards: [requireSession],
 	I: [],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'contador', answers: { sin_leer: 0 } }]
 } satisfies Contract;
 
@@ -266,7 +262,6 @@ export const MarkNotificationReadContract = {
 		{ from: 'params', schema: ReadParams },
 		{ from: 'body', schema: v.object({ leida: v.literal(true, 'solo se puede marcar leída') }) }
 	],
-	O: v.unknown(),
 	outcomes: { 200: 'Leída' },
 	examples: [{ title: 'lee una', answers: { ok: true } }]
 } satisfies Contract;
@@ -304,7 +299,6 @@ export const MarkAllReadContract = {
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
 	I: [],
-	O: v.unknown(),
 	outcomes: { 200: 'Leídas' },
 	examples: [{ title: 'lee todas', answers: { ok: true } }]
 } satisfies Contract;
@@ -344,7 +338,6 @@ export const SubscribePushContract = {
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: PushBody }],
-	O: v.unknown(),
 	outcomes: { 201: 'Creada' },
 	examples: [{ title: 'push', sends: { endpoint: 'https://x', p256dh: 'y', auth: 'z' }, answers: {} }]
 } satisfies Contract;
@@ -372,7 +365,6 @@ export const RemovePushContract = {
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
-	O: v.unknown(),
 	outcomes: { 204: 'Borrada' },
 	examples: [{ title: 'push', answers: null }]
 } satisfies Contract;
@@ -391,10 +383,7 @@ export const PushKeyContract = {
 	method: 'GET',
 	summary: 'Read the VAPID public key.',
 	tags: ['social'],
-	guards: [],
 	I: [],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
 	examples: [{ title: 'clave', answers: { publicKey: null } }]
 } satisfies Contract;
 
