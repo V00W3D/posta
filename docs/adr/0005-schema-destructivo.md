@@ -1,5 +1,7 @@
 # ADR 0005 — migraciones versionadas reversibles (antes: schema.sql destructivo)
 
+> **Estado: HISTÓRICA (era Rust).** Las migraciones hoy son drizzle en `backend/drizzle/*.sql` (`bun --filter posta-backend db:migrate`); no hay `schema.sql` destructivo ni runner `cargo migrar`. Se conserva por trazabilidad.
+
 ## Contexto
 
 `backend/sql/schema.sql` hacía `DROP ... CASCADE` y recreaba todo; `seed.sql` es idempotente

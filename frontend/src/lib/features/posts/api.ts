@@ -5,9 +5,9 @@
 //                  Los tipos viven en lib/domain/post.ts.
 // MAIN OPERATION: postsApi, canalesApi.
 
-import { http } from '$lib/core/http';
-import { Rutas } from '$lib/core/rutas';
-import { cabezaIdempotencia } from '$lib/features/posts/logic';
+import {http} from '$lib/core/http';
+import {Rutas} from '$lib/core/rutas';
+import {cabezaIdempotencia} from '$lib/features/posts/idempotencia';
 import type {
 	Post,
 	PostInput,

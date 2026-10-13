@@ -18,7 +18,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import { ERRORES, caida } from '$lib/voz/messages';
 	import type { Post } from '$lib/domain/post';
-	import { quitarDeLista, reponerEnIndice, esGris, DESHACER_MS } from '$lib/features/posts/logic';
+	import {quitarDeLista, reponerEnIndice, esGris, DESHACER_MS} from '$lib/features/posts/receipt';
 
 	const LIMITE = 20;
 

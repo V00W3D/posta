@@ -1,5 +1,7 @@
 # ADR-0012: Puesta a punto de producción
 
+> **Estado: VIGENTE (objetivo).** Bloqueada por estado en memoria (ADR-0004/0007); el rework R1 la desbloquea.
+
 ## Estado
 
 Aceptado (pendientes del dueño abajo).

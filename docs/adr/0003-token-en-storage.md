@@ -1,5 +1,7 @@
 # ADR 0003 — Access en storage + refresh en cookie httpOnly
 
+> **Estado: VIGENTE.**
+
 ## Contexto
 
 El access sigue en storage del navegador como Bearer; el refresh viaja en

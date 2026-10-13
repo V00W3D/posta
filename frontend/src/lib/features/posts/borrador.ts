@@ -1,0 +1,91 @@
+// TYPE: Functional
+// ROLE: ver marcador original abajo.
+// RESPONSIBILITY: extraído de logic.ts (R4: un archivo por responsabilidad).
+
+/** Snapshot mínimo del formulario para sobrevivir a un cierre accidental. */
+export type BorradorPosta = {
+	canal: string;
+	body: string;
+	fotos: string[];
+	visibilidad: string;
+	base?: string;
+	groupSlug: string;
+	ocultos: string[];
+	extra: { id: string; type: string; data: Record<string, unknown> }[];
+	guardadoEn: number;
+}
+
+/** Clave del borrador de alta (el de edición vive bajo `posta-borrador-editar:<id>`). */
+export const keyBorrador = (modo: 'crear' | 'editar', id?: string): string => {
+	return modo === 'editar' && id ? `posta-borrador-editar:${id}` : 'posta-borrador-nueva';
+}
+
+/**
+ * Guarda el borrador solo con campos de texto (sin lat/lng ni estilo).
+ * @param key - Clave del borrador (alta o edición).
+ * @param b - Snapshot del formulario sin fecha.
+ * @returns Snapshot guardado con fecha.
+ */
+/** Símbolo exportado `guardarBorrador`. */
+export const guardarBorrador = (key: string, b: Omit<BorradorPosta, 'guardadoEn'>): BorradorPosta => {
+	const snap: BorradorPosta = { ...b, guardadoEn: Date.now() };
+	try {
+		localStorage.setItem(key, JSON.stringify(snap));
+	} catch {
+		// Sin almacenamiento (privado, lleno): el borrador se pierde en silencio.
+	}
+	return snap;
+}
+
+/** Lee el snapshot o null si no hay o está corrupto (y lo limpia). */
+export const leerBorrador = (key: string): BorradorPosta | null => {
+	let raw: string | null = null;
+	try {
+		raw = localStorage.getItem(key);
+	} catch {
+		return null;
+	}
+	if (!raw) return null;
+	try {
+		const o = JSON.parse(raw) as Partial<BorradorPosta>;
+		if (typeof o.body !== 'string' && !Array.isArray(o.fotos)) return null;
+		const strs = (v: unknown): string[] => Array.isArray(v) ? (v as unknown[]).filter((p): p is string => typeof p === 'string') : [];
+		return {
+			canal: typeof o.canal === 'string' ? o.canal : '',
+			body: typeof o.body === 'string' ? o.body : '',
+			fotos: strs(o.fotos),
+			visibilidad: typeof o.visibilidad === 'string' ? o.visibilidad : 'publica',
+			groupSlug: typeof o.groupSlug === 'string' ? o.groupSlug : '',
+			ocultos: strs(o.ocultos),
+			extra: Array.isArray(o.extra) ? (o.extra as BorradorPosta['extra']) : [],
+			guardadoEn: typeof o.guardadoEn === 'number' ? o.guardadoEn : 0
+		};
+	} catch {
+		try {
+			localStorage.removeItem(key);
+		} catch {
+			// Sin almacenamiento: nada que limpiar.
+		}
+		return null;
+	}
+}
+
+/** Borra el snapshot (tras publicar o descartar). */
+export const limpiarBorrador = (key: string): void => {
+	try {
+		localStorage.removeItem(key);
+	} catch {
+		// Sin almacenamiento: nada que limpiar.
+	}
+}
+
+/** "hace 5 s" para la etiqueta AD del editor; puro y testeable. */
+export const haceCuanto = (guardadoEn: number, ahora: number = Date.now()): string => {
+	const s = Math.max(0, Math.round((ahora - guardadoEn) / 1000));
+	if (s < 5) return 'ahora mismo';
+	if (s < 60) return `hace ${s} s`;
+	const m = Math.floor(s / 60);
+	if (m < 60) return `hace ${m} min`;
+	const h = Math.floor(m / 60);
+	return `hace ${h} h`;
+}

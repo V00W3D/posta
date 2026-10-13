@@ -13,7 +13,7 @@
 	import { postsApi } from '$lib/features/posts/api';
 	import { worldApi } from '$lib/features/world';
 	import { session } from '$lib/stores.svelte';
-	import { nuevaKey } from '$lib/features/posts/logic';
+	import {nuevaKey} from '$lib/features/posts/idempotencia';
 	import { CURRENCIES } from '$lib/contracts/currencies';
 	import {
 		DEFAULT_RULE,
@@ -27,14 +27,7 @@
 		type PostFormState,
 		type ResolutionRule
 	} from '$lib/domain/post';
-	import {
-		VISIBILIDADES,
-		defaultVisibilidad,
-		esVisibilidad,
-		labelVisibility,
-		validarVisibilidad,
-		type VisibilidadPosta
-	} from '$lib/features/posts/logic';
+	import {VISIBILIDADES, defaultVisibilidad, esVisibilidad, labelVisibility, validarVisibilidad, type VisibilidadPosta} from './visibility';
 	import { http, esApiError } from '$lib/core/http';
 	import { Rutas } from '$lib/core/rutas';
 	import { toast } from '$lib/stores.svelte';
@@ -48,8 +41,9 @@
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Select from '$lib/design-system/primitives/Select.svelte';
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
+	import AlcanceForm from '$lib/features/posts/AlcanceForm.svelte';
 	import { onMount } from 'svelte';
-	import { guardarBorrador, leerBorrador, limpiarBorrador, type BorradorPosta } from '$lib/features/posts/logic';
+	import {guardarBorrador, leerBorrador, limpiarBorrador, type BorradorPosta} from '$lib/features/posts/borrador';
 	import { PAISES, PROVINCIAS_AR } from '$lib/places/zonas';
 	import type { DocBlock } from '$lib/contracts/doc';
 
@@ -83,8 +77,6 @@
 	let visibilidad: VisibilidadPosta = $state('publica');
 	/** Base cuando el modo es personalizado (el botón chico elige esta). */
 	let base: VisibilidadPosta = $state('amigos');
-	/** Desplegable de canales abierto o cerrado. */
-	let showChannels = $state(false);
 	let body = $state('');
 	let excluidos: string[] = $state([]);
 	let groupSlug = $state('');
@@ -108,14 +100,6 @@
 	/** Canal elegido (Publicar lo deja cambiar; al editar se respeta el suyo). */
 	let canal: string = $state(mode === 'editar' && initial ? initial.canal : 'global');
 	const esVentaAhora = (): boolean => esVenta(canal);
-	/** Canales elegibles al publicar (sistema lo usa solo la red). */
-	const CANALES_ELEGIBLES: { id: string; label: string; icon: IconName }[] = [
-		{ id: 'global', label: 'Global', icon: 'Earth' },
-		{ id: 'mercado', label: 'Mercado', icon: 'Banknote' },
-		{ id: 'eventos', label: 'Eventos', icon: 'CalendarDays' },
-		{ id: 'ayuda', label: 'Ayuda', icon: 'HandHeart' },
-		{ id: 'alertas', label: 'Alertas', icon: 'Megaphone' }
-	];
 	const PLACEHOLDER: Record<string, string> = {
 		mercado: '¿Qué vendés? Describilo; el precio va abajo…',
 		eventos: '¿Qué evento? Contá qué va a haber…',
@@ -128,7 +112,6 @@
 	let dateText = $state('');
 	const elegirCanal = (id: string): void => {
 		canal = id;
-		showChannels = false;
 		if (esVenta(canal)) showPrice = true;
 	};
 	/** Operaciones válidas del mercado (espejo del 400 del backend). */
@@ -140,8 +123,8 @@
 		{ id: 'trabajo', label: 'Trabajo' }
 	];
 
-	import { createWidgetOps } from './logic';
-	import { domToMarkdown, markdownToHtml } from './logic';
+	import {createWidgetOps} from './post-widgets';
+	import {domToMarkdown, markdownToHtml} from './post-markdown';
 	// Propósito: las ops de bloques viven en post-widgets (fábrica atada al editor).
 	const ops = createWidgetOps({ getEditor: () => editor, touch: () => { widgetRev += 1; } });
 	const { inWidget, widgetCount, photoCount, cleanText, fieldEl, svgEl, SVG_STAR, SVG_X, SVG_PLUS, SVG_TRASH, SVG_MULTI, SVG_QUIZ, SVG_PHOTO, SVG_FULL, SVG_MINI, SVG_FILE, SVG_AUDIO, URL_RE, actBtn, shellEl, toggleBtn, paintToggles, optionRow, paintStars, placeWidget, insertPoll, insertItem, pairRow, insertLink, insertPhoto, insertAudio, tableCell, tableRowEl, insertTable, onPasteLink, URL_ANY, removeUrlText, scanBareUrls, mountWidget, widgetToBlock, collectWidgetBlocks, collectDoc, paintLinkPreview, paintLinkMode, doLinkFetch, widgetFile, onWidgetAction } = ops;
@@ -474,13 +457,6 @@
 		base = ids[(ids.indexOf(base) + 1) % ids.length] ?? 'amigos';
 	}
 
-	const baseInfo = (): { label: string; icon: IconName } => {
-		const o = VISIBILIDADES.find((x) => x.value === base);
-		return { label: o?.label ?? labelVisibility(base), icon: (o?.icon ?? 'Users') as IconName };
-	}
-
-	const channelInfo = () => CANALES_ELEGIBLES.find((c) => c.id === canal) ?? CANALES_ELEGIBLES[0];
-
 	/** Visibilidad que se envía (en personalizada se manda la base + ocultos). */
 	const resolvedVisibility = (): VisibilidadPosta => (visibilidad === 'personalizada' ? base : visibilidad);
 
@@ -496,15 +472,7 @@
 		].slice(0, 50);
 	}
 
-	const visibilidadActual = (): { label: string; icon: IconName } => {
-		const o = VISIBILIDADES.find((x) => x.value === visibilidad);
-		return { label: o?.label ?? labelVisibility(visibilidad), icon: (o?.icon ?? 'Earth') as IconName };
-	};
-
 	// Propósito: foto única del borrador (guardado manual y autosave usan la misma).
-	const visInfo = $derived(visibilidadActual());
-	const chanInfo = $derived(channelInfo());
-	const baseVisInfo = $derived(baseInfo());
 	const buildDraft = () => ({
 		canal,
 		body,
@@ -719,128 +687,25 @@
 </script>
 
 <form id="posta-form" onsubmit={publish} class="space-y-5">
-	<!-- 1 · Quién la ve + canal: un botón cada uno, lado a lado -->
-	<fieldset>
-		<legend class="type-kicker mb-2">Quién la ve y dónde</legend>
-		<div class="flex gap-2">
-			<button
-				type="button"
-				title="Tocar para cambiar quién la ve"
-				onclick={cycleVisibility}
-				aria-label="Quién la ve: {visInfo.label}. Tocar para cambiar"
-				class="flex min-h-[44px] flex-1 items-center gap-2 border border-ink-900 bg-paper-raised px-3 transition-all active:scale-95"
-			>
-				<Icon name={visInfo.icon} tamano={20} decorativo />
-				<span class="text-body font-bold text-ink-900">{visInfo.label}</span>
-			</button>
-			<div class="relative flex-1">
-					<button
-						type="button"
-						onclick={() => (showChannels = !showChannels)}
-						aria-expanded={showChannels}
-						aria-label="Canal: {chanInfo.label}. Tocar para cambiar"
-					class="flex min-h-[44px] w-full items-center gap-2 border border-ink-300 bg-paper px-3 transition-all active:scale-95"
-				>
-					<Icon name={chanInfo.icon} tamano={20} decorativo />
-					<span class="text-body font-bold text-ink-900">{chanInfo.label}</span>
-					<span class="ml-auto"><Icon name={showChannels ? 'ChevronUp' : 'ChevronDown'} tamano={20} decorativo /></span>
-				</button>
-				{#if showChannels}
-					<ul role="menu" aria-label="Canal" style="z-index: var(--z-menu)" class="absolute right-0 mt-1 w-full border border-ink-900 bg-paper shadow-lg">
-						{#each CANALES_ELEGIBLES as c (c.id)}
-							<li>
-								<button
-									type="button"
-									role="menuitemradio"
-									aria-checked={canal === c.id}
-									onclick={() => elegirCanal(c.id)}
-									class="flex min-h-[44px] w-full items-center gap-2 px-3 text-left {canal === c.id ? 'bg-ink-100' : ''}"
-								>
-									<Icon name={c.icon} tamano={20} decorativo />
-									<span class="text-body text-ink-900">{c.label}</span>
-									{#if canal === c.id}
-										<span class="ml-auto"><Icon name="Check" tamano={20} decorativo /></span>
-									{/if}
-								</button>
-							</li>
-						{/each}
-					</ul>
-				{/if}
-			</div>
-		</div>
-		{#if visibilidad === 'personalizada'}
-			<button
-				type="button"
-				title="Tocar para cambiar la visibilidad base"
-				onclick={cycleBase}
-				aria-label="La ven: {baseVisInfo.label}. Tocar para cambiar"
-				class="mt-2 flex min-h-[44px] w-full items-center gap-2 border border-ink-300 bg-paper px-3 transition-all active:scale-95"
-			>
-				<Icon name={baseVisInfo.icon} tamano={20} decorativo />
-				<span class="text-body text-ink-900">La ven: <strong>{baseVisInfo.label}</strong></span>
-			</button>
-		{/if}
-		<div class="mt-2">
-			<label for="posta-excepto" class="text-body text-ink-600">Excepto:</label>
-			<input
-				id="posta-excepto"
-				type="text"
-				value={excluidos.join(', ')}
-				oninput={(e) => applyExcept(e.currentTarget.value)}
-				onfocus={() => {
-					ensureFriends();
-					ensureGroups();
-				}}
-				placeholder="usuarios o grupos, separados por coma"
-				list="posta-excepto-sugeridos"
-				autocomplete="off"
-				class="mt-1 min-h-[44px] w-full border border-ink-300 bg-paper px-3 text-body text-ink-900 placeholder:text-ink-500 focus:border-brand focus:outline-none"
-			/>
-			<datalist id="posta-excepto-sugeridos">
-				{#each friends as a (a.username)}<option value={a.username}></option>{/each}
-				{#each groups as g (g.slug)}<option value={g.slug}></option>{/each}
-			</datalist>
-			{#if excluidos.length > 0}
-				<p class="mt-1 text-body font-semibold text-ink-900">{excluidos.length} no la {excluidos.length === 1 ? 've' : 'ven'}</p>
-			{/if}
-		</div>
-		{#if visibilidad === 'grupo'}
-			<div class="mt-2 border border-ink-300" role="radiogroup" aria-label="A qué grupo">
-				{#if loadingGroups}
-					<p class="px-3 py-2 text-body text-ink-600">Buscando tus groups…</p>
-				{:else if groups.length === 0}
-					<p class="px-3 py-2 text-body text-ink-600">No estás en ningún grupo todavía.</p>
-				{:else}
-					<ul class="divide-y divide-ink-200">
-						{#each groups as g (g.slug)}
-							<li>
-								<button
-									type="button"
-									role="radio"
-									aria-checked={groupSlug === g.slug}
-									onclick={() => (groupSlug = g.slug)}
-									class="flex w-full items-center gap-3 px-3 py-2 text-left {groupSlug === g.slug ? 'bg-ink-100' : ''}"
-								>
-									<Avatar username={g.nombre} fotoUrl={g.foto} tamano={40} insignia="grupo" />
-									<span class="text-body font-semibold text-ink-900">{g.nombre}</span>
-									{#if groupSlug === g.slug}
-										<span class="ml-auto"><Icon name="Check" tamano={20} decorativo /></span>
-									{/if}
-								</button>
-							</li>
-						{/each}
-					</ul>
-				{/if}
-			</div>
-		{/if}
-		{#if canal === 'mercado'}
-			<p class="mt-2 text-body text-ink-600">El mercado pide foto, precio y operación: se valida al publicar.</p>
-		{:else if canal === 'eventos'}
-			<p class="mt-2 text-body text-ink-600">El evento pide fecha y lugar: se valida al publicar.</p>
-		{:else if canal === 'alertas'}
-			<p class="mt-2 text-body text-ink-600">Si sabés la zona, sumala abajo: ayuda a ubicar el aviso.</p>
-		{/if}
-	</fieldset>
+	<AlcanceForm
+		visibilidad={visibilidad}
+		base={base}
+		canal={canal}
+		excluidos={excluidos}
+		groupSlug={groupSlug}
+		amigos={friends}
+		grupos={groups}
+		cargandoGrupos={loadingGroups}
+		onCycleVis={cycleVisibility}
+		onCycleBase={cycleBase}
+		onElegirCanal={elegirCanal}
+		onExcepto={applyExcept}
+		onFocoExcepto={() => {
+			ensureFriends();
+			ensureGroups();
+		}}
+		onElegirGrupo={(slug) => (groupSlug = slug)}
+	/>
 
 	<!-- 3 · Barra arriba (alcance del pulgar, nunca tapa lo que escribís) + editor visual -->
 	<div>

@@ -1,5 +1,7 @@
 # ADR 0011 — Cumplimiento REST/errores/observabilidad: lo aplicado y lo diferido
 
+> **Estado: VIGENTE en criterios, HISTÓRICA en rutas.** Los criterios de cumplimiento siguen valiendo; las rutas `utils/*.rs` y `health.rs` son de la era Rust y ya no existen.
+
 ## Contexto
 
 Auditoría de `reglas/reglas-api-rest.md`, `reglas-manejo-de-errores.md` y

@@ -1582,3 +1582,40 @@ frontend/src/routes/verify/+page.svelte {markup}|pedir
 frontend/src/routes/verify/+page.svelte {markup}|salir
 scripts/gen.ts|fábrica
 scripts/gen.ts|multilínea
+frontend/src/lib/features/posts/borrador.ts|Borrador
+frontend/src/lib/features/posts/borrador.ts|guardar
+frontend/src/lib/features/posts/borrador.ts|leer
+frontend/src/lib/features/posts/borrador.ts|limpiar
+frontend/src/lib/features/posts/conversation.ts|encuentro
+frontend/src/lib/features/posts/idempotencia.ts|nueva
+frontend/src/lib/features/posts/post-note.ts|moneda
+frontend/src/lib/features/posts/receipt.ts|canal
+frontend/src/lib/features/posts/receipt.ts|Canal
+frontend/src/lib/features/posts/receipt.ts|contar
+frontend/src/lib/features/posts/receipt.ts|encuentro
+frontend/src/lib/features/posts/receipt.ts|indice
+frontend/src/lib/features/posts/receipt.ts|Indice
+frontend/src/lib/features/posts/receipt.ts|quitar
+frontend/src/lib/features/posts/receipt.ts|resto
+frontend/src/lib/features/posts/visibility.ts|visibilidad
+frontend/src/lib/features/posts/visibility.ts|Visibilidad
+frontend/src/lib/features/posts/permisoEdicion.ts|grupo
+frontend/src/lib/features/posts/permisoEdicion.ts|puede
+frontend/src/lib/features/posts/borrador.ts|borrador
+
+frontend/src/lib/features/posts/AlcanceForm.svelte <script>|Visibilidad
+frontend/src/lib/features/posts/AlcanceForm.svelte <script>|cargando
+frontend/src/lib/features/posts/AlcanceForm.svelte <script>|Canal
+frontend/src/lib/features/posts/AlcanceForm.svelte <script>|texto
+frontend/src/lib/features/posts/AlcanceForm.svelte <script>|Grupo
+frontend/src/lib/features/posts/AlcanceForm.svelte <script>|visibilidad
+frontend/src/lib/features/posts/AlcanceForm.svelte <script>|canal
+frontend/src/lib/features/posts/AlcanceForm.svelte <script>|grupos
+frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|canal
+frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|Canal
+frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|cargando
+frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|Grupo
+frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|grupos
+frontend/src/lib/features/posts/AlcanceForm.svelte {markup}|visibilidad
+frontend/src/lib/features/posts/AlcanceForm.svelte|Alcance
+frontend/src/lib/features/posts/PostForm.svelte <script>|Alcance

@@ -13,7 +13,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 	 */
 	import { session } from '$lib/stores.svelte';
 	import { MESSAGE_LIMITS, type PostMessage } from '$lib/domain/post';
-	import { visualDepth } from '$lib/features/posts/logic';
+	import {visualDepth} from '$lib/features/posts/thread';
 	import { cardDate } from '$lib/utils';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';

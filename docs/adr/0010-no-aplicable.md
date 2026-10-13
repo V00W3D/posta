@@ -1,5 +1,7 @@
 # ADR 0010 — Reglas que NO aplican (con motivo)
 
+> **Estado: VIGENTE.**
+
 ## Contexto
 
 Algunas reglas de seguridad/operación habituales no tienen sentido en el

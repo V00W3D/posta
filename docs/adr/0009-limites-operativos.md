@@ -1,5 +1,7 @@
 # ADR 0009 — Límites operativos: timeouts, tope WS, logs y backups
 
+> **Estado: VIGENTE.**
+
 ## Contexto
 
 Sin timeout por request, un handler colgado ocupa un worker para siempre.

@@ -1,4 +1,6 @@
-# ADR 0011 — Diferidos de reglas BD/arq/test (auditoría 2026-09-26)
+# ADR 0013 — Diferidos de reglas BD/arq/test (auditoría 2026-09-26)
+
+> **Estado: VIGENTE (diferidos pendientes).** Nota: era el segundo archivo numerado 0011; renumerado a 0013. `borradores::publicar` y `posta_borradores` refieren a la era Rust con borradores (FUND-07 los eliminó); el diferido análogo actual es envolver creación+efectos en transacción donde aplique.
 
 ## Contexto
 

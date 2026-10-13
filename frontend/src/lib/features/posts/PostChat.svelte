@@ -27,7 +27,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import PostChatMeetup from '$lib/features/posts/PostChatMeetup.svelte';
 	import PostChatMessage from '$lib/features/posts/PostChatMessage.svelte';
-	import { buildThread, type ThreadNode } from '$lib/features/posts/logic';
+	import {buildThread, type ThreadNode} from '$lib/features/posts/thread';
 
 	type Props = {
 		post: Post;

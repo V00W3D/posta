@@ -1,8 +1,8 @@
 // RESPONSIBILITY: estado vivo de reacciones por post (counts + mías + toggle
 // optimista), compartido entre tarjeta y detalle para no duplicar la lógica.
 
-import { reactionsApi } from '$lib/features/posts/api';
-import { toast } from '$lib/stores.svelte';
+import {reactionsApi} from '$lib/features/posts/api';
+import {toast} from '$lib/stores.svelte';
 
 type Options = {
 	/** Pide sesión (redirige a /login si falta); sin esto no se reacciona. */

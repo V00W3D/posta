@@ -18,7 +18,7 @@ MAIN OPERATION: GET /postas/:id + session.esAutor; éxito o 404 van al detalle/f
 	import { postsApi } from '$lib/features/posts/api';
 	import PostEditorPage from '$lib/features/posts/PostEditorPage.svelte';
 	import { session } from '$lib/stores.svelte';
-	import { puedeEditarEnCliente } from '$lib/features/posts/logic';
+	import {puedeEditarEnCliente} from '$lib/features/posts/permisoEdicion';
 	import type { Post } from '$lib/domain/post';
 
 	let id = $derived(page.params.id ?? '');

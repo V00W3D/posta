@@ -1,5 +1,7 @@
 # ADR 0007 — /tablero/vivo público solo-lectura
 
+> **Estado: VIGENTE.** El canal es `GET /eventos` (`backend/src/api/modules/events/socket.ts`, cliente `frontend/src/lib/events.ts`). El hub `broadcast` sigue en memoria: ver R1.
+
 ## Contexto
 
 `GET /tablero/vivo` es websocket solo-lectura (eventos movida/creada/resuelta/borrada) sin auth;

@@ -21,7 +21,7 @@ import { shortTitle } from '$lib/contracts/doc';
 		type PostMessage
 	} from '$lib/domain/post';
 	import { hasMinDateTime } from '$lib/utils';
-	import { resolveWithReceipt } from '$lib/features/posts/logic';
+	import {resolveWithReceipt} from '$lib/features/posts/receipt';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';

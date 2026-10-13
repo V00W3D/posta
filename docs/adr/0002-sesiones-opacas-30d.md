@@ -1,5 +1,7 @@
 # ADR 0002 — Access corto (15 min) + refresh rotativo (30d)
 
+> **Estado: VIGENTE.**
+
 ## Contexto
 
 `POST /login` abría sesión opaca de 30 días. Lo diferido se implementó:

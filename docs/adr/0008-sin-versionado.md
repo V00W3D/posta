@@ -1,5 +1,7 @@
 # ADR 0008 — Sin /vN; 400 para validación
 
+> **Estado: VIGENTE.** Errores en `backend/src/api/errors.ts` (400 único de validación).
+
 ## Contexto
 
 No hay prefijo `/vN` en rutas; `AppError::Validation` mapea a `400 BAD_REQUEST`

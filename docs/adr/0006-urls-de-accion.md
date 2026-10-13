@@ -1,5 +1,7 @@
 # ADR 0006 — Verbos en URL como comandos de dominio
 
+> **Estado: VIGENTE.**
+
 ## Contexto
 
 Rutas como `/resolver`, `/reservar`, `/posicion`, `/encuentro`, `/turno`, `/publicar`,

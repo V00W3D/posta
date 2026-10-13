@@ -1,5 +1,7 @@
 # ADR 0001 — Trío contracts/services/controllers por módulo
 
+> **Estado: HISTÓRICA (era Rust).** El trío `contracts/services/controllers.rs` y `endpoint_of` ya no existen. La organización actual es `backend/src/api/modules/<dominio>/*.ts` con registro de `Contract` en `backend/src/api/index.ts`; la OpenAPI sale de `backend/src/api/openapi.ts`. Se conserva por trazabilidad.
+
 ## Contexto
 
 El backend organiza cada dominio en `modules/<dominio>/{contracts,services,controllers}.rs`

@@ -17,11 +17,11 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import { createResource } from '$lib/core/async.svelte';
 	import { postsApi, responsesApi, reactionsApi, seenApi } from '$lib/features/posts/api';
 	import { createReactions, type Reactors, resolveWithReceipt } from '$lib/features/posts';
-	import { watchSeen } from '$lib/features/posts/logic';
+	import {watchSeen} from '$lib/features/posts/seenObserver';
 	import SeenViewers from '$lib/features/posts/SeenViewers.svelte';
 	import { VERB_LABELS, verboResolver, verbsForPost } from '$lib/domain/post';
-	import { buildResponsePayload, loginRedirect } from '$lib/features/posts/logic';
-	import { encuentroFijadoDe } from '$lib/features/posts/logic';
+	import {buildResponsePayload, loginRedirect} from '$lib/features/posts/detail';
+	import {encuentroFijadoDe} from '$lib/features/posts/conversation';
 	import { isCanalVerb } from '$lib/domain/post';
 	import { session } from '$lib/stores.svelte';
 	import PostNote from '$lib/features/posts/PostNote.svelte';
@@ -33,7 +33,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import PostChat from '$lib/features/posts/PostChat.svelte';
 	import PostMetrics from '$lib/features/posts/PostMetrics.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
-	import { shareUrl } from '$lib/features/posts/logic';
+	import {shareUrl} from '$lib/features/posts/share';
 	import { toast } from '$lib/stores.svelte';
 	import { worldApi } from '$lib/features/world';
 	import { classifyError } from '$lib/features/errores';

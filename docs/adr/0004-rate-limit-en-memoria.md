@@ -1,5 +1,7 @@
 # ADR 0004 — Rate limit en memoria por instancia
 
+> **Estado: VIGENTE (con límite conocido).** Contadores en memoria por proceso: el reinicio los borra y cada réplica cuenta aparte. El rework R1 (cola `jobs` + NOTIFY) lo va a superseder.
+
 ## Contexto
 
 `login.rs`, `verify.rs` y `recovery.rs` llevan contadores en `static Mutex<Option<HashMap<_, (u32, Instant)>>>`
