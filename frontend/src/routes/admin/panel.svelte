@@ -28,8 +28,6 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	} from '$lib/features/admin/api';
 	import { session } from '$lib/stores.svelte';
 	import { safeFormatDate } from '$lib/utils';
-	import { coverDate } from '$lib/utils';
-	import Masthead from '$lib/features/posts/Masthead.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
@@ -46,7 +44,6 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		type PestanaAdmin
 	} from '$lib/features/settings/logic';
 
-	const fecha = coverDate();
 	const actorAuditoria = session.getUsername() ? `@${session.getUsername()}` : 'esta cuenta admin';
 
 	let pestana = $state<PestanaAdmin>(pestanaDesdeParam($page.url.searchParams.get('tab')));
@@ -326,8 +323,6 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 </script>
 
 <svelte:head><title>Administración — Posta</title></svelte:head>
-
-<Masthead {fecha} />
 
 <section class="mx-auto w-full max-w-7xl px-4 py-6">
 	<!-- AI: título · pestañas · buscador -->

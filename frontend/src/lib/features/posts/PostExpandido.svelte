@@ -15,10 +15,9 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { createResource } from '$lib/core/async.svelte';
-	import { postsApi, responsesApi, reactionsApi, seenApi } from '$lib/features/posts/api';
+	import { postsApi, responsesApi, reactionsApi } from '$lib/features/posts/api';
 	import { createReactions, type Reactors, resolveWithReceipt } from '$lib/features/posts';
 	import {watchSeen} from '$lib/features/posts/seenObserver';
-	import SeenViewers from '$lib/features/posts/SeenViewers.svelte';
 	import { VERB_LABELS, verboResolver, verbsForPost } from '$lib/domain/post';
 	import {buildResponsePayload, loginRedirect} from '$lib/features/posts/detail';
 	import {encuentroFijadoDe} from '$lib/features/posts/conversation';
@@ -31,7 +30,6 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import { ResourceUnavailable } from '$lib/features/errores';
 	import PostChat from '$lib/features/posts/PostChat.svelte';
-	import PostMetrics from '$lib/features/posts/PostMetrics.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import {shareUrl} from '$lib/features/posts/share';
 	import { toast } from '$lib/stores.svelte';
@@ -69,14 +67,10 @@ import { AuthorCard } from '$lib/features/world';
 	const reactionCounts = $derived(reacciones.counts());
 	const reactionMine = $derived(reacciones.mias());
 	let reactors = $state<Reactors | null>(null);
-	let viewers = $state<string[] | null>(null);
 	let detailSection = $state<HTMLElement | null>(null);
 	let reportRef = $state<{ abrir: () => void } | null>(null);
 	let reportModal = $state(false);
 	let deleting = $state(false);
-	// Propósito: POST-20 navbar [Comentarios | Métricas | Más]; Métricas
-	// usa PostMetrics (POST-21, SVG propio determinista del frontend).
-	let tab = $state<'comentarios' | 'metricas' | 'mas'>('comentarios');
 	let isMine = $derived(post ? session.esAutor(post.author_id) : false);
 	let etiquetaVerbo = $derived((t: string) => (VERB_LABELS as Record<string, string>)[t] ?? t);
 	// Propósito: texto del encuentro fijado para el modal de detalle del "···" (POST-12).
@@ -170,18 +164,6 @@ import { AuthorCard } from '$lib/features/world';
 		return watchSeen(element, postId);
 	});
 
-	// Propósito: quién vio lo ve SOLO el autor; se pide junto a quién
-	// reaccionó. Si falla, queda null y no se dibuja nada.
-	$effect(() => {
-		const p = post;
-		if (!p || !session.esAutor(p.author_id) || viewers) return;
-		void seenApi
-			.viewers(p.id)
-			.then((r) => {
-				viewers = r.viewers ?? null;
-			})
-			.catch(() => {});
-	});
 	// Propósito: quién reaccionó lo ve SOLO el autor; se pide al expandir.
 	// Propósito: quién reaccionó lo ve SOLO el autor; se pide al expandir.
 	$effect(() => {
@@ -326,66 +308,9 @@ import { AuthorCard } from '$lib/features/world';
 					/>
 				</article>
 
-				<nav aria-label="Secciones de la publicación" class="mt-4 flex border-y border-ink-200">
-					<button
-						type="button"
-						class="min-h-[44px] flex-1 text-body font-semibold {tab === 'comentarios'
-							? 'underline'
-							: ''}"
-						aria-pressed={tab === 'comentarios'}
-						onclick={() => (tab = 'comentarios')}>Comentarios</button
-					>
-					<button
-						type="button"
-						class="min-h-[44px] flex-1 text-body font-semibold {tab === 'metricas'
-							? 'underline'
-							: ''}"
-						aria-pressed={tab === 'metricas'}
-						onclick={() => (tab = 'metricas')}>Métricas</button
-					>
-					<button
-						type="button"
-						class="min-h-[44px] flex-1 text-body font-semibold {tab === 'mas' ? 'underline' : ''}"
-						aria-pressed={tab === 'mas'}
-						onclick={() => (tab = 'mas')}>Más</button
-					>
-				</nav>
-
-				{#if tab === 'comentarios'}
 					<div class="mt-4 flex w-full flex-col" aria-label="Comentarios" data-post-id={post.id}>
 						<PostChat {post} hideTitle colapsable={false} onchange={() => detail.reload()} />
 					</div>
-				{:else if tab === 'metricas'}
-					<section class="mt-4 border border-ink-200 bg-paper-raised p-3" aria-label="Métricas">
-						<h2 class="font-display text-base font-semibold text-ink-900">Métricas</h2>
-						<PostMetrics
-							comments={post.n_mensajes ?? 0}
-							views={post.vistas ?? 0}
-							reactions={reactionCounts}
-							responseCounts={counts}
-						/>
-						<SeenViewers {viewers} />
-					</section>
-				{:else}
-					<div class="mt-4 flex w-full flex-col gap-4" aria-label="Más">
-						<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Acciones extra">
-							<h2 class="font-display text-base font-semibold text-ink-900">Más</h2>
-							<div class="mt-2 flex flex-col gap-1">
-								{#if isMine && !post.resolved}
-									<button
-										type="button"
-										class="min-h-[44px] text-left text-body font-semibold text-ink-700 hover:underline"
-										onclick={() => void resolvePost()}>{verboResolver(post.canal)}</button
-									>
-								{:else}
-									<p class="text-body text-ink-600">
-										Sin acciones extra: todo está en el menú «···» y en el autor.
-									</p>
-								{/if}
-							</div>
-						</section>
-					</div>
-				{/if}
 
 				<ReportarModal
 					bind:this={reportRef}
