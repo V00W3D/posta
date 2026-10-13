@@ -3,8 +3,8 @@
 	/**
 	 * @component SesionesPage
 	 * @description Sesiones activas del usuario agrupadas por familia: navegador/SO,
-	 * IP, último uso y cuál es la actual. Cierre puntual, de las demás
-	 * (con confirmación) y de la actual (equivale al logout).
+	 * IP, último uso y cuál es la actual. Cierre puntual y de las demás, ambos
+	 * con confirmación; la actual se cierra con Cerrar sesión del menú de cuenta.
 	 */
 	import { goto } from '$app/navigation';
 	import { createSessions } from '$lib/features/auth';
@@ -69,7 +69,7 @@
 						{/if}
 					</p>
 					<p class="mt-1 text-caption text-ink-600">
-						Último uso {lastUse(s.last_seen_at)}
+						Último uso {lastUse(s.last_seen_at)}{s.ip ? ` · IP ${s.ip}` : ''}
 					</p>
 					{#if !s.actual}
 					<div class="mt-2 flex justify-end">
@@ -78,8 +78,7 @@
 							size="sm"
 							loading={st.closing() === s.family_id}
 							disabled={s.actual || st.closing() !== null}
-							title="Cerrar esta sesión"
-							onclick={() => void st.closeOne(s)}
+								onclick={() => void st.closeOne(s)}
 						>
 							Cerrar
 						</Button>
