@@ -447,3 +447,7 @@ export const passwordChecks = (password: string): FortalezaPassword => {
 						: 'bg-success-deep';
 	return { len, may, min, dig, esp, score, etiqueta, color };
 }
+
+/** Comportamiento de scroll que respeta `prefers-reduced-motion` (suave o instantáneo). */
+export const smoothBehavior = (): ScrollBehavior =>
+	window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';

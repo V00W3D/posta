@@ -11,6 +11,7 @@
 	import { legalesApi, type DocLegal } from '$lib/features/legales/api';
 	import { authApi } from '$lib/features/auth';
 	import { seccionarLegal } from '$lib/features/legales/docs';
+	import { smoothBehavior } from '$lib/utils';
 	import { createResource } from '$lib/core/async.svelte';
 	import { toast } from '$lib/stores.svelte';
 	import { session } from '$lib/stores.svelte';
@@ -89,7 +90,7 @@
 	}
 
 	const arriba = (): void => {
-		window.scrollTo({ top: 0, behavior: 'smooth' });
+		window.scrollTo({ top: 0, behavior: smoothBehavior() });
 	}
 
 	// Propósito: guarda la aceptación vigente y sigue al destino; falla con toast.

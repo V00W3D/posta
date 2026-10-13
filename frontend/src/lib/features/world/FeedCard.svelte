@@ -11,7 +11,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	 */
 	import { goto } from '$app/navigation';
 	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen, createReactions, type Reactors, resolveWithReceipt } from '$lib/features/posts';
-		import { cardDate } from '$lib/utils';
+		import { cardDate, smoothBehavior } from '$lib/utils';
 	import { saveScroll } from '$lib/utils';
 	import { shareUrl } from '$lib/features/posts';
 	import { shortTitle, extractText } from '$lib/contracts/doc';
@@ -256,7 +256,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		const zone = card?.querySelector('[data-charla]');
 		const box = zone?.querySelector('textarea');
 		if (box instanceof HTMLElement) box.focus({ preventScroll: true });
-		zone?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+		zone?.scrollIntoView({ behavior: smoothBehavior(), block: 'nearest' });
 	};
 
 	// Atajo de mouse: abrir el detalle al tocar el fondo de la tarjeta.
