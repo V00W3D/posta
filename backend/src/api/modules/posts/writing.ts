@@ -22,7 +22,7 @@ import { fetchSettings } from '../auth/privacy.ts';
 import { groupIdBySlug } from '../groups/boards.ts';
 import { canActAs } from '../groups/members.ts';
 import { markMediaUsage, ownMediaId } from '../media/files.ts';
-import { suggestTags } from './tagger.ts';
+import { enqueue } from '../../jobs/queue.ts';
 import { activePostById, itemsOf, postDetailById, postJson } from './reading.ts';
 import { requireAuthorOrGroupRole } from './base.ts';
 import { normalizeStyle } from './base.ts';
@@ -157,16 +157,11 @@ export const createPostRow = async (
 	});
 	const row = ins[0];
 	if (!row) throw new HTTPException(500, { message: 'Error interno del servidor' });
-	// TAG-05: la 7B tarda ~10s en CPU; etiqueta en fondo y la publicación sale ya.
+	// R1: el etiquetado va a la cola durable (reintento con backoff si la IA cae).
 	const postId = (row as { id: string }).id;
 	const plainText = extractText(doc);
-	suggestTags(plainText)
-		.then((tagList) =>
-			tagList.length > 0
-				? orm().update(posts).set({ tags: tagList }).where(eq(posts.id, postId))
-				: undefined
-		)
-		.then(() => log.info(JSON.stringify({ evento: 'etiquetas listas', ...{ postId } })))
+	enqueue('etiquetar', { postId, text: plainText })
+		.then(() => log.info(JSON.stringify({ evento: 'etiquetado encolado', ...{ postId } })))
 		.catch(() => undefined);
 	log.info(JSON.stringify({ evento: 'publicación creada', ...{ postId: (row as { id: string }).id } }));
 	// MED-01: cada foto con id propio se marca usada (INFRA-02 no la purga).

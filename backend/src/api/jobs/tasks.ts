@@ -13,6 +13,8 @@ import { tokens, users } from '../../schema/auth.ts';
 import { cleanTokens as cleanTokensBase } from '../modules/auth/session.ts';
 import { cleanAudit as cleanAuditBase } from '../modules/admin/moderation.ts';
 import { MEDIA_DIR } from '../modules/media/files.ts';
+import { suggestTags } from '../modules/posts/tagger.ts';
+import { claimDue, fail, finish, pendingCount } from './queue.ts';
 import { log } from '../../api/telemetry.ts';
 
 type T = Omit<Db, 'transaction'> | Db;
@@ -124,6 +126,33 @@ export const cleanAudit = async (external?: T): Promise<number> => {
 	return cleanAuditBase(external);
 };
 
+/**
+ * Procesa la cola durable (R1): reclama vencidos y despacha por tipo.
+ * `etiquetar` corre suggestTags y guarda tags; tipo desconocido se descarta.
+ * Un fallo reintenta con backoff (al 5to queda muerto). Devuelve atendidos.
+ */
+/** Símbolo exportado `processQueue`. */
+export const processQueue = async (external?: T): Promise<number> => {
+	const claimed = await claimDue(5, external);
+	if (claimed.length > 0) log.info('job', { tarea: 'procesarCola', atendidos: claimed.length, encolados: await pendingCount(external) });
+	for (const job of claimed) {
+		try {
+			if (job.kind === 'etiquetar') {
+				const p = job.payload as { postId?: unknown; text?: unknown };
+				if (typeof p.postId === 'string' && typeof p.text === 'string') {
+					const tags = await suggestTags(p.text);
+					if (tags.length > 0)
+						await db(external).update(posts).set({ tags }).where(eq(posts.id, p.postId));
+				}
+			}
+			await finish(job.id, external);
+		} catch (e) {
+			await fail(job.id, e instanceof Error ? e.message : String(e), external);
+		}
+	}
+	return claimed.length;
+};
+
 /** Tareas periódicas de infraestructura (limpieza y purga) con su intervalo. */
 export const TASKS_INFRA05 = [
 	{ nombre: 'limpiarTokens', everyMs: 60 * 60 * 1000, fn: cleanTokens },
@@ -131,5 +160,6 @@ export const TASKS_INFRA05 = [
 	{ nombre: 'purgarPostasVencidas', everyMs: 24 * 60 * 60 * 1000, fn: purgeExpiredPosts },
 	{ nombre: 'limpiarMedios', everyMs: 24 * 60 * 60 * 1000, fn: cleanMedia },
 	{ nombre: 'limpiarNotificaciones', everyMs: 24 * 60 * 60 * 1000, fn: cleanNotifications },
-	{ nombre: 'limpiarAuditoria', everyMs: 24 * 60 * 60 * 1000, fn: cleanAudit }
+	{ nombre: 'limpiarAuditoria', everyMs: 24 * 60 * 60 * 1000, fn: cleanAudit },
+	{ nombre: 'procesarCola', everyMs: 15 * 1000, fn: processQueue }
 ] as const;
