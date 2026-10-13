@@ -14,7 +14,7 @@ import { enforceOrigin, optionalUser, requireSession } from '../../middleware/au
 import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { blockedBetween } from '../social/blocks.ts';
-import { activePostById, postDetailById } from './reading.ts';
+import { activePostById, postDetailById } from './feed-rows.ts';
 import { touchMessagePost, touchPost } from './verdict.ts';
 import { and, eq, inArray, like, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';

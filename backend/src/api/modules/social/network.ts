@@ -12,7 +12,7 @@ import { optionalUser, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { profileVisibleTo } from '../../visibility.ts';
 import { fetchSettingsFor } from '../auth/privacy.ts';
-import { canalesByAuthors, canalesOfInteractions } from '../posts/reading.ts';
+import { canalesByAuthors, canalesOfInteractions } from '../posts/feed-search.ts';
 import { visibleAttributesByUser } from '../world/attributes.ts';
 import { blockedBetween, blockedWith, mutedIds } from './blocks.ts';
 import { and, count, eq, ne, or, sql } from 'drizzle-orm';

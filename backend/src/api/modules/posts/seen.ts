@@ -12,7 +12,7 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { blockedBetween } from '../social/blocks.ts';
-import { activePostById } from './reading.ts';
+import { activePostById } from './feed-rows.ts';
 import { SAVED_TYPE, interact, mineReacts, mineResponds, reactCounts, respondCounts, uninteract } from './reactions.ts';
 import { and, eq, inArray, lt, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';

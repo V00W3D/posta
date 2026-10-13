@@ -17,7 +17,7 @@ import { defineEndpoint } from '../../mount.ts';
 import { log } from '../../telemetry.ts';
 import { canSee } from '../../visibility.ts';
 import { blockedBetween } from '../social/blocks.ts';
-import { activePostById, postDetailById } from './reading.ts';
+import { activePostById, postDetailById } from './feed-rows.ts';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';

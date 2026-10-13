@@ -23,7 +23,7 @@ import { groupIdBySlug } from '../groups/boards.ts';
 import { canActAs } from '../groups/members.ts';
 import { markMediaUsage, ownMediaId } from '../media/files.ts';
 import { enqueue } from '../../jobs/queue.ts';
-import { activePostById, itemsOf, postDetailById, postJson } from './reading.ts';
+import { activePostById, itemsOf, postDetailById, postJson } from './feed-rows.ts';
 import { requireAuthorOrGroupRole } from './base.ts';
 import { normalizeStyle } from './base.ts';
 import { and, asc, eq, gt, inArray, isNull, like, or, sql } from 'drizzle-orm';

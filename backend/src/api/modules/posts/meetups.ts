@@ -9,7 +9,7 @@ import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { groupKey, notify } from '../social/notifications.ts';
 import { blockedBetween } from '../social/blocks.ts';
-import { activePostById } from './reading.ts';
+import { activePostById } from './feed-rows.ts';
 import { setMeetupRow } from './messages.ts';
 import { respond, unrespond } from './reactions.ts';
 import { HTTPException } from 'hono/http-exception';

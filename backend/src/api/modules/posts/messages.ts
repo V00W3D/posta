@@ -14,7 +14,7 @@ import { enforceOrigin, optionalUser, requireSession } from '../../middleware/au
 import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { canSee } from '../../visibility.ts';
-import { postDetailById } from './reading.ts';
+import { postDetailById } from './feed-rows.ts';
 import { postAuthorOf, requireVisiblePost, viewerOf, visible } from './base.ts';
 import { readMessage } from './meetups.ts';
 import { touchPost } from './verdict.ts';

@@ -8,9 +8,9 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { canSee } from '../../visibility.ts';
-import { activePostById } from './reading.ts';
+import { activePostById } from './feed-rows.ts';
 import { markSaved, unmarkSaved } from './seen.ts';
-import { searchPosts } from './reading.ts';
+import { searchPosts } from './feed-search.ts';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 

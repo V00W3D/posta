@@ -13,7 +13,7 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { canSee } from '../../visibility.ts';
 import { fetchSettings } from '../auth/privacy.ts';
-import { postDetailById } from '../posts/reading.ts';
+import { postDetailById } from '../posts/feed-rows.ts';
 import { blockedBetween, mutedIds } from './blocks.ts';
 import { and, count, desc, eq, isNull, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
