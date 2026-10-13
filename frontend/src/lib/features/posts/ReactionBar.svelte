@@ -378,11 +378,6 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		outline: 2px solid var(--color-ink-900);
 		outline-offset: 2px;
 	}
-	.disparador .n {
-		font-size: var(--text-micro);
-		color: var(--color-ink-600);
-		font-variant-numeric: tabular-nums;
-	}
 	.telon {
 		position: fixed;
 		inset: 0;
@@ -440,11 +435,6 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		border-color: var(--color-ink-300);
 		opacity: 1;
 	}
-	.modal-lista {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem;
-	}
 	.rejilla {
 		display: grid;
 		grid-template-columns: repeat(8, 1fr);
@@ -497,10 +487,5 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		font-size: var(--font-caption);
 		color: var(--color-ink-600);
 		font-style: italic;
-	}
-	.quienes {
-		margin-top: 0.25rem;
-		font-size: var(--font-caption);
-		color: var(--color-ink-600);
 	}
 </style>

@@ -21,17 +21,18 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 	let { query, nActive, onPatch, onClear, onClose }: Props = $props();
 
 	// Propósito: borrador local; se aplica con Aplicar, no por tecla.
-	let draftQ = $state(query.q);
-	let draftAuthor = $state(query.author);
-	let draftGroup = $state(query.group);
-	let draftSince = $state(query.since);
-	let draftUntil = $state(query.until);
-	let draftContent: string[] = $state([...query.con]);
-	let draftPriceMin = $state(query.precioMin);
-	let draftPriceMax = $state(query.precioMax);
-	let draftDeal = $state(query.operacion);
-	let draftPlace = $state(query.lugar);
-	$effect(() => {
+	// Se inicializa vacío y el $effect.pre lo sincroniza antes de pintar.
+	let draftQ = $state('');
+	let draftAuthor = $state('');
+	let draftGroup = $state('');
+	let draftSince = $state('');
+	let draftUntil = $state('');
+	let draftContent: string[] = $state([]);
+	let draftPriceMin = $state('');
+	let draftPriceMax = $state('');
+	let draftDeal = $state('');
+	let draftPlace = $state('');
+	$effect.pre(() => {
 		draftQ = query.q;
 		draftAuthor = query.author;
 		draftGroup = query.group;
@@ -67,7 +68,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 	const inputCls =
 		'min-h-[44px] w-full rounded-none border-2 border-ink-300 bg-paper px-3 py-1 text-body text-ink-900 placeholder:text-ink-500 focus:border-brand focus:outline-none';
 	const labelCls = 'text-caption font-bold tracking-wide text-ink-600 uppercase';
-	const activeChannel = query.canal;
+	const activeChannel = $derived(query.canal);
 </script>
 
 <aside

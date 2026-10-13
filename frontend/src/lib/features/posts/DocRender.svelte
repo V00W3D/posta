@@ -75,7 +75,9 @@
 				<img class="doc-foto" src={(b.data as { url: string }).url} alt="" loading="lazy" />
 			</button>
 		{:else if b.type === 'video'}
-			<video class="doc-video" src={(b.data as { url: string }).url} controls preload="none"></video>
+			<video class="doc-video" src={(b.data as { url: string }).url} controls preload="none">
+				<track kind="captions" srclang="es" label="Español" />
+			</video>
 		{:else if b.type === 'file'}
 			<a class="doc-archivo" href={(b.data as { url: string }).url} target="_blank" rel="noreferrer">
 				{(b.data as { name?: string }).name ?? 'Archivo adjunto'}

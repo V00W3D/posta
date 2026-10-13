@@ -91,9 +91,6 @@ MAIN OPERATION: Ninguna propia; toggles y navegación salen por callbacks.
 		font-size: var(--font-caption);
 		color: var(--color-ink-600);
 	}
-	.respuesta-etiqueta {
-		white-space: nowrap;
-	}
 	.esta-off {
 		font-style: italic;
 	}

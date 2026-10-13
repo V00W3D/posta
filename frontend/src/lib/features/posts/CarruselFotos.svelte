@@ -213,11 +213,6 @@ import { shortTitle } from '$lib/contracts/doc';
 		text-decoration: underline;
 		text-underline-offset: 4px;
 	}
-	.cuerpo {
-		margin: 0;
-		overflow-wrap: anywhere;
-		white-space: pre-wrap;
-	}
 	@media (max-width: 767px) {
 		.carrusel {
 			grid-template-columns: 1fr;

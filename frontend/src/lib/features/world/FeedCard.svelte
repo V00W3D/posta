@@ -276,9 +276,19 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 <div
 	bind:this={card}
 	class="cursor-pointer"
+	role="button"
+	tabindex="0"
+	aria-label="Abrir foto de la publicación"
 	onclick={(e) => {
 		const t = e.target as HTMLElement | null;
 		if (t?.closest('button, a, input, textarea, select, form, [role="dialog"], video, audio, [data-charla], [data-freno]')) return;
+		notaRef?.openPhoto(0);
+	}}
+	onkeydown={(e) => {
+		if (e.key !== 'Enter' && e.key !== ' ') return;
+		const t = e.target as HTMLElement | null;
+		if (t !== card) return;
+		e.preventDefault();
 		notaRef?.openPhoto(0);
 	}}
 >

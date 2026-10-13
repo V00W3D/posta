@@ -351,13 +351,6 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 		align-items: flex-start;
 		min-width: 0;
 	}
-	/* Con galería la fila es columna: el wrap por bases no dispara
-	 * (galería 100% + texto base 0 caben en una línea) y el texto
-	 * quedaba aplastado a la derecha. */
-	.fila-centro:has(> .galeria) {
-		flex-direction: column;
-		align-items: stretch;
-	}
 	/* Mini: pulgar 40×40 sin sangrado. */
 	[data-size='mini'] .ci-foto {
 		width: 40px;
@@ -381,38 +374,9 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 	 * (-webkit-line-clamp) desborda el "…" 8px en cajas angostas
 	 * porque la última línea queda exacta; bloque + altura máxima
 	 * de 2 líneas recorta igual sin scroll horizontal. */
-	.cc-titulo {
-		display: block;
-		overflow: hidden;
-		min-width: 0;
-		max-width: 100%;
-		max-height: 3.45rem;
-		max-height: 2lh;
-		min-height: var(--toque-min);
-		overflow-wrap: anywhere;
-		font-size: var(--text-display);
-		font-weight: 800;
-		line-height: 1.15;
-	}
 	/* Cuerpo a 3 líneas sin desborde (igual que .cc-titulo): el clamp legacy
 	 * (-webkit-line-clamp) desborda el "…" en cajas angostas;
 	 * bloque + altura máxima de 3 líneas recorta igual. */
-	.cc-cuerpo {
-		display: block;
-		overflow: hidden;
-		min-width: 0;
-		max-width: 100%;
-		max-height: 4.22rem;
-		max-height: 3lh;
-		overflow-wrap: anywhere;
-	}
-	[data-size='completo'] .cc-cuerpo {
-		display: block;
-	}
-	.cc-cuerpo-link {
-		color: inherit;
-		text-decoration: none;
-	}
 	.cc-renglon {
 		min-width: 0;
 		max-width: 100%;
@@ -460,11 +424,6 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 		overflow-x: auto;
 		padding-bottom: 0.15rem;
 	}
-	.cd-key {
-		font-weight: 800;
-		text-align: right;
-		white-space: nowrap;
-	}
 	/* Fila del dato clave: vive dentro de la tarjeta, no se sale ni se
 	 * superpone; si no cabe pasa a su propia línea (flex-wrap del padre). */
 	.cd-clave {
@@ -491,10 +450,6 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 		font-size: var(--font-caption);
 		font-weight: 400;
 		opacity: 0.7;
-	}
-	.cd-key[data-kind='fecha'] {
-		border: 1px solid currentColor;
-		padding: 0.25rem 0.5rem;
 	}
 	/* Respuesta discreta (UI-54): icono + etiqueta pequeña en la
 	 * misma fila de conteos; sin botón protagonista. */

@@ -150,9 +150,6 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 					</button>
 				</div>
 				<span class="cab-zona cab-zona-iconos ad-estado" data-zona="iconos" data-ui="iconos">
-					{#if size !== 'mini'}
-						
-					{/if}
 					{#if sello}
 						<span class="sello dis07-sello">{sello}</span>
 					{/if}
@@ -264,9 +261,6 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 		font-variant-numeric: tabular-nums;
 	}
 	/* Encabezado: solo sello y menú, alineados a la derecha. */
-	.ad-espacio {
-		flex: 1;
-	}
 	.fila-ac-ad {
 		display: flex;
 		align-items: center;

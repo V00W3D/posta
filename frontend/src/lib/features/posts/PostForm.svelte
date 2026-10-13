@@ -98,7 +98,10 @@
 	let loadingGroups = $state(false);
 
 	/** Canal elegido (Publicar lo deja cambiar; al editar se respeta el suyo). */
-	let canal: string = $state(mode === 'editar' && initial ? initial.canal : 'global');
+	let canal: string = $state('global');
+	$effect.pre(() => {
+		if (mode === 'editar' && initial) canal = initial.canal;
+	});
 	const esVentaAhora = (): boolean => esVenta(canal);
 	const PLACEHOLDER: Record<string, string> = {
 		mercado: '¿Qué vendés? Describilo; el precio va abajo…',

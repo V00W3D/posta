@@ -77,7 +77,7 @@ import { shortTitle } from '$lib/contracts/doc';
 
 	// Propósito: tab activa (Todo·Siguiendo·canales) sincronizada con la URL.
 	// Siguiendo manda sobre el canal: el canal se conserva al volver a Todo.
-	let activeTab = $state<string>(fq.origen === 'siguiendo' ? 'siguiendo' : (fq.canal ?? 'todo'));
+	let activeTab = $state('todo');
 	$effect(() => {
 		activeTab = fq.origen === 'siguiendo' ? 'siguiendo' : (fq.canal ?? 'todo');
 	});
