@@ -109,7 +109,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 					{#each [{ id: '', label: 'Todas' }, ...OPERACIONES.map((op) => ({ id: op, label: op[0]!.toUpperCase() + op.slice(1) }))] as op (op.label)}
 						{@const active = draftDeal === op.id}
 						<label
-							class="flex min-h-[44px] cursor-pointer items-center gap-3 border-2 px-3 {active
+							class="flex min-h-[44px] cursor-pointer items-center gap-3 border-2 px-3 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-brand {active
 								? 'border-brand bg-brand/10 font-semibold'
 								: 'border-ink-300 bg-paper'}"
 						>
@@ -307,7 +307,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 			<button
 				type="button"
 				onclick={onClear}
-				class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 border-2 border-ink-700 bg-ink-900 px-4 font-semibold text-white hover:brightness-125"
+				class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 border-2 border-ink-300 bg-transparent px-4 font-semibold text-ink-700 hover:border-ink-700 hover:text-ink-900"
 			>
 				Quitar filtros
 			</button>
