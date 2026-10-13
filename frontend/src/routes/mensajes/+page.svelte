@@ -547,7 +547,7 @@
 							{#if m.media_url}
 								{@const srcAudio = displayablePhotoUrl(m.media_url)}
 								{#if srcAudio}
-									<audio controls preload="none" src={srcAudio} class="mt-1 max-w-full"></audio>
+									<audio controls preload="none" src={srcAudio} class="mt-1 max-w-full" aria-label="Mensaje de voz"></audio>
 								{/if}
 							{/if}
 											<p class="text-right text-micro opacity-70">{shortTime(m.created_at)}{m.editado_at ? ' · editado' : ''}</p>

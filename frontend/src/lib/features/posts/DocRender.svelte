@@ -75,7 +75,7 @@
 				<img class="doc-foto" src={(b.data as { url: string }).url} alt="" loading="lazy" />
 			</button>
 		{:else if b.type === 'video'}
-			<video class="doc-video" src={(b.data as { url: string }).url} controls preload="none">
+			<video class="doc-video" src={(b.data as { url: string }).url} controls preload="none" aria-label="Video adjunto">
 				<track kind="captions" srclang="es" label="Español" />
 			</video>
 		{:else if b.type === 'file'}
@@ -83,7 +83,7 @@
 				{(b.data as { name?: string }).name ?? 'Archivo adjunto'}
 			</a>
 		{:else if b.type === 'audio'}
-			<audio class="doc-audio" src={(b.data as { url: string }).url} controls preload="none"></audio>
+			<audio class="doc-audio" src={(b.data as { url: string }).url} controls preload="none" aria-label="Audio adjunto"></audio>
 		{:else if b.type === 'date'}
 			<p class="doc-fecha">
 				{(b.data as { label?: string }).label ?? ''} · {(b.data as { at: string }).at}
