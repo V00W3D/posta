@@ -49,7 +49,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		{
 			requireSession: async () => {
 				if (session.isAuthenticated()) return true;
-				await goto('/login');
+				await goto('/login?redirect=' + encodeURIComponent(`/feed?post=${post.id}`));
 				return false;
 			},
 			avisar: () => onadherir?.()
@@ -118,7 +118,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	// Efecto: actualiza el conteo local y avisa al padre.
 	const toggle = async (type: string, montoVal?: string) => {
 		if (!session.isAuthenticated()) {
-			await goto('/login');
+			await goto('/login?redirect=' + encodeURIComponent(`/feed?post=${post.id}`));
 			return;
 		}
 		try {
@@ -191,7 +191,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	// Propósito: guardar es idempotente; sin sesión manda a /login.
 	const savePost = async () => {
 		if (!session.isAuthenticated()) {
-			await goto('/login');
+			await goto('/login?redirect=' + encodeURIComponent(`/feed?post=${post.id}`));
 			return;
 		}
 		try {

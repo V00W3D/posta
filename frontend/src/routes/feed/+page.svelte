@@ -181,7 +181,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	const publicar = async () => {
 		if (!session.isAuthenticated()) {
 			saveScroll(sessionStorage, window.scrollY);
-			await goto('/login?redirect=/feed');
+			await goto('/login?redirect=' + encodeURIComponent('/feed?publicar=1'));
 			return;
 		}
 		formAbierto = true;

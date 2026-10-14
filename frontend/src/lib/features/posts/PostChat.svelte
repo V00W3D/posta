@@ -16,6 +16,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	 */
 	import { onMount, onDestroy } from 'svelte';
 	import { messageApi } from '$lib/features/posts/api';
+	import { loginRedirect } from '$lib/features/posts/detail';
 	import { subirMedio } from '$lib/features/media';
 	import { session } from '$lib/stores.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
@@ -483,7 +484,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 			</p>
 		{:else if !session.isAuthenticated()}
 			<p class="mt-3 text-body text-ink-700">
-				Tenés que <a href="/login" class="text-brand hover:underline">entrar</a> para participar en la charla.
+				Tenés que <a href={loginRedirect(post.id)} class="text-brand hover:underline">entrar</a> para participar en la charla.
 			</p>
 		{/if}
 		{#if !formArriba}
