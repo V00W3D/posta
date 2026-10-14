@@ -21,29 +21,37 @@ MAIN OPERATION: Ninguna propia; se abre/cierra con bind:open del padre.
 	};
 
 	let { post, open = $bindable(false), meetupText = null }: Props = $props();
+
+	const fotos = $derived(imageUrls(post.doc));
 </script>
 
-	<Modal bind:open={open} title={shortTitle(post.doc)}>
-		<div class="flex flex-col gap-4" aria-label="Detalle de la publicación">
-			<GaleriaFotos photos={imageUrls(post.doc)} title={shortTitle(post.doc)} />
-			<DocRender doc={post.doc} postId={post.id} />
-			<PostDetails items={post.items ?? []} />
-			{#if meetupText}
-				<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Encuentro fijado">
-					<h2 class="font-display text-base font-semibold text-ink-900">Encuentro fijado</h2>
-					<p class="mt-1 text-body text-ink-700">{meetupText}</p>
-				</section>
+	<Modal bind:open={open} title={`Publicación de @${post.author_username}`}>
+		<div class="flex flex-col gap-4 {fotos.length > 0 ? 'md:flex-row' : ''}" aria-label="Detalle de la publicación">
+			{#if fotos.length > 0}
+				<div class="md:w-1/2">
+					<GaleriaFotos photos={fotos} title={shortTitle(post.doc)} />
+				</div>
 			{/if}
-			<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Datos de publicación">
-				<h2 class="font-display text-base font-semibold text-ink-900">Datos</h2>
-				<p class="mt-1 text-body text-ink-700">
-					Publicada {safeFormatDate(post.created_at)}{typeof post.vistas === 'number'
-						? ` · ${post.vistas} vistas`
-						: ''}{post.expires_at ? ` · Vence ${safeFormatDate(post.expires_at)}` : ''}
-				</p>
-				{#if post.resolved}<p class="mt-1 text-body font-semibold text-ink-900" role="status">
-						{verboResolver(post.canal)}
-					</p>{/if}
-			</section>
+			<div class="flex flex-col gap-4 {fotos.length > 0 ? 'md:w-1/2' : ''}">
+				<DocRender doc={post.doc} postId={post.id} sinFotos={fotos.length > 0} />
+					<PostDetails items={post.items ?? []} />
+					{#if meetupText}
+						<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Encuentro fijado">
+							<h2 class="font-display text-base font-semibold text-ink-900">Encuentro fijado</h2>
+							<p class="mt-1 text-body text-ink-700">{meetupText}</p>
+						</section>
+					{/if}
+					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Datos de publicación">
+						<h2 class="font-display text-base font-semibold text-ink-900">Datos</h2>
+						<p class="mt-1 text-body text-ink-700">
+							Publicada {safeFormatDate(post.created_at)}{typeof post.vistas === 'number'
+								? ` · ${post.vistas} vistas`
+								: ''}{post.expires_at ? ` · Vence ${safeFormatDate(post.expires_at)}` : ''}
+						</p>
+						{#if post.resolved}<p class="mt-1 text-body font-semibold text-ink-900" role="status">
+								{verboResolver(post.canal)}
+							</p>{/if}
+					</section>
+			</div>
 		</div>
 	</Modal>

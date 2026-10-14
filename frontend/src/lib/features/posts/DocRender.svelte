@@ -14,10 +14,13 @@
 		postId?: string;
 		/** Clic en foto: el dueño del post abre su carrusel con (urls, índice). */
 		onPhoto?: (urls: string[], index: number) => void;
+		/** Si es true, no renderiza bloques de imagen (la galería los muestra aparte). */
+		sinFotos?: boolean;
 	};
-	let { doc, postId, onPhoto }: Props = $props();
+	let { doc, postId, onPhoto, sinFotos = false }: Props = $props();
 
-	const photos = $derived(doc.filter((b) => b.type === 'image'));
+	const bloques = $derived(sinFotos ? doc.filter((b) => b.type !== 'image') : doc);
+	const photos = $derived(bloques.filter((b) => b.type === 'image'));
 	const photoUrls = $derived(photos.map((b) => (b.data as { url: string }).url));
 
 	const mark = (s: Span): string =>
@@ -29,7 +32,7 @@
 </script>
 
 <div class="doc">
-	{#each doc as b (b.id)}
+	{#each bloques as b (b.id)}
 		{#if b.type === 'heading'}
 			<h3 class="doc-titulo">{(b.data as { text: string }).text}</h3>
 		{:else if b.type === 'subheading'}
