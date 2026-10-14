@@ -393,6 +393,13 @@
 			"when": 1791792000001,
 			"tag": "0058_jobs",
 			"breakpoints": true
+		},
+		{
+			"idx": 56,
+			"version": 7,
+			"when": 1791792000002,
+			"tag": "0059_asistencia",
+			"breakpoints": true
 		}
 	]
 }

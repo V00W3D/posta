@@ -132,6 +132,7 @@ export const createMessageRow = async (
 	await requireVisiblePost(id);
 	const canalRow = await orm().select({ canal: posts.canal }).from(posts).where(eq(posts.id, id)).limit(1);
 	if (canalRow[0]?.canal === 'mercado') throw new HTTPException(403, { message: 'Sin comentarios en mercado: charlá por MD.' });
+	if (canalRow[0]?.canal === 'eventos') throw new HTTPException(403, { message: 'Sin comentarios en eventos: confirmá tu asistencia.' });
 	const autor = await postAuthorOf(id);
 	if (autor && autor !== userId) {
 		if (await blockedBetween(userId, autor)) throw new HTTPException(404, { message: 'No encontrado' });

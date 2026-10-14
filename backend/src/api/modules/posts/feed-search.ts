@@ -11,6 +11,8 @@ import { limit } from '../../middleware/limits.ts';
 import { canSee, type Viewer, visibleTo } from '../../visibility.ts';
 import { viewerOf } from './base.ts';
 import { baseFeedRows, feedExtras, itemsMap, itemsOf, normalizeRowExport, postDetailById, postJson, type PostRow, vigente } from './feed-rows.ts';
+import { myAttendances } from './asistencia.ts';
+import { countConfirmed } from './asistencia.ts';
 import { SAVED_TYPE, mineReacts, mineResponds, reactCounts, respondCounts, savedSetOf } from './reactions.ts';
 import { enrichSocial, homeOf, recordView } from './seen.ts';
 import { and, asc, desc, eq, gt, gte, ilike, inArray, isNull, lte, or, sql, type SQL } from 'drizzle-orm';
@@ -319,13 +321,15 @@ export const viewPost = async (
 	if (vid && vid !== (r as unknown as Record<string, string>).author_id) {
 		if (await blockedBetween(vid, (r as unknown as Record<string, string>).author_id)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
-	const [counts, mine, homeVal, guardadas, reactionCounts, reactionMine] = await Promise.all([
+	const [counts, mine, homeVal, guardadas, reactionCounts, reactionMine, miAsistencia, nAsistentes] = await Promise.all([
 		respondCounts([id]),
 		vid ? mineResponds(vid, [id]) : Promise.resolve({} as Record<string, string[]>),
 		homeOf([r.author_id]),
 		vid ? savedSetOf(vid, [id]) : Promise.resolve(new Set<string>()),
 		reactCounts([id]),
-		vid ? mineReacts(vid, [id]) : Promise.resolve({} as Record<string, string[]>)
+		vid ? mineReacts(vid, [id]) : Promise.resolve({} as Record<string, string[]>),
+		vid ? myAttendances(vid, [id]) : Promise.resolve({} as Record<string, string>),
+		vid && vid === (r as unknown as Record<string, string>).author_id ? countConfirmed(id) : Promise.resolve(null)
 	]);
 	const sumo = await recordView(id, r.author_id, vid, ip);
 	const vistas = r.vistas + (sumo ? 1 : 0);
@@ -347,6 +351,8 @@ export const viewPost = async (
 		reacciones: reactionCounts[id] ?? {},
 		my_reactions: vid ? (reactionMine[id] ?? []) : [],
 		guardada: vid ? guardadas.has(id) : false,
+		mi_asistencia: vid ? (miAsistencia[id] ?? null) : null,
+		n_asistentes: nAsistentes,
 		author_vive_en: homeVal[r.author_id] ?? null
 	};
 }

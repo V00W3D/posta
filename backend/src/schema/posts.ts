@@ -1,7 +1,7 @@
 // TYPE: Declarative/Data
 // ROLE: Tablas Drizzle del dominio posts (postas y sus contenidos asociados).
 // RESPONSIBILITY: Declarar las tablas para tipar queries; el DDL versionado vive en drizzle/.
-// DEFINES: posts, postOcultos, pollVotos, postItems, postMessages, postViews, media.
+// DEFINES: posts, postOcultos, pollVotos, postItems, postMessages, postViews, media, asistencias.
 
 import { boolean, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
@@ -43,6 +43,8 @@ export const posts = pgTable(
 		// PRIV-01: publica|seguidores|cercanos|grupo|solo_yo (default publica; reversible 0017).
 		visibility: text('visibilidad').notNull().default('publica'),
 		groupId: uuid('grupo_id').references(() => groups.id, { onDelete: 'set null' }),
+		// AUD-eventos: publico (auto-confirma) | privado (requiere aprobación del autor). Solo eventos.
+		eventMode: text('modo_evento').notNull().default('publico'),
 		// FT-01: tsvector generado del doc para búsqueda full-text (0052).
 		searchVector: tsvector('busqueda')
 	},
@@ -158,4 +160,26 @@ export const media = pgTable(
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(t) => [index('idx_medios_owner').on(t.ownerId)]
+);
+
+/**
+ * Asistencias a eventos (AUD-eventos): pendiente|confirmada|rechazada.
+ * Público auto-confirma; privado requiere aprobación del autor.
+ * La lista es PRIVADA: solo el autor la ve (GET /postas/:id/asistentes).
+ */
+/** Símbolo exportado `asistencias`. */
+export const asistencias = pgTable(
+	'asistencias',
+	{
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
+		postId: uuid('post_id')
+			.notNull()
+		.references(() => posts.id, { onDelete: 'cascade' }),
+		userId: uuid('user_id')
+			.notNull()
+		.references(() => users.id, { onDelete: 'cascade' }),
+		estado: text('estado').notNull().default('pendiente'),
+		createdAt: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [uniqueIndex('uq_asistencias_post_user').on(t.postId, t.userId)]
 );

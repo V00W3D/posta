@@ -4,7 +4,7 @@
 // DEFINED: createReactions, postsApi, responsesApi, reactionsApi, seenApi, messageApi, share, PostNote, PostForm, ReportModal, ReactionBar, SeenViewers, PostChat.
 export {shareUrl, copiarAlPortapapeles} from './share';
 export {loginRedirect} from './detail';
-export { postsApi, responsesApi, reactionsApi, seenApi, messageApi } from './api';
+export { postsApi, responsesApi, reactionsApi, seenApi, messageApi, attendanceApi } from './api';
 export {watchSeen, SEEN_DWELL_MS} from './seenObserver';
 export {resolveWithReceipt} from './receipt';
 export { createReactions } from './reaction-state.svelte';

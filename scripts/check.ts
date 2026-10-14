@@ -464,6 +464,7 @@ const WIRE_FIELDS_LEN = new Set([
   "solicitada_por_mi",
   "desafio", "codigo", "secreto", "totpsecreto", "recordarme",
   "n_mensajes", "ultimos_mensajes", "n_guardados",
+  "modo_evento", "mi_asistencia", "n_asistentes",
   "persistente", "terminos_aceptados", "terminos_version", "terminosversion",
   "email_verificado",
   "canal", "resolver", "crear",

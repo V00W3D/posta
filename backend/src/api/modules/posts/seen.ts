@@ -13,6 +13,7 @@ import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { blockedBetween } from '../social/blocks.ts';
 import { activePostById } from './feed-rows.ts';
+import { myAttendances } from './asistencia.ts';
 import { SAVED_TYPE, interact, mineReacts, mineResponds, reactCounts, respondCounts, uninteract } from './reactions.ts';
 import { and, eq, inArray, lt, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
@@ -82,12 +83,13 @@ export const enrichSocial = async (
 	userId: string | null
 ): Promise<Record<string, Record<string, unknown>>> => {
 	const ids = rows.map((f) => f.id);
-	const [counts, mine, homeVal, reactionCounts, reactionMine] = await Promise.all([
+	const [counts, mine, homeVal, reactionCounts, reactionMine, asistenciasMias] = await Promise.all([
 		respondCounts(ids),
 		userId ? mineResponds(userId, ids) : Promise.resolve({} as Record<string, string[]>),
 		homeOf([...new Set(rows.map((f) => f.author_id))]),
 		reactCounts(ids),
-		userId ? mineReacts(userId, ids) : Promise.resolve({} as Record<string, string[]>)
+		userId ? mineReacts(userId, ids) : Promise.resolve({} as Record<string, string[]>),
+		userId ? myAttendances(userId, ids) : Promise.resolve({} as Record<string, string>)
 	]);
 	const out: Record<string, Record<string, unknown>> = {};
 	for (const f of rows) {
@@ -96,6 +98,7 @@ export const enrichSocial = async (
 			mis_adhesiones: userId ? (mine[f.id] ?? []) : [],
 			reacciones: reactionCounts[f.id] ?? {},
 			my_reactions: userId ? (reactionMine[f.id] ?? []) : [],
+			mi_asistencia: userId ? (asistenciasMias[f.id] ?? null) : null,
 			author_vive_en: homeVal[f.author_id] ?? null
 		};
 	}

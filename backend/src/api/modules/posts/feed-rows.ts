@@ -41,6 +41,7 @@ export type PostRow = {
 	lugar: string | null;
 	flex_price: boolean;
 	disponible: boolean;
+	modo_evento: string;
 	visibilidad: string;
 	autor_visibilidad: string;
 	grupo_visibilidad: string | null;
@@ -76,6 +77,7 @@ const feedColumns = () => {
 		lugar: posts.place,
 		flex_price: posts.flexPrice,
 		disponible: posts.available,
+		modo_evento: posts.eventMode,
 		visibilidad: posts.visibility,
 		autor_visibilidad: users.visibility,
 		grupo_visibilidad: groups.visibility,
@@ -210,6 +212,7 @@ export const postJson = (r: PostRow, items: unknown[] = []): Record<string, unkn
 		lugar: (r as PostRow).lugar ?? null,
 		flex_price: (r as PostRow).flex_price ?? false,
 		disponible: (r as PostRow).disponible ?? true,
+		modo_evento: (r as PostRow).modo_evento ?? 'publico',
 		verdict_kind: r.verdict_kind ?? null,
 		verdict_winner: r.verdict_winner ?? null,
 		verdict_percent: r.verdict_percent ?? null,

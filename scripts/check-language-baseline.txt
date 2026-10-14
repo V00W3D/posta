@@ -72,6 +72,8 @@ backend/src/api/modules/media/files.ts|alto
 backend/src/api/modules/media/files.ts|ancho
 backend/src/api/modules/media/files.ts|MEDIOS
 backend/src/api/modules/media/files.ts|meta
+backend/src/api/modules/posts/asistencia.ts|agrupa
+backend/src/api/modules/posts/asistencia.ts|destinatario
 backend/src/api/modules/posts/base.ts|canal
 backend/src/api/modules/posts/base.ts|Canal
 backend/src/api/modules/posts/base.ts|CANAL
@@ -129,6 +131,7 @@ backend/src/api/modules/posts/meetups.ts|ú
 backend/src/api/modules/posts/meetups.ts|ü
 backend/src/api/modules/posts/messages.ts|agrupa
 backend/src/api/modules/posts/messages.ts|autor
+backend/src/api/modules/posts/messages.ts|canal
 backend/src/api/modules/posts/messages.ts|contexto
 backend/src/api/modules/posts/messages.ts|cuerpo
 backend/src/api/modules/posts/messages.ts|datos
@@ -655,6 +658,9 @@ frontend/src/lib/features/messages/Inbox.svelte {markup}|foto
 frontend/src/lib/features/messages/Inbox.svelte {markup}|solicitud
 frontend/src/lib/features/messages/Inbox.svelte {markup}|ultimo
 frontend/src/lib/features/messages/Inbox.svelte <script>|Conversacion
+frontend/src/lib/features/messages/start-chat.ts|cuerpo
+frontend/src/lib/features/messages/start-chat.ts|enviar
+frontend/src/lib/features/messages/start-chat.ts|mensajes
 frontend/src/lib/features/nav/destinos.ts|Contexto
 frontend/src/lib/features/nav/destinos.ts|destino
 frontend/src/lib/features/nav/destinos.ts|Destino
@@ -1640,7 +1646,3 @@ frontend/src/routes/verify/+page.svelte <script>|Salir
 frontend/src/routes/verify/+page.svelte <script>|verificado
 scripts/gen.ts|fábrica
 scripts/gen.ts|multilínea
-backend/src/api/modules/posts/messages.ts|canal
-frontend/src/lib/features/messages/start-chat.ts|cuerpo
-frontend/src/lib/features/messages/start-chat.ts|enviar
-frontend/src/lib/features/messages/start-chat.ts|mensajes

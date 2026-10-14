@@ -101,6 +101,14 @@ export const createPostRow = async (
 		if (imageUrls(doc).length === 0)
 			throw new HTTPException(400, { message: 'Datos inválidos: doc: el mercado pide al menos 1 foto', cause: { field: 'doc' } });
 	}
+	// AUD-eventos: solo eventos aceptan modo (publico|privado); resto lo ignora.
+	let eventMode = 'publico';
+	const modeRaw = (raw as unknown as Record<string, unknown>).modo_evento;
+	if (canal === 'eventos' && typeof modeRaw === 'string') {
+		if (modeRaw !== 'publico' && modeRaw !== 'privado')
+			throw new HTTPException(400, { message: 'Datos inválidos: modo_evento: publico o privado', cause: { field: 'modo_evento' } });
+		eventMode = modeRaw;
+	}
 	// Excluidos: ajuste excluidos_default + los del post (usernames o grupos propios, máx 50).
 	const asked = (raw as unknown as Record<string, unknown>).ocultos;
 	if (asked !== undefined && asked !== null && !Array.isArray(asked))
@@ -126,6 +134,7 @@ export const createPostRow = async (
 				flexPrice,
 				available: disponible,
 				visibility: visibilidad,
+				eventMode: eventMode,
 				style: sql`(${estilo}::TEXT)::JSONB`
 			} as never)
 			.returning({ id: posts.id });

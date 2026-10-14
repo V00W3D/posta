@@ -6,6 +6,7 @@ MAIN OPERATION: Ninguna propia; toggles y navegación salen por callbacks.
 -->
 <script lang="ts">
 	import ReactionBar from '$lib/features/posts/ReactionBar.svelte';
+	import ConfirmAttendance from '$lib/features/posts/ConfirmAttendance.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import type { Post } from '$lib/domain/post';
 	import type {ReactionProps} from '$lib/features/posts/reaction-props';
@@ -39,6 +40,7 @@ MAIN OPERATION: Ninguna propia; toggles y navegación salen por callbacks.
 	}: Props = $props();
 
 	const esMercado = $derived(post.canal === 'mercado');
+	const isEvent = $derived(post.canal === 'eventos');
 
 	const parar = (e: Event): void => {
 		e.stopPropagation();
@@ -76,6 +78,10 @@ MAIN OPERATION: Ninguna propia; toggles y navegación salen por callbacks.
 						{#if esMercado}
 							{#if onCharlar && !isMine && !post.resolved}
 								<button type="button" class="bd-conteo como-boton" onclick={(e) => { parar(e); onCharlar?.(); }}><Icon name="MessageCircle" /> Charlar con @{post.author_username}</button>
+							{/if}
+						{:else if isEvent}
+							{#if !isMine && !post.resolved}
+								<ConfirmAttendance {post} />
 							{/if}
 						{:else if onComentarios}
 							<button type="button" class="bd-conteo como-boton" aria-label="Ir a los comentarios ({post.n_mensajes ?? 0})" onclick={(e) => { parar(e); onComentarios?.(); }}><Icon name="MessageCircle" /> {post.n_mensajes ?? 0}</button>

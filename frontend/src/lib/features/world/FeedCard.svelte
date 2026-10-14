@@ -95,6 +95,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	let isMine = $derived(session.esAutor(post.author_id));
 	let etiquetaVerbo = $derived((t: string) => (VERB_LABELS as Record<string, string>)[t] ?? t);
 	let esVenta = $derived(post.canal === 'mercado');
+	let isEvent = $derived(post.canal === 'eventos');
 
 	// Propósito: renglones CC de la plantilla con datos reales de la posta.
 	// Efecto: hasta 3 pares etiqueta/valor; Posta los recorta si sobran.
@@ -301,7 +302,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	onclick={abrirConMouse}
 >
 {#snippet pie()}
-	{#if !esVenta}
+	{#if !esVenta && !isEvent}
 	<div data-charla class="cursor-default">
 		<PostChat {post} hideTitle formArriba />
 	</div>
@@ -338,7 +339,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		{reactionMine}
 		reactionReactors={reactors}
 		onToggleReaction={(e) => void toggleReaction(e)}
-		onComentarios={esVenta ? undefined : irComentarios}
+		onComentarios={esVenta || isEvent ? undefined : irComentarios}
 		onCharlar={esVenta ? () => void startChat(post) : undefined}
 	/>
 	<SeenViewers {viewers} />

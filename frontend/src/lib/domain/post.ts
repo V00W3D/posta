@@ -203,6 +203,12 @@ export type Post = {
 	grupo_name?: string | null;
 	/** true si la guardé yo (con sesión). */
 	guardada?: boolean;
+	/** AUD-eventos: publico (auto-confirma) | privado (aprueba el autor). */
+	modo_evento?: string;
+	/** Mi estado de asistencia: pendiente|confirmada|rechazada|null (solo eventos). */
+	mi_asistencia?: string | null;
+	/** Conteo para el autor: { confirmadas, pendientes } (solo eventos propios). */
+	n_asistentes?: { confirmadas: number; pendientes: number } | null;
 	/** Nivel PRIV-01 (publica por defecto; el candado se muestra si no es publica). */
 	visibilidad?: string | null;
 	/** Excluidos de la personalizada (solo el autor los ve). */
@@ -398,6 +404,8 @@ export type PostInput = {
 	flex_price?: boolean;
 	/** Disponibilidad (solo venta, la cambia el autor). */
 	disponible?: boolean;
+	/** AUD-eventos: publico|privado (solo eventos; resto lo ignora). */
+	modo_evento?: string;
 	/** Estilo visual del posta (borde/intensidad/textura/fuente). */
 	estilo?: PostStyle;
 };
@@ -417,6 +425,8 @@ export type PostFormState = {
 	ocultos?: string[];
 	/** true = precio charlable (solo se manda en venta). */
 	flexPrecio?: boolean;
+	/** AUD-eventos: publico|privado (solo se manda en eventos). */
+	eventMode?: string;
 	/** Valores de los campos extra de la plantilla, por `key` del renglón. */
 	extras: Record<string, string>;
 	/** Estilo visual elegido en la sección Estilo. */
@@ -446,6 +456,7 @@ export const toPostInput = (s: PostFormState): PostInput => {
 	const items = armarItems(s);
 	if (items.length > 0) input.items = items;
 	if (esVenta(s.canal) && s.flexPrecio === true) input.flex_price = true;
+	if (s.canal === 'eventos' && (s.eventMode === 'publico' || s.eventMode === 'privado')) input.modo_evento = s.eventMode;
 	input.estilo = s.estilo ?? { ...STYLE_DEFAULT };
 	return input;
 }

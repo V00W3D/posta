@@ -20,6 +20,10 @@ import { DeleteMessageContract, deleteMessage } from './modules/posts/messages.t
 import { SetMeetupContract, setMeetup } from './modules/posts/meetups.ts';
 import { JoinPostContract, joinPost } from './modules/posts/meetups.ts';
 import { LeaveJoinContract, leaveJoin } from './modules/posts/meetups.ts';
+import { ConfirmAttendanceContract, confirmAttendance } from './modules/posts/asistencia.ts';
+import { CancelAttendanceContract, cancelAttendance } from './modules/posts/asistencia.ts';
+import { ListAttendeesContract, listAttendees } from './modules/posts/asistencia.ts';
+import { DecideAttendanceContract, decideAttendance } from './modules/posts/asistencia.ts';
 import { ReactPostContract, reactPost } from './modules/posts/reactions.ts';
 import { UnreactPostContract, unreactPost } from './modules/posts/reactions.ts';
 import { VotePollContract, votePoll, PollResultsContract, pollResults } from './modules/posts/verdict.ts';
@@ -143,6 +147,10 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: DeleteMessageContract, app: deleteMessage },
 	{ contract: SetMeetupContract, app: setMeetup },
 	{ contract: JoinPostContract, app: joinPost },
+	{ contract: ConfirmAttendanceContract, app: confirmAttendance },
+	{ contract: CancelAttendanceContract, app: cancelAttendance },
+	{ contract: ListAttendeesContract, app: listAttendees },
+	{ contract: DecideAttendanceContract, app: decideAttendance },
 	{ contract: LeaveJoinContract, app: leaveJoin },
 	{ contract: ReactPostContract, app: reactPost },
 	{ contract: UnreactPostContract, app: unreactPost },

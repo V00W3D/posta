@@ -69,6 +69,25 @@ export const responsesApi = {
 		http.del<void>(Rutas.LeaveJoin.path({ id, tipo: type }))
 };
 
+/** Asistencia a eventos (AUD-eventos): confirmar/cancelar propios, lista y decisión del autor. */
+export const attendanceApi = {
+	/** Confirma (201) o deja pendiente (202) según el modo del evento. */
+	confirm: (id: string): Promise<{ estado: string }> =>
+		http.post<{ estado: string }>(Rutas.ConfirmAttendance.path({ id }), {}),
+
+	/** Cancela la asistencia propia (204). */
+	cancel: (id: string): Promise<void> =>
+		http.del<void>(Rutas.CancelAttendance.path({ id })),
+
+	/** Lista privada de asistentes (solo autor). */
+	list: (id: string): Promise<{ asistentes: Array<{ user_id: string; username: string; estado: string; creado_en: string }> }> =>
+		http.get(Rutas.ListAttendees.path({ id })),
+
+	/** Aprueba o rechaza una solicitud (solo autor). */
+	decide: (id: string, userId: string, status: 'confirmada' | 'rechazada'): Promise<{ estado: string }> =>
+		http.patch(Rutas.DecideAttendance.path({ id, userId }), { estado: status })
+};
+
 /** Reacciones con emoji por posta: toggles con sesión (sin sesión → /login). */
 export const reactionsApi = {
 	/** Reacciona con un emoji de la lista (201/200). */
@@ -80,7 +99,7 @@ export const reactionsApi = {
 		http.del<void>(Rutas.UnreactPost.path({ id, emoji })),
 
 	/** Conteos agregados (públicos) + mías (con sesión). */
-	listar: (id: string): Promise<{ counts: Record<string, number>; my_reactions: string[] }> =>
+	list: (id: string): Promise<{ counts: Record<string, number>; my_reactions: string[] }> =>
 		http.get<{ counts: Record<string, number>; my_reactions: string[] }>(Rutas.ListReactions.path({ id })),
 
 	/** Quién reaccionó por emoji (solo el autor; resto 403). */

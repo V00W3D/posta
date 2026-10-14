@@ -33,6 +33,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import { ResourceUnavailable } from '$lib/features/errores';
 	import PostChat from '$lib/features/posts/PostChat.svelte';
+	import AttendeeList from '$lib/features/posts/AttendeeList.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import {shareUrl} from '$lib/features/posts/share';
 	import { toast } from '$lib/stores.svelte';
@@ -311,14 +312,19 @@ import { AuthorCard } from '$lib/features/world';
 						reactionReactors={reactors}
 						onToggleReaction={(e) => void toggleReaction(e)}
 					sinFotos={fotos.length > 0}
-					onCharlar={() => void startChat(post)}
+					onCharlar={post.canal === 'mercado' ? () => void startChat(post) : undefined}
 					/>
 					</article>
 				</div>
 
-					{#if post.canal !== 'mercado'}
+					{#if post.canal !== 'mercado' && post.canal !== 'eventos'}
 					<div class="mt-4 flex w-full flex-col" aria-label="Comentarios" data-post-id={post.id}>
 						<PostChat {post} hideTitle colapsable={false} onchange={() => detail.reload()} />
+					</div>
+					{/if}
+					{#if post.canal === 'eventos' && isMine}
+					<div class="mt-4 flex w-full flex-col">
+						<AttendeeList postId={post.id} />
 					</div>
 					{/if}
 

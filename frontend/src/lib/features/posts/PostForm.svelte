@@ -82,6 +82,8 @@
 	let operation = $state('');
 	let showPrice = $state(false);
 	let flexPrecio = $state(false);
+	/** AUD-eventos: publico (auto-confirma) | privado (aprueba el autor). */
+	let eventMode = $state('publico');
 	let regla: ResolutionRule = $state(DEFAULT_RULE);
 	let subiendo = $state(0);
 	let errorMsg: string | null = $state(null);
@@ -540,6 +542,7 @@
 		excluidos = [...(p.ocultos ?? [])];
 		regla = p.regla_resolucion;
 		flexPrecio = p.flex_price ?? false;
+		eventMode = p.modo_evento === 'privado' ? 'privado' : 'publico';
 		precio = '';
 		currency = '';
 		operation = '';
@@ -651,6 +654,7 @@
 			ocultos: excluidos,
 			visibilidad: resolvedVisibility(),
 			flexPrecio,
+			eventMode,
 			extras: {
 				precio: precio.trim(),
 				moneda: currency.trim(),
@@ -832,6 +836,21 @@
 		bind:dateText
 		bind:lugar
 	/>
+
+	{#if canal === 'eventos'}
+		<!-- AUD-eventos: tipo de asistencia (público auto-confirma, privado aprueba el autor). -->
+		<fieldset>
+			<legend class="text-body font-semibold text-ink-900">Tipo de evento</legend>
+			<label>
+				<input type="radio" name="modo-evento" value="publico" bind:group={eventMode} />
+				Público: confirmar asistencia te suma directo
+			</label>
+			<label>
+				<input type="radio" name="modo-evento" value="privado" bind:group={eventMode} />
+				Privado: el autor aprueba cada entrada
+			</label>
+		</fieldset>
+	{/if}
 
 	<!-- 5 · Publicar: un solo botón -->
 	{#if errorMsg}
