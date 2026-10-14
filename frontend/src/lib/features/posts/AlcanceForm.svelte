@@ -87,7 +87,6 @@ const tocarCanal = (id: string): void => {
 	<div class="flex gap-2">
 		<button
 			type="button"
-			title="Tocar para cambiar quién la ve"
 			onclick={onCycleVis}
 			aria-label="Quién la ve: {visInfo.label}. Tocar para cambiar"
 			class="flex min-h-[44px] flex-1 items-center gap-2 border border-ink-900 bg-paper-raised px-3 transition-all active:scale-95"
@@ -133,7 +132,6 @@ const tocarCanal = (id: string): void => {
 	{#if visibilidad === 'personalizada'}
 		<button
 			type="button"
-			title="Tocar para cambiar la visibilidad base"
 			onclick={onCycleBase}
 			aria-label="La ven: {baseVisInfo.label}. Tocar para cambiar"
 			class="mt-2 flex min-h-[44px] w-full items-center gap-2 border border-ink-300 bg-paper px-3 transition-all active:scale-95"

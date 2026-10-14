@@ -68,7 +68,7 @@ MAIN OPERATION: Ninguna propia; toggles y navegación salen por callbacks.
 					{#key Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}
 						<p class="bd-conteos">
 						{#if onComentarios}
-							<button type="button" class="bd-conteo como-boton" title="Ir a los comentarios" aria-label="Ir a los comentarios ({post.n_mensajes ?? 0})" onclick={(e) => { parar(e); onComentarios?.(); }}><Icon name="MessageCircle" /> {post.n_mensajes ?? 0}</button>
+							<button type="button" class="bd-conteo como-boton" aria-label="Ir a los comentarios ({post.n_mensajes ?? 0})" onclick={(e) => { parar(e); onComentarios?.(); }}><Icon name="MessageCircle" /> {post.n_mensajes ?? 0}</button>
 						{:else}
 							<span class="bd-conteo" title="Comentarios"><Icon name="MessageCircle" /> {post.n_mensajes ?? 0}</span>
 						{/if}
