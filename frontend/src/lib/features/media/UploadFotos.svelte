@@ -96,7 +96,7 @@
 	{#if values.length < MAX_FOTOS}
 		<label class="text-caption text-ink-600" for="fotos-archivos">Elegí imágenes (JPEG/PNG/WebP, hasta 5 MB, máx {MAX_FOTOS})</label>
 		<div><Button variant="secondary" onclick={() => fileInput?.click()} disabled={uploading > 0}>Elegir imágenes</Button></div>
-		<input id="fotos-archivos" type="file" accept="image/jpeg,image/png,image/webp" multiple capture="environment" onchange={pick} disabled={uploading > 0} class="sr-only" bind:this={fileInput} aria-label="Elegir fotos del dispositivo" />
+		<input id="fotos-archivos" type="file" accept="image/jpeg,image/png,image/webp" multiple onchange={pick} disabled={uploading > 0} class="sr-only" bind:this={fileInput} aria-label="Elegir fotos del dispositivo" />
 		<div class="flex items-end gap-2">
 			<Input label="O pegá una URL" bind:value={pasted} placeholder="https://…" inputmode="url" />
 			<Button variant="secondary" onclick={addPasted} disabled={!pasted.trim()}>Agregar</Button>

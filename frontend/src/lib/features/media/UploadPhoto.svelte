@@ -73,7 +73,7 @@
 			<Button variant="secondary" onclick={() => fileInput?.click()} disabled={subiendo}>Elegir imagen</Button>
 			{#if fileName}<span class="text-caption text-ink-600">{fileName}</span>{/if}
 		</div>
-		<input id="foto-archivo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onchange={elegir} disabled={subiendo} class="sr-only" bind:this={fileInput} aria-label="Elegir foto del dispositivo" />
+		<input id="foto-archivo" type="file" accept="image/jpeg,image/png,image/webp" onchange={elegir} disabled={subiendo} class="sr-only" bind:this={fileInput} aria-label="Elegir foto del dispositivo" />
 		<Input label="O pegá una URL" value={value} oninput={(e) => onchange((e.currentTarget as HTMLInputElement | null)?.value ?? '')} placeholder="https://…" inputmode="url" />
 		{#if subiendo}
 			<p class="text-caption text-ink-600" aria-live="polite">Subiendo…</p>

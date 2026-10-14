@@ -73,7 +73,7 @@
 						type="button"
 						onclick={() => onabrir(c.conversacion_id)}
 						aria-label={`Chat con ${c.con?.username ?? '¿?'}`}
-						aria-current={active === c.conversacion_id}
+						aria-current={active === c.conversacion_id ? true : undefined}
 						class="flex h-[72px] w-full items-center gap-2 border-b border-ink-100 px-3 text-left hover:bg-paper"
 						class:bg-brand-soft={active === c.conversacion_id}
 					>

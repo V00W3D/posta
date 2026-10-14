@@ -295,8 +295,7 @@ import { shortTitle } from '$lib/contracts/doc';
 					type="button"
 					onclick={() => (filtersOpen = !filtersOpen)}
 					aria-expanded={filtersOpen}
-					aria-label="Filtros del feed"
-					title="Filtros"
+					aria-label={hayFiltros ? 'Filtros del feed (hay filtros aplicados)' : 'Filtros del feed'}
 					class="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-700 hover:text-ink-900"
 				>
 					<Icon name="SlidersHorizontal" />

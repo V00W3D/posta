@@ -95,7 +95,7 @@ import { shortTitle } from '$lib/contracts/doc';
 						{#each urls as url, n (url)}
 							<button
 								type="button"
-								aria-current={n === i}
+								aria-current={n === i ? true : undefined}
 								aria-label={`Ver foto ${n + 1}`}
 								class="mini"
 								class:activa={n === i}
