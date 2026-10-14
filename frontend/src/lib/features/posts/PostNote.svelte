@@ -27,7 +27,7 @@ import DocRender from '$lib/features/posts/DocRender.svelte';
 import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 	import { safeUrl } from '$lib/utils';
 	import {keyDetailOf, rowsOf} from '$lib/features/posts/post-note';
-	import { formatNumber } from '$lib/utils';
+	import { formatNumber, safeFormatDate } from '$lib/utils';
 	import type { Post } from '$lib/domain/post';
 	import type {ReactionProps} from '$lib/features/posts/reaction-props';
 	import type { Snippet } from 'svelte';
@@ -124,6 +124,7 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 				keyDetailOf(post.canal, {
 					precio: post.precio ?? null,
 					moneda: null,
+					fecha: post.fecha_evento ? safeFormatDate(post.fecha_evento) : null,
 					zona: post.lugar ?? post.author_vive_en ?? null
 				});
 			// Propósito: el precio crudo del backend ("12500") se agrupa es-AR.
