@@ -393,7 +393,7 @@
 					bind:open={modalBloqueo}
 					username={perfil.username}
 					fotoUrl={foto}
-					onbloquear={() => worldApi.bloquearA(perfil!.username).then(() => {})}
+					onbloquear={() => worldApi.bloquearA(perfil!.username).then(() => void goto('/feed'))}
 					onsilenciar={() => worldApi.silenciarA(perfil!.username).then(() => {})}
 				/>
 			</div>
