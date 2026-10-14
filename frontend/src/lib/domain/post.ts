@@ -19,7 +19,6 @@ import type { DocBlock } from '$lib/contracts/doc';
 import { imageUrls } from '$lib/contracts/doc';
 import { priceIssue } from '$lib/contracts/schemas';
 import { formatPrice } from '$lib/utils';
-import { verbsOf } from '../contracts/verbs.ts';
 
 /** Reglas de resolución: valor de API + label + hint juntos (no en 3 lugares). */
 export const RULES = [
@@ -147,11 +146,6 @@ export const STYLE_DEFAULT: PostStyle = {
 
 /** Tipos de adhesión y tabla categoría→verbos: duplicados de $lib/contracts. */
 export { VERB_LABELS, isCanalVerb } from '../contracts/verbs.ts';
-
-/** Verbos vigentes de un post: los de su canal. */
-export const verbsForPost = (post: { canal: string }): readonly string[] => {
-	return verbsOf(post.canal);
-}
 
 /** Verbo de resolución por canal (etiqueta del botón del autor). */
 export const verboResolver = (canal: string): string => {
