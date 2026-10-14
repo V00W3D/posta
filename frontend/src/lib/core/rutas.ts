@@ -34,6 +34,7 @@ export const Rutas = {
 	EditDirect: { method: 'PATCH' as const, path: (p: { id: string | number }) => `/mensajes/${enc(p.id)}` },
 	Events: { method: 'GET' as const, path: () => `/eventos` },
 	FollowUser: { method: 'PUT' as const, path: (p: { username: string | number }) => `/me/seguidos/${enc(p.username)}` },
+	GetDeal: { method: 'GET' as const, path: (p: { id: string | number }) => `/conversaciones/${enc(p.id)}/acuerdo` },
 	GetGroup: { method: 'GET' as const, path: (p: { slug: string | number }) => `/grupos/${enc(p.slug)}` },
 	GetMembership: { method: 'GET' as const, path: (p: { slug: string | number }) => `/grupos/${enc(p.slug)}/miembros/me` },
 	GetMemoria: { method: 'GET' as const, path: () => `/me/memoria` },

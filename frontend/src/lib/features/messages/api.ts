@@ -67,6 +67,9 @@ export const mensajesApi = {
 	estado(id: string, parche: { silenciada?: boolean; oculta?: boolean; laya?: boolean }): Promise<{ ok: boolean }> {
 		return http.patch<{ ok: boolean }>(Rutas.UpdateConversation.path({ id }), parche);
 	},
+	acuerdo(id: string): Promise<Record<string, string>> {
+		return http.get<Record<string, string>>(Rutas.GetDeal.path({ id }));
+	},
 	aceptarSolicitud(convId: string): Promise<{ ok: boolean }> {
 		return http.patch<{ ok: boolean }>(Rutas.UpdateConversation.path({ id: convId }), { estado: 'aceptada' });
 	},

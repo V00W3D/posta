@@ -414,6 +414,13 @@
    "when": 1791792000004,
    "tag": "0061_fecha_evento",
    "breakpoints": true
+  },
+  {
+   "idx": 59,
+   "version": 7,
+   "when": 1791792000005,
+   "tag": "0062_acuerdo_terminos",
+   "breakpoints": true
   }
  ]
 }

@@ -15,6 +15,7 @@ import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { fetchSettings } from '../auth/settings.ts';
 import { touchChat } from '../posts/verdict.ts';
+import { touchAcuerdo } from './acuerdo.ts';
 import { blockedBetween } from './blocks.ts';
 import { groupKey, notify } from './notifications.ts';
 import { deleteOwn, editWithDeadline, validateBody } from './post-ops.ts';
@@ -712,4 +713,5 @@ export const chatSignals = async (conversationId: string): Promise<ChatSignals> 
 export const companionTouch = async (conversationId: string, authorId: string, body: string): Promise<void> => {
 	if (!(await companionAllowed(conversationId))) return;
 	await touchChat(conversationId, authorId, body);
+	void touchAcuerdo(conversationId).catch(() => {});
 };

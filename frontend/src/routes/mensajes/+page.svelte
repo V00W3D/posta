@@ -38,6 +38,7 @@
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import BloquearModal from '$lib/features/ventanas/BloquearModal.svelte';
 	import Inbox from '$lib/features/messages/Inbox.svelte';
+	import DealPanel, { type DealTerms } from '$lib/features/messages/DealPanel.svelte';
 	import { displayablePhotoUrl, recordVoice, canRecord, subirMedio, type Grabacion } from '$lib/features/media';
 
 	let conversations = $state<Conversacion[]>([]);
@@ -71,6 +72,8 @@
 	let editingText = $state('');
 	let layaOn = $state(true);
 	let signals = $state<LayaSignals>({ alert: null, deals: [], total: 0, since: null });
+	let deal = $state<DealTerms>({});
+	let dealOpen = $state(true);
 	let showDigest = $state(false);
 
 	let activaConv = $derived(conversations.find((c) => c.conversacion_id === activa) ?? null);
@@ -119,6 +122,7 @@
 		try {
 			const r = await mensajesApi.chat(id, 50);
 			messages = r.mensajes;
+			deal = await mensajesApi.acuerdo(id).catch(() => ({}));
 			layaOn = r.laya_on ?? true;
 			signals = r.laya ?? { alert: null, deals: [], total: 0, since: null };
 			showDigest = false;
@@ -394,6 +398,9 @@
 	const handleLiveEvent = (ev: { tipo: string; datos: Record<string, unknown> }): void => {
 		if (ev.tipo === 'escribiendo' && typeof ev.datos?.conversacion_id === 'string' && ev.datos.conversacion_id === activa) {
 			avisarEscribiendo();
+		} else if (ev.tipo === 'acuerdo' && typeof ev.datos?.conversacion_id === 'string' && ev.datos.conversacion_id === activa) {
+			const terms = ev.datos.terminos;
+			if (terms && typeof terms === 'object') deal = terms as DealTerms;
 		} else if (ev.tipo === 'mensaje' && typeof ev.datos?.conversacion_id === 'string') {
 			const cid = ev.datos.conversacion_id as string;
 			if (cid === activa) {
@@ -462,6 +469,9 @@
 					{#if layaOn}
 						<Button variant="ghost" size="sm" onclick={() => (showDigest = !showDigest)} aria-expanded={showDigest}>Resumen</Button>
 					{/if}
+					{#if !dealOpen}
+						<Button variant="ghost" size="sm" onclick={() => (dealOpen = true)}>Acuerdo</Button>
+					{/if}
 					<!-- AD · [icono: Ellipsis] -->
 					<div class="relative">
 						<Button variant="ghost" size="sm" onclick={() => (menuAbierto = !menuAbierto)} aria-label="Opciones del chat" aria-expanded={menuAbierto}><Icon name="Ellipsis" /></Button>
@@ -527,6 +537,9 @@
 							{:else}<p>Sin acuerdos registrados.</p>{/if}
 						</div>
 					{/if}
+					<div class="flex min-h-0 flex-1">
+						<DealPanel terms={deal} open={dealOpen} onclose={() => (dealOpen = false)} />
+						<div class="flex min-h-0 min-w-0 flex-1 flex-col">
 					<div bind:this={hiloEl} role="log" aria-live="polite" aria-label={`Mensajes con ${otro}`} class="min-h-0 flex-1 overflow-y-auto px-3 py-2">
 						{#each groups as g (g.dia + g.items[0]?.id)}
 							<p class="my-2 text-center text-micro text-ink-600">{labelDia(g.dia)}</p>
@@ -613,6 +626,8 @@
 							</div>
 						</div>
 					</form>
+						</div>
+					</div>
 				{/if}
 			{/if}
 		</section>

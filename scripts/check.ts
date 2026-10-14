@@ -469,6 +469,8 @@ const WIRE_FIELDS_LEN = new Set([
   "email_verificado",
   "canal", "resolver", "crear",
   "regla_resolucion",
+  "precio_final", "moneda", "fecha_hora", "lugar",
+  "datos", "terminos",
 ]);
 
 // Identificadores de la lista «Se mantienen» del 97: nunca son violación.

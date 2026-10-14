@@ -41,6 +41,22 @@ export const conversationReads = pgTable(
 );
 
 /**
+ * Términos del acuerdo mediados por IA (clave:valor agnóstico: precio_final,
+ * moneda, lugar, fecha_hora; único por conversación+clave, vale mercado y más).
+ */
+export const dealTerms = pgTable(
+	'acuerdo_terminos',
+	{
+		conversationId: uuid('conversacion_id').notNull().references(() => conversations.id, { onDelete: 'cascade' }),
+		key: text('clave').notNull(),
+		value: text('valor').notNull(),
+		messageOrigin: uuid('mensaje_origen'),
+		updatedAt: timestamp('actualizado_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [primaryKey({ columns: [t.conversationId, t.key] })]
+);
+
+/**
  * Estado propio de conversación (silenciada/oculta por usuario).
  */
 export const conversationState = pgTable(
