@@ -25,7 +25,7 @@ export const GLOSARIO: Termino[] = [
 	{
 		termino: 'Canal',
 		definicion:
-			'Uno de los seis espacios fijos del feed (global, mercado, eventos, ayuda, alertas y sistema); define los verbos de adhesión disponibles.'
+			'Uno de los cuatro espacios fijos del feed (global, mercado, eventos y sistema); define los verbos de adhesión disponibles.'
 	},
 	{
 		termino: 'Audiencia',
@@ -40,7 +40,7 @@ export const GLOSARIO: Termino[] = [
 	{
 		termino: 'Adhesión',
 		definicion:
-			'Respuesta a una publicación con un verbo propio del canal (por ejemplo «Voy», «Me interesa» o «Confirmar»). No existe una reacción genérica de aprobación.'
+			'Respuesta a una publicación con un verbo propio del canal (por ejemplo «Voy», «Me interesa» o «Me sumo»). No existe una reacción genérica de aprobación.'
 	},
 	{
 		termino: 'Laya',

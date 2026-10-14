@@ -184,7 +184,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 					class="mt-2 {inputCls}"
 				/>
 			</div>
-		{:else if activeChannel === 'eventos' || activeChannel === 'alertas'}
+		{:else if activeChannel === 'eventos'}
 			<div class="mt-4">
 				<label for="filtro-lugar" class={labelCls}>Lugar</label>
 				<input
@@ -220,30 +220,6 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 						<span class="sr-only">Hasta</span>
 						<input type="date" bind:value={draftUntil} min={draftSince || undefined} class={inputCls} />
 					</label>
-				</div>
-			</fieldset>
-		{:else if activeChannel === 'ayuda'}
-			<div class="mt-4">
-				<label for="filtro-autor" class={labelCls}>De la persona</label>
-				<input
-					id="filtro-autor"
-					type="text"
-					bind:value={draftAuthor}
-					placeholder="@usuario"
-					autocomplete="off"
-					class="mt-2 {inputCls}"
-				/>
-			</div>
-			<fieldset class="mt-4">
-				<legend class={labelCls}>Contenido</legend>
-				<div class="mt-2 flex flex-wrap gap-2">
-					{#each CONTENT_OPTIONS as c (c.id)}
-						{@const on = draftContent.includes(c.id)}
-						<label class="flex min-h-[44px] cursor-pointer items-center gap-2 border-2 px-3 {on ? 'border-brand bg-brand/10 font-semibold' : 'border-ink-300 bg-paper'}">
-							<input type="checkbox" class="h-5 w-5 accent-[var(--color-brand)]" checked={on} onchange={() => (draftContent = on ? draftContent.filter((t) => t !== c.id) : [...draftContent, c.id])} />
-							<span class="text-body text-ink-900">{c.label}</span>
-						</label>
-					{/each}
 				</div>
 			</fieldset>
 		{:else if activeChannel !== 'sistema'}

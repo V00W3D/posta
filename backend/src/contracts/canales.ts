@@ -4,13 +4,11 @@
 // Los canales no se administran: viven en código, no en tabla.
 // DEFINED: CANALES, CANAL_LABELS, isCanal, OPERACIONES_MERCADO.
 
-/** Los 6 canales del feed. `sistema` es solo-lectura para usuarios (solo admin). */
+/** Los 4 canales del feed. `sistema` es solo-lectura para usuarios (solo admin). */
 export const CANALES = [
 	'global',
 	'mercado',
 	'eventos',
-	'ayuda',
-	'alertas',
 	'sistema'
 ] as const;
 
@@ -27,8 +25,6 @@ export const CANAL_LABELS: Record<Canal, string> = {
 	'global': 'Global',
 	'mercado': 'Mercado',
 	'eventos': 'Eventos',
-	'ayuda': 'Ayuda',
-	'alertas': 'Alertas',
 	'sistema': 'Sistema'
 };
 

@@ -105,14 +105,14 @@ export const SECCION_MANUAL: Seccion = {
 					tipo: 'lista',
 					items: [
 						'1. Buscar publicaciones, personas y grupos con tolerancia a tildes',
-						'2. Cambiar de canal con las pestañas (Mercado, Eventos, Ayuda, Alertas, Sistema)',
+						'2. Cambiar de canal con las pestañas (Mercado, Eventos, Sistema)',
 						'3. Abrir el editor con Publicar',
 					]
 				},
 				{
 					tipo: 'lista',
 					items: [
-						'Las pestañas Todo, Siguiendo, Mercado, Eventos, Ayuda, Alertas y Sistema filtran por canal.',
+						'Las pestañas Todo, Siguiendo, Mercado, Eventos y Sistema filtran por canal.',
 						'El panel Filtros combina palabras, persona, grupo, fechas, solo con fotos y zona; se aplica con Aplicar.',
 						'El buscador de arriba encuentra publicaciones, personas y grupos con tolerancia a tildes.'
 					]
@@ -442,7 +442,7 @@ export const SECCION_MANUAL: Seccion = {
 					items: [
 						'1. Tocar el botón Publicar del encabezado (abre el modal sin salir del feed)',
 						'2. Elegir quién la ve: Pública, Seguidores, Amigos, Mejores, Pareja o Grupo',
-						'3. Elegir canal (Mercado, Eventos, Ayuda, Alertas) y escribir con formato, fotos o audio',
+						'3. Elegir canal (Mercado, Eventos) y escribir con formato, fotos o audio',
 						'4. Tocar Publicar; el borrador se conserva si se sale a mitad de camino'
 					]
 				},

@@ -51,7 +51,7 @@ export const SECCION_INTRODUCCION: Seccion = {
 				['OE-01',
 				'Ofrecer cuentas de persona y de empresa con sesión opaca en cookie HttpOnly con rotación y detección de robo, verificación por código, recupero de clave, segundo factor TOTP, gestión de sesiones, exportación de datos propios y baja con restauración (verificado en la sección 9).'],
 				['OE-02',
-				'Permitir publicar con un creador de documentos por bloques en seis canales sin plantillas, con ciclo de vida (resolución, baja lógica y vencimiento) y un feed cronológico paginado con búsqueda y filtros (verificado en la sección 9).'],
+				'Permitir publicar con un creador de documentos por bloques en cuatro canales sin plantillas, con ciclo de vida (resolución, baja lógica y vencimiento) y un feed cronológico paginado con búsqueda y filtros (verificado en la sección 9).'],
 				['OE-03',
 				'Modelar un grafo social —seguimiento con solicitudes, cercanos, vínculos bilaterales, bloqueo y silencio— y resolver la audiencia de publicaciones, perfiles y grupos con un único predicado de visibilidad.'],
 				['OE-04',
@@ -69,13 +69,13 @@ export const SECCION_INTRODUCCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Dos decisiones distinguen a Posta de una red social genérica y por eso se ilustran aquí: los seis canales con verbos de adhesión propios en lugar de una reacción única (OE-02 y OE-04), y el catálogo real de reacciones de emoji que usa el selector de la aplicación (OE-04).'
+				'Dos decisiones distinguen a Posta de una red social genérica y por eso se ilustran aquí: los cuatro canales con verbos de adhesión propios en lugar de una reacción única (OE-02 y OE-04), y el catálogo real de reacciones de emoji que usa el selector de la aplicación (OE-04).'
 		},
 		{
 			tipo: 'figura',
 			id: 'fig-canales',
 			svg: 'canales',
-			leyenda: 'Los seis canales y sus verbos de adhesión: sin reacción genérica.'
+			leyenda: 'Los cuatro canales y sus verbos de adhesión: sin reacción genérica.'
 		},
 		{
 			tipo: 'figura',

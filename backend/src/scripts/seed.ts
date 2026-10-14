@@ -126,10 +126,6 @@ const seedDemoPosts = async (): Promise<void> => {
 		{ by: 'anonimo', canal: 'mercado', heading: 'Plomero a domicilio', lines: ['Arreglo canillas y destapo caños, presupuesto sin cargo.'], place: 'Tucumán, Argentina', items: [{ kind: 'attribute', key: 'precio', value: '8000' }, { kind: 'attribute', key: 'moneda', value: 'ARS' }, { kind: 'attribute', key: 'operacion', value: 'servicio' }, { kind: 'attribute', key: 'pais', value: 'Argentina' }, { kind: 'attribute', key: 'provincia', value: 'Tucumán' }] },
 		{ by: 'anonimo', canal: 'eventos', heading: 'Peña del sábado', lines: ['Folclore en vivo y empanadas, entrada libre.'], place: 'Club Central', items: [{ kind: 'date', key: 'fecha', value: '2026-10-17' }, { kind: 'attribute', key: 'lugar', value: 'Club Central' }] },
 		{ by: 'anonimo', canal: 'eventos', heading: 'Feria del barrio', lines: ['Puestos de comida desde las 10, música a las 16.'], place: 'Plaza principal', items: [{ kind: 'date', key: 'fecha', value: '2026-10-18' }, { kind: 'attribute', key: 'lugar', value: 'Plaza principal' }] },
-		{ by: 'anonimo', canal: 'ayuda', heading: 'Mano con la mudanza', lines: ['Busco dos manos el sábado a la mañana.'], place: null, items: [] },
-		{ by: 'anonimo', canal: 'ayuda', heading: '¿Alguien tiene escalera?', lines: ['Necesito una escalera alta por una tarde.'], place: null, items: [] },
-		{ by: 'anonimo', canal: 'alertas', heading: 'Corte de luz programado', lines: ['Corte en el centro hasta las 18.'], place: 'B° Centro', items: [{ kind: 'attribute', key: 'lugar', value: 'B° Centro' }] },
-		{ by: 'anonimo', canal: 'alertas', heading: 'Perro perdido', lines: ['Se perdió Roco cerca de la plaza, tiene collar rojo.'], place: 'Plaza principal', items: [{ kind: 'attribute', key: 'lugar', value: 'Plaza principal' }] },
 		{ by: 'admin', canal: 'sistema', heading: 'Mantenimiento del domingo', lines: ['La red pausa el domingo de 2 a 4 de la mañana.'], place: null, items: [] }
 	];
 	for (const d of demos) {

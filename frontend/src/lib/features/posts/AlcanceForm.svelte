@@ -55,9 +55,7 @@ let abierto = $state(false);
 const CANALES: { id: string; label: string; icon: IconName }[] = [
 	{ id: 'global', label: 'Global', icon: 'Earth' },
 	{ id: 'mercado', label: 'Mercado', icon: 'Banknote' },
-	{ id: 'eventos', label: 'Eventos', icon: 'CalendarDays' },
-	{ id: 'ayuda', label: 'Ayuda', icon: 'HandHeart' },
-	{ id: 'alertas', label: 'Alertas', icon: 'Megaphone' }
+	{ id: 'eventos', label: 'Eventos', icon: 'CalendarDays' }
 ];
 
 const infoVis = (): { label: string; icon: IconName } => {
@@ -194,7 +192,5 @@ const tocarCanal = (id: string): void => {
 		<p class="mt-2 text-body text-ink-600">El mercado pide foto, precio y operación: se valida al publicar.</p>
 	{:else if canal === 'eventos'}
 		<p class="mt-2 text-body text-ink-600">El evento pide fecha y lugar: se valida al publicar.</p>
-	{:else if canal === 'alertas'}
-		<p class="mt-2 text-body text-ink-600">Si sabés la zona, sumala abajo: ayuda a ubicar el aviso.</p>
 	{/if}
 </fieldset>

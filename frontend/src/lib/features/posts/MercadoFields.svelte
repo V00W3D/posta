@@ -109,9 +109,9 @@
 {/if}
 
 <!-- 4b · Dónde y cuándo: mercado = país+provincia a elección (solo
-     para filtrar por zona, nunca ubicación real); eventos y alertas =
+     para filtrar por zona, nunca ubicación real); eventos =
      lugar y fecha libres. Sin GPS ni IP. -->
-{#if esVenta(canal) || canal === 'eventos' || canal === 'alertas'}
+{#if esVenta(canal) || canal === 'eventos'}
 	<div class="grid grid-cols-2 gap-2">
 		{#if esVenta(canal)}
 			<div>
@@ -133,12 +133,12 @@
 				/>
 			</div>
 		{/if}
-		{#if canal === 'eventos' || canal === 'alertas'}
+		{#if canal === 'eventos'}
 			<div>
 				<Input label="Fecha" type="date" bind:value={dateText} />
 			</div>
 		{/if}
-		{#if canal === 'eventos' || canal === 'alertas'}
+		{#if canal === 'eventos'}
 			<div>
 				<Input
 					label="Lugar"

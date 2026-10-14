@@ -57,7 +57,7 @@ export const CreatePostContract = {
 	examples: [
 		{
 			title: 'aviso simple',
-			sends: { canal: 'alertas', titulo: 'Bicicleta perdida', cuerpo: 'En la plaza' },
+			sends: { canal: 'global', titulo: 'Bicicleta perdida', cuerpo: 'En la plaza' },
 			answers: { id: '0f3b2a1e-...' },
 		}
 	]

@@ -10,11 +10,11 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { orm } from '../../../db.ts';
-import { asistencias } from '../../../schema/posts.ts';
+import { asistencias, posts } from '../../../schema/posts.ts';
 import { users } from '../../../schema/auth.ts';
 import { groupKey, notify } from '../social/notifications.ts';
 import { blockedBetween } from '../social/blocks.ts';
-import { activePostById } from './feed-rows.ts';
+import { postDetailById } from './feed-rows.ts';
 import { and, eq } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
@@ -49,6 +49,27 @@ export const countConfirmed = async (postId: string): Promise<{ confirmadas: num
 const uuidParams = (extra?: Record<string, v.GenericSchema>) =>
 	v.object({ id: v.pipe(v.string(), v.uuid()), ...(extra ?? {}) });
 
+/**
+ * Evento visible o motivo de ausencia: resuelto/vencido → 410 honesto,
+ * canal ajeno o inexistente → 404. Nunca miente con "no encontrado" ante
+ * un evento que simplemente terminó.
+ */
+/** Símbolo exportado `eventOrGone`. */
+export const eventOrGone = async (id: string) => {
+	const targetPost = await postDetailById(id);
+	if (targetPost) return { post: targetPost };
+	const tomb = await orm().select({
+		canal: posts.canal,
+		resolved: posts.resolved,
+		expiresAt: posts.expiresAt,
+		deleted: posts.deleted
+	}).from(posts).where(eq(posts.id, id)).limit(1);
+	const t = tomb[0];
+	const over = !!t && (t.resolved || t.deleted || (t.expiresAt !== null && t.expiresAt <= new Date()));
+	if (over) throw new HTTPException(410, { message: 'El evento ya terminó' });
+	throw new HTTPException(404, { message: 'No encontrado' });
+};
+
 // ── confirmar: POST /postas/:id/asistencia ──
 /**
  * Confirma o solicita asistencia (solo eventos). Público → 201 confirmada;
@@ -82,21 +103,20 @@ export const confirmAttendance = defineEndpoint(ConfirmAttendanceContract, async
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const me = ctx.user.userId;
 	const id = String(ctx.params['id']);
-	const activePost = await activePostById(id);
-	if (!activePost || activePost.canal !== 'eventos') throw new HTTPException(404, { message: 'No encontrado' });
-	if (activePost.resolved) throw new HTTPException(410, { message: 'El evento ya terminó' });
-	if (activePost.author_id !== me && (await blockedBetween(me, activePost.author_id)))
+	const { post: targetPost } = await eventOrGone(id);
+	if (targetPost.canal !== 'eventos') throw new HTTPException(404, { message: 'No encontrado' });
+	if (targetPost.author_id !== me && (await blockedBetween(me, targetPost.author_id)))
 		throw new HTTPException(404, { message: 'No encontrado' });
 	const previous = await orm().select().from(asistencias)
 		.where(and(eq(asistencias.postId, id), eq(asistencias.userId, me))).limit(1);
 	if (previous[0]) return { status: 200, body: { estado: previous[0].estado } };
-	const isPublic = (activePost.modo_evento ?? 'publico') === 'publico';
-	const status = activePost.author_id === me || isPublic ? 'confirmada' : 'pendiente';
+	const isPublic = (targetPost.modo_evento ?? 'publico') === 'publico';
+	const status = targetPost.author_id === me || isPublic ? 'confirmada' : 'pendiente';
 	await orm().insert(asistencias).values({ postId: id, userId: me, estado: status });
-	if (activePost.author_id !== me) {
+	if (targetPost.author_id !== me) {
 		try {
 			await notify({
-				destinatario: activePost.author_id,
+				destinatario: targetPost.author_id,
 				type: 'adhesion',
 				actor: me,
 				objectType: 'posta',
@@ -107,7 +127,7 @@ export const confirmAttendance = defineEndpoint(ConfirmAttendanceContract, async
 			// La asistencia ya quedó; una campana perdida no la deshace.
 		}
 	}
-	return { status: isPublic || activePost.author_id === me ? 201 : 202, body: { estado: status } };
+	return { status: isPublic || targetPost.author_id === me ? 201 : 202, body: { estado: status } };
 });
 
 // ── cancelar: DELETE /postas/:id/asistencia ──
@@ -159,9 +179,9 @@ export const ListAttendeesContract = {
 /** Símbolo exportado `listAttendees`. */
 export const listAttendees = defineEndpoint(ListAttendeesContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const activePost = await activePostById(String(ctx.params['id']));
-	if (!activePost || activePost.canal !== 'eventos') throw new HTTPException(404, { message: 'No encontrado' });
-	if (activePost.author_id !== ctx.user.userId) throw new HTTPException(403, { message: 'Solo el autor ve la lista' });
+	const { post: targetPost } = await eventOrGone(String(ctx.params['id']));
+	if (targetPost.canal !== 'eventos') throw new HTTPException(404, { message: 'No encontrado' });
+	if (targetPost.author_id !== ctx.user.userId) throw new HTTPException(403, { message: 'Solo el autor ve la lista' });
 	const rows = await orm().select({
 		user_id: asistencias.userId,
 		username: users.username,
@@ -206,9 +226,9 @@ export const DecideAttendanceContract = {
 /** Símbolo exportado `decideAttendance`. */
 export const decideAttendance = defineEndpoint(DecideAttendanceContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const activePost = await activePostById(String(ctx.params['id']));
-	if (!activePost || activePost.canal !== 'eventos') throw new HTTPException(404, { message: 'No encontrado' });
-	if (activePost.author_id !== ctx.user.userId) throw new HTTPException(403, { message: 'Solo el autor decide' });
+	const { post: targetPost } = await eventOrGone(String(ctx.params['id']));
+	if (targetPost.canal !== 'eventos') throw new HTTPException(404, { message: 'No encontrado' });
+	if (targetPost.author_id !== ctx.user.userId) throw new HTTPException(403, { message: 'Solo el autor decide' });
 	const status = String(ctx.body['estado']);
 	await orm().update(asistencias).set({ estado: status }).where(
 		and(

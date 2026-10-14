@@ -2,16 +2,12 @@
 // Fuente única: backend/src/contracts/verbos.ts (blocks marcados para espejo).
 // Lo propio del frontend vive abajo, tras // @manual.
 
-/** Los 13 verbos válidos (POST /postas/:id/adherir). Sin like genérico a propósito. */
+/** Los 11 verbos válidos (POST /postas/:id/adherir). Sin like genérico a propósito. */
 export const RESPONSE_TYPES = [
 	'me_sumo',
 	'voy',
-	'confirmo',
-	'ya_paso',
 	'puedo_ayudar',
 	'difundir',
-	'lo_vi',
-	'lo_tengo',
 	'pedir_turno',
 	'recomendar',
 	'ofrecer',
@@ -28,12 +24,8 @@ export type ResponseType = (typeof RESPONSE_TYPES)[number];
 export const VERB_LABELS: Record<ResponseType, string> = {
 	'me_sumo': 'Me sumo',
 	'voy': 'Voy',
-	'confirmo': 'Confirmar',
-	'ya_paso': 'Ya pasó',
 	'puedo_ayudar': 'Puedo ayudar',
 	'difundir': 'Difundir',
-	'lo_vi': 'Lo vi',
-	'lo_tengo': 'Lo tengo',
 	'pedir_turno': 'Pedir turno',
 	'recomendar': 'Recomendar',
 	'ofrecer': 'Ofrecer',
@@ -48,8 +40,6 @@ export const VERBS_BY_CANAL: Record<string, readonly ResponseType[]> = {
 	global: ['me_sumo', 'puedo_ayudar', 'difundir', 'preguntar', 'voy', 'recomendar'],
 	mercado: ['interesa', 'ofrecer', 'preguntar', 'pedir_turno', 'recomendar'],
 	eventos: ['voy', 'me_sumo', 'difundir', 'preguntar'],
-	ayuda: ['puedo_ayudar', 'difundir', 'ofrecer', 'lo_vi', 'lo_tengo'],
-	alertas: ['confirmo', 'ya_paso', 'difundir'],
 	sistema: ['difundir']
 };
 

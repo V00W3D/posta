@@ -63,7 +63,7 @@ export const resolveWithReceipt = async (post: Post): Promise<PostMessage | null
 // MAIN OPERATION: parseFeedQuery + buildFeedQuery + contarFiltros + toApiFilters.
 
 /** Canales del muro (CANAL-01). `global` es el canal de Todo: no tiene tab propia. */
-const VALID_CANALES = ['global', 'mercado', 'eventos', 'ayuda', 'alertas', 'sistema'] as const;
+const VALID_CANALES = ['global', 'mercado', 'eventos', 'sistema'] as const;
 type Canal = (typeof VALID_CANALES)[number];
 
 /** Operaciones del canal mercado. */

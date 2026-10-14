@@ -156,8 +156,6 @@ export const verbsForPost = (post: { canal: string }): readonly string[] => {
 /** Verbo de resolución por canal (etiqueta del botón del autor). */
 export const verboResolver = (canal: string): string => {
 	if (canal === 'mercado') return 'Vendido';
-	if (canal === 'ayuda') return 'Recuperado';
-	if (canal === 'alertas') return 'Ya pasó';
 	return 'Resuelta';
 }
 

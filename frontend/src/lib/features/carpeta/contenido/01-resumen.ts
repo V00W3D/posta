@@ -18,7 +18,7 @@ export const SECCION_RESUMEN: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Posta es una red social de código abierto. Cada publicación (posta) se arma como un documento de bloques, pertenece a uno de seis canales fijos (global, mercado, eventos, ayuda, alertas y sistema), tiene la audiencia que elige su autor y un ciclo de vida con resolución. Las personas se relacionan mediante un grafo de seguimiento, cercanos y vínculos bilaterales; conversan en comentarios, grupos y mensajes directos con solicitud previa; y cuentan con moderación auditada y con Laya, un juez local que clasifica publicaciones y conversaciones sin intervenir en ellas.'
+				'Posta es una red social de código abierto. Cada publicación (posta) se arma como un documento de bloques, pertenece a uno de cuatro canales fijos (global, mercado, eventos y sistema), tiene la audiencia que elige su autor y un ciclo de vida con resolución. Las personas se relacionan mediante un grafo de seguimiento, cercanos y vínculos bilaterales; conversan en comentarios, grupos y mensajes directos con solicitud previa; y cuentan con moderación auditada y con Laya, un juez local que clasifica publicaciones y conversaciones sin intervenir en ellas.'
 		},
 		{
 			tipo: 'parrafo',
@@ -33,7 +33,7 @@ export const SECCION_RESUMEN: Seccion = {
 			rows: [
 				[
 					'Alcance real',
-					`${METRICAS.endpoints} endpoints en cuentas, publicaciones, red social, mensajes, grupos, notificaciones, moderación y administración; seis canales fijos; visibilidad por audiencia con un único predicado.`
+					`${METRICAS.endpoints} endpoints en cuentas, publicaciones, red social, mensajes, grupos, notificaciones, moderación y administración; cuatro canales fijos; visibilidad por audiencia con un único predicado.`
 				],
 				['Tecnologías en uso', `${TECNOLOGIAS_EN_USO.length} (ver Anexo C).`],
 				[

@@ -104,9 +104,7 @@
 	const esVentaAhora = (): boolean => esVenta(canal);
 	const PLACEHOLDER: Record<string, string> = {
 		mercado: '¿Qué vendés? Describilo; el precio va abajo…',
-		eventos: '¿Qué evento? Contá qué va a haber…',
-		ayuda: '¿Qué necesitás? Pedí sin vergüenza…',
-		alertas: '¿Qué está pasando? Avisá…'
+		eventos: '¿Qué evento? Contá qué va a haber…'
 	};
 	let lugar = $state('');
 	let country = $state('');

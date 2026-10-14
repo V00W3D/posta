@@ -283,8 +283,6 @@ import { shortTitle } from '$lib/contracts/doc';
 					{ id: 'siguiendo', etiqueta: 'Siguiendo' },
 					{ id: 'mercado', etiqueta: 'Mercado' },
 					{ id: 'eventos', etiqueta: 'Eventos' },
-					{ id: 'ayuda', etiqueta: 'Ayuda' },
-					{ id: 'alertas', etiqueta: 'Alertas' },
 					{ id: 'sistema', etiqueta: 'Sistema' }
 				]}
 				bind:activa={activeTab}

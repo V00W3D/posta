@@ -32,7 +32,7 @@ export const SECCION_RESULTADOS: Seccion = {
 						],
 						[
 							'OE-02 Publicaciones y feed',
-							`${METRICAS.endpoints} endpoints en total; /postas con alta, edición, resolución y baja; GET /postas con filtros (absorbe al ex /feed); /canales con seis canales fijos`,
+							`${METRICAS.endpoints} endpoints en total; /postas con alta, edición, resolución y baja; GET /postas con filtros (absorbe al ex /feed); /canales con cuatro canales fijos`,
 							'Cumplido'
 						],
 						[
@@ -95,7 +95,7 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El desarrollo del sistema permite obtener los siguientes resultados: una red social real y ejecutable (no maqueta) con API, cliente web y base de datos; publicación por seis canales fijos con zona declarada sin rastreo; grafo social con nueve niveles de audiencia bajo un único predicado de visibilidad; conversación (comentarios, mensajes directos y grupos), notificaciones en tiempo real y moderación con auditoría; exportación de la copia de datos en JSON, ZIP y CSV; y esta carpeta como documento verificable por construcción.'
+						'El desarrollo del sistema permite obtener los siguientes resultados: una red social real y ejecutable (no maqueta) con API, cliente web y base de datos; publicación por cuatro canales fijos con zona declarada sin rastreo; grafo social con nueve niveles de audiencia bajo un único predicado de visibilidad; conversación (comentarios, mensajes directos y grupos), notificaciones en tiempo real y moderación con auditoría; exportación de la copia de datos en JSON, ZIP y CSV; y esta carpeta como documento verificable por construcción.'
 				}
 			]
 		},
@@ -158,7 +158,7 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Capturas tomadas en entorno real a 1440 px: PostgreSQL + backend con seed (12 publicaciones demo en los seis canales) y frontend dev con sesión de prueba (datos no personales). Procedimiento: bun scripts/carpeta.ts capturas (CDP contra headless-shell).'
+						'Capturas tomadas en entorno real a 1440 px: PostgreSQL + backend con seed (8 publicaciones demo en los cuatro canales) y frontend dev con sesión de prueba (datos no personales). Procedimiento: bun scripts/carpeta.ts capturas (CDP contra headless-shell).'
 				},
 				{
 					tipo: 'captura',
