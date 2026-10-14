@@ -45,6 +45,8 @@ export const posts = pgTable(
 		groupId: uuid('grupo_id').references(() => groups.id, { onDelete: 'set null' }),
 		// AUD-eventos: publico (auto-confirma) | privado (requiere aprobación del autor). Solo eventos.
 		eventMode: text('modo_evento').notNull().default('publico'),
+		// Fecha del evento (solo eventos; el muro la muestra como cuándo). Null = sin fecha.
+		eventDate: timestamp('fecha_evento', { withTimezone: true }),
 		// FT-01: tsvector generado del doc para búsqueda full-text (0052).
 		searchVector: tsvector('busqueda')
 	},

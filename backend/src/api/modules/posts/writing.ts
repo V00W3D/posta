@@ -33,7 +33,8 @@ const CreatePostBody = v.object({
 	grupo_slug: v.optional(v.string()),
 	grupo_id: v.optional(v.string()),
 	visibilidad: v.optional(v.unknown()),
-	modo_evento: v.optional(v.unknown())
+	modo_evento: v.optional(v.unknown()),
+	fecha_evento: v.optional(v.unknown())
 });
 
 /**

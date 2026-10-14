@@ -11,7 +11,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	 */
 	import { goto } from '$app/navigation';
 	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen, createReactions, type Reactors, resolveWithReceipt } from '$lib/features/posts';
-		import { cardDate, smoothBehavior } from '$lib/utils';
+		import { cardDate, safeFormatDate, smoothBehavior } from '$lib/utils';
 	import { saveScroll } from '$lib/utils';
 	import { shareUrl } from '$lib/features/posts';
 	import { shortTitle, extractText } from '$lib/contracts/doc';
@@ -101,6 +101,9 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	// Efecto: hasta 3 pares etiqueta/valor; Posta los recorta si sobran.
 	let rows = $derived.by(() => {
 		const entries: Array<{ label: string; value: string }> = [];
+		if (isEvent && post.fecha_evento) {
+			entries.push({ label: 'Fecha', value: safeFormatDate(post.fecha_evento, 'es-AR', 'a convenir') });
+		}
 		if (esVenta && post.precio) {
 			entries.push({
 				label: 'Precio',

@@ -74,6 +74,15 @@ export const createPostRow = async (
 		}
 		return undefined;
 	};
+	// Renglones fecha guardan el inicio en `start`, no en `value`.
+	const itemStart = (key: string): string | null => {
+		for (const it of (raw.items ?? []) as Array<{ data?: unknown }>) {
+			const d = it.data as Record<string, unknown> | null | undefined;
+			if (d && d['key'] === key && typeof d['start'] === 'string' && d['start'].trim())
+				return d['start'].trim();
+		}
+		return null;
+	};
 	const precio = validatePricePlace('precio', raw.precio ?? itemVal('precio'));
 	// Mercado no trae `lugar`: trae pais+provincia y se combinan para
 	// filtrar por zona sin guardar ubicación real de nadie.
@@ -109,6 +118,19 @@ export const createPostRow = async (
 			throw new HTTPException(400, { message: 'Datos inválidos: modo_evento: publico o privado', cause: { field: 'modo_evento' } });
 		eventMode = modeRaw;
 	}
+	// Fecha del evento: solo eventos; ISO válida. Sin restricción de pasado (vale
+	// publicar la crónica de algo que ya pasó). Se deriva del ítem fecha de la
+	// plantilla si no viene explícita (compatibilidad con composer actual).
+	let eventDate: Date | null = null;
+	const dateRaw = (raw as unknown as Record<string, unknown>).fecha_evento;
+	const dateStr =
+		typeof dateRaw === 'string' && dateRaw.trim() ? dateRaw.trim() : itemStart('fecha');
+	if (canal === 'eventos' && dateStr) {
+		const d = new Date(dateStr);
+		if (Number.isNaN(d.getTime()))
+			throw new HTTPException(400, { message: 'Datos inválidos: fecha_evento: fecha válida', cause: { field: 'fecha_evento' } });
+		eventDate = d;
+	}
 	// Excluidos: ajuste excluidos_default + los del post (usernames o grupos propios, máx 50).
 	const asked = (raw as unknown as Record<string, unknown>).ocultos;
 	if (asked !== undefined && asked !== null && !Array.isArray(asked))
@@ -135,6 +157,7 @@ export const createPostRow = async (
 				available: disponible,
 				visibility: visibilidad,
 				eventMode: eventMode,
+				eventDate: eventDate,
 				style: sql`(${estilo}::TEXT)::JSONB`
 			} as never)
 			.returning({ id: posts.id });
@@ -212,6 +235,8 @@ export const editPost = async (
 		visibilidad?: unknown;
 		estilo?: unknown;
 		ocultos?: unknown;
+		modo_evento?: unknown;
+		fecha_evento?: unknown;
 	}
 ): Promise<Record<string, unknown>> => {
 	const keys = [
@@ -224,7 +249,9 @@ export const editPost = async (
 		'disponible',
 		'visibilidad',
 		'estilo',
-		'ocultos'
+		'ocultos',
+		'modo_evento',
+		'fecha_evento'
 	] as const;
 	if (keys.every((k) => raw[k] === undefined))
 		throw new HTTPException(400, { message: 'Datos inválidos: ' + 'nada para editar' });
@@ -252,6 +279,22 @@ export const editPost = async (
 	if (raw.lugar !== undefined) cambios['place'] = text120('lugar', raw.lugar);
 	if (raw.flex_price !== undefined) cambios['flexPrice'] = coerceBoolean('flex_price', raw.flex_price);
 	if (raw.disponible !== undefined) cambios['available'] = coerceBoolean('disponible', raw.disponible);
+	if (raw.modo_evento !== undefined) {
+		const m = String(raw.modo_evento);
+		if (m !== 'publico' && m !== 'privado')
+			throw new HTTPException(400, { message: 'Datos inválidos: modo_evento: publico o privado', cause: { field: 'modo_evento' } });
+		cambios['eventMode'] = m;
+	}
+	if (raw.fecha_evento !== undefined) {
+		const f = String(raw.fecha_evento).trim();
+		if (!f) cambios['eventDate'] = null;
+		else {
+			const d = new Date(f);
+			if (Number.isNaN(d.getTime()))
+				throw new HTTPException(400, { message: 'Datos inválidos: fecha_evento: fecha válida', cause: { field: 'fecha_evento' } });
+			cambios['eventDate'] = d;
+		}
+	}
 	// PRIV-01: cambio inmediato a lo ya publicado (el predicado lee la columna en cada consulta).
 	// PRIV-03: pasar a grupo sin grupo asociado es 400 (solo se puede editar visibilidad, no el grupo).
 	if (raw.visibilidad !== undefined) {

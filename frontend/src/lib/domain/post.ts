@@ -203,6 +203,8 @@ export type Post = {
 	guardada?: boolean;
 	/** AUD-eventos: publico (auto-confirma) | privado (aprueba el autor). */
 	modo_evento?: string;
+	/** Cuándo es el evento (ISO; null = sin fecha). Solo eventos. */
+	fecha_evento?: string | null;
 	/** Mi estado de asistencia: pendiente|confirmada|rechazada|null (solo eventos). */
 	mi_asistencia?: string | null;
 	/** Conteo para el autor: { confirmadas, pendientes } (solo eventos propios). */
@@ -404,6 +406,8 @@ export type PostInput = {
 	disponible?: boolean;
 	/** AUD-eventos: publico|privado (solo eventos; resto lo ignora). */
 	modo_evento?: string;
+	/** Cuándo es el evento (ISO; solo eventos). */
+	fecha_evento?: string;
 	/** Estilo visual del posta (borde/intensidad/textura/fuente). */
 	estilo?: PostStyle;
 };
@@ -455,6 +459,10 @@ export const toPostInput = (s: PostFormState): PostInput => {
 	if (items.length > 0) input.items = items;
 	if (esVenta(s.canal) && s.flexPrecio === true) input.flex_price = true;
 	if (s.canal === 'eventos' && (s.eventMode === 'publico' || s.eventMode === 'privado')) input.modo_evento = s.eventMode;
+	if (s.canal === 'eventos') {
+		const fecha = (s.extras['fecha'] ?? '').trim();
+		if (fecha) input.fecha_evento = fecha;
+	}
 	input.estilo = s.estilo ?? { ...STYLE_DEFAULT };
 	return input;
 }

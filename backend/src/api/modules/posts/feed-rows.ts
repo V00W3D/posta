@@ -42,6 +42,7 @@ export type PostRow = {
 	flex_price: boolean;
 	disponible: boolean;
 	modo_evento: string;
+	fecha_evento: string | null;
 	visibilidad: string;
 	autor_visibilidad: string;
 	grupo_visibilidad: string | null;
@@ -78,6 +79,7 @@ const feedColumns = () => {
 		flex_price: posts.flexPrice,
 		disponible: posts.available,
 		modo_evento: posts.eventMode,
+		fecha_evento: posts.eventDate,
 		visibilidad: posts.visibility,
 		autor_visibilidad: users.visibility,
 		grupo_visibilidad: groups.visibility,
@@ -144,7 +146,13 @@ const normalizeRow = (r: Record<string, unknown>): PostRow => {
 				? null
 				: o['expires_at'] instanceof Date
 					? o['expires_at'].toISOString()
-					: String(o['expires_at'])
+					: String(o['expires_at']),
+		fecha_evento:
+			o['fecha_evento'] == null
+				? null
+				: o['fecha_evento'] instanceof Date
+					? (o['fecha_evento'] as Date).toISOString()
+					: String(o['fecha_evento'])
 	};
 }
 
@@ -213,6 +221,7 @@ export const postJson = (r: PostRow, items: unknown[] = []): Record<string, unkn
 		flex_price: (r as PostRow).flex_price ?? false,
 		disponible: (r as PostRow).disponible ?? true,
 		modo_evento: (r as PostRow).modo_evento ?? 'publico',
+		fecha_evento: (r as PostRow).fecha_evento ?? null,
 		verdict_kind: r.verdict_kind ?? null,
 		verdict_winner: r.verdict_winner ?? null,
 		verdict_percent: r.verdict_percent ?? null,

@@ -98,7 +98,9 @@ export const EditPostInput = v.object({
 	disponible: v.optional(v.unknown()),
 	visibilidad: v.optional(v.string()),
 	estilo: v.optional(v.unknown()),
-	ocultos: v.optional(v.pipe(v.array(v.string()), v.maxLength(50, 'como máximo 50')))
+	ocultos: v.optional(v.pipe(v.array(v.string()), v.maxLength(50, 'como máximo 50'))),
+	modo_evento: v.optional(v.unknown()),
+	fecha_evento: v.optional(v.unknown())
 });
 
 /** Entrada validada para un mensaje del chat (cuerpo 1–1000; parent_id opcional para responder en hilo POST-14). */

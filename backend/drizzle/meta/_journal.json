@@ -407,6 +407,13 @@
    "when": 1791792000003,
    "tag": "0060_retiro_canales",
    "breakpoints": true
+  },
+  {
+   "idx": 58,
+   "version": 7,
+   "when": 1791792000004,
+   "tag": "0061_fecha_evento",
+   "breakpoints": true
   }
  ]
 }
