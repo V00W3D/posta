@@ -9,6 +9,7 @@
 
 	import { toast } from '$lib/stores.svelte';
 	import { fly, fade } from 'svelte/transition';
+	import { motionMs } from '$lib/utils';
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 
 	const icons: Record<string, IconName> = {
@@ -37,8 +38,8 @@
 			onfocusout={() => toast.reanudar(t.id)}
 			onmouseenter={() => toast.pausar(t.id)}
 			onmouseleave={() => toast.reanudar(t.id)}
-			in:fly={{ y: 24, duration: 160 }}
-			out:fade={{ duration: 120 }}
+			in:fly={{ y: 24, duration: motionMs(160) }}
+			out:fade={{ duration: motionMs(120) }}
 		>
 			<span style="color: {accents[t.type]}; margin-top: 2px; flex-shrink: 0; display: inline-flex;" aria-hidden="true">
 				<Icon name={icons[t.type]} />

@@ -451,3 +451,7 @@ export const passwordChecks = (password: string): FortalezaPassword => {
 /** Comportamiento de scroll que respeta `prefers-reduced-motion` (suave o instantáneo). */
 export const smoothBehavior = (): ScrollBehavior =>
 	window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+/** Duración de transición JS que respeta `prefers-reduced-motion` (0 si reducido). */
+export const motionMs = (ms: number): number =>
+	window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms;

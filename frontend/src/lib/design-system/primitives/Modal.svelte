@@ -22,6 +22,7 @@
 
 	import { onMount } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
+	import { motionMs } from '$lib/utils';
 	import type { Snippet } from 'svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 
@@ -153,7 +154,7 @@
 		class="fixed inset-0 z-hoja flex items-end justify-center sm:items-center"
 		style="background-color: var(--color-scrim); backdrop-filter: blur(2px);"
 		onclick={handleBackdrop}
-		transition:fade={{ duration: 140 }}
+		transition:fade={{ duration: motionMs(140) }}
 	>
 		<div
 			bind:this={panelEl}
@@ -165,7 +166,7 @@
 				border-ink-300 bg-paper-raised
 				shadow-lg sm:max-h-[85vh] sm:border-b"
 			style="max-width: {ancho === 'panoramica' ? '64rem' : ancho === 'formulario' ? 'var(--container-reading)' : 'var(--container-form-lg)'};"
-			transition:fly={{ duration: 220, y: 12 }}
+			transition:fly={{ duration: motionMs(220), y: 12 }}
 		>
 			{#if title}
 				<div

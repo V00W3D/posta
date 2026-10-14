@@ -406,7 +406,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				/>
 				<button
 					type="button"
-					class="inline-flex h-7 items-center gap-1 bg-brand px-2 text-button-sm text-on-brand disabled:opacity-60"
+					class="inline-flex min-h-[44px] min-w-[44px] items-center gap-1 bg-brand px-2 text-button-sm text-on-brand disabled:opacity-60"
 					disabled={enviando || subiendo}
 					onclick={() => void enviar()}
 				>

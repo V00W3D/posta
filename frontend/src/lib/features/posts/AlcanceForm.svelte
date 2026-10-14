@@ -153,7 +153,7 @@ const tocarCanal = (id: string): void => {
 			placeholder="usuarios o grupos, separados por coma"
 			list="posta-excepto-sugeridos"
 			autocomplete="off"
-			class="mt-1 min-h-[44px] w-full border border-ink-300 bg-paper px-3 text-body text-ink-900 placeholder:text-ink-500 focus:border-brand focus:outline-none"
+			class="mt-1 min-h-[44px] w-full border border-ink-300 bg-paper px-3 text-body text-ink-900 placeholder:text-ink-500 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
 		/>
 		<datalist id="posta-excepto-sugeridos">
 			{#each amigos as a (a.username)}<option value={a.username}></option>{/each}

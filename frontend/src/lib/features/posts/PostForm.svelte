@@ -904,7 +904,7 @@
 		overflow-wrap: anywhere;
 	}
 	.rich :global(.w-field:focus) {
-		border-bottom: 1px solid var(--color-brand);
+		border-bottom: 2px solid var(--color-brand);
 	}
 	.rich :global(.w-field:empty::before) {
 		content: attr(data-ph);

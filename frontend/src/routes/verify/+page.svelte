@@ -283,7 +283,7 @@
 							oninput={onTargetChange}
 							placeholder={canal === 'email' ? 'Ej.: juan@ejemplo.com' : 'Ej.: +5493811234567'}
 							autocomplete={canal === 'email' ? 'email' : 'tel'}
-							class="mt-1 w-full border border-ink-300 bg-paper px-3 py-2 text-body text-ink-900 focus:border-brand focus:outline-none"
+							class="mt-1 w-full border border-ink-300 bg-paper px-3 py-2 text-body text-ink-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
 						/>
 					</label>
 				</div>
