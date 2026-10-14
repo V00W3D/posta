@@ -18,7 +18,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import { postsApi, responsesApi, reactionsApi } from '$lib/features/posts/api';
 	import { createReactions, type Reactors, resolveWithReceipt } from '$lib/features/posts';
 	import {watchSeen} from '$lib/features/posts/seenObserver';
-	import { VERB_LABELS, verboResolver, verbsForPost } from '$lib/domain/post';
+	import { VERB_LABELS, verboResolver } from '$lib/domain/post';
 	import {buildResponsePayload, loginRedirect} from '$lib/features/posts/detail';
 	import { startChat } from '$lib/features/messages';
 	import {encuentroFijadoDe} from '$lib/features/posts/conversation';
@@ -28,6 +28,8 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import { ERRORES, invalidVerbFor } from '$lib/voz/messages';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
+	import Input from '$lib/design-system/primitives/Input.svelte';
+	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 	import GaleriaFotos from '$lib/features/posts/GaleriaFotos.svelte';
 	import { imageUrls } from '$lib/contracts/doc';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
@@ -180,13 +182,6 @@ import { AuthorCard } from '$lib/features/world';
 			})
 			.catch(() => {});
 	});
-	// Propósito: `mas` abre el verbo extra cuando hay más de 2 (igual que FeedCard).
-	const masVerbos = () => {
-		if (!post) return;
-		const extras = verbsForPost(post).slice(2);
-		if (extras.length > 0) void toggleResponse(extras[0]);
-	};
-
 	// Propósito: guardar idempotente con sesión.
 	const savePost = async () => {
 		if (!post || !(await requireSession())) return;
@@ -248,6 +243,28 @@ import { AuthorCard } from '$lib/features/world';
 		}
 	};
 
+	// Propósito: ofertar con monto en venta ajena charlable (igual que FeedCard).
+	// Sin sesión deriva a /login con retorno al modal.
+	let offerOpen = $state(false);
+	let offerAmount = $state('');
+	let canOffer = $derived(post ? post.canal === 'mercado' && !isMine && post.flex_price === true && post.disponible !== false && !post.resolved : false);
+	const openOffer = () => {
+		offerAmount = '';
+		offerOpen = true;
+	};
+	const sendOffer = async () => {
+		if (!post || !(await requireSession())) return;
+		offerOpen = false;
+		try {
+			await responsesApi.adherir(post.id, 'ofrecer', offerAmount.trim() || undefined);
+			if (!myResponses.includes('ofrecer')) myResponses = [...myResponses, 'ofrecer'];
+			counts = { ...counts, 'ofrecer': (counts['ofrecer'] ?? 0) + 1 };
+			onChange?.();
+		} catch (e) {
+			toast.error(e, 'registrar');
+		}
+	};
+
 	// Propósito: compartir abre el modal con vista previa, enlace y Copiar.
 	let shareOpen = $state(false);
 </script>
@@ -297,7 +314,7 @@ import { AuthorCard } from '$lib/features/world';
 						verbLabels={etiquetaVerbo}
 						{meetupText}
 						onRespond={(t) => void toggleResponse(t)}
-						onMore={masVerbos}
+						onOffer={canOffer ? () => openOffer() : undefined}
 						onSave={() => void savePost()}
 						onShare={() => (shareOpen = true)}
 						onMute={() => void muteAuthor()}
@@ -341,6 +358,12 @@ import { AuthorCard } from '$lib/features/world';
 					excerpt={post ? extractText(post.doc) : ''}
 					enlace={post ? shareUrl(post.id) : ''}
 				/>
+				<Modal bind:open={offerOpen} title="¿Cuánto ofrecés?">
+					<Input bind:value={offerAmount} label="Monto" inputmode="decimal" placeholder="Número mayor a 0, hasta 2 decimales" />
+					{#snippet pie()}
+						<Botonera confirmar="Ofrecer" deshabilitado={!offerAmount.trim()} onconfirmar={() => void sendOffer()} oncancelar={() => (offerOpen = false)} />
+					{/snippet}
+				</Modal>
 				{#if post}
 					<AuthorCard username={post.author_username} bind:open={cardOpen} />
 				{/if}

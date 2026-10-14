@@ -31,6 +31,7 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 		onResolve?: () => void;
 		onToggleDisponible?: () => void;
 		onDetail?: () => void;
+		onOffer?: () => void;
 		activeKeyDetail?: { kind: string; text: string } | null;
 		showCollapse?: boolean;
 		collapsed?: boolean;
@@ -55,6 +56,7 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 		onResolve,
 		onToggleDisponible,
 		onDetail,
+		onOffer,
 		activeKeyDetail = null,
 		showCollapse = false,
 		collapsed = false,
@@ -88,6 +90,7 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 						}
 					: null,
 				onShare ? { label: 'Compartir', icon: 'Share2' as const, action: () => onShare?.() } : null,
+			onOffer ? { label: 'Ofertar', icon: 'Tag' as const, action: () => onOffer?.() } : null,
 			{
 				label: 'Exportar / Imprimir',
 				icon: 'FileText' as const,

@@ -52,7 +52,7 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 		keyDetail?: { kind: string; text: string } | null;
 		meetupText?: string | null;
 		onRespond?: (tipo: string) => void;
-		onMore?: () => void;
+		onOffer?: () => void;
 		onSave?: () => void;
 		onShare?: () => void;
 		onMute?: () => void;
@@ -90,7 +90,7 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 		keyDetail = null,
 		meetupText = null,
 		onRespond,
-		onMore,
+		onOffer,
 		onSave,
 		onShare,
 		onMute,
@@ -217,6 +217,7 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 				onEdit={onEdit}
 				onDelete={onDelete}
 				onResolve={onResolve}
+				onOffer={onOffer}
 				onToggleDisponible={onToggleDisponible}
 				onDetail={() => (detalleAbierto = true)}
 				activeKeyDetail={activeKeyDetail}

@@ -96,6 +96,9 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	let etiquetaVerbo = $derived((t: string) => (VERB_LABELS as Record<string, string>)[t] ?? t);
 	let esVenta = $derived(post.canal === 'mercado');
 	let isEvent = $derived(post.canal === 'eventos');
+	// Ofertar con monto: venta ajena, charlable, disponible y sin resolver.
+	// Sin sesión igual se muestra: el diálogo deriva a /login con retorno.
+	let canOffer = $derived(esVenta && !isMine && post.flex_price === true && post.disponible !== false && !post.resolved);
 
 	// Propósito: renglones CC de la plantilla con datos reales de la posta.
 	// Efecto: hasta 3 pares etiqueta/valor; Posta los recorta si sobran.
@@ -324,7 +327,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		verbLabels={etiquetaVerbo}
 		{rows}
 		onRespond={(t) => void toggle(t)}
-		onMore={() => void openOffer()}
+		onOffer={canOffer ? () => openOffer() : undefined}
 		onSave={() => void savePost()}
 		onShare={() => (shareOpen = true)}
 		onReport={() => reportRef?.abrir()}
