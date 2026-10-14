@@ -468,6 +468,7 @@ const WIRE_FIELDS_LEN = new Set([
   "persistente", "terminos_aceptados", "terminos_version", "terminosversion",
   "email_verificado",
   "canal", "resolver", "crear",
+  "regla_resolucion",
 ]);
 
 // Identificadores de la lista «Se mantienen» del 97: nunca son violación.

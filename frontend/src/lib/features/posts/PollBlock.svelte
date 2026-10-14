@@ -10,14 +10,17 @@
 		options: string[];
 		multiple?: boolean;
 		correct?: number;
+		/** Encuesta vencida: muestra cierre, no permite votar. */
+		closed?: boolean;
 	};
-	let { postId, blockId, question, options, multiple = false, correct }: Props = $props();
+	let { postId, blockId, question, options, multiple = false, correct, closed = false }: Props = $props();
 
 	type Results = { conteo: number[]; mias: number[]; total: number };
 	let results = $state<Results | null>(null);
 	let loading = $state(true);
 	let picked = $state<number[]>([]);
 	let voting = $state(false);
+	let voteError = $state<string | null>(null);
 
 	const load = async (): Promise<void> => {
 		try {
@@ -39,16 +42,18 @@
 
 	/** Single choice (or quiz): vote immediately. Multiple: toggle local set. */
 	const choose = async (i: number): Promise<void> => {
-		if (voting || voted) return;
+		if (voting || voted || closed) return;
 		if (multiple) {
 			picked = picked.includes(i) ? picked.filter((x) => x !== i) : [...picked, i];
 			return;
 		}
 		voting = true;
+		voteError = null;
 		try {
-			results = await http.post<Results>(`/postas/${postId}/encuesta`, { block: blockId, options: [i] });
+			results = await http.put<Results>(`/postas/${postId}/encuesta/voto`, { block: blockId, options: [i] });
 		} catch {
 			// Vote failed: keep counts as they were.
+			voteError = 'No se pudo votar. Reintentá.';
 		} finally {
 			voting = false;
 		}
@@ -57,11 +62,13 @@
 	const submitMultiple = async (): Promise<void> => {
 		if (voting || picked.length === 0) return;
 		voting = true;
+		voteError = null;
 		try {
-			results = await http.post<Results>(`/postas/${postId}/encuesta`, { block: blockId, options: picked });
+			results = await http.put<Results>(`/postas/${postId}/encuesta/voto`, { block: blockId, options: picked });
 			picked = [];
 		} catch {
 			// Vote failed: keep selection so it can be retried.
+			voteError = 'No se pudo votar. Reintentá.';
 		} finally {
 			voting = false;
 		}
@@ -94,7 +101,7 @@
 						class:miss={quizMiss(i)}
 						class:answer={quizAnswer(i)}
 						class:picked={multiple && picked.includes(i)}
-						disabled={voted && !multiple}
+						disabled={(voted && !multiple) || closed}
 						onclick={() => void choose(i)}
 						aria-pressed={miasIncludes(i) || picked.includes(i)}
 					>
@@ -106,7 +113,10 @@
 			{/each}
 		</ul>
 		<div class="poll-foot">
-			{#if voted}
+			{#if voteError}<p class="poll-hint" role="alert">{voteError}</p>{/if}
+			{#if closed}
+				<span class="poll-hint">Encuesta cerrada</span>
+			{:else if voted}
 				<span class="poll-hint">
 					{results?.total} {results?.total === 1 ? 'voto' : 'votos'}
 					{#if correct !== undefined}

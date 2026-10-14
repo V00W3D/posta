@@ -31,15 +31,16 @@
 		].filter(Boolean).join(' ');
 
 	// Textos largos se colapsan a 500 caracteres con Ver más/menos.
-	const LIMITE_TEXTO = 500;
+	const TEXT_LIMIT = 500;
 	let expandidos = $state<Record<string, boolean>>({});
-	const textoPlano = (b: DocBlock): string =>
+	let broken = $state<Record<string, boolean>>({});
+	const plainText = (b: DocBlock): string =>
 		((b.data as { spans: Span[] }).spans ?? []).map((s) => s.text).join('');
 	/** Tramos recortados con presupuesto acumulado (respeta formato por tramo). */
 	const tramosRecortados = (b: DocBlock): string[] => {
 		const spans = ((b.data as { spans: Span[] }).spans ?? []).map((s) => s.text);
 		const out: string[] = [];
-		let queda = LIMITE_TEXTO;
+		let queda = TEXT_LIMIT;
 		for (const t of spans) {
 			if (queda <= 0) out.push('');
 			else if (t.length <= queda) {
@@ -61,7 +62,7 @@
 		{:else if b.type === 'subheading'}
 			<h4 class="doc-subtitulo">{(b.data as { text: string }).text}</h4>
 		{:else if b.type === 'text'}
-			{@const largo = textoPlano(b).length > LIMITE_TEXTO}
+			{@const largo = plainText(b).length > TEXT_LIMIT}
 			{@const abierto = expandidos[b.id] === true}
 			{@const recorte = largo && !abierto ? tramosRecortados(b) : null}
 			<p class="doc-texto" id={`txt-${b.id}`}>
@@ -91,9 +92,13 @@
 		{:else if b.type === 'divider'}
 			<hr class="doc-linea" />
 		{:else if b.type === 'table'}
+			{@const rows = (b.data as { rows: string[][] }).rows}
 			<table class="doc-tabla">
+				{#if rows.length > 0}
+					<thead><tr>{#each rows[0] as cell}<th scope="col">{cell}</th>{/each}</tr></thead>
+				{/if}
 				<tbody>
-					{#each (b.data as { rows: string[][] }).rows as row}
+					{#each rows.slice(1) as row}
 						<tr>{#each row as cell}<td>{cell}</td>{/each}</tr>
 					{/each}
 				</tbody>
@@ -105,7 +110,8 @@
 				onclick={() => onPhoto?.(photoUrls, photoUrls.indexOf((b.data as { url: string }).url))}
 				aria-label="Abrir foto"
 			>
-				<img class="doc-foto" src={(b.data as { url: string }).url} alt="" loading="lazy" />
+				<img class="doc-foto" src={(b.data as { url: string }).url} alt="" loading="lazy" onerror={() => void (broken[b.id] = true)} />
+				{#if broken[b.id]}<span class="doc-foto-rota">Foto no disponible</span>{/if}
 			</button>
 		{:else if b.type === 'video'}
 			<video class="doc-video" src={(b.data as { url: string }).url} controls preload="none" aria-label="Video adjunto">
@@ -156,7 +162,7 @@
 				</div>
 			</div>
 		{:else if b.type === 'poll'}
-			{@const poll = b.data as { question: string; options: string[]; multiple?: boolean; correct?: number }}
+			{@const poll = b.data as { question: string; options: string[]; multiple?: boolean; correct?: number; closesAt?: string }}
 			{#if postId}
 				<PollBlock
 					postId={postId}
@@ -165,6 +171,7 @@
 					options={poll.options}
 					multiple={poll.multiple}
 					correct={poll.correct}
+					closed={typeof poll.closesAt === 'string' && new Date(poll.closesAt).getTime() < Date.now()}
 				/>
 			{:else}
 				<p class="doc-texto">{poll.question} ({poll.options.length} opciones)</p>
@@ -199,7 +206,9 @@
 	.doc-cita { margin: 0; padding-left: 0.75rem; border-left: 3px solid var(--color-brand); font-size: 1rem; }
 	.doc-linea { border: none; border-top: 1px solid var(--color-ink-200); margin: 0.25rem 0; }
 	.doc-tabla { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-	.doc-tabla td { border: 1px solid var(--color-ink-200); padding: 0.25rem 0.5rem; }
+	.doc-tabla th, .doc-tabla td { border: 1px solid var(--color-ink-200); padding: 0.25rem 0.5rem; text-align: left; }
+	.doc-tabla th { background: var(--color-ink-100); }
+	.doc-foto-rota { display: flex; align-items: center; justify-content: center; min-height: 3rem; color: var(--color-ink-500); font-size: 0.875rem; }
 	.doc-foto-boton { border: none; background: none; padding: 0; cursor: pointer; }
 	.doc-foto { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-ink-100); }
 	.doc-video, .doc-audio { width: 100%; min-width: 12rem; }

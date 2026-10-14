@@ -75,6 +75,9 @@ MAIN OPERATION: GaleriaFotos (grilla táctil; el carrusel vive en CarruselFotos)
 				</button>
 			{/if}
 		{/each}
+		{#if urls.length > 0 && urls.every((_, i) => failed[i])}
+			<p class="galeria-rota">Foto no disponible</p>
+		{/if}
 	</div>
 {/if}
 
@@ -144,5 +147,15 @@ MAIN OPERATION: GaleriaFotos (grilla táctil; el carrusel vive en CarruselFotos)
 		font-family: var(--font-display);
 		font-size: var(--text-display-lg);
 		font-weight: 800;
+	}
+	.galeria-rota {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 12rem;
+		margin: 0;
+		background: var(--color-ink-100);
+		color: var(--color-ink-500);
+		font-size: 0.875rem;
 	}
 </style>
