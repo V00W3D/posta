@@ -1,13 +1,13 @@
 <!--
 TYPE: Functional
-ROLE: Detalle expandido inline del feed (POST-10 + región POST-13, detalle en modal POST-12)
+ROLE: Modal de detalle del feed (POST-10 + región POST-13)
 RESPONSIBILITY: Composición del detalle de una posta dentro de su tarjeta del feed
 MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comentarios | Métricas | Más]; el detalle vive en el modal del "···" de PostNote
 -->
 <script lang="ts">
 	/**
 	 * @component PostExpandido
-	 * @description Composición del detalle inline (POST-10): la misma
+	 * @description Composición del detalle en modal (POST-10): la misma
 	 *              composición de routes/postas/[id] — posta completo,
 	 *              detalles, conversación y lateral — montada dentro de la
 	 *              tarjeta del feed. No cambia la lógica del detalle.
@@ -26,7 +26,9 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import PostNote from '$lib/features/posts/PostNote.svelte';
 	import { ERRORES, invalidVerbFor } from '$lib/voz/messages';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
-	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
+	import Modal from '$lib/design-system/primitives/Modal.svelte';
+	import GaleriaFotos from '$lib/features/posts/GaleriaFotos.svelte';
+	import { imageUrls } from '$lib/contracts/doc';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import { ResourceUnavailable } from '$lib/features/errores';
 	import PostChat from '$lib/features/posts/PostChat.svelte';
@@ -113,7 +115,7 @@ import { AuthorCard } from '$lib/features/world';
 		void detail.reload();
 	});
 
-	// Propósito: exige sesión para actuar; sin sesión va a /login con redirect al inline.
+	// Propósito: exige sesión para actuar; sin sesión va a /login con redirect al modal.
 	const requireSession = async (): Promise<boolean> => {
 		if (session.isAuthenticated() || !post) return true;
 		await goto(loginRedirect(post.id));
@@ -248,12 +250,8 @@ import { AuthorCard } from '$lib/features/world';
 	let shareOpen = $state(false);
 </script>
 
-<section
-	bind:this={detailSection}
-	aria-label="Detalle expandido de la publicación"
-	class="detalle-inline"
-	aria-busy={detail.getLoading()}
->
+<Modal open={true} ancho="panoramica" title={post ? `Publicación de @${post.author_username}` : 'Publicación'} onclose={onClose}>
+	<div bind:this={detailSection} aria-busy={detail.getLoading()}>
 	{#if noDisponible && !detail.getLoading()}
 		<ResourceUnavailable />
 	{:else if detail.getLoading() && !post}
@@ -273,12 +271,18 @@ import { AuthorCard } from '$lib/features/world';
 			vacio={!post}
 			titleVacio="Esta publicación ya no existe"
 			textVacio="Capaz se borró, venció o el enlace está mal."
-			etiquetaActionVacio="Colapsar"
+			etiquetaActionVacio="Cerrar"
 			onactionVacio={onClose}
 			onreintentar={() => detail.reload()}
 		>
 			{#if post}
-				<Botonera varianteCancelar="ghost" cancelar="Colapsar" confirmar={null} oncancelar={onClose} />
+				{@const fotos = imageUrls(post.doc)}
+				<div class="detalle-cols">
+					{#if fotos.length > 0}
+						<div class="detalle-foto">
+							<GaleriaFotos photos={fotos} title={shortTitle(post.doc)} />
+						</div>
+					{/if}
 				<article class="mx-auto w-full" aria-label="Publicación completa">
 					<PostNote
 						{post}
@@ -305,8 +309,10 @@ import { AuthorCard } from '$lib/features/world';
 						{reactionMine}
 						reactionReactors={reactors}
 						onToggleReaction={(e) => void toggleReaction(e)}
+					sinFotos={fotos.length > 0}
 					/>
-				</article>
+					</article>
+				</div>
 
 					<div class="mt-4 flex w-full flex-col" aria-label="Comentarios" data-post-id={post.id}>
 						<PostChat {post} hideTitle colapsable={false} onchange={() => detail.reload()} />
@@ -331,17 +337,27 @@ import { AuthorCard } from '$lib/features/world';
 			{/if}
 		</EstadoVista>
 	{/if}
-</section>
+	</div>
+</Modal>
 
 <style>
-	.detalle-inline {
-		margin-top: 0.75rem;
-		border-top: 1px solid var(--color-ink-200);
-		padding-top: 0.75rem;
-		/* UI-56: altura mínima estable durante la carga diferida. */
-		min-height: 320px;
-		content-visibility: auto;
-		contain-intrinsic-size: auto 480px;
+	.detalle-cols {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+	@media (min-width: 768px) {
+		.detalle-cols {
+			flex-direction: row;
+		}
+		.detalle-cols > .detalle-foto {
+			flex: 0 0 50%;
+			min-width: 0;
+		}
+		.detalle-cols > article {
+			flex: 1;
+			min-width: 0;
+		}
 	}
 	/* UI-56: skeleton del tamaño final (sin frames vacíos). */
 	.detalle-skel {

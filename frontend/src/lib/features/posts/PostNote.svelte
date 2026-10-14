@@ -67,6 +67,8 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 		mostrarDisponible?: boolean;
 		onAuthor?: () => void;
 		onOpen?: () => void;
+		/** Si es true, DocRender omite las fotos (las muestra una galería aparte). */
+		sinFotos?: boolean;
 	} & ReactionProps;
 
 	let {
@@ -99,6 +101,7 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 		mostrarDisponible = false,
 		onAuthor,
 		onOpen,
+		sinFotos = false,
 		reactionCounts,
 		reactionMine = [],
 		reactionReactors = null,
@@ -232,6 +235,7 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 					<DocRender
 						doc={post.doc}
 						postId={post.id}
+						sinFotos={sinFotos}
 						onPhoto={(urls, i) => {
 							carouselPhotos = urls;
 							carouselIndex = i;

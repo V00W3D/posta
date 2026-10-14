@@ -67,7 +67,7 @@ import { shortTitle } from '$lib/contracts/doc';
 
 	$effect(() => {
 		// Propósito: recarga solo cuando cambian los filtros reales;
-		// ?post= (expandir/colapsar inline, POST-10) no recarga la lista
+		// ?post= (abrir/cerrar modal, POST-10) no recarga la lista
 		// ni toca el scroll (antes recargaba por identidad nueva del objeto).
 		const key = `${fq.canal}|${fq.q}|${fq.origen}|${fq.author}|${fq.group}|${fq.since}|${fq.until}|${fq.con.join(',')}|${fq.precioMin}|${fq.precioMax}|${fq.operacion}|${fq.lugar}`;
 		if (key === filterKey) return;
@@ -189,7 +189,7 @@ import { shortTitle } from '$lib/contracts/doc';
 		formAbierto = true;
 	}
 
-	// Propósito: ?post= expande ese post inline en su tarjeta (POST-10);
+	// Propósito: ?post= abre ese post en el modal (POST-10);
 	// sin ?post= no hay expansión. El scroll se conserva: expandir y
 	// colapsar no navegan ni recargan la lista; al colapsar se vuelve
 	// al punto previo a expandir.
@@ -197,7 +197,7 @@ import { shortTitle } from '$lib/contracts/doc';
 
 	let yPrevio = $state<number | null>(null);
 
-	// Propósito: expande inline en el lugar (POST-10): setea ?post= sin
+	// Propósito: abre el modal (POST-10): setea ?post= sin
 	// perder el scroll ni recargar el feed.
 	const expandir = (id: string) => {
 		if (postExpandido == null) yPrevio = window.scrollY;
@@ -363,20 +363,11 @@ import { shortTitle } from '$lib/contracts/doc';
 					onreintentar={() => cargarFeed(true)}
 				>
 					{#snippet children()}
-						{#if postExpandido && !feed.some((p) => p.id === postExpandido)}
-							<div class="mb-4" data-post-id={postExpandido}>
-								<PostExpandido postId={postExpandido} onClose={colapsar} onChange={() => cargarFeed(true)} />
-							</div>
-						{/if}
 						<div class="muro" class:mercado={fq.canal === 'mercado'}>
 							{#each feed as p (p.id)}
 								<article class="muro-item" data-post-id={p.id}>
 									<button type="button" class="sr-only whitespace-normal break-all" onclick={() => irDetalle(p.id)}>Abrir el post «{shortTitle(p.doc)}»</button>
-									{#if postExpandido === p.id}
-										<div class="detalle-reserva">
-											<PostExpandido postId={p.id} onClose={colapsar} onChange={() => cargarFeed(true)} />
-										</div>
-									{:else if fq.canal === 'mercado'}
+									{#if fq.canal === 'mercado'}
 										<MarketCard post={p} onOpen={(id: string) => irDetalle(id)} />
 									{:else}
 										<FeedCard post={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} ondetalle={irDetalle} />
@@ -384,6 +375,9 @@ import { shortTitle } from '$lib/contracts/doc';
 								</article>
 							{/each}
 						</div>
+						{#if postExpandido}
+							<PostExpandido postId={postExpandido} onClose={colapsar} onChange={() => cargarFeed(true)} />
+						{/if}
 						
 						<!-- BC -->
 						<div class="mt-6 text-center" aria-live="polite">
@@ -474,13 +468,6 @@ import { shortTitle } from '$lib/contracts/doc';
 		min-width: 0;
 		max-width: 100%;
 		/* Sin recorte: deja salir al menú «···» de la tarjeta. */
-	}
-	.detalle-reserva {
-		/* UI-56: reserva de altura mientras carga el detalle diferido:
-		   evita el colapso a 0 y el salto al pintar el contenido final. */
-		min-height: 320px;
-		content-visibility: auto;
-		contain-intrinsic-size: auto 480px;
 	}
 
 	/* Con filtros abiertos el muelle quita 300px a la derecha: el
