@@ -248,14 +248,14 @@ export const registerAccount = async (input: RegisterInput): Promise<string> => 
 				if (!libre[0]) break;
 				sugerencia = `${norm.username}${Math.floor(1000 + Math.random() * 9000)}`;
 			}
-			throw new HTTPException(409, { message: 'El username ya existe', cause: { sugerencia } });
+			throw new HTTPException(409, { message: 'El username ya existe', cause: { field: 'username', sugerencia } });
 		}
 		const emailClash = await t
 			.select({ id: users.id })
 			.from(users)
 			.where(sql`lower(${users.email}) = lower(${norm.email})`)
 			.limit(1);
-		if (emailClash[0]) throw new HTTPException(409, { message: 'El email ya existe' });
+		if (emailClash[0]) throw new HTTPException(409, { message: 'El email ya existe', cause: { field: 'email' } });
 		const roleRows = await t
 			.select({ id: roles.id })
 			.from(roles)

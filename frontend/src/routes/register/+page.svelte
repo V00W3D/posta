@@ -406,7 +406,7 @@
 								</div>
 							{/if}
 							<p class="mt-1 text-caption text-ink-600">
-								8+ con mayúscula, minúscula, número y símbolo. La barra informa, no bloquea.
+								8+ con mayúscula, minúscula, número y símbolo.
 							</p>
 						</div>
 
