@@ -151,7 +151,12 @@ export const searchPosts = async (
 	}
 	if (f.hasta) {
 		const d = new Date(f.hasta);
-		if (!Number.isNaN(d.getTime())) conds.push(lte(dateCol, d));
+		// Fecha sola = todo ese día: se lleva al último milisegundo (si no,
+		// hasta=hoy excluiría lo de hoy después de las 00:00).
+		if (!Number.isNaN(d.getTime())) {
+			if (/^\d{4}-\d{2}-\d{2}$/.test(f.hasta.trim())) d.setUTCHours(23, 59, 59, 999);
+			conds.push(lte(dateCol, d));
+		}
 	}
 	if (f.withPhoto) {
 		conds.push(

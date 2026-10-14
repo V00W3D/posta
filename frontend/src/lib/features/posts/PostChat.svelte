@@ -417,7 +417,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 			</div>
 		</form>
 	{/snippet}
-	{#if formArriba}
+	{#if formArriba && session.isAuthenticated()}
 		{@render formulario()}
 	{/if}
 	{#if loading}
@@ -487,7 +487,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				Tenés que <a href={loginRedirect(post.id)} class="text-brand hover:underline">entrar</a> para participar en la charla.
 			</p>
 		{/if}
-		{#if !formArriba}
+		{#if !formArriba && session.isAuthenticated()}
 			{@render formulario()}
 		{/if}
 		{#if errorEnvio}<div class="mt-2"><ErrorBanner message={errorEnvio} /></div>{/if}
