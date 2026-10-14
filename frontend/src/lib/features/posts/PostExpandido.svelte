@@ -20,6 +20,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import {watchSeen} from '$lib/features/posts/seenObserver';
 	import { VERB_LABELS, verboResolver, verbsForPost } from '$lib/domain/post';
 	import {buildResponsePayload, loginRedirect} from '$lib/features/posts/detail';
+	import { startChat } from '$lib/features/messages';
 	import {encuentroFijadoDe} from '$lib/features/posts/conversation';
 	import { isCanalVerb } from '$lib/domain/post';
 	import { session } from '$lib/stores.svelte';
@@ -310,13 +311,16 @@ import { AuthorCard } from '$lib/features/world';
 						reactionReactors={reactors}
 						onToggleReaction={(e) => void toggleReaction(e)}
 					sinFotos={fotos.length > 0}
+					onCharlar={() => void startChat(post)}
 					/>
 					</article>
 				</div>
 
+					{#if post.canal !== 'mercado'}
 					<div class="mt-4 flex w-full flex-col" aria-label="Comentarios" data-post-id={post.id}>
 						<PostChat {post} hideTitle colapsable={false} onchange={() => detail.reload()} />
 					</div>
+					{/if}
 
 				<ReportarModal
 					bind:this={reportRef}

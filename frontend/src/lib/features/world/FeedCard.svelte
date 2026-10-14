@@ -20,6 +20,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	import { session } from '$lib/stores.svelte';
 	import { toast } from '$lib/stores.svelte';
 	import { worldApi } from '$lib/features/world/api';
+	import { startChat } from '$lib/features/messages';
 	import AuthorCard from './AuthorCard.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
@@ -300,9 +301,11 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	onclick={abrirConMouse}
 >
 {#snippet pie()}
+	{#if !esVenta}
 	<div data-charla class="cursor-default">
 		<PostChat {post} hideTitle formArriba />
 	</div>
+	{/if}
 {/snippet}
 	<PostNote
 		{post}
@@ -335,7 +338,8 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		{reactionMine}
 		reactionReactors={reactors}
 		onToggleReaction={(e) => void toggleReaction(e)}
-		onComentarios={irComentarios}
+		onComentarios={esVenta ? undefined : irComentarios}
+		onCharlar={esVenta ? () => void startChat(post) : undefined}
 	/>
 	<SeenViewers {viewers} />
 </div>

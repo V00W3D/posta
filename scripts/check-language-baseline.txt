@@ -1640,3 +1640,7 @@ frontend/src/routes/verify/+page.svelte <script>|Salir
 frontend/src/routes/verify/+page.svelte <script>|verificado
 scripts/gen.ts|fábrica
 scripts/gen.ts|multilínea
+backend/src/api/modules/posts/messages.ts|canal
+frontend/src/lib/features/messages/start-chat.ts|cuerpo
+frontend/src/lib/features/messages/start-chat.ts|enviar
+frontend/src/lib/features/messages/start-chat.ts|mensajes

@@ -67,6 +67,8 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 		mostrarDisponible?: boolean;
 		onAuthor?: () => void;
 		onOpen?: () => void;
+		/** Mercado: abre el MD con el vendedor (sin comentarios públicos). */
+		onCharlar?: () => void;
 		/** Si es true, DocRender omite las fotos (las muestra una galería aparte). */
 		sinFotos?: boolean;
 	} & ReactionProps;
@@ -101,6 +103,7 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 		mostrarDisponible = false,
 		onAuthor,
 		onOpen,
+		onCharlar,
 		sinFotos = false,
 		reactionCounts,
 		reactionMine = [],
@@ -305,6 +308,7 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 				reactionPostId={reactionPostId}
 				onToggleReaction={onToggleReaction}
 				onComentarios={onComentarios}
+				onCharlar={onCharlar}
 			/>
 			{#if pie && !collapsed}{@render pie()}{/if}
 		</article>

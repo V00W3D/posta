@@ -17,6 +17,9 @@ MAIN OPERATION: Ninguna propia; toggles y navegación salen por callbacks.
 		myResponses?: string[];
 		verbLabels?: (t: string) => string;
 		isMine?: boolean;
+		onComentarios?: () => void;
+		/** Mercado: abre el MD con el vendedor (no hay comentarios públicos). */
+		onCharlar?: () => void;
 	} & ReactionProps;
 
 	let {
@@ -31,8 +34,11 @@ MAIN OPERATION: Ninguna propia; toggles y navegación salen por callbacks.
 		reactionReactors = null,
 		reactionPostId = null,
 		onToggleReaction,
-		onComentarios
+		onComentarios,
+		onCharlar
 	}: Props = $props();
+
+	const esMercado = $derived(post.canal === 'mercado');
 
 	const parar = (e: Event): void => {
 		e.stopPropagation();
@@ -67,7 +73,11 @@ MAIN OPERATION: Ninguna propia; toggles y navegación salen por callbacks.
 					{/key}
 					{#key Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}
 						<p class="bd-conteos">
-						{#if onComentarios}
+						{#if esMercado}
+							{#if onCharlar && !isMine && !post.resolved}
+								<button type="button" class="bd-conteo como-boton" onclick={(e) => { parar(e); onCharlar?.(); }}><Icon name="MessageCircle" /> Charlar con @{post.author_username}</button>
+							{/if}
+						{:else if onComentarios}
 							<button type="button" class="bd-conteo como-boton" aria-label="Ir a los comentarios ({post.n_mensajes ?? 0})" onclick={(e) => { parar(e); onComentarios?.(); }}><Icon name="MessageCircle" /> {post.n_mensajes ?? 0}</button>
 						{:else}
 							<span class="bd-conteo" title="Comentarios"><Icon name="MessageCircle" /> {post.n_mensajes ?? 0}</span>
