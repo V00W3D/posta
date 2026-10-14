@@ -10,7 +10,7 @@ import { recordView } from './seen.ts';
 import { viewPost } from './feed-search.ts';
 import * as v from 'valibot';
 
-// ── share-card.ts:  Endpoint GET /compartir/posts/:id (public Open Graph card). ──
+// ── share-card.ts:  Endpoint GET /postas/:id/tarjeta (public Open Graph card). ──
 /**
  * Escapes text for HTML attribute/content (the card mirrors author words).
  */
@@ -63,13 +63,13 @@ export const ShareCardContract = {
 } satisfies Contract;
 
 /**
- * Ready Hono app answering GET /compartir/posts/:id.
+ * Ready Hono app answering GET /postas/:id/tarjeta.
  * Mount it with `app.route('/', shareCard)`.
  */
 export const shareCard = defineEndpoint(ShareCardContract, async (ctx, c) => {
 	const base = new URL(c.req.url);
 	const id = String(ctx.params['id']);
-	const url = `${base.origin}/compartir/postas/${id}`;
+	const url = `${base.origin}/postas/${id}/tarjeta`;
 	const destino = `/postas/${id}`;
 	const r = await postDetailById(id);
 	// Only public posts show their title; restricted visibility answers the

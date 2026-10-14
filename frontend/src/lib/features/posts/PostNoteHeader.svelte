@@ -93,7 +93,7 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 				icon: 'FileText' as const,
 				action: () => void goto(`/exportar/post/${post.id}`)
 			},
-				onReport ? { label: 'Reportar', icon: 'Flag' as const, action: () => onReport?.() } : null,
+				!isMine && onReport ? { label: 'Reportar', icon: 'Flag' as const, action: () => onReport?.() } : null,
 				!isMine && onMute
 					? {
 							label: `Silenciar a @${post.author_username}`,

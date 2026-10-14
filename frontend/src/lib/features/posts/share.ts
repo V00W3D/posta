@@ -6,7 +6,7 @@ import {BASE_URL, http} from '$lib/core/http';
 /**
  * @module compartir
  * @description Enlace para compartir una posta fuera de la plataforma.
- *              Apunta al endpoint `/compartir/postas/:id` del backend, que
+ *              Apunta al endpoint `/postas/:id/tarjeta` del backend, que
  *              sirve la tarjeta Open Graph y redirige al cliente.
  *
  * @example
@@ -19,7 +19,7 @@ import {BASE_URL, http} from '$lib/core/http';
 
 /** Arma el enlace compartible de una posta (el que genera la vista previa al pegarlo). */
 export const shareUrl = (id: string, base: string = BASE_URL): string => {
-	return `${base.replace(/\/+$/, '')}/compartir/postas/${id}`;
+	return `${base.replace(/\/+$/, '')}/postas/${id}/tarjeta`;
 }
 
 /** Copia un texto al portapapeles, con fallback para navegadores sin Clipboard API. */

@@ -80,7 +80,7 @@ MAIN OPERATION: Ninguna propia; toggles y navegación salen por callbacks.
 								<button type="button" class="bd-conteo como-boton" onclick={(e) => { parar(e); onCharlar?.(); }}><Icon name="MessageCircle" /> Charlar con @{post.author_username}</button>
 							{/if}
 						{:else if isEvent}
-							{#if !isMine && !post.resolved}
+							{#if !isMine && !post.resolved && !(post.fecha_evento && new Date(post.fecha_evento).getTime() < Date.now())}
 								<ConfirmAttendance {post} />
 							{/if}
 						{:else if onComentarios}

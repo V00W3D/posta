@@ -103,6 +103,8 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		const entries: Array<{ label: string; value: string }> = [];
 		if (isEvent && post.fecha_evento) {
 			entries.push({ label: 'Fecha', value: safeFormatDate(post.fecha_evento, 'es-AR', 'a convenir') });
+			if (new Date(post.fecha_evento).getTime() < Date.now())
+				entries.push({ label: 'Estado', value: 'Ya pasó' });
 		}
 		if (esVenta && post.precio) {
 			entries.push({
@@ -328,7 +330,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		onReport={() => reportRef?.abrir()}
 		onEdit={editPost}
 		onDelete={() => void deletePost()}
-		onResolve={isMine && !post.resolved ? () => void resolvePost() : undefined}
+		onResolve={isMine && !post.resolved && post.regla_resolucion !== 'expira' ? () => void resolvePost() : undefined}
 		resolveLabel={verboResolver(post.canal)}
 		onToggleDisponible={esVenta && isMine && !post.resolved ? () => void cambiarDisponible(!(post.disponible !== false)) : undefined}
 		disponible={post.disponible !== false}

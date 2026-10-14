@@ -105,6 +105,8 @@ export const confirmAttendance = defineEndpoint(ConfirmAttendanceContract, async
 	const id = String(ctx.params['id']);
 	const { post: targetPost } = await eventOrGone(id);
 	if (targetPost.canal !== 'eventos') throw new HTTPException(404, { message: 'No encontrado' });
+	if (targetPost.fecha_evento !== null && targetPost.fecha_evento !== undefined && new Date(String(targetPost.fecha_evento)).getTime() < Date.now())
+		throw new HTTPException(410, { message: 'El evento ya terminó' });
 	if (targetPost.author_id !== me && (await blockedBetween(me, targetPost.author_id)))
 		throw new HTTPException(404, { message: 'No encontrado' });
 	const previous = await orm().select().from(asistencias)

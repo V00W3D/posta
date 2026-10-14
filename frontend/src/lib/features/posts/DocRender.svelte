@@ -29,6 +29,29 @@
 			s.italic ? 'cursiva' : '',
 			s.color ? `c-${s.color.replace('#', '')}` : ''
 		].filter(Boolean).join(' ');
+
+	// Textos largos se colapsan a 500 caracteres con Ver más/menos.
+	const LIMITE_TEXTO = 500;
+	let expandidos = $state<Record<string, boolean>>({});
+	const textoPlano = (b: DocBlock): string =>
+		((b.data as { spans: Span[] }).spans ?? []).map((s) => s.text).join('');
+	/** Tramos recortados con presupuesto acumulado (respeta formato por tramo). */
+	const tramosRecortados = (b: DocBlock): string[] => {
+		const spans = ((b.data as { spans: Span[] }).spans ?? []).map((s) => s.text);
+		const out: string[] = [];
+		let queda = LIMITE_TEXTO;
+		for (const t of spans) {
+			if (queda <= 0) out.push('');
+			else if (t.length <= queda) {
+				out.push(t);
+				queda -= t.length;
+			} else {
+				out.push(t.slice(0, queda));
+			queda = 0;
+			}
+		}
+		return out;
+	};
 </script>
 
 <div class="doc">
@@ -38,14 +61,21 @@
 		{:else if b.type === 'subheading'}
 			<h4 class="doc-subtitulo">{(b.data as { text: string }).text}</h4>
 		{:else if b.type === 'text'}
-			<p class="doc-texto">
-				{#each (b.data as { spans: Span[] }).spans as s}
+			{@const largo = textoPlano(b).length > LIMITE_TEXTO}
+			{@const abierto = expandidos[b.id] === true}
+			{@const recorte = largo && !abierto ? tramosRecortados(b) : null}
+			<p class="doc-texto" id={`txt-${b.id}`}>
+				{#each (b.data as { spans: Span[] }).spans as s, i}
 					<span
 						class={[mark(s), fam(s)].filter(Boolean).join(' ')}
-						style={s.color ? `color:${s.color}` : ''}>{s.text}</span
+						style={s.color ? `color:${s.color}` : ''}>{recorte !== null ? recorte[i] : s.text}</span
 					>
 				{/each}
+				{#if largo && !abierto}…{/if}
 			</p>
+			{#if largo}
+				<button type="button" class="doc-ver-mas" aria-expanded={abierto} aria-controls={`txt-${b.id}`} onclick={() => void (expandidos[b.id] = !abierto)}>{abierto ? 'Ver menos' : 'Ver más'}</button>
+			{/if}
 		{:else if b.type === 'list'}
 			{#if (b.data as { ordered: boolean }).ordered}
 				<ol class="doc-lista">
@@ -159,6 +189,7 @@
 	.doc-titulo { font-size: 1.125rem; font-weight: 700; margin: 0; }
 	.doc-subtitulo { font-size: 1rem; font-weight: 700; margin: 0; }
 	.doc-texto { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+	.doc-ver-mas { min-height: 24px; padding: 0; border: none; background: none; color: var(--color-brand); font: inherit; font-weight: 700; cursor: pointer; }
 	.doc-texto .negrita { font-weight: 700; }
 	.doc-texto .cursiva { font-style: italic; }
 	.doc-lista { margin: 0; padding-left: 1.5rem; }
