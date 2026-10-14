@@ -71,6 +71,8 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 		onCharlar?: () => void;
 		/** Si es true, DocRender omite las fotos (las muestra una galería aparte). */
 		sinFotos?: boolean;
+		/** Tocar la foto: por defecto abre el carrusel; el feed lo redirige al detalle. */
+		onPhoto?: (urls: string[], index: number) => void;
 	} & ReactionProps;
 
 	let {
@@ -105,6 +107,7 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 		onOpen,
 		onCharlar,
 		sinFotos = false,
+		onPhoto,
 		reactionCounts,
 		reactionMine = [],
 		reactionReactors = null,
@@ -240,6 +243,10 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 						postId={post.id}
 						sinFotos={sinFotos}
 						onPhoto={(urls, i) => {
+							if (onPhoto) {
+								onPhoto(urls, i);
+								return;
+							}
 							carouselPhotos = urls;
 							carouselIndex = i;
 							carouselOpen = true;

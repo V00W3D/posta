@@ -335,6 +335,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		mostrarDisponible={esVenta && isMine && !post.resolved}
 		{pie}
 		onAuthor={irAutor}
+		onPhoto={ondetalle ? () => ondetalle(post.id) : undefined}
 		bind:this={notaRef}
 		onMute={() => void muteAuthor()}
 		onOpen={() => saveScroll(sessionStorage, window.scrollY)}
