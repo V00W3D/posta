@@ -322,7 +322,7 @@ import { shortTitle } from '$lib/contracts/doc';
 					<button
 						type="button"
 						onclick={verNuevas}
-						class="min-h-[44px]  bg-ink-900 px-4 font-bold text-white shadow"
+						class="min-h-[44px] bg-ink-900 px-4 font-bold text-white shadow"
 						aria-live="polite"
 					>
 						<Icon name="ArrowUp" /> {nuevas.length} {nuevas.length === 1 ? 'publicación nueva' : 'publicaciones nuevas'}

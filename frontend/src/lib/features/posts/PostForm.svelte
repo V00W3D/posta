@@ -704,7 +704,7 @@
 		<div class="border border-ink-300 transition-colors focus-within:border-ink-900">
 			<div class="flex items-center border-b border-ink-200 bg-paper" role="toolbar" aria-label="Formato">
 			{#snippet fmtBtn(etiqueta: string, activo: boolean, icono: IconName, alTocar: () => void)}
-				<button type="button" title={etiqueta} aria-label={etiqueta} aria-pressed={activo} onmousedown={(e) => e.preventDefault()} onclick={alTocar} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {activo ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
+				<button type="button" aria-label={etiqueta} aria-pressed={activo} onmousedown={(e) => e.preventDefault()} onclick={alTocar} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {activo ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
 					<Icon name={icono} tamano={20} decorativo />
 				</button>
 			{/snippet}
@@ -712,7 +712,6 @@
 				{@render fmtBtn('Cursiva', fmt.italic, 'Italic', () => rich('italic'))}
 				<select
 					aria-label="Fuente"
-				title="Fuente"
 				class="h-11 max-w-24 cursor-pointer bg-paper px-1 text-ink-900"
 				onmousedown={(e) => e.preventDefault()}
 					onchange={(e) => applyFont((e.currentTarget as HTMLSelectElement | null)?.value ?? 'base')}
@@ -726,7 +725,7 @@
 				{@render fmtBtn('Deshacer', false, 'Undo2', () => rich('undo'))}
 				{@render fmtBtn('Rehacer', false, 'Redo2', () => rich('redo'))}
 				{#if photoCount() < MAX_FOTOS}
-					<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90" title="Foto" aria-label="Foto">
+					<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90" aria-label="Foto">
 						<Icon name="Image" tamano={20} decorativo />
 						<input
 							type="file"
@@ -738,7 +737,7 @@
 						/>
 					</label>
 				{/if}
-				<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90" title="Audio" aria-label="Audio">
+				<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90" aria-label="Audio">
 					<Icon name="AudioLines" tamano={20} decorativo />
 					<input
 						type="file"
@@ -748,14 +747,13 @@
 						onchange={(e) => void agregarAudios([...((e.currentTarget as HTMLInputElement | null)?.files ?? [])])}
 					/>
 				</label>
-				<button type="button" title="Nota de voz" aria-label={voiceRec ? 'Terminar y agregar la nota de voz' : 'Grabar nota de voz'} aria-pressed={voiceRec !== null} onmousedown={(e) => e.preventDefault()}
+				<button type="button" aria-label={voiceRec ? 'Terminar y agregar la nota de voz' : 'Grabar nota de voz'} aria-pressed={voiceRec !== null} onmousedown={(e) => e.preventDefault()}
 			onclick={() => void toggleVoice()} disabled={subiendo > 0 && !voiceRec} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {voiceRec ? 'text-paper bg-danger' : 'text-ink-900'}">
 					<Icon name="Mic" tamano={20} decorativo />
 				</button>
 				{#if esVentaAhora()}
 					<button
 						type="button"
-						title="Precio"
 						aria-label="Precio"
 						aria-expanded={showPrice}
 						onclick={() => (showPrice = !showPrice)}
@@ -764,15 +762,15 @@
 						<Icon name="Banknote" tamano={20} decorativo />
 					</button>
 				{/if}
-				<button type="button" title="Tabla" aria-label="Agregar tabla" onmousedown={(e) => e.preventDefault()}
+				<button type="button" aria-label="Agregar tabla" onmousedown={(e) => e.preventDefault()}
 				onclick={() => insertTable()} class="flex h-11 w-11 items-center justify-center text-ink-900 transition-all active:scale-90">
 					<Icon name="Table" tamano={20} decorativo />
 				</button>
-				<button type="button" title="Encuesta" aria-label="Agregar encuesta" onmousedown={(e) => e.preventDefault()}
+				<button type="button" aria-label="Agregar encuesta" onmousedown={(e) => e.preventDefault()}
 				onclick={() => insertPoll()} class="flex h-11 w-11 items-center justify-center text-ink-900 transition-all active:scale-90">
 					<Icon name="ChartColumn" tamano={20} decorativo />
 				</button>
-				<button type="button" title="Ítem" aria-label="Agregar ítem" onmousedown={(e) => e.preventDefault()}
+				<button type="button" aria-label="Agregar ítem" onmousedown={(e) => e.preventDefault()}
 				onclick={() => insertItem()} class="flex h-11 w-11 items-center justify-center text-ink-900 transition-all active:scale-90">
 					<Icon name="Tag" tamano={20} decorativo />
 				</button>

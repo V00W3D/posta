@@ -380,8 +380,9 @@
 							>
 								{#snippet aviso()}
 									{#if auth.getCapsLock()}
-										<span role="status" title="Tenés Bloq Mayús activado" class="text-warning">
+										<span role="status" class="text-warning">
 											<Icon name="ArrowBigUp" />
+											<span class="sr-only">Tenés Bloq Mayús activado</span>
 										</span>
 									{/if}
 								{/snippet}
