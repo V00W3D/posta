@@ -143,15 +143,15 @@ export const searchPosts = async (
 	if (f.autor) conds.push(sql`lower(${users.username}) = lower(${f.autor})`);
 	if (f.grupo) conds.push(sql`(lower(${groups.slug}) = lower(${f.grupo}))`);
 	// En eventos el rango filtra por cuándo ES el evento, no por cuándo se publicó.
-	const soloEventos = (f.canales ?? []).filter(isCanal).length === 1 && f.canales?.includes('eventos');
-	const colFecha = soloEventos ? posts.eventDate : posts.createdAt;
+	const onlyEvents = (f.canales ?? []).filter(isCanal).length === 1 && f.canales?.includes('eventos');
+	const dateCol = onlyEvents ? posts.eventDate : posts.createdAt;
 	if (f.desde) {
 		const d = new Date(f.desde);
-		if (!Number.isNaN(d.getTime())) conds.push(gte(colFecha, d));
+		if (!Number.isNaN(d.getTime())) conds.push(gte(dateCol, d));
 	}
 	if (f.hasta) {
 		const d = new Date(f.hasta);
-		if (!Number.isNaN(d.getTime())) conds.push(lte(colFecha, d));
+		if (!Number.isNaN(d.getTime())) conds.push(lte(dateCol, d));
 	}
 	if (f.withPhoto) {
 		conds.push(
