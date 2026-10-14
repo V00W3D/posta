@@ -22,6 +22,7 @@ let { username, onChange }: Props = $props();
 
 let status = $state('ninguno');
 let bond = $state('nada');
+let reves = $state('nada');
 let loading = $state(true);
 let enviando = $state(false);
 
@@ -47,6 +48,7 @@ const cargar = async () => {
 		const v = await worldApi.vinculoDe(username);
 		status = v.estado;
 		bond = v.lazo;
+		reves = v.reves;
 	} catch {
 		status = 'ninguno';
 	} finally {
@@ -62,6 +64,7 @@ const alternar = async () => {
 			const v = await worldApi.seguirA(username);
 			status = v.estado;
 			bond = v.lazo;
+			reves = v.reves ?? reves;
 		} else if (status === 'sigue') {
 			const ok = await confirmDialog.request({
 				title: `Dejar de seguir a @${username}`,
@@ -75,6 +78,10 @@ const alternar = async () => {
 			const v = await worldApi.vinculoDe(username);
 			status = v.estado;
 			bond = v.lazo;
+			reves = v.reves;
+		} else if (status === 'pendiente') {
+			await worldApi.dejarDeSeguir(username);
+			status = 'ninguno';
 		}
 		onChange?.();
 	} finally {
@@ -99,8 +106,13 @@ $effect(() => {
 			{bond === 'pareja' ? 'En pareja' : bond === 'mejores' ? 'Mejores amigos' : 'Amigos'}
 		</span>
 	{:else}
-		<Button variant="brand" disabled={enviando} onclick={alternar}>
-			{enviando ? 'Guardando…' : etiqueta}
-		</Button>
+		<div class="flex flex-col items-stretch gap-1">
+			<Button variant="brand" disabled={enviando} onclick={alternar}>
+				{enviando ? 'Guardando…' : etiqueta}
+			</Button>
+			{#if reves === 'sigue' && status === 'ninguno'}
+				<span class="text-center text-caption text-ink-600">Te sigue</span>
+			{/if}
+		</div>
 	{/if}
 {/if}
