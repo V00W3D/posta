@@ -38,6 +38,22 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 	let abierto = $state(false);
 	let caja = $state<HTMLElement | null>(null);
 	let panel = $state<HTMLElement | null>(null);
+	// Instante de apertura: el foco inicial hace scroll y no debe cerrar.
+	let aperturaEn = $state(0);
+
+	// Propósito: el panel absoluto se escondería tras barras sticky al
+	// hacer scroll (detalle con comentarios); los popups se despiden al
+	// desplazar, como un select nativo.
+	$effect(() => {
+		if (!abierto) return;
+		const alDesplazar = (e: Event) => {
+			if (Date.now() - aperturaEn < 350) return;
+			if (caja && e.target instanceof Node && caja.contains(e.target)) return;
+			abierto = false;
+		};
+		window.addEventListener('scroll', alDesplazar, { capture: true });
+		return () => window.removeEventListener('scroll', alDesplazar, { capture: true });
+	});
 
 	// Propósito: el panel nunca sale del viewport horizontal; si se
 	// recorta a la izquierda se alinea al borde, y si se recorta a la
@@ -105,10 +121,12 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 
 	const onAbrir = () => {
 		abierto = !abierto;
-		if (abierto)
-			queueMicrotask(() =>
-				caja?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus(),
+		if (abierto) {
+			aperturaEn = Date.now();
+			requestAnimationFrame(() =>
+				panel?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus({ preventScroll: true }),
 			);
+		}
 	}
 </script>
 
@@ -117,7 +135,7 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 	class="menu-caja"
 	role="presentation"
 	onkeydown={onKey} onfocusout={(e) => {
-	if (caja && e.relatedTarget instanceof Node && caja.contains(e.relatedTarget)) return;
+	if (e.relatedTarget instanceof Node && (caja?.contains(e.relatedTarget) || panel?.contains(e.relatedTarget))) return;
 	abierto = false;
 }}>
 	{#if triggerLabel}
