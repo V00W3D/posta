@@ -221,7 +221,7 @@
 					<!-- Cuenta privada: cabecera + candado + solicitar. -->
 					<section class="mt-4 border border-ink-300 bg-paper-raised p-4 text-center" aria-label="Cuenta privada">
 						<h1 class="font-display text-2xl font-black text-ink-900">@{perfil.username}</h1>
-						<p class="mt-4 text-6xl" aria-hidden="true"><Icon name="Lock" tamano={24} /></p>
+						<p class="mt-4 flex justify-center" aria-hidden="true"><Icon name="Lock" tamano={24} clase="h-12 w-12" /></p>
 						<p class="mt-2 text-body text-ink-700">Esta cuenta es privada. Seguila para ver sus postas.</p>
 						<div class="mt-4 flex justify-center">
 							<BotonSeguir username={perfil.username} onChange={() => void refreshCounts()} />

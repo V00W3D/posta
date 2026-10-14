@@ -11,7 +11,7 @@ import { Contract, OffsetPage } from '../../contract.ts';
 import { enforceOrigin, optionalUser, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
-import { hasTie } from '../../visibility.ts';
+import { hasTie, isUserPrivate } from '../../visibility.ts';
 import { fetchSettings } from '../auth/settings.ts';
 import { blockedBetween } from './blocks.ts';
 import { countNetwork, listNetwork } from './network.ts';
@@ -47,7 +47,8 @@ export const vincular = async (originId: string, username: string, type: 'sigue'
 	}
 	await orm().insert(links).values({ originId: originId, destinationId: target.id, type: 'sigue', status: 'aceptado' }).onConflictDoNothing();
 	const aj = await fetchSettings(target.id);
-	if (aj.cuenta_privada) {
+	const vis = await orm().select({ v: users.visibility }).from(users).where(eq(users.id, target.id)).limit(1);
+	if (aj.cuenta_privada || isUserPrivate(vis[0]?.v)) {
 		await orm()
 			.insert(links)
 			.values({ originId: originId, destinationId: target.id, type: 'sigue', status: 'pendiente' })

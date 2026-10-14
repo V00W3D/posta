@@ -235,6 +235,9 @@ export type PestanaPerfil = 'postas' | 'sobre-mi';
 /** Cantidad de líneas visibles de la bio antes de "Ver más" (UI-12). */
 const BIO_LINEAS = 3;
 
+/** Tope de caracteres: un párrafo largo también merece "Ver más" (SIT-146). */
+const BIO_CHARS = 160;
+
 /** Etiqueta visible de cada pestaña. */
 export const labelPestana = (tab: PestanaPerfil): string => {
 	return tab === 'postas' ? 'Publicaciones' : 'Sobre mí';
@@ -247,8 +250,10 @@ export const recortarBio = (bio: string | null): { visible: string | null; recor
 	const text = bio?.trim() ? bio.trim() : null;
 	if (!text) return { visible: null, recortada: false };
 	const lines = text.split('\n');
-	if (lines.length <= BIO_LINEAS) return { visible: text, recortada: false };
-	return { visible: lines.slice(0, BIO_LINEAS).join('\n'), recortada: true };
+	if (lines.length > BIO_LINEAS) return { visible: lines.slice(0, BIO_LINEAS).join('\n'), recortada: true };
+	if (text.length <= BIO_CHARS) return { visible: text, recortada: false };
+	const corte = text.lastIndexOf(' ', BIO_CHARS);
+	return { visible: text.slice(0, corte > 0 ? corte : BIO_CHARS), recortada: true };
 }
 
 // Propósito: "Se unió en octubre de 2026" desde el alta ISO del perfil.

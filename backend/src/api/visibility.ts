@@ -183,6 +183,14 @@ export const isGroupPrivate = (visibility: string | null | undefined): boolean =
 	return (visibility ?? 'publico') === 'privado';
 }
 
+/**
+ * Dice si la cuenta es privada (solo 'privado' deja el follow en pendiente).
+ * @param visibility Visibilidad del usuario. @returns True si es privada.
+ */
+export const isUserPrivate = (visibility: string | null | undefined): boolean => {
+	return (visibility ?? 'publico') === 'privado';
+}
+
 // Normaliza la visibilidad de grupo a 'publico'|'privado' (default publico).
 // Usar al crear/editar grupo en vez de comparar el nivel a mano (PRIV-02).
 /**
