@@ -88,6 +88,13 @@ export const attendanceApi = {
 		http.patch(Rutas.DecideAttendance.path({ id, userId }), { estado: status })
 };
 
+/** Ofertas de mercado con monto (solo el autor las ve). */
+export const offersApi = {
+	/** Lista privada de ofertas con monto (solo autor). */
+	list: (id: string): Promise<{ ofertas: Array<{ user_id: string; username: string; monto: string | null; creado_en: string }> }> =>
+		http.get(Rutas.ListOffers.path({ id }))
+};
+
 /** Reacciones con emoji por posta: toggles con sesión (sin sesión → /login). */
 export const reactionsApi = {
 	/** Reacciona con un emoji de la lista (201/200). */

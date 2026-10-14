@@ -64,6 +64,7 @@ export const Rutas = {
 	ListMuted: { method: 'GET' as const, path: () => `/me/silencios` },
 	ListMyGroups: { method: 'GET' as const, path: () => `/me/grupos` },
 	ListNotifications: { method: 'GET' as const, path: () => `/notificaciones` },
+	ListOffers: { method: 'GET' as const, path: (p: { id: string | number }) => `/postas/${enc(p.id)}/ofertas` },
 	ListOwnAttributes: { method: 'GET' as const, path: () => `/me/atributos` },
 	ListPosts: { method: 'GET' as const, path: () => `/postas` },
 	ListPublicAttributes: { method: 'GET' as const, path: (p: { username: string | number }) => `/usuarios/${enc(p.username)}/atributos` },

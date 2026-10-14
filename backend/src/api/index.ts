@@ -23,6 +23,7 @@ import { LeaveJoinContract, leaveJoin } from './modules/posts/meetups.ts';
 import { ConfirmAttendanceContract, confirmAttendance } from './modules/posts/asistencia.ts';
 import { CancelAttendanceContract, cancelAttendance } from './modules/posts/asistencia.ts';
 import { ListAttendeesContract, listAttendees } from './modules/posts/asistencia.ts';
+import { ListOffersContract, listOffers } from './modules/posts/offers.ts';
 import { DecideAttendanceContract, decideAttendance } from './modules/posts/asistencia.ts';
 import { ReactPostContract, reactPost } from './modules/posts/reactions.ts';
 import { UnreactPostContract, unreactPost } from './modules/posts/reactions.ts';
@@ -151,6 +152,7 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: ConfirmAttendanceContract, app: confirmAttendance },
 	{ contract: CancelAttendanceContract, app: cancelAttendance },
 	{ contract: ListAttendeesContract, app: listAttendees },
+	{ contract: ListOffersContract, app: listOffers },
 	{ contract: DecideAttendanceContract, app: decideAttendance },
 	{ contract: LeaveJoinContract, app: leaveJoin },
 	{ contract: ReactPostContract, app: reactPost },

@@ -36,6 +36,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import { ResourceUnavailable } from '$lib/features/errores';
 	import PostChat from '$lib/features/posts/PostChat.svelte';
 	import AttendeeList from '$lib/features/posts/AttendeeList.svelte';
+	import OfferList from '$lib/features/posts/OfferList.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import {shareUrl} from '$lib/features/posts/share';
 	import { toast } from '$lib/stores.svelte';
@@ -342,6 +343,11 @@ import { AuthorCard } from '$lib/features/world';
 					{#if post.canal === 'eventos' && isMine}
 					<div class="mt-4 flex w-full flex-col">
 						<AttendeeList postId={post.id} />
+					</div>
+					{/if}
+					{#if post.canal === 'mercado' && isMine}
+					<div class="mt-4 flex w-full flex-col">
+						<OfferList postId={post.id} />
 					</div>
 					{/if}
 
