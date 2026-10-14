@@ -27,7 +27,7 @@
 	);
 </script>
 
-<Modal open={pending !== null} title={pending?.title ?? ''} alerta onclose={confirmDialog.cancel}>
+<Modal open={pending !== null} title={pending?.title ?? ''} alert onclose={confirmDialog.cancel}>
 	{#if pending}
 		<p class="mb-4 text-body text-ink-700">{pending.message}</p>
 		{#if pending.textoConfirmacion}

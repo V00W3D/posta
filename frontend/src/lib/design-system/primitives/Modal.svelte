@@ -32,15 +32,15 @@
 		ancho?: 'normal' | 'formulario' | 'panoramica';
 		/** Si es true, Esc y clic en el fondo no cierran (p. ej. mientras se envía). */
 		bloqueante?: boolean;
-/** Si es true, el diálogo es de alerta (confirmaciones): role alertdialog. */
-		alerta?: boolean;
+/** Si es true, el diálogo es de alert (confirmaciones): role alertdialog. */
+		alert?: boolean;
 		onclose?: () => void;
 		children: Snippet;
 		/** Pie con acciones (derecha; secundaria a la izquierda de la principal). */
 		pie?: Snippet;
 	};
 
-	let { open = $bindable(false), title, ancho = 'normal', bloqueante = false, alerta = false, onclose, children, pie }: Props =
+	let { open = $bindable(false), title, ancho = 'normal', bloqueante = false, alert = false, onclose, children, pie }: Props =
 		$props();
 	let panelEl = $state<HTMLElement | null>(null);
 	let telon: HTMLElement | null = $state(null);
@@ -157,7 +157,7 @@
 	>
 		<div
 			bind:this={panelEl}
-			role={alerta ? 'alertdialog' : 'dialog'}
+			role={alert ? 'alertdialog' : 'dialog'}
 			aria-modal="true"
 			aria-label={title ?? 'Diálogo'}
 			tabindex="-1"
