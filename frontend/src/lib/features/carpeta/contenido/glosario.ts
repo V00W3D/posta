@@ -91,5 +91,50 @@ export const GLOSARIO: Termino[] = [
 		termino: 'Scrum adaptado',
 		definicion:
 			'Marco del capítulo 8 para equipo de una persona: sprints semanales con planificación, revisión y retrospectiva, sin dailies; el tablero vive en 8.2 a 8.5.'
-	}
+	},
+	{
+		termino: 'Interesado',
+		definicion:
+			'Persona u organización que afecta o se ve afectada por el proyecto; se clasifica en la matriz de poder e interés de la subsección 4.7.'
+	},
+	{
+		termino: 'Alcance',
+		definicion:
+			'Lo que el proyecto incluye y excluye, declarado en la subsección 4.7; todo cambio posterior se gestiona como riesgo.'
+	},
+	{
+		termino: 'Supuesto',
+		definicion:
+			'Condición que se da por cierta para planificar (tabla de la subsección 4.7); si cae, el plan se revisa.'
+	},
+	{
+		termino: 'Restricción',
+		definicion:
+			'Límite impuesto al proyecto (95 h, un autor, costo cero de licencias); no se negocia, se diseña adentro.'
+	},
+	{
+		termino: 'Riesgo',
+		definicion:
+			'Evento incierto que afecta al proyecto; se registra con probabilidad, impacto y respuesta en la matriz de la subsección 9.5.'
+	},
+	{
+		termino: 'Hito',
+		definicion:
+			'Punto de control verificable del cronograma, sin duración; la lista con dependencias vive en la subsección 7.4.'
+	},
+	{
+		termino: 'Criterio de aceptación',
+		definicion:
+			'Condición medible que define cuándo un entregable está terminado; los CA-01 a CA-05 viven en la subsección 9.1.'
+	},
+	{
+		termino: 'ETL',
+		definicion:
+			'Extraer, transformar y cargar: las tres etapas conceptuales con que la cola de jobs prepara los datos antes del análisis de Laya.'
+	},
+	{
+		termino: 'Calidad de datos',
+		definicion:
+			'Completitud, consistencia, validez, unicidad y actualidad; cada dimensión indica cómo se garantiza en la subsección 4.10.'
+	},
 ];

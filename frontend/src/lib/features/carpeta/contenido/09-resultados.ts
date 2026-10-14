@@ -138,6 +138,18 @@ export const SECCION_RESULTADOS: Seccion = {
 			title: 'Riesgos, limitaciones y trabajo futuro',
 			bloques: [
 				{
+					tipo: 'tabla',
+					id: 'matriz-riesgos',
+					cabeza: ['Riesgo', 'Prob.', 'Impacto', 'Respuesta y estado'],
+					leyenda: 'Matriz de riesgos (Gestión, U5).',
+					rows: [
+						['R-01 Cambio de alcance por criterio del tribunal', 'Media', 'Alto', 'Materializado (retiro de ayuda/alertas): gestionado con migración 0060 sin pérdida de contenido.'],
+						['R-02 Caída del servicio de modelo local de Laya', 'Media', 'Alto', 'Mitigado: los juicios se presentan como clasificaciones y la app degrada sin romper.'],
+						['R-03 Pérdida de ritmo por desarrollo individual', 'Alta', 'Medio', 'Mitigado: Scrum adaptado con sprints semanales y backlog visible en el capítulo 8.'],
+						['R-04 Falla del entorno en la defensa', 'Baja', 'Alto', 'Mitigado: seed reproducible en un comando y carpeta PDF como respaldo.'],
+					]
+				},
+				{
 					tipo: 'lista',
 					items: [
 						'Agente IA: gestión por IA local (Laya) implementada —etiquetado, juicios, veredictos, memoria y reputación—; pendiente el agente de voz (notas de voz sin transcripción, sin endpoints de voz ni de borradores).',
@@ -189,6 +201,30 @@ export const SECCION_RESULTADOS: Seccion = {
 					fuente: 'Captura 1440 px.'
 				}
 			]
+		},
+		{
+			id: 'cierre-lecciones',
+			numero: '9.7',
+			title: 'Cierre y lecciones aprendidas',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'Cierre (Gestión, U7): los criterios CA-01 a CA-05 de la subsección 9.1 se verifican cumplidos, la documentación entregada es esta carpeta más el repositorio con git log completo, y el pendiente declarado (agente de voz, empaquetado, federación) queda como fase futura, no como deuda oculta.'
+				},
+				{
+					tipo: 'tabla',
+					id: 'lecciones',
+					cabeza: ['Lección', 'Detalle'],
+					leyenda: 'Lecciones aprendidas.',
+					rows: [
+						['Qué funcionó', 'Un solo predicado de visibilidad para todo; contratos versionados con espejos regenerados; no dar nada por terminado sin evidencia leída (captura o log).'],
+						['Qué haría distinto', 'Cerrar el alcance de canales con los tutores antes de estimar: el retiro de ayuda y alertas costó una migración que un alcance firme evitaba.'],
+						['Riesgo no previsto', 'El límite de intentos de login nunca se reseteaba por claves distintas al contar y al limpiar; se detectó verificando con logins repetidos y se corrigió unificando la clave.'],
+					]
+				},
+			]
+
 		}
 	]
 };

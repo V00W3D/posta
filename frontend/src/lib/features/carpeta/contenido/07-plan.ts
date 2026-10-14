@@ -190,6 +190,11 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
+						'Esfuerzo, duración y costo no son lo mismo (Gestión, U4): el esfuerzo son las 95 h de foco del autor; la duración son los 27 días corridos entre el 16/09 y el 13/10/2026; el costo es el esfuerzo por la tarifa de referencia (95 × 8 = USD 760). Un solo autor no paraleliza: por eso la duración supera al esfuerzo.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
 						'* Estimación definitiva del autor. Criterio: días con actividad en git × ~3.5 h de foco medio (27 días, 16/09–13/10/2026).'
 				}
 			]
@@ -225,7 +230,32 @@ export const SECCION_PLAN: Seccion = {
 						['S4', '07–13/10/2026', 'HU-10, HU-11', 'Moderación, rework canónico a 129 rutas y carpeta: 53 commits carpeta']
 					]
 				},
+								{
+					tipo: 'tabla',
+					id: 'hitos',
+					cabeza: ['Hito', 'Fecha', 'Depende de'],
+					leyenda: 'Hitos verificables y sus dependencias (Gestión, U5).',
+					rows: [
+						['Modelo de datos operativo', '17/09/2026', '—'],
+						['API con auth y visibilidad', '18/09/2026', 'Modelo de datos'],
+						['Feed y publicación en cuatro canales', '29/09/2026', 'API con auth'],
+						['Moderación con Laya y auditoría', '06/10/2026', 'Feed y publicación'],
+						['Carpeta PDF de 100 hojas', '13/10/2026', 'Todo lo anterior'],
+						['Defensa oral en Mesa I', '23/11/2026', 'Carpeta aprobada por tutores'],
+					]
+				},
 				{
+					tipo: 'tabla',
+					id: 'tablero-seguimiento',
+					cabeza: ['Indicador', 'Valor al 13/10', 'Semáforo'],
+					leyenda: 'Tablero de seguimiento (Gestión, U6).',
+					rows: [
+						['Avance del cronograma', '100 % de hitos 1–5 cumplidos', 'Verde'],
+						['Presupuesto ejecutado', '95 h de 99 h PERT (96 %)', 'Verde'],
+						['Riesgos materializados', '1 de 4 (cambio de alcance en canales, gestionado con migración)', 'Amarillo'],
+					]
+				},
+{
 					tipo: 'parrafo',
 					texto: `Total: 95 h reloj definitivas (27 días × ~3.5 h de foco), en línea con la exigencia normativa de ${METRICAS.horasTfiExigidas} h.`
 				},

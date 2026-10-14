@@ -278,6 +278,20 @@ export const SECCION_DESCRIPCION: Seccion = {
 				},
 								{
 					tipo: 'tabla',
+					id: 'interesados',
+					cabeza: ['Interesado', 'Poder', 'Interés', 'Trato'],
+					leyenda: 'Matriz de poder e interés (Gestión, U3).',
+					rows: [
+						['Ruth Díaz (tutora)', 'Alto', 'Alto', 'Gestionar de cerca: revisiones y criterios de la carpeta.'],
+						['Raúl Politi (segundo tutor)', 'Alto', 'Alto', 'Gestionar de cerca: criterios de Gestión y de Análisis de Datos aplicados en esta carpeta.'],
+						['Tribunal de Mesa I', 'Alto', 'Bajo', 'Mantener satisfecho: carpeta + demo + defensa, sin fricción.'],
+						['Autor (desarrollador y dueño del producto)', 'Alto', 'Alto', 'Ejecuta y prioriza; registra decisiones en tasks.md.'],
+						['Usuarios finales (vecinos, comercios)', 'Bajo', 'Alto', 'Mantener informados: textos claros y estados honestos.'],
+						['UTN FRT (institución)', 'Alto', 'Bajo', 'Cumplir normativa: 95 h, seguimiento, defensa.'],
+					]
+				},
+				{
+					tipo: 'tabla',
 					id: 'supuestos',
 					cabeza: ['Supuesto', 'Detalle'],
 					leyenda: 'Supuestos del proyecto.',
@@ -500,6 +514,42 @@ export const SECCION_DESCRIPCION: Seccion = {
 					texto:
 						'Sin vistas ni triggers en el backend actual; la única función SQL es texto_posta (stemming en español para la búsqueda full-text). Normalización: claves primarias UUID, foráneas explícitas, atributos atómicos (1FN), dependencia total de la clave (2FN) y sin dependencias transitivas (3FN); los cuatro canales viven en un contrato versionado.'
 				},
+			{
+				tipo: 'subtitulo',
+				texto: 'El dato como activo: DIKW, ciclo de vida y calidad (Análisis de Datos, U1–U2)'
+			},
+			{
+				tipo: 'parrafo',
+				texto:
+					'Posta se lee con el modelo DIKW: los datos son los bloques, reacciones y mensajes guardados; la información son los contadores, búsquedas y filtros que los agregan; el conocimiento son los juicios de Laya que explican por qué un contenido es problemático; la sabiduría es la decisión de moderación (veredicto) tomada con ese juicio más el criterio humano. Cada nivel se sostiene en el anterior: sin datos íntegros no hay juicio confiable.'
+			},
+			{
+				tipo: 'tabla',
+				id: 'ciclo-dato',
+				cabeza: ['Etapa del ciclo', 'En Posta'],
+				leyenda: 'Ciclo de vida del dato aplicado.',
+				rows: [
+					['Generación y captura', 'El usuario publica, reacciona o escribe; validación de esquema en el borde.'],
+					['Recolección y almacenamiento', 'PostgreSQL: tablas de dominio con UUID, auditoría de solo inserción.'],
+					['Preparación y limpieza', 'Cola de jobs: etiquetado y normalización antes de analizar (lógica ETL: extraer de la cola, transformar, cargar veredictos).'],
+					['Análisis', 'Laya clasifica y juzga; los juicios son clasificaciones, no pruebas.'],
+					['Uso en decisiones', 'Veredictos de moderación, reputación y alertas.'],
+					['Archivo o descarte', 'Baja lógica con restauración; vencimiento por expira; nada se borra en silencio.'],
+				]
+			},
+			{
+				tipo: 'tabla',
+				id: 'calidad-datos',
+				cabeza: ['Dimensión', 'Cómo se garantiza'],
+				leyenda: 'Calidad de datos en cinco dimensiones (Análisis de Datos, U2).',
+				rows: [
+					['Completitud', 'Campos exigidos por canal (mercado pide precio y foto): sin ellos no se publica.'],
+					['Consistencia', 'Contratos versionados validados en borde; espejos regenerados, nunca editados a mano.'],
+					['Validez', 'Esquemas con formato y rango (teléfono, fechas, montos); lo inválido se rechaza con 400.'],
+					['Unicidad', 'Claves de idempotencia y UUID; sin registros duplicados por reintento.'],
+					['Actualidad', 'Vencimiento y resolución: el dato viejo se marca, no se presenta como vigente.'],
+				]
+			},
 				{
 					tipo: 'figura',
 					id: 'fig-verificacion',

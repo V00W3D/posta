@@ -160,6 +160,28 @@ Las cards remiten a estas cinco situaciones y solo las repiten cuando el comport
 Este documento se separa en un archivo por card con `bun run tasks:split` (script `scripts/split-tasks.ts`). Cada card está delimitada por `<!-- CARD-START id=… -->` y `<!-- CARD-END id=… -->`; el archivo resultante se llama `<ID>.md`. El script también valida IDs únicos, marcas balanceadas y dependencias existentes, y genera `_indice.md`.
 <!-- CARD-END id=00-PROTOCOLO -->
 
+<!-- CARD-START id=96-RIESGOS -->
+
+---
+
+id: 96-RIESGOS
+titulo: "Registro de riesgos del proyecto"
+tipo: referencia
+---
+
+# 96-RIESGOS — Registro de riesgos del proyecto
+
+Matriz viva (Gestión, U5): probabilidad × impacto con respuesta y estado. La versión publicada vive en la subsección 9.5 de la carpeta; acá se sigue el día a día.
+
+| Riesgo | Prob. | Impacto | Respuesta | Estado |
+| ------ | ----- | ------- | --------- | ------ |
+| R-01 Cambio de alcance por criterio del tribunal | Media | Alto | Migrar con reasignación, sin pérdida | Materializado y gestionado (mig 0060) |
+| R-02 Caída del servicio de modelo local de Laya | Media | Alto | Juicios como clasificaciones; degradación honesta | Mitigado |
+| R-03 Pérdida de ritmo por desarrollo individual | Alta | Medio | Scrum adaptado, sprints semanales, backlog visible | Mitigado |
+| R-04 Falla del entorno en la defensa | Baja | Alto | Seed reproducible en un comando; PDF como respaldo | Mitigado |
+
+<!-- CARD-END id=96-RIESGOS -->
+
 <!-- CARD-START id=97-NOMBRES-EN-CODIGO -->
 
 ---

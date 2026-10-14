@@ -72,6 +72,11 @@ export const SECCION_INTRODUCCION: Seccion = {
 				'Dos decisiones distinguen a Posta de una red social genérica y por eso se ilustran aquí: los cuatro canales con verbos de adhesión propios en lugar de una reacción única (OE-02 y OE-04), y el catálogo real de reacciones de emoji que usa el selector de la aplicación (OE-04).'
 		},
 		{
+			tipo: 'parrafo',
+			texto:
+				'Los ocho objetivos son SMART (Gestión, U2): específicos (nombran la función exacta), medibles (cada uno remite a su verificación en la sección 9), alcanzables (un autor con stack abierto), relevantes (responden al problema) y temporales (sprints S1–S4 con defensa el 23/11).'
+		},
+		{
 			tipo: 'figura',
 			id: 'fig-canales',
 			svg: 'canales',
