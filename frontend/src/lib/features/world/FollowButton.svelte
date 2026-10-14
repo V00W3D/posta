@@ -7,6 +7,7 @@
  */
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
+import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 import { worldApi } from '$lib/features/world/api';
 import { labelVinculo } from '$lib/features/world/logic';
 import { session } from '$lib/stores.svelte';
@@ -61,7 +62,14 @@ const alternar = async () => {
 			const v = await worldApi.seguirA(username);
 			status = v.estado;
 			bond = v.lazo;
-		} else {
+		} else if (status === 'sigue') {
+			const ok = await confirmDialog.request({
+				title: `Dejar de seguir a @${username}`,
+				message: 'Vas a dejar de ver sus postas. Podés volver a seguirla cuando quieras.',
+				okLabel: 'Dejar de seguir',
+				danger: true
+			});
+			if (!ok) return;
 			await worldApi.dejarDeSeguir(username);
 			// Relee: dejar de seguir no rompe amistad/pareja, el lazo puede seguir.
 			const v = await worldApi.vinculoDe(username);
