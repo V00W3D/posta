@@ -58,8 +58,9 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 			hasta: draftUntil || undefined,
 			foto: undefined,
 			con: draftContent.length > 0 ? draftContent.join(',') : undefined,
-			precio_min: draftPriceMin.trim() || undefined,
-			precio_max: draftPriceMax.trim() || undefined,
+			// Los input type=number entregan número por bind:value: se normaliza a texto.
+			precio_min: String(draftPriceMin ?? '').trim() || undefined,
+			precio_max: String(draftPriceMax ?? '').trim() || undefined,
 			operacion: draftDeal || undefined,
 			lugar: draftPlace.trim() || undefined
 		});
