@@ -37,7 +37,8 @@ export const NOTIFICATION_TYPES = [
 	'pareja',
 	'amistad',
 	'mejor',
-	'datos_listos'
+	'datos_listos',
+	'evento_manana'
 ] as const;
 
 /**
@@ -61,7 +62,7 @@ export type NotifyInput = {
 export type GroupPrefix =
 	| 'seg' | 'sol' | 'amistad' | 'mejor' | 'pareja' | 'acep'
 	| 'dm' | 'moderacion' | 'invitacion' | 'solicitud'
-	| 'adhesion' | 'msg' | 'resuelta';
+	| 'adhesion' | 'msg' | 'resuelta' | 'evento';
 
 /** Clave de agrupación con formato fijo: prefijo + ids unidos por `:` (H2). */
 export const groupKey = (prefijo: GroupPrefix | (string & {}), ...partes: string[]): string =>
@@ -408,7 +409,8 @@ const pushText = (type: NotificationType): { title: string; body: string } => {
 		pareja: { title: 'Posta', body: 'Tenés un vínculo nuevo.' },
 		amistad: { title: 'Posta', body: 'Tenés una amistad nueva.' },
 		mejor: { title: 'Posta', body: 'Sos mejor amigo de alguien.' },
-		datos_listos: { title: 'Posta', body: 'Tu copia de datos está lista.' }
+		datos_listos: { title: 'Posta', body: 'Tu copia de datos está lista.' },
+		evento_manana: { title: 'Posta', body: 'Un evento al que vas es mañana.' }
 	};
 	return map[type];
 };

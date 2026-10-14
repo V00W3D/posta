@@ -185,6 +185,8 @@
 				return `${actor} quiere ser tu pareja`;
 			case 'moderacion':
 				return 'Hay una novedad de moderación';
+			case 'evento_manana':
+				return 'Un evento al que vas es mañana';
 			default:
 				return 'Tenés un aviso nuevo';
 		}

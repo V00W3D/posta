@@ -43,6 +43,7 @@ MAIN OPERATION: Ninguna propia; sale por attendanceApi.
 
 	const confirmadas = $derived(attendees.filter((a) => a.estado === 'confirmada'));
 	const pendientes = $derived(attendees.filter((a) => a.estado === 'pendiente'));
+	const rechazadas = $derived(attendees.filter((a) => a.estado === 'rechazada'));
 </script>
 
 <section aria-label="Asistentes">
@@ -59,8 +60,14 @@ MAIN OPERATION: Ninguna propia; sale por attendanceApi.
 			{#each pendientes as a (a.user_id)}
 				<li>
 					@{a.username} quiere ir
-					<button type="button" onclick={() => void decide(a.user_id, 'confirmada')}>Aprobar</button>
-					<button type="button" onclick={() => void decide(a.user_id, 'rechazada')}>Rechazar</button>
+					{' '}<button type="button" onclick={() => void decide(a.user_id, 'confirmada')}>Aprobar</button>
+					{' '}<button type="button" onclick={() => void decide(a.user_id, 'rechazada')}>Rechazar</button>
+				</li>
+			{/each}
+			{#each rechazadas as a (a.user_id)}
+				<li>
+					@{a.username} (rechazado)
+					{' '}<button type="button" onclick={() => void decide(a.user_id, 'confirmada')}>Aprobar igual</button>
 				</li>
 			{/each}
 		</ul>

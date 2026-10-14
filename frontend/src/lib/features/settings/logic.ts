@@ -58,7 +58,8 @@ const TITULOS: Record<NoticeKey, string> = {
 	resuelta: 'Publicación resuelta',
 	invitacion_grupo: 'Invitación a grupo',
 	solicitud_grupo: 'Solicitud de grupo',
-	moderacion: 'Moderación'
+	moderacion: 'Moderación',
+	evento_manana: 'Evento mañana'
 };
 
 /** Los tipos de SOC-13: claves y orden del backend, títulos del frontend. */

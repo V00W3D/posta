@@ -5,6 +5,8 @@ backend/src/api/errors.ts|resto
 backend/src/api/index.ts|Carpeta
 backend/src/api/index.ts|Suspension
 backend/src/api/jobs/scheduler.ts|tarea
+backend/src/api/jobs/tasks.ts|agrupa
+backend/src/api/jobs/tasks.ts|destinatario
 backend/src/api/jobs/tasks.ts|tarea
 backend/src/api/middleware/auth.ts|rol
 backend/src/api/middleware/auth.ts|suspendido
@@ -205,6 +207,7 @@ backend/src/api/modules/social/notifications.ts|autor
 backend/src/api/modules/social/notifications.ts|aviso
 backend/src/api/modules/social/notifications.ts|datos
 backend/src/api/modules/social/notifications.ts|destinatario
+backend/src/api/modules/social/notifications.ts|evento
 backend/src/api/modules/social/notifications.ts|grupo
 backend/src/api/modules/social/notifications.ts|leer
 backend/src/api/modules/social/notifications.ts|leida
@@ -273,6 +276,7 @@ backend/src/api/visibility.ts|visibilidad
 backend/src/contracts/ajustes.ts|adhesion
 backend/src/contracts/ajustes.ts|ajustes
 backend/src/contracts/ajustes.ts|cuenta
+backend/src/contracts/ajustes.ts|evento
 backend/src/contracts/ajustes.ts|foto
 backend/src/contracts/ajustes.ts|moderacion
 backend/src/contracts/ajustes.ts|resuelta
@@ -312,6 +316,7 @@ frontend/src/lib/contracts/limits.ts|segundos
 frontend/src/lib/contracts/schemas.ts|medios
 frontend/src/lib/contracts/settings.ts|adhesion
 frontend/src/lib/contracts/settings.ts|cuenta
+frontend/src/lib/contracts/settings.ts|evento
 frontend/src/lib/contracts/settings.ts|foto
 frontend/src/lib/contracts/settings.ts|moderacion
 frontend/src/lib/contracts/settings.ts|resuelta
@@ -936,6 +941,7 @@ frontend/src/lib/features/settings/logic.ts|clave
 frontend/src/lib/features/settings/logic.ts|datos
 frontend/src/lib/features/settings/logic.ts|De
 frontend/src/lib/features/settings/logic.ts|destino
+frontend/src/lib/features/settings/logic.ts|evento
 frontend/src/lib/features/settings/logic.ts|Fila
 frontend/src/lib/features/settings/logic.ts|Filtros
 frontend/src/lib/features/settings/logic.ts|FILTROS

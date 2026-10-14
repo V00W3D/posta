@@ -15,6 +15,8 @@ import { cleanAudit as cleanAuditBase } from '../modules/admin/moderation.ts';
 import { MEDIA_DIR } from '../modules/media/files.ts';
 import { suggestTags } from '../modules/posts/tagger.ts';
 import { claimDue, fail, finish, pendingCount } from './queue.ts';
+import { groupKey, notify } from '../modules/social/notifications.ts';
+import { upcomingEventReminders } from '../modules/posts/asistencia.ts';
 import { log } from '../../api/telemetry.ts';
 
 type T = Omit<Db, 'transaction'> | Db;
@@ -153,6 +155,31 @@ export const processQueue = async (external?: T): Promise<number> => {
 	return claimed.length;
 };
 
+/**
+ * Avisa a los confirmados de eventos que empiezan en 24h (SIT-143).
+ * Sin duplicados sin leer: la agrupa_clave evento:id frena el re-aviso.
+ * Devuelve avisos procesados (creados o ya existentes sin leer).
+ */
+/** Símbolo exportado `remindEvents`. */
+export const remindEvents = async (external?: T): Promise<number> => {
+	void external;
+	let done = 0;
+	for (const ev of await upcomingEventReminders()) {
+		for (const uid of ev.userIds) {
+			const r = await notify({
+				destinatario: uid,
+				type: 'evento_manana',
+				actor: ev.authorId,
+				objectType: 'posta',
+				objectId: ev.postId,
+				agrupaKey: groupKey('evento', ev.postId)
+			});
+			if (r) done++;
+		}
+	}
+	return done;
+};
+
 /** Tareas periódicas de infraestructura (limpieza y purga) con su intervalo. */
 export const TASKS_INFRA05 = [
 	{ nombre: 'limpiarTokens', everyMs: 60 * 60 * 1000, fn: cleanTokens },
@@ -161,5 +188,6 @@ export const TASKS_INFRA05 = [
 	{ nombre: 'limpiarMedios', everyMs: 24 * 60 * 60 * 1000, fn: cleanMedia },
 	{ nombre: 'limpiarNotificaciones', everyMs: 24 * 60 * 60 * 1000, fn: cleanNotifications },
 	{ nombre: 'limpiarAuditoria', everyMs: 24 * 60 * 60 * 1000, fn: cleanAudit },
-	{ nombre: 'procesarCola', everyMs: 15 * 1000, fn: processQueue }
+	{ nombre: 'procesarCola', everyMs: 15 * 1000, fn: processQueue },
+	{ nombre: 'avisarEventos', everyMs: 60 * 60 * 1000, fn: remindEvents }
 ] as const;

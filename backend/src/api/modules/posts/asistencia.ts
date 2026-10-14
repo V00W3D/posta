@@ -15,7 +15,7 @@ import { users } from '../../../schema/auth.ts';
 import { groupKey, notify } from '../social/notifications.ts';
 import { blockedBetween } from '../social/blocks.ts';
 import { postDetailById } from './feed-rows.ts';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 import { inArray } from 'drizzle-orm';
@@ -44,6 +44,26 @@ export const countConfirmed = async (postId: string): Promise<{ confirmadas: num
 		confirmadas: rows.filter((r) => r.estado === 'confirmada').length,
 		pendientes: rows.filter((r) => r.estado === 'pendiente').length
 	};
+};
+
+/** Destinatarios del recordatorio de un evento próximo (autor + confirmados). */
+/** Símbolo exportado `upcomingEventReminders`. */
+export const upcomingEventReminders = async (): Promise<{ postId: string; authorId: string; userIds: string[] }[]> => {
+	const soon = await orm().select({ id: posts.id, authorId: posts.authorId }).from(posts)
+		.where(and(
+			eq(posts.canal, 'eventos'),
+			eq(posts.resolved, false),
+			eq(posts.deleted, false),
+			sql`${posts.eventDate} > now()`,
+			sql`${posts.eventDate} <= now() + interval '24 hours'`
+		));
+	const out: { postId: string; authorId: string; userIds: string[] }[] = [];
+	for (const ev of soon) {
+		const going = await orm().select({ userId: asistencias.userId }).from(asistencias)
+			.where(and(eq(asistencias.postId, ev.id), eq(asistencias.estado, 'confirmada')));
+		out.push({ postId: ev.id, authorId: ev.authorId, userIds: [...new Set([ev.authorId, ...going.map((g) => g.userId)])] });
+	}
+	return out;
 };
 
 const uuidParams = (extra?: Record<string, v.GenericSchema>) =>
