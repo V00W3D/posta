@@ -8,7 +8,7 @@ MAIN OPERATION: Lee ?canal&q&origen de la URL, pagina el feed y preserva el scro
 	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component Page
-	 * @description Feed UI-07: AI título+regla, AC Todo·Siguiendo, AD
+	 * @description Feed UI-07: AI título+regla, AC Todo, AD
 	 * Publicar de cabecera; CC tablón masonry con píldora de nuevas; CD
 	 * Filtros/Zonas/Cajas; BC fin o spinner + flotante ↑; hoja Filtros en
 	 * celular, sugerencias tras la 5.ª, scroll preservado, fotos con
@@ -75,23 +75,21 @@ import { shortTitle } from '$lib/contracts/doc';
 		void cargarFeed(true);
 	});
 
-	// Propósito: tab activa (Todo·Siguiendo·canales) sincronizada con la URL.
-	// Siguiendo manda sobre el canal: el canal se conserva al volver a Todo.
+	// Propósito: tab activa (Todo·canales) sincronizada con la URL.
 	let activeTab = $state('todo');
 	$effect(() => {
-		activeTab = fq.origen === 'siguiendo' ? 'siguiendo' : (fq.canal ?? 'todo');
+		activeTab = fq.canal ?? 'todo';
 	});
 	const irTab = (id: string) => {
 		if (id === 'todo') irFeed({ origen: undefined, canal: undefined });
-		else if (id === 'siguiendo') irFeed({ origen: 'siguiendo' });
-		else irFeed({ canal: id });
+		else irFeed({ canal: id, origen: undefined });
 	};
 	// Propósito: cambia filtros preservando el resto de la URL.
 	const irFeed = (parche: Record<string, string | undefined>) => {
 		void goto(buildFeedQuery(page.url.searchParams, parche));
 	}
 
-	// Propósito: quita los filtros del panel; las tabs (canal/origen) quedan.
+	// Propósito: quita los filtros del panel; la tab de canal queda.
 	const limpiarFiltros = () => {
 		irFeed({
 			q: undefined,
@@ -280,7 +278,6 @@ import { shortTitle } from '$lib/contracts/doc';
 			<Tabs
 				tabs={[
 					{ id: 'todo', etiqueta: 'Todo' },
-					{ id: 'siguiendo', etiqueta: 'Siguiendo' },
 					{ id: 'mercado', etiqueta: 'Mercado' },
 					{ id: 'eventos', etiqueta: 'Eventos' },
 					{ id: 'sistema', etiqueta: 'Sistema' }
@@ -332,14 +329,6 @@ import { shortTitle } from '$lib/contracts/doc';
 						<div class="post-skel" aria-hidden="true"><div class="skel-foto"></div><div class="skel-lin"></div><div class="skel-lin corta"></div></div>
 					{/each}
 				</div>
-			{:else if fq.origen === 'siguiendo' && !session.isAuthenticated()}
-				<div class="border border-ink-300 bg-paper-raised p-8 text-center">
-					<Icon name="Lock" tamano={24} />
-					<p class="mt-2 font-display text-lg font-bold text-ink-900">Ingresá para ver lo de tu gente.</p>
-					<div class="mt-4 flex justify-center">
-						<Button variant="brand" onclick={() => goto('/login?redirect=/feed?origen=siguiendo')}>Ingresar</Button>
-					</div>
-				</div>
 			{:else}
 				<EstadoVista
 					cargando={false}
@@ -348,14 +337,10 @@ import { shortTitle } from '$lib/contracts/doc';
 					ilustracion="postas"
 					titleVacio={hayFiltros
 						? 'Nada con esos filtros.'
-						: fq.origen === 'siguiendo'
-							? 'Todavía no seguís a nadie.'
-							: 'Todavía no hay publicaciones por acá. ¿Publicás la primera?'}
+						: 'Todavía no hay publicaciones por acá. ¿Publicás la primera?'}
 					textVacio={hayFiltros
 						? 'Probá quitar filtros o buscar otra palabra.'
-						: fq.origen === 'siguiendo'
-							? 'Seguí cuentas para ver sus publicaciones acá.'
-							: 'Cuando la gente publique, lo vas a ver en tu muro.'}
+						: 'Cuando la gente publique, lo vas a ver en tu muro.'}
 					etiquetaActionVacio={hayFiltros ? 'Quitar filtros' : 'Publicar'}
 					onactionVacio={hayFiltros ? limpiarFiltros : publicar}
 					onreintentar={() => cargarFeed(true)}

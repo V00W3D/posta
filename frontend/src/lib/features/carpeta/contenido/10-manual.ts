@@ -112,7 +112,7 @@ export const SECCION_MANUAL: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'Las pestañas Todo, Siguiendo, Mercado, Eventos y Sistema filtran por canal.',
+						'Las pestañas Todo, Mercado, Eventos y Sistema filtran por canal.',
 						'El panel Filtros combina palabras, persona, grupo, fechas, solo con fotos y zona; se aplica con Aplicar.',
 						'El buscador de arriba encuentra publicaciones, personas y grupos con tolerancia a tildes.'
 					]
