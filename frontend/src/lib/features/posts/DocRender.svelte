@@ -167,7 +167,7 @@
 	.doc-tabla { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 	.doc-tabla td { border: 1px solid var(--color-ink-200); padding: 0.25rem 0.5rem; }
 	.doc-foto-boton { border: none; background: none; padding: 0; cursor: pointer; }
-	.doc-foto { width: 100%; display: block; }
+	.doc-foto { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-ink-100); }
 	.doc-video, .doc-audio { width: 100%; min-width: 12rem; }
 	.doc-archivo { font-size: 0.875rem; }
 	.doc-fecha { margin: 0; font-size: 0.875rem; opacity: 0.8; }

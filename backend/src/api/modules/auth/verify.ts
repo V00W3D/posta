@@ -252,6 +252,7 @@ export const confirmVerification = async (
 		throw e;
 	}
 	await clearAsync('verify', `${userId}:${kind}`);
+	await clearAsync('verify', `u:${userId}`);
 	await consume(row.id);
 	await orm()
 		.update(users)

@@ -102,12 +102,12 @@ const keyOf = async (name: PolicyName, c: Context): Promise<string> => {
 	const ip = ipOf(c);
 	if (by === 'usuario') {
 		try {
-			return `${name}:u:${userOf(c).userId}`;
+			return `u:${userOf(c).userId}`;
 		} catch {
-			return `${name}:ip:${ip}`;
+			return `ip:${ip}`;
 		}
 	}
-	return `${name}:ip:${ip}`;
+	return `ip:${ip}`;
 };
 
 // Middleware único: ninguna ruta define límites propios, solo limitar('politica').
