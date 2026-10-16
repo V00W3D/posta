@@ -14,6 +14,10 @@ export type WidgetHost = {
 	touch: () => void;
 };
 
+/** Kinds que viven como bloque (fuente única: montaje, lectura y precarga). */
+/** Símbolo exportado `WIDGET_KINDS`. */
+export const WIDGET_KINDS = new Set(['poll', 'item', 'link', 'image', 'table', 'audio', 'video', 'file', 'date']);
+
 /** Ata las ops de bloques al editor (getEditor + touch). */
 export const createWidgetOps = (host: WidgetHost) => {
 	const { getEditor, touch } = host;
@@ -749,5 +753,5 @@ export const createWidgetOps = (host: WidgetHost) => {
 			return;
 		}
 	}
-	return { inWidget, widgetCount, photoCount, cleanText, fieldEl, svgEl, SVG_STAR, SVG_X, SVG_PLUS, SVG_TRASH, SVG_MULTI, SVG_QUIZ, SVG_PHOTO, SVG_FULL, SVG_MINI, SVG_FILE, SVG_AUDIO, URL_RE, actBtn, shellEl, toggleBtn, paintToggles, optionRow, paintStars, placeWidget, insertPoll, insertItem, pairRow, insertLink, insertPhoto, insertAudio, tableCell, tableRowEl, insertTable, onPasteLink, URL_ANY, removeUrlText, scanBareUrls, mountWidget, widgetToBlock, collectWidgetBlocks, collectDoc, paintLinkPreview, paintLinkMode, doLinkFetch, widgetFile, onWidgetAction };
+	return { inWidget, widgetCount, photoCount, WIDGET_KINDS, cleanText, fieldEl, svgEl, SVG_STAR, SVG_X, SVG_PLUS, SVG_TRASH, SVG_MULTI, SVG_QUIZ, SVG_PHOTO, SVG_FULL, SVG_MINI, SVG_FILE, SVG_AUDIO, URL_RE, actBtn, shellEl, toggleBtn, paintToggles, optionRow, paintStars, placeWidget, insertPoll, insertItem, pairRow, insertLink, insertPhoto, insertAudio, tableCell, tableRowEl, insertTable, onPasteLink, URL_ANY, removeUrlText, scanBareUrls, mountWidget, widgetToBlock, collectWidgetBlocks, collectDoc, paintLinkPreview, paintLinkMode, doLinkFetch, widgetFile, onWidgetAction };
 };

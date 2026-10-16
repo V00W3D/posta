@@ -98,6 +98,20 @@ export const visibleTo = (viewer: Viewer | string | null): SQL => {
 // WIRE: los campos del recurso (visibilidad, grupoId, autorVisibilidad,
 // grupoVisibilidad, esMiembro) y Viewer.rol replican columnas/contrato; se mantienen.
 /**
+ * Membresía activa a un grupo (una sola query en toda la visibilidad).
+ * @param groupId Grupo; @param userId Usuario; @returns True si es miembro activo.
+ */
+/** Símbolo exportado `isGroupMember`. */
+export const isGroupMember = async (groupId: string, userId: string): Promise<boolean> => {
+	const rows = await orm()
+		.select({ id: groupMembers.id })
+		.from(groupMembers)
+		.where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId), eq(groupMembers.status, 'activo')))
+		.limit(1);
+	return Boolean(rows[0]);
+}
+
+/**
  * Chequeo unitario para un recurso ya cargado (detalle, perfil, notificación).
  * @param viewer Visor (id, objeto o null anónimo). @param resource Recurso con autor y niveles de visibilidad. @returns True si puede verlo.
  */
@@ -123,12 +137,7 @@ export const canSee = async (
 		if (resource.esMiembro === true) return true;
 		if (resource.esMiembro === false) return false;
 		if (!id) return false;
-		const rows = await orm()
-			.select({ id: groupMembers.id })
-			.from(groupMembers)
-			.where(and(eq(groupMembers.groupId, resource.grupoId), eq(groupMembers.userId, id), eq(groupMembers.status, 'activo')))
-			.limit(1);
-		return Boolean(rows[0]);
+		return await isGroupMember(resource.grupoId, id);
 	}
 	if (visibilidad === 'publica') {
 		if ((resource.autorVisibilidad ?? 'publico') === 'privado' && (!id || id !== resource.authorId)) {
@@ -138,12 +147,7 @@ export const canSee = async (
 		}
 		if (resource.grupoId && (resource.grupoVisibilidad ?? 'publico') === 'privado') {
 			if (!id) return false;
-			const rows = await orm()
-				.select({ id: groupMembers.id })
-				.from(groupMembers)
-				.where(and(eq(groupMembers.groupId, resource.grupoId), eq(groupMembers.userId, id), eq(groupMembers.status, 'activo')))
-				.limit(1);
-			return Boolean(rows[0]);
+			return await isGroupMember(resource.grupoId, id);
 		}
 		return true;
 	}

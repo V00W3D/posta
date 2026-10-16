@@ -120,7 +120,7 @@
 	import {domToMarkdown, markdownToHtml} from './post-markdown';
 	// Propósito: las ops de bloques viven en post-widgets (fábrica atada al editor).
 	const ops = createWidgetOps({ getEditor: () => editor, touch: () => { widgetRev += 1; } });
-	const { inWidget, widgetCount, photoCount, cleanText, fieldEl, svgEl, SVG_STAR, SVG_X, SVG_PLUS, SVG_TRASH, SVG_MULTI, SVG_QUIZ, SVG_PHOTO, SVG_FULL, SVG_MINI, SVG_FILE, SVG_AUDIO, URL_RE, actBtn, shellEl, toggleBtn, paintToggles, optionRow, paintStars, placeWidget, insertPoll, insertItem, pairRow, insertLink, insertPhoto, insertAudio, tableCell, tableRowEl, insertTable, onPasteLink, URL_ANY, removeUrlText, scanBareUrls, mountWidget, widgetToBlock, collectWidgetBlocks, collectDoc, paintLinkPreview, paintLinkMode, doLinkFetch, widgetFile, onWidgetAction } = ops;
+	const { inWidget, widgetCount, photoCount, WIDGET_KINDS, cleanText, fieldEl, svgEl, SVG_STAR, SVG_X, SVG_PLUS, SVG_TRASH, SVG_MULTI, SVG_QUIZ, SVG_PHOTO, SVG_FULL, SVG_MINI, SVG_FILE, SVG_AUDIO, URL_RE, actBtn, shellEl, toggleBtn, paintToggles, optionRow, paintStars, placeWidget, insertPoll, insertItem, pairRow, insertLink, insertPhoto, insertAudio, tableCell, tableRowEl, insertTable, onPasteLink, URL_ANY, removeUrlText, scanBareUrls, mountWidget, widgetToBlock, collectWidgetBlocks, collectDoc, paintLinkPreview, paintLinkMode, doLinkFetch, widgetFile, onWidgetAction } = ops;
 
 	// Propósito: subida directa del dispositivo (foto o audio, tope 5 MB).
 	// Una sola vuelta valida tipo y peso, sube e inserta; cada medio aporta
@@ -547,7 +547,7 @@
 
 	// Propósito: precarga el composer con la posta a editar.
 	const precargar = (p: Post) => {
-		const WIDGET = new Set(['poll', 'item', 'link', 'image', 'table', 'audio', 'video', 'file', 'date']);
+		const WIDGET = WIDGET_KINDS;
 		pendingWidgets = [];
 		pendingPlan = [];
 		let run: DocBlock[] = [];

@@ -9,7 +9,7 @@
 	import { worldApi, type RenglonRed } from '$lib/features/world/api';
 	import BotonSeguir from '$lib/features/world/FollowButton.svelte';
 	import EmpresaBadge from '$lib/features/world/BusinessBadge.svelte';
-	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import Menu from '$lib/design-system/primitives/Menu.svelte';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import { toast } from '$lib/stores.svelte';
 	import { session } from '$lib/stores.svelte';
@@ -22,7 +22,6 @@
 	};
 
 	let { fila, solicitud = false, onresuelta }: Props = $props();
-	let menu = $state(false);
 	let enviando = $state(false);
 
 	let esPropio = $derived(
@@ -33,7 +32,6 @@
 	const actionar = async (fn: () => Promise<unknown>, ok: string, mal: string) => {
 		if (enviando) return;
 		enviando = true;
-		menu = false;
 		try {
 			await fn();
 			toast.show('success', ok);
@@ -92,57 +90,39 @@
 		{#if !esPropio}
 			<BotonSeguir username={fila.username} />
 			{#if session.isAuthenticated()}
-				<div class="relative shrink-0">
-					<button
-						type="button"
-						class="min-h-[44px] min-w-[44px] cursor-pointer px-2 text-body font-bold text-ink-600 hover:text-ink-900"
-						aria-label="Más acciones para {fila.username}"
-						aria-expanded={menu}
-						onclick={() => (menu = !menu)}
-					>
-						<Icon name="Ellipsis" />
-					</button>
-					{#if menu}
-						<div
-							class="round-lg absolute right-0 z-flotante w-48 border border-ink-300 bg-paper-raised py-1 shadow-md"
-							role="menu"
-						>
-							<button
-								type="button"
-								role="menuitem"
-								class="block w-full cursor-pointer px-3 py-2 text-left text-body hover:bg-ink-100"
-								onclick={() =>
-									actionar(
-										() => worldApi.marcarCercano(fila.username),
-										`${fila.username} es cercano.`,
-										caida('marcar como cercano.')
-									)}>Marcar como cercano</button
-							>
-							<button
-								type="button"
-								role="menuitem"
-								class="block w-full cursor-pointer px-3 py-2 text-left text-body hover:bg-ink-100"
-								onclick={() =>
-									actionar(
-										() => worldApi.silenciarA(fila.username),
-										`Silenciaste a ${fila.username}.`,
-										caida('silenciar.')
-									)}>Silenciar</button
-							>
-							<button
-								type="button"
-								role="menuitem"
-								class="block w-full cursor-pointer px-3 py-2 text-left text-body text-danger hover:bg-ink-100"
-								onclick={() =>
-									actionar(
-										() => worldApi.bloquearA(fila.username),
-										`Bloqueaste a ${fila.username}.`,
-										caida('bloquear.')
-									)}>Bloquear</button
-							>
-						</div>
-					{/if}
-				</div>
+				<Menu
+					buttonLabel={`Más acciones para ${fila.username}`}
+					items={[
+						{
+							label: 'Marcar como cercano',
+							action: () =>
+								void actionar(
+									() => worldApi.marcarCercano(fila.username),
+									`${fila.username} es cercano.`,
+									caida('marcar como cercano.')
+								)
+						},
+						{
+							label: 'Silenciar',
+							action: () =>
+								void actionar(
+									() => worldApi.silenciarA(fila.username),
+									`Silenciaste a ${fila.username}.`,
+									caida('silenciar.')
+								)
+						},
+						{
+							label: 'Bloquear',
+							danger: true,
+							action: () =>
+								void actionar(
+									() => worldApi.bloquearA(fila.username),
+									`Bloqueaste a ${fila.username}.`,
+									caida('bloquear.')
+								)
+						}
+					]}
+				/>
 			{/if}
 		{/if}
 	{/if}

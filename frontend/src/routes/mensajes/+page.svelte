@@ -21,6 +21,7 @@
 	import { downloadThread, type ExportFormat } from '$lib/features/posts/download';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
+	import Menu from '$lib/design-system/primitives/Menu.svelte';
 	import {
 		groupByDay,
 		debeBajarAlRecibir,
@@ -60,7 +61,6 @@
 	let requestedByMe = $state(false);
 	let textoBusqueda = $state('');
 	let tab = $state<'chats' | 'solicitudes'>('chats');
-	let menuAbierto = $state(false);
 	let nuevoAbierto = $state(false);
 	let nuevoPara = $state('');
 	let nuevoTexto = $state('');
@@ -294,7 +294,6 @@
 		if (activa) await mensajesApi.estado(activa, { oculta: true }).catch(() => {});
 		activa = null;
 		mobileInChat = false;
-		menuAbierto = false;
 		await loadInbox();
 	}
 
@@ -312,7 +311,6 @@
 			})),
 			format
 		);
-		menuAbierto = false;
 	}
 
 	const toggleLaya = async () => {
@@ -320,7 +318,6 @@
 		try {
 			await mensajesApi.estado(activa, { laya: !layaOn });
 			layaOn = !layaOn;
-			menuAbierto = false;
 			toast.show('success', layaOn ? 'IA prendida en este chat' : 'IA apagada en este chat');
 		} catch {
 			toast.show('error', caida('cambiar la IA.'));
@@ -331,7 +328,6 @@
 		if (!activa) return;
 		try {
 			await mensajesApi.estado(activa, { silenciada: !(activaConv?.silenciada ?? false) });
-			menuAbierto = false;
 			await loadInbox();
 		} catch {
 			toast.show('error', caida('silenciar'));
@@ -345,7 +341,6 @@
 			toast.show('success', 'Conversación borrada');
 			activa = null;
 			mobileInChat = false;
-			menuAbierto = false;
 			await loadInbox();
 		} catch {
 			toast.show('error', caida('borrar'));
@@ -491,22 +486,22 @@
 						<Button variant="ghost" size="sm" onclick={() => (dealOpen = true)}>Acuerdo</Button>
 					{/if}
 					<!-- AD · [icono: Ellipsis] -->
-					<div class="relative">
-						<Button variant="ghost" size="sm" onclick={() => (menuAbierto = !menuAbierto)} aria-label="Opciones del chat" aria-expanded={menuAbierto}><Icon name="Ellipsis" /></Button>
-						{#if menuAbierto}
-							<ul class="round-lg absolute right-0 z-menu w-48 border border-ink-200 bg-paper-raised py-1 shadow">
-								<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={mute}>{activaConv?.silenciada ? 'Dejar de silenciar' : 'Silenciar chat'}</button></li>
-								<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={toggleLaya}>{layaOn ? 'Apagar la IA' : 'Prender la IA'}</button></li>
-								<li><a class="flex min-h-[44px] items-center px-3 py-2 text-body hover:bg-paper" href={`/user/${otro}`}>Ver perfil</a></li>
-								{#if activaConv}
-									<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={() => exportChat('json')}>Exportar JSON</button></li>
-									<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={() => exportChat('csv')}>Exportar CSV</button></li>
-								{/if}
-								<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={() => { menuAbierto = false; modalBloqueo = true; }}>Bloquear</button></li>
-								<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={deleteConversation}>Borrar conversación</button></li>
-							</ul>
-						{/if}
-					</div>
+					<Menu
+						buttonLabel="Opciones del chat"
+						items={[
+							{ label: activaConv?.silenciada ? 'Dejar de silenciar' : 'Silenciar chat', action: () => void mute() },
+							{ label: layaOn ? 'Apagar la IA' : 'Prender la IA', action: () => void toggleLaya() },
+							{ label: 'Ver perfil', action: () => void goto(`/user/${otro}`) },
+							...(activaConv
+								? [
+										{ label: 'Exportar JSON', action: () => exportChat('json') },
+										{ label: 'Exportar CSV', action: () => exportChat('csv') }
+									]
+								: []),
+							{ label: 'Bloquear', action: () => (modalBloqueo = true) },
+							{ label: 'Borrar conversación', danger: true, action: () => void deleteConversation() }
+						]}
+					/>
 				</div>
 
 				{#if hiloAjeno}
