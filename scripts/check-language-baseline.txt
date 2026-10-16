@@ -1654,3 +1654,9 @@ scripts/gen.ts|fábrica
 scripts/gen.ts|multilínea
 frontend/src/lib/features/posts/download.ts|Moneda
 frontend/src/routes/pdf/post/[id]/+page.svelte <script>|Moneda
+backend/src/api/modules/posts/link-preview.ts|posta
+backend/src/api/modules/posts/link-preview.ts|inválidas
+backend/src/api/modules/posts/link-preview.ts|Datos
+backend/src/api/modules/posts/link-preview.ts|inválidos
+backend/src/api/modules/posts/link-preview.ts|válida
+backend/src/api/modules/posts/link-preview.ts|solo
