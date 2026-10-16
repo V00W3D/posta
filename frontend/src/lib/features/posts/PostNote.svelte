@@ -172,6 +172,10 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 	// Propósito: las publicaciones largas se pueden colapsar desde la
 	// cabecera (botón chevrón); colapsada solo queda cabecera+reacciones.
 	let collapsed = $state(false);
+	// Propósito: las etiquetas viven colapsadas para no molestar; al abrir
+	// se listan hacia abajo con wrap ordenado dentro de la tarjeta.
+	let tagsOpen = $state(false);
+	let allTags = $derived(post.tag ? [post.tag, ...(post.etiquetas ?? [])] : [...(post.etiquetas ?? [])]);
 	let isLong = $derived(
 		size === 'tarjeta' &&
 			(extractText(post.doc).length > 500 ||
@@ -181,6 +185,7 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 	$effect(() => {
 		post.id;
 		collapsed = false;
+		tagsOpen = false;
 	});
 </script>
 
@@ -262,14 +267,27 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 								<span class="cc-etiqueta">{r.label}</span> <span class="cc-valor">{r.value}</span>
 							</p>
 						{/each}
-						{#if post.tag || (post.etiquetas ?? []).length > 0}
-							<div class="cc-tags" role="list" aria-label="Etiquetas">
-								{#if post.tag}
-									<span class="cc-chip round-full" role="listitem">{post.tag}</span>
+						{#if allTags.length > 0}
+							<div class="cc-tags">
+								<button
+									type="button"
+									class="cc-tags-toggle"
+									aria-expanded={tagsOpen}
+									aria-controls={`etiquetas-${post.id}`}
+									onclick={() => (tagsOpen = !tagsOpen)}
+								>
+									<Icon name="Tag" tamano={16} decorativo />
+									<span class="cc-tags-nombre">Etiquetas</span>
+									<span>({allTags.length})</span>
+									<Icon name={tagsOpen ? 'ChevronUp' : 'ChevronDown'} tamano={16} decorativo />
+								</button>
+								{#if tagsOpen}
+									<div class="cc-tags-lista" role="list" aria-label="Etiquetas" id={`etiquetas-${post.id}`}>
+										{#each allTags as e}
+											<span class="cc-chip round-full" role="listitem">{e}</span>
+										{/each}
+									</div>
 								{/if}
-								{#each post.etiquetas ?? [] as e}
-									<span class="cc-chip round-full" role="listitem">{e}</span>
-								{/each}
 							</div>
 						{/if}
 					{/if}
@@ -384,7 +402,9 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 	.cc-texto {
 		min-width: 0;
 		max-width: 100%;
-		flex: 1 1 0;
+		/* Base legible: si no entran 16rem junto a la foto, el texto
+		 * baja debajo en vez de quedar en migajas. */
+		flex: 1 1 16rem;
 		overflow-wrap: anywhere;
 	}
 	/* Título a 2 líneas sin desborde (UI-57): el clamp legacy
@@ -426,7 +446,10 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 	}
 	.cc-chip {
 		display: inline-block;
-		flex: 0 0 auto;
+		flex: 0 1 auto;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		border: 0;
 		background: var(--color-brand-soft);
 		color: var(--color-brand-ink);
@@ -435,14 +458,42 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 		font-weight: 600;
 		white-space: nowrap;
 	}
-	/* Tira horizontal de etiquetas: orden de relevancia, scroll si no caben. */
+	/* Etiquetas colapsadas: el botón no molesta; abierta la lista baja
+	 * con wrap ordenado dentro del ancho de la tarjeta. */
 	.cc-tags {
-		display: flex;
-		gap: 0.35rem;
 		margin-top: 0.35rem;
 		max-width: 100%;
-		overflow-x: auto;
-		padding-bottom: 0.15rem;
+		min-width: 0;
+	}
+	.cc-tags-toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		min-height: 44px;
+		max-width: 100%;
+		white-space: nowrap;
+		border: 0;
+		background: none;
+		padding: 0;
+		font-size: var(--font-caption);
+		font-weight: 600;
+		color: var(--color-ink-600);
+		cursor: pointer;
+	}
+	.cc-tags-toggle:hover {
+		color: var(--color-ink-900);
+	}
+	.cc-tags-nombre {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.cc-tags-lista {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		max-width: 100%;
+		margin-top: 0.25rem;
 	}
 	/* Fila del dato clave: vive dentro de la tarjeta, no se sale ni se
 	 * superpone; si no cabe pasa a su propia línea (flex-wrap del padre). */
