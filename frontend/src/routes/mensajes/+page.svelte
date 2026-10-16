@@ -299,10 +299,10 @@
 	}
 
 	// Propósito: descarga el hilo abierto en JSON/CSV/PDF y cierra el menú.
-	const exportChat = (format: ExportFormat): void => {
+	const exportChat = async (format: ExportFormat): Promise<void> => {
 		if (!activaConv) return;
 		const yo = session.getUserId();
-		downloadThread(
+		await downloadThread(
 			`chat-${activaConv.conversacion_id.slice(0, 8)}`,
 			`Chat con @${otro || '?'}`,
 			messages.map((m) => ({

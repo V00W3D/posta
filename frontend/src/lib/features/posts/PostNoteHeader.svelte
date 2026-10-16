@@ -97,9 +97,9 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 				icon: 'FileText' as const,
 				action: () => {},
 				children: [
-					{ label: 'JSON', action: () => downloadPost(post, 'json') },
-					{ label: 'CSV', action: () => downloadPost(post, 'csv') },
-					{ label: 'PDF', action: () => downloadPost(post, 'pdf') }
+					{ label: 'JSON', action: () => void downloadPost(post, 'json') },
+					{ label: 'CSV', action: () => void downloadPost(post, 'csv') },
+					{ label: 'PDF', action: () => void downloadPost(post, 'pdf') }
 				]
 			},
 				!isMine && onReport ? { label: 'Reportar', icon: 'Flag' as const, action: () => onReport?.() } : null,
