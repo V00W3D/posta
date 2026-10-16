@@ -128,14 +128,22 @@ import Icon from '$lib/design-system/primitives/Icon.svelte';
 				rel="noreferrer"
 				aria-label="Abrir {f.name ?? 'archivo adjunto'} (otra pestaña)"
 			>
-				{#if isPdf}
-					<span class="doc-file-vista" aria-hidden="true">
-						<embed src={`${f.url}#page=1&view=Fit&toolbar=0`} type="application/pdf" />
+				{#if isPdf && !broken[`mini-${b.id}`]}
+					<img
+						class="doc-file-thumb"
+						src={`${f.url}?t=mini`}
+						alt=""
+						loading="lazy"
+						onerror={() => void (broken[`mini-${b.id}`] = true)}
+					/>
+				{:else}
+					<span class="doc-file-thumb doc-file-icono" aria-hidden="true">
+						<Icon name="FileText" tamano={24} decorativo />
 					</span>
 				{/if}
-				<span class="doc-file-pie">
-					<Icon name="FileText" tamano={20} decorativo />
+				<span class="doc-file-cuerpo">
 					<span class="doc-file-nombre">{f.name ?? 'Archivo adjunto'}</span>
+					<span class="doc-file-hint">Abrir en otra pestaña</span>
 				</span>
 			</a>
 		{:else if b.type === 'audio'}
@@ -228,11 +236,12 @@ import Icon from '$lib/design-system/primitives/Icon.svelte';
 	.doc-foto-boton { border: none; background: none; padding: 0; cursor: pointer; }
 	.doc-foto { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-ink-100); }
 	.doc-video, .doc-audio { width: 100%; min-width: 12rem; }
-	.doc-file { display: block; border: 1px solid var(--color-ink-200); background: var(--color-paper); text-decoration: none; color: inherit; overflow: hidden; }
-	.doc-file-vista { display: block; aspect-ratio: 4 / 3; background: var(--color-ink-100); pointer-events: none; }
-	.doc-file-vista embed { display: block; width: 100%; height: 100%; border: 0; }
-	.doc-file-pie { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.625rem; }
-	.doc-file-nombre { flex: 1; min-width: 0; font-size: 0.875rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.doc-file { display: flex; align-items: center; gap: 0.625rem; border: 1px solid var(--color-ink-200); background: var(--color-paper); padding: 0.625rem; text-decoration: none; color: inherit; }
+	.doc-file-thumb { width: 5rem; height: 5rem; object-fit: cover; flex-shrink: 0; background: var(--color-ink-100); }
+	.doc-file-icono { display: inline-flex; align-items: center; justify-content: center; color: var(--color-ink-500); }
+	.doc-file-cuerpo { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; flex: 1; }
+	.doc-file-nombre { font-size: 1rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.doc-file-hint { font-size: 0.8125rem; color: var(--color-ink-600); }
 	.doc-fecha { margin: 0; font-size: 0.875rem; opacity: 0.8; }
 	.doc-item { border: 1px solid var(--color-ink-200); padding: 0.625rem; display: flex; flex-direction: row; gap: 0.625rem; align-items: flex-start; }
 	.doc-item-media { width: 5rem; height: 5rem; object-fit: cover; flex-shrink: 0; }
