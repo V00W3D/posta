@@ -6,18 +6,17 @@
 	 */
 	import { goto } from '$app/navigation';
 	import ListaSolicitudes from '$lib/features/world/ListaSolicitudes.svelte';
-	import { session } from '$lib/stores.svelte';
+	import { onSessionSettled, session } from '$lib/stores.svelte';
 
 	let total = $state(0);
 
 	// Propósito: esperar a session.refresh() del layout; el onMount sin
 	// espera redirigía incluso con sesión válida en recarga directa.
-	let sessionReady = $state(false);
+	let gate = $state({ done: false });
 	$effect(() => {
-		if (!session.isLoading() && !sessionReady) {
-			sessionReady = true;
+		onSessionSettled(gate, () => {
 			if (!session.isAuthenticated()) void goto('/login?redirect=/solicitudes');
-		}
+		});
 	});
 </script>
 

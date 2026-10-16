@@ -10,7 +10,7 @@
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import { postsApi } from '$lib/features/posts/api';
-	import { session } from '$lib/stores.svelte';
+	import { onSessionSettled, session } from '$lib/stores.svelte';
 	import { toast } from '$lib/stores.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 import { shortTitle } from '$lib/contracts/doc';
@@ -35,7 +35,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	let listError: string | null = $state(null);
 	let quitadas: Quitada[] = $state([]);
 	let centinela: HTMLDivElement | null = $state(null);
-	let sessionReady = $state(false);
+	let gate = $state({ done: false });
 	// Tope DIS-14: páginas cargadas solas desde la última pausa.
 	let autos = $state(0);
 	let pausado = $derived(hayMas && autos >= 3);
@@ -44,11 +44,10 @@ import { shortTitle } from '$lib/contracts/doc';
 	// entre "anónimo" y cargar; si no, un refresh con sesión válida
 	// parpadea a "iniciar sesión" y nunca trae los guardados.
 	$effect(() => {
-		if (!session.isLoading() && !sessionReady) {
-			sessionReady = true;
+		onSessionSettled(gate, () => {
 			if (session.isAuthenticated()) void cargar(true);
 			else loading = false;
-		}
+		});
 	});
 
 	// Propósito: la API ya devuelve recientes primero; sin filtros de

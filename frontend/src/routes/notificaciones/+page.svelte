@@ -20,7 +20,7 @@
 		type Pestana
 	} from '$lib/features/social/notifications';
 	import { avisos } from '$lib/stores.svelte';
-	import { session } from '$lib/stores.svelte';
+	import { onSessionSettled, session } from '$lib/stores.svelte';
 	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import { toast } from '$lib/stores.svelte';
 	import { timeAgo } from '$lib/utils';
@@ -68,16 +68,15 @@
 
 	// Propósito: esperar a session.refresh() del layout; el onMount directo
 	// disparaba la carga sin sesión en recarga y caía a estado de error.
-	let sessionReady = $state(false);
+	let gate = $state({ done: false });
 	$effect(() => {
-		if (!session.isLoading() && !sessionReady) {
-			sessionReady = true;
+		onSessionSettled(gate, () => {
 			if (!session.isAuthenticated()) {
 				void goto('/login?redirect=/notificaciones');
 				return;
 			}
 			void cargar();
-		}
+		});
 	});
 
 	onMount(() => {

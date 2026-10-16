@@ -14,7 +14,7 @@
 	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { session } from '$lib/stores.svelte';
+	import { onSessionSettled, session } from '$lib/stores.svelte';
 	import { toast } from '$lib/stores.svelte';
 	import { esApiError } from '$lib/core/http';
 	import { mensajesApi, type Conversacion, type LayaSignals, type MensajeDirecto } from '$lib/features/messages/api';
@@ -268,14 +268,19 @@
 		}, null, caida('aceptar la solicitud.'));
 	}
 
+	// Propósito: salir del hilo abierto (rechazar, bloquear o borrar comparten salida).
+	const cerrarHilo = async (): Promise<void> => {
+		activa = null;
+		mobileInChat = false;
+		await loadInbox();
+	}
+
 	const reject = async () => {
 		if (!activa) return;
 		const id = activa;
 		await toast.withToast(async () => {
 			await mensajesApi.rechazarSolicitud(id);
-			activa = null;
-			mobileInChat = false;
-			await loadInbox();
+			await cerrarHilo();
 		}, 'Solicitud rechazada', caida('rechazar'));
 	}
 
@@ -287,9 +292,7 @@
 		if (!otro) return;
 		await mensajesApi.bloquear(otro);
 		if (activa) await mensajesApi.estado(activa, { oculta: true }).catch(() => {});
-		activa = null;
-		mobileInChat = false;
-		await loadInbox();
+		await cerrarHilo();
 	}
 
 	// Propósito: descarga el hilo abierto en JSON/CSV/PDF y cierra el menú.
@@ -333,9 +336,7 @@
 		const id = activa;
 		await toast.withToast(async () => {
 			await mensajesApi.estado(id, { oculta: true });
-			activa = null;
-			mobileInChat = false;
-			await loadInbox();
+			await cerrarHilo();
 		}, 'Conversación borrada', caida('borrar'));
 	}
 
@@ -375,10 +376,9 @@
 
 	// Propósito: esperar a session.refresh() del layout; el onMount sin
 	// espera redirigía a /login incluso con sesión válida en recarga directa.
-	let sessionReady = $state(false);
+	let gate = $state({ done: false });
 	$effect(() => {
-		if (!session.isLoading() && !sessionReady) {
-			sessionReady = true;
+		onSessionSettled(gate, () => {
 			if (!session.isAuthenticated()) {
 				void goto('/login?redirect=/mensajes');
 				return;
@@ -391,7 +391,7 @@
 				nuevoTexto = '';
 			}
 			openSource();
-		}
+		});
 	});
 
 	// Propósito: el WS en vivo solo existe con sesión (antes se abría hasta
@@ -486,8 +486,14 @@
 							{ label: 'Ver perfil', action: () => void goto(`/user/${otro}`) },
 							...(activaConv
 								? [
-										{ label: 'Exportar JSON', action: () => exportChat('json') },
-										{ label: 'Exportar CSV', action: () => exportChat('csv') }
+										{
+											label: 'Exportar',
+											action: () => {},
+											children: [
+												{ label: 'JSON', action: () => exportChat('json') },
+												{ label: 'CSV', action: () => exportChat('csv') }
+											]
+										}
 									]
 								: []),
 							{ label: 'Bloquear', action: () => (modalBloqueo = true) },

@@ -324,6 +324,21 @@ export const initTheme = (): void => {
 	setTheme(browser ? readTheme() : 'oscuro');
 }
 
+/**
+ * Corre run una sola vez cuando la sesión termina de cargar (el gate
+ * esperar-sesión que estaba copiado en cada ruta con su variante).
+ *
+ * @param flag - Marca local ({ done: false }) para correr una sola vez.
+ * @param run - Lo que la página hace con la sesión ya decidida.
+ */
+/** Símbolo exportado `onSessionSettled`. */
+export const onSessionSettled = (flag: { done: boolean }, run: () => void): void => {
+	if (!session.isLoading() && !flag.done) {
+		flag.done = true;
+		run();
+	}
+}
+
 /** Alterna claro↔oscuro (auto cuenta como claro: va a oscuro). */
 export const toggleTheme = (): void => {
 	setTheme(themeState.current === 'oscuro' ? 'claro' : 'oscuro');

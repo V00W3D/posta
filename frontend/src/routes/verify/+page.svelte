@@ -11,7 +11,7 @@
 	import { page } from '$app/state';
 	import { verifyApi } from '$lib/features/auth/api';
 	import { authApi } from '$lib/features/auth/api';
-	import { session } from '$lib/stores.svelte';
+	import { onSessionSettled, session } from '$lib/stores.svelte';
 	import { toast } from '$lib/stores.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import CodeInput from '$lib/design-system/primitives/CodeInput.svelte';
@@ -77,12 +77,11 @@
 	// Propósito: esperar a session.refresh() del layout; el onMount directo
 	// expulsaba a /login en recarga con sesión válida (misma carrera que
 	// el resto de páginas protegidas).
-	let sessionReady = $state(false);
+	let gate = $state({ done: false });
 	$effect(() => {
-		if (!session.isLoading() && !sessionReady) {
-			sessionReady = true;
+		onSessionSettled(gate, () => {
 			if (!session.isAuthenticated()) void goto('/login?redirect=/verify');
-		}
+		});
 	});
 
 	onMount(() => {

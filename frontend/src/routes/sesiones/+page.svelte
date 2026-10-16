@@ -8,7 +8,7 @@
 	 */
 	import { goto } from '$app/navigation';
 	import { createSessions } from '$lib/features/auth';
-	import { session } from '$lib/stores.svelte';
+	import { onSessionSettled, session } from '$lib/stores.svelte';
 	import { timeAgo } from '$lib/utils';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
@@ -21,16 +21,15 @@
 
 	// Propósito: esperar a session.refresh() del layout antes de decidir;
 	// el onMount con isReady() perdía la carrera si la sesión no estaba lista.
-	let sessionReady = $state(false);
+	let gate = $state({ done: false });
 	$effect(() => {
-		if (!session.isLoading() && !sessionReady) {
-			sessionReady = true;
+		onSessionSettled(gate, () => {
 			if (!session.isAuthenticated()) {
 				void goto(`/login?redirect=${encodeURIComponent('/sesiones')}`);
 				return;
 			}
 			void st.load();
-		}
+		});
 	});
 </script>
 
