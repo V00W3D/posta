@@ -442,3 +442,11 @@ export const smoothBehavior = (): ScrollBehavior =>
 /** Duración de transición JS que respeta `prefers-reduced-motion` (0 si reducido). */
 export const motionMs = (ms: number): number =>
 	window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms;
+
+/**
+ * Acorta un UUID para mostrar (8 iniciales, sin adivinar nada).
+ * @param id UUID o ausente; @param fallback Texto si no hay (default '—'); @returns Prefijo o fallback.
+ */
+/** Símbolo exportado `shortId`. */
+export const shortId = (id: string | null | undefined, fallback = '—'): string =>
+	id ? id.slice(0, 8) : fallback;

@@ -5,6 +5,7 @@
 import { NOTICE_KEYS, type NoticeKey } from '$lib/contracts/settings';
 import { http } from '$lib/core/http';
 import { Rutas } from '$lib/core/rutas';
+import { loginUrl } from '$lib/features/posts';
 
 // ── datos.ts:  Reglas puras de Mis datos y baja de cuenta (UI-18) ──
 /** Aviso exacto de la card cuando ya se pidió la copia hoy (CU-UI-18-02). */

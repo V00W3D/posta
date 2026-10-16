@@ -11,7 +11,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
+	import { askConfirm } from '$lib/design-system/primitives/confirm.svelte';
 
 	let currentPw = $state('');
 	let newPw = $state('');
@@ -129,7 +129,7 @@
 			toast.show('error', 'Escribí BAJA en mayúsculas para confirmar');
 			return;
 		}
-		const ok = await confirmDialog.request({
+		const ok = await askConfirm({
 			title: 'Dar de baja mi cuenta',
 			message: 'Tu cuenta se elimina en 30 días. Si volvés a entrar, se restaura.',
 			okLabel: 'Dar de baja',

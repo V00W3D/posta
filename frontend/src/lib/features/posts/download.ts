@@ -6,6 +6,7 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 import { precioMoneda } from '$lib/domain/post';
 import { BASE_URL } from '$lib/core/http';
 import { Rutas } from '$lib/core/rutas';
+import { shortId } from '$lib/utils';
 import type { Doc } from '$lib/contracts/doc';
 import type { Post } from '$lib/domain/post';
 
@@ -90,7 +91,7 @@ export const downloadPost = (post: Post, format: ExportFormat): void => {
 	const pm = precioMoneda(post.items ?? []);
 	const price = pm ? `${pm.precio}${pm.moneda ? ` ${pm.moneda}` : ''}` : null;
 	const photos = collectPhotos(post.doc);
-	const base = `posta-${post.id.slice(0, 8)}`;
+	const base = `posta-${shortId(post.id, '')}`;
 	if (format === 'json') {
 		const json = { id: post.id, author: post.author_username, channel: post.canal, created: post.created_at, price, title, text, photos, doc: post.doc };
 		save(new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' }), `${base}.json`);

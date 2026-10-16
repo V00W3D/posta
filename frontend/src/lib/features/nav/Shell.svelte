@@ -22,6 +22,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	} from '@lucide/svelte';
 import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 	import { DESTINOS, destinoActivo, destinosVisibles, type Destino } from './destinos';
+	import { loginUrl } from '$lib/features/posts';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import SearchField from '$lib/design-system/primitives/SearchField.svelte';
 	import SearchLive from '$lib/features/nav/SearchLive.svelte';
@@ -338,7 +339,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 						</a>
 						{:else}
 						<a
-							href={`/login?redirect=${encodeURIComponent(d.ruta)}`}
+							href={loginUrl(d.ruta)}
 							aria-label={`${d.label} (requiere cuenta)`}
 							title="Iniciá sesión para usar esta sección"
 							class="flex h-16 w-full flex-col items-center justify-center gap-1 text-micro text-ink-500 hover:bg-ink-100"
@@ -398,7 +399,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 							</a>
 						{:else}
 							<a
-								href={`/login?redirect=${encodeURIComponent(d.ruta)}`}
+								href={loginUrl(d.ruta)}
 								aria-label={d.label + ' (requiere cuenta)'}
 								title="Iniciá sesión para usar esta sección"
 								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-micro text-ink-500"

@@ -19,7 +19,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	import { loginRedirect } from '$lib/features/posts/detail';
 	import { subirMedio } from '$lib/features/media';
 	import { session } from '$lib/stores.svelte';
-	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
+	import { askConfirm } from '$lib/design-system/primitives/confirm.svelte';
 	import { MESSAGE_LIMITS, type Detection, type Post, type PostMessage } from '$lib/domain/post';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
@@ -131,7 +131,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	const borrar = async (m: PostMessage) => {
 		let ok = false;
 		try {
-			ok = await confirmDialog.request({
+			ok = await askConfirm({
 				title: 'Borrar mensaje',
 				message: '¿Borrar tu mensaje de la charla?',
 				okLabel: 'Borrar',

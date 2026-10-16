@@ -14,7 +14,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { worldApi } from '$lib/features/world/api';
-	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
+	import { askConfirm } from '$lib/design-system/primitives/confirm.svelte';
 	import { puedeHacer } from '$lib/features/world/logic';
 	import { goto } from '$app/navigation';
 	import { toast } from '$lib/stores.svelte';
@@ -68,14 +68,12 @@
 		label: 'Quitar del grupo',
 		danger: true,
 		action: async () => {
-			const ok = await confirmDialog
-				.request({
+			const ok = await askConfirm({
 					title: 'Quitar del grupo',
 					message: `¿Quitar a @${m.username} del grupo? Podrá volver a pedir unirse.`,
 					okLabel: 'Quitar',
 					danger: true
-				})
-				.catch(() => false);
+				});
 			if (!ok) return;
 			detail.runAction(
 				() => worldApi.quitarDe(slug, m.username).then(() => detail.loadMembers()),

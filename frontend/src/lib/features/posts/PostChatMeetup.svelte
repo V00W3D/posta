@@ -13,7 +13,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	 */
 	import { messageApi, postsApi } from '$lib/features/posts/api';
 	import { session } from '$lib/stores.svelte';
-	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
+	import { askConfirm } from '$lib/design-system/primitives/confirm.svelte';
 	import {
 		MESSAGE_LIMITS,
 		type Detection,
@@ -128,13 +128,11 @@ import { shortTitle } from '$lib/contracts/doc';
 
 	// Cierra la posta con confirmación.
 	const marcarCompletada = async () => {
-		const ok = await confirmDialog
-			.request({
+		const ok = await askConfirm({
 				title: 'Marcar completada',
 				message: `¿Dar por completa «${shortTitle(post.doc)}»?`,
 				okLabel: 'Marcar completada'
-			})
-			.catch(() => false);
+			});
 		if (!ok || cerrando) return;
 		cerrando = true;
 		errorCierre = '';

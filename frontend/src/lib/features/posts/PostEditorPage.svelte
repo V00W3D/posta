@@ -15,7 +15,7 @@ MAIN OPERATION: Envuelve PostForm y redirige al detalle ante éxito
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
+	import { askConfirm } from '$lib/design-system/primitives/confirm.svelte';
 	import {haceCuanto} from '$lib/features/posts/borrador';
 	import { toast } from '$lib/stores.svelte';
 	import type { Post } from '$lib/domain/post';
@@ -48,13 +48,11 @@ MAIN OPERATION: Envuelve PostForm y redirige al detalle ante éxito
 	// Propósito: salir con cambios pide confirmación; sin cambios sale directo.
 	const salir = async () => {
 		if (sucio) {
-			const ok = await confirmDialog
-				.request({
+			const ok = await askConfirm({
 					title: 'Salir sin publicar',
 					message: 'Tenés cambios sin publicar. El borrador queda guardado en este navegador.',
 					okLabel: 'Salir igual'
-				})
-				.catch(() => false);
+				});
 			if (!ok) return;
 		}
 		if (mode === 'editar' && initial) await goto(`/feed?post=${initial.id}`);

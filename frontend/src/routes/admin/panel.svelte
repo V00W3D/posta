@@ -27,7 +27,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		type GrupoModeracion
 	} from '$lib/features/admin/api';
 	import { session } from '$lib/stores.svelte';
-	import { safeFormatDate } from '$lib/utils';
+	import { safeFormatDate, shortId } from '$lib/utils';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
@@ -506,7 +506,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 										onclick={() => (detalleId = `${g.objeto_tipo}:${g.objeto_id}`)}
 										onkeydown={(e) => teclaTabla(e, groups.length)}
 									>
-										<td class="px-3 py-2 text-ink-900">{objectLabel(g.objeto_tipo)} · {g.objeto_id.slice(0, 8)}</td>
+										<td class="px-3 py-2 text-ink-900">{objectLabel(g.objeto_tipo)} · {shortId(g.objeto_id, '')}</td>
 										<td class="px-3 py-2 text-ink-700">{g.reports[0]?.details ?? '—'}</td>
 										<td class="px-3 py-2 text-ink-700">{g.motivos[0] ?? '—'}</td>
 										<td class="px-3 py-2 text-ink-700">{g.n_reportes}</td>
@@ -546,9 +546,9 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 										onclick={() => (detalleId = a.id)}
 										onkeydown={(e) => teclaTabla(e, auditoria.length)}
 									>
-										<td class="px-3 py-2 text-ink-700">{a.actor_id?.slice(0, 8) ?? '—'}</td>
+										<td class="px-3 py-2 text-ink-700">{shortId(a.actor_id)}</td>
 										<td class="px-3 py-2 text-ink-900">{a.accion}</td>
-										<td class="px-3 py-2 text-ink-700">{objectLabel(a.objeto_tipo)} {a.objeto_id?.slice(0, 8) ?? ''}</td>
+										<td class="px-3 py-2 text-ink-700">{objectLabel(a.objeto_tipo)} {shortId(a.objeto_id, '')}</td>
 										<td class="px-3 py-2 text-ink-700">{a.ip ?? '—'}</td>
 										<td class="px-3 py-2 text-ink-600">{safeFormatDate(a.created_at)}</td>
 									</tr>
@@ -636,7 +636,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					<p class="text-body font-medium text-ink-900">{objectLabel(g.objeto_tipo)} · {g.n_reportes} reportes</p>
 					<p class="text-caption text-ink-600">Motivos: {g.motivos.join(', ')}</p>
 					<p class="text-caption text-ink-600">
-						Autor: {g.autor_id?.slice(0, 8) ?? '—'} · reportes previos: {g.historial.reportes_previos}{g.historial
+						Autor: {shortId(g.autor_id)} · reportes previos: {g.historial.reportes_previos}{g.historial
 							.suspendido_hasta
 							? ` · suspendido hasta ${safeFormatDate(g.historial.suspendido_hasta)}`
 							: ''}
@@ -659,8 +659,8 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					{@const a = detalleAuditoria}
 					<p class="text-body font-medium text-ink-900">{a.accion}</p>
 					<dl class="mt-3 flex flex-col gap-1 text-body text-ink-700">
-						<div class="flex justify-between"><dt>Actor</dt><dd>{a.actor_id?.slice(0, 8) ?? '—'}</dd></div>
-						<div class="flex justify-between"><dt>Contenido</dt><dd>{objectLabel(a.objeto_tipo)} {a.objeto_id?.slice(0, 8) ?? ''}</dd></div>
+						<div class="flex justify-between"><dt>Actor</dt><dd>{shortId(a.actor_id)}</dd></div>
+						<div class="flex justify-between"><dt>Contenido</dt><dd>{objectLabel(a.objeto_tipo)} {shortId(a.objeto_id, '')}</dd></div>
 						<div class="flex justify-between"><dt>IP</dt><dd>{a.ip ?? '—'}</dd></div>
 						<div class="flex justify-between"><dt>Fecha</dt><dd>{safeFormatDate(a.created_at)}</dd></div>
 					</dl>

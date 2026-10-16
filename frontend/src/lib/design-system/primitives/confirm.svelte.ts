@@ -35,6 +35,14 @@ type Pending = Required<Omit<ConfirmRequest, 'danger' | 'textoConfirmacion'>> & 
 
 let current = $state<Pending | null>(null);
 
+/** Atajo: pide confirmación y ante cualquier fallo responde false.
+ * @param opts - Lo mismo que request.
+ * @returns True solo si el usuario aceptó.
+ */
+/** Símbolo exportado `askConfirm`. */
+export const askConfirm = (opts: ConfirmRequest): Promise<boolean> =>
+	confirmDialog.request(opts).catch(() => false);
+
 /** Diálogo de confirmación global: request + estado + resolución. */
 export const confirmDialog = {
 	/** Request pendiente (`null` si no hay diálogo abierto). */

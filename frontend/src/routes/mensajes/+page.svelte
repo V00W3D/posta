@@ -34,10 +34,11 @@
 		vistoUltimoPropio
 	} from '$lib/features/messages/chat';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import { shortId } from '$lib/utils';
 	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
-	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
+	import { askConfirm } from '$lib/design-system/primitives/confirm.svelte';
 	import BloquearModal from '$lib/features/ventanas/BloquearModal.svelte';
 	import Inbox from '$lib/features/messages/Inbox.svelte';
 	import DealPanel, { type DealTerms } from '$lib/features/messages/DealPanel.svelte';
@@ -240,14 +241,12 @@
 	// Propósito: borrar mensaje propio con confirmación (sin Deshacer,
 	// igual que borrar post: destructivo pide modal).
 	const deleteMessage = async (id: string) => {
-		const ok = await confirmDialog
-			.request({
+		const ok = await askConfirm({
 				title: 'Borrar mensaje',
 				message: '¿Borrar este mensaje? Esta acción no se puede deshacer.',
 				okLabel: 'Borrar',
 				danger: true
-			})
-			.catch(() => false);
+			});
 		if (!ok) return;
 		await toast.withToast(async () => {
 			await mensajesApi.borrar(id);
@@ -300,7 +299,7 @@
 		if (!activaConv) return;
 		const yo = session.getUserId();
 		downloadThread(
-			`chat-${activaConv.conversacion_id.slice(0, 8)}`,
+			`chat-${shortId(activaConv.conversacion_id, '')}`,
 			`Chat con @${otro || '?'}`,
 			messages.map((m) => ({
 				author: m.author_id === yo ? session.getUsername() || 'yo' : otro || '?',

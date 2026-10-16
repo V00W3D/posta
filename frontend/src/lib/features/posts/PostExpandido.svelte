@@ -37,7 +37,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import PostChat from '$lib/features/posts/PostChat.svelte';
 	import AttendeeList from '$lib/features/posts/AttendeeList.svelte';
 	import OfferList from '$lib/features/posts/OfferList.svelte';
-	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
+	import { askConfirm } from '$lib/design-system/primitives/confirm.svelte';
 	import {shareUrl} from '$lib/features/posts/share';
 	import { toast } from '$lib/stores.svelte';
 	import { worldApi } from '$lib/features/world';
@@ -212,14 +212,12 @@ import { AuthorCard } from '$lib/features/world';
 	// Propósito: borrar con confirmación modal y colapsar (solo autor).
 	const deletePost = async () => {
 		if (!post) return;
-		const ok = await confirmDialog
-			.request({
+		const ok = await askConfirm({
 				title: 'Borrar post',
 				message: `¿Borrar «${shortTitle(post.doc)}»? Esta acción no se puede deshacer.`,
 				okLabel: 'Borrar',
 				danger: true
-			})
-			.catch(() => false);
+			});
 		if (!ok) return;
 		deleting = true;
 		try {

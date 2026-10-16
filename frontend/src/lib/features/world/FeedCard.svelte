@@ -10,7 +10,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	 * @description Adaptador fino: estado y acciones del feed sobre `Posta`.
 	 */
 	import { goto } from '$app/navigation';
-	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen, createReactions, type Reactors, resolveWithReceipt } from '$lib/features/posts';
+	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen, createReactions, type Reactors, resolveWithReceipt, loginRedirect } from '$lib/features/posts';
 		import { cardDate, safeFormatDate, smoothBehavior } from '$lib/utils';
 	import { saveScroll } from '$lib/utils';
 	import { shareUrl } from '$lib/features/posts';
@@ -29,7 +29,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	import { PostNote, ReportModal as ReportarModal } from '$lib/features/posts';
 	import { SeenViewers, PostChat } from '$lib/features/posts';
 
-	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
+	import { askConfirm } from '$lib/design-system/primitives/confirm.svelte';
 
 	type Props = {
 		post: Post;
@@ -49,7 +49,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		{
 			requireSession: async () => {
 				if (session.isAuthenticated()) return true;
-				await goto('/login?redirect=' + encodeURIComponent(`/feed?post=${post.id}`));
+				await goto(loginRedirect(post.id));
 				return false;
 			},
 			avisar: () => onadherir?.()
@@ -126,7 +126,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	// Efecto: actualiza el conteo local y avisa al padre.
 	const toggle = async (type: string, montoVal?: string) => {
 		if (!session.isAuthenticated()) {
-			await goto('/login?redirect=' + encodeURIComponent(`/feed?post=${post.id}`));
+			await goto(loginRedirect(post.id));
 			return;
 		}
 		try {
@@ -199,7 +199,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	// Propósito: guardar es idempotente; sin sesión manda a /login.
 	const savePost = async () => {
 		if (!session.isAuthenticated()) {
-			await goto('/login?redirect=' + encodeURIComponent(`/feed?post=${post.id}`));
+			await goto(loginRedirect(post.id));
 			return;
 		}
 		try {
@@ -217,14 +217,12 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 
 	// Propósito: borrar pide confirmación destructiva (UI-37) y pliega la tarjeta 180 ms.
 	const deletePost = async () => {
-		const ok = await confirmDialog
-			.request({
+		const ok = await askConfirm({
 				title: '¿Borrar esta publicación?',
 				message: 'Deja de verse para todos. No se puede deshacer.',
 				okLabel: 'Borrar',
 				danger: true
-			})
-			.catch(() => false);
+			});
 		if (!ok) return;
 		isDeleting = true;
 		try {

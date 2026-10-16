@@ -4,7 +4,7 @@
 // DEFINED: createReactions, postsApi, responsesApi, reactionsApi, seenApi, messageApi, share, PostNote, PostForm, ReportModal, ReactionBar, SeenViewers, PostChat.
 export {shareUrl, copiarAlPortapapeles} from './share';
 export {downloadPost, downloadThread, type ExportFormat, type ChatLine} from './download';
-export {loginRedirect} from './detail';
+export {loginRedirect, loginUrl} from './detail';
 export { postsApi, responsesApi, reactionsApi, seenApi, messageApi, attendanceApi, offersApi } from './api';
 export {watchSeen, SEEN_DWELL_MS} from './seenObserver';
 export {resolveWithReceipt} from './receipt';

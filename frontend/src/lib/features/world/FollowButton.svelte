@@ -7,10 +7,11 @@
  */
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
+import { askConfirm } from '$lib/design-system/primitives/confirm.svelte';
 import { worldApi } from '$lib/features/world/api';
 import { labelVinculo } from '$lib/features/world/logic';
 import { session } from '$lib/stores.svelte';
+import { loginUrl } from '$lib/features/posts';
 import Button from '$lib/design-system/primitives/Button.svelte';
 
 type Props = {
@@ -33,7 +34,7 @@ let etiqueta = $derived(labelVinculo(status));
 // sigue el vínculo real de GET vinculo (azul siempre: es la acción primaria).
 const irALogin = () => {
 	const target = page.url.pathname + page.url.search;
-	goto(`/login?redirect=${encodeURIComponent(target)}`);
+	goto(loginUrl(target));
 }
 
 // Propósito: el estado sale de GET vinculo; visitante ve Seguir y va a login.
@@ -66,7 +67,7 @@ const alternar = async () => {
 			bond = v.lazo;
 			reves = v.reves ?? reves;
 		} else if (status === 'sigue') {
-			const ok = await confirmDialog.request({
+			const ok = await askConfirm({
 				title: `Dejar de seguir a @${username}`,
 				message: 'Vas a dejar de ver sus postas. Podés volver a seguirla cuando quieras.',
 				okLabel: 'Dejar de seguir',

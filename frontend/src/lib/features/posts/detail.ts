@@ -4,7 +4,18 @@
 
 /** Destino de login para una acción sin sesión desde el detalle inline. */
 export const loginRedirect = (id: string): string => {
-	return `/login?redirect=${encodeURIComponent(`/feed?post=${id}`)}`;
+	return loginUrl(`/feed?post=${id}`);
+}
+
+/**
+ * URL de login con retorno al destino dado (un solo punto de encoding).
+ * @param target Ruta interna a la que volver tras entrar.
+ * @returns Ruta /login con redirect seguro.
+ */
+/** Símbolo exportado `loginUrl`. */
+export const loginUrl = (target: string): string => {
+	const safe = target.startsWith('/') && !target.startsWith('//') ? target : '/feed';
+	return `/login?redirect=${encodeURIComponent(safe)}`;
 }
 
 /** Arma el payload de adhesión: verbo válido de la categoría; monto solo con `ofrecer`. */
