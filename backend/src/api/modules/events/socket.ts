@@ -49,6 +49,54 @@ export const subscribe = (userId: string, fn: Listener): (() => void) => {
 	};
 }
 
+// ── anuncios.ts:  Carril público (broadcast): postas nuevas para el feed. ──
+// Los anuncios no llevan destinatario: los ve cualquiera conectado a /vivo
+// (solo despiertan; cada lector refetchea con sus filtros y permisos).
+const anuncios: StoredEvent[] = [];
+const oyentesAnuncios = new Set<Listener>();
+let seqAnuncios = 0;
+
+/** Suscribe un listener a los anuncios públicos; devuelve desuscribir. */
+export const subscribeAnuncios = (fn: Listener): (() => void) => {
+	oyentesAnuncios.add(fn);
+	return () => {
+		oyentesAnuncios.delete(fn);
+	};
+}
+
+/** Lo perdido del carril público desde lastId (mismo contrato que missedSince). */
+export const missedAnuncios = (lastId: string | null): StoredEvent[] => {
+	if (!lastId) return [...anuncios];
+	const n = Number(lastId);
+	if (!Number.isFinite(n)) return [...anuncios];
+	return anuncios.filter((g) => g.id > n);
+}
+
+/**
+ * Anuncia a todos (feed en vivo). Guarda en buffer, entrega local y propaga
+ * por el mismo canal PG con userId '*' para la otra instancia.
+ */
+export const anunciar = async (event: HubEvent): Promise<number> => {
+	const id = ++seqAnuncios;
+	const g: StoredEvent = { ...event, id };
+	anuncios.push(g);
+	while (anuncios.length > MAX_BUFFER) anuncios.shift();
+	for (const fn of oyentesAnuncios) {
+		try {
+			fn(g);
+		} catch {
+			// Un listener roto no corta a los demás.
+		}
+	}
+	try {
+		await pool()`SELECT pg_notify('posta_eventos', ${JSON.stringify({ userId: '*', evento: g })})`;
+	} catch {
+		// Sin PG o fallo de red: el local ya se entregó.
+	}
+	void ensureListen();
+	return id;
+}
+
 /** Entrega local a los suscriptos propios (aislamiento por user:<id>). */
 const deliverLocal = (userId: string, e: StoredEvent): void => {
 	for (const fn of listeners.get(userId) ?? []) {
@@ -75,6 +123,20 @@ const ensureListen = async (): Promise<void> => {
 				try {
 					const m = JSON.parse(payload) as { userId: string; evento: StoredEvent };
 					if (!m.userId || !m.evento) return;
+					if (m.userId === '*') {
+						if (!anuncios.some((g) => g.id === m.evento.id)) {
+							anuncios.push(m.evento);
+							while (anuncios.length > MAX_BUFFER) anuncios.shift();
+							for (const fn of oyentesAnuncios) {
+								try {
+									fn(m.evento);
+								} catch {
+									// Un listener roto no corta a los demás.
+								}
+							}
+						}
+						return;
+					}
 					// Remoto: guarda en buffer y entrega solo si no está ya.
 					const buf = buffers.get(m.userId) ?? [];
 					if (!buf.some((g) => g.id === m.evento.id)) {
@@ -222,6 +284,55 @@ const app = new Hono();
  * The upgrade handler carries Hono's ws output format: one cast for the whole
  * chain (guards keep their types; only the registration bends).
  */
+// ── vivo.ts:  Canal público de solo-anuncios (feed en vivo, sin sesión). ──
+/**
+ * The contract documents the public lane: no session, broadcast frames only.
+ */
+export const VivoContract = {
+	path: '/vivo',
+	method: 'GET',
+	summary: 'Public broadcast channel (new posts wake the feed).',
+	tags: ['eventos'],
+	I: [],
+	outcomes: {
+		101: 'Protocolo cambiado'
+	},
+	examples: [
+		{
+			title: 'anuncio de posta',
+			answers: { id: 3, tipo: 'posta_nueva', datos: {} },
+		}
+	]
+} satisfies Contract;
+
+/** Handler del canal público: replay de anuncios + suscripción viva. */
+const vivoFor = (c: Context) => {
+	const desde = new URL(c.req.url).searchParams.get('desde'); // WIRE: mismo query que /eventos.
+	let unsubscribe: (() => void) | null = null;
+	return {
+		onOpen(_e: Event, ws: WSContext) {
+			for (const g of missedAnuncios(desde)) {
+				ws.send(JSON.stringify({ id: g.id, tipo: g.type, datos: g.datos ?? {} }));
+			}
+			unsubscribe = subscribeAnuncios((e) => {
+				ws.send(JSON.stringify({ id: e.id, tipo: e.type, datos: e.datos ?? {} }));
+			});
+		},
+		onMessage: (e: MessageEvent, ws: WSContext) => {
+			try {
+				const msg = JSON.parse(String(e.data)) as { tipo?: unknown; desde?: unknown };
+				if (msg.tipo === 'ping') ws.send(JSON.stringify({ tipo: 'pong', datos: {} }));
+			} catch {
+				// Non-JSON frames are ignored, never crash the socket.
+			}
+		},
+		onClose: () => {
+			unsubscribe?.();
+			unsubscribe = null;
+		}
+	};
+};
+
 /** Símbolo exportado `eventChannel`. */
 export const eventChannel = app;
 // The upgrade handler carries Hono's ws output format, so this registration
@@ -230,4 +341,9 @@ export const eventChannel = app;
 	app,
 	EventsContract.path,
 	...([...(EventsContract.guards ?? []), upgradeWebSocket(handlerFor)] as never[])
+);
+(app.get as (path: string, ...handlers: never[]) => void).call(
+	app,
+	VivoContract.path,
+	upgradeWebSocket(vivoFor) as never
 );

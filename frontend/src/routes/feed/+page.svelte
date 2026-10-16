@@ -18,6 +18,7 @@ MAIN OPERATION: Lee ?canal&q&origen de la URL, pagina el feed y preserva el scro
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { worldApi } from '$lib/features/world/api';
+	import { BASE_URL } from '$lib/core/http';
 	import { session } from '$lib/stores.svelte';
 	import { toast } from '$lib/stores.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
@@ -142,6 +143,12 @@ import { shortTitle } from '$lib/contracts/doc';
 		}
 	}
 
+	// Propósito: el vivo despierta con cada posta nueva; el intervalo queda
+	// de respaldo por si el WS cae (misma lectura en ambos casos).
+	const alAnuncio = (e: { tipo: string }): void => {
+		if (e.tipo === 'posta_nueva') void revisarNuevas();
+	}
+
 	// Propósito: píldora "↑ N publicaciones nuevas" sin mover la lista; al tocarla
 	// se anteponen. Falla si: el intervalo sigue con la pestaña oculta.
 	const revisarNuevas = async () => {
@@ -249,10 +256,16 @@ import { shortTitle } from '$lib/contracts/doc';
 		);
 		if (centinela) observador.observe(centinela);
 		intervalo = setInterval(() => void revisarNuevas(), 60000);
+		let soltarVivo: (() => void) | null = null;
+		void import('$lib/vivo').then(({ vivo: live }) => {
+			live.conectar(BASE_URL);
+			soltarVivo = live.subscribe(alAnuncio);
+		});
 		return () => {
 			window.removeEventListener('scroll', alScroll);
 			observador?.disconnect();
 			if (intervalo) clearInterval(intervalo);
+			soltarVivo?.();
 		};
 	});
 

@@ -10,6 +10,7 @@ import { postItems, postOcultos, posts } from '../../../schema/posts.ts';
 import { postInteractions } from '../../../schema/social.ts';
 import { siteAdmin } from '../../authz.ts';
 import { isGroupPost } from '../../visibility.ts';
+import { anunciar } from '../events/socket.ts';
 import { fetchSettings } from '../auth/settings.ts';
 import { groupIdBySlug } from '../groups/boards.ts';
 import { canActAs } from '../groups/members.ts';
@@ -193,6 +194,8 @@ export const createPostRow = async (
 		const mid = ownMediaId(photo);
 		if (mid) await markMediaUsage(mid, `posta:${(row as { id: string }).id}`);
 	}
+	// El feed despierta por WS (los lectores refetchean con sus filtros).
+	anunciar({ type: 'posta_nueva', datos: { posta_id: (row as { id: string }).id } }).catch(() => undefined);
 	const active = or404(await activePostById((row as { id: string }).id));
 	return { ...postJson(active, await itemsOf((row as { id: string }).id)), adhesiones: {}, mis_adhesiones: [], reacciones: {}, my_reactions: [], guardada: false };
 }

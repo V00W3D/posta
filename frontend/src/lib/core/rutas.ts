@@ -134,6 +134,7 @@ export const Rutas = {
 	UploadMedia: { method: 'POST' as const, path: () => `/medios` },
 	UpsertAttribute: { method: 'PUT' as const, path: (p: { key: string | number }) => `/me/atributos/${enc(p.key)}` },
 	UpsertMember: { method: 'PUT' as const, path: (p: { slug: string | number; username: string | number }) => `/grupos/${enc(p.slug)}/miembros/${enc(p.username)}` },
+	Vivo: { method: 'GET' as const, path: () => `/vivo` },
 	VotePoll: { method: 'PUT' as const, path: (p: { id: string | number }) => `/postas/${enc(p.id)}/encuesta/voto` },
 	WriteSettings: { method: 'PATCH' as const, path: () => `/me/ajustes` },
 	BondAskFriend: { method: 'PUT' as const, path: (p: { username: string | number }) => `/me/vinculos/amistad/${enc(p.username)}` },
