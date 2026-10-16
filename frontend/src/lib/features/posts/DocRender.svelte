@@ -28,7 +28,8 @@ import Icon from '$lib/design-system/primitives/Icon.svelte';
 		[
 			s.bold ? 'negrita' : '',
 			s.italic ? 'cursiva' : '',
-			s.color ? `c-${s.color.replace('#', '')}` : ''
+			s.color ? `c-${s.color.replace('#', '')}` : '',
+			s.font ? fontClassOf(s.font) : ''
 		].filter(Boolean).join(' ');
 
 	// Textos largos se colapsan a 500 caracteres con Ver más/menos.
