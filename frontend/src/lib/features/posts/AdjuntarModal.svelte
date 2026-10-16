@@ -20,19 +20,24 @@ MAIN OPERATION: lista de opciones de 44px; avisa la elección y se cierra.
 	/** Opción del primer step (filesystem, cámara o grabación). */
 	export type AdjuntoKind = 'image' | 'video' | 'camera' | 'voice' | 'videorec' | 'audio' | 'file';
 
+	/** Opción de inserción (bloques y formatos de lista). */
+	export type InsertoKind = 'tabla' | 'encuesta' | 'item' | 'cita' | 'ul' | 'ol';
+
 	type Props = {
 		open: boolean;
-		onElegir: (kind: AdjuntoKind) => void;
+		/** 'adjuntar' trae Grabar con segundo step; 'insertar' es lista plana. */
+		mode?: 'adjuntar' | 'insertar';
+		onElegir: (kind: AdjuntoKind | InsertoKind) => void;
 		onclose: () => void;
 	};
 
-	let { open = $bindable(false), onElegir, onclose }: Props = $props();
+	let { open = $bindable(false), mode = 'adjuntar', onElegir, onclose }: Props = $props();
 
 	// Propósito: Grabar tiene segundo step (voz o video); el resto actúa directo.
 	let step: 'lista' | 'grabar' = $state('lista');
 
 	type Opcion = {
-		kind: AdjuntoKind | 'grabar';
+		kind: AdjuntoKind | InsertoKind | 'grabar';
 		label: string;
 		icon: IconName;
 	};
@@ -51,13 +56,22 @@ MAIN OPERATION: lista de opciones de 44px; avisa la elección y se cierra.
 		{ kind: 'videorec', label: 'Video', icon: 'Video' }
 	];
 
+	const INSERTAR: Opcion[] = [
+		{ kind: 'tabla', label: 'Tabla', icon: 'Table' },
+		{ kind: 'encuesta', label: 'Encuesta', icon: 'ChartColumn' },
+		{ kind: 'item', label: 'Ítem', icon: 'Tag' },
+		{ kind: 'cita', label: 'Cita', icon: 'Quote' },
+		{ kind: 'ul', label: 'Lista con viñetas', icon: 'List' },
+		{ kind: 'ol', label: 'Lista numerada', icon: 'ListOrdered' }
+	];
+
 	// Propósito: elegir avisa y cierra; Grabar pasa al segundo step.
 	const tocar = (op: Opcion): void => {
 		if (op.kind === 'grabar') {
 			step = 'grabar';
 			return;
 		}
-		const kind: AdjuntoKind = op.kind;
+		const kind: AdjuntoKind | InsertoKind = op.kind;
 		step = 'lista';
 		open = false;
 		onElegir(kind);
@@ -70,7 +84,7 @@ MAIN OPERATION: lista de opciones de 44px; avisa la elección y se cierra.
 	}
 </script>
 
-<Modal bind:open title={step === 'grabar' ? 'Grabar' : 'Adjuntar'} onclose={close}>
+<Modal bind:open title={step === 'grabar' ? 'Grabar' : mode === 'insertar' ? 'Insertar' : 'Adjuntar'} onclose={close}>
 	<div class="flex flex-col gap-1">
 		{#if step === 'grabar'}
 			<button
@@ -83,7 +97,7 @@ MAIN OPERATION: lista de opciones de 44px; avisa la elección y se cierra.
 				<span>Atrás</span>
 			</button>
 		{/if}
-		{#each (step === 'grabar' ? GRABAR : LISTA) as op (op.kind)}
+		{#each (step === 'grabar' ? GRABAR : mode === 'insertar' ? INSERTAR : LISTA) as op (op.kind)}
 			<button
 				type="button"
 				class="round-md flex min-h-[44px] cursor-pointer items-center gap-3 px-3 text-left text-body text-ink-900 transition-colors hover:bg-ink-200"

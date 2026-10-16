@@ -40,7 +40,7 @@
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 	import AlcanceForm from '$lib/features/posts/AlcanceForm.svelte';
 	import MercadoFields from '$lib/features/posts/MercadoFields.svelte';
-	import AdjuntarModal from '$lib/features/posts/AdjuntarModal.svelte';
+	import AdjuntarModal, { type AdjuntoKind, type InsertoKind } from '$lib/features/posts/AdjuntarModal.svelte';
 	import { onMount } from 'svelte';
 	import {guardarBorrador, leerBorrador, limpiarBorrador, type BorradorPosta} from '$lib/features/posts/borrador';
 	import type { DocBlock } from '$lib/contracts/doc';
@@ -187,8 +187,9 @@
 	}
 	};
 
-	// Propósito: el modal de adjuntar (un solo botón en el toolbar).
+	// Propósito: los modales de adjuntar e insertar (toolbar mínimo).
 	let adjuntarAbierto = $state(false);
+	let insertarAbierto = $state(false);
 	// Propósito: video de la cámara (WebM, como la nota de voz pero con imagen).
 	let videoRec: Grabacion | null = $state(null);
 	const grabando = $derived(voiceRec !== null || videoRec !== null);
@@ -212,7 +213,7 @@
 	}
 
 	// Propósito: ejecuta la elección del modal (grabar cierra y arranca).
-	const elegirAdjunto = (kind: 'image' | 'video' | 'camera' | 'voice' | 'videorec' | 'audio' | 'file'): void => {
+	const elegirAdjunto = (kind: AdjuntoKind | InsertoKind): void => {
 		if (kind === 'image') pickFiles('image/jpeg,image/png,image/webp', null, true);
 		else if (kind === 'video') pickFiles('video/mp4,video/webm', null, false);
 		else if (kind === 'camera') pickFiles('image/*', 'environment', false);
@@ -220,6 +221,31 @@
 		else if (kind === 'videorec') void toggleVideoRec();
 		else if (kind === 'audio') pickFiles('audio/mpeg,audio/ogg,audio/wav,audio/webm,audio/mp4', null, false);
 		else pickFiles('application/pdf', null, false);
+	}
+
+	// Propósito: el modal roba el foco; los formatos nativos lo necesitan de vuelta.
+	const enfocarEditor = (): void => {
+		if (!editor) return;
+		editor.focus();
+		const sel = document.getSelection();
+		if (sel && (sel.rangeCount === 0 || !editor.contains(sel.anchorNode))) {
+			const r = document.createRange();
+			r.selectNodeContents(editor);
+			r.collapse(false);
+			sel.removeAllRanges();
+			sel.addRange(r);
+		}
+	}
+
+	// Propósito: ejecuta la elección del modal insertar.
+	const elegirInserto = (kind: AdjuntoKind | InsertoKind): void => {
+		if (kind === 'cita' || kind === 'ul' || kind === 'ol') enfocarEditor();
+		if (kind === 'tabla') insertTable();
+		else if (kind === 'encuesta') insertPoll();
+		else if (kind === 'item') insertItem();
+		else if (kind === 'cita') toggleBlock('blockquote');
+		else if (kind === 'ul') rich('insertUnorderedList');
+		else rich('insertOrderedList');
 	}
 
 	// Propósito: video de la cámara (espejo de la nota de voz).
@@ -834,9 +860,6 @@
 				</select>
 				{@render fmtBtn('Título', fmt.h1, 'Heading1', () => toggleBlock('h1'))}
 				{@render fmtBtn('Subtítulo', fmt.h2, 'Heading2', () => toggleBlock('h2'))}
-				{@render fmtBtn('Cita', fmt.cita, 'Quote', () => toggleBlock('blockquote'))}
-				{@render fmtBtn('Lista con viñetas', fmt.ul, 'List', () => rich('insertUnorderedList'))}
-				{@render fmtBtn('Lista numerada', fmt.ol, 'ListOrdered', () => rich('insertOrderedList'))}
 				{@render fmtBtn('Deshacer', false, 'Undo2', () => rich('undo'))}
 				{@render fmtBtn('Rehacer', false, 'Redo2', () => rich('redo'))}
 				<button
@@ -855,6 +878,16 @@
 				>
 					<Icon name="Paperclip" tamano={20} decorativo />
 				</button>
+				<button
+					type="button"
+					aria-label="Insertar: tabla, encuesta, ítem, cita o lista"
+					title="Insertar"
+					onmousedown={(e) => e.preventDefault()}
+					onclick={() => (insertarAbierto = true)}
+					class="round-md flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90"
+				>
+					<Icon name="Plus" tamano={20} decorativo />
+				</button>
 				{#if esVentaAhora()}
 					<button
 						type="button"
@@ -866,18 +899,7 @@
 						<Icon name="Banknote" tamano={20} decorativo />
 					</button>
 				{/if}
-				<button type="button" aria-label="Agregar tabla" onmousedown={(e) => e.preventDefault()}
-				onclick={() => insertTable()} class="flex h-11 w-11 items-center justify-center text-ink-900 transition-all active:scale-90">
-					<Icon name="Table" tamano={20} decorativo />
-				</button>
-				<button type="button" aria-label="Agregar encuesta" onmousedown={(e) => e.preventDefault()}
-				onclick={() => insertPoll()} class="flex h-11 w-11 items-center justify-center text-ink-900 transition-all active:scale-90">
-					<Icon name="ChartColumn" tamano={20} decorativo />
-				</button>
-				<button type="button" aria-label="Agregar ítem" onmousedown={(e) => e.preventDefault()}
-				onclick={() => insertItem()} class="flex h-11 w-11 items-center justify-center text-ink-900 transition-all active:scale-90">
-					<Icon name="Tag" tamano={20} decorativo />
-				</button>
+				
 				{#if subiendo > 0}
 					<span class="ml-auto px-2 text-body text-ink-600">Subiendo…</span>
 				{/if}
@@ -969,6 +991,7 @@
 		/>
 	</div>
 	<AdjuntarModal bind:open={adjuntarAbierto} onElegir={(k) => elegirAdjunto(k)} onclose={() => (adjuntarAbierto = false)} />
+	<AdjuntarModal bind:open={insertarAbierto} mode="insertar" onElegir={(k) => elegirInserto(k)} onclose={() => (insertarAbierto = false)} />
 </form>
 
 <style>
