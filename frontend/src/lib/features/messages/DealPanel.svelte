@@ -25,6 +25,10 @@
 	/** Link de Maps para un lugar en texto libre. */
 	const mapsUrl = (place: string): string => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
 
+	/** Mapa embebido sin clave (vista interactiva del punto de encuentro). */
+	const mapsEmbed = (place: string): string =>
+		`https://maps.google.com/maps?q=${encodeURIComponent(place)}&z=15&output=embed`;
+
 
 	const empty = $derived(!terms.precio_final && !terms.lugar && !terms.fecha_hora);
 </script>
@@ -48,6 +52,13 @@
 				<div>
 					<dt class="text-caption text-ink-600">Lugar</dt>
 					<dd class="text-body"><a class="underline" href={mapsUrl(terms.lugar)} target="_blank" rel="noopener noreferrer">{terms.lugar} (mapa)</a></dd>
+					<iframe
+						title="Mapa de {terms.lugar}"
+						src={mapsEmbed(terms.lugar)}
+						class="mt-2 h-44 w-full border border-ink-200"
+						loading="lazy"
+						referrerpolicy="no-referrer-when-downgrade"
+					></iframe>
 				</div>
 			{/if}
 			{#if terms.fecha_hora}
