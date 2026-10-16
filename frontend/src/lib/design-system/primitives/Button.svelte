@@ -68,13 +68,13 @@
 	aria-busy={loading || undefined}
 	{...rest}
 >
- <!-- Slot de icono siempre reservado (w-4): reposo y cargando miden igual. -->
+ <!-- Sin icono no se reserva aire: el slot solo existe cargando. -->
+ 	{#if loading}
  	<span class="inline-flex w-4 shrink-0 items-center justify-center" aria-hidden="true">
- 		{#if loading}
  			<span
  				class="h-4 w-4 animate-spin rounded-full border-[1.5px] border-current border-t-transparent"
  			></span>
- 		{/if}
  	</span>
+	{/if}
  	<span class="inline-flex min-w-0 items-center gap-2">{@render children()}</span>
 </button>
