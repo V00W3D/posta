@@ -22,7 +22,7 @@
 
 <button
 	type="button"
-	class="boton-icono {extra}"
+	class="boton-icono round-md {extra}"
 	aria-label={label}
 	style={tint}
 	onclick={(e) => onclick?.(e)}
@@ -38,9 +38,11 @@
 		min-width: 28px;
 		min-height: 28px;
 		color: var(--color-ink-600);
+		transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 	}
 	.boton-icono:hover {
 		color: var(--color-ink-900);
+		background-color: var(--color-ink-100);
 	}
 	@media (hover: none) {
 		.boton-icono {

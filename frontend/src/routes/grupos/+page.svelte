@@ -52,7 +52,7 @@
 
 <div class="mx-auto flex max-w-3xl flex-col gap-3 px-2 pt-2 sm:px-4">
 	<div class="flex items-center justify-between">
-		<h1 class="text-title font-bold">GRUPOS</h1>
+		<h1 class="text-title font-bold">Grupos</h1>
 		{#if loading || error || groups.length > 0}
 			<Button onclick={() => void goto('/grupos/nuevo')}><Icon name="Plus" /> Crear grupo</Button>
 		{/if}
@@ -73,7 +73,7 @@
 					<li>
 						<a
 							href={`/grupo/${g.slug}`}
-							class="flex items-center gap-3 border border-ink-200 bg-paper-raised px-3 py-2 hover:bg-ink-100"
+							class="round-md flex items-center gap-3 border border-ink-200 bg-paper-raised px-3 py-2 hover:bg-ink-100"
 						>
 							<Avatar username={g.nombre} fotoUrl={g.foto} tamano={40} />
 							<span class="flex-1">

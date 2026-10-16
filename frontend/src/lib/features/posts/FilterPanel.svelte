@@ -67,16 +67,16 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 	};
 
 	const inputCls =
-		'min-h-[44px] w-full rounded-none border-2 border-ink-300 bg-paper px-3 py-1 text-body text-ink-900 placeholder:text-ink-500 focus:border-brand focus:outline-none';
+		'min-h-[44px] w-full round-lg border border-ink-300 bg-paper px-3 py-1 text-body text-ink-900 placeholder:text-ink-500 focus:border-brand focus:outline-none';
 	const labelCls = 'text-caption font-bold tracking-wide text-ink-600 uppercase';
 	const activeChannel = $derived(query.canal);
 </script>
 
 <aside
 	aria-label="Filtros del feed"
-	class="filtros-dock w-full shrink-0 border-2 border-ink-700 bg-paper-raised"
+	class="filtros-dock w-full shrink-0 border border-ink-300 bg-paper-raised"
 >
-	<div class="flex min-h-[var(--h-header)] items-center gap-3 border-b-2 border-ink-700 px-4 py-3">
+	<div class="flex min-h-[var(--h-header)] items-center gap-3 border-b-2 border-ink-300 px-4 py-3">
 		<h2 class="font-display text-base font-bold text-ink-900">
 			Filtros{#if nActive > 0}<span
 					class="ml-2 inline-flex min-h-[24px] min-w-[24px] items-center justify-center bg-brand px-1 text-caption font-bold text-white"
@@ -110,7 +110,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 					{#each [{ id: '', label: 'Todas' }, ...OPERACIONES.map((op) => ({ id: op, label: op[0]!.toUpperCase() + op.slice(1) }))] as op (op.label)}
 						{@const active = draftDeal === op.id}
 						<label
-							class="flex min-h-[44px] cursor-pointer items-center gap-3 border-2 px-3 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-brand {active
+							class="round-md flex min-h-[44px] cursor-pointer items-center gap-3 border-2 px-3 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-brand {active
 								? 'border-brand bg-brand/10 font-semibold'
 								: 'border-ink-300 bg-paper'}"
 						>
@@ -264,7 +264,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 				<div class="mt-2 flex flex-wrap gap-2">
 					{#each CONTENT_OPTIONS as c (c.id)}
 						{@const on = draftContent.includes(c.id)}
-						<label class="flex min-h-[44px] cursor-pointer items-center gap-2 border-2 px-3 {on ? 'border-brand bg-brand/10 font-semibold' : 'border-ink-300 bg-paper'}">
+						<label class="round-md flex min-h-[44px] cursor-pointer items-center gap-2 border-2 px-3 {on ? 'border-brand bg-brand/10 font-semibold' : 'border-ink-300 bg-paper'}">
 							<input type="checkbox" class="h-5 w-5 accent-[var(--color-brand)]" checked={on} onchange={() => (draftContent = on ? draftContent.filter((t) => t !== c.id) : [...draftContent, c.id])} />
 							<span class="text-body text-ink-900">{c.label}</span>
 						</label>
@@ -274,7 +274,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 		{/if}
 		<button
 			type="submit"
-			class="mt-4 inline-flex min-h-[44px] w-full items-center justify-center bg-brand px-4 font-semibold text-white hover:brightness-110"
+			class="round-md mt-4 inline-flex min-h-[44px] w-full items-center justify-center bg-brand px-4 font-semibold text-white hover:brightness-110"
 		>
 			Aplicar
 		</button>
@@ -284,7 +284,7 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 			<button
 				type="button"
 				onclick={onClear}
-				class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 border-2 border-ink-300 bg-transparent px-4 font-semibold text-ink-700 hover:border-ink-700 hover:text-ink-900"
+				class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 border border-ink-300 bg-transparent px-4 font-semibold text-ink-700 hover:border-ink-300 hover:text-ink-900"
 			>
 				Quitar filtros
 			</button>

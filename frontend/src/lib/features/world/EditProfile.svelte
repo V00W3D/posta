@@ -109,7 +109,7 @@
 	onMount(() => void cargar());
 </script>
 
-<section aria-label="Editar mi perfil" class=" border border-ink-300 bg-paper-raised p-4">
+<section aria-label="Editar mi perfil" class="round-lg  border border-ink-300 bg-paper-raised p-4">
 	{#if loading}
 		<p class="mt-2 text-body text-ink-600">Cargando…</p>
 	{:else}

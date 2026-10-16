@@ -188,7 +188,7 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 	<!-- Estado privada: no se dibuja contenido. -->
 	<span class="sr-only">Contenido privado</span>
 {:else if loading}
-	<div role="status" aria-label="Cargando publicación" class="post-esqueleto animate-pulse">
+	<div role="status" aria-label="Cargando publicación" class="post-esqueleto round-lg animate-pulse">
 		<span class="sr-only">Cargando…</span>
 	</div>
 {:else}
@@ -265,10 +265,10 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 						{#if post.tag || (post.etiquetas ?? []).length > 0}
 							<div class="cc-tags" role="list" aria-label="Etiquetas">
 								{#if post.tag}
-									<span class="cc-chip" role="listitem">{post.tag}</span>
+									<span class="cc-chip round-full" role="listitem">{post.tag}</span>
 								{/if}
 								{#each post.etiquetas ?? [] as e}
-									<span class="cc-chip" role="listitem">{e}</span>
+									<span class="cc-chip round-full" role="listitem">{e}</span>
 								{/each}
 							</div>
 						{/if}
@@ -427,9 +427,12 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 	.cc-chip {
 		display: inline-block;
 		flex: 0 0 auto;
-		border: 1px solid currentColor;
-		padding: 0.05rem 0.5rem;
+		border: 0;
+		background: var(--color-brand-soft);
+		color: var(--color-brand-ink);
+		padding: 0.15rem 0.65rem;
 		font-size: var(--font-caption);
+		font-weight: 600;
 		white-space: nowrap;
 	}
 	/* Tira horizontal de etiquetas: orden de relevancia, scroll si no caben. */

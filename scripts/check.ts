@@ -888,16 +888,20 @@ const MAX_WOFF2_TIP = 60 * 1024;
 
 /** WOFF2 exigidos por DIS-02 (latin + latin-ext). */
 const REQUIRED_FONTS_TIP = [
-	"barlow-400-latin.woff2",
-	"barlow-400-latin-ext.woff2",
-	"barlow-500-latin.woff2",
-	"barlow-500-latin-ext.woff2",
-	"barlow-600-latin.woff2",
-	"barlow-600-latin-ext.woff2",
-	"barlowcondensed-600-latin.woff2",
-	"barlowcondensed-600-latin-ext.woff2",
-	"barlowcondensed-700-latin.woff2",
-	"barlowcondensed-700-latin-ext.woff2",
+	"figtree-400-latin.woff2",
+	"figtree-400-latin-ext.woff2",
+	"figtree-500-latin.woff2",
+	"figtree-500-latin-ext.woff2",
+	"figtree-600-latin.woff2",
+	"figtree-600-latin-ext.woff2",
+	"figtree-700-latin.woff2",
+	"figtree-700-latin-ext.woff2",
+	"fraunces-500-latin.woff2",
+	"fraunces-500-latin-ext.woff2",
+	"fraunces-600-latin.woff2",
+	"fraunces-600-latin-ext.woff2",
+	"fraunces-700-latin.woff2",
+	"fraunces-700-latin-ext.woff2",
 ];
 
 /** Peldaños de la escala DIS-02 (px). */
@@ -928,7 +932,7 @@ const checkFontFilesTip = (sizes: Map<string, number>): ViolationTip[] => {
  */
 const checkFontLoadingTip = (html: string, css: string): ViolationTip[] => {
 	const v: ViolationTip[] = [];
-	for (const crit of ["barlow-400-latin.woff2", "barlowcondensed-700-latin.woff2"]) {
+	for (const crit of ["figtree-400-latin.woff2", "fraunces-600-latin.woff2"]) {
 		if (!html.includes(crit))
 			v.push({ file: "frontend/src/app.html", line: 1, rule: "CA-02-01:preload", text: crit });
 	}

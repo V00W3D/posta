@@ -125,7 +125,7 @@
 		<legend class="font-bold">Tema</legend>
 		<div class="mt-2 grid grid-cols-3 gap-2">
 			{#each THEME_OPTIONS as opt (opt.value)}
-				<label class="flex min-h-[44px] cursor-pointer items-center justify-center gap-1 border px-2 text-center font-bold {themeState.current === opt.value ? 'border-brand bg-brand-soft text-ink-900' : 'border-ink-300 bg-paper text-ink-700'}">
+				<label class="round-md flex min-h-[44px] cursor-pointer items-center justify-center gap-1 border px-2 text-center font-bold {themeState.current === opt.value ? 'border-brand bg-brand-soft text-ink-900' : 'border-ink-300 bg-paper text-ink-700'}">
 					<input type="radio" name="tema" value={opt.value} bind:group={themeState.current} class="sr-only" />
 					{#if themeState.current === opt.value}<Icon name="Check" />{/if}{opt.label}
 				</label>
@@ -136,7 +136,7 @@
 		<legend class="font-bold">Tamaño de texto</legend>
 		<div class="mt-2 grid grid-cols-3 gap-2">
 			{#each TEXT_OPTIONS as opt (opt.value)}
-				<label class="flex min-h-[44px] cursor-pointer items-center justify-center gap-1 border px-2 text-center font-bold {text === opt.value ? 'border-brand bg-brand-soft text-ink-900' : 'border-ink-300 bg-paper text-ink-700'}">
+				<label class="round-md flex min-h-[44px] cursor-pointer items-center justify-center gap-1 border px-2 text-center font-bold {text === opt.value ? 'border-brand bg-brand-soft text-ink-900' : 'border-ink-300 bg-paper text-ink-700'}">
 					<input type="radio" name="text" value={opt.value} bind:group={text} onchange={saveAppearance} class="sr-only" />
 					{#if text === opt.value}<Icon name="Check" />{/if}{opt.label}
 				</label>
@@ -147,7 +147,7 @@
 		<legend class="font-bold">Densidad</legend>
 		<div class="mt-2 grid grid-cols-2 gap-2">
 			{#each DENSITY_OPTIONS as opt (opt.value)}
-				<label class="flex min-h-[44px] cursor-pointer items-center justify-center gap-1 border px-2 text-center font-bold {density === opt.value ? 'border-brand bg-brand-soft text-ink-900' : 'border-ink-300 bg-paper text-ink-700'}">
+				<label class="round-md flex min-h-[44px] cursor-pointer items-center justify-center gap-1 border px-2 text-center font-bold {density === opt.value ? 'border-brand bg-brand-soft text-ink-900' : 'border-ink-300 bg-paper text-ink-700'}">
 					<input type="radio" name="density" value={opt.value} bind:group={density} onchange={saveAppearance} class="sr-only" />
 					{#if density === opt.value}<Icon name="Check" />{/if}{opt.label}
 				</label>

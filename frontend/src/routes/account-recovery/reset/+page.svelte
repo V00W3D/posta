@@ -93,7 +93,7 @@
 <svelte:head><title>Elegí tu contraseña nueva — Posta</title></svelte:head>
 
 <AuthLayout
-	titulo={exito ? 'CONTRASEÑA CAMBIADA' : vencido ? 'ENLACE VENCIDO' : TITULO_ELEGIR}
+	titulo={exito ? 'Contraseña cambiada' : vencido ? 'ENLACE VENCIDO' : TITULO_ELEGIR}
 	enlaceTexto="Volver a ingresar"
 	enlaceHref="/login"
 >

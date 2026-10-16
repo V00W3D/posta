@@ -173,7 +173,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	<div class="mt-3 flex flex-col gap-2" role="status" aria-label="Sugerencias del lector">
 		{#each detecciones as d (d.accion + d.tipo)}
 			<div
-				class="flex flex-wrap items-center justify-between gap-2 border border-caution bg-brand-soft px-3 py-2"
+				class="round-lg flex flex-wrap items-center justify-between gap-2 border border-caution bg-brand-soft px-3 py-2"
 			>
 				<p class="text-body text-ink-900">{d.resumen}</p>
 				<div class="flex gap-2">
@@ -222,7 +222,7 @@ import { shortTitle } from '$lib/contracts/doc';
 		<label class="flex flex-col gap-1 text-caption text-ink-600">
 			Lugar
 			<input
-				class="border border-ink-200 bg-paper px-3 py-2 text-body text-ink-900"
+				class="round-md border border-ink-200 bg-paper px-3 py-2 text-body text-ink-900"
 				bind:value={lugar}
 				maxlength={MESSAGE_LIMITS.meetup.max}
 				placeholder="Plaza central"
@@ -231,7 +231,7 @@ import { shortTitle } from '$lib/contracts/doc';
 		<label class="flex flex-col gap-1 text-caption text-ink-600">
 			Cuándo
 			<input
-				class="border border-ink-200 bg-paper px-3 py-2 text-body text-ink-900"
+				class="round-md border border-ink-200 bg-paper px-3 py-2 text-body text-ink-900"
 				bind:value={cuando}
 				maxlength={MESSAGE_LIMITS.meetup.max}
 				placeholder="Mañana 18 h"
@@ -257,7 +257,7 @@ import { shortTitle } from '$lib/contracts/doc';
 		}}
 	>
 		<input
-			class="min-w-0 flex-1 border border-ink-200 bg-paper px-3 py-2 text-body text-ink-900"
+			class="round-md min-w-0 flex-1 border border-ink-200 bg-paper px-3 py-2 text-body text-ink-900"
 			bind:value={monto}
 			inputmode="numeric"
 			placeholder="Proponer precio…"

@@ -329,7 +329,7 @@ export const AVISO_ENLACE_ENVIADO =
 export const TITULO_PEDIR = '¿OLVIDASTE TU CONTRASEÑA?';
 
 /** Título tarjeta pantalla 2. */
-export const TITULO_ELEGIR = 'ELEGÍ UNA CONTRASEÑA NUEVA';
+export const TITULO_ELEGIR = 'Elegí una contraseña nueva';
 
 /** Mensaje de enlace vencido o usado. */
 export const MENSAJE_ENLACE_VENCIDO = 'Este enlace ya no sirve.';

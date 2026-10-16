@@ -87,7 +87,7 @@ const tocarCanal = (id: string): void => {
 			type="button"
 			onclick={onCycleVis}
 			aria-label="Quién la ve: {visInfo.label}. Tocar para cambiar"
-			class="flex min-h-[44px] flex-1 items-center gap-2 border border-ink-900 bg-paper-raised px-3 transition-all active:scale-95"
+			class="round-md flex min-h-[44px] flex-1 items-center gap-2 border border-ink-900 bg-paper-raised px-3 transition-all active:scale-95"
 		>
 			<Icon name={visInfo.icon} tamano={20} decorativo />
 			<span class="text-body font-bold text-ink-900">{visInfo.label}</span>
@@ -98,14 +98,14 @@ const tocarCanal = (id: string): void => {
 				onclick={() => (abierto = !abierto)}
 				aria-expanded={abierto}
 				aria-label="Canal: {chanInfo.label}. Tocar para cambiar"
-				class="flex min-h-[44px] w-full items-center gap-2 border border-ink-300 bg-paper px-3 transition-all active:scale-95"
+				class="round-md flex min-h-[44px] w-full items-center gap-2 border border-ink-300 bg-paper px-3 transition-all active:scale-95"
 			>
 				<Icon name={chanInfo.icon} tamano={20} decorativo />
 				<span class="text-body font-bold text-ink-900">{chanInfo.label}</span>
 				<span class="ml-auto"><Icon name={abierto ? 'ChevronUp' : 'ChevronDown'} tamano={20} decorativo /></span>
 			</button>
 			{#if abierto}
-				<ul role="menu" aria-label="Canal" style="z-index: var(--z-menu)" class="absolute right-0 mt-1 w-full border border-ink-900 bg-paper shadow-lg">
+				<ul role="menu" aria-label="Canal" style="z-index: var(--z-menu)" class="round-lg absolute right-0 mt-1 w-full border border-ink-900 bg-paper shadow-lg">
 					{#each CANALES as c (c.id)}
 						<li>
 							<button
@@ -132,7 +132,7 @@ const tocarCanal = (id: string): void => {
 			type="button"
 			onclick={onCycleBase}
 			aria-label="La ven: {baseVisInfo.label}. Tocar para cambiar"
-			class="mt-2 flex min-h-[44px] w-full items-center gap-2 border border-ink-300 bg-paper px-3 transition-all active:scale-95"
+			class="round-md mt-2 flex min-h-[44px] w-full items-center gap-2 border border-ink-300 bg-paper px-3 transition-all active:scale-95"
 		>
 			<Icon name={baseVisInfo.icon} tamano={20} decorativo />
 			<span class="text-body text-ink-900">La ven: <strong>{baseVisInfo.label}</strong></span>
@@ -149,7 +149,7 @@ const tocarCanal = (id: string): void => {
 			placeholder="usuarios o grupos, separados por coma"
 			list="posta-excepto-sugeridos"
 			autocomplete="off"
-			class="mt-1 min-h-[44px] w-full border border-ink-300 bg-paper px-3 text-body text-ink-900 placeholder:text-ink-500 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
+			class="round-md mt-1 min-h-[44px] w-full border border-ink-300 bg-paper px-3 text-body text-ink-900 placeholder:text-ink-500 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
 		/>
 		<datalist id="posta-excepto-sugeridos">
 			{#each amigos as a (a.username)}<option value={a.username}></option>{/each}

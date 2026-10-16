@@ -357,7 +357,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 					id="chat-field-{post.id}"
 					bind:this={field}
 					enterkeyhint="send"
-					class="max-h-[120px] min-h-[64px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 pr-8 text-body text-ink-900"
+					class="round-md max-h-[120px] min-h-[64px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 pr-8 text-body text-ink-900"
 					bind:value={texto}
 					oninput={() => adjustField()}
 					rows="2"
@@ -380,7 +380,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 			{#if adjuntos.length > 0}
 				<ul class="mt-1 flex flex-wrap gap-1" aria-label="Archivos adjuntos">
 					{#each adjuntos as adj, i}
-						<li class="inline-flex items-center gap-1 border border-ink-200 bg-paper px-2 py-1 text-caption text-ink-700">
+						<li class="round-md inline-flex items-center gap-1 border border-ink-200 bg-paper px-2 py-1 text-caption text-ink-700">
 							<span class="max-w-40 truncate">{adj.nombre}</span>
 							<button type="button" class="font-semibold" aria-label="Quitar {adj.nombre}" onclick={() => (adjuntos = adjuntos.filter((_, j) => j !== i))}>×</button>
 						</li>
@@ -407,7 +407,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				/>
 				<button
 					type="button"
-					class="inline-flex min-h-[44px] min-w-[44px] items-center gap-1 bg-brand px-2 text-button-sm text-on-brand disabled:opacity-60"
+					class="round-md inline-flex min-h-[44px] min-w-[44px] items-center gap-1 bg-brand px-2 text-button-sm text-on-brand disabled:opacity-60"
 					disabled={enviando || subiendo}
 					onclick={() => void enviar()}
 				>

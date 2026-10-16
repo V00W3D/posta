@@ -37,7 +37,7 @@ MAIN OPERATION: Muestra el posta ya no clavado con foco al titular
 	<div class="mt-8 flex flex-wrap justify-center gap-3">
 		<a
 			href="/feed"
-			class="inline-flex items-center justify-center bg-brand px-4 py-2 font-bold text-white shadow-sm"
+			class="round-md inline-flex items-center justify-center bg-brand px-4 py-2 font-bold text-white shadow-sm"
 			>Ir al feed</a
 		>
 	</div>

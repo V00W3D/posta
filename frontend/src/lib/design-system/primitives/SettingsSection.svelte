@@ -22,7 +22,7 @@ MAIN OPERATION: Renderiza section bordeada con h2 display; `danger` tiñe el tí
 	let { titulo, danger = false, children }: Props = $props();
 </script>
 
-<section class="border {danger ? 'border-danger' : 'border-ink-300'} bg-paper-raised p-4" aria-label={titulo}>
+<section class="round-lg border {danger ? 'border-danger' : 'border-ink-300'} bg-paper-raised p-4" aria-label={titulo}>
 	<h2 class="font-display text-lg font-bold {danger ? 'text-danger' : 'text-ink-900'}">{titulo}</h2>
 	{@render children()}
 </section>

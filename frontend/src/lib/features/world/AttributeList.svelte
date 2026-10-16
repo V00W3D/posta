@@ -21,7 +21,7 @@
 </script>
 
 {#if attributes.length > 0}
-	<dl class=" border border-ink-300 bg-paper-raised p-4" aria-label={label}>
+	<dl class="round-lg  border border-ink-300 bg-paper-raised p-4" aria-label={label}>
 		{#each attributes as a (a.clave)}
 			<div class="flex gap-2 border-b border-ink-200 py-2 last:border-0">
 				<dt class="w-32 shrink-0 font-bold break-words text-body text-ink-900">{a.clave}</dt>

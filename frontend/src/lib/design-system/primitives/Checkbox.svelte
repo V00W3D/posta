@@ -36,7 +36,7 @@ let { checked = $bindable(false), label, error, required = false, inline = false
 			{required}
 			aria-invalid={error ? 'true' : undefined}
 			aria-label={label}
-			class="field-checkbox {error ? 'field-checkbox-error' : ''}"
+			class="field-checkbox round-sm {error ? 'field-checkbox-error' : ''}"
 			{...rest}
 		/>
 		<span>{label}</span>
@@ -51,7 +51,7 @@ let { checked = $bindable(false), label, error, required = false, inline = false
 			bind:checked
 			{required}
 			aria-invalid={error ? 'true' : undefined}
-			class="field-checkbox {error ? 'field-checkbox-error' : ''}"
+			class="field-checkbox round-sm {error ? 'field-checkbox-error' : ''}"
 			{...rest}
 		/>
 	{/snippet}
@@ -61,13 +61,34 @@ let { checked = $bindable(false), label, error, required = false, inline = false
 <style>
 	/* Casilla con superficie propia: fondo field, borde completo visible. */
 	.field-checkbox {
+		appearance: none;
 		width: 1.25rem;
 		height: 1.25rem;
 		flex-shrink: 0;
-		accent-color: var(--color-brand);
 		background-color: var(--color-field);
-		border: 1px solid var(--color-field-border);
+		border: 1.5px solid var(--color-field-border);
 		cursor: pointer;
+		transition:
+			background-color var(--duration-fast) var(--ease-out),
+			border-color var(--duration-fast) var(--ease-out);
+	}
+	.field-checkbox:hover {
+		border-color: var(--color-field-border-hover);
+	}
+	.field-checkbox:checked {
+		background-color: var(--color-brand);
+		border-color: var(--color-brand);
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2317103f' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 10.5l3.2 3.2L15 6.8'/%3E%3C/svg%3E");
+		background-position: center;
+		background-repeat: no-repeat;
+		background-size: 100%;
+	}
+	:global(:root[data-tema='claro']) .field-checkbox:checked {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23f7f4ff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 10.5l3.2 3.2L15 6.8'/%3E%3C/svg%3E");
+	}
+	.field-checkbox:focus-visible {
+		outline: 2px solid var(--color-brand);
+		outline-offset: 2px;
 	}
 	.field-checkbox-error {
 		outline: 2px solid var(--color-danger);

@@ -227,7 +227,7 @@
 
 	{#if nuevos > 0}
 		<div class="mt-3 flex justify-center">
-			<button type="button" onclick={verNuevos} class=" bg-brand px-4 py-2 text-body text-on-brand" aria-live="polite">
+			<button type="button" onclick={verNuevos} class="round-md bg-brand px-4 py-2 text-body text-on-brand" aria-live="polite">
 				<Icon name="ArrowUp" /> {nuevos} aviso{nuevos === 1 ? '' : 's'} nuevo{nuevos === 1 ? '' : 's'}
 			</button>
 		</div>
@@ -248,7 +248,7 @@
 			<ul class="space-y-2">
 				{#each g.items as n (n.id)}
 					<li
-						class="flex min-h-[72px] items-center gap-3 border border-ink-200 bg-paper-raised p-2"
+						class="round-md flex min-h-[72px] items-center gap-3 border border-ink-200 bg-paper-raised p-2"
 						class:bg-brand-soft={!n.leida}
 					>
 						<!-- CI: avatar + icono de tipo -->
@@ -266,9 +266,9 @@
 						{#if !n.leida}<span class="h-2 w-2 shrink-0 bg-brand" role="img" aria-label="Sin leer"></span>{/if}
 						<!-- CD: actiones -->
 						{#if action(n) === 'solicitud'}
-							<button type="button" class="min-h-[44px] shrink-0 bg-brand px-3 text-caption font-bold text-on-brand" onclick={() => abrir(n)}>Responder</button>
+							<button type="button" class="round-md min-h-[44px] shrink-0 bg-brand px-3 text-caption font-bold text-on-brand" onclick={() => abrir(n)}>Responder</button>
 						{:else if action(n) === 'seguir'}
-							<button type="button" class="min-h-[44px] shrink-0 border border-ink-300 px-2 text-caption" onclick={() => abrir(n)}>Seguir también</button>
+							<button type="button" class="round-md min-h-[44px] shrink-0 border border-ink-300 px-2 text-caption" onclick={() => abrir(n)}>Seguir también</button>
 						{/if}
 						<Menu
 							buttonLabel="Más acciones del aviso"
@@ -284,7 +284,7 @@
 		<!-- BC -->
 		{#if hayMas}
 			<div class="mt-6 text-center">
-				<button type="button" onclick={cargarMas} disabled={loadingMore} class="min-h-[44px] border border-ink-300 px-4 text-body">
+				<button type="button" onclick={cargarMas} disabled={loadingMore} class="round-md min-h-[44px] border border-ink-300 px-4 text-body">
 					{loadingMore ? 'Cargando…' : 'Cargar más'}
 				</button>
 			</div>

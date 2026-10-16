@@ -67,7 +67,7 @@ MAIN OPERATION: Renderiza foto o iniciales sobre tinta derivada del username
 	{:else}
 		<span
 			aria-hidden="true"
-			class="font-bold text-white"
+			class="font-bold text-on-tint"
 			style="font-size: {Math.round(tamano * 0.38)}px; line-height: 1;"
 		>
 			{iniciales}

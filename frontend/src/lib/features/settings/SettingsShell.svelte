@@ -79,7 +79,7 @@
 <div class="mx-auto w-full max-w-6xl px-3 py-4">
 	<!-- AI · AC · AD -->
 	<div data-cabecera-contenido class="flex flex-wrap items-center gap-3">
-		<h1 class="font-display text-xl font-bold text-ink-900">AJUSTES</h1>
+		<h1 class="font-display text-xl font-bold text-ink-900">Ajustes</h1>
 		<div class="mx-auto w-full max-w-sm sm:w-auto sm:flex-1">
 			<label class="sr-only" for="buscar-ajuste">Buscar un ajuste</label>
 			<input
@@ -87,7 +87,7 @@
 				type="search"
 				placeholder="Buscar un ajuste…"
 				bind:value={q}
-				class="w-full border border-ink-300 bg-paper-raised px-3 py-2 text-body"
+				class="round-md w-full border border-ink-300 bg-paper-raised px-3 py-2 text-body"
 			/>
 		</div>
 
@@ -110,7 +110,7 @@
 						aria-selected={seccion === s.id}
 						aria-controls="panel-ajuste"
 						href={urlSeccion(s.id)}
-						class="flex min-h-[56px] items-center justify-between border-l-[3px] px-3 py-2 text-body font-bold {seccion === s.id
+						class="round-md flex min-h-[56px] items-center justify-between border-l-[3px] px-3 py-2 text-body font-bold {seccion === s.id
 							? 'border-brand bg-brand-soft text-ink-900'
 							: 'border-transparent text-ink-700'} {s.peligro ? 'mt-4 text-danger' : ''}"
 					>
@@ -170,10 +170,10 @@
 		</div>
 
 		<!-- CD: ayuda 280px, oculta bajo 1280 -->
-		<aside class="hidden w-[280px] shrink-0 border border-ink-300 bg-paper-raised p-4 min-[1280px]:block" aria-label="Ayuda">
+		<aside class="round-lg hidden w-[280px] shrink-0 border border-ink-300 bg-paper-raised p-4 min-[1280px]:block" aria-label="Ayuda">
 			<h2 class="flex items-center gap-2 font-display text-base font-bold text-ink-900"><Icon name="Info" /> {ayuda.titulo}</h2>
 			<p class="mt-1 text-body text-ink-600">{ayuda.texto}</p>
-			<a class="mt-3 inline-flex min-h-[44px] items-center justify-center gap-2 bg-brand px-4 font-bold text-white shadow-sm hover:bg-brand-hover" href={helpHref}>{ayuda.enlaceTexto}</a>
+			<a class="round-md mt-3 inline-flex min-h-[44px] items-center justify-center gap-2 bg-brand px-4 font-bold text-white shadow-sm hover:bg-brand-hover" href={helpHref}>{ayuda.enlaceTexto}</a>
 		</aside>
 	</div>
 

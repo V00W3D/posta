@@ -40,10 +40,10 @@
 	// Propósito: alturas 32/40/48, radio md, padding lateral 16; cargando con
 	// ancho fijo y aria-busy; active con translateY(1px). Si falla, es un botón.
 	const base =
-		'relative inline-flex items-center justify-center gap-2 font-medium transition-all duration-(--duration-fast) disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-ink disabled:shadow-none disabled:border-transparent active:translate-y-[1px] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&_svg]:size-4 [&_svg]:shrink-0 before:absolute before:-inset-2 before:content-[""] before:min-h-[44px] before:min-w-[44px]';
+		'relative inline-flex items-center justify-center gap-2 round-md font-medium transition-all duration-(--duration-fast) disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-ink disabled:shadow-none disabled:border-transparent active:translate-y-[1px] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&_svg]:size-4 [&_svg]:shrink-0 before:absolute before:-inset-2 before:content-[""] before:min-h-[44px] before:min-w-[44px]';
 
 	const variants: Record<ButtonVariant, string> = {
-		principal: 'bg-senal text-on-senal hover:bg-brand-hover active:bg-brand-active font-bold shadow-sm',
+		principal: 'bg-senal text-on-senal hover:bg-brand-hover active:bg-brand-active font-bold shadow-md',
 		brand: 'bg-brand text-white hover:bg-brand-hover active:bg-brand-active font-bold shadow-sm',
 		// Secundario DIS-07: fondo paper-raised, borde 1px ink-400, hover ink-100.
 		secondary: 'bg-paper-raised text-ink-900 hover:bg-ink-100 active:bg-ink-100',
@@ -63,7 +63,7 @@
 
 <button
 	{type}
-	class="{base} {variants[variant]} {variant === 'secondary' ? 'border border-ink-400' : 'border border-transparent'} {sizes[size]} {extra}"
+	class="{base} {variants[variant]} {variant === 'secondary' ? 'border border-ink-300' : 'border border-transparent'} {sizes[size]} {extra}"
 	disabled={disabled || loading}
 	aria-busy={loading || undefined}
 	{...rest}

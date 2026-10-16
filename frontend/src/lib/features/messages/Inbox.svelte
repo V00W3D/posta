@@ -42,12 +42,12 @@
 </script>
 
 <div class="flex items-center justify-between border-b border-ink-200 px-3 py-2">
-	<h1 class="text-title font-bold">MENSAJES</h1>
+	<h1 class="text-title font-bold">Mensajes</h1>
 	<Button variant="ghost" size="sm" onclick={onnuevo} aria-label="Nuevo mensaje"><Icon name="Pencil" /> Nuevo</Button>
 </div>
 <div class="border-b border-ink-200 px-3 py-2">
 	<label class="sr-only" for="buscar-chats">Buscar chats</label>
-	<input id="buscar-chats" type="search" placeholder="Buscar…" bind:value={searchText} class="w-full border border-ink-200 bg-paper px-2 py-1 text-body" />
+	<input id="buscar-chats" type="search" placeholder="Buscar…" bind:value={searchText} class="round-md w-full border border-ink-200 bg-paper px-2 py-1 text-body" />
 	<Tabs
 		tabs={[
 			{ id: 'chats', etiqueta: 'Chats' },

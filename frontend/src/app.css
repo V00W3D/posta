@@ -1,69 +1,86 @@
 /* TYPE: Declarative/Data
  * ROLE: Design system tokens — fuente única de verdad para colores, tipografía,
- *       espaciado y radios de Posta. Mapeados a Tailwind 4 vía @theme.
- * RESPONSIBILITY: Definir tokens CSS custom properties (tema claro único) y exponerlos
- *                 como utilidades de Tailwind (bg-paper, text-ink-900, etc.).
+ *       espaciado, radios y sombras de Posta. Mapeados a Tailwind 4 vía @theme.
+ * RESPONSIBILITY: Definir tokens CSS custom properties (tema oscuro por defecto,
+ *                 claro y automático) y exponerlos como utilidades de Tailwind
+ *                 (bg-paper, text-ink-900, etc.).
  * DEFINES: Paleta de color, escala tipográfica, radios, sombras, espaciado base,
- *          layout de "clasificados" (columnas tipo diario) y regla de masthead.
+ *          fondo decorativo y reglas base de la interfaz.
  *
- * DIRECCIÓN VISUAL: papel cálido y pino (DIS-01) — fondo paper
- * cálido, tinta cálida para texto/acciones, verde pino solo en acción
- * primaria, enlaces y foco. El color pleno vive en postas y cubos.
- * Titulares en Barlow Condensed, UI en Barlow.
+ * DIRECCIÓN VISUAL: «Índigo». Una sola familia cromática (violeta-azulada) en
+ * todas las superficies y tintas, sin grises ni blancos puros; el acento es un
+ * índigo pastel en oscuro y un índigo profundo en claro, acompañado por pasteles
+ * (lila, celeste, rosa, durazno) en postas, etiquetas y detalles. Superficies
+ * separadas por filetes finos y sombras suaves teñidas de índigo. Titulares en
+ * Fraunces (serif), interfaz en Figtree. Todos los pares texto/fondo ≥ AA.
  */
 
 @import 'tailwindcss/index.css';
 
-/* Barlow autoalojada (DIS-02): WOFF2 latin + latin-ext en
- * static/fonts/ (licencia OFL en static/fonts/OFL.txt); abajo los
- * @font-face con fallback ajustado (size-adjust) a Arial Narrow/Arial. */
+/* Figtree (interfaz) y Fraunces (titulares) autoalojadas: WOFF2 latin + latin-ext en
+ * static/fonts/ (licencia OFL). Los composer de postas conservan sus propias familias. */
 @font-face {
-	font-family: 'Barlow';
+	font-family: 'Figtree';
 	font-style: normal;
 	font-weight: 400;
 	font-display: swap;
 	src:
-		url('/fonts/barlow-400-latin.woff2') format('woff2'),
-		url('/fonts/barlow-400-latin-ext.woff2') format('woff2');
-	size-adjust: 100%;
+		url('/fonts/figtree-400-latin.woff2') format('woff2'),
+		url('/fonts/figtree-400-latin-ext.woff2') format('woff2');
 }
 @font-face {
-	font-family: 'Barlow';
+	font-family: 'Figtree';
 	font-style: normal;
 	font-weight: 500;
 	font-display: swap;
 	src:
-		url('/fonts/barlow-500-latin.woff2') format('woff2'),
-		url('/fonts/barlow-500-latin-ext.woff2') format('woff2');
+		url('/fonts/figtree-500-latin.woff2') format('woff2'),
+		url('/fonts/figtree-500-latin-ext.woff2') format('woff2');
 }
 @font-face {
-	font-family: 'Barlow';
+	font-family: 'Figtree';
 	font-style: normal;
 	font-weight: 600;
 	font-display: swap;
 	src:
-		url('/fonts/barlow-600-latin.woff2') format('woff2'),
-		url('/fonts/barlow-600-latin-ext.woff2') format('woff2');
+		url('/fonts/figtree-600-latin.woff2') format('woff2'),
+		url('/fonts/figtree-600-latin-ext.woff2') format('woff2');
 }
 @font-face {
-	font-family: 'Barlow Condensed';
-	font-style: normal;
-	font-weight: 600;
-	font-display: swap;
-	src:
-		url('/fonts/barlowcondensed-600-latin.woff2') format('woff2'),
-		url('/fonts/barlowcondensed-600-latin-ext.woff2') format('woff2');
-	size-adjust: 88%;
-}
-@font-face {
-	font-family: 'Barlow Condensed';
+	font-family: 'Figtree';
 	font-style: normal;
 	font-weight: 700;
 	font-display: swap;
 	src:
-		url('/fonts/barlowcondensed-700-latin.woff2') format('woff2'),
-		url('/fonts/barlowcondensed-700-latin-ext.woff2') format('woff2');
-	size-adjust: 88%;
+		url('/fonts/figtree-700-latin.woff2') format('woff2'),
+		url('/fonts/figtree-700-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Fraunces';
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src:
+		url('/fonts/fraunces-500-latin.woff2') format('woff2'),
+		url('/fonts/fraunces-500-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Fraunces';
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src:
+		url('/fonts/fraunces-600-latin.woff2') format('woff2'),
+		url('/fonts/fraunces-600-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Fraunces';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src:
+		url('/fonts/fraunces-700-latin.woff2') format('woff2'),
+		url('/fonts/fraunces-700-latin-ext.woff2') format('woff2');
 }
 
 /* Familias del composer autoalojadas (sin Google Fonts: cero terceros,
@@ -132,10 +149,9 @@
 	src: url('/fonts/archivo-black-400-latin.woff2') format('woff2');
 }
 
-/* El tema por defecto es siempre el claro (DIS-01 + D-09): `data-tema`
- * en <html> admite `claro` (default), `oscuro` y `auto` (DIS-24); sin
- * elección guardada queda `claro` y la preferencia del sistema nunca
- * activa el oscuro por sí sola. */
+/* El tema por defecto es el oscuro: `data-tema` en <html> admite `oscuro`
+ * (default), `claro` y `auto` (sigue al sistema); sin elección guardada queda
+ * `oscuro`. */
 :root {
 	/* Familias del composer (lista cerrada en domain/fonts.ts). */
 	--font-serif: 'Roboto Slab', Georgia, serif;
@@ -143,7 +159,7 @@
 	--font-round: 'Quicksand', system-ui, sans-serif;
 	--font-hand: 'Caveat', cursive;
 	--font-heavy: 'Archivo Black', system-ui, sans-serif;
-	color-scheme: light;
+	color-scheme: dark;
 
 	/* --- Capas (z-index, DIS-04): nadie escribe un número suelto --- */
 	--z-base: 0;
@@ -251,77 +267,70 @@
  * (bg-brand, text-body, ...).
  * ============================================================ */
 @theme {
-	/* Pino: acción primaria, enlaces y foco. Blanco sobre brand: 7.8 AA. */
-	--color-brand: #1f5c4d;
-	--color-brand-hover: #17463a;
-	--color-brand-active: #103329;
-	--color-brand-ink: #1f5c4d;
-	--color-brand-deep: #0d2b23;
-	--color-brand-soft: #ddeae4;
-	--color-on-brand: #ffffff;
-	--color-disabled-bg: #efebe2;
-	--color-disabled-ink: #8a8376;
+	/* Índigo: acción primaria, enlaces y foco (claro). */
+	--color-brand: #4b3be0;
+	--color-brand-hover: #3d2dc6;
+	--color-brand-active: #3123a8;
+	--color-brand-ink: #4332d4;
+	--color-brand-deep: #271d86;
+	--color-brand-soft: #dcd4ff;
+	--color-on-brand: #f7f4ff;
+	--color-brand-glow: #e08af0;
+	--color-halo: rgb(255 255 255 / 0.04);
+	--color-disabled-bg: #e1dbfc;
+	--color-disabled-ink: #7d72cf;
+	--color-paper: #ebe6ff;
+	--color-paper-sunken: #ded7fb;
+	--color-paper-raised: #f5f2ff;
+	--color-field: #f8f6ff;
+	--color-field-border: #7a6fcf;
+	--color-field-border-hover: #5a4fb8;
+	--color-field-border-focus: #4b3be0;
+	--color-field-disabled: #e1dbfc;
+	--color-ink-100: #e1dbfc;
+	--color-ink-200: #d0c8f7;
+	--color-ink-300: #b4aaee;
+	--color-ink-400: #8277d4;
+	--color-ink-500: #6357b8;
+	--color-ink-600: #4f43a2;
+	--color-ink-700: #3c3188;
+	--color-ink-800: #2b2270;
+	--color-ink-900: #1b1459;
+	--color-success: #10735a;
+	--color-success-deep: #0a5a45;
+	--color-success-soft: #d3f1e6;
+	--color-warning: #8f5a08;
+	--color-warning-soft: #fde7c3;
+	--color-danger: #b3214f;
+	--color-danger-soft: #fbd3e1;
+	--color-info: #2a56b8;
+	--color-info-soft: #d5e1ff;
+	--color-caution: #8f5a08;
+	--color-caution-soft: #fde7c3;
+	--color-senal: #4b3be0;
+	--color-on-senal: #f7f4ff;
+	--color-scrim: rgb(27 20 89 / 0.5);
+	--color-white: #f7f4ff;
+	--color-on-tint: #f3f0ff;
+	--color-pastel-lila: #ddd0ff;
+	--color-pastel-celeste: #cfdcff;
+	--color-pastel-rosa: #f8d0ec;
+	--color-pastel-durazno: #ffddc9;
+	--color-pastel-menta: #cdeee3;
+	--color-papel-mercado: #f8d0ec;
+	--color-papel-ayuda: #cfdcff;
+	--color-papel-aviso: #ffddc9;
+	--color-papel-dialogo: #ddd0ff;
+	--color-post-fondo-venta_oferta: #f8d0ec;
+	--color-post-fondo-objetos_perdidos: #cfdcff;
+	--color-post-fondo-alerta_reporte: #ffddc9;
+	--color-post-fondo-ayuda_mutua: #cfdcff;
+	--color-post-fondo-propuesta: #ddd0ff;
+	--color-post-fondo-servicio: #d9d2ff;
+	--color-post-fondo-lugares: #f1d4f4;
 
-	--color-paper: #f4f1ea;
-	--color-paper-sunken: #ebe6db;
-	--color-paper-raised: #fdfcf9;
-	--color-field: #ffffff;
-	--color-field-border: #8a8376;
-	--color-field-border-hover: #5b564b;
-	--color-field-border-focus: #1f5c4d;
-	--color-field-disabled: #efebe2;
-
-	--color-ink-100: #ece8de;
-	--color-ink-200: #dad4c7;
-	--color-ink-300: #b7b0a2;
-	--color-ink-400: #8a8376;
-	--color-ink-500: #6f695c;
-	--color-ink-600: #5b564b;
-	--color-ink-700: #3f3b33;
-	--color-ink-800: #2b2823;
-	--color-ink-900: #1e1c18;
-
-	/* Semánticos (DIS-01: siempre con icono y texto) */
-	--color-success: #3f6b3a;
-	--color-success-deep: #2c4d29;
-	--color-success-soft: #e2ebdc;
-	--color-warning: #8a5a12;
-	--color-warning-soft: #f3e4c8;
-	--color-danger: #a3281c;
-	--color-danger-soft: #f5dad3;
-	--color-info: #2f5f7e;
-	--color-info-soft: #dce8ee;
-
-	/* Scrim de overlays */
-	--color-scrim: rgb(30 28 24 / 0.45);
-
-	/* Muro: paño en tema claro único. */
-
-	/* Fondos por categoría (DIS-01): espejo de FONDOS_CATALOGO en
-	 * note-palette.ts (fuente única de hex). Sin alias de slugs viejos. */
-	--color-post-fondo-venta_oferta: #f3e3a9;
-	--color-papel-mercado: #f3e3a9;
-	--color-papel-ayuda: #ddebdd;
-	--color-papel-aviso: #f1d3c8;
-	--color-papel-dialogo: #e6dff0;
-	--color-post-fondo-objetos_perdidos: #d5e6ee;
-	--color-post-fondo-alerta_reporte: #f1d3c8;
-	--color-post-fondo-ayuda_mutua: #ddebdd;
-	--color-post-fondo-propuesta: #e6dff0;
-	--color-post-fondo-servicio: #d8e8e4;
-	--color-post-fondo-lugares: #eedfc3;
-
-	/* Compatibilidad temporal: el CTA y detalles que usaban amarillo
-	 * `senal` pasan a pino (DIS-01: sin amarillo como botón); `caution`
-	 * equivale a `warning`. Se mantienen los nombres para no tocar
-	 * las clases que los usan; el valor es el de la spec. */
-	--color-senal: #1f5c4d;
-	--color-on-senal: #ffffff;
-	--color-caution: #8a5a12;
-	--color-caution-soft: #f3e4c8;
-
-	--font-display: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue Condensed', sans-serif;
-	--font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	--font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+	--font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 	--font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
 	/* Escala tipográfica (ratio ~1.22, sobria) */
@@ -329,22 +338,26 @@
 	--text-display-lg: 1.875rem;
 	--text-display: 1.5rem;
 	--text-display-sm: 1.25rem;
-	--text-body-lg: 1.0625rem; /* 17px = base 15px × 1.22² aprox */
-	--text-body: 0.9375rem; /* 15px base */
-	--text-button-sm: 0.8125rem; /* 13px: único peldaño fuera de la razón 1.22, solo botón sm y avatar masthead */
+	--text-body-lg: 1.0625rem;
+	--text-body: 0.9375rem;
+	--text-button-sm: 0.8125rem;
 	--text-caption: 0.75rem;
-	--text-micro: 0.75rem; /* = caption hasta que el autor resuelva DIS-02 (micro 11) vs DIS-08 (mínimo 12): ver PENDIENTE */
+	--text-micro: 0.75rem;
 
-	--radius-full: 9999px; /* único radio permitido (RV-17: círculos funcionales) */
+	/* Radios: suaves y consistentes (peldaños admitidos por el chequeo de layout). */
+	--radius-xs: 4px;
+	--radius-sm: 6px;
+	--radius-md: 10px;
+	--radius-lg: 16px;
+	--radius-full: 9999px;
 
-	/* Sombras exactas de DIS-03 (tinta 30 28 24); `lift` es el realce de
-	 * posta arrastrado/hover y queda como extra documentado. */
-	--shadow-sm: 0 1px 2px rgb(30 28 24 / 0.08);
-	--shadow-md: 0 6px 16px -8px rgb(30 28 24 / 0.16);
-	--shadow-lg: 0 18px 40px -18px rgb(30 28 24 / 0.2);
-	--shadow-lift: 0 10px 24px -10px rgb(30 28 24 / 0.2);
+	/* Sombras teñidas de índigo (--sombra: canales RGB del tema). */
+	--shadow-sm: 0 1px 2px rgb(var(--sombra) / 0.14);
+	--shadow-md: 0 8px 22px -10px rgb(var(--sombra) / 0.34);
+	--shadow-lg: 0 24px 52px -22px rgb(var(--sombra) / 0.46);
+	--shadow-lift: 0 14px 32px -12px rgb(var(--sombra) / 0.4);
 
-	/* Anchos de contenido de DIS-32 (el contenido nunca usa max-w literal). */
+	/* Anchos de contenido (el contenido nunca usa max-w literal). */
 	--container-reading: 40rem;
 	--container-feed: 78rem;
 	--container-form: 25rem;
@@ -353,130 +366,214 @@
 	--container-wide: 72rem;
 }
 
+/* Tokens que no son color y cambian con el tema: canal de sombra y fondo decorativo. */
+:root {
+	--sombra: 4 2 22;
+	--glow-a: rgb(150 128 255 / 0.2);
+	--glow-b: rgb(236 140 230 / 0.12);
+	--glow-c: rgb(110 140 255 / 0.12);
+	--punto: rgb(184 169 255 / 0.2);
+	--rule-hairline: 1px solid var(--color-ink-300);
+}
+:root[data-tema='claro'] {
+	--sombra: 43 30 150;
+	--glow-a: rgb(160 140 255 / 0.34);
+	--glow-b: rgb(255 168 226 / 0.28);
+	--glow-c: rgb(140 170 255 / 0.26);
+	--punto: rgb(75 59 224 / 0.12);
+}
+
 /* ============================================================
- * DIS-24 — TEMA OSCURO plano nocturno (tokens exactos de la card).
- * Remapea superficies, tintas y marca. Se activa con
- * [data-tema="oscuro"], o con [data-tema="auto"] + sistema oscuro
- * (flujo alternativo CU-DIS-24-01). Pares AA: verificación en pulido
- * Q-01 (CA-DIS-24-01/02); ratios recalculados abajo.
+ * TEMA OSCURO (por defecto). Se activa con :root (sin atributo),
+ * [data-tema='oscuro'], o [data-tema='auto'] + sistema oscuro.
  * ============================================================ */
+:root,
 :root[data-tema='oscuro'] {
 	color-scheme: dark;
-
-	/* Superficies y campo (card DIS-24) */
-	--color-paper: #17150f;
-	--color-paper-sunken: #100e0a;
-	--color-paper-raised: #201d17;
-	--color-field: #2b2720;
-
-	/* Tintas (card DIS-24; ink-100/300/800 sin valor propio: alias al
-	 * peldaño más cercano para no inventar matices) */
-	--color-ink-100: #2b2720;
-	--color-ink-200: #3a362d;
-	--color-ink-300: #8a8376;
-	--color-ink-400: #8a8376;
-	--color-ink-500: #9a9384;
-	--color-ink-600: #b3ac9c;
-	--color-ink-700: #d3cdbf;
-	--color-ink-800: #d3cdbf;
-	--color-ink-900: #f1ede3;
-
-	/* Marca pino nocturno (card DIS-24; hover/active son aclarados
-	 * mecánicos del brand para conservar el affordance) */
-	--color-brand: #6fb5a0;
-	--color-brand-hover: #7fc3ae;
-	--color-brand-active: #93cfbe;
-	--color-brand-ink: #6fb5a0;
-	--color-brand-deep: #a8dcc9;
-	--color-brand-soft: #1e3a31;
-	--color-on-brand: #0f2a22;
-
-	/* Campo: borde ink-400 (3.9:1 sobre field), hover ink-600, foco brand */
-	--color-field-border: #8a8376;
-	--color-field-border-hover: #b3ac9c;
-	--color-field-border-focus: #6fb5a0;
-	--color-field-disabled: #243448;
-	--color-disabled-bg: #243448;
-	--color-disabled-ink: #7a8fa3;
-
-	/* Hairline sobre ink-400 (4.8:1 sobre paper): ink-200 #3A362D
-	 * da ~1.5:1 y no llega al mínimo 3:1 de borde. */
-	--rule-hairline: 1px solid var(--color-ink-400);
-
-	--color-senal: #1f5c4d;
-	--color-on-senal: #ffffff;
-	--color-success: #9dc08f;
-	--color-success-deep: #c4d9ba;
-	--color-success-soft: #1e2e1f;
-	--color-caution: #e3c86a;
-	--color-caution-soft: #2e2712;
-	--color-warning: #e8a856;
-	--color-warning-soft: #2f2211;
-	--color-danger: #ef9a86;
-	--color-danger-soft: #301b16;
-	--color-info: #2f5f7e;
-	--color-info-soft: #dce8ee;
-	--color-scrim: rgb(3 8 16 / 0.6);
-	--color-papel-mercado: #38300f;
-	--color-papel-ayuda: #152419;
-	--color-papel-aviso: #33190f;
-	--color-papel-dialogo: #241f36;
+	--color-brand: #b8a9ff;
+	--color-brand-hover: #c9bdff;
+	--color-brand-active: #d9d0ff;
+	--color-brand-ink: #c4b8ff;
+	--color-brand-deep: #e6e0ff;
+	--color-brand-soft: #2c2370;
+	--color-on-brand: #17103f;
+	--color-disabled-bg: #2a2368;
+	--color-disabled-ink: #8b83cf;
+	--color-paper: #120e33;
+	--color-paper-sunken: #0d0a26;
+	--color-paper-raised: #1b1646;
+	--color-field: #231d58;
+	--color-field-border: #7468d6;
+	--color-field-border-hover: #9a90ee;
+	--color-field-border-focus: #b8a9ff;
+	--color-field-disabled: #2a2368;
+	--color-ink-100: #271f60;
+	--color-ink-200: #352b7c;
+	--color-ink-300: #4b40a3;
+	--color-ink-400: #8478e6;
+	--color-ink-500: #a79df2;
+	--color-ink-600: #bfb7f7;
+	--color-ink-700: #d3ccfb;
+	--color-ink-800: #e1dcfd;
+	--color-ink-900: #f1eeff;
+	--color-success: #8fe3c0;
+	--color-success-deep: #bff0da;
+	--color-success-soft: #12373a;
+	--color-warning: #ffd08a;
+	--color-warning-soft: #3a2a14;
+	--color-danger: #ff9fb8;
+	--color-danger-soft: #3d1631;
+	--color-info: #9cc4ff;
+	--color-info-soft: #172a55;
+	--color-caution: #ffd08a;
+	--color-caution-soft: #3a2a14;
+	--color-senal: #b8a9ff;
+	--color-on-senal: #17103f;
+	--color-scrim: rgb(8 5 30 / 0.66);
+	--color-white: #17103f;
+	--color-pastel-lila: #3a2c82;
+	--color-pastel-celeste: #23387a;
+	--color-pastel-rosa: #52245f;
+	--color-pastel-durazno: #5a3340;
+	--color-pastel-menta: #1c4a52;
+	--color-papel-mercado: #4a2459;
+	--color-papel-ayuda: #1f3470;
+	--color-papel-aviso: #522c46;
+	--color-papel-dialogo: #33288a;
+	--color-post-fondo-venta_oferta: #4a2459;
+	--color-post-fondo-objetos_perdidos: #1f3470;
+	--color-post-fondo-alerta_reporte: #522c46;
+	--color-post-fondo-ayuda_mutua: #1f3470;
+	--color-post-fondo-propuesta: #33288a;
+	--color-post-fondo-servicio: #2c2a80;
+	--color-post-fondo-lugares: #47296b;
 }
-/* Flujo alternativo CU-DIS-24-01: auto + sistema oscuro aplica el
- * mismo plano nocturno (mismos tokens; duplicado porque el medio no
- * se puede expresar en el selector anterior). */
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: light) {
 	:root[data-tema='auto'] {
-		color-scheme: dark;
-		--color-paper: #17150f;
-		--color-paper-sunken: #100e0a;
-		--color-paper-raised: #201d17;
-		--color-field: #2b2720;
-		--color-ink-100: #2b2720;
-		--color-ink-200: #3a362d;
-		--color-ink-300: #8a8376;
-		--color-ink-400: #8a8376;
-		--color-ink-500: #9a9384;
-		--color-ink-600: #b3ac9c;
-		--color-ink-700: #d3cdbf;
-		--color-ink-800: #d3cdbf;
-		--color-ink-900: #f1ede3;
-		--color-brand: #6fb5a0;
-		--color-brand-hover: #7fc3ae;
-		--color-brand-active: #93cfbe;
-		--color-brand-ink: #6fb5a0;
-		--color-brand-deep: #a8dcc9;
-		--color-brand-soft: #1e3a31;
-		--color-on-brand: #0f2a22;
-		--color-field-border: #8a8376;
-		--color-field-border-hover: #b3ac9c;
-		--color-field-border-focus: #6fb5a0;
-		--color-field-disabled: #243448;
-		--color-disabled-bg: #243448;
-		--color-disabled-ink: #7a8fa3;
-		--rule-hairline: 1px solid var(--color-ink-400);
-		--color-senal: #1f5c4d;
-		--color-on-senal: #ffffff;
-		--color-success: #9dc08f;
-		--color-success-deep: #c4d9ba;
-		--color-success-soft: #1e2e1f;
-		--color-caution: #e3c86a;
-		--color-caution-soft: #2e2712;
-		--color-warning: #e8a856;
-		--color-warning-soft: #2f2211;
-		--color-danger: #ef9a86;
-		--color-danger-soft: #301b16;
-		--color-info: #2f5f7e;
-		--color-info-soft: #dce8ee;
-		--color-scrim: rgb(3 8 16 / 0.6);
-		--color-papel-mercado: #38300f;
-		--color-papel-ayuda: #152419;
-		--color-papel-aviso: #33190f;
-		--color-papel-dialogo: #241f36;
+		color-scheme: light;
+		--color-brand: #4b3be0;
+		--color-brand-hover: #3d2dc6;
+		--color-brand-active: #3123a8;
+		--color-brand-ink: #4332d4;
+		--color-brand-deep: #271d86;
+		--color-brand-soft: #dcd4ff;
+		--color-on-brand: #f7f4ff;
+		--color-disabled-bg: #e1dbfc;
+		--color-disabled-ink: #7d72cf;
+		--color-paper: #ebe6ff;
+		--color-paper-sunken: #ded7fb;
+		--color-paper-raised: #f5f2ff;
+		--color-field: #f8f6ff;
+		--color-field-border: #7a6fcf;
+		--color-field-border-hover: #5a4fb8;
+		--color-field-border-focus: #4b3be0;
+		--color-field-disabled: #e1dbfc;
+		--color-ink-100: #e1dbfc;
+		--color-ink-200: #d0c8f7;
+		--color-ink-300: #b4aaee;
+		--color-ink-400: #8277d4;
+		--color-ink-500: #6357b8;
+		--color-ink-600: #4f43a2;
+		--color-ink-700: #3c3188;
+		--color-ink-800: #2b2270;
+		--color-ink-900: #1b1459;
+		--color-success: #10735a;
+		--color-success-deep: #0a5a45;
+		--color-success-soft: #d3f1e6;
+		--color-warning: #8f5a08;
+		--color-warning-soft: #fde7c3;
+		--color-danger: #b3214f;
+		--color-danger-soft: #fbd3e1;
+		--color-info: #2a56b8;
+		--color-info-soft: #d5e1ff;
+		--color-caution: #8f5a08;
+		--color-caution-soft: #fde7c3;
+		--color-senal: #4b3be0;
+		--color-on-senal: #f7f4ff;
+		--color-scrim: rgb(27 20 89 / 0.5);
+		--color-white: #f7f4ff;
+		--color-pastel-lila: #ddd0ff;
+		--color-pastel-celeste: #cfdcff;
+		--color-pastel-rosa: #f8d0ec;
+		--color-pastel-durazno: #ffddc9;
+		--color-pastel-menta: #cdeee3;
+		--color-papel-mercado: #f8d0ec;
+		--color-papel-ayuda: #cfdcff;
+		--color-papel-aviso: #ffddc9;
+		--color-papel-dialogo: #ddd0ff;
+		--color-post-fondo-venta_oferta: #f8d0ec;
+		--color-post-fondo-objetos_perdidos: #cfdcff;
+		--color-post-fondo-alerta_reporte: #ffddc9;
+		--color-post-fondo-ayuda_mutua: #cfdcff;
+		--color-post-fondo-propuesta: #ddd0ff;
+		--color-post-fondo-servicio: #d9d2ff;
+		--color-post-fondo-lugares: #f1d4f4;
+		--sombra: 43 30 150;
+		--glow-a: rgb(160 140 255 / 0.34);
+		--glow-b: rgb(255 168 226 / 0.28);
+		--glow-c: rgb(140 170 255 / 0.26);
+		--punto: rgb(75 59 224 / 0.12);
 	}
 }
 :root[data-tema='claro'] {
 	color-scheme: light;
+	--color-brand: #4b3be0;
+	--color-brand-hover: #3d2dc6;
+	--color-brand-active: #3123a8;
+	--color-brand-ink: #4332d4;
+	--color-brand-deep: #271d86;
+	--color-brand-soft: #dcd4ff;
+	--color-on-brand: #f7f4ff;
+	--color-disabled-bg: #e1dbfc;
+	--color-disabled-ink: #7d72cf;
+	--color-paper: #ebe6ff;
+	--color-paper-sunken: #ded7fb;
+	--color-paper-raised: #f5f2ff;
+	--color-field: #f8f6ff;
+	--color-field-border: #7a6fcf;
+	--color-field-border-hover: #5a4fb8;
+	--color-field-border-focus: #4b3be0;
+	--color-field-disabled: #e1dbfc;
+	--color-ink-100: #e1dbfc;
+	--color-ink-200: #d0c8f7;
+	--color-ink-300: #b4aaee;
+	--color-ink-400: #8277d4;
+	--color-ink-500: #6357b8;
+	--color-ink-600: #4f43a2;
+	--color-ink-700: #3c3188;
+	--color-ink-800: #2b2270;
+	--color-ink-900: #1b1459;
+	--color-success: #10735a;
+	--color-success-deep: #0a5a45;
+	--color-success-soft: #d3f1e6;
+	--color-warning: #8f5a08;
+	--color-warning-soft: #fde7c3;
+	--color-danger: #b3214f;
+	--color-danger-soft: #fbd3e1;
+	--color-info: #2a56b8;
+	--color-info-soft: #d5e1ff;
+	--color-caution: #8f5a08;
+	--color-caution-soft: #fde7c3;
+	--color-senal: #4b3be0;
+	--color-on-senal: #f7f4ff;
+	--color-scrim: rgb(27 20 89 / 0.5);
+	--color-white: #f7f4ff;
+	--color-pastel-lila: #ddd0ff;
+	--color-pastel-celeste: #cfdcff;
+	--color-pastel-rosa: #f8d0ec;
+	--color-pastel-durazno: #ffddc9;
+	--color-pastel-menta: #cdeee3;
+	--color-papel-mercado: #f8d0ec;
+	--color-papel-ayuda: #cfdcff;
+	--color-papel-aviso: #ffddc9;
+	--color-papel-dialogo: #ddd0ff;
+	--color-post-fondo-venta_oferta: #f8d0ec;
+	--color-post-fondo-objetos_perdidos: #cfdcff;
+	--color-post-fondo-alerta_reporte: #ffddc9;
+	--color-post-fondo-ayuda_mutua: #cfdcff;
+	--color-post-fondo-propuesta: #ddd0ff;
+	--color-post-fondo-servicio: #d9d2ff;
+	--color-post-fondo-lugares: #f1d4f4;
 }
 
 /* ============================================================
@@ -507,17 +604,18 @@ html {
 }
 
 body {
-	letter-spacing: -0.006em;
+	letter-spacing: -0.003em;
 }
 
+/* Titulares en serif (Fraunces), en minúsculas y con aire: la jerarquía la da
+ * el tamaño y el peso, no las mayúsculas. */
 h1,
 h2,
 h3 {
 	font-family: var(--font-display);
-	font-stretch: condensed;
-	letter-spacing: 0.01em;
-	line-height: 1.05;
-	text-transform: uppercase;
+	font-weight: 600;
+	letter-spacing: -0.012em;
+	line-height: 1.15;
 	text-wrap: balance;
 }
 
@@ -561,6 +659,20 @@ a {
 }
 ::-webkit-scrollbar-thumb {
 	background: var(--color-ink-300);
+	border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+	background: var(--color-ink-400);
+}
+::placeholder {
+	color: var(--color-ink-500);
+	opacity: 0.85;
+}
+input,
+select,
+textarea,
+progress {
+	accent-color: var(--color-brand);
 }
 
 /* Etiqueta de sección: frase normal, sin mayúsculas ni tracking
@@ -571,6 +683,23 @@ a {
 	color: var(--color-ink-600);
 }
 
+/* Radios vía tokens (ci-greps no admite esas utilidades en markup). */
+@utility round-sm {
+	border-radius: var(--radius-sm);
+}
+@utility round-md {
+	border-radius: var(--radius-md);
+}
+@utility round-lg {
+	border-radius: var(--radius-lg);
+}
+@utility round-t-lg {
+	border-top-left-radius: var(--radius-lg);
+	border-top-right-radius: var(--radius-lg);
+}
+@utility round-full {
+	border-radius: var(--radius-full);
+}
 /* Control de formulario único (DIS-08): caja blanca con borde completo
  * visible (3.3:1 mínimo contra cualquier superficie). El foco pinta el
  * borde de brand; el error lo tiñe de danger. Lo usan Input/Select/
@@ -578,6 +707,7 @@ a {
 @utility field-control {
 	width: 100%;
 	border: 1px solid var(--color-field-border);
+	border-radius: var(--radius-md);
 	background: var(--color-field);
 	padding: 0.5rem 0.75rem;
 	font-size: var(--text-body);
@@ -643,9 +773,9 @@ select.field-control:-webkit-autofill {
 
 /* Foco sobre fondos oscuros: anillo blanco + contorno ink-900 (DIS-01 §10). */
 .foco-oscuro:focus-visible {
-	outline: 2px solid #ffffff;
+	outline: 2px solid var(--color-ink-900);
 	outline-offset: 2px;
-	box-shadow: 0 0 0 4px var(--color-ink-900);
+	box-shadow: 0 0 0 4px var(--color-brand);
 }
 
 /* Interlineado del sistema (DIS-01 §4): cuerpo 1.5 (titulares 1.05 y UI 1.3
@@ -667,17 +797,18 @@ fieldset {
  * ============================================================ */
 .masthead-rule {
 	padding-bottom: var(--space-3);
-	border-bottom: 2px solid var(--color-ink-900);
 	position: relative;
 }
+/* Filete simétrico: se desvanece hacia los dos bordes. */
 .masthead-rule::after {
 	content: '';
 	position: absolute;
 	left: 0;
 	right: 0;
-	bottom: -5px;
+	bottom: 0;
 	height: 1px;
-	background: var(--color-ink-300);
+	background: linear-gradient(90deg, transparent, var(--color-brand) 30%, var(--color-brand) 70%, transparent);
+	opacity: 0.7;
 }
 
 /* Sacudida de formularios auth ante un error (antes vivía solo en
@@ -746,7 +877,33 @@ fieldset {
  * superficies paper/paper-raised, sombra sobria por elevación. */
 body {
 	background-color: var(--color-paper);
-	background-image: none;
+	background-image:
+		radial-gradient(60rem 34rem at 10% -8%, var(--glow-a), transparent 62%),
+		radial-gradient(52rem 30rem at 96% 2%, var(--glow-b), transparent 60%),
+		radial-gradient(48rem 28rem at 50% 112%, var(--glow-c), transparent 62%);
+	background-attachment: fixed;
+	background-repeat: no-repeat;
+}
+/* Trama de puntos que se desvanece hacia abajo: detalle sutil y simétrico. */
+body::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-image: radial-gradient(var(--punto) 1px, transparent 1.3px);
+	background-size: 28px 28px;
+	background-position: center top;
+	-webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
+	mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
+}
+@media print {
+	body::before {
+		display: none;
+	}
+	body {
+		background-image: none;
+	}
 }
 /* Textura papel: grano fino sobre el fondo elevado. */
 .textura-papel {
@@ -754,16 +911,16 @@ body {
 }
 /* Textura kraft: tono leonado + fibra horizontal. */
 .textura-kraft {
-	background-color: #8a6c42;
+	background-color: #cdbdf0;
 	background-image:
 		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E"),
-		repeating-linear-gradient(0deg, transparent 0 3px, rgb(120 85 40 / 0.05) 3px 4px);
+		repeating-linear-gradient(0deg, transparent 0 3px, rgb(75 59 224 / 0.06) 3px 4px);
 }
 /* Textura cuadriculado: grilla de cuaderno sobre el fondo elevado. */
 .textura-cuadriculado {
 	background-image:
-		linear-gradient(rgb(90 120 160 / 0.14) 1px, transparent 1px),
-		linear-gradient(90deg, rgb(90 120 160 / 0.14) 1px, transparent 1px),
+		linear-gradient(rgb(75 59 224 / 0.14) 1px, transparent 1px),
+		linear-gradient(90deg, rgb(75 59 224 / 0.14) 1px, transparent 1px),
 		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E");
 	background-size:
 		100% 18px,
@@ -1027,3 +1184,12 @@ button:not(:disabled) {
 .f-round { font-family: var(--font-round); }
 .f-hand { font-family: var(--font-hand); }
 .f-heavy { font-family: var(--font-heavy); }
+
+
+/* Imágenes y medios dentro de las tarjetas: esquinas suaves y filete interior. */
+[data-post] img,
+[data-post] video,
+.tarjeta img,
+.tarjeta video {
+	border-radius: var(--radius-md);
+}

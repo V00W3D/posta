@@ -706,7 +706,7 @@
 		<div class="border border-ink-300 transition-colors focus-within:border-ink-900">
 			<div class="flex items-center border-b border-ink-200 bg-paper" role="toolbar" aria-label="Formato">
 			{#snippet fmtBtn(etiqueta: string, activo: boolean, icono: IconName, alTocar: () => void)}
-				<button type="button" aria-label={etiqueta} aria-pressed={activo} onmousedown={(e) => e.preventDefault()} onclick={alTocar} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {activo ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
+				<button type="button" aria-label={etiqueta} aria-pressed={activo} onmousedown={(e) => e.preventDefault()} onclick={alTocar} class="round-md flex h-11 w-11 items-center justify-center transition-all active:scale-90 {activo ? 'bg-ink-900 text-paper' : 'text-ink-900'}">
 					<Icon name={icono} tamano={20} decorativo />
 				</button>
 			{/snippet}
@@ -714,7 +714,7 @@
 				{@render fmtBtn('Cursiva', fmt.italic, 'Italic', () => rich('italic'))}
 				<select
 					aria-label="Fuente"
-				class="h-11 max-w-24 cursor-pointer bg-paper px-1 text-ink-900"
+				class="round-md h-11 max-w-24 cursor-pointer bg-paper px-1 text-ink-900"
 				onmousedown={(e) => e.preventDefault()}
 					onchange={(e) => applyFont((e.currentTarget as HTMLSelectElement | null)?.value ?? 'base')}
 				>
@@ -750,7 +750,7 @@
 					/>
 				</label>
 				<button type="button" aria-label={voiceRec ? 'Terminar y agregar la nota de voz' : 'Grabar nota de voz'} aria-pressed={voiceRec !== null} onmousedown={(e) => e.preventDefault()}
-			onclick={() => void toggleVoice()} disabled={subiendo > 0 && !voiceRec} class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {voiceRec ? 'text-paper bg-danger' : 'text-ink-900'}">
+			onclick={() => void toggleVoice()} disabled={subiendo > 0 && !voiceRec} class="round-md flex h-11 w-11 items-center justify-center transition-all active:scale-90 {voiceRec ? 'text-paper bg-danger' : 'text-ink-900'}">
 					<Icon name="Mic" tamano={20} decorativo />
 				</button>
 				{#if esVentaAhora()}
@@ -759,7 +759,7 @@
 						aria-label="Precio"
 						aria-expanded={showPrice}
 						onclick={() => (showPrice = !showPrice)}
-						class="flex h-11 w-11 items-center justify-center transition-all active:scale-90 {showPrice ? 'text-paper bg-ink-900' : 'text-ink-900'}"
+						class="round-md flex h-11 w-11 items-center justify-center transition-all active:scale-90 {showPrice ? 'text-paper bg-ink-900' : 'text-ink-900'}"
 					>
 						<Icon name="Banknote" tamano={20} decorativo />
 					</button>

@@ -86,7 +86,7 @@
 	{:else}
 		<ul class="mt-2 flex flex-col gap-2">
 			{#each accounts as c (c.username)}
-				<li class="flex items-center justify-between border border-ink-300 bg-paper-raised p-2">
+				<li class="round-md flex items-center justify-between border border-ink-300 bg-paper-raised p-2">
 					<a href={`/user/${c.username}`} class="flex items-center gap-2 font-bold underline">
 						<Avatar username={c.username} />
 						@{c.username}</a

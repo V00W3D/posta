@@ -78,7 +78,7 @@
 	{#if loading}
 		<p class="mt-1 text-body text-ink-600">Cargando tus avisos…</p>
 	{:else if avisos}
-		<ul class="mt-3 flex flex-col divide-y divide-ink-200 border border-ink-300 bg-paper text-body">
+		<ul class="round-lg mt-3 flex flex-col divide-y divide-ink-200 border border-ink-300 bg-paper text-body">
 			{#each TIPOS_AVISO as t (t.clave)}
 				<li class="flex items-center justify-between gap-3 px-3 py-2">
 					<p class="font-bold">{t.titulo}</p>
@@ -87,7 +87,7 @@
 				{/each}
 			</ul>
 		{#if error}<p role="alert" class="mt-2 text-body text-danger">{error}</p>{/if}
-		<div class="mt-3 flex items-center justify-between gap-3 border border-ink-300 bg-paper px-3 py-2">
+		<div class="round-lg mt-3 flex items-center justify-between gap-3 border border-ink-300 bg-paper px-3 py-2">
 			<div>
 				<p class="font-bold">Push en este navegador</p>
 				{#if push === 'blocked'}

@@ -435,7 +435,7 @@
 <div class="vista-lienzo flex flex-col">
 	<div class="grid min-h-0 flex-1 md:grid-cols-[1fr_320px]">
 		<!-- CI · bandeja -->
-		<section aria-label="Inbox" class="flex min-h-0 flex-col border-l-2 border-ink-700 bg-paper-raised md:order-2" class:hidden={mobileInChat} class:md:flex={true}>
+		<section aria-label="Inbox" class="flex min-h-0 flex-col border-l border-ink-300 bg-paper-raised md:order-2" class:hidden={mobileInChat} class:md:flex={true}>
 			<Inbox
 				items={visibles}
 				{loading}
@@ -476,7 +476,7 @@
 					<div class="relative">
 						<Button variant="ghost" size="sm" onclick={() => (menuAbierto = !menuAbierto)} aria-label="Opciones del chat" aria-expanded={menuAbierto}><Icon name="Ellipsis" /></Button>
 						{#if menuAbierto}
-							<ul class="absolute right-0 z-menu w-48 border border-ink-200 bg-paper-raised py-1 shadow">
+							<ul class="round-lg absolute right-0 z-menu w-48 border border-ink-200 bg-paper-raised py-1 shadow">
 								<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={mute}>{activaConv?.silenciada ? 'Dejar de silenciar' : 'Silenciar chat'}</button></li>
 								<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={toggleLaya}>{layaOn ? 'Apagar la IA' : 'Prender la IA'}</button></li>
 								<li><a class="flex min-h-[44px] items-center px-3 py-2 text-body hover:bg-paper" href={`/user/${otro}`}>Ver perfil</a></li>
@@ -610,7 +610,7 @@
 							maxlength={MENSAJE_MAX}
 							disabled={!aceptada || enviando}
 							placeholder={aceptada ? 'Escribí tu mensaje… (Enter envía)' : 'Aceptá la solicitud para responder'}
-							class="max-h-36 w-full resize-none border border-ink-200 bg-paper px-2 py-1 text-body disabled:opacity-50"
+							class="round-md max-h-36 w-full resize-none border border-ink-200 bg-paper px-2 py-1 text-body disabled:opacity-50"
 						></textarea>
 						<div class="mt-1 flex items-center justify-between">
 							{#if body.length >= MENSAJE_AVISO}
@@ -637,9 +637,9 @@
 		<Modal bind:open={nuevoAbierto} title="Nuevo mensaje">
 			<form onsubmit={(e) => { e.preventDefault(); void createNew(); }}>
 				<label class="mt-2 block text-body" for="nuevo-para">Para (@usuario)</label>
-				<input id="nuevo-para" bind:value={nuevoPara} autocomplete="off" class="mt-1 w-full border border-ink-200 bg-paper px-2 py-1 text-body" />
+				<input id="nuevo-para" bind:value={nuevoPara} autocomplete="off" class="round-md mt-1 w-full border border-ink-200 bg-paper px-2 py-1 text-body" />
 				<label class="mt-2 block text-body" for="nuevo-texto">Mensaje</label>
-				<textarea id="nuevo-texto" bind:value={nuevoTexto} maxlength={MENSAJE_MAX} rows={3} class="mt-1 w-full border border-ink-200 bg-paper px-2 py-1 text-body"></textarea>
+				<textarea id="nuevo-texto" bind:value={nuevoTexto} maxlength={MENSAJE_MAX} rows={3} class="round-md mt-1 w-full border border-ink-200 bg-paper px-2 py-1 text-body"></textarea>
 				<Botonera
 					varianteCancelar="ghost"
 					oncancelar={() => (nuevoAbierto = false)}

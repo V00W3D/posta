@@ -142,7 +142,7 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 		<button
 			type="button"
 			data-disparador
-			class="flex min-h-[44px] cursor-pointer items-center gap-1.5 border border-ink-300 bg-paper-raised px-3 text-body font-semibold text-ink-900 hover:border-ink-900"
+			class="flex min-h-[44px] cursor-pointer items-center gap-1.5 round-md border border-ink-300 bg-paper-raised px-3 text-body font-semibold text-ink-900 hover:border-ink-900"
 			aria-haspopup="menu"
 			aria-expanded={abierto}
 			aria-label={ariaLabel ?? buttonLabel}
@@ -174,14 +174,14 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 		<ul
 			bind:this={panel}
 			role="menu"
-			class="menu-panel border border-ink-300 bg-paper-raised py-1 shadow-md"
+			class="menu-panel round-md border border-ink-300 bg-paper-raised py-1 shadow-lg"
 		>
 			{#each items as item, i (i)}
 				<li role="none">
 					<button
 						type="button"
 						role="menuitem"
-						class="flex min-h-[44px] w-full cursor-pointer items-center gap-2 px-4 text-left text-body {item.danger
+						class="round-md flex min-h-[44px] w-full cursor-pointer items-center gap-2 px-4 text-left text-body {item.danger
 							? 'font-semibold text-danger hover:bg-danger hover:text-white'
 							: 'text-ink-900 hover:bg-ink-200'}"
 						onclick={(e) => {

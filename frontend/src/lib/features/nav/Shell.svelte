@@ -170,12 +170,12 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 
 <a
 	href="#contenido"
-	class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-tooltip focus:bg-brand focus:px-4 focus:py-2 focus:text-white"
+	class="round-md sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-tooltip focus:bg-brand focus:px-4 focus:py-2 focus:text-white"
 >
 	Saltar al contenido
 </a>
 
-<div class="flex min-h-dvh flex-col bg-paper text-ink-900">
+<div class="flex min-h-dvh flex-col text-ink-900">
 	<!-- AI · AC · AD -->
 	<header class="print:hidden sticky top-0 z-nav border-b border-ink-200 bg-paper-raised">
 		<div class="relative flex h-[calc(var(--h-header)-1px)] w-full items-center gap-3 pr-4 pl-4">
@@ -212,7 +212,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 					<button
 						type="button"
 						onclick={publicar}
-						class="hidden min-h-[44px] items-center gap-2 bg-senal px-4 font-semibold text-on-senal sm:inline-flex"
+						class="round-md hidden min-h-[44px] items-center gap-2 bg-senal px-4 font-semibold text-on-senal sm:inline-flex"
 					>
 						<Plus size={16} strokeWidth={1.75} aria-hidden="true" /> Publicar
 					</button>
@@ -272,7 +272,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 					<a href="/login" class="font-semibold text-brand">Ingresar</a>
 					<a
 						href="/register"
-						class="inline-flex min-h-[44px] items-center bg-senal px-4 font-semibold text-on-senal"
+						class="round-md inline-flex min-h-[44px] items-center bg-senal px-4 font-semibold text-on-senal"
 					>
 						Crear cuenta
 					</a>
@@ -329,7 +329,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 						<a
 							href={d.ruta}
 							aria-current={activo === d.key ? 'page' : undefined}
-							class="flex h-16 flex-col items-center justify-center gap-1 text-micro {activo === d.key
+							class="round-md flex h-16 flex-col items-center justify-center gap-1 text-micro {activo === d.key
 								? 'bg-brand-soft font-semibold text-brand'
 								: 'text-ink-700 hover:bg-ink-100'}"
 						>

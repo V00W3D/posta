@@ -77,7 +77,7 @@
 				role="radio"
 				aria-checked={operation === o.id}
 				onclick={() => (operation = o.id)}
-				class="min-h-[44px] px-4 text-body transition-all active:scale-95 {operation === o.id
+				class="round-md min-h-[44px] px-4 text-body transition-all active:scale-95 {operation === o.id
 					? 'bg-ink-900 font-bold text-paper'
 					: 'border border-ink-300 bg-paper text-ink-600'}"
 			>

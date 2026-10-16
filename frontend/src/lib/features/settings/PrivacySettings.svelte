@@ -91,7 +91,7 @@
 		<div class="mt-3 flex flex-col gap-4 text-body">
 			<div>
 				<h3 class="font-display text-base font-bold text-ink-900">IA en tus chats</h3>
-				<ul class="mt-2 flex flex-col divide-y divide-ink-200 border border-ink-300 bg-paper">
+				<ul class="round-lg mt-2 flex flex-col divide-y divide-ink-200 border border-ink-300 bg-paper">
 					<li class="flex items-center justify-between gap-3 px-3 py-2">
 						<div>
 							<p class="font-bold">Apagar la IA en todos mis chats</p>
@@ -110,7 +110,7 @@
 			</div>
 			<div>
 				<h3 class="font-display text-base font-bold text-ink-900">Tu cuenta</h3>
-				<ul class="mt-2 flex flex-col divide-y divide-ink-200 border border-ink-300 bg-paper">
+				<ul class="round-lg mt-2 flex flex-col divide-y divide-ink-200 border border-ink-300 bg-paper">
 					<li class="flex items-center justify-between gap-3 px-3 py-2">
 						<div>
 							<p class="font-bold">Cuenta privada</p>
@@ -122,7 +122,7 @@
 						<div>
 							<p class="font-bold">¿Quién puede escribirme?</p>
 						</div>
-						<select class="border border-ink-300 bg-paper-raised px-2 py-1 text-body" value={ajustes.mensajes_de} onchange={(e) => onSelectField(e, 'mensajes_de')} disabled={busy} aria-label="¿Quién puede escribirme?">
+						<select class="round-md border border-ink-300 bg-paper-raised px-2 py-1 text-body" value={ajustes.mensajes_de} onchange={(e) => onSelectField(e, 'mensajes_de')} disabled={busy} aria-label="¿Quién puede escribirme?">
 							<option value="todos">Todos</option>
 							<option value="seguidos">Gente que sigo</option>
 							<option value="nadie">Nadie</option>
@@ -154,7 +154,7 @@
 							<p class="font-bold">Visibilidad de mis publicaciones nuevas</p>
 							<p class="text-caption text-ink-600">Quién las ve por defecto.</p>
 						</div>
-						<select class="border border-ink-300 bg-paper-raised px-2 py-1 text-body" value={ajustes.visibilidad_default} onchange={(e) => onSelectField(e, 'visibilidad_default')} disabled={busy} aria-label="Visibilidad de mis publicaciones nuevas">
+						<select class="round-md border border-ink-300 bg-paper-raised px-2 py-1 text-body" value={ajustes.visibilidad_default} onchange={(e) => onSelectField(e, 'visibilidad_default')} disabled={busy} aria-label="Visibilidad de mis publicaciones nuevas">
 							<option value="publica">Pública</option>
 							<option value="seguidores">Amigos</option>
 						</select>
@@ -165,8 +165,8 @@
 							<p class="text-caption text-ink-600">Usuarios o grupos, separados por coma. Se suma al excepto de cada posta.</p>
 						</div>
 						<div class="flex gap-2">
-							<input type="text" bind:value={exceptText} placeholder="usuario, grupo" autocomplete="off" disabled={busy} aria-label="Excluir siempre de mis publicaciones a" class="min-h-[44px] min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 text-body text-ink-900 placeholder:text-ink-500" />
-							<button type="button" onclick={saveExcept} disabled={busy} class="min-h-[44px] shrink-0 border border-ink-900 bg-paper-raised px-3 font-bold text-ink-900">Guardar</button>
+							<input type="text" bind:value={exceptText} placeholder="usuario, grupo" autocomplete="off" disabled={busy} aria-label="Excluir siempre de mis publicaciones a" class="round-md min-h-[44px] min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 text-body text-ink-900 placeholder:text-ink-500" />
+							<button type="button" onclick={saveExcept} disabled={busy} class="round-md min-h-[44px] shrink-0 border border-ink-900 bg-paper-raised px-3 font-bold text-ink-900">Guardar</button>
 						</div>
 					</li>
 				</ul>

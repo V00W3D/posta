@@ -162,9 +162,9 @@
 			aria-modal="true"
 			aria-label={title ?? 'Diálogo'}
 			tabindex="-1"
-			class="flex max-h-[92vh] w-full flex-col border border-b-0
+			class="flex max-h-[92vh] w-full flex-col round-t-lg border border-b-0
 				border-ink-300 bg-paper-raised
-				shadow-lg sm:max-h-[85vh] sm:border-b"
+				shadow-lg sm:max-h-[85vh] sm:round-lg sm:border-b"
 			style="max-width: {ancho === 'panoramica' ? '64rem' : ancho === 'formulario' ? 'var(--container-reading)' : 'var(--container-form-lg)'};"
 			transition:fly={{ duration: motionMs(220), y: 12 }}
 		>
@@ -177,7 +177,7 @@
 					</h2>
 					<button
 						type="button"
-						class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-600 transition-colors hover:bg-ink-200 hover:text-ink-900"
+						class="flex h-11 w-11 cursor-pointer items-center justify-center round-md text-ink-600 transition-colors hover:bg-ink-200 hover:text-ink-900"
 						onclick={close}
 						aria-label="Cerrar"
 					>

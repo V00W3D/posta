@@ -46,19 +46,19 @@ export const classifyError = (status: number): ErrorCategory => {
 
 /** Textos del posta ya no clavado (404/401/403/410 comparten pantalla). */
 export const TEXT_UNAVAILABLE = {
-	titular: 'ESTA PUBLICACIÓN YA NO EXISTE',
+	titular: 'Esta publicación ya no existe',
 	texto: 'Puede que lo hayan borrado o que ya no puedas verlo.'
 } as const;
 
 /** Textos cuando la dirección no corresponde a ninguna página (ruta sin match). */
 export const TEXT_NOT_FOUND = {
-	titular: 'ESTA PÁGINA NO EXISTE',
+	titular: 'Esta página no existe',
 	texto: 'Revisá la dirección o volvé al feed.'
 } as const;
 
 /** Textos cuando algo se rompió del lado del servidor (500/503). */
 export const TEXT_SERVER = {
-	titular: 'ALGO SE ROMPIÓ DE NUESTRO LADO',
+	titular: 'Algo se rompió de nuestro lado',
 	texto: 'Probá de nuevo en un rato. Si sigue pasando, pasanos el código de abajo.'
 } as const;
 

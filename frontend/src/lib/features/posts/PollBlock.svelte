@@ -24,7 +24,7 @@
 
 	const load = async (): Promise<void> => {
 		try {
-			results = await http.get<Results>(`/postas/${postId}/encuesta?block=${encodeURIComponent(blockId)}`);
+			results = await http.get<Results>(`/postas/${postId}/encuesta?block=${encodeURIComponent(blockId)}`, { sinExpulsar: true });
 		} catch {
 			results = null;
 		} finally {

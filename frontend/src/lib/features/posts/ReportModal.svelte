@@ -128,7 +128,7 @@
 					maxlength={REPORT_DETAIL_MAX}
 					rows={2}
 					placeholder="Contanos un poco más, si querés…"
-					class=" border border-ink-300 bg-paper px-3 py-2 text-body font-normal text-ink-900"
+					class="round-md  border border-ink-300 bg-paper px-3 py-2 text-body font-normal text-ink-900"
 				></textarea>
 			</label>
 			<p class="text-caption text-ink-600" aria-live="polite">

@@ -8,12 +8,12 @@ DEFINED: AVATAR_TINTAS
 // Vive acá para que ningún componente tenga hex sueltos.
 /** 8 tintas apagadas de avatar con contraste AA sobre blanco (ver DIS-03). */
 export const AVATAR_TINTAS = [
-	'#4f5d78',
-	'#57684c',
-	'#75564a',
-	'#4c6b66',
-	'#655772',
-	'#74644a',
-	'#4a736d',
-	'#754959'
+	'#4a3fb4',
+	'#6a3fb0',
+	'#3f58c4',
+	'#8a3a9f',
+	'#3a4fa8',
+	'#5b46c8',
+	'#7c3fae',
+	'#4650b8'
 ] as const;

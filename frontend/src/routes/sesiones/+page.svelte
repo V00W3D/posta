@@ -59,7 +59,7 @@
 		{/if}
 		<ul class="mt-3 flex flex-col gap-3">
 			{#each st.sessions() as s (s.family_id)}
-				<li class=" border border-ink-300 bg-paper-raised p-3">
+				<li class="round-md  border border-ink-300 bg-paper-raised p-3">
 					<p class="font-bold text-ink-900">
 						{s.navegador} en {s.sistema}
 						{#if s.actual}

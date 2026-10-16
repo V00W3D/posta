@@ -291,7 +291,7 @@ const KEY = 'posta-tema';
 const isTheme = (v: unknown): v is Theme =>
 	v === 'claro' || v === 'oscuro' || v === 'auto';
 
-/** Lee el tema guardado (SSR: claro). */
+/** Lee el tema guardado (SSR y primer uso: oscuro). */
 export const readTheme = (): Theme => {
 	try {
 		const raw = localStorage.getItem(KEY);
@@ -299,11 +299,11 @@ export const readTheme = (): Theme => {
 	} catch {
 		// Sin storage: default.
 	}
-	return 'claro';
+	return 'oscuro';
 }
 
 /** Estado compartido del tema (header + ajustes leen lo mismo). */
-export const themeState = $state({ current: 'claro' as Theme, ready: false });
+export const themeState = $state({ current: 'oscuro' as Theme, ready: false });
 
 /** Aplica el tema al documento y lo persiste. */
 export const setTheme = (next: Theme): void => {
@@ -321,7 +321,7 @@ export const setTheme = (next: Theme): void => {
 export const initTheme = (): void => {
 	if (themeState.ready) return;
 	themeState.ready = true;
-	setTheme(browser ? readTheme() : 'claro');
+	setTheme(browser ? readTheme() : 'oscuro');
 }
 
 /** Alterna claro↔oscuro (auto cuenta como claro: va a oscuro). */

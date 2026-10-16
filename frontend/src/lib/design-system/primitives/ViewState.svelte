@@ -66,7 +66,7 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 		<Skeleton variant="text" width="30%" />
 	</div>
 {:else if error}
-	<div class="rounded-none border border-ink-300 bg-paper-raised py-12 text-center" role="alert">
+	<div class="round-lg border border-ink-300 bg-paper-raised py-12 text-center" role="alert">
 		<Icon name="TriangleAlert" clase="mx-auto mb-2" />
 		<p class="mb-1 text-body text-ink-900">{ERRORES.carga}</p>
 		<p class="mb-3 text-caption text-ink-600">{error}</p>
@@ -78,7 +78,7 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 		{/if}
 	</div>
 {:else if sinPermiso}
-	<div class="rounded-none border border-ink-300 bg-paper-raised p-8 text-center">
+	<div class="round-lg border border-ink-300 bg-paper-raised p-8 text-center">
 		<IlustracionVacio name="candado" />
 		<p class="mt-2 font-display text-lg font-bold text-ink-900">Esto es privado</p>
 		<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">{textSinPermiso}</p>
@@ -89,7 +89,7 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 		{/if}
 	</div>
 {:else if vacio}
-	<div class="rounded-none border border-dashed border-ink-300 bg-paper-raised p-8 text-center">
+	<div class="round-lg border border-dashed border-ink-300 bg-paper-raised p-8 text-center">
 		<IlustracionVacio name={ilustracion} />
 		<p class="font-display text-lg font-bold text-ink-900">{titleVacio}</p>
 		<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">{textVacio}</p>

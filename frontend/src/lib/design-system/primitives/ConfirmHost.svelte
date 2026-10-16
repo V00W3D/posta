@@ -39,7 +39,7 @@
 					autocomplete="off"
 					aria-label="Texto de confirmación"
 					placeholder={pending.textoConfirmacion}
-					class="min-h-[44px] border border-ink-300 bg-paper px-3 text-body font-normal text-ink-900"
+					class="round-md min-h-[44px] border border-ink-300 bg-paper px-3 text-body font-normal text-ink-900"
 				/>
 			</label>
 		{/if}

@@ -23,7 +23,7 @@
 	let { id, estilo: _estilo = null, children }: Props = $props();
 </script>
 
-<div class="tarjeta" data-post={id}>
+<div class="tarjeta round-lg" data-post={id}>
 	{@render children()}
 </div>
 
@@ -31,15 +31,16 @@
 	.tarjeta {
 		position: relative;
 		background: var(--color-paper-raised);
-		border: 1px solid var(--color-ink-300);
-		box-shadow: var(--shadow-sm);
+		border: 1px solid var(--color-ink-200);
+		box-shadow: var(--shadow-sm), inset 0 1px 0 var(--color-halo);
 		transition:
 			translate var(--duration-base) var(--ease-out),
 			box-shadow var(--duration-base) var(--ease-out);
 	}
 	.tarjeta:hover {
 		translate: 0 -2px;
-		box-shadow: var(--shadow-md);
+		border-color: var(--color-ink-300);
+		box-shadow: var(--shadow-lift);
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.tarjeta,

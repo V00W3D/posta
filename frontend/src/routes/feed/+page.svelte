@@ -233,7 +233,7 @@ import { shortTitle } from '$lib/contracts/doc';
 
 	onMount(() => {
 		if (page.url.searchParams.get('publicar') === '1' && session.isAuthenticated()) formAbierto = true;
-		filtersOpen = matchMedia('(min-width: 1024px)').matches;
+		filtersOpen = false;
 		const alScroll = () => {
 			mostrarArriba = window.scrollY > window.innerHeight * 1.5;
 		};
@@ -274,7 +274,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	<!-- AI · AC · AD -->
 	<div data-cabecera-contenido class="pt-4">
 		<h1 class="sr-only">Feed</h1>
-		<div class="flex items-center gap-1">
+		<div class="flex items-center justify-center gap-1">
 			<Tabs
 				tabs={[
 					{ id: 'todo', etiqueta: 'Todo' },
@@ -316,7 +316,7 @@ import { shortTitle } from '$lib/contracts/doc';
 					<button
 						type="button"
 						onclick={verNuevas}
-						class="min-h-[44px] bg-ink-900 px-4 font-bold text-white shadow"
+						class="round-md min-h-[44px] bg-ink-900 px-4 font-bold text-white shadow"
 						aria-live="polite"
 					>
 						<Icon name="ArrowUp" /> {nuevas.length} {nuevas.length === 1 ? 'publicación nueva' : 'publicaciones nuevas'}
@@ -421,11 +421,11 @@ import { shortTitle } from '$lib/contracts/doc';
 
 <style>
 	.muro {
-		background-color: color-mix(in srgb, var(--color-ink-300) 14%, transparent);
+		background-color: transparent;
 		display: flex;
 		flex-direction: column;
-		gap: 24px;
-		padding: 24px;
+		gap: 20px;
+		padding: 12px 0 24px;
 		max-width: 54rem;
 		margin-inline: auto;
 	}

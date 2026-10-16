@@ -36,11 +36,11 @@ const alternar = (): void => {
 	aria-checked={checked}
 	aria-label={label}
 	onclick={alternar}
-	class="field-switch"
+	class="field-switch round-full"
 	data-encendido={checked}
 	{...rest}
 >
-	<span class="field-switch-bolita" aria-hidden="true"></span>
+	<span class="field-switch-bolita round-full" aria-hidden="true"><span class="field-switch-nudo round-full" aria-hidden="true"></span></span>
 	{#if label}<span class="text-caption">{label}</span>{/if}
 </button>
 
@@ -53,30 +53,30 @@ const alternar = (): void => {
 		cursor: pointer;
 		background: var(--color-field);
 		border: 1px solid var(--color-field-border);
+		
 		padding: 0.25rem 0.75rem 0.25rem 0.25rem;
 	}
 	.field-switch-bolita {
 		width: 2rem;
 		height: 1.25rem;
 		background: var(--color-ink-300);
+		
 		position: relative;
 		transition: background-color var(--duration-fast) var(--ease-out);
 	}
-	.field-switch-bolita::after {
-		content: '';
+	.field-switch-nudo {
 		position: absolute;
 		top: 2px;
 		left: 2px;
 		width: 1rem;
 		height: 1rem;
-		background: var(--color-field);
-		border: 1px solid var(--color-field-border);
+		background: var(--color-ink-900);
 		transition: transform var(--duration-fast) var(--ease-out);
 	}
 	.field-switch[data-encendido='true'] .field-switch-bolita {
 		background: var(--color-brand);
 	}
-	.field-switch[data-encendido='true'] .field-switch-bolita::after {
+	.field-switch[data-encendido='true'] .field-switch-nudo {
 		transform: translateX(0.75rem);
 	}
 </style>

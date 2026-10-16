@@ -26,7 +26,7 @@
 {#if items.length > 0}
 	<section
 		aria-label="Detalles de la publicación"
-		class="mt-4 border border-ink-200 bg-paper-raised px-6 py-4"
+		class="round-lg mt-4 border border-ink-200 bg-paper-raised px-6 py-4"
 	>
 		<h2 class="font-display text-lg font-semibold text-ink-900">Detalles</h2>
 		<dl class="mt-2 divide-y divide-ink-200">

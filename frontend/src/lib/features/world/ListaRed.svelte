@@ -95,7 +95,7 @@
 	<div class="sticky top-0 z-flotante bg-paper-raised pb-2">
 		<input
 			type="search"
-			class="w-full border border-ink-300 bg-paper px-3 py-2 text-body"
+			class="round-md w-full border border-ink-300 bg-paper px-3 py-2 text-body"
 			placeholder={textBuscadorRed(lado, rows.length)}
 			aria-label={textBuscadorRed(lado, rows.length)}
 			bind:value={consulta}
@@ -120,7 +120,7 @@
 		{#if loading && rows.length === 0}
 			<ul class="flex flex-col gap-2" aria-hidden="true">
 				{#each [0, 1, 2] as i (i)}
-					<li class="flex animate-pulse items-center gap-2 border border-ink-200 p-2">
+					<li class="round-md flex animate-pulse items-center gap-2 border border-ink-200 p-2">
 						<span class="h-10 w-10 shrink-0  bg-ink-200"></span>
 						<span class="flex-1">
 							<span class="block h-3 w-1/3 bg-ink-200"></span>

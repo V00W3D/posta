@@ -49,7 +49,7 @@
 </script>
 
 {#if ficha.length > 0}
-	<dl class="mt-3 border border-ink-300 bg-paper p-3" aria-label="Datos de la tienda">
+	<dl class="round-lg mt-3 border border-ink-300 bg-paper p-3" aria-label="Datos de la tienda">
 		{#each ficha as a (a.clave)}
 			<div class="flex gap-2 py-0.5 text-body">
 				<dt class="shrink-0 font-bold text-ink-900">{etiqueta(a.clave)}:</dt>

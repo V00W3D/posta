@@ -48,7 +48,7 @@
 	const baseId = $derived(name ?? 'segmented');
 </script>
 
-<div role="radiogroup" class="segmented">
+<div role="radiogroup" class="segmented round-md">
 	{#each options as option, i (option.value)}
 		<button
 			type="button"
@@ -56,7 +56,7 @@
 			role="radio"
 			aria-checked={option.value === value}
 			tabindex={i === (current < 0 ? 0 : current) ? 0 : -1}
-			class="segmented-option"
+			class="segmented-option round-sm"
 			class:segmented-active={option.value === value}
 			onclick={() => choose(i)}
 			onkeydown={onKey}
@@ -84,8 +84,8 @@
 		cursor: pointer;
 	}
 	.segmented-active {
-		background-color: var(--color-ink-900);
-		color: var(--color-paper-raised);
+		background-color: var(--color-brand);
+		color: var(--color-on-brand);
 	}
 	.segmented-option:focus-visible {
 		outline: 2px solid var(--color-brand);

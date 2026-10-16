@@ -122,12 +122,12 @@
 		>
 			<Icon name="ArrowLeft" /> Cancelar
 		</button>
-		<p class="text-caption font-black tracking-widest text-ink-600">CREAR UN GRUPO</p>
+		<p class="text-caption font-black tracking-widest text-ink-600">Crear un grupo</p>
 	</div>
 
 	{#if creado}
 		<!-- Pantalla de éxito. -->
-		<section class="mt-4 border border-ink-300 bg-paper-raised p-6 text-center" aria-label="Grupo creado">
+		<section class="round-lg mt-4 border border-ink-300 bg-paper-raised p-6 text-center" aria-label="Grupo creado">
 			<p class="text-6xl" aria-hidden="true"><Icon name="Users" tamano={24} /></p>
 			<h1 class="mt-2 font-display text-2xl font-black text-ink-900">¡Grupo creado!</h1>
 			<p class="mt-1 text-body text-ink-700">Tu grupo <strong>@{creado.slug}</strong> ya está listo.</p>
@@ -136,7 +136,7 @@
 			</div>
 		</section>
 	{:else}
-		<section class="mt-4 border border-ink-300 bg-paper-raised p-4" aria-label="Crear grupo">
+		<section class="round-lg mt-4 border border-ink-300 bg-paper-raised p-4" aria-label="Crear grupo">
 			<h1 class="font-display text-2xl font-black text-ink-900">Crear grupo</h1>
 			<p class="mt-1 text-body text-ink-600">Tu comunidad con su propio espacio.</p>
 			<form class="mt-4 flex flex-col gap-4" onsubmit={crear}>

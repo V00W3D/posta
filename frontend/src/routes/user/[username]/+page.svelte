@@ -219,7 +219,7 @@
 
 				{#if perfil.privado && !esPropio}
 					<!-- Cuenta privada: cabecera + candado + solicitar. -->
-					<section class="mt-4 border border-ink-300 bg-paper-raised p-4 text-center" aria-label="Cuenta privada">
+					<section class="round-lg mt-4 border border-ink-300 bg-paper-raised p-4 text-center" aria-label="Cuenta privada">
 						<h1 class="font-display text-2xl font-black text-ink-900">@{perfil.username}</h1>
 						<p class="mt-4 flex justify-center" aria-hidden="true"><Icon name="Lock" tamano={24} clase="h-12 w-12" /></p>
 						<p class="mt-2 text-body text-ink-700">Esta cuenta es privada. Seguila para ver sus postas.</p>
@@ -352,7 +352,7 @@
 									{/if}
 									{#if esPropio && ocultos.length > 0}
 										<h2 class="mt-4 font-display text-lg font-bold text-ink-900">Solo vos los ves <Icon name="Lock" /></h2>
-										<dl class="mt-2 border border-dashed border-ink-300 bg-paper p-4" aria-label="Datos ocultos">
+										<dl class="round-lg mt-2 border border-dashed border-ink-300 bg-paper p-4" aria-label="Datos ocultos">
 											{#each ocultos as a (a.clave)}
 												<div class="flex gap-2 border-b border-ink-200 py-2 last:border-0">
 													<dt class="w-32 shrink-0 font-bold break-words text-body text-ink-900"><Icon name="Lock" /> {a.clave}</dt>

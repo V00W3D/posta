@@ -159,7 +159,7 @@
 	});
 </script>
 
-<section class="mt-4 border border-ink-300 bg-paper-raised p-4">
+<section class="round-lg mt-4 border border-ink-300 bg-paper-raised p-4">
 	<div class="flex items-center justify-between gap-2">
 		<div>
 			<h2 class="font-bold text-ink-900">Contraseña</h2>
@@ -181,7 +181,7 @@
 	{/if}
 </section>
 
-<section class="mt-4 border border-ink-300 bg-paper-raised p-4">
+<section class="round-lg mt-4 border border-ink-300 bg-paper-raised p-4">
 	<div class="flex items-center justify-between gap-2">
 		<div>
 			<h2 class="font-bold text-ink-900">Email</h2>
@@ -218,7 +218,7 @@
 	{/if}
 </section>
 
-<section class="mt-4 border border-ink-300 bg-paper-raised p-4">
+<section class="round-lg mt-4 border border-ink-300 bg-paper-raised p-4">
 	<div class="flex items-center justify-between gap-2">
 		<div>
 			<h2 class="font-bold text-ink-900">Teléfono</h2>
@@ -255,7 +255,7 @@
 	{/if}
 </section>
 
-<section class="mt-4 border border-danger bg-paper-raised p-4">
+<section class="round-lg mt-4 border border-danger bg-paper-raised p-4">
 	<h2 class="font-bold text-danger">Dar de baja mi cuenta</h2>
 	<p class="mt-1 text-body text-ink-600">
 		Tu cuenta se elimina en 30 días. Si volvés a entrar, se restaura.

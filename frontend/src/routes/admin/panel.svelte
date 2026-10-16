@@ -321,7 +321,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 <section class="mx-auto w-full max-w-7xl px-4 py-6">
 	<!-- AI: título · pestañas · buscador -->
 	<div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-		<h1 class="font-display text-2xl font-semibold tracking-wide text-ink-900">ADMINISTRACIÓN</h1>
+		<h1 class="font-display text-2xl font-semibold tracking-wide text-ink-900">Administración</h1>
 		<Tabs
 			tabs={[
 				{ id: 'usuarios', etiqueta: 'Usuarios' },
@@ -338,7 +338,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 				bind:value={q}
 				placeholder={placeholderBuscador}
 				disabled={pestana === 'auditoria'}
-				class="border border-ink-300 bg-paper px-3 py-1.5 text-body text-ink-900 disabled:opacity-50"
+				class="round-md border border-ink-300 bg-paper px-3 py-1.5 text-body text-ink-900 disabled:opacity-50"
 				onkeydown={(e) => {
 					if (e.key === 'Enter') buscar();
 				}}
@@ -350,13 +350,13 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		<!-- CI: filtros verticales de 220 px (hoja en celular). En reportes no hay
 		 * filtros: el buscador de arriba alcanza, así que la tarjeta se oculta. -->
 		{#if pestana !== 'reportes'}
-		<details bind:open={filtrosAbiertos} class="border border-ink-200 bg-paper-raised lg:w-[220px] lg:shrink-0">
+		<details bind:open={filtrosAbiertos} class="round-lg border border-ink-200 bg-paper-raised lg:w-[220px] lg:shrink-0">
 			<summary class="cursor-pointer px-4 py-2 text-body font-medium text-ink-900 lg:hidden">Filtros</summary>
 			<div class="flex flex-col gap-3 px-4 py-3">
 				{#if pestana === 'usuarios'}
 					<label class="flex flex-col gap-1 text-caption text-ink-600">
 						Rol
-						<select bind:value={filtroRol} class="border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900">
+						<select bind:value={filtroRol} class="round-md border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900">
 							<option value="">Todos</option>
 							<option value="admin">admin</option>
 							<option value="user">user</option>
@@ -364,7 +364,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					</label>
 					<label class="flex flex-col gap-1 text-caption text-ink-600">
 						Estado
-						<select bind:value={filtroEstado} class="border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900">
+						<select bind:value={filtroEstado} class="round-md border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900">
 							<option value="">Todos</option>
 							<option value="activo">Activa</option>
 							<option value="baja">Dada de baja</option>
@@ -372,7 +372,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					</label>
 					<label class="flex flex-col gap-1 text-caption text-ink-600">
 						Tipo de cuenta
-						<select bind:value={filtrosLocales.tipo} class="border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900">
+						<select bind:value={filtrosLocales.tipo} class="round-md border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900">
 							<option value="">Todos</option>
 							<option value="persona">Persona</option>
 							<option value="empresa">Empresa</option>
@@ -380,28 +380,28 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					</label>
 					<label class="flex flex-col gap-1 text-caption text-ink-600">
 						Alta desde
-						<input type="date" bind:value={filtrosLocales.altaDesde} class="border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
+						<input type="date" bind:value={filtrosLocales.altaDesde} class="round-md border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
 					</label>
 					<label class="flex flex-col gap-1 text-caption text-ink-600">
 						Alta hasta
-						<input type="date" bind:value={filtrosLocales.altaHasta} class="border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
+						<input type="date" bind:value={filtrosLocales.altaHasta} class="round-md border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
 					</label>
 				{:else if pestana === 'auditoria'}
 					<label class="flex flex-col gap-1 text-caption text-ink-600">
 						Acción
-						<input type="text" bind:value={filtroAction} placeholder="Ej.: moderacion…" class="border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
+						<input type="text" bind:value={filtroAction} placeholder="Ej.: moderacion…" class="round-md border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
 					</label>
 					<label class="flex flex-col gap-1 text-caption text-ink-600">
 						Actor (id)
-						<input type="text" bind:value={filtroActor} placeholder="ID del admin…" class="border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
+						<input type="text" bind:value={filtroActor} placeholder="ID del admin…" class="round-md border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
 					</label>
 					<label class="flex flex-col gap-1 text-caption text-ink-600">
 						Desde
-						<input type="date" bind:value={filtroDesde} class="border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
+						<input type="date" bind:value={filtroDesde} class="round-md border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
 					</label>
 					<label class="flex flex-col gap-1 text-caption text-ink-600">
 						Hasta
-						<input type="date" bind:value={filtroHasta} class="border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
+						<input type="date" bind:value={filtroHasta} class="round-md border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
 					</label>
 				{:else}
 					<p class="text-caption text-ink-600">Los reportes se agrupan por contenido; usá el buscador de arriba.</p>
@@ -436,7 +436,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					titleVacio="Nada que revisar. Buen trabajo."
 					textVacio="No hay usuarios con esos filtros."
 				>
-					<div class="hidden overflow-x-auto border border-ink-200 bg-paper-raised md:block">
+					<div class="round-lg hidden overflow-x-auto border border-ink-200 bg-paper-raised md:block">
 						<table class="w-full border-collapse text-left text-body" aria-label="Usuarios">
 							<thead class="sticky top-0 bg-paper-raised">
 								<tr class="border-b border-ink-300 text-caption text-ink-600">
@@ -481,7 +481,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 							<li>
 								<button
 									type="button"
-									class="w-full border border-ink-200 bg-paper-raised px-4 py-3 text-left"
+									class="round-md w-full border border-ink-200 bg-paper-raised px-4 py-3 text-left"
 									onclick={() => (detalleId = u.id)}
 								>
 									<p class="text-body font-medium text-ink-900">@{u.username}</p>
@@ -500,7 +500,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					titleVacio="Nada que revisar. Buen trabajo."
 					textVacio="No hay reportes pendientes."
 				>
-					<div class="hidden overflow-x-auto border border-ink-200 bg-paper-raised md:block">
+					<div class="round-lg hidden overflow-x-auto border border-ink-200 bg-paper-raised md:block">
 						<table class="w-full border-collapse text-left text-body" aria-label="Reportes">
 							<thead class="sticky top-0 bg-paper-raised">
 								<tr class="border-b border-ink-300 text-caption text-ink-600">
@@ -535,7 +535,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 							<li>
 								<button
 									type="button"
-									class="w-full border border-ink-200 bg-paper-raised px-4 py-3 text-left"
+									class="round-md w-full border border-ink-200 bg-paper-raised px-4 py-3 text-left"
 									onclick={() => (detalleId = `${g.objeto_tipo}:${g.objeto_id}`)}
 								>
 									<p class="text-body font-medium text-ink-900">{objectLabel(g.objeto_tipo)} · {g.n_reportes} reportes</p>
@@ -554,7 +554,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					titleVacio="Nada que revisar. Buen trabajo."
 					textVacio="No hay registros de auditoría con esos filtros."
 				>
-					<div class="hidden overflow-x-auto border border-ink-200 bg-paper-raised md:block">
+					<div class="round-lg hidden overflow-x-auto border border-ink-200 bg-paper-raised md:block">
 						<table class="w-full border-collapse text-left text-body" aria-label="Auditoría">
 							<thead class="sticky top-0 bg-paper-raised">
 								<tr class="border-b border-ink-300 text-caption text-ink-600">
@@ -589,7 +589,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 							<li>
 								<button
 									type="button"
-									class="w-full border border-ink-200 bg-paper-raised px-4 py-3 text-left"
+									class="round-md w-full border border-ink-200 bg-paper-raised px-4 py-3 text-left"
 									onclick={() => (detalleId = a.id)}
 								>
 									<p class="text-body font-medium text-ink-900">{a.accion}</p>
@@ -626,7 +626,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 							pagina = 1;
 							cargar();
 						}}
-						class="border border-ink-300 bg-paper px-2 py-1 text-body text-ink-900"
+						class="round-md border border-ink-300 bg-paper px-2 py-1 text-body text-ink-900"
 					>
 						<option value={25}>25</option>
 						<option value={50}>50</option>
@@ -685,7 +685,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					</p>
 					<ul class="mt-3 flex flex-col gap-2">
 						{#each g.reports as r, i (i)}
-							<li class="border border-ink-200 px-3 py-2 text-caption text-ink-700">
+							<li class="round-md border border-ink-200 px-3 py-2 text-caption text-ink-700">
 								{r.motivo}{r.details ? ` — ${r.details}` : ''}{r.createdAt ? ` · ${safeFormatDate(r.createdAt)}` : ''}
 							</li>
 						{/each}
@@ -726,7 +726,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	{#if modal?.muestraDias}
 		<label class="mt-3 flex flex-col gap-1 text-caption text-ink-600">
 			Días de suspensión
-			<input type="number" bind:value={dias} min="1" max="365" class="border border-ink-300 bg-paper px-3 py-1.5 text-body text-ink-900" />
+			<input type="number" bind:value={dias} min="1" max="365" class="round-md border border-ink-300 bg-paper px-3 py-1.5 text-body text-ink-900" />
 		</label>
 	{/if}
 	{#if modal?.pideMotivo}
@@ -736,7 +736,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 				bind:value={motivo}
 				maxlength="200"
 				placeholder="Por qué se actúa"
-				class="border border-ink-300 bg-paper px-3 py-1.5 text-body text-ink-900"
+				class="round-md border border-ink-300 bg-paper px-3 py-1.5 text-body text-ink-900"
 			/>
 		</label>
 	{/if}

@@ -132,7 +132,7 @@
 		<Button variant="secondary" onclick={() => mios.reload()}>Reintentar</Button>
 	{:else}
 		<form onsubmit={handleSubmit} class="space-y-3">
-			<div class=" border border-ink-300 p-2">
+			<div class="round-lg border border-ink-300 p-2">
 				<Input
 					label="Mi foto (URL)"
 					bind:value={photo}
@@ -161,7 +161,7 @@
 					{savePhotoAction.getPending() ? 'Guardando foto…' : 'Guardar foto'}
 				</Button>
 			</div>
-			<div class=" border border-ink-300 p-2">
+			<div class="round-lg border border-ink-300 p-2">
 				<label class="field-label" for="misdatos-bio">Mi bio</label>
 				<textarea
 					id="misdatos-bio"

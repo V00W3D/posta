@@ -44,7 +44,7 @@
 		<p class="mt-3 text-body text-ink-600">El documento se abre en PDF. Si no se abrió solo, tocalo acá:</p>
 		<a
 			href={doc.pdf}
-			class="mt-6 inline-flex min-h-[44px] items-center justify-center gap-2 bg-brand px-4 font-bold text-white shadow-sm transition-all hover:bg-brand-hover active:translate-y-[1px]"
+			class="round-md mt-6 inline-flex min-h-[44px] items-center justify-center gap-2 bg-brand px-4 font-bold text-white shadow-sm transition-all hover:bg-brand-hover active:translate-y-[1px]"
 		>
 			Abrir {doc.article} {doc.title} (PDF)
 		</a>

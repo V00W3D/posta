@@ -59,7 +59,7 @@
 	}
 </script>
 
-<li class="flex items-center gap-2 border border-ink-300 bg-paper-raised p-2">
+<li class="round-md flex items-center gap-2 border border-ink-300 bg-paper-raised p-2">
 <Avatar username={fila.username} fotoUrl={fila.foto_url} tamano={40} esPropio={esPropio} insignia={fila.tipo_cuenta === 'empresa' ? 'empresa' : null} />
 	<div class="min-w-0 flex-1">
 		<p class="flex min-w-0 items-center gap-1 truncate text-body font-bold text-ink-900">
@@ -74,7 +74,7 @@
 	{#if solicitud}
 		<button
 			type="button"
-			class="min-h-[44px] shrink-0 cursor-pointer bg-brand px-3 text-body font-bold text-white disabled:opacity-50"
+			class="round-md min-h-[44px] shrink-0 cursor-pointer bg-brand px-3 text-body font-bold text-white disabled:opacity-50"
 			disabled={enviando}
 			onclick={() => resolver(true)}
 		>
@@ -82,7 +82,7 @@
 		</button>
 		<button
 			type="button"
-			class="min-h-[44px] shrink-0 cursor-pointer border border-ink-300 px-3 text-body font-bold text-ink-800 disabled:opacity-50"
+			class="round-md min-h-[44px] shrink-0 cursor-pointer border border-ink-300 px-3 text-body font-bold text-ink-800 disabled:opacity-50"
 			disabled={enviando}
 			onclick={() => resolver(false)}
 		>
@@ -104,7 +104,7 @@
 					</button>
 					{#if menu}
 						<div
-							class="absolute right-0 z-flotante w-48 border border-ink-300 bg-paper-raised py-1 shadow-md"
+							class="round-lg absolute right-0 z-flotante w-48 border border-ink-300 bg-paper-raised py-1 shadow-md"
 							role="menu"
 						>
 							<button

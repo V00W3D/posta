@@ -73,7 +73,7 @@
 				value={enlace}
 				aria-label="Enlace para compartir"
 				onfocus={(e) => e.currentTarget.select()}
-				class="min-h-[44px] border border-ink-300 bg-paper px-3 text-body font-normal text-ink-900"
+				class="round-md min-h-[44px] border border-ink-300 bg-paper px-3 text-body font-normal text-ink-900"
 			/>
 		</label>
 

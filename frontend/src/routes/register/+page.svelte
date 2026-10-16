@@ -256,7 +256,7 @@
 <svelte:head><title>Registrate — Posta</title></svelte:head>
 
 <AuthLayout
-	titulo="CREÁ TU CUENTA"
+	titulo="Creá tu cuenta"
 	ancho="registro"
 	pregunta="¿Ya tenés cuenta?"
 	enlaceTexto="Ingresar"
@@ -458,7 +458,7 @@
 										aria-pressed={sex === o.v}
 										aria-label={o.e}
 										onclick={() => (sex = o.v)}
-										class="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 border px-2 text-body font-semibold {sex === o.v
+										class="round-md flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 border px-2 text-body font-semibold {sex === o.v
 											? 'border-ink-900 bg-ink-900 text-white'
 											: 'border-field-border bg-field text-ink-900 hover:border-ink-900'}"
 									>

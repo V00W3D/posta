@@ -205,7 +205,7 @@
 
 				{#if esPrivado && !soyMiembro}
 					<!-- Grupo privado sin ser miembro: cabecera + candado + solicitar. -->
-					<section class="mt-4 border border-ink-300 bg-paper-raised p-4 text-center" aria-label="Grupo privado">
+					<section class="round-lg mt-4 border border-ink-300 bg-paper-raised p-4 text-center" aria-label="Grupo privado">
 						<h1 class="font-display text-2xl font-black text-ink-900">{g.nombre}</h1>
 						<p class="text-body text-ink-600">@{g.slug}</p>
 						<p class="mt-4 text-6xl" aria-hidden="true"><Icon name="Lock" tamano={24} /></p>
@@ -308,7 +308,7 @@
 									{:else}
 										<ul class="flex flex-col gap-2">
 											{#each detail.members() as m (m.username)}
-												<li class="flex flex-wrap items-center gap-2 border border-ink-200 bg-paper-raised px-3 py-2 text-body">
+												<li class="round-md flex flex-wrap items-center gap-2 border border-ink-200 bg-paper-raised px-3 py-2 text-body">
 													<Avatar username={m.username} tamano={36} />
 													<span class="font-bold">{m.username}</span>
 													<span class=" bg-ink-100 px-2 py-0.5 text-caption font-bold text-ink-700">{labelRol(m.rol)}</span>
@@ -347,7 +347,7 @@
 								</div>
 							{:else}
 								<div class="mx-auto mt-4 max-w-reading">
-									<dl class=" border border-ink-300 bg-paper-raised p-4" aria-label="Acerca del grupo">
+									<dl class="round-lg  border border-ink-300 bg-paper-raised p-4" aria-label="Acerca del grupo">
 										<div class="flex gap-2 border-b border-ink-200 py-2">
 											<dt class="w-32 shrink-0 font-bold text-body text-ink-900">Tipo</dt>
 											<dd class="min-w-0 flex-1 text-body text-ink-700">{g.tipo ?? 'comunidad'}</dd>
@@ -374,7 +374,7 @@
 						<!-- CD: datos del grupo + destacados -->
 						<aside class="mt-6 flex flex-col gap-3 lg:mt-0" aria-label="Datos del grupo">
 							{#if (g.atributos ?? []).some((a) => a.clave.toLowerCase() === 'reglas' && a.valor.trim())}
-								<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Reglas del grupo">
+								<section class="round-lg  border border-ink-300 bg-paper-raised p-4" aria-label="Reglas del grupo">
 									<h2 class="font-display text-lg font-bold text-ink-900">Reglas</h2>
 									<p class="mt-1 text-body break-words whitespace-pre-line text-ink-700">
 										{(g.atributos ?? []).find((a) => a.clave.toLowerCase() === 'reglas')?.valor.trim()}
@@ -382,7 +382,7 @@
 								</section>
 							{/if}
 							{#if destacados.length > 0}
-								<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Miembros destacados">
+								<section class="round-lg  border border-ink-300 bg-paper-raised p-4" aria-label="Miembros destacados">
 									<h2 class="font-display text-lg font-bold text-ink-900">Miembros</h2>
 									<div class="mt-2 flex -space-x-2" aria-hidden="true">
 										{#each destacados as d (d.username)}
@@ -408,7 +408,7 @@
 					{@const solicitudes = detail.members().filter((m) => m.estado === 'solicitud')}
 					{@const invitaciones = detail.members().filter((m) => m.estado === 'invitado')}
 					{@const activos = detail.members().filter((m) => m.estado === 'activo')}
-					<section class="mx-auto mt-6 max-w-reading border border-ink-300 bg-paper p-4" aria-label="Administrar grupo">
+					<section class="round-lg mx-auto mt-6 max-w-reading border border-ink-300 bg-paper p-4" aria-label="Administrar grupo">
 						<div class="flex min-h-[44px] flex-wrap items-center justify-between gap-2">
 							<button
 								type="button"
@@ -444,9 +444,9 @@
 						{#if adminTab === 'datos'}
 							<div class="mt-3 flex flex-col gap-2">
 								<label class="text-body font-bold" for="admin-nombre">Nombre</label>
-								<input id="admin-nombre" class=" border border-ink-300 bg-paper-raised px-2 py-1 text-body" bind:value={editName} />
+								<input id="admin-nombre" class="round-md  border border-ink-300 bg-paper-raised px-2 py-1 text-body" bind:value={editName} />
 								<label class="text-body font-bold" for="admin-bio">Descripción</label>
-								<textarea id="admin-bio" class=" border border-ink-300 bg-paper-raised px-2 py-1 text-body" rows={3} bind:value={editBio}></textarea>
+								<textarea id="admin-bio" class="round-md  border border-ink-300 bg-paper-raised px-2 py-1 text-body" rows={3} bind:value={editBio}></textarea>
 								<UploadPhoto value={fotoGrupo} onchange={(u) => (fotoGrupo = u)} />
 								<div>
 									<Button variant="secondary" disabled={detail.acting()} onclick={() => detail.runAction(() => worldApi.fotoGrupo(slug, fotoGrupo).then(() => detail.load()), 'Foto del grupo guardada', caida('guardar la foto'))}>Guardar foto</Button>
@@ -461,7 +461,7 @@
 										}}
 									>
 										<label class="sr-only" for="transferir-nombre">Transferir propiedad a</label>
-										<input id="transferir-nombre" class="min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="transferir propiedad a…" bind:value={transferirName} />
+										<input id="transferir-nombre" class="round-md min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="transferir propiedad a…" bind:value={transferirName} />
 										<Button type="submit" variant="secondary" disabled={detail.acting() || !transferirName.trim()}>Transferir</Button>
 									</form>
 									<form
@@ -480,7 +480,7 @@
 										}}
 									>
 										<label class="sr-only" for="baja-nombre">Confirmar baja con el @slug</label>
-										<input id="baja-nombre" class="min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="escribí el @slug para dar de baja" bind:value={bajaName} />
+										<input id="baja-nombre" class="round-md min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="escribí el @slug para dar de baja" bind:value={bajaName} />
 										<Button type="submit" variant="secondary" disabled={detail.acting() || bajaName.trim() !== slug}>Dar de baja</Button>
 									</form>
 								{/if}
@@ -491,12 +491,12 @@
 						{:else if adminTab === 'miembros'}
 							<ul class="mt-3 flex flex-col gap-2">
 								{#each activos as m (m.username)}
-									<li class="flex flex-wrap items-center gap-2 border border-ink-200 bg-paper-raised px-3 py-2 text-body">
+									<li class="round-md flex flex-wrap items-center gap-2 border border-ink-200 bg-paper-raised px-3 py-2 text-body">
 										<span class="font-bold">{m.username}</span>
 										<span class=" bg-ink-100 px-2 py-0.5 text-caption font-bold text-ink-700">{labelRol(m.rol)}</span>
 										{#if puedeHacer(rolPropio, 'cambiarRol') && m.username !== session.getUsername()}
 											<select
-												class=" border border-ink-300 bg-paper px-1 py-1 text-body"
+												class="round-md  border border-ink-300 bg-paper px-1 py-1 text-body"
 												aria-label="Rol de {m.username}"
 												disabled={detail.acting()}
 												onchange={(e) => {
@@ -524,7 +524,7 @@
 						{:else if adminTab === 'solicitudes'}
 							<ul class="mt-3 flex flex-col gap-2">
 								{#each solicitudes as m (m.username)}
-									<li class="flex flex-wrap items-center gap-2 border border-ink-200 bg-paper-raised px-3 py-2 text-body">
+									<li class="round-md flex flex-wrap items-center gap-2 border border-ink-200 bg-paper-raised px-3 py-2 text-body">
 										<span class="font-bold">{m.username}</span>
 										{#if puedeHacer(rolPropio, 'aceptarSolicitud')}
 											{@render decisionPair(m)}
@@ -552,12 +552,12 @@
 								}}
 							>
 								<label class="sr-only" for="invitar-nombre">Nombre de usuario a invitar</label>
-								<input id="invitar-nombre" class="min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="usuario a invitar" bind:value={invitarName} />
+								<input id="invitar-nombre" class="round-md min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="usuario a invitar" bind:value={invitarName} />
 								<Button variant="secondary" disabled={detail.acting() || !invitarName.trim()}>Invitar</Button>
 							</form>
 							<ul class="mt-3 flex flex-col gap-2">
 								{#each invitaciones as m (m.username)}
-									<li class="flex flex-wrap items-center gap-2 border border-ink-200 bg-paper-raised px-3 py-2 text-body">
+									<li class="round-md flex flex-wrap items-center gap-2 border border-ink-200 bg-paper-raised px-3 py-2 text-body">
 										<span class="font-bold">{m.username}</span>
 										<span class=" bg-ink-100 px-2 py-0.5 text-caption font-bold text-ink-700">Invitado</span>
 									</li>

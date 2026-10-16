@@ -212,7 +212,7 @@
 <svelte:head><title>Iniciá sesión — Posta</title></svelte:head>
 
 <AuthLayout
-	titulo="INGRESÁ"
+	titulo="Ingresá"
 	pregunta="¿No tenés cuenta?"
 	enlaceTexto="Crear cuenta"
 	enlaceHref="/register"
@@ -224,7 +224,7 @@
 		{/if}
 
 		{#if status === 'suspendida'}
-			<div role="alert" class="mt-4 border border-warning bg-warning-soft px-3 py-2 text-caption">
+			<div role="alert" class="round-lg mt-4 border border-warning bg-warning-soft px-3 py-2 text-caption">
 				<p class="font-bold">
 					Tu cuenta está suspendida{#if suspendidaHasta !== null}
 						hasta el {formatearFechaSuspension(suspendidaHasta)}{/if}.

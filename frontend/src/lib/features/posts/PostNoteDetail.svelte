@@ -36,12 +36,12 @@ MAIN OPERATION: Ninguna propia; se abre/cierra con bind:open del padre.
 				<DocRender doc={post.doc} postId={post.id} sinFotos={fotos.length > 0} />
 					<PostDetails items={post.items ?? []} />
 					{#if meetupText}
-						<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Encuentro fijado">
+						<section class="round-lg border border-ink-200 bg-paper-raised p-3" aria-label="Encuentro fijado">
 							<h2 class="font-display text-base font-semibold text-ink-900">Encuentro fijado</h2>
 							<p class="mt-1 text-body text-ink-700">{meetupText}</p>
 						</section>
 					{/if}
-					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Datos de publicación">
+					<section class="round-lg border border-ink-200 bg-paper-raised p-3" aria-label="Datos de publicación">
 						<h2 class="font-display text-base font-semibold text-ink-900">Datos</h2>
 						<p class="mt-1 text-body text-ink-700">
 							Publicada {safeFormatDate(post.created_at)}{typeof post.vistas === 'number'

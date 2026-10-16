@@ -162,7 +162,7 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 			id="{id}-resultados"
 			role="listbox"
 			aria-label="Resultados para «{q}»"
-			class="absolute top-full right-0 left-0 z-flotante mt-1 max-h-[60vh] overflow-y-auto border border-ink-300 bg-paper-raised shadow-md"
+			class="round-lg absolute top-full right-0 left-0 z-flotante mt-1 max-h-[60vh] overflow-y-auto border border-ink-300 bg-paper-raised shadow-md"
 		>
 			{#if buscando && !hay}
 				<p class="px-3 py-4 text-body text-ink-600">Buscando…</p>

@@ -1,23 +1,17 @@
 <!--
 TYPE: Functional
-ROLE: Única fuente de la marca Posta (isotipo burbuja-P)
-RESPONSIBILITY: Mostrar el isotipo oficial como imagen con tamaño pedido
-MAIN OPERATION: Renderiza el WebP del isotipo con altura dada y etiqueta accesible
+ROLE: Única fuente de la marca Posta (isotipo: sello con «P»)
+RESPONSIBILITY: Mostrar el isotipo como SVG vectorial con la altura pedida
+MAIN OPERATION: Dibuja un sello circular con degradé de la paleta y una «P» de trazo
 -->
 <script lang="ts">
 	/**
-	 * @component Logo
-	 * @description Marca Posta: isotipo burbuja-P (PNG oficial en
-	 *              `$lib/assets`). Sin variantes de trazado: el PNG
-	 *              ya trae tinta y punto verde.
-	 *
-	 * @prop {'full'|'icon_mark'|'monochrome'} variant - Se acepta por
-	 *   compatibilidad; no cambia el dibujo.
-	 * @prop {number} height - Altura en px (mínimo 16).
-	 * @prop {string} label - Nombre accesible; por defecto «Posta, inicio».
+	 * Props del isotipo.
+	 * @property variant - Compatibilidad con llamadas previas.
+	 * @property height - Alto y ancho en px (mínimo 16).
+	 * @property label - Etiqueta accesible.
+	 * @property clase - Clases extra para el SVG.
 	 */
-	import logoWebp from '$lib/assets/posta-logo.webp';
-
 	type Props = {
 		variant?: 'full' | 'icon_mark' | 'monochrome';
 		height?: number;
@@ -27,15 +21,33 @@ MAIN OPERATION: Renderiza el WebP del isotipo con altura dada y etiqueta accesib
 
 	let { height = 24, label = 'Posta, inicio', clase = '' }: Props = $props();
 
-	// Propósito: respeta el mínimo de 16 px; si piden menos, se fija en 16.
 	let h = $derived(Math.max(16, height));
+	const gradId = `logo-grad-${Math.random().toString(36).slice(2, 8)}`;
 </script>
 
-<img
-	src={logoWebp}
-	alt={label}
+<svg
+	viewBox="0 0 48 48"
 	width={h}
 	height={h}
+	role="img"
+	aria-label={label}
 	class={clase}
-	style="display:inline-block;vertical-align:middle;aspect-ratio:1;object-fit:contain"
-/>
+	style="display:inline-block;vertical-align:middle"
+>
+	<defs>
+		<linearGradient id={gradId} x1="8" y1="4" x2="42" y2="46" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="var(--color-brand)" />
+			<stop offset="1" stop-color="var(--color-brand-glow)" />
+		</linearGradient>
+	</defs>
+	<circle cx="24" cy="24" r="22" fill="url(#{gradId})" />
+	<circle cx="24" cy="24" r="21.25" fill="none" stroke="var(--color-on-brand)" stroke-opacity="0.22" stroke-width="1" />
+	<path
+		d="M18.5 34V14.5h7.2a6.2 6.2 0 0 1 0 12.4H18.5"
+		fill="none"
+		stroke="var(--color-on-brand)"
+		stroke-width="4.2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+	/>
+</svg>

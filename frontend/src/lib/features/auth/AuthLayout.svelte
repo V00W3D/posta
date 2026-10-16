@@ -10,6 +10,7 @@
  *              (tarjeta 400 px, 440 en registro) / BC (nota). Sin header.
  */
 import type { Snippet } from 'svelte';
+import Logo from '$lib/design-system/primitives/Logo.svelte';
 
 type Props = {
 	titulo: string;
@@ -34,21 +35,22 @@ let {
 </script>
 
 <section class="auth-marco vista-formulario" data-auth-marco={ancho}>
-	<div class="auth-ciudad" aria-hidden="true"></div>
 	<div class="auth-grilla">
-		<div class="auth-ai" aria-hidden="true"></div>
-		<p class="auth-ad">
-			{#if pregunta}<span class="auth-pregunta">{pregunta} </span>{/if}
-			{#if enlaceTexto && enlaceHref}<a
-					href={enlaceHref}
-					class="font-semibold text-brand underline hover:text-brand-hover">{enlaceTexto}</a
-				>{/if}
-		</p>
-		<section aria-label={titulo} class="auth-tarjeta">
-			<span class="auth-cinta" aria-hidden="true"></span>
+		<div class="auth-marca">
+			<Logo height={44} />
+			<span class="auth-marca-nombre">Posta</span>
+		</div>
+		<section aria-label={titulo} class="auth-tarjeta round-lg">
 			<h1 class="auth-titulo">{titulo}</h1>
 			{@render children()}
 		</section>
+		<p class="auth-pie">
+			{#if pregunta}<span class="auth-pregunta">{pregunta} </span>{/if}
+			{#if enlaceTexto && enlaceHref}<a
+					href={enlaceHref}
+					class="font-semibold text-brand-ink underline underline-offset-4 hover:text-brand-hover">{enlaceTexto}</a
+				>{/if}
+		</p>
 		{#if nota}<p class="auth-bc">{nota}</p>{/if}
 	</div>
 </section>
@@ -57,127 +59,90 @@ let {
 	.auth-marco {
 		position: relative;
 		overflow: clip;
-		background: var(--color-paper);
 		min-height: var(--h-view);
-	}
-	/* Ciudad no explorable: deriva lenta al 35 % degradada a paper en bordes. */
-	.auth-ciudad {
-		position: absolute;
-		inset: 0;
-		opacity: 0.35;
-		pointer-events: none;
-		background:
-			radial-gradient(120% 90% at 50% 110%, transparent 40%, var(--color-paper) 78%),
-			radial-gradient(120% 90% at 50% -10%, transparent 40%, var(--color-paper) 78%),
-			radial-gradient(100% 70% at 0% 50%, transparent 30%, var(--color-paper) 75%),
-			radial-gradient(100% 70% at 100% 50%, transparent 30%, var(--color-paper) 75%),
-			repeating-linear-gradient(30deg, var(--color-ink-300) 0 2px, transparent 2px 44px),
-			repeating-linear-gradient(-30deg, var(--color-ink-300) 0 2px, transparent 2px 44px);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.auth-ciudad {
-			animation: none;
-		}
+		display: flex;
 	}
 	.auth-grilla {
 		position: relative;
 		display: grid;
-		gap: 0.75rem;
 		width: 100%;
 		max-width: 64rem;
 		margin-inline: auto;
-		padding: 1rem;
-		grid-template-areas: 'ai' 'ad' 'cc' 'bc';
+		padding: 1.5rem 1rem;
+		gap: 1rem;
 		justify-items: center;
 		align-content: center;
+		grid-template-rows: auto auto auto auto;
 	}
-	.auth-ai {
-		grid-area: ai;
-		justify-self: start;
+	.auth-marca {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		color: var(--color-ink-900);
 	}
-	.auth-ad {
-		grid-area: ad;
-		font-size: var(--text-caption);
-		color: var(--color-ink-600);
+	.auth-marca-nombre {
+		font-family: var(--font-display);
+		font-size: var(--text-display);
+		font-weight: 600;
+		letter-spacing: -0.015em;
 	}
-	/* Tarjeta-posta: paper-raised, hairline, rectangular, sombra lg. */
+	/* Tarjeta: superficie elevada con filete superior de acento (simétrico). */
 	.auth-tarjeta {
 		position: relative;
-		grid-area: cc;
 		width: 448px;
 		max-width: 100%;
 		background: var(--color-paper-raised);
 		border: 1px solid var(--color-ink-300);
 		box-shadow: var(--shadow-lg);
-		padding: 1.5rem;
+		padding: 2rem 1.75rem 1.75rem;
 	}
-	/* DIS-27: el registro es largo; su scroll es solo de la tarjeta
-	 * (max-height = --h-view) con la acción pegada abajo (sticky en
-	 * la página). El botón principal queda siempre en el viewport. */
-	.auth-marco[data-auth-marco='registro'] .auth-tarjeta {
-		max-height: 100%;
-		min-height: 0;
-		align-self: stretch;
-		overflow-y: auto;
-	}
-	/* DIS-27: la grilla de registro mide exactamente --h-view (filas
-	 * auto salvo la tarjeta, que absorbe el resto y desplaza solo ella);
-	 * la acción pegada (sticky) queda siempre en el viewport. */
-	.auth-marco[data-auth-marco='registro'] .auth-grilla {
-		height: var(--h-view);
-		max-height: var(--h-view);
-		grid-template-rows: auto auto minmax(0, 1fr) auto;
+	.auth-tarjeta::before {
+		content: '';
+		position: absolute;
+		top: -1px;
+		left: 12%;
+		right: 12%;
+		height: 2px;
+		background: linear-gradient(90deg, transparent, var(--color-brand), transparent);
 	}
 	.auth-marco[data-auth-marco='registro'] .auth-tarjeta {
 		width: 480px;
-		max-width: 100%;
+		max-height: 100%;
+		min-height: 0;
+		overflow-y: auto;
 	}
-	/* Cinta senal 56×18 px a −4° sobre el borde superior izquierdo. */
-	.auth-cinta {
-		position: absolute;
-		top: -9px;
-		left: 1.5rem;
-		width: 56px;
-		height: 18px;
-		background: var(--color-senal);
-		transform: rotate(-4deg);
-		box-shadow: var(--shadow-sm);
+	/* DIS-27: el registro es largo; su scroll es solo de la tarjeta, con la acción
+	 * pegada abajo, y la grilla mide exactamente --h-view. */
+	.auth-marco[data-auth-marco='registro'] .auth-grilla {
+		height: var(--h-view);
+		max-height: var(--h-view);
+		grid-template-rows: auto minmax(0, 1fr) auto auto;
 	}
-	/* Título display 30 px con regla hairline debajo. */
 	.auth-titulo {
 		font-family: var(--font-display);
-		font-size: var(--text-display-lg); /* peldaño display-lg (DIS-02) */
+		font-size: var(--text-display-lg);
+		font-weight: 600;
 		line-height: 1.1;
-		padding-bottom: 0.5rem;
-		border-bottom: 1px solid var(--color-ink-300);
-		margin-bottom: 1rem;
+		text-align: center;
+		padding-bottom: 1rem;
+		margin-bottom: 1.25rem;
+		border-bottom: 1px solid var(--color-ink-200);
+	}
+	.auth-pie {
+		font-size: var(--text-body);
+		color: var(--color-ink-600);
+		text-align: center;
 	}
 	.auth-bc {
-		grid-area: bc;
 		font-size: var(--text-caption);
-		color: var(--color-ink-600);
+		color: var(--color-ink-500);
 		text-align: center;
 		max-width: 40ch;
 	}
-	@media (min-width: 1024px) {
-		.auth-grilla {
-			grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-			grid-template-areas: 'ai ac ad' 'cb cc cd' 'bi bc bd';
-			align-items: center;
-		}
-		.auth-ad {
-			justify-self: end;
-		}
-	}
 	@media (max-width: 639px) {
-		/* Celular: paper liso, sin ciudad. La regla de registro (480px)
-		 * tiene más especificidad: hay que repetirla acá. */
-		.auth-ciudad {
-			display: none;
-		}
 		.auth-tarjeta,
 		.auth-marco[data-auth-marco='registro'] .auth-tarjeta {
-			width: calc(100% - 32px);
+			width: 100%;
 		}
 	}
 </style>

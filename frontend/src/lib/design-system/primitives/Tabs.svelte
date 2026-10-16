@@ -67,11 +67,11 @@ MAIN OPERATION: Renderiza tabs; la activa lleva subrayado 3px brand
 			aria-selected={t.id === activa}
 			aria-controls={`${prefijo}-panel`}
 			tabindex={t.id === activa ? 0 : -1}
-			class="cursor-pointer px-3 py-2 font-display text-display-sm whitespace-nowrap {t.id === activa
-				? 'font-semibold text-ink-900'
+			class="cursor-pointer px-4 py-2 text-body-lg whitespace-nowrap {t.id === activa
+				? 'font-semibold text-brand-ink'
 				: 'text-ink-600 hover:text-ink-900'}"
 			style={t.id === activa
-				? 'box-shadow: inset 0 -3px 0 var(--color-ink-900);'
+				? 'box-shadow: inset 0 -2px 0 var(--color-brand);'
 				: 'box-shadow: inset 0 -3px 0 transparent;'}
 			aria-label={t.icon ? t.etiqueta : undefined}
 			onclick={() => elegir(t.id)}

@@ -133,7 +133,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		</div>
 	<div class="fit">
 	<div
-		class="min-w-0 w-fit border border-ink-200 px-2 py-1 {propio
+		class="round-lg min-w-0 w-fit border border-ink-200 px-2 py-1 {propio
 			? 'border-transparent bg-ink-100 text-ink-900'
 			: 'bg-paper text-ink-900'}"
 	>
@@ -151,7 +151,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 				}}
 			>
 				<input
-					class="min-w-0 flex-1 border border-ink-200 bg-paper px-2 py-1 text-body text-ink-900"
+					class="round-md min-w-0 flex-1 border border-ink-200 bg-paper px-2 py-1 text-body text-ink-900"
 					value={editText}
 					oninput={(e) => onedicionTexto((e.currentTarget as HTMLInputElement).value)}
 					maxlength={MESSAGE_LIMITS.cuerpo.max}

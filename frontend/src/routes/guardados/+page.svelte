@@ -148,12 +148,12 @@ import { shortTitle } from '$lib/contracts/doc';
 
 <svelte:head><title>Guardados — Posta</title></svelte:head>
 
-<div class="bg-ink-200">
+<div>
 		<div class="mx-auto flex w-[95%] max-w-6xl flex-col gap-4 py-4">
 			<!-- AI: título+contador, sin filtros (categorías y vencimiento eliminados). -->
-			<div data-cabecera-contenido class="rounded-none border-2 border-ink-700 bg-paper p-4">
+			<div data-cabecera-contenido class="round-lg border border-ink-300 bg-paper p-4">
 				<h1 class="font-display text-lg font-bold text-ink-900">
-					GUARDADOS {#if session.isAuthenticated() && !loading}({list.length}{hayMas ? '+' : ''}){/if}
+					Guardados {#if session.isAuthenticated() && !loading}({list.length}{hayMas ? '+' : ''}){/if}
 				</h1>
 			</div>
 
@@ -186,7 +186,7 @@ import { shortTitle } from '$lib/contracts/doc';
 						<div class="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
 							{#each visibles as p (p.id)}
 								{#if esGris(p)}
-									<div class="rounded-none border-2 border-ink-300 bg-ink-100 p-4" aria-label="Publicación no disponible">
+									<div class="round-lg border border-ink-300 bg-ink-100 p-4" aria-label="Publicación no disponible">
 										<p class="text-body font-semibold text-ink-500">Esta posta ya no está</p>
 										<Button variant="ghost" onclick={() => void quitar(p)}>
 											<Icon name="BookmarkX" /> Quitar
@@ -230,7 +230,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	{#if quitadas.length > 0}
 		<div class="pointer-events-none fixed inset-x-0 bottom-4 z-toast flex flex-col items-center gap-2" role="status" aria-live="polite">
 			{#each quitadas as q (q.post.id)}
-				<div class="pointer-events-auto flex min-h-[44px] items-center gap-3 rounded-none border-2 border-ink-900 bg-ink-900 px-4 py-2 text-body text-paper">
+				<div class="pointer-events-auto flex min-h-[44px] items-center gap-3 round-lg border-2 border-ink-900 bg-ink-900 px-4 py-2 text-body text-paper">
 					<span>Quitada «{shortTitle(q.post.doc)}»</span>
 					<button
 						type="button"
