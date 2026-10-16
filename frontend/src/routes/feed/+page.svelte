@@ -256,16 +256,16 @@ import { shortTitle } from '$lib/contracts/doc';
 		);
 		if (centinela) observador.observe(centinela);
 		intervalo = setInterval(() => void revisarNuevas(), 60000);
-		let soltarVivo: (() => void) | null = null;
+		let releaseVivo: (() => void) | null = null;
 		void import('$lib/vivo').then(({ vivo: live }) => {
 			live.conectar(BASE_URL);
-			soltarVivo = live.subscribe(alAnuncio);
+			releaseVivo = live.subscribe(alAnuncio);
 		});
 		return () => {
 			window.removeEventListener('scroll', alScroll);
 			observador?.disconnect();
 			if (intervalo) clearInterval(intervalo);
-			soltarVivo?.();
+			releaseVivo?.();
 		};
 	});
 

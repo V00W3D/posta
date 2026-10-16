@@ -14,10 +14,10 @@ export type AnuncioRecibido = {
 // D3: backoff en ms (igual que eventos: temporal con _MS).
 const ESPERAS_MS = [1000, 2000, 5000, 10000, 30000];
 
-/** Símbolo exportado `VivoCliente`. */
-export type VivoCliente = {
+/** Símbolo exportado `VivoClient`. */
+export type VivoClient = {
 	conectar: (base: string) => void;
-	cerrar: () => void;
+	close: () => void;
 	subscribe: (fn: (e: AnuncioRecibido) => void) => () => void;
 };
 
@@ -31,17 +31,17 @@ const vivoUrl = (base: string): string => {
 /**
  * Cliente mínimo del carril público (sin auth, sin fallback interno:
  * el consumidor conserva su sondeo).
- * @returns Cliente con conectar/cerrar/subscribe.
+ * @returns Cliente con conectar/close/subscribe.
  */
-/** Símbolo exportado `crearVivoCliente`. */
-export const crearVivoCliente = (): VivoCliente => {
+/** Símbolo exportado `createVivoClient`. */
+export const createVivoClient = (): VivoClient => {
 	let ws: WebSocket | null = null;
-	let intento = 0;
+	let attempt = 0;
 	let cerrado = false;
-	const oyentes = new Set<(e: AnuncioRecibido) => void>();
+	const listeners = new Set<(e: AnuncioRecibido) => void>();
 
-	const avisar = (e: AnuncioRecibido): void => {
-		for (const fn of oyentes) {
+	const emitAll = (e: AnuncioRecibido): void => {
+		for (const fn of listeners) {
 			try {
 				fn(e);
 			} catch {
@@ -50,11 +50,11 @@ export const crearVivoCliente = (): VivoCliente => {
 		}
 	}
 
-	const cliente = {} as VivoCliente;
+	const cliente = {} as VivoClient;
 	cliente.subscribe = (fn) => {
-		oyentes.add(fn);
+		listeners.add(fn);
 		return () => {
-			oyentes.delete(fn);
+			listeners.delete(fn);
 		};
 	};
 
@@ -63,11 +63,11 @@ export const crearVivoCliente = (): VivoCliente => {
 		try {
 			ws = new WebSocket(vivoUrl(base));
 		} catch {
-			reintentar(base);
+			retry(base);
 			return;
 		}
 		ws.onopen = () => {
-			intento = 0;
+			attempt = 0;
 		};
 		ws.onmessage = (ev) => {
 			try {
@@ -77,7 +77,7 @@ export const crearVivoCliente = (): VivoCliente => {
 					ws?.send(JSON.stringify({ tipo: 'pong' }));
 					return;
 				}
-				avisar({
+				emitAll({
 					tipo: m.tipo,
 					datos: (m.datos ?? {}) as Record<string, unknown>,
 					id: typeof m.id === 'number' ? m.id : 0
@@ -88,7 +88,7 @@ export const crearVivoCliente = (): VivoCliente => {
 		};
 		ws.onclose = () => {
 			ws = null;
-			reintentar(base);
+			retry(base);
 		};
 		ws.onerror = () => {
 			try {
@@ -99,16 +99,16 @@ export const crearVivoCliente = (): VivoCliente => {
 		};
 	};
 
-	const reintentar = (base: string): void => {
+	const retry = (base: string): void => {
 		if (cerrado) return;
-		const espera = ESPERAS_MS[Math.min(intento, ESPERAS_MS.length - 1)] ?? 30_000;
-		intento += 1;
+		const espera = ESPERAS_MS[Math.min(attempt, ESPERAS_MS.length - 1)] ?? 30_000;
+		attempt += 1;
 		setTimeout(() => {
 			if (!cerrado) cliente.conectar(base);
 		}, espera);
 	};
 
-	cliente.cerrar = (): void => {
+	cliente.close = (): void => {
 		cerrado = true;
 		try {
 			ws?.close();
@@ -122,4 +122,4 @@ export const crearVivoCliente = (): VivoCliente => {
 }
 
 /** Instancia compartida (un solo WS público por pestaña). */
-export const vivo: VivoCliente = crearVivoCliente();
+export const vivo: VivoClient = createVivoClient();

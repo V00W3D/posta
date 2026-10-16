@@ -195,7 +195,7 @@ export const createPostRow = async (
 		if (mid) await markMediaUsage(mid, `posta:${(row as { id: string }).id}`);
 	}
 	// El feed despierta por WS (los lectores refetchean con sus filtros).
-	anunciar({ type: 'posta_nueva', datos: { posta_id: (row as { id: string }).id } }).catch(() => undefined);
+	anunciar({ type: 'posta_nueva', datos: { post_id: (row as { id: string }).id } }).catch(() => undefined);
 	const active = or404(await activePostById((row as { id: string }).id));
 	return { ...postJson(active, await itemsOf((row as { id: string }).id)), adhesiones: {}, mis_adhesiones: [], reacciones: {}, my_reactions: [], guardada: false };
 }
