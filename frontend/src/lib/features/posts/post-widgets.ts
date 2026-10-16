@@ -127,7 +127,33 @@ export const createWidgetOps = (host: WidgetHost) => {
 		sel.removeAllRanges();
 		sel.addRange(range);
 	}
-	// Propósito: deja el bloque en el editor (en el cursor o al final) y entra al primer campo.
+	// Propósito: renglón editable vacío (con <br> para que tenga alto y se pueda clicar).
+	const blankLine = (): HTMLDivElement => {
+		const d = document.createElement('div');
+		d.innerHTML = '<br>';
+		return d;
+	}
+	// Propósito: siempre hay dónde escribir antes del primer bloque y después
+	// del último (sin esto el cursor queda atrapado entre bloques).
+	const ensureBreathing = (host: HTMLElement): void => {
+		const first = host.firstElementChild;
+		if (first && first.classList.contains('widget')) {
+			// Solo si no hay texto antes: si ya se escribió arriba no se agrega aire.
+			let prev: Node | null = null;
+			for (let n: Node | null = first.previousSibling; n; n = n.previousSibling) {
+				const t = n.textContent ?? '';
+				if (t.trim() !== '') {
+					prev = n;
+					break;
+				}
+			}
+			if (!prev) host.prepend(blankLine());
+		}
+		const last = host.lastElementChild;
+		if (last && last.classList.contains('widget')) host.appendChild(blankLine());
+	}
+	// Propósito: deja el bloque en el editor (en el cursor o al final), con
+	// aire editable alrededor; entra al primer campo o sigue abajo del bloque.
 	const placeWidget = (w: HTMLDivElement, focus: boolean): void => {
 		const host = getEditor();
 	if (!host) return;
@@ -136,11 +162,18 @@ export const createWidgetOps = (host: WidgetHost) => {
 		while (top && top.parentNode !== host) top = top.parentNode;
 		if (top && top.parentNode === host && host.contains(top)) top.parentNode.insertBefore(w, top.nextSibling);
 		else host.appendChild(w);
+		ensureBreathing(host);
 		touch();
 		if (!focus) return;
-		const first = w.querySelector('.w-field') as HTMLElement | null;
-		first?.focus();
-		if (first) placeCaretEnd(first);
+		const field = (w.querySelector('.w-field, td.w-cell') as HTMLElement | null);
+		if (field) {
+			field.focus();
+			placeCaretEnd(field);
+		} else {
+			const next = w.nextElementSibling as HTMLElement | null;
+			next?.focus();
+			if (next) placeCaretEnd(next);
+		}
 		w.scrollIntoView({ block: 'nearest' });
 	}
 	// Propósito: inserta o monta una encuesta (datos para borrador/edición).
@@ -354,6 +387,35 @@ export const createWidgetOps = (host: WidgetHost) => {
 			}
 		}
 	}
+	// Propósito: fila única de borrado para bloques de solo-montaje.
+	const dropRow = (): HTMLDivElement => {
+		const row = document.createElement('div');
+		row.className = 'w-row';
+		row.appendChild(actBtn('drop', '', 'Sacar bloque', SVG_TRASH));
+		return row;
+	}
+	// Propósito: monta video/archivo/fecha (no se crean en el composer, pero
+	// editar no debe comerlos: se conservan con su dato en el shell).
+	const mountMedia = (kind: 'video' | 'file' | 'date', d: Record<string, unknown>, bid: string): void => {
+		const w = shellEl(kind, bid);
+		const show = document.createElement('div');
+		show.className = 'w-field';
+		show.contentEditable = 'false';
+		if (kind === 'video') {
+			w.dataset['url'] = String(d['url'] ?? '');
+			show.textContent = `Video: ${String(d['url'] ?? '')}`;
+		} else if (kind === 'file') {
+			w.dataset['url'] = String(d['url'] ?? '');
+			w.dataset['name'] = String(d['name'] ?? '');
+			show.textContent = `Archivo: ${String(d['name'] ?? d['url'] ?? '')}`;
+		} else {
+			w.dataset['at'] = String(d['at'] ?? '');
+			w.dataset['label'] = String(d['label'] ?? '');
+			show.textContent = `${String(d['label'] ?? 'Fecha')}: ${String(d['at'] ?? '')}`;
+		}
+		w.append(show, dropRow());
+		placeWidget(w, false);
+	}
 	// Propósito: monta un bloque guardado (borrador o edición) en el editor.
 	const mountWidget = (b: DocBlock): void => {
 		const d = b.data as Record<string, unknown>;
@@ -386,6 +448,7 @@ export const createWidgetOps = (host: WidgetHost) => {
 			);
 		else if (b.type === 'image') insertPhoto(String(d['url'] ?? ''), b.id);
 		else if (b.type === 'audio') insertAudio(String(d['url'] ?? ''), b.id);
+		else if (b.type === 'video' || b.type === 'file' || b.type === 'date') mountMedia(b.type, d, b.id);
 		else if (b.type === 'table') insertTable(((d['rows'] as string[][]) ?? []).map((r) => r.map(String)), b.id, false);
 	}
 	// Propósito: lee un bloque vivo del DOM (null si está incompleto).
@@ -440,6 +503,23 @@ export const createWidgetOps = (host: WidgetHost) => {
 			const src = (w.querySelector(':scope > audio') as HTMLAudioElement | null)?.currentSrc ?? '';
 			if (!src) return null;
 			return { id: bid, type: 'audio', data: { url: src } };
+		}
+		if (kind === 'video') {
+			const url = w.dataset['url'] ?? '';
+			if (!url) return null;
+			return { id: bid, type: 'video', data: { url } };
+		}
+		if (kind === 'file') {
+			const url = w.dataset['url'] ?? '';
+			if (!url) return null;
+			const name = w.dataset['name'] ?? '';
+			return { id: bid, type: 'file', data: { url, ...(name ? { name } : {}) } };
+		}
+		if (kind === 'date') {
+			const at = w.dataset['at'] ?? '';
+			if (!at) return null;
+			const label = w.dataset['label'] ?? '';
+			return { id: bid, type: 'date', data: { at, ...(label ? { label } : {}) } };
 		}
 		if (kind === 'table') {
 			const rows: string[][] = [];
@@ -604,7 +684,9 @@ export const createWidgetOps = (host: WidgetHost) => {
 			return;
 		}
 		if (act === 'drop') {
+			const host = getEditor();
 			w.remove();
+			if (host) ensureBreathing(host);
 			touch();
 			getEditor()?.focus();
 			return;

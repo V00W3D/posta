@@ -92,6 +92,8 @@
 	/** Bloques vivos (encuesta, ítem, enlace) que se agregan al doc al publicar. */
 	let widgetRev = $state(0);
 	let pendingWidgets: DocBlock[] = $state([]);
+	/** Plan en orden para editar: tramos de texto y bloques intercalados. */
+	let pendingPlan: Array<{ kind: 'md'; md: string } | { kind: 'w'; b: DocBlock }> = $state([]);
 	let loadingFriends = $state(false);
 	let groups: { slug: string; nombre: string; foto: string | null }[] = $state([]);
 	let loadingGroups = $state(false);
@@ -502,9 +504,23 @@
 				excluidos = [...b.ocultos];
 			}
 		}
-		paintEditor();
-		for (const w of pendingWidgets) mountWidget(w);
-		pendingWidgets = [];
+		if (pendingPlan.length > 0) {
+			if (editor) editor.innerHTML = '';
+			for (const n of pendingPlan) {
+				if (n.kind === 'w') mountWidget(n.b);
+				else if (editor && n.md.trim() !== '') {
+					const d = document.createElement('div');
+					d.innerHTML = markdownToHtml(n.md);
+					editor.appendChild(d);
+				}
+			}
+			pendingPlan = [];
+			syncFromDom();
+		} else {
+			paintEditor();
+			for (const w of pendingWidgets) mountWidget(w);
+			pendingWidgets = [];
+		}
 		// Fluidez: cursor ya adentro al abrir (solo con mouse; en táctil abriría el teclado solo).
 		if (window.matchMedia?.('(pointer:fine)').matches && editor) {
 			editor.focus();
@@ -531,9 +547,23 @@
 
 	// Propósito: precarga el composer con la posta a editar.
 	const precargar = (p: Post) => {
-		const living = (p.doc ?? []).filter((b) => b.type === 'poll' || b.type === 'item' || b.type === 'link' || b.type === 'image' || b.type === 'table');
-		body = docToRichText((p.doc ?? []).filter((b) => b.type !== 'poll' && b.type !== 'item' && b.type !== 'link' && b.type !== 'image' && b.type !== 'table'));
-		pendingWidgets = [...living];
+		const WIDGET = new Set(['poll', 'item', 'link', 'image', 'table', 'audio', 'video', 'file', 'date']);
+		pendingWidgets = [];
+		pendingPlan = [];
+		let run: DocBlock[] = [];
+		const flush = (): void => {
+			if (run.length === 0) return;
+			pendingPlan.push({ kind: 'md', md: docToRichText(run) });
+			run = [];
+		};
+		for (const b of p.doc ?? []) {
+			if (WIDGET.has(b.type)) {
+				flush();
+				pendingPlan.push({ kind: 'w', b });
+			} else run.push(b);
+		}
+		flush();
+		body = docToRichText((p.doc ?? []).filter((b) => !WIDGET.has(b.type)));
 		const v = (p.visibilidad as VisibilidadPosta) ?? 'publica';
 		visibilidad = esVisibilidad(v) ? v : 'publica';
 		groupSlug = p.grupo_slug ?? '';
