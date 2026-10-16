@@ -159,6 +159,17 @@
 	--font-round: 'Quicksand', system-ui, sans-serif;
 	--font-hand: 'Caveat', cursive;
 	--font-heavy: 'Archivo Black', system-ui, sans-serif;
+	--font-poppins: 'Poppins', system-ui, sans-serif;
+	--font-montserrat: 'Montserrat', system-ui, sans-serif;
+	--font-nunito: 'Nunito', system-ui, sans-serif;
+	--font-lora: 'Lora', Georgia, serif;
+	--font-playfair: 'Playfair Display', Georgia, serif;
+	--font-oswald: 'Oswald', system-ui, sans-serif;
+	--font-bebas: 'Bebas Neue', system-ui, sans-serif;
+	--font-dancing: 'Dancing Script', cursive;
+	--font-lobster: 'Lobster', cursive;
+	--font-shadows: 'Shadows Into Light', cursive;
+	--font-marker: 'Permanent Marker', cursive;
 	color-scheme: dark;
 
 	/* --- Capas (z-index, DIS-04): nadie escribe un número suelto --- */
@@ -1185,12 +1196,185 @@ button:not(:disabled) {
 	cursor: pointer;
 }
 
+@font-face {
+	font-family: 'Poppins';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src:
+		url('/fonts/poppins-400-latin.woff2') format('woff2'),
+		url('/fonts/poppins-400-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Poppins';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src:
+		url('/fonts/poppins-700-latin.woff2') format('woff2'),
+		url('/fonts/poppins-700-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Montserrat';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src:
+		url('/fonts/montserrat-400-latin.woff2') format('woff2'),
+		url('/fonts/montserrat-400-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Montserrat';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src:
+		url('/fonts/montserrat-700-latin.woff2') format('woff2'),
+		url('/fonts/montserrat-700-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Nunito';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src:
+		url('/fonts/nunito-400-latin.woff2') format('woff2'),
+		url('/fonts/nunito-400-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Nunito';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src:
+		url('/fonts/nunito-700-latin.woff2') format('woff2'),
+		url('/fonts/nunito-700-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Lora';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src:
+		url('/fonts/lora-400-latin.woff2') format('woff2'),
+		url('/fonts/lora-400-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Lora';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src:
+		url('/fonts/lora-700-latin.woff2') format('woff2'),
+		url('/fonts/lora-700-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Playfair Display';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src:
+		url('/fonts/playfair-display-400-latin.woff2') format('woff2'),
+		url('/fonts/playfair-display-400-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Playfair Display';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src:
+		url('/fonts/playfair-display-700-latin.woff2') format('woff2'),
+		url('/fonts/playfair-display-700-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Oswald';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src:
+		url('/fonts/oswald-400-latin.woff2') format('woff2'),
+		url('/fonts/oswald-400-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Oswald';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src:
+		url('/fonts/oswald-700-latin.woff2') format('woff2'),
+		url('/fonts/oswald-700-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Bebas Neue';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src:
+		url('/fonts/bebas-neue-400-latin.woff2') format('woff2'),
+		url('/fonts/bebas-neue-400-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Dancing Script';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src:
+		url('/fonts/dancing-script-400-latin.woff2') format('woff2'),
+		url('/fonts/dancing-script-400-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Dancing Script';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src:
+		url('/fonts/dancing-script-700-latin.woff2') format('woff2'),
+		url('/fonts/dancing-script-700-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Lobster';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src:
+		url('/fonts/lobster-400-latin.woff2') format('woff2'),
+		url('/fonts/lobster-400-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Shadows Into Light';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src:
+		url('/fonts/shadows-into-light-400-latin.woff2') format('woff2'),
+		url('/fonts/shadows-into-light-400-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Permanent Marker';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src:
+		url('/fonts/permanent-marker-400-latin.woff2') format('woff2');
+}
+
 /* Tramos con fuente del doc (clases f-*; el id se valida en origen). */
 .f-serif { font-family: var(--font-serif); }
 .f-mono { font-family: var(--font-mono); }
 .f-round { font-family: var(--font-round); }
 .f-hand { font-family: var(--font-hand); }
 .f-heavy { font-family: var(--font-heavy); }
+.f-poppins { font-family: var(--font-poppins); }
+.f-montserrat { font-family: var(--font-montserrat); }
+.f-nunito { font-family: var(--font-nunito); }
+.f-lora { font-family: var(--font-lora); }
+.f-playfair { font-family: var(--font-playfair); }
+.f-oswald { font-family: var(--font-oswald); }
+.f-bebas { font-family: var(--font-bebas); }
+.f-dancing { font-family: var(--font-dancing); }
+.f-lobster { font-family: var(--font-lobster); }
+.f-shadows { font-family: var(--font-shadows); }
+.f-marker { font-family: var(--font-marker); }
 
 
 /* Imágenes y medios dentro de las tarjetas: esquinas suaves y filete interior. */

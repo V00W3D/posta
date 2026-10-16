@@ -1,5 +1,5 @@
 /** Id estable de familia guardado en el tramo (nada arbitrario). */
-export type FontId = 'base' | 'serif' | 'mono' | 'round' | 'hand' | 'heavy';
+export type FontId = 'base' | 'serif' | 'mono' | 'round' | 'hand' | 'heavy' | 'poppins' | 'montserrat' | 'nunito' | 'lora' | 'playfair' | 'oswald' | 'bebas' | 'dancing' | 'lobster' | 'shadows' | 'marker';
 
 /** Sonda de detección por familia (para leer el DOM del editor). */
 const PROBES: Record<Exclude<FontId, 'base'>, string> = {
@@ -7,7 +7,18 @@ const PROBES: Record<Exclude<FontId, 'base'>, string> = {
 	mono: 'space mono',
 	round: 'quicksand',
 	hand: 'caveat',
-	heavy: 'archivo black'
+	heavy: 'archivo black',
+	poppins: 'poppins',
+	montserrat: 'montserrat',
+	nunito: 'nunito',
+	lora: 'lora',
+	playfair: 'playfair display',
+	oswald: 'oswald',
+	bebas: 'bebas neue',
+	dancing: 'dancing script',
+	lobster: 'lobster',
+	shadows: 'shadows into light',
+	marker: 'permanent marker'
 };
 
 /** Lista cerrada de familias del composer (etiqueta visible). */
@@ -17,7 +28,18 @@ export const FONT_LIST: { id: FontId; label: string }[] = [
 	{ id: 'mono', label: 'Mono' },
 	{ id: 'round', label: 'Redonda' },
 	{ id: 'hand', label: 'A mano' },
-	{ id: 'heavy', label: 'Titular' }
+	{ id: 'heavy', label: 'Titular' },
+	{ id: 'poppins', label: 'Moderna' },
+	{ id: 'montserrat', label: 'Urbana' },
+	{ id: 'nunito', label: 'Suave' },
+	{ id: 'lora', label: 'Libro' },
+	{ id: 'playfair', label: 'Elegante' },
+	{ id: 'oswald', label: 'Alta' },
+	{ id: 'bebas', label: 'Cartel' },
+	{ id: 'dancing', label: 'Manuscrita' },
+	{ id: 'lobster', label: 'Retro' },
+	{ id: 'shadows', label: 'Tiza' },
+	{ id: 'marker', label: 'Marcador' }
 ];
 
 /** Familia CSS para aplicar al seleccionar (el render usa la clase f-*). */
@@ -27,7 +49,18 @@ export const fontProbeOf = (id: string): string => {
 		mono: "'Space Mono', ui-monospace, monospace",
 		round: "'Quicksand', system-ui, sans-serif",
 		hand: "'Caveat', cursive",
-		heavy: "'Archivo Black', system-ui, sans-serif"
+		heavy: "'Archivo Black', system-ui, sans-serif",
+		poppins: "'Poppins', system-ui, sans-serif",
+		montserrat: "'Montserrat', system-ui, sans-serif",
+		nunito: "'Nunito', system-ui, sans-serif",
+		lora: "'Lora', Georgia, serif",
+		playfair: "'Playfair Display', Georgia, serif",
+		oswald: "'Oswald', system-ui, sans-serif",
+		bebas: "'Bebas Neue', system-ui, sans-serif",
+		dancing: "'Dancing Script', cursive",
+		lobster: "'Lobster', cursive",
+		shadows: "'Shadows Into Light', cursive",
+		marker: "'Permanent Marker', cursive"
 	};
 	return names[id] ?? '';
 };
