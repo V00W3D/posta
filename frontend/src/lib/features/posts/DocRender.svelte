@@ -149,6 +149,11 @@ import Icon from '$lib/design-system/primitives/Icon.svelte';
 			</a>
 		{:else if b.type === 'audio'}
 			<audio class="doc-audio" src={(b.data as { url: string }).url} controls preload="none" aria-label="Audio adjunto"></audio>
+		{:else if b.type === 'place'}
+			<p class="doc-lugar">
+				<Icon name="MapPin" tamano={16} decorativo />
+				<span>{(b.data as { text: string }).text}</span>
+			</p>
 		{:else if b.type === 'date'}
 			<p class="doc-fecha">
 				{(b.data as { label?: string }).label ?? ''} · {(b.data as { at: string }).at}
@@ -244,6 +249,7 @@ import Icon from '$lib/design-system/primitives/Icon.svelte';
 	.doc-file-nombre { font-size: 1rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.doc-file-hint { font-size: 0.8125rem; color: var(--color-ink-600); }
 	.doc-fecha { margin: 0; font-size: 0.875rem; opacity: 0.8; }
+	.doc-lugar { display: flex; align-items: center; gap: 0.375rem; margin: 0; font-size: 0.875rem; font-weight: 600; }
 	.doc-item { border: 1px solid var(--color-ink-200); padding: 0.625rem; display: flex; flex-direction: row; gap: 0.625rem; align-items: flex-start; }
 	.doc-item-media { width: 5rem; height: 5rem; object-fit: cover; flex-shrink: 0; }
 	button.doc-item-media { padding: 0; }

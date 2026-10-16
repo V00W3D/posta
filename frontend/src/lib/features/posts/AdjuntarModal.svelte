@@ -21,7 +21,7 @@ MAIN OPERATION: lista de opciones de 44px; avisa la elección y se cierra.
 	export type AdjuntoKind = 'image' | 'video' | 'camera' | 'voice' | 'videorec' | 'audio' | 'file';
 
 	/** Opción de inserción (bloques y formatos de lista). */
-	export type InsertoKind = 'h1' | 'h2' | 'tabla' | 'encuesta' | 'item' | 'cita' | 'ul' | 'ol';
+	export type InsertoKind = 'h1' | 'h2' | 'tabla' | 'encuesta' | 'item' | 'cita' | 'ul' | 'ol' | 'lugar';
 
 	type Props = {
 		open: boolean;
@@ -63,6 +63,7 @@ MAIN OPERATION: lista de opciones de 44px; avisa la elección y se cierra.
 		{ kind: 'encuesta', label: 'Encuesta', icon: 'ChartColumn' },
 		{ kind: 'item', label: 'Ítem', icon: 'Tag' },
 		{ kind: 'cita', label: 'Cita', icon: 'Quote' },
+		{ kind: 'lugar', label: 'Ubicación', icon: 'MapPin' },
 		{ kind: 'ul', label: 'Lista con viñetas', icon: 'List' },
 		{ kind: 'ol', label: 'Lista numerada', icon: 'ListOrdered' }
 	];

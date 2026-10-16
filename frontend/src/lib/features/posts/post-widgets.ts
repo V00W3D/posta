@@ -3,6 +3,7 @@
 // RESPONSIBILITY: extraído de logic.ts (R4: un archivo por responsabilidad).
 import {DocBlock, shortTitle} from '$lib/contracts/doc';
 import {BASE_URL, http} from '$lib/core/http';
+import {Rutas} from '$lib/core/rutas';
 import {blockId, parseRichText} from '$lib/domain/post';
 import {subirMedio} from '$lib/features/media';
 import {toast} from '$lib/core/toast.svelte';
@@ -16,7 +17,7 @@ export type WidgetHost = {
 
 /** Kinds que viven como bloque (fuente única: montaje, lectura y precarga). */
 /** Símbolo exportado `WIDGET_KINDS`. */
-export const WIDGET_KINDS = new Set(['poll', 'item', 'link', 'image', 'table', 'audio', 'video', 'file', 'date']);
+export const WIDGET_KINDS = new Set(['poll', 'item', 'link', 'image', 'table', 'audio', 'video', 'file', 'date', 'place']);
 
 /** Ata las ops de bloques al editor (getEditor + touch). */
 export const createWidgetOps = (host: WidgetHost) => {
@@ -322,6 +323,16 @@ export const createWidgetOps = (host: WidgetHost) => {
 		w.append(player, dropRow());
 		placeWidget(w, false);
 	}
+	// Propósito: inserta o monta un lugar como bloque (texto editable + borrado).
+	const insertPlace = (text = '', bid?: string, focus = true): void => {
+		const host = getEditor();
+	if (!host) return;
+		const w = shellEl('place', bid ?? blockId());
+		const f = fieldEl('¿Dónde? (ej.: Plaza Independencia)', text);
+		f.dataset['place'] = 'text';
+		w.append(f, dropRow());
+		placeWidget(w, focus);
+	}
 	// Propósito: inserta o monta un archivo como bloque (nombre + borrado).
 	const insertFile = (url: string, name: string, bid?: string): void => {
 		const host = getEditor();
@@ -402,13 +413,18 @@ export const createWidgetOps = (host: WidgetHost) => {
 		}
 	}
 	// Propósito: convierte la URL escrita o pegada entre texto en tarjeta.
+	// Si el cursor sigue al final de la URL se está escribiendo: se espera
+	// al espacio o al blur para no convertirla a medias.
 	const scanBareUrls = (): void => {
 		const host = getEditor();
 	if (!host) return;
+		const sel = document.getSelection();
+		const foco = sel && sel.rangeCount > 0 ? sel.anchorNode : null;
 		for (const child of [...host.childNodes]) {
 			if (!(child instanceof HTMLElement) || child.classList.contains('widget')) continue;
 			const m = URL_ANY.exec(child.textContent ?? '');
 			if (!m) continue;
+			if (foco && child.contains(foco) && (m.index ?? 0) + m[0].length >= (child.textContent ?? '').trimEnd().length) continue;
 			const url = m[0].replace(/[.,;:!?)]+$/, '');
 			insertLink(url, undefined, false);
 			removeUrlText(child, m[0]);
@@ -481,6 +497,7 @@ export const createWidgetOps = (host: WidgetHost) => {
 		else if (b.type === 'image') insertPhoto(String(d['url'] ?? ''), b.id);
 		else if (b.type === 'audio') insertAudio(String(d['url'] ?? ''), b.id);
 		else if (b.type === 'video' || b.type === 'file' || b.type === 'date') mountMedia(b.type, d, b.id);
+		else if (b.type === 'place') insertPlace(String(d['text'] ?? ''), b.id, false);
 		else if (b.type === 'table') insertTable(((d['rows'] as string[][]) ?? []).map((r) => r.map(String)), b.id, false);
 	}
 	// Propósito: lee un bloque vivo del DOM (null si está incompleto).
@@ -552,6 +569,11 @@ export const createWidgetOps = (host: WidgetHost) => {
 			if (!at) return null;
 			const label = w.dataset['label'] ?? '';
 			return { id: bid, type: 'date', data: { at, ...(label ? { label } : {}) } };
+		}
+		if (kind === 'place') {
+			const text = cleanText(w.querySelector('[data-place="text"]'));
+			if (!text) return null;
+			return { id: bid, type: 'place', data: { text } };
 		}
 		if (kind === 'table') {
 			const rows: string[][] = [];
@@ -651,7 +673,9 @@ export const createWidgetOps = (host: WidgetHost) => {
 		const url = w.dataset['url'] ?? '';
 		if (!url || !url.startsWith('http')) return;
 		try {
-			const prev = await http.get<{ title: string; image: string; site: string; description: string }>(`/enlace/vista?url=${encodeURIComponent(url)}`);
+			const prev = await http.get<{ title: string; image: string; site: string; description: string }>(Rutas.LinkPreview.path(), {
+				query: { url }
+			});
 			paintLinkPreview(w, prev);
 		} catch {
 			paintLinkPreview(w, { title: '', image: '', site: '', description: '' });
@@ -781,5 +805,5 @@ export const createWidgetOps = (host: WidgetHost) => {
 			return;
 		}
 	}
-	return { inWidget, widgetCount, photoCount, WIDGET_KINDS, insertVideo, insertFile, cleanText, fieldEl, svgEl, SVG_STAR, SVG_X, SVG_PLUS, SVG_TRASH, SVG_MULTI, SVG_QUIZ, SVG_PHOTO, SVG_FULL, SVG_MINI, SVG_FILE, SVG_AUDIO, URL_RE, actBtn, shellEl, toggleBtn, paintToggles, optionRow, paintStars, placeWidget, insertPoll, insertItem, pairRow, insertLink, insertPhoto, insertAudio, tableCell, tableRowEl, insertTable, onPasteLink, URL_ANY, removeUrlText, scanBareUrls, mountWidget, widgetToBlock, collectWidgetBlocks, collectDoc, paintLinkPreview, paintLinkMode, doLinkFetch, widgetFile, onWidgetAction };
+	return { inWidget, widgetCount, photoCount, WIDGET_KINDS, insertVideo, insertFile, insertPlace, cleanText, fieldEl, svgEl, SVG_STAR, SVG_X, SVG_PLUS, SVG_TRASH, SVG_MULTI, SVG_QUIZ, SVG_PHOTO, SVG_FULL, SVG_MINI, SVG_FILE, SVG_AUDIO, URL_RE, actBtn, shellEl, toggleBtn, paintToggles, optionRow, paintStars, placeWidget, insertPoll, insertItem, pairRow, insertLink, insertPhoto, insertAudio, tableCell, tableRowEl, insertTable, onPasteLink, URL_ANY, removeUrlText, scanBareUrls, mountWidget, widgetToBlock, collectWidgetBlocks, collectDoc, paintLinkPreview, paintLinkMode, doLinkFetch, widgetFile, onWidgetAction };
 };

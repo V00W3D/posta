@@ -37,6 +37,28 @@ const ogOf = (html: string, key: string): string => {
 	return /content=["']([^"']{1,280})["']/i.exec(tag)?.[1]?.trim() ?? '';
 };
 
+/** Favicon de la página (link[rel=icon] o /favicon.ico verificado).
+ * @param target URL final; @param html Head ya leído; @returns URL del icono o ''. */
+const faviconOf = async (target: URL, html: string): Promise<string> => {
+	const tag = /<link[^>]+rel=["'](?:shortcut )?icon["'][^>]*>/i.exec(html)?.[0] ?? '';
+	let href = /href=["']([^"']{1,280})["']/i.exec(tag)?.[1]?.trim() ?? '';
+	if (!href) href = '/favicon.ico';
+	let url = '';
+	try {
+		url = new URL(href, target).toString();
+	} catch {
+		return '';
+	}
+	try {
+		const res = await fetch(url, { signal: AbortSignal.timeout(5000), headers: { 'user-agent': 'posta-linkbot/1.0' } });
+	 const type = res.headers.get('content-type') ?? '';
+		if (!res.ok || (!type.startsWith('image/') && !type.includes('icon'))) return '';
+		return url.slice(0, 280);
+	} catch {
+		return '';
+	}
+}
+
 /** Lee hasta 1MB del cuerpo y lo decodifica (sin TextDecoder: RC-01). */
 const readHead = async (res: Response): Promise<string> => {
 	const reader = res.body?.getReader();
@@ -97,5 +119,8 @@ export const linkPreview = defineEndpoint(LinkPreviewContract, async (ctx) => {
 			image = '';
 		}
 	}
+	// Sin og:image: favicon declarado o /favicon.ico verificado (la tarjeta
+	// siempre muestra algo, como los unfurl de Steam/Discord).
+	if (!image) image = await faviconOf(target, html);
 	return { status: 200 as const, body: { url: target.toString(), title, image, site, description } };
 });

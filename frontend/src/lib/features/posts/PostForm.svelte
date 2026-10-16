@@ -121,7 +121,7 @@
 	import {domToMarkdown, markdownToHtml} from './post-markdown';
 	// Propósito: las ops de bloques viven en post-widgets (fábrica atada al editor).
 	const ops = createWidgetOps({ getEditor: () => editor, touch: () => { widgetRev += 1; } });
-	const { inWidget, widgetCount, photoCount, WIDGET_KINDS, cleanText, fieldEl, svgEl, SVG_STAR, SVG_X, SVG_PLUS, SVG_TRASH, SVG_MULTI, SVG_QUIZ, SVG_PHOTO, SVG_FULL, SVG_MINI, SVG_FILE, SVG_AUDIO, URL_RE, actBtn, shellEl, toggleBtn, paintToggles, optionRow, paintStars, placeWidget, insertVideo, insertFile, insertPoll, insertItem, pairRow, insertLink, insertPhoto, insertAudio, tableCell, tableRowEl, insertTable, onPasteLink, URL_ANY, removeUrlText, scanBareUrls, mountWidget, widgetToBlock, collectWidgetBlocks, collectDoc, paintLinkPreview, paintLinkMode, doLinkFetch, widgetFile, onWidgetAction } = ops;
+	const { inWidget, widgetCount, photoCount, WIDGET_KINDS, cleanText, fieldEl, svgEl, SVG_STAR, SVG_X, SVG_PLUS, SVG_TRASH, SVG_MULTI, SVG_QUIZ, SVG_PHOTO, SVG_FULL, SVG_MINI, SVG_FILE, SVG_AUDIO, URL_RE, actBtn, shellEl, toggleBtn, paintToggles, optionRow, paintStars, placeWidget, insertVideo, insertFile, insertPlace, insertPoll, insertItem, pairRow, insertLink, insertPhoto, insertAudio, tableCell, tableRowEl, insertTable, onPasteLink, URL_ANY, removeUrlText, scanBareUrls, mountWidget, widgetToBlock, collectWidgetBlocks, collectDoc, paintLinkPreview, paintLinkMode, doLinkFetch, widgetFile, onWidgetAction } = ops;
 
 	// Propósito: subida directa del dispositivo (foto, audio, video o archivo, tope 5 MB).
 	// Una sola vuelta valida tipo y peso, sube e inserta; cada medio aporta
@@ -242,6 +242,7 @@
 		if (kind === 'cita' || kind === 'ul' || kind === 'ol' || kind === 'h1' || kind === 'h2') enfocarEditor();
 		if (kind === 'h1') toggleBlock('h1');
 		else if (kind === 'h2') toggleBlock('h2');
+		else if (kind === 'lugar') insertPlace();
 		else if (kind === 'tabla') insertTable();
 		else if (kind === 'encuesta') insertPoll();
 		else if (kind === 'item') insertItem();
@@ -878,7 +879,7 @@
 				{@render fmtBtn('Rehacer', false, 'Redo2', () => rich('redo'))}
 				<button
 					type="button"
-					aria-label="Insertar: título, subtítulo, tabla, encuesta, ítem, cita o lista"
+					aria-label="Insertar: título, subtítulo, tabla, encuesta, ítem, cita, lista o ubicación"
 					title="Insertar"
 					onmousedown={(e) => e.preventDefault()}
 					onclick={() => (insertarAbierto = true)}
@@ -952,6 +953,7 @@
 				onkeyup={refreshFmt}
 				onkeydown={refreshFmt}
 				onblur={() => {
+					scanBareUrls();
 					syncFromDom();
 					refreshFmt();
 				}}

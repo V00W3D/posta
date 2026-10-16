@@ -31,6 +31,7 @@ export const DocBlock = v.variant('type', [
 	v.object({ id: v.string(), type: v.literal('file'), data: v.object({ url: v.string(), name: v.optional(v.string()), size: v.optional(v.number()) }) }),
 	v.object({ id: v.string(), type: v.literal('audio'), data: v.object({ url: v.string(), seconds: v.optional(v.number()) }) }),
 	v.object({ id: v.string(), type: v.literal('date'), data: v.object({ at: v.string(), label: v.optional(v.string()) }) }),
+	v.object({ id: v.string(), type: v.literal('place'), data: v.object({ text: v.pipe(v.string(), v.minLength(1), v.maxLength(120)) }) }),
 	v.object({
 		id: v.string(),
 		type: v.literal('item'),
