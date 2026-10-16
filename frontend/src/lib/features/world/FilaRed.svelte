@@ -32,14 +32,8 @@
 	const actionar = async (fn: () => Promise<unknown>, ok: string, mal: string) => {
 		if (enviando) return;
 		enviando = true;
-		try {
-			await fn();
-			toast.show('success', ok);
-		} catch {
-			toast.show('error', mal);
-		} finally {
-			enviando = false;
-		}
+		await toast.withToast(fn, ok, mal);
+		enviando = false;
 	}
 
 	const resolver = async (aceptada: boolean) => {

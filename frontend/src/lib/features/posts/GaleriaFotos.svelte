@@ -61,7 +61,7 @@ MAIN OPERATION: GaleriaFotos (grilla táctil; el carrusel vive en CarruselFotos)
 						sizes="(max-width: 700px) 100vw, 700px"
 						alt=""
 						loading="lazy"
-						class:foto-cargando={!loaded[i]}
+						class:skel-img={!loaded[i]}
 						onload={() => {
 							loaded[i] = true;
 						}}
@@ -126,16 +126,7 @@ MAIN OPERATION: GaleriaFotos (grilla táctil; el carrusel vive en CarruselFotos)
 		object-fit: cover;
 		display: block;
 	}
-	.foto-celda img.foto-cargando {
-		background: linear-gradient(90deg, var(--color-ink-200) 25%, var(--color-ink-100) 50%, var(--color-ink-200) 75%);
-		background-size: 200% 100%;
-		animation: skel-pulso 1.2s ease-in-out infinite;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.foto-celda img.foto-cargando {
-			animation: none;
-		}
-	}
+
 	.foto-mas {
 		position: absolute;
 		inset: 0;

@@ -227,14 +227,14 @@
 
 	const saveEdit = async () => {
 		if (!editingId || !editingText.trim()) return;
-		try {
-			await mensajesApi.editar(editingId, editingText.trim());
+		const id = editingId;
+		const texto = editingText.trim();
+		await toast.withToast(async () => {
+			await mensajesApi.editar(id, texto);
 			editingId = null;
 			editingText = '';
 			if (activa) await abrir(activa);
-		} catch {
-			toast.show('error', caida('editar el mensaje.'));
-		}
+		}, null, caida('editar el mensaje.'));
 	}
 
 	// Propósito: borrar mensaje propio con confirmación (sin Deshacer,
@@ -249,39 +249,34 @@
 			})
 			.catch(() => false);
 		if (!ok) return;
-		try {
+		await toast.withToast(async () => {
 			await mensajesApi.borrar(id);
 			if (activa) await abrir(activa);
-		} catch {
-			toast.show('error', caida('borrar el mensaje.'));
-		}
+		}, null, caida('borrar el mensaje.'));
 	}
 
 	const accept = async () => {
 		if (!activa) return;
-		try {
-			await mensajesApi.aceptarSolicitud(activa);
+		const id = activa;
+		await toast.withToast(async () => {
+			await mensajesApi.aceptarSolicitud(id);
 			solicitud = false;
 			requestedByMe = true;
 			await loadInbox();
 			await tick();
 			document.getElementById('compositor')?.focus();
-		} catch {
-			toast.show('error', caida('aceptar la solicitud.'));
-		}
+		}, null, caida('aceptar la solicitud.'));
 	}
 
 	const reject = async () => {
 		if (!activa) return;
-		try {
-			await mensajesApi.rechazarSolicitud(activa);
-			toast.show('success', 'Solicitud rechazada');
+		const id = activa;
+		await toast.withToast(async () => {
+			await mensajesApi.rechazarSolicitud(id);
 			activa = null;
 			mobileInChat = false;
 			await loadInbox();
-		} catch {
-			toast.show('error', caida('rechazar'));
-		}
+		}, 'Solicitud rechazada', caida('rechazar'));
 	}
 
 	// Propósito: bloquear pasa por BloquearModal (UI-20) igual que en el
@@ -315,36 +310,33 @@
 
 	const toggleLaya = async () => {
 		if (!activa) return;
-		try {
-			await mensajesApi.estado(activa, { laya: !layaOn });
-			layaOn = !layaOn;
-			toast.show('success', layaOn ? 'IA prendida en este chat' : 'IA apagada en este chat');
-		} catch {
-			toast.show('error', caida('cambiar la IA.'));
-		}
+		const id = activa;
+		const next = !layaOn;
+		await toast.withToast(async () => {
+			await mensajesApi.estado(id, { laya: next });
+			layaOn = next;
+		}, next ? 'IA prendida en este chat' : 'IA apagada en este chat', caida('cambiar la IA.'));
 	}
 
 	const mute = async () => {
 		if (!activa) return;
-		try {
-			await mensajesApi.estado(activa, { silenciada: !(activaConv?.silenciada ?? false) });
+		const id = activa;
+		const next = !(activaConv?.silenciada ?? false);
+		await toast.withToast(async () => {
+			await mensajesApi.estado(id, { silenciada: next });
 			await loadInbox();
-		} catch {
-			toast.show('error', caida('silenciar'));
-		}
+		}, null, caida('silenciar'));
 	}
 
 	const deleteConversation = async () => {
 		if (!activa) return;
-		try {
-			await mensajesApi.estado(activa, { oculta: true });
-			toast.show('success', 'Conversación borrada');
+		const id = activa;
+		await toast.withToast(async () => {
+			await mensajesApi.estado(id, { oculta: true });
 			activa = null;
 			mobileInChat = false;
 			await loadInbox();
-		} catch {
-			toast.show('error', caida('borrar'));
-		}
+		}, 'Conversación borrada', caida('borrar'));
 	}
 
 	const createNew = async () => {

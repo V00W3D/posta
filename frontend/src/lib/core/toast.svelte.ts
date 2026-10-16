@@ -105,6 +105,26 @@ export const toast = {
 		return toast.show('error', message);
 	},
 
+	/**
+	 * Ejecuta y avisa: éxito con el mensaje dado, fallo con el dado.
+	 * Misma forma en toda la app (antes try/catch repetido en cada acción).
+	 *
+	 * @param fn - Acción async.
+	 * @param ok - Mensaje de éxito (null = éxito silencioso).
+	 * @param mal - Mensaje de fallo ya redactado.
+	 * @returns True si salió bien.
+	 */
+	withToast: async (fn: () => Promise<unknown>, ok: string | null, mal: string): Promise<boolean> => {
+		try {
+			await fn();
+			if (ok) toast.show('success', ok);
+			return true;
+		} catch {
+			toast.show('error', mal);
+			return false;
+		}
+	},
+
 	/** Pausa el auto-dismiss mientras el aviso tiene el foco (DIS-12). */
 	pausar(id: number): void {
 		const t = timers.get(id);

@@ -436,7 +436,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					titleVacio="Nada que revisar. Buen trabajo."
 					textVacio="No hay usuarios con esos filtros."
 				>
-					<div class="round-lg hidden overflow-x-auto border border-ink-200 bg-paper-raised md:block">
+					<div class="round-lg overflow-x-auto border border-ink-200 bg-paper-raised">
 						<table class="w-full border-collapse text-left text-body" aria-label="Usuarios">
 							<thead class="sticky top-0 bg-paper-raised">
 								<tr class="border-b border-ink-300 text-caption text-ink-600">
@@ -476,20 +476,6 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 						</table>
 					</div>
 					<!-- Celular: tarjetas apiladas -->
-					<ul class="flex flex-col gap-3 md:hidden">
-						{#each visibles as u (u.id)}
-							<li>
-								<button
-									type="button"
-									class="round-md w-full border border-ink-200 bg-paper-raised px-4 py-3 text-left"
-									onclick={() => (detalleId = u.id)}
-								>
-									<p class="text-body font-medium text-ink-900">@{u.username}</p>
-									<p class="text-caption text-ink-600">{u.email} · {u.role} · {u.deleted ? 'Dada de baja' : 'Activa'}</p>
-								</button>
-							</li>
-						{/each}
-					</ul>
 				</EstadoVista>
 			{:else if pestana === 'reportes'}
 				<EstadoVista
@@ -500,7 +486,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					titleVacio="Nada que revisar. Buen trabajo."
 					textVacio="No hay reportes pendientes."
 				>
-					<div class="round-lg hidden overflow-x-auto border border-ink-200 bg-paper-raised md:block">
+					<div class="round-lg overflow-x-auto border border-ink-200 bg-paper-raised">
 						<table class="w-full border-collapse text-left text-body" aria-label="Reportes">
 							<thead class="sticky top-0 bg-paper-raised">
 								<tr class="border-b border-ink-300 text-caption text-ink-600">
@@ -530,20 +516,6 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 							</tbody>
 						</table>
 					</div>
-					<ul class="flex flex-col gap-3 md:hidden">
-						{#each groups as g (`${g.objeto_tipo}:${g.objeto_id}`)}
-							<li>
-								<button
-									type="button"
-									class="round-md w-full border border-ink-200 bg-paper-raised px-4 py-3 text-left"
-									onclick={() => (detalleId = `${g.objeto_tipo}:${g.objeto_id}`)}
-								>
-									<p class="text-body font-medium text-ink-900">{objectLabel(g.objeto_tipo)} · {g.n_reportes} reportes</p>
-									<p class="text-caption text-ink-600">{g.motivos.join(', ')}</p>
-								</button>
-							</li>
-						{/each}
-					</ul>
 				</EstadoVista>
 			{:else}
 				<EstadoVista
@@ -554,7 +526,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					titleVacio="Nada que revisar. Buen trabajo."
 					textVacio="No hay registros de auditoría con esos filtros."
 				>
-					<div class="round-lg hidden overflow-x-auto border border-ink-200 bg-paper-raised md:block">
+					<div class="round-lg overflow-x-auto border border-ink-200 bg-paper-raised">
 						<table class="w-full border-collapse text-left text-body" aria-label="Auditoría">
 							<thead class="sticky top-0 bg-paper-raised">
 								<tr class="border-b border-ink-300 text-caption text-ink-600">
@@ -584,20 +556,6 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 							</tbody>
 						</table>
 					</div>
-					<ul class="flex flex-col gap-3 md:hidden">
-						{#each auditoria as a (a.id)}
-							<li>
-								<button
-									type="button"
-									class="round-md w-full border border-ink-200 bg-paper-raised px-4 py-3 text-left"
-									onclick={() => (detalleId = a.id)}
-								>
-									<p class="text-body font-medium text-ink-900">{a.accion}</p>
-									<p class="text-caption text-ink-600">{safeFormatDate(a.created_at)} · {a.ip ?? 'sin IP'}</p>
-								</button>
-							</li>
-						{/each}
-					</ul>
 				</EstadoVista>
 			{/if}
 
