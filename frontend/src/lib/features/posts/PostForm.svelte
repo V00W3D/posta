@@ -239,8 +239,10 @@
 
 	// Propósito: ejecuta la elección del modal insertar.
 	const elegirInserto = (kind: AdjuntoKind | InsertoKind): void => {
-		if (kind === 'cita' || kind === 'ul' || kind === 'ol') enfocarEditor();
-		if (kind === 'tabla') insertTable();
+		if (kind === 'cita' || kind === 'ul' || kind === 'ol' || kind === 'h1' || kind === 'h2') enfocarEditor();
+		if (kind === 'h1') toggleBlock('h1');
+		else if (kind === 'h2') toggleBlock('h2');
+		else if (kind === 'tabla') insertTable();
 		else if (kind === 'encuesta') insertPoll();
 		else if (kind === 'item') insertItem();
 		else if (kind === 'cita') toggleBlock('blockquote');
@@ -858,10 +860,18 @@
 				>
 					{#each FONT_LIST as f}<option value={f.id}>{f.label}</option>{/each}
 				</select>
-				{@render fmtBtn('Título', fmt.h1, 'Heading1', () => toggleBlock('h1'))}
-				{@render fmtBtn('Subtítulo', fmt.h2, 'Heading2', () => toggleBlock('h2'))}
 				{@render fmtBtn('Deshacer', false, 'Undo2', () => rich('undo'))}
 				{@render fmtBtn('Rehacer', false, 'Redo2', () => rich('redo'))}
+				<button
+					type="button"
+					aria-label="Insertar: título, subtítulo, tabla, encuesta, ítem, cita o lista"
+					title="Insertar"
+					onmousedown={(e) => e.preventDefault()}
+					onclick={() => (insertarAbierto = true)}
+					class="round-md flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90"
+				>
+					<Icon name="Plus" tamano={20} decorativo />
+				</button>
 				<button
 					type="button"
 					aria-label={grabando ? 'Terminar y agregar la grabación' : 'Adjuntar: imagen, video, cámara, grabación, audio o archivo'}
@@ -877,16 +887,6 @@
 					class="round-md flex h-11 w-11 cursor-pointer items-center justify-center transition-all active:scale-90 {grabando ? 'bg-danger text-paper' : 'text-ink-900'}"
 				>
 					<Icon name="Paperclip" tamano={20} decorativo />
-				</button>
-				<button
-					type="button"
-					aria-label="Insertar: tabla, encuesta, ítem, cita o lista"
-					title="Insertar"
-					onmousedown={(e) => e.preventDefault()}
-					onclick={() => (insertarAbierto = true)}
-					class="round-md flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90"
-				>
-					<Icon name="Plus" tamano={20} decorativo />
 				</button>
 				{#if esVentaAhora()}
 					<button

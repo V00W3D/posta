@@ -21,7 +21,7 @@ MAIN OPERATION: lista de opciones de 44px; avisa la elección y se cierra.
 	export type AdjuntoKind = 'image' | 'video' | 'camera' | 'voice' | 'videorec' | 'audio' | 'file';
 
 	/** Opción de inserción (bloques y formatos de lista). */
-	export type InsertoKind = 'tabla' | 'encuesta' | 'item' | 'cita' | 'ul' | 'ol';
+	export type InsertoKind = 'h1' | 'h2' | 'tabla' | 'encuesta' | 'item' | 'cita' | 'ul' | 'ol';
 
 	type Props = {
 		open: boolean;
@@ -57,6 +57,8 @@ MAIN OPERATION: lista de opciones de 44px; avisa la elección y se cierra.
 	];
 
 	const INSERTAR: Opcion[] = [
+		{ kind: 'h1', label: 'Título', icon: 'Heading1' },
+		{ kind: 'h2', label: 'Subtítulo', icon: 'Heading2' },
 		{ kind: 'tabla', label: 'Tabla', icon: 'Table' },
 		{ kind: 'encuesta', label: 'Encuesta', icon: 'ChartColumn' },
 		{ kind: 'item', label: 'Ítem', icon: 'Tag' },
