@@ -21,6 +21,7 @@ import { activePostById, postDetailById } from './feed-rows.ts';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
+import { or404 } from '../../errors.ts';
 
 // ── post-judge.ts:  Juez de postas (veredicto/consenso/resumen). ──
 /** Tipos de juicio sobre posts (del ejercicio de 200 casos). */
@@ -427,8 +428,7 @@ export const GetVerdictContract = {
  */
 export const getVerdict = defineEndpoint(GetVerdictContract, async (ctx, c) => {
 	const id = String(ctx.params['id']);
-	const r = await postDetailById(id);
-	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
+	const r = or404(await postDetailById(id));
 	const [row] = await orm().select().from(postVeredictos).where(eq(postVeredictos.postId, id)).limit(1);
 	const [last] = await orm()
 		.select()
@@ -527,12 +527,11 @@ const pollBlockOf = async (postId: string, bloqueId: string) => {
 
 /** Verifica que el votante puede ver la posta (autor, visibilidad, bloqueo). */
 const assertVisible = async (me: string, post: { author_id: string } & Record<string, unknown>) => {
-	const ok = await canSee(me, {
+	const ok = or404(await canSee(me, {
 		authorId: post.author_id,
 		visibilidad: String(post['visibilidad'] ?? 'publica'),
 		grupoId: typeof post['grupo_id'] === 'string' ? (post['grupo_id'] as string) : null
-	});
-	if (!ok) throw new HTTPException(404, { message: 'No encontrado' });
+	}));
 	if (post.author_id !== me) {
 		if (await blockedBetween(me, post.author_id)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
@@ -565,8 +564,7 @@ export const votePoll = defineEndpoint(VotePollContract, async (ctx) => {
 	const me = ctx.user.userId;
 	const postId = String(ctx.params['id']);
 	const bloqueId = String(ctx.body['block']);
-	const found = await pollBlockOf(postId, bloqueId);
-	if (!found) throw new HTTPException(404, { message: 'No encontrado' });
+	const found = or404(await pollBlockOf(postId, bloqueId));
 	await assertVisible(me, found.post);
 	let wanted = [...new Set((ctx.body['options'] as number[]).map(Number))].filter((o) => o >= 0 && o < found.options);
 	if (wanted.length === 0) throw new HTTPException(400, { message: 'Datos inválidos: opciones: fuera de rango' });
@@ -586,8 +584,7 @@ export const pollResults = defineEndpoint(PollResultsContract, async (ctx) => {
 	const me = ctx.user.userId;
 	const postId = String(ctx.params['id']);
 	const bloqueId = String(ctx.query?.['block'] ?? '');
-	const found = await pollBlockOf(postId, bloqueId);
-	if (!found) throw new HTTPException(404, { message: 'No encontrado' });
+	const found = or404(await pollBlockOf(postId, bloqueId));
 	await assertVisible(me, found.post);
 	return { status: 200 as const, body: await resultsOf(postId, bloqueId, me, found.options) };
 });

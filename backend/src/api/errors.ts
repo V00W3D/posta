@@ -534,6 +534,16 @@ export const issuesToError = (
  * The global onError then renders the envelope; this catch guarantees the
  * normalization even when the sub-app runs outside createApp (tests).
  */
+/**
+ * Exige un valor (el 404 honesto sin oráculo, la forma más repetida del backend).
+ * @param value Fila, flag u objeto; @param message Mensaje (default 'No encontrado'); @returns El valor.
+ */
+/** Símbolo exportado `or404`. */
+export const or404 = <T>(value: T | null | undefined, message = 'No encontrado'): T => {
+	if (!value) throw new HTTPException(404, { message });
+	return value;
+}
+
 /** Símbolo exportado `normalizeThrow`. */
 export const normalizeThrow = (e: unknown): never => {
 	if (e instanceof HTTPException || isFieldError(e)) throw e;

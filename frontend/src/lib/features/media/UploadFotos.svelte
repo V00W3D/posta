@@ -85,9 +85,9 @@
 				<li class="relative">
 					<img src={displayablePhotoUrl(url)} alt={`Foto ${i + 1}`} class="h-14 w-14 border border-ink-300 object-cover" crossorigin="anonymous" />
 					<div class="mt-1 flex gap-1">
-						<button type="button" class="round-md flex min-h-[32px] min-w-[32px] items-center justify-center border border-ink-300" aria-label={`Mover foto ${i + 1} antes`} disabled={i === 0} onclick={() => move(i, -1)}><Icon name="ChevronLeft" tamano={16} /></button>
-						<button type="button" class="round-md flex min-h-[32px] min-w-[32px] items-center justify-center border border-ink-300" aria-label={`Mover foto ${i + 1} después`} disabled={i === values.length - 1} onclick={() => move(i, 1)}><Icon name="ChevronRight" tamano={16} /></button>
-						<button type="button" class="round-md flex min-h-[32px] min-w-[32px] items-center justify-center border border-ink-300" aria-label={`Quitar foto ${i + 1}`} onclick={() => removeAt(i)}><Icon name="X" tamano={16} /></button>
+						<button type="button" class="round-md flex min-h-[32px] min-w-[32px] items-center justify-center border border-ink-300" aria-label={`Mover foto ${i + 1} antes`} disabled={i === 0} onclick={() => move(i, -1)}><Icon name="ChevronLeft" /></button>
+						<button type="button" class="round-md flex min-h-[32px] min-w-[32px] items-center justify-center border border-ink-300" aria-label={`Mover foto ${i + 1} después`} disabled={i === values.length - 1} onclick={() => move(i, 1)}><Icon name="ChevronRight" /></button>
+						<button type="button" class="round-md flex min-h-[32px] min-w-[32px] items-center justify-center border border-ink-300" aria-label={`Quitar foto ${i + 1}`} onclick={() => removeAt(i)}><Icon name="X" /></button>
 					</div>
 				</li>
 			{/each}

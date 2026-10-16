@@ -81,7 +81,7 @@ MAIN OPERATION: Renderiza foto o iniciales sobre tinta derivada del username
 				tamano * 0.4
 			)}px; height: {Math.round(tamano * 0.4)}px; border: 1px solid var(--color-ink-300);"
 		>
-			<Icon name={insignia === 'empresa' ? 'BadgeCheck' : 'Users'} tamano={16} decorativo />
+			<Icon name={insignia === 'empresa' ? 'BadgeCheck' : 'Users'} decorativo />
 		</span>
 	{/if}
 </span>

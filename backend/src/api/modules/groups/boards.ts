@@ -17,6 +17,7 @@ import { canActAs, transferGroupOwner } from './members.ts';
 import { and, eq, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
+import { or404 } from '../../errors.ts';
 
 // ── group-crud.ts:  CRUD de grupos (crear, leer, editar, baja). ──
 const groupPhotoOk = (v: string): boolean => {
@@ -87,8 +88,7 @@ export const createGroupRecord = async (userId: string, input: { slug: string; n
 export const publicGroup = async (slug: string) => {
 	const db = orm();
 	const g = await db.select().from(groups).where(and(sql`lower(${groups.slug}) = lower(${slug})`, eq(groups.deleted, false))).limit(1);
-	const row = g[0];
-	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
+	const row = or404(g[0]);
 	const vis = await visibleAttributesByGroup([row.id]);
 	return { id: row.id, slug: row.slug, nombre: row.name, bio: row.bio ?? null, foto_url: row.photoUrl ?? null, tipo: row.type, visibilidad: row.visibility, atributos: (vis.get(row.id) ?? []).map((a) => ({ clave: a.clave, valor: a.valor })) };
 }
@@ -218,8 +218,7 @@ export const updateGroup = defineEndpoint(UpdateGroupContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const slug = String(ctx.params['slug']);
-	const groupId = await groupIdBySlug(slug);
-	if (!groupId) throw new HTTPException(404, { message: 'No encontrado' });
+	const groupId = or404(await groupIdBySlug(slug));
 	if (!(await canEditGroup(ctx.user.userId, groupId, await isAdmin(ctx.user.userId)))) throw new HTTPException(403, { message: 'Sin permiso' });
 	await editGroup(groupId, ctx.body as { nombre?: string; bio?: string | null; foto_url?: string | null; visibilidad?: string });
 	if ((ctx.body as { propietario?: string })['propietario'] !== undefined) {
@@ -253,8 +252,7 @@ export const DeleteGroupContract = {
 export const deleteGroup = defineEndpoint(DeleteGroupContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const groupId = await groupIdBySlug(String(ctx.params['slug']));
-	if (!groupId) throw new HTTPException(404, { message: 'No encontrado' });
+	const groupId = or404(await groupIdBySlug(String(ctx.params['slug'])));
 	// Solo el dueño da de baja (el admin no); editar sí admite admin.
 	const m = await orm().select({ rol: groupMembers.role }).from(groupMembers).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, ctx.user.userId), eq(groupMembers.status, 'activo'))).limit(1);
 	if (m[0]?.rol !== 'owner') throw new HTTPException(403, { message: 'Sin permiso' });

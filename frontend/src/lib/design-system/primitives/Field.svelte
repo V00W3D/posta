@@ -71,7 +71,7 @@
 	<div>
 		{#if error}
 			<p id={errorId} class="flex items-center gap-1 text-caption text-danger" role="alert">
-				<Icon name="X" tamano={16} decorativo clase="shrink-0  bg-danger text-white" />
+				<Icon name="X" decorativo clase="shrink-0  bg-danger text-white" />
 				{error}
 			</p>
 		{:else if ayuda}

@@ -14,6 +14,7 @@ import { setMeetupRow } from './messages.ts';
 import { respond, unrespond } from './reactions.ts';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
+import { or404 } from '../../errors.ts';
 
 // ── meetup-detect.ts:  Detección de juntadas en texto (pura, sin IO). ──
 /** Detección de juntada (fecha/lugar extraídos). */
@@ -203,8 +204,7 @@ export const joinPost = defineEndpoint(JoinPostContract, async (ctx) => {
 	if (!isResponseType(type))
 		throw new HTTPException(400, { message: `Datos inválidos: tipo vale ${RESPONSE_TYPES.join(', ')}` });
 	const me = ctx.user.userId;
-	const activa = await activePostById(String(ctx.params['id']));
-	if (!activa) throw new HTTPException(404, { message: 'No encontrado' });
+	const activa = or404(await activePostById(String(ctx.params['id'])));
 	if (!isCanalVerb(activa.canal, type))
 		throw new HTTPException(400, { message: `Datos inválidos: tipo no vale para el canal ${activa.canal}` });
 	if (type !== 'ofrecer' && hasAmount(monto))

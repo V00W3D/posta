@@ -217,7 +217,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		{#if myFirst}
 			<span aria-hidden="true" class="mi-emoji">{myFirst}</span>
 		{:else}
-			<Icon name="Plus" tamano={16} decorativo />
+			<Icon name="Plus" decorativo />
 		{/if}
 	</button>
 	{#if open}
@@ -248,7 +248,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 				class="opcion mas {hoverEmoji === 'mas' ? 'apuntada' : ''}"
 				data-emoji="mas"
 				aria-label="Más reacciones"
-				onclick={onMoreClick}><Icon name="Plus" tamano={16} decorativo /></button
+				onclick={onMoreClick}><Icon name="Plus" decorativo /></button
 			>
 		</div>
 	{/if}

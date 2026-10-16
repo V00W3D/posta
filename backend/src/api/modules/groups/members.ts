@@ -16,6 +16,7 @@ import { type Attribute } from '../world/attributes.ts';
 import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
+import { or404 } from '../../errors.ts';
 
 // ── group-context.ts:  Shared group permission context for the groups endpoints. ──
 /** Admin role of a user (true only for site admins). */
@@ -205,8 +206,7 @@ export const inviteGroupMember = async (groupId: string, username: string, invit
 export const acceptGroupMember = async (groupId: string, actorId: string, username: string | undefined, isManager: boolean): Promise<void> => {
 	const uid = username ? await idByUsername(username) : actorId;
 	if (username && !isManager) throw new HTTPException(403, { message: 'Sin permiso' });
-	const f = await rowOf(groupId, uid);
-	if (!f) throw new HTTPException(404, { message: 'No encontrado' });
+	const f = or404(await rowOf(groupId, uid));
 	if (f.status === 'activo') throw new HTTPException(409, { message: 'Ya es miembro' });
 	if (!username && f.status !== 'invitado') throw new HTTPException(403, { message: 'Sin permiso' });
 	if (username && isManager && f.status !== 'solicitud' && f.status !== 'invitado')
@@ -231,8 +231,7 @@ export const acceptGroupMember = async (groupId: string, actorId: string, userna
 export const rejectGroupMember = async (groupId: string, actorId: string, username: string | undefined, isManager: boolean): Promise<void> => {
 	const uid = username ? await idByUsername(username) : actorId;
 	if (username && !isManager) throw new HTTPException(403, { message: 'Sin permiso' });
-	const f = await rowOf(groupId, uid);
-	if (!f) throw new HTTPException(404, { message: 'No encontrado' });
+	const f = or404(await rowOf(groupId, uid));
 	if (f.status === 'activo') throw new HTTPException(409, { message: 'Es miembro activo' });
 	await orm()
 		.delete(groupMembers)

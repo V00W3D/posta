@@ -12,6 +12,7 @@ import { runUpsert } from './profile.ts';
 import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
+import { or404 } from '../../errors.ts';
 
 // ── attributes.ts:  Atributos de perfil (clave/valor/visibilidad). ──
 /** Claves de atributos de negocio (tienda). */
@@ -164,8 +165,7 @@ export const changeAttributeVisibility = async (
 		.from(userAttributes)
 		.where(and(eq(userAttributes.userId, userId), eq(userAttributes.key, key!)))
 		.limit(1);
-	const found = rows[0];
-	if (!found) throw new HTTPException(404, { message: 'No encontrado' });
+	const found = or404(rows[0]);
 	await orm().update(userAttributes).set({ visible }).where(and(eq(userAttributes.userId, userId), eq(userAttributes.key, key!)));
 	return { clave: key!, valor: found.valor, visible };
 }
@@ -183,8 +183,7 @@ export const ownAttributes = async (userId: string): Promise<Attribute[]> => {
 /** Atributos públicos de un username (solo visibles; case-insensitive); inexistente o borrado → 404. */
 export const publicAttributes = async (username: string): Promise<Attribute[]> => {
 	const u = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${username}) AND ${users.deleted} = false`).limit(1);
-	const row = u[0];
-	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
+	const row = or404(u[0]);
 	return orm()
 		.select({ clave: userAttributes.key, valor: userAttributes.value, visible: userAttributes.visible })
 		.from(userAttributes)

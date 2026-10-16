@@ -308,6 +308,34 @@ export const createWidgetOps = (host: WidgetHost) => {
 		w.append(img, row);
 		placeWidget(w, false);
 	}
+	// Propósito: inserta o monta un video como bloque (vista previa + borrado).
+	const insertVideo = (url: string, bid?: string): void => {
+		const host = getEditor();
+	if (!host || !url) return;
+		const w = shellEl('video', bid ?? blockId());
+		w.dataset['url'] = url;
+		const player = document.createElement('video');
+		player.className = 'w-video';
+		player.src = url;
+		player.controls = true;
+		player.preload = 'none';
+		w.append(player, dropRow());
+		placeWidget(w, false);
+	}
+	// Propósito: inserta o monta un archivo como bloque (nombre + borrado).
+	const insertFile = (url: string, name: string, bid?: string): void => {
+		const host = getEditor();
+	if (!host || !url) return;
+		const w = shellEl('file', bid ?? blockId());
+		w.dataset['url'] = url;
+		w.dataset['name'] = name;
+		const show = document.createElement('div');
+		show.className = 'w-field';
+		show.contentEditable = 'false';
+		show.textContent = `Archivo: ${name}`;
+		w.append(show, dropRow());
+		placeWidget(w, false);
+	}
 	// Propósito: inserta o monta un audio como bloque al final del texto.
 	const insertAudio = (url: string, bid?: string): void => {
 		const host = getEditor();
@@ -509,7 +537,7 @@ export const createWidgetOps = (host: WidgetHost) => {
 			return { id: bid, type: 'audio', data: { url: src } };
 		}
 		if (kind === 'video') {
-			const url = w.dataset['url'] ?? '';
+			const url = (w.querySelector(':scope > video') as HTMLVideoElement | null)?.currentSrc || w.dataset['url'] || '';
 			if (!url) return null;
 			return { id: bid, type: 'video', data: { url } };
 		}
@@ -753,5 +781,5 @@ export const createWidgetOps = (host: WidgetHost) => {
 			return;
 		}
 	}
-	return { inWidget, widgetCount, photoCount, WIDGET_KINDS, cleanText, fieldEl, svgEl, SVG_STAR, SVG_X, SVG_PLUS, SVG_TRASH, SVG_MULTI, SVG_QUIZ, SVG_PHOTO, SVG_FULL, SVG_MINI, SVG_FILE, SVG_AUDIO, URL_RE, actBtn, shellEl, toggleBtn, paintToggles, optionRow, paintStars, placeWidget, insertPoll, insertItem, pairRow, insertLink, insertPhoto, insertAudio, tableCell, tableRowEl, insertTable, onPasteLink, URL_ANY, removeUrlText, scanBareUrls, mountWidget, widgetToBlock, collectWidgetBlocks, collectDoc, paintLinkPreview, paintLinkMode, doLinkFetch, widgetFile, onWidgetAction };
+	return { inWidget, widgetCount, photoCount, WIDGET_KINDS, insertVideo, insertFile, cleanText, fieldEl, svgEl, SVG_STAR, SVG_X, SVG_PLUS, SVG_TRASH, SVG_MULTI, SVG_QUIZ, SVG_PHOTO, SVG_FULL, SVG_MINI, SVG_FILE, SVG_AUDIO, URL_RE, actBtn, shellEl, toggleBtn, paintToggles, optionRow, paintStars, placeWidget, insertPoll, insertItem, pairRow, insertLink, insertPhoto, insertAudio, tableCell, tableRowEl, insertTable, onPasteLink, URL_ANY, removeUrlText, scanBareUrls, mountWidget, widgetToBlock, collectWidgetBlocks, collectDoc, paintLinkPreview, paintLinkMode, doLinkFetch, widgetFile, onWidgetAction };
 };

@@ -138,16 +138,6 @@
 				<Input label="Fecha" type="date" bind:value={dateText} />
 			</div>
 		{/if}
-		{#if canal === 'eventos'}
-			<div>
-				<Input
-					label="Lugar"
-					bind:value={lugar}
-					placeholder="Ej.: Plaza Independencia"
-					autocomplete="off"
-				/>
-			</div>
-		{/if}
 	</div>
 	<datalist id="paises-zona">
 		{#each PAISES as p (p.nombre)}
@@ -159,4 +149,14 @@
 			<option value={p}></option>
 		{/each}
 	</datalist>
+{/if}
+{#if canal !== 'sistema'}
+	<div class="mt-2">
+		<Input
+			label="Lugar"
+			bind:value={lugar}
+			placeholder="Ej.: Plaza Independencia"
+			autocomplete="off"
+		/>
+	</div>
 {/if}

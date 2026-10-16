@@ -198,7 +198,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 					aria-label={collapsed ? `Mostrar ${childCount} respuestas` : 'Ocultar respuestas'}
 					onclick={ontoggle}
 				>
-					<Icon name={collapsed ? 'ChevronDown' : 'ChevronUp'} tamano={16} decorativo />
+					<Icon name={collapsed ? 'ChevronDown' : 'ChevronUp'} decorativo />
 					<span class="conteo">{childCount === 1 ? '1 respuesta' : `${childCount} respuestas`}</span>
 				</button>
 			{/if}

@@ -23,6 +23,7 @@ import { resolveUser } from './network.ts';
 import { and, asc, desc, eq, gt, lt, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
+import { or404 } from '../../errors.ts';
 
 // ── direct-conv.ts:  Conversaciones directas (permisos y estados). ──
 const par = (a: string, b: string): [string, string] => {
@@ -86,8 +87,7 @@ export const sendToConversation = async (originId: string, convId: string, cuerp
 export const markReadUntil = async (userId: string, convId: string, messageId: string): Promise<void> => {
 	await exigirPropia(convId, userId);
 	const m = await orm().select({ id: postMessages.id, createdAt: postMessages.createdAt }).from(postMessages).where(eq(postMessages.id, messageId)).limit(1);
-	const row = m[0];
-	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
+	const row = or404(m[0]);
 	const full = await orm().select({ contextId: postMessages.contextId }).from(postMessages).where(and(eq(postMessages.id, messageId), eq(postMessages.contextType, 'directo'))).limit(1);
 	if (!full[0] || full[0].contextId !== convId) throw new HTTPException(404, { message: 'No encontrado' });
 	await orm()
@@ -161,8 +161,7 @@ export const acceptConversationRequest = async (userId: string, convId: string):
 	const { otroId } = await exigirPropia(convId, userId);
 	void otroId;
 	const fila = await orm().select().from(conversations).where(eq(conversations.id, convId)).limit(1);
-	const sol = (fila[0] as unknown as { requestedBy?: string | null } | undefined)?.requestedBy ?? null;
-	if (!sol) throw new HTTPException(404, { message: 'No encontrado' });
+	const sol = or404((fila[0] as unknown as { requestedBy?: string | null } | undefined)?.requestedBy ?? null);
 	if (sol === userId) throw new HTTPException(409, { message: 'No podés aceptar tu propia solicitud' });
 	await orm().update(conversations).set({ requestedBy: null }).where(eq(conversations.id, convId));
 }
@@ -179,8 +178,7 @@ export const rejectConversationRequest = async (userId: string, convId: string):
 	const { otroId } = await exigirPropia(convId, userId);
 	void otroId;
 	const fila = await orm().select().from(conversations).where(eq(conversations.id, convId)).limit(1);
-	const sol = (fila[0] as unknown as { requestedBy?: string | null } | undefined)?.requestedBy ?? null;
-	if (!sol) throw new HTTPException(404, { message: 'No encontrado' });
+	const sol = or404((fila[0] as unknown as { requestedBy?: string | null } | undefined)?.requestedBy ?? null);
 	if (sol === userId) throw new HTTPException(409, { message: 'No podés rechazar tu propia solicitud' });
 	await orm().update(conversations).set({ requestedBy: null }).where(eq(conversations.id, convId));
 	await setConversationState(userId, convId, { oculta: true });

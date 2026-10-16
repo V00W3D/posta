@@ -18,6 +18,7 @@ import { enrichSocial, homeOf, recordView } from './seen.ts';
 import { and, asc, desc, eq, gt, gte, ilike, inArray, isNull, lte, or, sql, type SQL } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
+import { or404 } from '../../errors.ts';
 
 /** Símbolo exportado `numFiltro`. */
 export const numFiltro = (raw: string | undefined): number | null => {
@@ -313,18 +314,16 @@ export const viewPost = async (
 	userId: string | Viewer | null = null,
 	ip = 'unknown'
 ): Promise<Record<string, unknown>> => {
-	const r = await postDetailById(id);
-	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
+	const r = or404(await postDetailById(id));
 	const visor = await viewerOf(userId);
-	const ok = await canSee(visor, {
+	const ok = or404(await canSee(visor, {
 		authorId: (r as unknown as Record<string, string>).author_id,
 		visibilidad: ((r as unknown as Record<string, string>).visibilidad as string) ?? 'publica',
 		grupoId: ((r as unknown as Record<string, string>).grupo_id as string) ?? null,
 		autorVisibilidad: ((r as unknown as Record<string, string>).autor_visibilidad as string) ?? 'publico',
 		grupoVisibilidad: ((r as unknown as Record<string, string>).grupo_visibilidad as string) ?? 'publico',
 		postId: id
-	});
-	if (!ok) throw new HTTPException(404, { message: 'No encontrado' });
+	}));
 	const vid = typeof visor === 'string' ? visor : (visor?.id ?? null);
 	if (vid && vid !== (r as unknown as Record<string, string>).author_id) {
 		if (await blockedBetween(vid, (r as unknown as Record<string, string>).author_id)) throw new HTTPException(404, { message: 'No encontrado' });

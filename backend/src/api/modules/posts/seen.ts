@@ -19,6 +19,7 @@ import { and, eq, inArray, lt, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { createHmac } from 'node:crypto';
 import * as v from 'valibot';
+import { or404 } from '../../errors.ts';
 
 // ── post-seen.ts:  Vistos, hogar y guardados de postas. ──
 /** Tipo de interacción para vistos. */
@@ -213,8 +214,7 @@ export const recordSeen = defineEndpoint(RecordSeenContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const me = ctx.user.userId;
-	const activePost = await activePostById(String(ctx.params['id']));
-	if (!activePost) throw new HTTPException(404, { message: 'No encontrado' });
+	const activePost = or404(await activePostById(String(ctx.params['id'])));
 	if (activePost.author_id === me) return { status: 200, body: { seen: false } };
 	if (await blockedBetween(me, activePost.author_id))
 		throw new HTTPException(404, { message: 'No encontrado' });
@@ -252,8 +252,7 @@ export const listSeen = defineEndpoint(ListSeenContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const me = ctx.user.userId;
-	const activePost = await activePostById(String(ctx.params['id']));
-	if (!activePost) throw new HTTPException(404, { message: 'No encontrado' });
+	const activePost = or404(await activePostById(String(ctx.params['id'])));
 	if (await blockedBetween(me, activePost.author_id))
 		throw new HTTPException(404, { message: 'No encontrado' });
 	// Propósito: quién vio lo ve SOLO el autor; el resto recibe 403 (la

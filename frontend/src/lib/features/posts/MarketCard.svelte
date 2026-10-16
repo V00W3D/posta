@@ -33,7 +33,7 @@ const title = $derived(shortTitle(post.doc));
 			{/if}
 			<span class="market-titulo">{title}</span>
 			<span class="market-meta">
-				{#if post.lugar}<Icon name="MapPin" tamano={16} /> {post.lugar} · {/if}{cardDate(post.created_at)}
+				{#if post.lugar}<Icon name="MapPin" /> {post.lugar} · {/if}{cardDate(post.created_at)}
 			</span>
 		</span>
 	</button>

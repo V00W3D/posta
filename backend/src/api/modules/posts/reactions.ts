@@ -19,6 +19,7 @@ import { touchMessagePost, touchPost } from './verdict.ts';
 import { and, eq, inArray, like, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
+import { or404 } from '../../errors.ts';
 
 
 // ── make-unreact.ts:  Fábrica de endpoints DELETE reaccion/:emoji (posta y mensaje). ──
@@ -419,8 +420,7 @@ export const reactPost = defineEndpoint(ReactPostContract, async (ctx) => {
 	if (!isReactionEmoji(emoji))
 		throw new HTTPException(400, { message: 'Datos inválidos: emoji: tiene que ser un único emoji' });
 	const me = ctx.user.userId;
-	const activePost = await activePostById(String(ctx.params['id']));
-	if (!activePost) throw new HTTPException(404, { message: 'No encontrado' });
+	const activePost = or404(await activePostById(String(ctx.params['id'])));
 	if (activePost.author_id !== me && (await blockedBetween(me, activePost.author_id)))
 		throw new HTTPException(404, { message: 'No encontrado' });
 	const id = String(ctx.params['id']);
@@ -539,8 +539,7 @@ export const reactMessageEndpoint = defineEndpoint(ReactMessageContract, async (
 	const emoji = String(ctx.params['emoji']);
 	if (!isReactionEmoji(emoji))
 		throw new HTTPException(400, { message: 'Datos inválidos: emoji: tiene que ser un único emoji' });
-	const m = await messageVisible(String(ctx.params['id']));
-	if (!m) throw new HTTPException(404, { message: 'No encontrado' });
+	const m = or404(await messageVisible(String(ctx.params['id'])));
 	const created = await reactMessage(ctx.user.userId, m.id, emoji);
 	return { status: created ? 201 : 200, body: { reacted: true, emoji } };
 });
@@ -579,8 +578,7 @@ export const ListReactionsContract = {
  */
 export const listReactions = defineEndpoint(ListReactionsContract, async (ctx, c) => {
 	const id = String(ctx.params['id']);
-	const r = await postDetailById(id);
-	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
+	const r = or404(await postDetailById(id));
 	const me = await optionalUser(c);
 	const vid = me?.userId ?? null;
 	const [counts, myReacts] = await Promise.all([
@@ -625,8 +623,7 @@ export const ListMessageReactionsContract = {
  */
 export const listMessageReactions = defineEndpoint(ListMessageReactionsContract, async (ctx, c) => {
 	const id = String(ctx.params['id']);
-	const m = await messageVisible(id);
-	if (!m) throw new HTTPException(404, { message: 'No encontrado' });
+	const m = or404(await messageVisible(id));
 	const me = await optionalUser(c);
 	const vid = me?.userId ?? null;
 	const [counts, myReacts] = await Promise.all([

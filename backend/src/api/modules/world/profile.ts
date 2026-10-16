@@ -23,6 +23,7 @@ import { findPeople } from './explore.ts';
 import { and, desc, eq, inArray, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
+import { or404 } from '../../errors.ts';
 
 // ── public-profile.ts:  Perfil público y reputación. ──
 /** Perfil público de un usuario. */
@@ -71,8 +72,7 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
 		.from(users)
 		.where(sql`lower(${users.username}) = lower(${username}) AND ${users.deleted} = false`)
 		.limit(1);
-	const row = u[0];
-	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
+	const row = or404(u[0]);
 	if (viewerId && viewerId !== row.id) {
 		if (await blockedBetween(viewerId, row.id)) throw new HTTPException(404, { message: 'No encontrado' });
 	}

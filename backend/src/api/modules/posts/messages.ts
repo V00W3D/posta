@@ -21,6 +21,7 @@ import { touchPost } from './verdict.ts';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
+import { or404 } from '../../errors.ts';
 
 // ── message-rows.ts:  Filas de mensajes (chat paginado, hilos, meetup). ──
 /**
@@ -37,18 +38,16 @@ export const listMessageRows = async (
 	userId: string | null = null,
 	page: { limit?: number; offset?: number } = {}
 ): Promise<{ mensajes: Record<string, unknown>[]; total: number }> => {
-	const r = await postDetailById(id);
-	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
+	const r = or404(await postDetailById(id));
 	const visor = await viewerOf(userId);
-	const ok = await canSee(visor, {
+	const ok = or404(await canSee(visor, {
 		authorId: (r as unknown as Record<string, string>).author_id,
 		visibilidad: ((r as unknown as Record<string, string>).visibilidad as string) ?? 'publica',
 		grupoId: ((r as unknown as Record<string, string>).grupo_id as string) ?? null,
 		autorVisibilidad: ((r as unknown as Record<string, string>).autor_visibilidad as string) ?? 'publico',
 		grupoVisibilidad: ((r as unknown as Record<string, string>).grupo_visibilidad as string) ?? 'publico',
 		postId: id
-	});
-	if (!ok) throw new HTTPException(404, { message: 'No encontrado' });
+	}));
 	if (userId) {
 		const autor = (r as unknown as Record<string, string>).author_id;
 		if (autor && autor !== userId) {
@@ -245,8 +244,7 @@ export const setMeetupRow = async (
 		.from(posts)
 		.where(and(eq(posts.id, id), eq(posts.deleted, false)))
 		.limit(1);
-	const autor = autorRows[0];
-	if (!autor) throw new HTTPException(404, { message: 'No encontrado' });
+	const autor = or404(autorRows[0]);
 	const participo =
 		autor.authorId === userId ||
 		(

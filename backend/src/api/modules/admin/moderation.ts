@@ -21,6 +21,7 @@ import { groupKey, notify } from '../social/notifications.ts';
 import { and, desc, eq, gte, lt, lte, ne, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
+import { or404 } from '../../errors.ts';
 
 // ── moderation.ts:  Cola de moderación. ──
 /** Acciones de moderación disponibles sobre un objeto reportado. */
@@ -127,8 +128,7 @@ export const applyModeration = async (
 	action: ModAction,
 	opts?: { motivo?: string; dias?: number }
 ): Promise<Record<string, unknown>> => {
-	const owner = await ownerOfObject(objectType, objectId);
-	if (!owner) throw new HTTPException(404, { message: 'No encontrado' });
+	const owner = or404(await ownerOfObject(objectType, objectId));
 	if (owner === adminId) throw new HTTPException(403, { message: 'Sin permiso' });
 	const r = await orm()
 		.select({ rol: roles.name })

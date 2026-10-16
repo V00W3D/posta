@@ -14,6 +14,7 @@ import { and, desc, eq, sql } from 'drizzle-orm';
 import { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
+import { or404 } from '../../errors.ts';
 
 // ── users-admin.ts:  Administración de usuarios (lista, rol, baja, restaura). ──
 /** Entrada para cambiar el rol de un usuario (`admin` o `user`). */
@@ -149,8 +150,7 @@ export const updateUserRole = async (
 		.innerJoin(roles, eq(roles.id, users.roleId))
 		.where(eq(users.id, id))
 		.limit(1);
-	const row = rows[0];
-	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
+	const row = or404(rows[0]);
 	return row as Record<string, unknown>;
 }
 

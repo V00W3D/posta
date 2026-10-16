@@ -21,6 +21,7 @@ import { coerceBoolean, type CreatePostRaw, resolveOcultos, validateItems, valid
 import { and, asc, eq, gt, isNull, like, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
+import { or404 } from '../../errors.ts';
 
 // ── post-write.ts:  Create and edit. ──
 /**
@@ -56,8 +57,7 @@ export const createPostRow = async (
 	let groupId: string | null = null;
 	const groupSlug = (raw.grupo_slug ?? '').toString().trim() || (raw.grupo_id ?? '').toString().trim() ? ((raw.grupo_slug ?? raw.grupo_id ?? '') as string).trim() : '';
 	if (groupSlug) {
-		const gid = /^[0-9a-f-]{36}$/i.test(groupSlug) ? groupSlug : await groupIdBySlug(groupSlug);
-		if (!gid) throw new HTTPException(404, { message: 'No encontrado' });
+		const gid = or404(/^[0-9a-f-]{36}$/i.test(groupSlug) ? groupSlug : await groupIdBySlug(groupSlug));
 		const isAdmin = await siteAdmin(userId);
 		if (!(await canActAs(userId, gid, 'publicar', isAdmin)))
 			throw new HTTPException(403, { message: 'Sin permiso' });
@@ -193,8 +193,7 @@ export const createPostRow = async (
 		const mid = ownMediaId(photo);
 		if (mid) await markMediaUsage(mid, `posta:${(row as { id: string }).id}`);
 	}
-	const active = await activePostById((row as { id: string }).id);
-	if (!active) throw new HTTPException(404, { message: 'No encontrado' });
+	const active = or404(await activePostById((row as { id: string }).id));
 	return { ...postJson(active, await itemsOf((row as { id: string }).id)), adhesiones: {}, mis_adhesiones: [], reacciones: {}, my_reactions: [], guardada: false };
 }
 
@@ -324,8 +323,7 @@ export const editPost = async (
 		}
 	}
 	log.info(JSON.stringify({ evento: 'publicación editada', ...{ postId: id } }));
-	const r = await postDetailById(id);
-	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
+	const r = or404(await postDetailById(id));
 	return postJson(r);
 }
 
@@ -407,11 +405,9 @@ export const resolvePostRow = async (userId: string, id: string): Promise<Record
 		.from(posts)
 		.where(and(eq(posts.id, id), eq(posts.deleted, false)))
 		.limit(1);
-	const est = rows[0];
-	if (!est) throw new HTTPException(404, { message: 'No encontrado' });
+	const est = or404(rows[0]);
 	if (est.resolved) {
-		const r = await postDetailById(id);
-		if (!r) throw new HTTPException(404, { message: 'No encontrado' });
+		const r = or404(await postDetailById(id));
 		return postJson(r);
 	}
 	if (est.reglaResolucion === 'expira')
@@ -439,8 +435,7 @@ export const resolvePostRow = async (userId: string, id: string): Promise<Record
 				or(isNull(posts.expiresAt), gt(posts.expiresAt, sql`now()`))
 			)
 		);
-	const r = await postDetailById(id);
-	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
+	const r = or404(await postDetailById(id));
 	await notifyResolved(id);
 	return postJson(r);
 }

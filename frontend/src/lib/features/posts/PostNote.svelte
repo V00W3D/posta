@@ -272,7 +272,7 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 				{#if showKeyDetail}
 					{#if showKeyDetail.kind === 'lugar'}
 						<p class="cd-clave" data-kind="lugar" title="Ubicación aproximada, no exacta">
-							<Icon name="MapPin" tamano={16} decorativo />
+							<Icon name="MapPin" decorativo />
 							<span>{showKeyDetail.text}</span>
 							<span class="cd-zona">zona aproximada</span>
 						</p>
@@ -285,7 +285,7 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 					{@const lugar = visibleRows.find((r) => r.label === 'Lugar')}
 					{#if lugar}
 						<p class="cc-renglon cc-lugar cc-lugar-solo" title="Ubicación aproximada, no exacta">
-							<Icon name="MapPin" tamano={16} decorativo />
+							<Icon name="MapPin" decorativo />
 							<span class="cc-valor">{lugar.value}</span>
 							<span class="cd-zona">zona aproximada</span>
 						</p>
@@ -299,10 +299,10 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 								aria-controls={`etiquetas-${post.id}`}
 								onclick={() => (tagsOpen = !tagsOpen)}
 							>
-								<Icon name="Tag" tamano={16} decorativo />
+								<Icon name="Tag" decorativo />
 								<span class="cc-tags-nombre">Etiquetas</span>
 								<span>({allTags.length})</span>
-								<Icon name={tagsOpen ? 'ChevronUp' : 'ChevronDown'} tamano={16} decorativo />
+								<Icon name={tagsOpen ? 'ChevronUp' : 'ChevronDown'} decorativo />
 							</button>
 							{#if tagsOpen}
 								<div class="cc-tags-lista" role="list" aria-label="Etiquetas" id={`etiquetas-${post.id}`}>

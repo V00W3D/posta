@@ -41,6 +41,8 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	let { post, hideTitle = false, colapsable = false, formArriba = false, onchange }: Props = $props();
 
 	let messages = $state<PostMessage[]>([]);
+	// Propósito: hilos largos arrancan recortados en el feed; Ver más los despliega.
+	let threadOpen = $state(false);
 	let loading = $state(true);
 	let errorCarga = $state('');
 	let total = $state(0);
@@ -373,7 +375,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 					disabled={subiendo}
 					onclick={() => fileInput?.click()}
 				>
-					<Icon name="Paperclip" tamano={16} decorativo />
+					<Icon name="Paperclip" decorativo />
 				</button>
 				</div>
 			</div>
@@ -411,7 +413,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 					disabled={enviando || subiendo}
 					onclick={() => void enviar()}
 				>
-					<Icon name="Send" tamano={16} decorativo />
+					<Icon name="Send" decorativo />
 					{enviando || subiendo ? 'Enviando…' : 'Enviar'}
 				</button>
 			</div>
@@ -429,7 +431,19 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				Cargar anteriores
 			</Button>
 		{/if}
-		<ol class="mt-3 flex min-h-0 flex-col gap-2 overflow-y-auto" aria-live="polite" aria-label="Mensajes de la conversación" data-thread-root>
+		{#if messages.length > 8}
+			<div class="mt-3 flex justify-start">
+				<Button variant="ghost" size="sm" aria-expanded={threadOpen} onclick={() => (threadOpen = !threadOpen)}>
+					{threadOpen ? 'Ver menos' : `Ver más (${messages.length})`}
+				</Button>
+			</div>
+		{/if}
+		<ol
+			class="mt-3 flex min-h-0 flex-col gap-2 overflow-y-auto {messages.length > 8 && !threadOpen ? 'max-h-[22rem]' : ''}"
+			aria-live="polite"
+			aria-label="Mensajes de la conversación"
+			data-thread-root
+		>
 			{#snippet rama(nodos: ThreadNode[])}
 				{#each nodos as n (n.message.id)}
 					{@const collapsed = collapsedIds.includes(n.message.id)}

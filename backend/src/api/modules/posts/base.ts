@@ -27,6 +27,7 @@ import { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { createHmac } from 'node:crypto';
 import * as v from 'valibot';
+import { or404 } from '../../errors.ts';
 
 // ── guards.ts:  Ownership guards. ──
 /**
@@ -271,8 +272,7 @@ export const reportObject = async (
 	motivo: ReportReason,
 	detalle: string | null
 ): Promise<boolean> => {
-	const dueno = await ownerOfObject(objectType, objectId, { hideDeleted: true });
-	if (!dueno) throw new HTTPException(404, { message: 'No encontrado' });
+	const dueno = or404(await ownerOfObject(objectType, objectId, { hideDeleted: true }));
 	if (dueno === reporterId)
 		throw new HTTPException(400, { message: 'Datos inválidos: no podés reportar lo propio' });
 	const existe = await orm()

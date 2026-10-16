@@ -120,14 +120,14 @@
 	import {domToMarkdown, markdownToHtml} from './post-markdown';
 	// Propósito: las ops de bloques viven en post-widgets (fábrica atada al editor).
 	const ops = createWidgetOps({ getEditor: () => editor, touch: () => { widgetRev += 1; } });
-	const { inWidget, widgetCount, photoCount, WIDGET_KINDS, cleanText, fieldEl, svgEl, SVG_STAR, SVG_X, SVG_PLUS, SVG_TRASH, SVG_MULTI, SVG_QUIZ, SVG_PHOTO, SVG_FULL, SVG_MINI, SVG_FILE, SVG_AUDIO, URL_RE, actBtn, shellEl, toggleBtn, paintToggles, optionRow, paintStars, placeWidget, insertPoll, insertItem, pairRow, insertLink, insertPhoto, insertAudio, tableCell, tableRowEl, insertTable, onPasteLink, URL_ANY, removeUrlText, scanBareUrls, mountWidget, widgetToBlock, collectWidgetBlocks, collectDoc, paintLinkPreview, paintLinkMode, doLinkFetch, widgetFile, onWidgetAction } = ops;
+	const { inWidget, widgetCount, photoCount, WIDGET_KINDS, cleanText, fieldEl, svgEl, SVG_STAR, SVG_X, SVG_PLUS, SVG_TRASH, SVG_MULTI, SVG_QUIZ, SVG_PHOTO, SVG_FULL, SVG_MINI, SVG_FILE, SVG_AUDIO, URL_RE, actBtn, shellEl, toggleBtn, paintToggles, optionRow, paintStars, placeWidget, insertVideo, insertFile, insertPoll, insertItem, pairRow, insertLink, insertPhoto, insertAudio, tableCell, tableRowEl, insertTable, onPasteLink, URL_ANY, removeUrlText, scanBareUrls, mountWidget, widgetToBlock, collectWidgetBlocks, collectDoc, paintLinkPreview, paintLinkMode, doLinkFetch, widgetFile, onWidgetAction } = ops;
 
-	// Propósito: subida directa del dispositivo (foto o audio, tope 5 MB).
+	// Propósito: subida directa del dispositivo (foto, audio, video o archivo, tope 5 MB).
 	// Una sola vuelta valida tipo y peso, sube e inserta; cada medio aporta
 	// su filtro, sus textos y su inserción.
 	const addMedia = async (
 		archivos: File[],
-		spec: { mime: RegExp; typeMessage: string; sizeMessage: string; insert: (url: string) => void }
+		spec: { mime: RegExp; typeMessage: string; sizeMessage: string; insert: (url: string, name: string) => void }
 	) => {
 		for (const archivo of archivos) {
 			if (!spec.mime.test(archivo.type)) {
@@ -145,7 +145,7 @@
 			});
 			subiendo -= 1;
 			if (!m) continue;
-			spec.insert(m.url);
+			spec.insert(m.url, archivo.name);
 		}
 	};
 
@@ -185,6 +185,26 @@
 			toast.show('error', 'No se pudo usar el micrófono');
 	}
 	};
+
+	// Propósito: video directo del dispositivo (mp4 o webm, tope 5 MB).
+	const agregarVideos = async (archivos: File[]) => {
+		void addMedia(archivos, {
+			mime: /^video\/(mp4|webm)$/,
+			typeMessage: 'Elegí videos MP4 o WebM',
+			sizeMessage: 'Un video supera los 5 MB',
+			insert: (url) => insertVideo(url)
+		});
+	}
+
+	// Propósito: archivo directo del dispositivo (PDF, tope 5 MB).
+	const agregarArchivos = async (archivos: File[]) => {
+		void addMedia(archivos, {
+			mime: /^application\/pdf$/,
+			typeMessage: 'Elegí archivos PDF',
+			sizeMessage: 'Un archivo supera los 5 MB',
+			insert: (url, name) => insertFile(url, name)
+		});
+	}
 
 	// Propósito: audio directo del dispositivo o del micrófono (mp3, ogg, wav o webm con Opus, tope 5 MB).
 	const agregarAudios = async (archivos: File[]) => {
@@ -236,12 +256,12 @@
 		refreshFmt();
 	};
 	// Qué formato está activo bajo el cursor (para pintar los botones).
-	type FmtState = { bold: boolean; italic: boolean; h1: boolean; h2: boolean; ul: boolean; ol: boolean };
-	let fmt: FmtState = $state({ bold: false, italic: false, h1: false, h2: false, ul: false, ol: false });
+	type FmtState = { bold: boolean; italic: boolean; h1: boolean; h2: boolean; cita: boolean; ul: boolean; ol: boolean };
+	let fmt: FmtState = $state({ bold: false, italic: false, h1: false, h2: false, cita: false, ul: false, ol: false });
 	// Propósito: lee el formato real del cursor y lo refleja en la barra.
 	const refreshFmt = () => {
 		if (!editor || document.activeElement !== editor) {
-			fmt = { bold: false, italic: false, h1: false, h2: false, ul: false, ol: false };
+			fmt = { bold: false, italic: false, h1: false, h2: false, cita: false, ul: false, ol: false };
 			return;
 		}
 		let block = '';
@@ -257,7 +277,7 @@
 				return false;
 			}
 		};
-		fmt = { bold: on('bold'), italic: on('italic'), h1: block === 'h1', h2: block === 'h2', ul: on('insertUnorderedList'), ol: on('insertOrderedList') };
+		fmt = { bold: on('bold'), italic: on('italic'), h1: block === 'h1', h2: block === 'h2', cita: block === 'blockquote', ul: on('insertUnorderedList'), ol: on('insertOrderedList') };
 	}
 	// Propósito: `**x**`, `*x*`, `# `, `- `, `1. ` se vuelven formato al escribirlos.
 	const autoMd = () => {
@@ -392,8 +412,8 @@
 		const cut = text.lastIndexOf('\n', at - 1);
 		return cut < 0 ? 0 : cut + 1;
 	}
-	// Propósito: H1/H2 alternan con párrafo (el comando nativo no alterna).
-	const toggleBlock = (tag: 'h1' | 'h2') => {
+	// Propósito: H1/H2/cita alternan con párrafo (el comando nativo no alterna).
+	const toggleBlock = (tag: 'h1' | 'h2' | 'blockquote') => {
 		if (inWidget()) return;
 		try {
 			const cur = document.queryCommandValue('formatBlock').toLowerCase();
@@ -752,6 +772,7 @@
 				</select>
 				{@render fmtBtn('Título', fmt.h1, 'Heading1', () => toggleBlock('h1'))}
 				{@render fmtBtn('Subtítulo', fmt.h2, 'Heading2', () => toggleBlock('h2'))}
+				{@render fmtBtn('Cita', fmt.cita, 'Quote', () => toggleBlock('blockquote'))}
 				{@render fmtBtn('Lista con viñetas', fmt.ul, 'List', () => rich('insertUnorderedList'))}
 				{@render fmtBtn('Lista numerada', fmt.ol, 'ListOrdered', () => rich('insertOrderedList'))}
 				{@render fmtBtn('Deshacer', false, 'Undo2', () => rich('undo'))}
@@ -769,6 +790,26 @@
 						/>
 					</label>
 				{/if}
+				<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90" aria-label="Video" title="Video">
+					<Icon name="Play" tamano={20} decorativo />
+					<input
+						type="file"
+						accept="video/mp4,video/webm"
+						class="sr-only"
+						disabled={subiendo > 0}
+						onchange={(e) => void agregarVideos([...((e.currentTarget as HTMLInputElement | null)?.files ?? [])])}
+					/>
+				</label>
+				<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90" aria-label="Archivo" title="Archivo PDF">
+					<Icon name="Paperclip" tamano={20} decorativo />
+					<input
+						type="file"
+						accept="application/pdf"
+						class="sr-only"
+						disabled={subiendo > 0}
+						onchange={(e) => void agregarArchivos([...((e.currentTarget as HTMLInputElement | null)?.files ?? [])])}
+					/>
+				</label>
 				<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90" aria-label="Audio">
 					<Icon name="AudioLines" tamano={20} decorativo />
 					<input

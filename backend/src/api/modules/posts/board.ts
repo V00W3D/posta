@@ -9,6 +9,7 @@ import { defineEndpoint } from '../../mount.ts';
 import { HTTPException } from 'hono/http-exception';
 import { BoardQuery, contentTypes, numFiltro, searchPosts, viewPost } from './feed-search.ts';
 import * as v from 'valibot';
+import { or404 } from '../../errors.ts';
 
 // ── list-posts.ts:  Endpoint GET /posts (active board with offset pagination). ──
 /**
@@ -97,8 +98,7 @@ export const GetPostContract = {
 export const getPost = defineEndpoint(GetPostContract, async (ctx, c) => {
 	// Public read with view counting: the service records the view by IP.
 	const me = await optionalUser(c);
-	const detail = await viewPost(String(ctx.params['id']), me?.userId ?? null, ipOf(c));
-	if (!detail) throw new HTTPException(404, { message: 'No encontrado' });
+	const detail = or404(await viewPost(String(ctx.params['id']), me?.userId ?? null, ipOf(c)));
 	return detail;
 });
 
