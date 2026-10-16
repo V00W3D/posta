@@ -267,29 +267,6 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 								<span class="cc-etiqueta">{r.label}</span> <span class="cc-valor">{r.value}</span>
 							</p>
 						{/each}
-						{#if allTags.length > 0}
-							<div class="cc-tags">
-								<button
-									type="button"
-									class="cc-tags-toggle"
-									aria-expanded={tagsOpen}
-									aria-controls={`etiquetas-${post.id}`}
-									onclick={() => (tagsOpen = !tagsOpen)}
-								>
-									<Icon name="Tag" tamano={16} decorativo />
-									<span class="cc-tags-nombre">Etiquetas</span>
-									<span>({allTags.length})</span>
-									<Icon name={tagsOpen ? 'ChevronUp' : 'ChevronDown'} tamano={16} decorativo />
-								</button>
-								{#if tagsOpen}
-									<div class="cc-tags-lista" role="list" aria-label="Etiquetas" id={`etiquetas-${post.id}`}>
-										{#each allTags as e}
-											<span class="cc-chip round-full" role="listitem">{e}</span>
-										{/each}
-									</div>
-								{/if}
-							</div>
-						{/if}
 					{/if}
 				</div>
 				{#if showKeyDetail}
@@ -312,6 +289,29 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 							<span class="cc-valor">{lugar.value}</span>
 							<span class="cd-zona">zona aproximada</span>
 						</p>
+					{/if}
+					{#if allTags.length > 0}
+						<div class="cc-tags">
+							<button
+								type="button"
+								class="cc-tags-toggle"
+								aria-expanded={tagsOpen}
+								aria-controls={`etiquetas-${post.id}`}
+								onclick={() => (tagsOpen = !tagsOpen)}
+							>
+								<Icon name="Tag" tamano={16} decorativo />
+								<span class="cc-tags-nombre">Etiquetas</span>
+								<span>({allTags.length})</span>
+								<Icon name={tagsOpen ? 'ChevronUp' : 'ChevronDown'} tamano={16} decorativo />
+							</button>
+							{#if tagsOpen}
+								<div class="cc-tags-lista" role="list" aria-label="Etiquetas" id={`etiquetas-${post.id}`}>
+									{#each allTags as e}
+										<span class="cc-chip round-full" role="listitem">{e}</span>
+									{/each}
+								</div>
+							{/if}
+						</div>
 					{/if}
 				{/if}
 			{/if}
