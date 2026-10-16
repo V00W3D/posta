@@ -2,6 +2,7 @@
 <script lang="ts">
 	import type { DocBlock, Span } from '$lib/contracts/doc';
 	import PollBlock from '$lib/features/posts/PollBlock.svelte';
+import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { fontClassOf } from '$lib/domain/fonts';
 
 	/** Familia validada del tramo (lista cerrada, nada arbitrario). */
@@ -118,9 +119,24 @@
 				<track kind="captions" srclang="es" label="Español" />
 			</video>
 		{:else if b.type === 'file'}
-			<a class="doc-archivo" href={(b.data as { url: string }).url} target="_blank" rel="noreferrer">
-				{(b.data as { name?: string }).name ?? 'Archivo adjunto'}
-				<span class="sr-only">(se abre en otra pestaña)</span>
+			{@const f = b.data as { url: string; name?: string }}
+			{@const isPdf = /\.pdf([?#]|$)/i.test(f.url) || /\.pdf([?#]|$)/i.test(f.name ?? '')}
+			<a
+				class="doc-file round-md"
+				href={f.url}
+				target="_blank"
+				rel="noreferrer"
+				aria-label="Abrir {f.name ?? 'archivo adjunto'} (otra pestaña)"
+			>
+				{#if isPdf}
+					<span class="doc-file-vista" aria-hidden="true">
+						<embed src={`${f.url}#page=1&view=Fit&toolbar=0`} type="application/pdf" />
+					</span>
+				{/if}
+				<span class="doc-file-pie">
+					<Icon name="FileText" tamano={20} decorativo />
+					<span class="doc-file-nombre">{f.name ?? 'Archivo adjunto'}</span>
+				</span>
 			</a>
 		{:else if b.type === 'audio'}
 			<audio class="doc-audio" src={(b.data as { url: string }).url} controls preload="none" aria-label="Audio adjunto"></audio>
@@ -212,7 +228,11 @@
 	.doc-foto-boton { border: none; background: none; padding: 0; cursor: pointer; }
 	.doc-foto { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-ink-100); }
 	.doc-video, .doc-audio { width: 100%; min-width: 12rem; }
-	.doc-archivo { font-size: 0.875rem; }
+	.doc-file { display: block; border: 1px solid var(--color-ink-200); background: var(--color-paper); text-decoration: none; color: inherit; overflow: hidden; }
+	.doc-file-vista { display: block; aspect-ratio: 4 / 3; background: var(--color-ink-100); pointer-events: none; }
+	.doc-file-vista embed { display: block; width: 100%; height: 100%; border: 0; }
+	.doc-file-pie { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.625rem; }
+	.doc-file-nombre { flex: 1; min-width: 0; font-size: 0.875rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.doc-fecha { margin: 0; font-size: 0.875rem; opacity: 0.8; }
 	.doc-item { border: 1px solid var(--color-ink-200); padding: 0.625rem; display: flex; flex-direction: row; gap: 0.625rem; align-items: flex-start; }
 	.doc-item-media { width: 5rem; height: 5rem; object-fit: cover; flex-shrink: 0; }
