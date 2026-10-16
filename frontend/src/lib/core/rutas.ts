@@ -84,6 +84,7 @@ export const Rutas = {
 	MuteUser: { method: 'PUT' as const, path: (p: { username: string | number }) => `/me/silencios/${enc(p.username)}` },
 	OpenConversation: { method: 'POST' as const, path: () => `/conversaciones` },
 	PollResults: { method: 'GET' as const, path: (p: { id: string | number }) => `/postas/${enc(p.id)}/encuesta` },
+	PostPdf: { method: 'GET' as const, path: (p: { id: string | number }) => `/postas/${enc(p.id)}/pdf` },
 	PushKey: { method: 'GET' as const, path: () => `/push/clave-publica` },
 	ReactMessage: { method: 'PUT' as const, path: (p: { id: string | number; emoji: string | number }) => `/comentarios/${enc(p.id)}/reacciones/${enc(p.emoji)}` },
 	ReactPost: { method: 'PUT' as const, path: (p: { id: string | number; emoji: string | number }) => `/postas/${enc(p.id)}/reacciones/${enc(p.emoji)}` },

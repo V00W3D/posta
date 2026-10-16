@@ -1653,3 +1653,4 @@ frontend/src/routes/verify/+page.svelte <script>|verificado
 scripts/gen.ts|fábrica
 scripts/gen.ts|multilínea
 frontend/src/lib/features/posts/download.ts|Moneda
+frontend/src/routes/pdf/post/[id]/+page.svelte <script>|Moneda

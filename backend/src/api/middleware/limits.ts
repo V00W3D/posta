@@ -1,6 +1,6 @@
 // TYPE: Functional
 // ROLE: Tabla única de políticas de rate-limit y middleware limitar().
-// RESPONSIBILITY: Declarar las 10 políticas y contar por IP/usuario/identificador con 429 uniforme.
+// RESPONSIBILITY: Declarar las 11 políticas y contar por IP/usuario/identificador con 429 uniforme.
 // MAIN OPERATION: limitar aplica ventana y cupo en el almacén Contadores (429 con Retry-After; auth falla cerrado, resto sigue).
 
 import type { Context, Next } from 'hono';
@@ -35,7 +35,8 @@ export const POLICIES = {
 	reportar: { windowSecs: 60 * 60, max: 10, by: 'usuario' },
 	mensaje: { windowSecs: 60, max: 30, by: 'usuario' },
 	seguir: { windowSecs: 60, max: 60, by: 'usuario' },
-	subir: { windowSecs: 60 * 60, max: 20, by: 'usuario' }
+	subir: { windowSecs: 60 * 60, max: 20, by: 'usuario' },
+	pdf: { windowSecs: 60 * 60, max: 20, by: 'ip' }
 } as const satisfies Record<string, Policy>;
 
 /** Nombre de política válida (clave de POLICIES). */

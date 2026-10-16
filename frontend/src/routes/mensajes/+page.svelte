@@ -299,10 +299,10 @@
 	}
 
 	// Propósito: descarga el hilo abierto en JSON/CSV/PDF y cierra el menú.
-	const exportChat = async (format: ExportFormat): Promise<void> => {
+	const exportChat = (format: Extract<ExportFormat, 'json' | 'csv'>): void => {
 		if (!activaConv) return;
 		const yo = session.getUserId();
-		await downloadThread(
+		downloadThread(
 			`chat-${activaConv.conversacion_id.slice(0, 8)}`,
 			`Chat con @${otro || '?'}`,
 			messages.map((m) => ({
@@ -501,7 +501,6 @@
 								{#if activaConv}
 									<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={() => exportChat('json')}>Exportar JSON</button></li>
 									<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={() => exportChat('csv')}>Exportar CSV</button></li>
-									<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={() => exportChat('pdf')}>Exportar PDF</button></li>
 								{/if}
 								<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={() => { menuAbierto = false; modalBloqueo = true; }}>Bloquear</button></li>
 								<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={deleteConversation}>Borrar conversación</button></li>

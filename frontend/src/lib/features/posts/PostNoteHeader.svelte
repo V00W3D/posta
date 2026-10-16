@@ -10,7 +10,7 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { verboResolver } from '$lib/domain/post';
-	import { downloadPost } from '$lib/features/posts/download';
+	import { downloadPost, descargarPdf } from '$lib/features/posts/download';
 	import { safeFullDate, cardDate } from '$lib/utils';
 	import type { Post } from '$lib/domain/post';
 
@@ -99,7 +99,7 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 				children: [
 					{ label: 'JSON', action: () => void downloadPost(post, 'json') },
 					{ label: 'CSV', action: () => void downloadPost(post, 'csv') },
-					{ label: 'PDF', action: () => void downloadPost(post, 'pdf') }
+					{ label: 'PDF', action: () => void descargarPdf(post.id) },
 				]
 			},
 				!isMine && onReport ? { label: 'Reportar', icon: 'Flag' as const, action: () => onReport?.() } : null,
