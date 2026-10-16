@@ -333,21 +333,21 @@
 	}
 	// Propósito: el desplegable necesita el clic nativo (sin preventDefault),
 	// así que se guarda la selección antes de que el foco salga del editor.
-	let savedRange: Range | null = null;
-	const guardarSeleccion = (): void => {
+	let keptRange: Range | null = null;
+	const saveSelection = (): void => {
 		const sel = document.getSelection();
-		if (sel && sel.rangeCount > 0 && editor?.contains(sel.anchorNode)) savedRange = sel.getRangeAt(0).cloneRange();
-		else savedRange = null;
+		if (sel && sel.rangeCount > 0 && editor?.contains(sel.anchorNode)) keptRange = sel.getRangeAt(0).cloneRange();
+		else keptRange = null;
 	}
 	// Propósito: aplica la familia al tramo seleccionado (tramo con fuente).
 	const applyFont = (id: string): void => {
 		if (!editor || inWidget()) return;
 		editor.focus();
 		const sel = document.getSelection();
-		if (savedRange && sel) {
+		if (keptRange && sel) {
 			sel.removeAllRanges();
-			sel.addRange(savedRange);
-			savedRange = null;
+			sel.addRange(keptRange);
+			keptRange = null;
 		}
 		try {
 			document.execCommand('styleWithCSS', false);
@@ -869,7 +869,7 @@
 				<select
 					aria-label="Fuente"
 				class="round-md h-11 max-w-24 cursor-pointer bg-paper px-1 text-ink-900"
-				onmousedown={() => guardarSeleccion()}
+				onmousedown={() => saveSelection()}
 					onchange={(e) => applyFont((e.currentTarget as HTMLSelectElement | null)?.value ?? 'base')}
 				>
 					{#each FONT_LIST as f}<option value={f.id}>{f.label}</option>{/each}
