@@ -33,13 +33,14 @@
 	import { validateDoc } from '$lib/utils';
 	import { imageUrls } from '$lib/contracts/doc';
 	import { FONT_LIST, fontIdOf, fontIdOfClass, fontProbeOf, fontClassOf } from '$lib/domain/fonts';
-	import { subirMedio, MAX_FOTOS, canRecord, recordVoice, type Grabacion } from '$lib/features/media';
+	import { subirMedio, MAX_FOTOS, canRecord, recordVoice, recordVideo, type Grabacion } from '$lib/features/media';
 	import { caida } from '$lib/voz/messages';
 	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
 	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 	import AlcanceForm from '$lib/features/posts/AlcanceForm.svelte';
 	import MercadoFields from '$lib/features/posts/MercadoFields.svelte';
+	import AdjuntarModal from '$lib/features/posts/AdjuntarModal.svelte';
 	import { onMount } from 'svelte';
 	import {guardarBorrador, leerBorrador, limpiarBorrador, type BorradorPosta} from '$lib/features/posts/borrador';
 	import type { DocBlock } from '$lib/contracts/doc';
@@ -185,6 +186,67 @@
 			toast.show('error', 'No se pudo usar el micrófono');
 	}
 	};
+
+	// Propósito: el modal de adjuntar (un solo botón en el toolbar).
+	let adjuntarAbierto = $state(false);
+	// Propósito: video de la cámara (WebM, como la nota de voz pero con imagen).
+	let videoRec: Grabacion | null = $state(null);
+	const grabando = $derived(voiceRec !== null || videoRec !== null);
+
+	// Propósito: picker programático (el modal elige, acá se abre el diálogo).
+	const pickFiles = (accept: string, capture: string | null, multiple: boolean): void => {
+		const input = document.createElement('input');
+		input.type = 'file';
+		input.accept = accept;
+		input.multiple = multiple;
+		if (capture) input.setAttribute('capture', capture);
+		input.onchange = () => {
+			const files = [...(input.files ?? [])];
+			if (files.length === 0) return;
+			if (accept.startsWith('image/')) void agregarFotos(files);
+			else if (accept.startsWith('video/')) void agregarVideos(files);
+			else if (accept.startsWith('audio/')) void agregarAudios(files);
+			else void agregarArchivos(files);
+		};
+		input.click();
+	}
+
+	// Propósito: ejecuta la elección del modal (grabar cierra y arranca).
+	const elegirAdjunto = (kind: 'image' | 'video' | 'camera' | 'voice' | 'videorec' | 'audio' | 'file'): void => {
+		if (kind === 'image') pickFiles('image/jpeg,image/png,image/webp', null, true);
+		else if (kind === 'video') pickFiles('video/mp4,video/webm', null, false);
+		else if (kind === 'camera') pickFiles('image/*', 'environment', false);
+		else if (kind === 'voice') void toggleVoice();
+		else if (kind === 'videorec') void toggleVideoRec();
+		else if (kind === 'audio') pickFiles('audio/mpeg,audio/ogg,audio/wav,audio/webm,audio/mp4', null, false);
+		else pickFiles('application/pdf', null, false);
+	}
+
+	// Propósito: video de la cámara (espejo de la nota de voz).
+	const toggleVideoRec = async () => {
+		if (videoRec) {
+			const g = videoRec;
+			videoRec = null;
+			subiendo += 1;
+			try {
+				const archivo = await g.parar();
+				await agregarVideos([archivo]);
+			} finally {
+				subiendo -= 1;
+			}
+			return;
+		}
+		if (!canRecord()) {
+			toast.show('error', 'Este navegador no deja usar la cámara');
+			return;
+		}
+		try {
+			videoRec = await recordVideo();
+		} catch {
+			videoRec = null;
+			toast.show('error', 'No se pudo usar la cámara');
+		}
+	}
 
 	// Propósito: video directo del dispositivo (mp4 o webm, tope 5 MB).
 	const agregarVideos = async (archivos: File[]) => {
@@ -777,52 +839,21 @@
 				{@render fmtBtn('Lista numerada', fmt.ol, 'ListOrdered', () => rich('insertOrderedList'))}
 				{@render fmtBtn('Deshacer', false, 'Undo2', () => rich('undo'))}
 				{@render fmtBtn('Rehacer', false, 'Redo2', () => rich('redo'))}
-				{#if photoCount() < MAX_FOTOS}
-					<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90" aria-label="Foto">
-						<Icon name="Image" tamano={20} decorativo />
-						<input
-							type="file"
-							accept="image/jpeg,image/png,image/webp"
-							multiple
-							class="sr-only"
-							disabled={subiendo > 0}
-							onchange={(e) => void agregarFotos([...((e.currentTarget as HTMLInputElement | null)?.files ?? [])])}
-						/>
-					</label>
-				{/if}
-				<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90" aria-label="Video" title="Video">
-					<Icon name="Play" tamano={20} decorativo />
-					<input
-						type="file"
-						accept="video/mp4,video/webm"
-						class="sr-only"
-						disabled={subiendo > 0}
-						onchange={(e) => void agregarVideos([...((e.currentTarget as HTMLInputElement | null)?.files ?? [])])}
-					/>
-				</label>
-				<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90" aria-label="Archivo" title="Archivo PDF">
+				<button
+					type="button"
+					aria-label={grabando ? 'Terminar y agregar la grabación' : 'Adjuntar: imagen, video, cámara, grabación, audio o archivo'}
+					title="Adjuntar"
+					aria-pressed={grabando}
+					onmousedown={(e) => e.preventDefault()}
+					onclick={() => {
+						if (voiceRec) void toggleVoice();
+						else if (videoRec) void toggleVideoRec();
+						else adjuntarAbierto = true;
+					}}
+					disabled={subiendo > 0 && !grabando}
+					class="round-md flex h-11 w-11 cursor-pointer items-center justify-center transition-all active:scale-90 {grabando ? 'bg-danger text-paper' : 'text-ink-900'}"
+				>
 					<Icon name="Paperclip" tamano={20} decorativo />
-					<input
-						type="file"
-						accept="application/pdf"
-						class="sr-only"
-						disabled={subiendo > 0}
-						onchange={(e) => void agregarArchivos([...((e.currentTarget as HTMLInputElement | null)?.files ?? [])])}
-					/>
-				</label>
-				<label class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-900 transition-all active:scale-90" aria-label="Audio">
-					<Icon name="AudioLines" tamano={20} decorativo />
-					<input
-						type="file"
-						accept="audio/mpeg,audio/ogg,audio/wav,audio/webm,audio/mp4"
-						class="sr-only"
-						disabled={subiendo > 0}
-						onchange={(e) => void agregarAudios([...((e.currentTarget as HTMLInputElement | null)?.files ?? [])])}
-					/>
-				</label>
-				<button type="button" aria-label={voiceRec ? 'Terminar y agregar la nota de voz' : 'Grabar nota de voz'} aria-pressed={voiceRec !== null} onmousedown={(e) => e.preventDefault()}
-			onclick={() => void toggleVoice()} disabled={subiendo > 0 && !voiceRec} class="round-md flex h-11 w-11 items-center justify-center transition-all active:scale-90 {voiceRec ? 'text-paper bg-danger' : 'text-ink-900'}">
-					<Icon name="Mic" tamano={20} decorativo />
 				</button>
 				{#if esVentaAhora()}
 					<button
@@ -937,6 +968,7 @@
 			tituloConfirmar={!listo() ? 'Escribí algo o agregá una foto' : mode === 'editar' ? 'Guardar cambios' : 'Publicar'}
 		/>
 	</div>
+	<AdjuntarModal bind:open={adjuntarAbierto} onElegir={(k) => elegirAdjunto(k)} onclose={() => (adjuntarAbierto = false)} />
 </form>
 
 <style>
