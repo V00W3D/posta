@@ -22,6 +22,8 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 		danger?: boolean;
 		icon?: IconName;
 		action: () => void;
+		/** Si se da, el ítem abre un segundo nivel en vez de actuar. */
+		children?: ItemMenu[];
 	};
 
 	type Props = {
@@ -36,6 +38,8 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 
 	let { buttonLabel, items, ariaLabel, icon = 'Ellipsis', triggerLabel }: Props = $props();
 	let abierto = $state(false);
+	// Propósito: segundo nivel abierto (índice del padre); uno por vez.
+	let subAbierto: number | null = $state(null);
 	let caja = $state<HTMLElement | null>(null);
 	let panel = $state<HTMLElement | null>(null);
 	// Instante de apertura: el foco inicial hace scroll y no debe cerrar.
@@ -90,11 +94,17 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 	// Si falla (sin DOM en SSR), el menú simplemente no abre.
 	const cerrar = () => {
 		abierto = false;
+		subAbierto = null;
 		caja?.querySelector<HTMLButtonElement>('[data-disparador]')?.focus();
 	}
 
-	const elegir = (item: ItemMenu) => {
+	const elegir = (item: ItemMenu, i: number) => {
+		if (item.children && item.children.length > 0) {
+			subAbierto = subAbierto === i ? null : i;
+			return;
+		}
 		abierto = false;
+		subAbierto = null;
 		item.action();
 	}
 
@@ -108,15 +118,15 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 		e.stopPropagation();
 	}
 
-	const onKeyItems = (e: KeyboardEvent, i: number) => {
+	const onKeyItems = (e: KeyboardEvent) => {
 		const tecla = e.key as TeclaMenu;
 		if (tecla !== 'ArrowDown' && tecla !== 'ArrowUp' && tecla !== 'Home' && tecla !== 'End')
 			return;
 		e.preventDefault();
-		const next = indiceSiguiente(i, items.length, tecla);
-		caja
-			?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')
-			[next]?.focus();
+		const rows = [...(caja?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])];
+		const current = rows.indexOf(e.currentTarget as HTMLButtonElement);
+		const next = indiceSiguiente(current, rows.length, tecla);
+		if (next >= 0) rows[next]?.focus();
 	}
 
 	const onAbrir = () => {
@@ -184,15 +194,40 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 						class="round-md flex min-h-[44px] w-full cursor-pointer items-center gap-2 px-4 text-left text-body {item.danger
 							? 'font-semibold text-danger hover:bg-danger hover:text-white'
 							: 'text-ink-900 hover:bg-ink-200'}"
+						aria-haspopup={item.children ? 'menu' : undefined}
+						aria-expanded={item.children ? subAbierto === i : undefined}
 						onclick={(e) => {
 							sinBurbuja(e);
-							elegir(item);
+							elegir(item, i);
 						}}
-						onkeydown={(e) => onKeyItems(e, i)}
+						onkeydown={onKeyItems}
 					>
 						{#if item.icon}<Icon name={item.icon} />{/if}
 						{item.label}
+						{#if item.children}<span class="ml-auto" aria-hidden="true"><Icon name="ChevronRight" /></span>{/if}
 					</button>
+					{#if item.children && subAbierto === i}
+						<ul role="menu" aria-label={item.label} class="border-t border-ink-200 py-1">
+							{#each item.children as sub (sub.label)}
+								<li role="none">
+									<button
+										type="button"
+										role="menuitem"
+										class="round-md flex min-h-[44px] w-full cursor-pointer items-center gap-2 py-1 pr-4 pl-8 text-left text-body text-ink-900 hover:bg-ink-200"
+										onclick={(e) => {
+											sinBurbuja(e);
+											abierto = false;
+											subAbierto = null;
+											sub.action();
+										}}
+										onkeydown={onKeyItems}
+									>
+										{sub.label}
+									</button>
+								</li>
+							{/each}
+						</ul>
+					{/if}
 					{#if i === items.length - 2 && items[items.length - 1]?.danger}
 						<hr class="border-ink-300" aria-hidden="true" />
 					{/if}

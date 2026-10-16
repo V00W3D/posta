@@ -18,6 +18,7 @@
 	import { toast } from '$lib/stores.svelte';
 	import { esApiError } from '$lib/core/http';
 	import { mensajesApi, type Conversacion, type LayaSignals, type MensajeDirecto } from '$lib/features/messages/api';
+	import { downloadThread, type ExportFormat } from '$lib/features/posts/download';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import {
@@ -297,6 +298,23 @@
 		await loadInbox();
 	}
 
+	// Propósito: descarga el hilo abierto en JSON/CSV/PDF y cierra el menú.
+	const exportChat = (format: ExportFormat): void => {
+		if (!activaConv) return;
+		const yo = session.getUserId();
+		downloadThread(
+			`chat-${activaConv.conversacion_id.slice(0, 8)}`,
+			`Chat con @${otro || '?'}`,
+			messages.map((m) => ({
+				author: m.author_id === yo ? session.getUsername() || 'yo' : otro || '?',
+				date: m.created_at,
+				text: m.media_url ? `[audio] ${m.cuerpo}`.trim() : m.cuerpo
+			})),
+			format
+		);
+		menuAbierto = false;
+	}
+
 	const toggleLaya = async () => {
 		if (!activa) return;
 		try {
@@ -480,7 +498,11 @@
 								<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={mute}>{activaConv?.silenciada ? 'Dejar de silenciar' : 'Silenciar chat'}</button></li>
 								<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={toggleLaya}>{layaOn ? 'Apagar la IA' : 'Prender la IA'}</button></li>
 								<li><a class="flex min-h-[44px] items-center px-3 py-2 text-body hover:bg-paper" href={`/user/${otro}`}>Ver perfil</a></li>
-								{#if activaConv}<li><a class="flex min-h-[44px] items-center px-3 py-2 text-body hover:bg-paper" href={`/exportar/chat/${activaConv.conversacion_id}`}>Exportar / Imprimir</a></li>{/if}
+								{#if activaConv}
+									<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={() => exportChat('json')}>Exportar JSON</button></li>
+									<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={() => exportChat('csv')}>Exportar CSV</button></li>
+									<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={() => exportChat('pdf')}>Exportar PDF</button></li>
+								{/if}
 								<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={() => { menuAbierto = false; modalBloqueo = true; }}>Bloquear</button></li>
 								<li><button type="button" class="flex min-h-[44px] w-full items-center px-3 py-2 text-left text-body hover:bg-paper" onclick={deleteConversation}>Borrar conversación</button></li>
 							</ul>

@@ -10,6 +10,7 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { verboResolver } from '$lib/domain/post';
+	import { downloadPost } from '$lib/features/posts/download';
 	import { safeFullDate, cardDate } from '$lib/utils';
 	import type { Post } from '$lib/domain/post';
 
@@ -92,9 +93,14 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 				onShare ? { label: 'Compartir', icon: 'Share2' as const, action: () => onShare?.() } : null,
 			onOffer ? { label: 'Ofertar', icon: 'Tag' as const, action: () => onOffer?.() } : null,
 			{
-				label: 'Exportar / Imprimir',
+				label: 'Exportar',
 				icon: 'FileText' as const,
-				action: () => void goto(`/exportar/post/${post.id}`)
+				action: () => {},
+				children: [
+					{ label: 'JSON', action: () => downloadPost(post, 'json') },
+					{ label: 'CSV', action: () => downloadPost(post, 'csv') },
+					{ label: 'PDF', action: () => downloadPost(post, 'pdf') }
+				]
 			},
 				!isMine && onReport ? { label: 'Reportar', icon: 'Flag' as const, action: () => onReport?.() } : null,
 				!isMine && onMute

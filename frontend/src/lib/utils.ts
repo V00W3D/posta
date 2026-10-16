@@ -163,19 +163,6 @@ export const formatPrice = (amount: number, currency: string = 'ARS'): string =>
 };
 
 /**
- * Fecha de portada editorial ("viernes 18 de septiembre de 2026").
- * @param date A formatear (hoy); @param locale Siempre es-AR; @returns Fecha larga en minúsculas.
- */
-export const coverDate = (date: Date = new Date(), locale: string = 'es-AR'): string => {
-	return date.toLocaleDateString(locale, {
-		weekday: 'long',
-		day: 'numeric',
-		month: 'long',
-		year: 'numeric'
-	});
-};
-
-/**
  * ¿El texto libre trae fecha/hora mínima (día + hora)?
  * @param text Texto del campo "cuándo"; @returns true si hay día y hora con dígito.
  */
