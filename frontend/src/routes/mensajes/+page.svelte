@@ -269,7 +269,7 @@
 	}
 
 	// Propósito: salir del hilo abierto (rechazar, bloquear o borrar comparten salida).
-	const cerrarHilo = async (): Promise<void> => {
+	const closeThread = async (): Promise<void> => {
 		activa = null;
 		mobileInChat = false;
 		await loadInbox();
@@ -280,7 +280,7 @@
 		const id = activa;
 		await toast.withToast(async () => {
 			await mensajesApi.rechazarSolicitud(id);
-			await cerrarHilo();
+			await closeThread();
 		}, 'Solicitud rechazada', caida('rechazar'));
 	}
 
@@ -292,7 +292,7 @@
 		if (!otro) return;
 		await mensajesApi.bloquear(otro);
 		if (activa) await mensajesApi.estado(activa, { oculta: true }).catch(() => {});
-		await cerrarHilo();
+		await closeThread();
 	}
 
 	// Propósito: descarga el hilo abierto en JSON/CSV/PDF y cierra el menú.
@@ -336,7 +336,7 @@
 		const id = activa;
 		await toast.withToast(async () => {
 			await mensajesApi.estado(id, { oculta: true });
-			await cerrarHilo();
+			await closeThread();
 		}, 'Conversación borrada', caida('borrar'));
 	}
 
