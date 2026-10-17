@@ -113,6 +113,9 @@ export const imageUrls = (doc: Doc): string[] => {
 		if (b.type === 'image') {
 			const u = (b.data as { url: string }).url;
 			if (u.trim()) out.push(u.trim());
+		} else if (b.type === 'item') {
+			const p = (b.data as { photo?: string }).photo;
+			if (p && p.trim()) out.push(p.trim());
 		}
 	return out;
 };

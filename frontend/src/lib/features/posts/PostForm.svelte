@@ -39,7 +39,6 @@
 	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 	import AlcanceForm from '$lib/features/posts/AlcanceForm.svelte';
-	import MercadoFields from '$lib/features/posts/MercadoFields.svelte';
 	import AdjuntarModal, { type AdjuntoKind, type InsertoKind } from '$lib/features/posts/AdjuntarModal.svelte';
 	import { onMount } from 'svelte';
 	import {guardarBorrador, leerBorrador, limpiarBorrador, type BorradorPosta} from '$lib/features/posts/borrador';
@@ -81,7 +80,6 @@
 	let precio = $state('');
 	let currency = $state('');
 	let operation = $state('');
-	let showPrice = $state(false);
 	let flexPrecio = $state(false);
 	/** AUD-eventos: publico (auto-confirma) | privado (aprueba el autor). */
 	let eventMode = $state('publico');
@@ -106,7 +104,7 @@
 	});
 	const esVentaAhora = (): boolean => esVenta(canal);
 	const PLACEHOLDER: Record<string, string> = {
-		mercado: '¿Qué vendés? Describilo; el precio va abajo…',
+		mercado: '¿Qué vendés? Describilo; el precio va en el ítem…',
 		eventos: '¿Qué evento? Contá qué va a haber…'
 	};
 	let lugar = $state('');
@@ -115,7 +113,13 @@
 	let dateText = $state('');
 	const elegirCanal = (id: string): void => {
 		canal = id;
-		if (esVenta(canal)) showPrice = true;
+		const hayItem = (editor?.querySelectorAll(':scope > .widget[data-block="item"]').length ?? 0) > 0;
+		if (!hayItem) {
+			if (esVenta(canal))
+				insertItem({ title: '', description: '', photo: '', fields: [{ key: 'precio', value: '' }, { key: 'moneda', value: 'ARS' }, { key: 'cantidad', value: '1' }, { key: 'operacion', value: 'venta' }, { key: 'lugar', value: '' }] }, undefined, false);
+			else if (canal === 'eventos')
+				insertItem({ title: '', description: '', photo: '', fields: [{ key: 'fecha', value: '' }, { key: 'hora', value: '' }, { key: 'lugar', value: '' }] }, undefined, false);
+		}
 	};
 	import {createWidgetOps} from './post-widgets';
 	import {domToMarkdown, markdownToHtml} from './post-markdown';
@@ -318,6 +322,30 @@
 	// Propósito: el DOM manda; las marcas se derivan en silencio.
 	const syncFromDom = () => {
 		if (editor) body = domToMarkdown(editor);
+		syncItemPairs();
+	}
+	// Propósito: los pares del ítem alimentan precio/moneda/zona/fecha
+	// (la plantilla del canal los trae; lo ausente no pisa lo anterior).
+	const syncItemPairs = (): void => {
+		const host = editor;
+		if (!host) return;
+		const seen = new Set<string>();
+		for (const w of [...host.querySelectorAll(':scope > .widget[data-block="item"]')]) {
+			for (const row of [...w.querySelectorAll('[data-item="pairs"] > .w-pair')]) {
+				const key = (row.querySelector('[data-pair="key"]')?.textContent ?? '').replace(/\u00a0/g, ' ').trim().toLowerCase();
+				const v = row.querySelector('[data-pair="value"]');
+				const value = v instanceof HTMLInputElement || v instanceof HTMLSelectElement ? v.value.trim() : (v?.textContent ?? '').replace(/\u00a0/g, ' ').trim();
+				if (!key || seen.has(key)) continue;
+				seen.add(key);
+				if (key === 'precio') precio = value;
+				else if (key === 'moneda') currency = value;
+				else if (key === 'operacion') operation = value;
+				else if (key === 'lugar') lugar = value;
+				else if (key === 'pais') country = value;
+				else if (key === 'provincia') region = value;
+				else if (key === 'fecha') dateText = value;
+			}
+		}
 	}
 	// Propósito: aplica el comando al seleccionado y re-deriva las marcas.
 	const rich = (cmd: string, value?: string) => {
@@ -711,7 +739,6 @@
 			if (d['key'] === 'provincia' && typeof d['value'] === 'string') region = d['value'];
 			if (d['key'] === 'fecha' && typeof d['start'] === 'string') dateText = d['start'];
 		}
-		if (esVentaAhora() && (precio || currency)) showPrice = true;
 		canal = p.canal;
 	}
 
@@ -796,6 +823,10 @@
 		const invalido = validateDoc(doc);
 		if (invalido) {
 			falla('Contá algo o agregá una foto');
+			return;
+		}
+		if ((esVenta(canal) || canal === 'eventos') && !doc.some((b) => b.type === 'item')) {
+			falla(esVenta(canal) ? 'La venta pide al menos 1 ítem: poné qué vendés con su precio' : 'El evento pide al menos 1 ítem: poné qué hay con su fecha');
 			return;
 		}
 		const status: PostFormState = {
@@ -903,18 +934,7 @@
 				>
 					<Icon name="Paperclip" tamano={20} decorativo />
 				</button>
-				{#if esVentaAhora()}
-					<button
-						type="button"
-						aria-label="Precio"
-						aria-expanded={showPrice}
-						onclick={() => (showPrice = !showPrice)}
-						class="round-md flex h-11 w-11 items-center justify-center transition-all active:scale-90 {showPrice ? 'text-paper bg-ink-900' : 'text-ink-900'}"
-					>
-						<Icon name="Banknote" tamano={20} decorativo />
-					</button>
-				{/if}
-				
+
 				{#if subiendo > 0}
 					<span class="ml-auto px-2 text-body text-ink-600">Subiendo…</span>
 				{/if}
@@ -961,19 +981,6 @@
 			></div>
 		</div>
 	</div>
-
-	<MercadoFields
-		{canal}
-		bind:operation
-		bind:precio
-		bind:currency
-		bind:flexPrecio
-		bind:showPrice
-		bind:country
-		bind:region
-		bind:dateText
-		bind:lugar
-	/>
 
 	{#if canal === 'eventos'}
 		<!-- AUD-eventos: tipo de asistencia (público auto-confirma, privado aprueba el autor). -->

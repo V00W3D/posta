@@ -7,6 +7,7 @@ import {Rutas} from '$lib/core/rutas';
 import {blockId, parseRichText} from '$lib/domain/post';
 import {subirMedio} from '$lib/features/media';
 import {toast} from '$lib/core/toast.svelte';
+import {CURRENCIES} from '$lib/contracts/currencies';
 import {domToMarkdown} from './post-markdown';
 
 /** Entrada de la fábrica: elemento del editor y toque de reactividad. */
@@ -266,14 +267,52 @@ export const createWidgetOps = (host: WidgetHost) => {
 		placeWidget(w, focus);
 	}
 	// Propósito: fila clave:valor del ítem (el valor sale en grande al publicar).
+	// fecha/hora/moneda usan control nativo (ISO válido y moneda del catálogo).
+	const pairValueEl = (key: string, value: string): HTMLElement => {
+		const k = key.trim().toLowerCase();
+		if (k === 'fecha' || k === 'hora') {
+			const i = document.createElement('input');
+			i.className = 'w-field';
+			i.type = k === 'fecha' ? 'date' : 'time';
+			i.dataset['pair'] = 'value';
+			i.value = value;
+			i.setAttribute('aria-label', k === 'fecha' ? 'Fecha' : 'Hora');
+			return i;
+		}
+		if (k === 'moneda') {
+			const sel = document.createElement('select');
+			sel.className = 'w-field';
+			sel.dataset['pair'] = 'value';
+			sel.setAttribute('aria-label', 'Moneda');
+			const none = document.createElement('option');
+			none.value = '';
+			none.textContent = 'Elegí';
+			sel.appendChild(none);
+			for (const m of CURRENCIES) {
+				const o = document.createElement('option');
+				o.value = m;
+				o.textContent = m;
+				if (m === value) o.selected = true;
+				sel.appendChild(o);
+			}
+			return sel;
+		}
+		const v = fieldEl('Valor…', value);
+		v.dataset['pair'] = 'value';
+		return v;
+	}
+	// Propósito: lee el valor del par (div editable o control nativo).
+	const pairValue = (row: Element): string => {
+		const v = row.querySelector('[data-pair="value"]') as HTMLElement | null;
+		if (v instanceof HTMLInputElement || v instanceof HTMLSelectElement) return v.value.trim();
+		return cleanText(v);
+	}
 	const pairRow = (key = '', value = ''): HTMLDivElement => {
 		const row = document.createElement('div');
 		row.className = 'w-pair';
 		const k = fieldEl('Dato…', key);
 		k.dataset['pair'] = 'key';
-		const v = fieldEl('Valor…', value);
-		v.dataset['pair'] = 'value';
-		row.append(k, v, actBtn('del-pair', '', 'Sacar par', SVG_X));
+		row.append(k, pairValueEl(key, value), actBtn('del-pair', '', 'Sacar par', SVG_X));
 		return row;
 	}
 
@@ -523,7 +562,7 @@ export const createWidgetOps = (host: WidgetHost) => {
 			const fields: { key: string; value: string }[] = [];
 			for (const row of w.querySelectorAll('[data-item="pairs"] > .w-pair')) {
 				const key = cleanText(row.querySelector('[data-pair="key"]'));
-				const value = cleanText(row.querySelector('[data-pair="value"]'));
+				const value = pairValue(row);
 				if (key && value) fields.push({ key, value });
 			}
 			return {
@@ -728,7 +767,7 @@ export const createWidgetOps = (host: WidgetHost) => {
 		const act = btn.dataset['act'];
 		if (act === 'add-pair') {
 			const box = w.querySelector('[data-item="pairs"]');
-			if (!box || box.querySelectorAll(':scope > .w-pair').length >= 4) return;
+			if (!box || box.querySelectorAll(':scope > .w-pair').length >= 6) return;
 			box.appendChild(pairRow());
 			touch();
 			(box.querySelector(':scope > .w-pair:last-child .w-field') as HTMLElement | null)?.focus();
