@@ -46,7 +46,9 @@ export const DocBlock = v.variant('type', [
 			fields: v.optional(v.pipe(v.array(v.object({
 				key: v.pipe(v.string(), v.minLength(1), v.maxLength(24)),
 				value: v.pipe(v.string(), v.minLength(1), v.maxLength(32))
-			})), v.maxLength(4)))
+			})), v.maxLength(6))),
+			template: v.optional(v.picklist(['mercado', 'eventos'])),
+			modo: v.optional(v.picklist(['publico', 'privado']))
 		})
 	}),
 	v.object({

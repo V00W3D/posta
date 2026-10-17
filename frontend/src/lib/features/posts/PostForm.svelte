@@ -113,12 +113,16 @@
 	let dateText = $state('');
 	const elegirCanal = (id: string): void => {
 		canal = id;
-		const hayItem = (editor?.querySelectorAll(':scope > .widget[data-block="item"]').length ?? 0) > 0;
-		if (!hayItem) {
-			if (esVenta(canal))
-				insertItem({ title: '', description: '', photo: '', fields: [{ key: 'precio', value: '' }, { key: 'moneda', value: 'ARS' }, { key: 'cantidad', value: '1' }, { key: 'operacion', value: 'venta' }, { key: 'lugar', value: '' }] }, undefined, false);
-			else if (canal === 'eventos')
-				insertItem({ title: '', description: '', photo: '', fields: [{ key: 'fecha', value: '' }, { key: 'hora', value: '' }, { key: 'lugar', value: '' }] }, undefined, false);
+		const prev = editor?.querySelector(':scope > .widget[data-block="item"][data-template]') as HTMLElement | null;
+		if (prev && prev.dataset['template'] !== id) {
+			prev.remove();
+			if (editor) syncFromDom();
+		}
+		const quiere = id === 'mercado' || id === 'eventos' ? id : null;
+		if (quiere && !editor?.querySelector(`:scope > .widget[data-block="item"][data-template="${quiere}"]`)) {
+			if (quiere === 'mercado')
+				insertItem({ title: '', description: '', photo: '', fields: [{ key: 'precio', value: '' }, { key: 'moneda', value: 'ARS' }, { key: 'cantidad', value: '1' }, { key: 'operacion', value: 'venta' }, { key: 'lugar', value: '' }], template: 'mercado' }, undefined, false);
+			else insertItem({ title: '', description: '', photo: '', fields: [{ key: 'fecha', value: '' }, { key: 'hora', value: '' }, { key: 'lugar', value: '' }], template: 'eventos', modo: eventMode }, undefined, false);
 		}
 	};
 	import {createWidgetOps} from './post-widgets';
@@ -346,6 +350,8 @@
 				else if (key === 'fecha') dateText = value;
 			}
 		}
+		const tpl = host.querySelector(':scope > .widget[data-block="item"][data-template="eventos"]') as HTMLElement | null;
+		if (tpl) eventMode = tpl.dataset['modo'] === 'privado' ? 'privado' : 'publico';
 	}
 	// Propósito: aplica el comando al seleccionado y re-deriva las marcas.
 	const rich = (cmd: string, value?: string) => {
@@ -959,6 +965,7 @@
 				onpaste={(e) => onPasteLink(e)}
 				onclick={(e) => {
 					onWidgetAction(e);
+					syncFromDom();
 					refreshFmt();
 				}}
 				onmousedown={(e) => {
@@ -968,6 +975,7 @@
 					const input = e.target as HTMLInputElement | null;
 					if (input?.dataset?.['wphoto'] || input?.dataset?.['wfile']) void widgetFile(input);
 					else widgetRev += 1;
+					syncFromDom();
 				}}
 
 				onkeyup={refreshFmt}
@@ -981,21 +989,6 @@
 			></div>
 		</div>
 	</div>
-
-	{#if canal === 'eventos'}
-		<!-- AUD-eventos: tipo de asistencia (público auto-confirma, privado aprueba el autor). -->
-		<fieldset>
-			<legend class="text-body font-semibold text-ink-900">Tipo de evento</legend>
-			<label>
-				<input type="radio" name="modo-evento" value="publico" bind:group={eventMode} />
-				Público: confirmar asistencia te suma directo
-			</label>
-			<label>
-				<input type="radio" name="modo-evento" value="privado" bind:group={eventMode} />
-				Privado: el autor aprueba cada entrada
-			</label>
-		</fieldset>
-	{/if}
 
 	<!-- 5 · Publicar: un solo botón -->
 	{#if errorMsg}
@@ -1113,6 +1106,11 @@
 	}
 	.rich :global(.w-btn.on svg) {
 		fill: currentColor;
+	}
+	.rich :global(.w-btn.w-wide) {
+		width: auto;
+		padding-inline: 0.75rem;
+		font-weight: 700;
 	}
 	.rich :global(.w-btn svg) {
 		display: block;

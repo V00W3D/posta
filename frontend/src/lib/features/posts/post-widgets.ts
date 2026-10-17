@@ -213,10 +213,12 @@ export const createWidgetOps = (host: WidgetHost) => {
 	}
 	// Propósito: inserta o monta un ítem genérico: título, descripción,
 	// una media (foto o archivo) y pares libres que salen en grande.
-	const insertItem = (data?: { title: string; description: string; photo: string; file?: { url: string; name?: string }; fields?: { key: string; value: string }[] }, bid?: string, focus = true): void => {
+	const insertItem = (data?: { title: string; description: string; photo: string; file?: { url: string; name?: string }; fields?: { key: string; value: string }[]; template?: string; modo?: string }, bid?: string, focus = true): void => {
 		const host = getEditor();
 	if (!host) return;
 		const w = shellEl('item', bid ?? blockId());
+		const template = data?.template === 'mercado' || data?.template === 'eventos' ? data.template : null;
+		if (template) w.dataset['template'] = template;
 		const img = document.createElement('img');
 		img.className = 'w-photo';
 		img.dataset['item'] = 'photo';
@@ -262,9 +264,33 @@ export const createWidgetOps = (host: WidgetHost) => {
 		pickFile.appendChild(fileInput);
 		const row = document.createElement('div');
 		row.className = 'w-row';
-		row.append(pickPhoto, pickFile, actBtn('add-pair', '', 'Agregar par', SVG_PLUS), actBtn('drop', '', 'Sacar bloque', SVG_TRASH));
+		if (template === 'eventos') {
+			const modo = data?.modo === 'privado' ? 'privado' : 'publico';
+			w.dataset['modo'] = modo;
+			row.append(modoBtn('publico', 'Público: confirmar suma directo', modo === 'publico'), modoBtn('privado', 'Privado: el autor aprueba', modo === 'privado'));
+		}
+		row.append(pickPhoto, pickFile, actBtn('add-pair', '', 'Agregar par', SVG_PLUS));
+		if (!template) row.appendChild(actBtn('drop', '', 'Sacar bloque', SVG_TRASH));
 		w.append(img, chip, title, desc, pairs, row);
 		placeWidget(w, focus);
+	}
+	// Propósito: botón de modo del evento (la plantilla no se saca, se elige).
+	const modoBtn = (modo: string, title: string, on: boolean): HTMLButtonElement => {
+		const b = actBtn('modo', modo === 'publico' ? 'Público' : 'Privado', title);
+		b.dataset['modo'] = modo;
+		b.classList.add('w-wide');
+		if (on) b.classList.add('on');
+		b.setAttribute('aria-pressed', on ? 'true' : 'false');
+		return b;
+	}
+	// Propósito: pinta el modo elegido en la plantilla de eventos.
+	const paintModo = (w: HTMLElement): void => {
+		const want = w.dataset['modo'] ?? 'publico';
+		for (const b of [...w.querySelectorAll('[data-act="modo"]')]) {
+			const on = (b as HTMLElement).dataset['modo'] === want;
+			(b as HTMLElement).classList.toggle('on', on);
+			(b as HTMLElement).setAttribute('aria-pressed', on ? 'true' : 'false');
+		}
 	}
 	// Propósito: fila clave:valor del ítem (el valor sale en grande al publicar).
 	// fecha/hora/moneda usan control nativo (ISO válido y moneda del catálogo).
@@ -521,7 +547,9 @@ export const createWidgetOps = (host: WidgetHost) => {
 					...((d['file'] as { url?: string; name?: string } | undefined)?.url
 						? { file: { url: String((d['file'] as { url: string }).url), name: String((d['file'] as { name?: string }).name ?? '') } }
 						: {}),
-					fields: (((d['fields'] as { key: string; value: string }[]) ?? []).map((f) => ({ key: String(f.key), value: String(f.value) })))
+					fields: (((d['fields'] as { key: string; value: string }[]) ?? []).map((f) => ({ key: String(f.key), value: String(f.value) }))),
+					...((d['template'] === 'mercado' || d['template'] === 'eventos') ? { template: String(d['template']) } : {}),
+					...(d['modo'] === 'privado' || d['modo'] === 'publico' ? { modo: String(d['modo']) } : {})
 				},
 				b.id,
 				false
@@ -565,6 +593,8 @@ export const createWidgetOps = (host: WidgetHost) => {
 				const value = pairValue(row);
 				if (key && value) fields.push({ key, value });
 			}
+			const template = w.dataset['template'] === 'mercado' || w.dataset['template'] === 'eventos' ? w.dataset['template'] : null;
+			const modo = template === 'eventos' ? (w.dataset['modo'] === 'privado' ? 'privado' : 'publico') : null;
 			return {
 				id: bid,
 				type: 'item',
@@ -573,7 +603,9 @@ export const createWidgetOps = (host: WidgetHost) => {
 					...(description ? { description } : {}),
 					...(photo ? { photo } : {}),
 					...(fileUrl ? { file: { url: fileUrl, name: chip?.textContent?.trim() || 'Archivo' } } : {}),
-					...(fields.length > 0 ? { fields } : {})
+					...(fields.length > 0 ? { fields } : {}),
+					...(template ? { template } : {}),
+					...(modo ? { modo } : {})
 				}
 			};
 		}
@@ -778,7 +810,14 @@ export const createWidgetOps = (host: WidgetHost) => {
 			touch();
 			return;
 		}
+		if (act === 'modo') {
+			w.dataset['modo'] = btn.dataset['modo'] === 'privado' ? 'privado' : 'publico';
+			paintModo(w);
+			touch();
+			return;
+		}
 		if (act === 'drop') {
+			if (w.dataset['template']) return;
 			const host = getEditor();
 			w.remove();
 			if (host) ensureBreathing(host);
