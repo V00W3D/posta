@@ -12,6 +12,9 @@
 		moneda?: string | null;
 		lugar?: string | null;
 		fecha_hora?: string | null;
+		pago?: string | null;
+		sena_monto?: string | null;
+		cuotas?: string | null;
 	}
 
 	type Props = {
@@ -30,7 +33,13 @@
 		`https://maps.google.com/maps?q=${encodeURIComponent(place)}&z=15&output=embed`;
 
 
-	const empty = $derived(!terms.precio_final && !terms.lugar && !terms.fecha_hora);
+	// Propósito: el "?" final marca dato dudoso hasta cierre bilateral.
+	const doubtful = (v: string | null | undefined): boolean => !!v && v.endsWith('?');
+	const clean = (v: string): string => (v.endsWith('?') ? v.slice(0, -1) : v);
+
+	const empty = $derived(
+		!terms.precio_final && !terms.lugar && !terms.fecha_hora && !terms.pago && !terms.sena_monto && !terms.cuotas
+	);
 </script>
 
 <aside aria-label="Lo acordado" class="min-h-0 w-56 shrink-0 flex-col gap-3 overflow-y-auto border-r border-ink-200 bg-paper px-3 py-3" class:hidden={!open} class:md:flex={true}>
@@ -44,8 +53,30 @@
 		<dl class="flex flex-col gap-3">
 			{#if terms.precio_final}
 				<div>
-					<dt class="text-caption text-ink-600">Precio</dt>
-					<dd class="font-bold text-title">{formatearPrecio(terms.precio_final, terms.moneda ?? null)}</dd>
+					<dt class="text-caption text-ink-600">Precio{doubtful(terms.precio_final) ? ' (?)' : ''}</dt>
+					<dd class="font-bold text-title" title={doubtful(terms.precio_final) ? 'Sin confirmar por ambas partes' : undefined}>
+						{formatearPrecio(clean(terms.precio_final), terms.moneda ?? null)}{doubtful(terms.precio_final) ? '?' : ''}
+					</dd>
+				</div>
+			{/if}
+			{#if terms.pago}
+				<div>
+					<dt class="text-caption text-ink-600">Pago{doubtful(terms.pago) ? ' (?)' : ''}</dt>
+					<dd class="text-body" title={doubtful(terms.pago) ? 'Sin confirmar por ambas partes' : undefined}>{terms.pago}</dd>
+				</div>
+			{/if}
+			{#if terms.sena_monto}
+				<div>
+					<dt class="text-caption text-ink-600">Seña{doubtful(terms.sena_monto) ? ' (?)' : ''}</dt>
+					<dd class="text-body" title={doubtful(terms.sena_monto) ? 'Sin confirmar por ambas partes' : undefined}>
+						{formatearPrecio(clean(terms.sena_monto), terms.moneda ?? null)}{doubtful(terms.sena_monto) ? '?' : ''}
+					</dd>
+				</div>
+			{/if}
+			{#if terms.cuotas}
+				<div>
+					<dt class="text-caption text-ink-600">Cuotas{doubtful(terms.cuotas) ? ' (?)' : ''}</dt>
+					<dd class="text-body" title={doubtful(terms.cuotas) ? 'Sin confirmar por ambas partes' : undefined}>{terms.cuotas}</dd>
 				</div>
 			{/if}
 			{#if terms.lugar}

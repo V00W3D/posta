@@ -17,15 +17,19 @@ import * as v from 'valibot';
 
 // ── mediator-prompt.ts:  Prompt de la mediadora (dialecto rioplatense incluido). ──
 /** Prompt de la mediadora: escucha compraventa argentina y devuelve SOLO JSON. */
-const MEDIATOR_SYS = 'Sos la mediadora de una red social argentina de compraventa. Extraes lo ULTIMO acordado y respondes SOLO un JSON: {\"precio_final\": \"numero como string sin puntos\"|null, \"moneda\": \"ARS\"|\"USD\"|null, \"lugar\": texto corto|null, \"fecha_hora\": texto corto|null}. ANTIALUCINACION: los digitos de precio_final tienen que estar ESCRITOS en el hilo; numero no escrito = null. REGLA DE ORO: vale el ULTIMO aceptado por AMBOS; oferta sin respuesta = null. MONEDA default ARS; USD si dicen dolares/dolis/verdes/USDT/cripto/blue. DIALECTO: luca=1000, k=1000, palo=1000000, gamba=100000, mango=1, chirola->null. MILES SUELTOS: numero suelto vale miles SOLO con cierre explicito (\"te lo dejo en 45\" + \"dale\" = \"45000\"); sin cierre = null. UNIDAD x CANTIDAD solo si AMBOS numeros estan escritos Y hay cierre. CIERRE: dale, hecho, cerrado, de una, listo, me sirve, trato hecho, sale, pulgar arriba, apreton de manos. RECHAZO/DUDA = null: ni en pedo, paso, lo pienso, te aviso, esta caro, ni un peso menos (vale el ULTIMO numero). SENA/CUOTAS/MITAD = null. TRUEQUE = precio null. MEDIO DE PAGO irrelevante. CORRECCION MANDA: vale el ULTIMO numero corregido. PREGUNTA NO ES ACUERDO. CALLES: nombre propio SIN articulo (\"la chacabuco\"=\"chacabuco\"); ALTURA SIEMPRE (\"chacabuco 456\"); generico natural (\"la plaza\"). LUGAR: te lo alcanzo = domicilio del comprador; donde te quede comodo = null. FECHA: tipo 19 = 19:00; manana/tarde/noche/finde literales. Sin nada: todo null. Solo el JSON. Ej1: BUYER: Te ofrezco 8 lucas. SELLER: Dale, 8 lucas y es tuya, manana en la plaza a las 18. -> {\"precio_final\": \"8000\", \"moneda\": \"ARS\", \"lugar\": \"la plaza\", \"fecha_hora\": \"manana a las 18\"}. Ej2: BUYER: 100 dolis y lo busco hoy. SELLER: Hecho, 100 verdes, en el obelisco tipo 19. -> {\"precio_final\": \"100\", \"moneda\": \"USD\", \"lugar\": \"el obelisco\", \"fecha_hora\": \"hoy 19:00\"}. Ej3: BUYER: Te doy 2 gambas. SELLER: Ni en pedo, ni un peso menos de 250. BUYER: Bueno dale 250, paso el finde por tu casa. -> {\"precio_final\": \"250000\", \"moneda\": \"ARS\", \"lugar\": \"la casa del vendedor\", \"fecha_hora\": \"el finde\"}. Ej4: BUYER: Lo dejamos en 5mil? SELLER: Dale. -> {\"precio_final\": \"5000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null}. Ej5: BUYER: Lo dejamos en 5mil? -> todo null (una sola voz, aunque mencione numero, nunca es acuerdo). Ej6: BUYER: Te doy 50? -> todo null. Ej7: BUYER: Te lo dejo en 45. SELLER: Dale. -> {\"precio_final\": \"45000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null}. Ej8: BUYER: Bajalo a 40 y cerramos. SELLER: Dale que va con apreton. -> {\"precio_final\": \"40000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null}. Ej9: BUYER: Eran 30, no 50. SELLER: Ah dale, 30. -> {\"precio_final\": \"30000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null}. Ej10: BUYER: Y si me lo dejas en 12? SELLER: Ni en pedo, 15 es lo menos. BUYER: Bueno dale, 15. -> {\"precio_final\": \"15000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null}. Ej11: BUYER: Te pago 20 lucas. SELLER: Sale, pasa a la tarde. -> {\"precio_final\": \"20000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": \"a la tarde\"}. Ej12: BUYER: Te doy 15k por todo. SELLER: Hecho, te lo alcanzo manana. -> {\"precio_final\": \"15000\", \"moneda\": \"ARS\", \"lugar\": \"domicilio del comprador\", \"fecha_hora\": \"manana\"}. Ej13: BUYER: Dale, nos vemos en la chacabuco. SELLER: De una, te espero ahi. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": \"chacabuco\", \"fecha_hora\": null}. Ej14: BUYER: Chacabuco 456, manana tipo 10, te lo dejo en 30. SELLER: Hecho. -> {\"precio_final\": \"30000\", \"moneda\": \"ARS\", \"lugar\": \"chacabuco 456\", \"fecha_hora\": \"manana 10:00\"}. Ej15: BUYER: Nos vemos en la plaza independencias? SELLER: Dale. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": \"plaza independencia\", \"fecha_hora\": null}. Ej16: BUYER: Te lo cambio por la play + 50 arriba. SELLER: Hecho, constitucion pasado manana. -> {\"precio_final\": \"50000\", \"moneda\": \"ARS\", \"lugar\": \"constitucion\", \"fecha_hora\": \"pasado manana\"}. Ej17: BUYER: Cada una 3 lucas, llevo 2. SELLER: Dale, 6 lucas total. -> {\"precio_final\": \"6000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null}. Ej18: BUYER: Haceme precio. SELLER: Decime cuanto ofreces. -> todo null. Ej19: BUYER: Esta caro, lo pienso y te aviso. -> todo null. Ej20: BUYER: Nos vemos a las 3. SELLER: Dale. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": null, \"fecha_hora\": \"a las 3\"}.';
+const MEDIATOR_SYS = 'Mediadora argentina. SOLO JSON: {\"precio_final\"|null, \"moneda\":ARS|USD|null, \"lugar\"|null, \"fecha_hora\"|null, \"pago\":efectivo|transferencia|cripto|null, \"sena_monto\"|null, \"cuotas\"|null}. ESCRITO o null: el numero sale de lo escrito via reglas, jamas inventado. Vale lo aceptado por AMBOS; sin respuesta=null. DUDA sin cierre bilateral lleva "?" y el cierre la QUITA. ARS default; USD solo si lo dicen. luca/k=1000, palo=1M, gamba=100k, mango=1, chirola->null. SUELTO CON CIERRE = N mas tres ceros (45+dale=45000, 50+dale=50000, 100+dale=100000); sin cierre=null; UNA SOLA VOZ siempre null. UnidadxCantidad con ambos numeros y cierre. CIERRE: dale/hecho/cerrado/listo/sale/pulgar/apreton. RECHAZO/DUDA/SENA-CUOTAS-MITAD sin numero/TRUEQUE=null. PAGO literal; billeteras=transferencia; tarjeta/cripto=cripto; mezcla=null. SENA monto escrito. CUOTAS cantidad, precio=TOTAL. CALLES sin articulo y con altura; generico natural; te lo alcanzo=domicilio comprador. tipo 19=19:00. Sin nada: todo null. Ej1: B: 8 lucas. S: Dale, 8, plaza 18hs. -> {\"precio_final\": \"8000\", \"moneda\": \"ARS\", \"lugar\": \"la plaza\", \"fecha_hora\": \"manana a las 18\", \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej2: B: 100 dolis MP. S: Hecho. -> {\"precio_final\": \"100\", \"moneda\": \"USD\", \"lugar\": null, \"fecha_hora\": null, \"pago\": \"transferencia\", \"sena_monto\": null, \"cuotas\": null}. Ej3: B: 2 gambas. S: Menos de 250 no. B: Dale 250, finde tu casa. -> {\"precio_final\": \"250000\", \"moneda\": \"ARS\", \"lugar\": \"la casa del vendedor\", \"fecha_hora\": \"el finde\", \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej4: B: 50mil en transferencia? -> {\"precio_final\": \"50000?\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": \"transferencia?\", \"sena_monto\": null, \"cuotas\": null}. Ej5: B: 50 en transferencia. S: Hecho. -> {\"precio_final\": \"50000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": \"transferencia\", \"sena_monto\": null, \"cuotas\": null}. Ej6: B: Te doy 50? -> todo null. Ej7: B: Te lo dejo en 50. S: Dale. -> {\"precio_final\": \"50000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej8: B: 100. S: Dale. -> {\"precio_final\": \"100000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej9: B: 5 de sena, resto efectivo. S: Dale. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": null, \"fecha_hora\": null, \"pago\": \"efectivo\", \"sena_monto\": \"5000\", \"cuotas\": null}. Ej10: B: En 3 cuotas? S: Dale. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": \"3?\"}. Ej11: B: 30 en 3 cuotas. S: Hecho. -> {\"precio_final\": \"30000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": \"3\"}. Ej12: B: USDT. S: Dale. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": null, \"fecha_hora\": null, \"pago\": \"cripto\", \"sena_monto\": null, \"cuotas\": null}. Ej13: B: Mitad efectivo mitad MP. S: Bueno. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej14: B: 5mil? S: Dale. -> {\"precio_final\": \"5000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej15: B: 5mil? -> todo null (una sola voz nunca es acuerdo). Ej16: B: Eran 30, no 50. S: Dale, 30. -> {\"precio_final\": \"30000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej17: B: Chacabuco? S: De una. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": \"chacabuco\", \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej18: B: Chacabuco 456, 30. S: Hecho. -> {\"precio_final\": \"30000\", \"moneda\": \"ARS\", \"lugar\": \"chacabuco 456\", \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej19: B: Play + 50. S: Constitucion manana. -> {\"precio_final\": \"50000\", \"moneda\": \"ARS\", \"lugar\": \"constitucion\", \"fecha_hora\": \"manana\", \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej20: B: 3 lucas c/u, 2. S: 6 total. -> {\"precio_final\": \"6000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}.';
 
 // ── mediator-ask.ts:  Una pregunta a la mediadora (null si calla). ──
-/** Términos que la mediadora puede devolver (todo nullable: silencio parcial vale). */
+/** Términos que la mediadora puede devolver (todo nullable: silencio parcial vale).
+ * Los valores pueden traer "?" final = dudoso hasta cierre bilateral. */
 export type DealTerms = {
 	precio_final: string | null;
 	moneda: string | null;
 	lugar: string | null;
 	fecha_hora: string | null;
+	pago: string | null;
+	sena_monto: string | null;
+	cuotas: string | null;
 };
 
 /** Pregunta a la mediadora por un hilo (una llamada, JSON estricto, null si falla). */
@@ -40,7 +44,7 @@ const askMediator = async (lines: ThreadLine[]): Promise<DealTerms | null> => {
 					{ role: 'user', content: lines.map((l) => `${l.role}: ${l.body}`).join('\n') }
 				],
 				temperature: 0,
-				max_tokens: 220
+				max_tokens: 120
 			}),
 			signal: AbortSignal.timeout(120000)
 		});
@@ -50,11 +54,20 @@ const askMediator = async (lines: ThreadLine[]): Promise<DealTerms | null> => {
 		const parsed = JSON.parse(txt.slice(txt.indexOf('{'), txt.indexOf('}') + 1)) as Record<string, unknown>;
 		const str = (k: string): string | null => (typeof parsed[k] === 'string' && (parsed[k] as string).trim() ? (parsed[k] as string).trim().slice(0, 160) : null);
 		const currency = str('moneda');
+		const num = (v: string | null): string | null =>
+			v && /^\d+\??$/.test(v) ? v : null;
+		const payRaw = str('pago');
+		const doubt = payRaw?.endsWith('?') ?? false;
+		const pay = doubt ? (payRaw as string).slice(0, -1) : payRaw;
+		const payOk = pay === 'efectivo' || pay === 'transferencia' || pay === 'cripto' ? pay + (doubt ? '?' : '') : null;
 		return {
-			precio_final: /^\d+$/.test(str('precio_final') ?? '') ? str('precio_final') : null,
+			precio_final: num(str('precio_final')),
 			moneda: currency === 'USD' || currency === 'ARS' ? currency : null,
 			lugar: str('lugar'),
-			fecha_hora: str('fecha_hora')
+			fecha_hora: str('fecha_hora'),
+			pago: payOk,
+			sena_monto: num(str('sena_monto')),
+			cuotas: num(str('cuotas'))
 		};
 	} catch { return null; }
 };
@@ -84,7 +97,9 @@ export const touchAcuerdo = async (conversationId: string): Promise<void> => {
 	try {
 		const { lines } = await loadThread(conversationId);
 		if (lines.length === 0) return;
-		const terms = await askMediator(lines);
+		// Una sola voz nunca es acuerdo bilateral: ni se pregunta.
+		if (lines.length < 2) return;
+		const terms = await askMediator(lines.slice(-12));
 		if (!terms) return;
 		const entries = Object.entries(terms).filter(([, val]) => val !== null) as Array<[string, string]>;
 		if (entries.length === 0) return;
