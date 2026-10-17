@@ -7,7 +7,6 @@ import {Rutas} from '$lib/core/rutas';
 import {blockId, parseRichText} from '$lib/domain/post';
 import {subirMedio} from '$lib/features/media';
 import {toast} from '$lib/core/toast.svelte';
-import {CURRENCIES} from '$lib/contracts/currencies';
 import {domToMarkdown} from './post-markdown';
 
 /** Entrada de la fábrica: elemento del editor y toque de reactividad. */
@@ -305,24 +304,6 @@ export const createWidgetOps = (host: WidgetHost) => {
 			i.setAttribute('aria-label', k === 'fecha' ? 'Fecha' : 'Hora');
 			return i;
 		}
-		if (k === 'moneda') {
-			const sel = document.createElement('select');
-			sel.className = 'w-field';
-			sel.dataset['pair'] = 'value';
-			sel.setAttribute('aria-label', 'Moneda');
-			const none = document.createElement('option');
-			none.value = '';
-			none.textContent = 'Elegí';
-			sel.appendChild(none);
-			for (const m of CURRENCIES) {
-				const o = document.createElement('option');
-				o.value = m;
-				o.textContent = m;
-				if (m === value) o.selected = true;
-				sel.appendChild(o);
-			}
-			return sel;
-		}
 		const v = fieldEl('Valor…', value);
 		v.dataset['pair'] = 'value';
 		return v;
@@ -330,7 +311,7 @@ export const createWidgetOps = (host: WidgetHost) => {
 	// Propósito: lee el valor del par (div editable o control nativo).
 	const pairValue = (row: Element): string => {
 		const v = row.querySelector('[data-pair="value"]') as HTMLElement | null;
-		if (v instanceof HTMLInputElement || v instanceof HTMLSelectElement) return v.value.trim();
+		if (v instanceof HTMLInputElement) return v.value.trim();
 		return cleanText(v);
 	}
 	const pairRow = (key = '', value = ''): HTMLDivElement => {

@@ -6,6 +6,7 @@ import { isCanal } from '../../../contracts/canales.ts';
 import { Doc, audioUrls, extractText, hasContent, imageUrls } from '../../../contracts/doc.ts';
 import { POST_LIMITS } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
+import type { Db } from '../../../db.ts';
 import { postItems, postOcultos, posts } from '../../../schema/posts.ts';
 import { postInteractions } from '../../../schema/social.ts';
 import { siteAdmin } from '../../authz.ts';
@@ -17,6 +18,7 @@ import { canActAs } from '../groups/members.ts';
 import { markMediaUsage, ownMediaId } from '../media/files.ts';
 import { enqueue } from '../../jobs/queue.ts';
 import { activePostById, itemsOf, postDetailById, postJson } from './feed-rows.ts';
+import { suggestOperation } from './tagger.ts';
 import { normalizeStyle, requireAuthorOrGroupRole } from './base.ts';
 import { coerceBoolean, type CreatePostRaw, resolveOcultos, validateItems, validatePricePlace, validateVisibility } from './post-validation.ts';
 import { and, asc, eq, gt, isNull, like, or, sql } from 'drizzle-orm';
@@ -32,6 +34,29 @@ import { or404 } from '../../errors.ts';
  * @returns Posta creada en formato feed.
  * @throws HTTPException 400 si los datos no cumplen.
  */
+/**
+ * Completa el mercado inferido: si la posta es mercado y no trae operación,
+ * la IA la infiere del texto; si no trae moneda, va ARS. Idempotente:
+ * lo presente no se pisa. Nunca lanza (el job igual termina).
+ */
+/** Símbolo exportado `fillMarket`. */
+export const fillMarket = async (postId: string, text: string, external?: Db | Omit<Db, 'transaction'>): Promise<void> => {
+	const db = external ?? orm();
+	try {
+		const head = await db.select({ canal: posts.canal }).from(posts).where(eq(posts.id, postId)).limit(1);
+		if (head[0]?.canal !== 'mercado') return;
+		const rows = await db.select({ data: postItems.data }).from(postItems).where(eq(postItems.postId, postId));
+		const keys = new Set(rows.map((r) => String((r.data as { key?: unknown })?.key ?? '')));
+		const position = rows.length + 1;
+		if (!keys.has('moneda'))
+			await db.insert(postItems).values({ postId, kind: 'attribute', data: { key: 'moneda', value: 'ARS' }, position } as never);
+		if (!keys.has('operacion')) {
+			const op = await suggestOperation(text);
+			await db.insert(postItems).values({ postId, kind: 'attribute', data: { key: 'operacion', value: op }, position: position + 1 } as never);
+		}
+	} catch { /* el mercado incompleto no frena la cola */ }
+};
+
 /** Símbolo exportado `createPostRow`. */
 export const createPostRow = async (
 	userId: string,

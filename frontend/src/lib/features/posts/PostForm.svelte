@@ -121,7 +121,7 @@
 		const quiere = id === 'mercado' || id === 'eventos' ? id : null;
 		if (quiere && !editor?.querySelector(`:scope > .widget[data-block="item"][data-template="${quiere}"]`)) {
 			if (quiere === 'mercado')
-				insertItem({ title: '', description: '', photo: '', fields: [{ key: 'precio', value: '' }, { key: 'moneda', value: 'ARS' }, { key: 'cantidad', value: '1' }, { key: 'operacion', value: 'venta' }, { key: 'lugar', value: '' }], template: 'mercado' }, undefined, false);
+				insertItem({ title: '', description: '', photo: '', fields: [{ key: 'precio', value: '' }, { key: 'lugar', value: '' }], template: 'mercado' }, undefined, false);
 			else insertItem({ title: '', description: '', photo: '', fields: [{ key: 'fecha', value: '' }, { key: 'hora', value: '' }, { key: 'lugar', value: '' }], template: 'eventos', modo: eventMode }, undefined, false);
 		}
 	};
@@ -338,7 +338,7 @@
 			for (const row of [...w.querySelectorAll('[data-item="pairs"] > .w-pair')]) {
 				const key = (row.querySelector('[data-pair="key"]')?.textContent ?? '').replace(/\u00a0/g, ' ').trim().toLowerCase();
 				const v = row.querySelector('[data-pair="value"]');
-				const value = v instanceof HTMLInputElement || v instanceof HTMLSelectElement ? v.value.trim() : (v?.textContent ?? '').replace(/\u00a0/g, ' ').trim();
+				const value = v instanceof HTMLInputElement ? v.value.trim() : (v?.textContent ?? '').replace(/\u00a0/g, ' ').trim();
 				if (!key || seen.has(key)) continue;
 				seen.add(key);
 				if (key === 'precio') precio = value;

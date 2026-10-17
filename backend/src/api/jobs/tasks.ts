@@ -7,18 +7,19 @@ import { and, eq, lt, sql } from 'drizzle-orm';
 import { unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { orm, type Db } from '../../db.ts';
-import { media, posts } from '../../schema/posts.ts';
+import { media, postItems, posts } from '../../schema/posts.ts';
 import { conversations, notifications } from '../../schema/social.ts';
 import { tokens, users } from '../../schema/auth.ts';
 import { cleanTokens as cleanTokensBase } from '../modules/auth/session.ts';
 import { cleanAudit as cleanAuditBase } from '../modules/admin/moderation.ts';
 import { MEDIA_DIR } from '../modules/media/files.ts';
-import { suggestTags } from '../modules/posts/tagger.ts';
+import { suggestOperation, suggestTags } from '../modules/posts/tagger.ts';
 import { claimDue, fail, finish, pendingCount } from './queue.ts';
 import { groupKey, notify } from '../modules/social/notifications.ts';
 import { publish } from '../modules/events/socket.ts';
 import { upcomingEventReminders } from '../modules/posts/asistencia.ts';
 import { dueVerifications } from '../modules/social/direct.ts';
+import { fillMarket } from '../modules/posts/post-write.ts';
 import { log } from '../../api/telemetry.ts';
 
 type T = Omit<Db, 'transaction'> | Db;
@@ -147,6 +148,7 @@ export const processQueue = async (external?: T): Promise<number> => {
 					const tags = await suggestTags(p.text);
 					if (tags.length > 0)
 						await db(external).update(posts).set({ tags }).where(eq(posts.id, p.postId));
+					await fillMarket(p.postId, p.text, external);
 				}
 			}
 			await finish(job.id, external);

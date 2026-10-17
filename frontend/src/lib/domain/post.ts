@@ -88,13 +88,14 @@ export const validarVenta = (s: PostFormState): string | null => {
 	const falla = priceIssue(precio);
 	if (falla === 'format') return 'El precio es un número con hasta 2 decimales';
 	if (falla === 'range') return 'El precio debe ser un número mayor a 0';
+	// Moneda y operación las completa la IA al publicar (ARS + inferida);
+	// si vienen, igual se validan contra el catálogo.
 	const moneda = (s.extras['moneda'] ?? '').trim();
-	if (!moneda) return 'La venta pide moneda: elegí una del listado';
-	const operacion = (s.extras['operacion'] ?? '').trim();
-	if (!['compra', 'venta', 'permuta', 'servicio', 'trabajo'].includes(operacion))
-		return 'Elegí qué ofrecés: compra, venta, permuta, servicio o trabajo';
-	if (!(CURRENCIES as readonly string[]).includes(moneda))
+	if (moneda && !(CURRENCIES as readonly string[]).includes(moneda))
 		return `La moneda vale ${(CURRENCIES as readonly string[]).join(', ')}`;
+	const operacion = (s.extras['operacion'] ?? '').trim();
+	if (operacion && !['compra', 'venta', 'permuta', 'servicio', 'trabajo'].includes(operacion))
+		return 'La operación la define la IA al publicar';
 	return null;
 }
 

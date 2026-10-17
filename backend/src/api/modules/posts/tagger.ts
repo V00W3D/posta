@@ -47,6 +47,47 @@ const FEWSHOT =
 	'["bicicleta", "bici", "vehículo", "2 ruedas", "bmx", "titanio", "metal", "todo terreno"]\n' +
 	'Publicación: vendo placa de video RX 550 4GB usada en buen estado\n' +
 	'["placa de video", "gpu", "hardware", "rx 550", "radeon", "usada"]\n';
+/** Operaciones del mercado (espejo del filtro del feed). */
+/** Símbolo exportado `OPERATIONS`. */
+export const OPERATIONS = ['compra', 'venta', 'permuta', 'servicio', 'trabajo'] as const;
+
+const OP_GRAMMAR =
+	'root ::= ("compra" | "venta" | "permuta" | "servicio" | "trabajo")\n';
+
+const FEWSHOT_OP =
+	'Leé la publicación y respondé SOLO con una operación (compra, venta, permuta, servicio o trabajo). Vale describir sin verbo: lo que se ofrece se vende. Si dudás, venta.\n' +
+	'Publicación: vendo bicicleta BMX de titanio\nventa\n' +
+	'Publicación: Bicicleta playera rodado 26, poco uso, anda perfecto\nventa\n' +
+	'Publicación: Busco bicicleta para mi hijo, rodado 20\ncompra\n' +
+	'Publicación: Permuto play 4 por bici o vendo\npermuta\n' +
+	'Publicación: Hago arreglos de bicicletas a domicilio\nservicio\n' +
+	'Publicación: Busco trabajo de cadete con moto propia\ntrabajo\n' +
+	'Publicación: Cosas de casa, preguntar\nventa\n';
+
+/** Símbolo exportado `suggestOperation`. Infiere la operación del mercado desde el texto (nunca lanza: duda o caída = venta). */
+export const suggestOperation = async (text: string): Promise<string> => {
+	const excerpt = text.replace(/\s+/g, ' ').trim().slice(0, 500);
+	if (excerpt.length < 3) return 'venta';
+	try {
+		const res = await fetch(`${taggerUrl()}/completion`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({
+				prompt: `${FEWSHOT_OP}Publicación: ${excerpt}\n`,
+				grammar: OP_GRAMMAR,
+				n_predict: 10,
+				temperature: 0
+			}),
+			signal: AbortSignal.timeout(90000)
+		});
+		if (!res.ok) return 'venta';
+		const data = (await res.json()) as { content?: string };
+		const op = (data.content ?? '').trim().toLowerCase().split(/[^a-z]/)[0] ?? '';
+		return (OPERATIONS as readonly string[]).includes(op) ? op : 'venta';
+	} catch {
+		return 'venta';
+	}
+};
 /** Símbolo exportado `suggestTags`. Wrapper único con red: nunca lanza. */
 export const suggestTags = async (text: string): Promise<string[]> => {
 	const excerpt = text.replace(/\s+/g, ' ').trim().slice(0, 500);
