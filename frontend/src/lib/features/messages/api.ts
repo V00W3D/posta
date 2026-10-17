@@ -38,6 +38,13 @@ export type LayaSignals = {
 	since: string | null;
 }
 
+/** Estado volátil del chat (tipo, cierre bilateral y propósito). */
+export type ChatVolatil = {
+	kind: string; status: string; result: string | null; round: number;
+	my_vote: boolean | null; votes: { a: boolean | null; b: boolean | null };
+	can_close: boolean; purpose: { id: string; zone: string } | null;
+}
+
 /** Cliente de mensajes directos: bandeja, chat, envío, leído y estado. */
 export const mensajesApi = {
 	bandeja(limit = 20, antes?: string | null): Promise<{ conversaciones: Conversacion[]; tiene_mas: boolean }> {
@@ -45,12 +52,12 @@ export const mensajesApi = {
 			query: { limit, antes: antes ?? undefined }
 		});
 	},
-	chat(id: string, limit = 50, antes?: string | null): Promise<{ mensajes: MensajeDirecto[]; tiene_mas: boolean; solicitud: boolean; solicitada_por_mi: boolean; con: string; laya_on: boolean; laya: LayaSignals }> {
+	chat(id: string, limit = 50, antes?: string | null): Promise<{ mensajes: MensajeDirecto[]; tiene_mas: boolean; solicitud: boolean; solicitada_por_mi: boolean; con: string; laya_on: boolean; laya: LayaSignals } & ChatVolatil> {
 		return http.get(Rutas.ReadChat.path({ id }), { query: { limit, antes: antes ?? undefined } });
 	},
-	enviar(username: string, cuerpo: string, mediaUrl?: string): Promise<{ conversacion_id: string }> {
+	enviar(username: string, cuerpo: string, mediaUrl?: string, postId?: string): Promise<{ conversacion_id: string }> {
 		return (async () => {
-			const abierta = await http.post<{ id: string }>(Rutas.OpenConversation.path(), { con: username });
+			const abierta = await http.post<{ id: string }>(Rutas.OpenConversation.path(), { con: username, post_id: postId ?? undefined });
 		await http.post(Rutas.SendDirect.path({ id: abierta.id }), { cuerpo, media_url: mediaUrl ?? undefined });
 			return { conversacion_id: abierta.id };
 		})();
@@ -69,6 +76,12 @@ export const mensajesApi = {
 	},
 	acuerdo(id: string): Promise<Record<string, string>> {
 		return http.get<Record<string, string>>(Rutas.GetDeal.path({ id }));
+	},
+	votar(id: string, vote: boolean): Promise<{ status: string; result: string | null; can_close: boolean }> {
+		return http.patch(Rutas.Vote.path({ id }), { vote });
+	},
+	closeChat(id: string): Promise<{ status: string; result: string | null; can_close: boolean }> {
+		return http.post(Rutas.CloseChat.path({ id }), {});
 	},
 	aceptarSolicitud(convId: string): Promise<{ ok: boolean }> {
 		return http.patch<{ ok: boolean }>(Rutas.UpdateConversation.path({ id: convId }), { estado: 'aceptada' });

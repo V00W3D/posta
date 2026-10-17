@@ -11,13 +11,14 @@ import { Contract } from '../../contract.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { ThreadLine, loadThread } from '../posts/verdict.ts';
+import { placeOf } from '../posts/base.ts';
 import { and, eq } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 
 // ── mediator-prompt.ts:  Prompt de la mediadora (dialecto rioplatense incluido). ──
 /** Prompt de la mediadora: escucha compraventa argentina y devuelve SOLO JSON. */
-const MEDIATOR_SYS = 'Mediadora argentina. SOLO JSON: {\"precio_final\"|null, \"moneda\":ARS|USD|null, \"lugar\"|null, \"fecha_hora\"|null, \"pago\":efectivo|transferencia|cripto|null, \"sena_monto\"|null, \"cuotas\"|null}. ESCRITO o null: el numero sale de lo escrito via reglas, jamas inventado. Vale lo aceptado por AMBOS; sin respuesta=null. DUDA sin cierre bilateral lleva "?" y el cierre la QUITA. ARS default; USD solo si lo dicen. luca/k=1000, palo=1M, gamba=100k, mango=1, chirola->null. SUELTO CON CIERRE = N mas tres ceros (45+dale=45000, 50+dale=50000, 100+dale=100000); sin cierre=null; UNA SOLA VOZ siempre null. UnidadxCantidad con ambos numeros y cierre. CIERRE: dale/hecho/cerrado/listo/sale/pulgar/apreton. RECHAZO/DUDA/SENA-CUOTAS-MITAD sin numero/TRUEQUE=null. PAGO literal; billeteras=transferencia; tarjeta/cripto=cripto; mezcla=null. SENA monto escrito. CUOTAS cantidad, precio=TOTAL. CALLES sin articulo y con altura; generico natural; te lo alcanzo=domicilio comprador. tipo 19=19:00. Sin nada: todo null. Ej1: B: 8 lucas. S: Dale, 8, plaza 18hs. -> {\"precio_final\": \"8000\", \"moneda\": \"ARS\", \"lugar\": \"la plaza\", \"fecha_hora\": \"manana a las 18\", \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej2: B: 100 dolis MP. S: Hecho. -> {\"precio_final\": \"100\", \"moneda\": \"USD\", \"lugar\": null, \"fecha_hora\": null, \"pago\": \"transferencia\", \"sena_monto\": null, \"cuotas\": null}. Ej3: B: 2 gambas. S: Menos de 250 no. B: Dale 250, finde tu casa. -> {\"precio_final\": \"250000\", \"moneda\": \"ARS\", \"lugar\": \"la casa del vendedor\", \"fecha_hora\": \"el finde\", \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej4: B: 50mil en transferencia? -> {\"precio_final\": \"50000?\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": \"transferencia?\", \"sena_monto\": null, \"cuotas\": null}. Ej5: B: 50 en transferencia. S: Hecho. -> {\"precio_final\": \"50000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": \"transferencia\", \"sena_monto\": null, \"cuotas\": null}. Ej6: B: Te doy 50? -> todo null. Ej7: B: Te lo dejo en 50. S: Dale. -> {\"precio_final\": \"50000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej8: B: 100. S: Dale. -> {\"precio_final\": \"100000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej9: B: 5 de sena, resto efectivo. S: Dale. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": null, \"fecha_hora\": null, \"pago\": \"efectivo\", \"sena_monto\": \"5000\", \"cuotas\": null}. Ej10: B: En 3 cuotas? S: Dale. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": \"3?\"}. Ej11: B: 30 en 3 cuotas. S: Hecho. -> {\"precio_final\": \"30000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": \"3\"}. Ej12: B: USDT. S: Dale. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": null, \"fecha_hora\": null, \"pago\": \"cripto\", \"sena_monto\": null, \"cuotas\": null}. Ej13: B: Mitad efectivo mitad MP. S: Bueno. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej14: B: 5mil? S: Dale. -> {\"precio_final\": \"5000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej15: B: 5mil? -> todo null (una sola voz nunca es acuerdo). Ej16: B: Eran 30, no 50. S: Dale, 30. -> {\"precio_final\": \"30000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej17: B: Chacabuco? S: De una. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": \"chacabuco\", \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej18: B: Chacabuco 456, 30. S: Hecho. -> {\"precio_final\": \"30000\", \"moneda\": \"ARS\", \"lugar\": \"chacabuco 456\", \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej19: B: Play + 50. S: Constitucion manana. -> {\"precio_final\": \"50000\", \"moneda\": \"ARS\", \"lugar\": \"constitucion\", \"fecha_hora\": \"manana\", \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej20: B: 3 lucas c/u, 2. S: 6 total. -> {\"precio_final\": \"6000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}.';
+const MEDIATOR_SYS = 'Mediadora argentina. SOLO JSON: {\"precio_final\"|null, \"moneda\":ARS|USD|null, \"lugar\"|null, \"fecha_hora\"|null, \"pago\":efectivo|transferencia|cripto|null, \"sena_monto\"|null, \"cuotas\"|null, \"fecha_iso\"|null}. ESCRITO o null: el numero sale de lo escrito via reglas, jamas inventado. Vale lo aceptado por AMBOS; sin respuesta=null. DUDA sin cierre bilateral lleva "?" y el cierre la QUITA. ARS default; USD solo si lo dicen. luca/k=1000, palo=1M, gamba=100k, mango=1, chirola->null. SUELTO CON CIERRE = N mas tres ceros (45+dale=45000, 50+dale=50000, 100+dale=100000); sin cierre=null; UNA SOLA VOZ siempre null. UnidadxCantidad con ambos numeros y cierre. CIERRE: dale/hecho/cerrado/listo/sale/pulgar/apreton. RECHAZO/DUDA/SENA-CUOTAS-MITAD sin numero/TRUEQUE=null. PAGO literal; billeteras=transferencia; tarjeta/cripto=cripto; mezcla=null. SENA monto escrito. CUOTAS cantidad, precio=TOTAL. CALLES sin articulo y con altura; generico natural; te lo alcanzo=domicilio comprador. ZONA: interpreta calles dentro de la ZONA DE LA PUBLICACION (si la hay). tipo 19=19:00. FECHA_ISO: si la fecha es concreta, ISO con -03:00 (ej manana a las 18 un 17/10 = 2026-10-18T18:00-03:00); si es vaga, null. Sin nada: todo null. Ej1: B: 8 lucas. S: Dale, 8, plaza 18hs. -> {\"precio_final\": \"8000\", \"moneda\": \"ARS\", \"lugar\": \"la plaza\", \"fecha_hora\": \"manana a las 18\", \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej2: B: 100 dolis MP. S: Hecho. -> {\"precio_final\": \"100\", \"moneda\": \"USD\", \"lugar\": null, \"fecha_hora\": null, \"pago\": \"transferencia\", \"sena_monto\": null, \"cuotas\": null}. Ej3: B: 2 gambas. S: Menos de 250 no. B: Dale 250, finde tu casa. -> {\"precio_final\": \"250000\", \"moneda\": \"ARS\", \"lugar\": \"la casa del vendedor\", \"fecha_hora\": \"el finde\", \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej4: B: 50mil en transferencia? -> {\"precio_final\": \"50000?\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": \"transferencia?\", \"sena_monto\": null, \"cuotas\": null}. Ej5: B: 50 en transferencia. S: Hecho. -> {\"precio_final\": \"50000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": \"transferencia\", \"sena_monto\": null, \"cuotas\": null}. Ej6: B: Te doy 50? -> todo null. Ej7: B: Te lo dejo en 50. S: Dale. -> {\"precio_final\": \"50000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej8: B: 100. S: Dale. -> {\"precio_final\": \"100000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej9: B: 5 de sena, resto efectivo. S: Dale. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": null, \"fecha_hora\": null, \"pago\": \"efectivo\", \"sena_monto\": \"5000\", \"cuotas\": null}. Ej10: B: En 3 cuotas? S: Dale. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": \"3?\"}. Ej11: B: 30 en 3 cuotas. S: Hecho. -> {\"precio_final\": \"30000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": \"3\"}. Ej12: B: USDT. S: Dale. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": null, \"fecha_hora\": null, \"pago\": \"cripto\", \"sena_monto\": null, \"cuotas\": null}. Ej13: B: Mitad efectivo mitad MP. S: Bueno. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej14: B: 5mil? S: Dale. -> {\"precio_final\": \"5000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej15: B: 5mil? -> todo null (una sola voz nunca es acuerdo). Ej16: B: Eran 30, no 50. S: Dale, 30. -> {\"precio_final\": \"30000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej17: B: Chacabuco? S: De una. -> {\"precio_final\": null, \"moneda\": null, \"lugar\": \"chacabuco\", \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej18: B: Chacabuco 456, 30. S: Hecho. -> {\"precio_final\": \"30000\", \"moneda\": \"ARS\", \"lugar\": \"chacabuco 456\", \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej19: B: Play + 50. S: Constitucion manana. -> {\"precio_final\": \"50000\", \"moneda\": \"ARS\", \"lugar\": \"constitucion\", \"fecha_hora\": \"manana\", \"pago\": null, \"sena_monto\": null, \"cuotas\": null}. Ej20: B: 3 lucas c/u, 2. S: 6 total. -> {\"precio_final\": \"6000\", \"moneda\": \"ARS\", \"lugar\": null, \"fecha_hora\": null, \"pago\": null, \"sena_monto\": null, \"cuotas\": null}.';
 
 // ── mediator-ask.ts:  Una pregunta a la mediadora (null si calla). ──
 /** Términos que la mediadora puede devolver (todo nullable: silencio parcial vale).
@@ -30,10 +31,11 @@ export type DealTerms = {
 	pago: string | null;
 	sena_monto: string | null;
 	cuotas: string | null;
+	fecha_iso: string | null;
 };
 
 /** Pregunta a la mediadora por un hilo (una llamada, JSON estricto, null si falla). */
-const askMediator = async (lines: ThreadLine[]): Promise<DealTerms | null> => {
+const askMediator = async (lines: ThreadLine[], zone?: string | null): Promise<DealTerms | null> => {
 	try {
 		const res = await fetch(`${process.env['MEDIADOR_URL'] ?? 'http://127.0.0.1:8182'}/v1/chat/completions`, {
 			method: 'POST',
@@ -41,7 +43,7 @@ const askMediator = async (lines: ThreadLine[]): Promise<DealTerms | null> => {
 			body: JSON.stringify({
 				messages: [
 					{ role: 'system', content: MEDIATOR_SYS },
-					{ role: 'user', content: lines.map((l) => `${l.role}: ${l.body}`).join('\n') }
+					{ role: 'user', content: (zone ? `ZONA DE LA PUBLICACION: ${zone}. ` : '') + lines.map((l) => `${l.role}: ${l.body}`).join('\n') }
 				],
 				temperature: 0,
 				max_tokens: 120
@@ -67,7 +69,8 @@ const askMediator = async (lines: ThreadLine[]): Promise<DealTerms | null> => {
 			fecha_hora: str('fecha_hora'),
 			pago: payOk,
 			sena_monto: num(str('sena_monto')),
-			cuotas: num(str('cuotas'))
+			cuotas: num(str('cuotas')),
+			fecha_iso: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(-03:00)?$/.test(str('fecha_iso') ?? '') ? str('fecha_iso') : null
 		};
 	} catch { return null; }
 };
@@ -79,6 +82,20 @@ const saveTerm = async (conversationId: string, key: string, value: string): Pro
 	if (prev[0]?.value === value) return false;
 	await orm().insert(dealTerms).values({ conversationId, key, value, updatedAt: new Date() }).onConflictDoUpdate({ target: [dealTerms.conversationId, dealTerms.key], set: { value, updatedAt: new Date() } });
 	return true;
+};
+
+/** Zona del propósito para desambiguar calles (leída de la posta, no del hilo).
+ * @param conversationId Conversación; @returns "provincia, país" o null. */
+export const dealZone = async (conversationId: string): Promise<string | null> => {
+	try {
+		const f = await orm().select({ postId: conversations.postId }).from(conversations).where(eq(conversations.id, conversationId)).limit(1);
+		const postId = f[0]?.postId;
+		if (!postId) return null;
+		const zone = await placeOf(postId);
+		return zone || null;
+	} catch {
+		return null;
+	}
 };
 
 /** Lee los términos guardados de una conversación (clave:valor plano). */
@@ -99,7 +116,7 @@ export const touchAcuerdo = async (conversationId: string): Promise<void> => {
 		if (lines.length === 0) return;
 		// Una sola voz nunca es acuerdo bilateral: ni se pregunta.
 		if (lines.length < 2) return;
-		const terms = await askMediator(lines.slice(-12));
+		const terms = await askMediator(lines.slice(-12), await dealZone(conversationId));
 		if (!terms) return;
 		const entries = Object.entries(terms).filter(([, val]) => val !== null) as Array<[string, string]>;
 		if (entries.length === 0) return;

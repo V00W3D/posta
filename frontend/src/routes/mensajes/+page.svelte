@@ -77,6 +77,15 @@
 	let deal = $state<DealTerms>({});
 	let dealOpen = $state(true);
 	let showDigest = $state(false);
+	let volKind = $state('normal');
+	let volStatus = $state('abierto');
+	let volResult = $state<string | null>(null);
+	let volRound = $state(0);
+	let volMyVote = $state<boolean | null>(null);
+	let volVotes = $state<{ a: boolean | null; b: boolean | null }>({ a: null, b: null });
+	let volCanClose = $state(false);
+	let volPurpose = $state<{ id: string; zone: string } | null>(null);
+	let votando = $state(false);
 
 	let activaConv = $derived(conversations.find((c) => c.conversacion_id === activa) ?? null);
 	let otro = $derived(activaConv?.con?.username ?? page.url.searchParams.get('para') ?? '');
@@ -127,6 +136,14 @@
 			deal = await mensajesApi.acuerdo(id).catch(() => ({}));
 			layaOn = r.laya_on ?? true;
 			signals = r.laya ?? { alert: null, deals: [], total: 0, since: null };
+			volKind = r.kind ?? 'normal';
+			volStatus = r.status ?? 'abierto';
+			volResult = r.result ?? null;
+			volRound = r.round ?? 0;
+			volMyVote = r.my_vote ?? null;
+			volVotes = r.votes ?? { a: null, b: null };
+			volCanClose = r.can_close ?? false;
+			volPurpose = r.purpose ?? null;
 			showDigest = false;
 			solicitud = r.solicitud;
 			requestedByMe = r.solicitada_por_mi;
@@ -217,6 +234,34 @@
 		} catch {
 			recording = null;
 		toast.show('error', 'No se pudo usar el micrófono');
+		}
+	}
+
+	// Propósito: vota el cierre bilateral (VOL-03); el estado llega solo por WS.
+	const votar = async (vote: boolean) => {
+		if (!activa || votando) return;
+		votando = true;
+		try {
+			await mensajesApi.votar(activa, vote);
+			await abrir(activa);
+		} catch (e) {
+			toast.show('error', esApiError(e) ? e.message : caida('votar. Reintentá.'));
+		} finally {
+			votando = false;
+		}
+	}
+
+	// Propósito: archiva el volátil tras un intento caído (VOL-03).
+	const closeChat = async () => {
+		if (!activa || votando) return;
+		votando = true;
+		try {
+			await mensajesApi.closeChat(activa);
+			await abrir(activa);
+		} catch (e) {
+			toast.show('error', esApiError(e) ? e.message : caida('cerrar el chat. Reintentá.'));
+		} finally {
+			votando = false;
 		}
 	}
 
@@ -405,6 +450,8 @@
 		} else if (ev.tipo === 'acuerdo' && typeof ev.datos?.conversacion_id === 'string' && ev.datos.conversacion_id === activa) {
 			const terms = ev.datos.terminos;
 			if (terms && typeof terms === 'object') deal = terms as DealTerms;
+		} else if ((ev.tipo === 'verificacion' || ev.tipo === 'voto' || ev.tipo === 'cierre') && typeof ev.datos?.conversacion_id === 'string' && ev.datos.conversacion_id === activa) {
+			void abrir(activa);
 		} else if (ev.tipo === 'mensaje' && typeof ev.datos?.conversacion_id === 'string') {
 			const cid = ev.datos.conversacion_id as string;
 			if (cid === activa) {
@@ -550,8 +597,28 @@
 							{:else}<p>Sin acuerdos registrados.</p>{/if}
 						</div>
 					{/if}
+					{#if volKind === 'volatil' && volStatus === 'verificacion'}
+						<div class="border-b border-ink-200 bg-brand-soft px-3 py-2 text-body">
+							<p class="font-bold">¿Se completó la operación? (intento {volRound})</p>
+							{#if volMyVote !== null}<p class="text-caption text-ink-600">Ya votaste {volMyVote ? 'sí' : 'no'}; podés cambiarlo.</p>{/if}
+							<div class="mt-1 flex gap-2">
+								<Button variant="brand" size="sm" disabled={votando} onclick={() => void votar(true)}>Sí, se hizo</Button>
+								<Button variant="secondary" size="sm" disabled={votando} onclick={() => void votar(false)}>No se hizo</Button>
+							</div>
+						</div>
+					{/if}
+					{#if volKind === 'volatil' && volStatus === 'cerrado'}
+						<p class="border-b border-ink-200 px-3 py-2 text-body">Chat archivado ({volResult === 'completada' ? 'operación completada' : 'operación cancelada'}). Ya no se puede escribir.</p>
+					{/if}
+					{#if volKind === 'volatil' && volCanClose && volStatus !== 'cerrado'}
+						<div class="border-b border-ink-200 px-3 py-2 text-body">
+							<div class="mt-1 flex gap-2">
+								<Button variant="secondary" size="sm" disabled={votando} onclick={() => void closeChat()}>Cerrar chat</Button>
+							</div>
+						</div>
+					{/if}
 					<div class="flex min-h-0 flex-1">
-						<DealPanel terms={deal} open={dealOpen} onclose={() => (dealOpen = false)} />
+						<DealPanel terms={deal} zone={volPurpose?.zone} open={dealOpen} onclose={() => (dealOpen = false)} />
 						<div class="flex min-h-0 min-w-0 flex-1 flex-col">
 					<div bind:this={hiloEl} role="log" aria-live="polite" aria-label={`Mensajes con ${otro}`} class="min-h-0 flex-1 overflow-y-auto px-3 py-2">
 						{#each groups as g (g.dia + g.items[0]?.id)}
@@ -621,8 +688,8 @@
 							onkeydown={alTeclear}
 							rows={Math.min(6, Math.max(1, body.split('\n').length))}
 							maxlength={MENSAJE_MAX}
-							disabled={!aceptada || enviando}
-							placeholder={aceptada ? 'Escribí tu mensaje… (Enter envía)' : 'Aceptá la solicitud para responder'}
+							disabled={!aceptada || enviando || volStatus === 'cerrado'}
+							placeholder={volStatus === 'cerrado' ? 'Chat archivado' : aceptada ? 'Escribí tu mensaje… (Enter envía)' : 'Aceptá la solicitud para responder'}
 							class="round-md max-h-36 w-full resize-none border border-ink-200 bg-paper px-2 py-1 text-body disabled:opacity-50"
 						></textarea>
 						<div class="mt-1 flex items-center justify-between">
@@ -635,7 +702,7 @@
 							{/if}
 							<div class="flex items-center gap-2">
 								<Button type="button" variant="ghost" size="sm" disabled={!aceptada || enviando} onclick={() => void toggleVoice()}><Icon name="Mic" etiqueta={recording ? 'Terminar y mandar el audio' : 'Grabar nota de voz'} /> {recording ? `${voiceSecs}s` : ''}</Button>
-								<Button type="submit" variant="brand" size="sm" disabled={!body.trim() || enviando || !aceptada}><Icon name="Send" /> {enviando ? 'Enviando…' : 'Enviar'}</Button>
+								<Button type="submit" variant="brand" size="sm" disabled={!body.trim() || enviando || !aceptada || volStatus === 'cerrado'}><Icon name="Send" /> {enviando ? 'Enviando…' : 'Enviar'}</Button>
 							</div>
 						</div>
 					</form>

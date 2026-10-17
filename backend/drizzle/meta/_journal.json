@@ -428,6 +428,20 @@
    "when": 1791792000006,
    "tag": "0063_aviso_evento",
    "breakpoints": true
+  },
+  {
+   "idx": 61,
+   "version": 7,
+   "when": 1792185600000,
+   "tag": "0064_chats_volatiles",
+   "breakpoints": true
+  },
+  {
+   "idx": 62,
+   "version": 7,
+   "when": 1792272000000,
+   "tag": "0065_aviso_verificacion",
+   "breakpoints": true
   }
  ]
 }

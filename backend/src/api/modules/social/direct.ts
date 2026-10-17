@@ -7,14 +7,15 @@ import { CreateMessageInput, DirectMessageInput, MESSAGE_LIMITS, UsernameSchema 
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema/auth.ts';
 import { chatJuicios } from '../../../schema/moderation.ts';
-import { postMessages } from '../../../schema/posts.ts';
-import { conversationReads, conversationState, conversations, links } from '../../../schema/social.ts';
+import { postItems, postMessages } from '../../../schema/posts.ts';
+import { conversationReads, conversationState, conversations, dealTerms, links } from '../../../schema/social.ts';
 import { Contract } from '../../contract.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { fetchSettings } from '../auth/settings.ts';
 import { touchChat } from '../posts/verdict.ts';
+import { purposeOf } from '../posts/base.ts';
 import { touchAcuerdo } from './acuerdo.ts';
 import { blockedBetween } from './blocks.ts';
 import { groupKey, notify } from './notifications.ts';
@@ -65,22 +66,77 @@ export const canWrite = async (originId: string, destinationId: string): Promise
 }
 
 /** Conversación existente entre a y b. */
-export const conversacionDe = async (a: string, b: string): Promise<{ id: string } | null> => {
+export const conversacionDe = async (a: string, b: string, postId?: string | null): Promise<{ id: string } | null> => {
 	const [x, y] = par(a, b);
 	const f = await orm()
 		.select({ id: conversations.id })
 		.from(conversations)
-		.where(and(eq(conversations.aId, x), eq(conversations.bId, y)))
+		.where(
+			postId
+				? and(eq(conversations.aId, x), eq(conversations.bId, y), eq(conversations.postId, postId))
+				: and(eq(conversations.aId, x), eq(conversations.bId, y), sql`${conversations.postId} IS NULL`)
+		)
 		.limit(1);
 	return f[0] ?? null;
 }
 
+/**
+ * Propósito válido para un volátil (posta de mercado/eventos con un autor del par).
+ * @param postId Posta; @param me Quien abre; @param other El otro.
+ */
+export const requirePurpose = async (postId: string, me: string, other: string): Promise<void> => {
+	const row = await purposeOf(postId);
+	if (!row || (row.canal !== 'mercado' && row.canal !== 'eventos'))
+		throw new HTTPException(400, { message: 'Datos inválidos: el propósito debe ser una posta de mercado o eventos' });
+	if (row.authorId !== me && row.authorId !== other)
+		throw new HTTPException(400, { message: 'Datos inválidos: la posta no es de este par' });
+}
+
+/**
+ * Zona de la posta (lugar + país/provincia de sus items).
+ * @param postId Posta propósito; @returns Zona en una línea ('' si no hay).
+ */
+export const postZone = async (postId: string): Promise<string> => {
+	const rows = await orm()
+		.select({ data: postItems.data })
+		.from(postItems)
+		.where(eq(postItems.postId, postId));
+	const val = (key: string): string => {
+		for (const r of rows) {
+			const d = r.data as { key?: string; value?: string } | null;
+			if (d && d.key === key && d.value) return d.value;
+		}
+		return '';
+	};
+	return [val('lugar'), val('provincia'), val('pais')].filter(Boolean).join(', ');
+}
+
+/** Volátiles vencidos (fecha_iso pasada, aún abiertos) para abrir votación.
+ * @returns Conversaciones con ambos lados listos para avisar. */
+export const dueVerifications = async (): Promise<{ convId: string; userIds: string[] }[]> => {
+	const rows = await orm()
+		.select({ convId: conversations.id, aId: conversations.aId, bId: conversations.bId, fecha: dealTerms.value })
+		.from(conversations)
+		.innerJoin(dealTerms, and(eq(dealTerms.conversationId, conversations.id), eq(dealTerms.key, 'fecha_iso')))
+		.where(and(eq(conversations.kind, 'volatil'), eq(conversations.status, 'abierto')));
+	const out: { convId: string; userIds: string[] }[] = [];
+	for (const r of rows) {
+		const ts = Date.parse(r.fecha);
+		if (!Number.isFinite(ts) || ts > Date.now()) continue;
+		out.push({ convId: r.convId, userIds: [r.aId, r.bId] });
+	}
+	return out;
+};
+
 /** Envía un mensaje en una conversación propia (por id). */
 export const sendToConversation = async (originId: string, convId: string, cuerpoRaw: string, mediaUrl?: string) => {
 	const { otroId } = await exigirPropia(convId, originId);
+	const abierta = await orm().select({ status: conversations.status }).from(conversations).where(eq(conversations.id, convId)).limit(1);
+	if ((abierta[0]?.status ?? 'abierto') === 'cerrado')
+		throw new HTTPException(403, { message: 'El chat está archivado: ya no se puede escribir' });
 	const rows = await orm().select({ username: users.username }).from(users).where(eq(users.id, otroId)).limit(1);
 	if (!rows[0]) throw new HTTPException(404, { message: 'No encontrado' });
-	return sendDirectMessage(originId, rows[0].username, cuerpoRaw, mediaUrl);
+	return sendDirectMessage(originId, rows[0].username, cuerpoRaw, mediaUrl, convId);
 };
 
 /** Marca la conversación como leída hasta el mensaje dado (debe pertenecer al hilo). */
@@ -101,15 +157,20 @@ export const markReadUntil = async (userId: string, convId: string, messageId: s
 };
 
 /** Conversación entre a y b, creándola si falta. */
-export const conversacionOCrear = async (a: string, b: string): Promise<{ id: string }> => {
+export const conversacionOCrear = async (a: string, b: string, postId?: string | null): Promise<{ id: string }> => {
 	const [x, y] = par(a, b);
+	const scope = postId
+		? and(eq(conversations.aId, x), eq(conversations.bId, y), eq(conversations.postId, postId))
+		: and(eq(conversations.aId, x), eq(conversations.bId, y), sql`${conversations.postId} IS NULL`);
+	const prev = await orm().select({ id: conversations.id }).from(conversations).where(scope).limit(1);
+	if (prev[0]) return { id: prev[0].id };
 	const ins = await orm()
 		.insert(conversations)
-		.values({ aId: x, bId: y })
+		.values({ aId: x, bId: y, ...(postId ? { kind: 'volatil' as const, postId } : {}) })
 		.onConflictDoNothing()
 		.returning({ id: conversations.id });
 	if (ins[0]) return { id: ins[0].id };
-	const ex = await conversacionDe(a, b);
+	const ex = await conversacionDe(a, b, postId);
 	if (!ex) throw new HTTPException(500, { message: 'Error interno del servidor' });
 	return ex;
 }
@@ -225,7 +286,7 @@ const validarCuerpoLocal = (raw: string): string => {
  * @throws HTTPException 403 si no puede escribir o la solicitud sigue pendiente; 404 si no existe.
  */
 /** Símbolo exportado `sendDirectMessage`. */
-export const sendDirectMessage = async (originId: string, username: string, cuerpoRaw: string, mediaUrl?: string) => {
+export const sendDirectMessage = async (originId: string, username: string, cuerpoRaw: string, mediaUrl?: string, convId?: string) => {
 	const target = await resolveUser(username);
 	if (!(await canWrite(originId, target.id)))
 		throw new HTTPException(403, { message: 'Esta cuenta no acepta mensajes' });
@@ -238,7 +299,7 @@ export const sendDirectMessage = async (originId: string, username: string, cuer
 			throw new HTTPException(403, { message: 'La solicitud sigue pendiente: esperá la respuesta para seguir escribiendo' });
 	}
 	const cuerpo = mediaUrl ? cuerpoRaw.trim().slice(0, MESSAGE_LIMITS.cuerpo.max) : validarCuerpoLocal(cuerpoRaw);
-	const conv = await conversacionOCrear(originId, target.id);
+	const conv = convId ? { id: convId } : await conversacionOCrear(originId, target.id);
 	// Solicitud: si el destino no sigue al origen y el destino nunca respondió
 	// en esta conversación, queda como solicitud hasta que responde.
 	try {
@@ -422,7 +483,21 @@ export const fetchChat = async (userId: string, convId: string, limit = 50, ante
 		.set({ readUntil: sql`now()` })
 		.where(and(eq(conversationReads.conversationId, convId), eq(conversationReads.userId, userId)));
 	const signals = await chatSignals(convId);
-	return { mensajes: rows.slice(0, lim) as Record<string, unknown>[], tiene_mas: rows.length > lim, solicitud: sol != null, solicitada_por_mi: sol === userId, con: otroId, laya_on: (fila[0] as unknown as { layaOn?: boolean } | undefined)?.layaOn ?? true, laya: signals };
+	const vol = fila[0] as unknown as {
+		layaOn?: boolean; kind?: string; postId?: string | null; status?: string; result?: string | null;
+		round?: number; voteA?: boolean | null; voteB?: boolean | null; canClose?: boolean; aId?: string;
+	} | undefined;
+	let purpose: { id: string; zone: string } | null = null;
+	if (vol?.postId) purpose = { id: vol.postId, zone: await postZone(vol.postId) };
+	const soyA = vol?.aId === userId;
+	return {
+		mensajes: rows.slice(0, lim) as Record<string, unknown>[], tiene_mas: rows.length > lim, solicitud: sol != null, solicitada_por_mi: sol === userId, con: otroId,
+		laya_on: vol?.layaOn ?? true, laya: signals,
+		kind: vol?.kind ?? 'normal', status: vol?.status ?? 'abierto', result: vol?.result ?? null,
+		round: vol?.round ?? 0, my_vote: (soyA ? vol?.voteA : vol?.voteB) ?? null,
+		votes: { a: vol?.voteA ?? null, b: vol?.voteB ?? null }, can_close: vol?.canClose ?? false,
+		purpose
+	};
 }
 
 /**
@@ -597,7 +672,7 @@ export const OpenConversationContract = {
 	summary: 'Open (or find) a conversation with a user.',
 	tags: ['social'],
 	guards: [enforceOrigin, requireSession],
-	I: [{ from: 'body', schema: v.object({ con: UsernameSchema }) }],
+	I: [{ from: 'body', schema: v.object({ con: UsernameSchema, post_id: v.optional(v.pipe(v.string(), v.uuid())) }) }],
 	outcomes: { 201: 'Abierta' },
 	examples: [{ title: 'abre chat', sends: { con: 'laya' }, answers: { id: '0f3b2a1e-0000-4000-8000-000000000000' } }]
 } satisfies Contract;
@@ -611,8 +686,111 @@ export const openConversation = defineEndpoint(OpenConversationContract, async (
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const target = await resolveUser(String(ctx.body['con']));
 	if (target.id === ctx.user.userId) throw new HTTPException(400, { message: 'Datos inválidos: no podés abrir un chat con vos mismo' });
-	const conv = await conversacionOCrear(ctx.user.userId, target.id);
+	const postId = ctx.body['post_id'] === undefined ? null : String(ctx.body['post_id']);
+	if (postId) await requirePurpose(postId, ctx.user.userId, target.id);
+	const conv = await conversacionOCrear(ctx.user.userId, target.id, postId);
 	return { status: 201, headers: { Location: `/conversaciones/${conv.id}` }, body: { id: conv.id } };
+});
+
+// ── vote-close.ts:  Voto bilateral y cierre de volátiles (VOL-03). ──
+/**
+ * The contract removes all doubt: session write, un voto por lado por intento;
+ * doble sí cierra completada, cualquier no cancela el intento y habilita cerrar.
+ */
+/** Símbolo exportado `VoteContract`. */
+export const VoteContract = {
+	path: '/conversaciones/:id/voto',
+	method: 'PATCH',
+	summary: 'Vote the bilateral close of a volatile chat.',
+	tags: ['social'],
+	guards: [enforceOrigin, requireSession],
+	I: [
+		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
+		{ from: 'body', schema: v.object({ vote: v.boolean() }) }
+	],
+	outcomes: { 200: 'Votado', 409: 'Sin votación abierta' },
+	examples: [{ title: 'voto sí', sends: { vote: true }, answers: { status: 'verificacion' } }]
+} satisfies Contract;
+
+/** Lee estado de cierre de una conversación propia. */
+const readClose = async (convId: string) => {
+	const f = await orm().select().from(conversations).where(eq(conversations.id, convId)).limit(1);
+	const c = f[0];
+	if (!c) throw new HTTPException(404, { message: 'No encontrado' });
+	return c as typeof c & { status: string; result: string | null; round: number; voteA: boolean | null; voteB: boolean | null; canClose: boolean; aId: string; bId: string };
+};
+
+/** Cierra y archiva (bloquea escritura por estado). */
+const doClose = async (convId: string, result: 'completada' | 'cancelada'): Promise<void> => {
+	await orm().update(conversations).set({ status: 'cerrado', result, closedAt: sql`now()` }).where(eq(conversations.id, convId));
+	const f = await orm().select({ aId: conversations.aId, bId: conversations.bId }).from(conversations).where(eq(conversations.id, convId)).limit(1);
+	for (const uid of [f[0]?.aId, f[0]?.bId]) {
+		if (!uid) continue;
+		try {
+			await publish(uid, { type: 'cierre', datos: { conversacion_id: convId, result } });
+		} catch { /* un lado sordo no frena el cierre */ }
+	}
+};
+
+/** Vota el cierre bilateral del intento abierto. */
+export const vote = defineEndpoint(VoteContract, async (ctx) => {
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	const convId = String(ctx.params['id']);
+	const c = await readClose(convId);
+	if (c.aId !== ctx.user.userId && c.bId !== ctx.user.userId) throw new HTTPException(404, { message: 'No encontrado' });
+	if (c.status === 'cerrado') throw new HTTPException(403, { message: 'El chat está archivado' });
+	if (c.status !== 'verificacion') throw new HTTPException(409, { message: 'No hay votación abierta' });
+	const soyA = c.aId === ctx.user.userId;
+	const voto = (ctx.body as { vote?: unknown })['vote'] === true;
+	await orm().update(conversations).set(soyA ? { voteA: voto } : { voteB: voto }).where(eq(conversations.id, convId));
+	const d = await readClose(convId);
+	if (d.voteA === true && d.voteB === true) {
+		await doClose(convId, 'completada');
+		return { status: 200, body: { status: 'cerrado', result: 'completada', can_close: false } };
+	}
+	if (d.voteA === false && d.voteB === false) {
+		await orm().update(conversations).set({ status: 'abierto', canClose: true }).where(eq(conversations.id, convId));
+		for (const uid of [d.aId, d.bId]) {
+			try {
+				await publish(uid, { type: 'voto', datos: { conversacion_id: convId, status: 'abierto' } });
+			} catch { /* un lado sordo no frena */ }
+		}
+		return { status: 200, body: { status: 'abierto', result: null as string | null, can_close: true } };
+	}
+	for (const uid of [d.aId, d.bId]) {
+		try {
+			await publish(uid, { type: 'voto', datos: { conversacion_id: convId, status: 'verificacion' } });
+		} catch { /* un lado sordo no frena */ }
+	}
+	return { status: 200, body: { status: 'verificacion', result: null as string | null, can_close: false } };
+});
+
+/**
+ * The contract removes all doubt: session write, cierra archivado solo si
+ * un intento cayó (puede_cerrar); registra cancelada.
+ */
+/** Símbolo exportado `CloseChatContract`. */
+export const CloseChatContract = {
+	path: '/conversaciones/:id/cerrar',
+	method: 'POST',
+	summary: 'Archive a volatile chat after a fallen round.',
+	tags: ['social'],
+	guards: [enforceOrigin, requireSession],
+	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
+	outcomes: { 200: 'Cerrado', 403: 'Todavía no se puede cerrar' },
+	examples: [{ title: 'cierra', answers: { status: 'cerrado' } }]
+} satisfies Contract;
+
+/** Archiva un volátil con resultado cancelada (requiere intento caído). */
+export const closeChat = defineEndpoint(CloseChatContract, async (ctx) => {
+	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	const convId = String(ctx.params['id']);
+	const c = await readClose(convId);
+	if (c.aId !== ctx.user.userId && c.bId !== ctx.user.userId) throw new HTTPException(404, { message: 'No encontrado' });
+	if (c.status === 'cerrado') return { status: 200, body: { status: 'cerrado', result: c.result as string | null, can_close: false } };
+	if (!c.canClose) throw new HTTPException(403, { message: 'Todavía no se puede cerrar' });
+	await doClose(convId, 'cancelada');
+	return { status: 200, body: { status: 'cerrado', result: 'cancelada' as string | null, can_close: false } };
 });
 
 // ── update-conversation.ts:  Endpoint PATCH /conversaciones/:id (state, mute, read mark). ──
@@ -710,6 +888,6 @@ export const chatSignals = async (conversationId: string): Promise<ChatSignals> 
 /** Símbolo exportado `companionTouch`. */
 export const companionTouch = async (conversationId: string, authorId: string, body: string): Promise<void> => {
 	if (!(await companionAllowed(conversationId))) return;
-	await touchChat(conversationId, authorId, body);
+	await touchChat(conversationId, authorId, body).catch(() => {});
 	void touchAcuerdo(conversationId).catch(() => {});
 };

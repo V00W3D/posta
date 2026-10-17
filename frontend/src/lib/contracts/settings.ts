@@ -26,7 +26,8 @@ export const NOTICE_KEYS = [
 	'invitacion_grupo',
 	'solicitud_grupo',
 	'moderacion',
-	'evento_manana'
+	'evento_manana',
+	'verificacion'
 ] as const;
 
 /** Clave de un aviso configurable de la cuenta. */
@@ -70,7 +71,8 @@ export const SETTINGS_DEFAULT: Settings = {
 		invitacion_grupo: true,
 		solicitud_grupo: true,
 		moderacion: true,
-		evento_manana: true
+		evento_manana: true,
+		verificacion: true
 	}
 };
 

@@ -186,6 +186,8 @@
 				return 'Hay una novedad de moderación';
 			case 'evento_manana':
 				return 'Un evento al que vas es mañana';
+			case 'verificacion':
+				return 'Llegó la hora: confirmá si se hizo el trato';
 			default:
 				return 'Tenés un aviso nuevo';
 		}

@@ -125,6 +125,22 @@ export const requireVisiblePost = async (id: string): Promise<void> => {
 	if (!rows[0]) throw new HTTPException(404, { message: 'No encontrado' });
 }
 
+/** Propósito volátil (autor+canal de la posta, acceso por id).
+ * @param id Posta; @returns Autor y canal, o null si no existe. */
+/** Símbolo exportado `purposeOf`. */
+export const purposeOf = async (id: string): Promise<{ authorId: string; canal: string } | null> => {
+	const rows = await orm().select({ authorId: posts.authorId, canal: posts.canal }).from(posts).where(eq(posts.id, id)).limit(1);
+	return rows[0] ?? null;
+};
+
+/** Zona escrita de la posta (lugar combinado al publicar).
+ * @param id Posta; @returns Lugar o '' si no hay. */
+/** Símbolo exportado `placeOf`. */
+export const placeOf = async (id: string): Promise<string> => {
+	const rows = await orm().select({ place: posts.place }).from(posts).where(eq(posts.id, id)).limit(1);
+	return rows[0]?.place?.trim() ?? '';
+};
+
 /** Símbolo exportado `postAuthorOf`. */
 export const postAuthorOf = async (id: string): Promise<string | null> => {
 	const rows = await orm().select({ authorId: posts.authorId }).from(posts).where(eq(posts.id, id)).limit(1);

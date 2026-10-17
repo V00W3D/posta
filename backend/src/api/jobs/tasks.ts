@@ -8,7 +8,7 @@ import { unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { orm, type Db } from '../../db.ts';
 import { media, posts } from '../../schema/posts.ts';
-import { notifications } from '../../schema/social.ts';
+import { conversations, notifications } from '../../schema/social.ts';
 import { tokens, users } from '../../schema/auth.ts';
 import { cleanTokens as cleanTokensBase } from '../modules/auth/session.ts';
 import { cleanAudit as cleanAuditBase } from '../modules/admin/moderation.ts';
@@ -16,7 +16,9 @@ import { MEDIA_DIR } from '../modules/media/files.ts';
 import { suggestTags } from '../modules/posts/tagger.ts';
 import { claimDue, fail, finish, pendingCount } from './queue.ts';
 import { groupKey, notify } from '../modules/social/notifications.ts';
+import { publish } from '../modules/events/socket.ts';
 import { upcomingEventReminders } from '../modules/posts/asistencia.ts';
+import { dueVerifications } from '../modules/social/direct.ts';
 import { log } from '../../api/telemetry.ts';
 
 type T = Omit<Db, 'transaction'> | Db;
@@ -156,6 +158,37 @@ export const processQueue = async (external?: T): Promise<number> => {
 };
 
 /**
+ * Abre la votación bilateral de los volátiles vencidos (VOL-03).
+ * Marca verificacion (intento+1, votos en null) y avisa a ambos sin duplicar
+ * sin leer (la agrupa_clave trato:id frena el re-aviso).
+ * Devuelve avisos procesados (creados o ya existentes sin leer).
+ */
+/** Símbolo exportado `verifyDeals`. */
+export const verifyDeals = async (external?: T): Promise<number> => {
+	void external;
+	let done = 0;
+	for (const v of await dueVerifications()) {
+		await orm().update(conversations).set({ status: 'verificacion', round: sql`${conversations.round} + 1`, voteA: null, voteB: null }).where(eq(conversations.id, v.convId));
+		for (const uid of v.userIds) {
+			const r = await notify({
+				destinatario: uid,
+				type: 'verificacion',
+				objectType: 'conversacion',
+				objectId: v.convId,
+				agrupaKey: groupKey('trato', v.convId)
+			});
+			if (r) done++;
+		}
+		for (const uid of v.userIds) {
+			try {
+				await publish(uid, { type: 'verificacion', datos: { conversacion_id: v.convId } });
+			} catch { /* un lado sordo no frena */ }
+		}
+	}
+	return done;
+};
+
+/**
  * Avisa a los confirmados de eventos que empiezan en 24h (SIT-143).
  * Sin duplicados sin leer: la agrupa_clave evento:id frena el re-aviso.
  * Devuelve avisos procesados (creados o ya existentes sin leer).
@@ -189,5 +222,6 @@ export const TASKS_INFRA05 = [
 	{ nombre: 'limpiarNotificaciones', everyMs: 24 * 60 * 60 * 1000, fn: cleanNotifications },
 	{ nombre: 'limpiarAuditoria', everyMs: 24 * 60 * 60 * 1000, fn: cleanAudit },
 	{ nombre: 'procesarCola', everyMs: 15 * 1000, fn: processQueue },
-	{ nombre: 'avisarEventos', everyMs: 60 * 60 * 1000, fn: remindEvents }
+	{ nombre: 'avisarEventos', everyMs: 60 * 60 * 1000, fn: remindEvents },
+	{ nombre: 'verificarTratos', everyMs: 60 * 60 * 1000, fn: verifyDeals }
 ] as const;

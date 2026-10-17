@@ -1660,3 +1660,4 @@ backend/src/api/modules/posts/link-preview.ts|Datos
 backend/src/api/modules/posts/link-preview.ts|inválidos
 backend/src/api/modules/posts/link-preview.ts|válida
 backend/src/api/modules/posts/link-preview.ts|solo
+backend/src/api/modules/social/acuerdo.ts|fecha

@@ -119,6 +119,8 @@ import { EditDirectContract, editDirect } from './modules/social/direct.ts';
 import { DeleteDirectContract, deleteDirect } from './modules/social/direct.ts';
 import { OpenConversationContract, openConversation } from './modules/social/direct.ts';
 import { UpdateConversationContract, updateConversation } from './modules/social/direct.ts';
+import { VoteContract, vote } from './modules/social/direct.ts';
+import { CloseChatContract, closeChat } from './modules/social/direct.ts';
 import { GetDealContract, getDeal } from './modules/social/acuerdo.ts';
 import { GetRootContract, getRoot } from './modules/health/probes.ts';
 import { HeadRootContract, headRoot } from './modules/health/probes.ts';
@@ -256,6 +258,8 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: DeleteDirectContract, app: deleteDirect },
 	{ contract: OpenConversationContract, app: openConversation },
 	{ contract: UpdateConversationContract, app: updateConversation },
+	{ contract: VoteContract, app: vote },
+	{ contract: CloseChatContract, app: closeChat },
 	{ contract: GetDealContract, app: getDeal },
 	{ contract: GetRootContract, app: getRoot },
 	{ contract: HeadRootContract, app: headRoot },

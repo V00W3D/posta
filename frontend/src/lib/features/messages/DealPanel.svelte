@@ -21,16 +21,19 @@
 		terms: DealTerms;
 		open: boolean;
 		onclose: () => void;
+		/** Zona de la publicación (desambigua la calle en Maps). */
+		zone?: string | null;
 	}
 
-	const { terms, open, onclose }: Props = $props();
+	const { terms, open, onclose, zone = null }: Props = $props();
 
-	/** Link de Maps para un lugar en texto libre. */
-	const mapsUrl = (place: string): string => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+	/** Link de Maps para un lugar en texto libre (con zona de la publicación si hay). */
+	const placeQuery = (place: string): string => (zone ? `${place}, ${zone}` : place);
+	const mapsUrl = (place: string): string => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(placeQuery(place))}`;
 
 	/** Mapa embebido sin clave (vista interactiva del punto de encuentro). */
 	const mapsEmbed = (place: string): string =>
-		`https://maps.google.com/maps?q=${encodeURIComponent(place)}&z=15&output=embed`;
+		`https://maps.google.com/maps?q=${encodeURIComponent(placeQuery(place))}&z=15&output=embed`;
 
 
 	// Propósito: el "?" final marca dato dudoso hasta cierre bilateral.

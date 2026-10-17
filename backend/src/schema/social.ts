@@ -8,9 +8,11 @@ import { sql } from 'drizzle-orm';
 import { users } from './auth.ts';
 import { postMessages, posts } from './posts.ts';
 
-// SOC-05: directos entre dos usuarios (par ordenado a_id<b_id, único).
+// SOC-05: directos entre dos usuarios (par ordenado a_id<b_id).
+// Volátiles (mercado/eventos): 1 chat = 1 posta (propósito); normales: 1 por par.
+// Cierre bilateral archiva y bloquea escritura.
 /**
- * Conversaciones de directos entre dos usuarios (par ordenado único).
+ * Conversaciones de directos entre dos usuarios (par ordenado + propósito).
  */
 export const conversations = pgTable(
 	'conversaciones',
@@ -22,9 +24,24 @@ export const conversations = pgTable(
 		requestedBy: uuid('solicitada_por').references(() => users.id, { onDelete: 'cascade' }),
 		// IA-05: Laya compañera por conversación (default true; el toggle la apaga).
 		layaOn: boolean('laya_on').notNull().default(true),
+		// VOL-01: tipo de chat (normal persiste; volátil muere al finalizar).
+		kind: text('tipo', { enum: ['normal', 'volatil'] }).notNull().default('normal'),
+		// VOL-02: propósito del volátil (posta de mercado/eventos, única por par).
+		postId: uuid('posta_id').references(() => posts.id, { onDelete: 'cascade' }),
+		// VOL-03: ciclo de cierre bilateral (verificación -> cerrado archiva).
+		status: text('estado', { enum: ['abierto', 'verificacion', 'cerrado'] }).notNull().default('abierto'),
+		result: text('resultado', { enum: ['completada', 'cancelada'] }),
+		round: integer('intento').notNull().default(0),
+		voteA: boolean('voto_a'),
+		voteB: boolean('voto_b'),
+		canClose: boolean('puede_cerrar').notNull().default(false),
+		closedAt: timestamp('cerrada_at', { withTimezone: true }),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
-	(t) => [uniqueIndex('uq_conversaciones_par').on(t.aId, t.bId)]
+	(t) => [
+		uniqueIndex('uq_conversaciones_par').on(t.aId, t.bId).where(sql`${t.postId} IS NULL`),
+		uniqueIndex('uq_conversaciones_proposito').on(t.aId, t.bId, t.postId).where(sql`${t.postId} IS NOT NULL`)
+	]
 );
 
 /**

@@ -19,7 +19,7 @@ export const startChat = async (post: Post): Promise<void> => {
 	}
 	try {
 		const cuerpo = `Hola @${post.author_username}, ¿sigue disponible «${shortTitle(post.doc)}»?\n${shareUrl(post.id)}`;
-		const { conversacion_id: conversationId } = await mensajesApi.enviar(post.author_username, cuerpo);
+		const { conversacion_id: conversationId } = await mensajesApi.enviar(post.author_username, cuerpo, undefined, post.id);
 		await goto(`/mensajes?conv=${conversationId}`);
 	} catch (e) {
 		toast.error(e, 'abrir la charla.');
