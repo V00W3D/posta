@@ -55,11 +55,13 @@ const OP_GRAMMAR =
 	'root ::= ("compra" | "venta" | "permuta" | "servicio" | "trabajo")\n';
 
 const FEWSHOT_OP =
-	'Leé la publicación y respondé SOLO con una operación (compra, venta, permuta, servicio o trabajo). Vale describir sin verbo: lo que se ofrece se vende. Si dudás, venta.\n' +
+	'Leé la publicación y respondé SOLO con una operación (compra, venta, permuta, servicio o trabajo). Vale describir sin verbo: lo que se ofrece se vende. Precio, moneda o cantidad no definen la operación (el que vende también pone precio). Si dudás, venta.\n' +
 	'Publicación: vendo bicicleta BMX de titanio\nventa\n' +
 	'Publicación: Bicicleta playera rodado 26, poco uso, anda perfecto\nventa\n' +
 	'Publicación: Busco bicicleta para mi hijo, rodado 20\ncompra\n' +
+	'Publicación: Compro heladera usada que ande bien\ncompra\n' +
 	'Publicación: Permuto play 4 por bici o vendo\npermuta\n' +
+	'Publicación: Cambio celular por tablet\npermuta\n' +
 	'Publicación: Hago arreglos de bicicletas a domicilio\nservicio\n' +
 	'Publicación: Busco trabajo de cadete con moto propia\ntrabajo\n' +
 	'Publicación: Cosas de casa, preguntar\nventa\n';

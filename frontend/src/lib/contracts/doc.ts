@@ -107,6 +107,25 @@ export const extractText = (doc: Doc): string => {
 	return parts.map((p) => p.trim()).filter(Boolean).join('\n');
 };
 
+/** Texto ofrecido (título+descripción, sin pares): lo que la IA lee para inferir la operación (precio/moneda no definen si se vende o se busca). */
+/** Símbolo exportado `offerText`. */
+export const offerText = (doc: Doc): string => {
+	const parts: string[] = [];
+	for (const b of doc) {
+		const d = b.data as Record<string, unknown>;
+		if (b.type === 'text')
+			for (const s of (d['spans'] as v.InferOutput<typeof Span>[])) parts.push(s.text);
+		else if (typeof d['text'] === 'string') parts.push(d['text']);
+		else if (b.type === 'item') {
+			if (typeof d['title'] === 'string') parts.push(d['title']);
+			if (typeof d['description'] === 'string') parts.push(d['description']);
+		}
+		else if (b.type === 'poll') parts.push(d['question'] as string);
+		else if (b.type === 'link' && typeof d['title'] === 'string') parts.push(d['title']);
+	}
+	return parts.map((p) => p.trim()).filter(Boolean).join('\n');
+};
+
 /** URLs of image blocks, for sale rules and media usage. */
 /** Símbolo exportado `imageUrls`. */
 export const imageUrls = (doc: Doc): string[] => {

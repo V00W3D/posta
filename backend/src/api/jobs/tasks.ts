@@ -143,12 +143,12 @@ export const processQueue = async (external?: T): Promise<number> => {
 	for (const job of claimed) {
 		try {
 			if (job.kind === 'etiquetar') {
-				const p = job.payload as { postId?: unknown; text?: unknown };
+				const p = job.payload as { postId?: unknown; text?: unknown; offer?: unknown };
 				if (typeof p.postId === 'string' && typeof p.text === 'string') {
 					const tags = await suggestTags(p.text);
 					if (tags.length > 0)
 						await db(external).update(posts).set({ tags }).where(eq(posts.id, p.postId));
-					await fillMarket(p.postId, p.text, external);
+					await fillMarket(p.postId, typeof p.offer === 'string' && p.offer.trim() ? p.offer : p.text, external);
 				}
 			}
 			await finish(job.id, external);

@@ -3,7 +3,7 @@
 import { groupKey, notify } from '../../../api/modules/social/index.ts';
 import { log } from '../../../api/telemetry.ts';
 import { isCanal } from '../../../contracts/canales.ts';
-import { Doc, audioUrls, extractText, hasContent, imageUrls } from '../../../contracts/doc.ts';
+import { Doc, audioUrls, extractText, hasContent, imageUrls, offerText } from '../../../contracts/doc.ts';
 import { POST_LIMITS } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
 import type { Db } from '../../../db.ts';
@@ -210,7 +210,7 @@ export const createPostRow = async (
 	// R1: el etiquetado va a la cola durable (reintento con backoff si la IA cae).
 	const postId = (row as { id: string }).id;
 	const plainText = extractText(doc);
-	enqueue('etiquetar', { postId, text: plainText })
+	enqueue('etiquetar', { postId, text: plainText, offer: offerText(doc) })
 		.then(() => log.info(JSON.stringify({ evento: 'etiquetado encolado', ...{ postId } })))
 		.catch(() => undefined);
 	log.info(JSON.stringify({ evento: 'publicación creada', ...{ postId: (row as { id: string }).id } }));

@@ -74,7 +74,7 @@ const PLAN_MIRROR: TargetMirror[] = [
 	{ file: 'contracts/verbs.ts', symbols: ['RESPONSE_TYPES', 'ResponseType', 'VERB_LABELS', 'VERBS_BY_CANAL', 'verbsOf', 'isCanalVerb', 'isResponseType', 'isResponseAmount'] },
 	{ file: 'contracts/schemas.ts', symbols: ['UsernameSchema', 'EmailSchema', 'STRONG_KEY', 'PasswordSchema', 'PHONE_RE', 'PHONE_MSG', 'OWN_MEDIA_RE', 'PhoneValueSchema', 'BioSchema', 'isHttpUrl', 'PhotoUrlSchema', 'Attribute', 'AttributeKeySchema', 'AttributeValueSchema', 'normalizeAttributeKey', 'checkAttributeSet', 'checkBio', 'checkPhoto', 'PriceIssue', 'priceIssue'] },
 	{ file: 'contracts/errors.ts', symbols: ['FieldError', 'FIELD_MARK', 'fieldError', 'isFieldError'] },
-	{ file: 'contracts/doc.ts', symbols: ['Span', 'DocBlock', 'DocInput', 'Doc', 'extractText', 'imageUrls', 'audioUrls'] },
+	{ file: 'contracts/doc.ts', symbols: ['Span', 'DocBlock', 'DocInput', 'Doc', 'extractText', 'offerText', 'imageUrls', 'audioUrls'] },
 	{ file: 'contracts/enums.ts', symbols: ['REPORT_REASON', 'ReportReason'] },
 	{ file: 'contracts/reacciones.ts', symbols: ['REACTION_EMOJIS', 'ReactionEmoji', 'isReactionEmoji'] },
 	{ file: 'contracts/settings.ts', symbols: ['MESSAGES_FROM', 'MessagesFrom', 'DEFAULT_VISIBILITY', 'DefaultVisibility', 'NOTICE_KEYS', 'NoticeKey', 'Settings', 'SETTINGS_DEFAULT'] },
