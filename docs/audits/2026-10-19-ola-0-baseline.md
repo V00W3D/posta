@@ -36,7 +36,7 @@
 | Prioridad | Hallazgo | Impacto | Evidencia | Ola destino |
 | --- | --- | --- | --- | --- |
 | P0 | Toolchain TypeScript inconsistente | Impide typecheck y CI local | error `Cannot find module './_tsc.js'` | 4 |
-| P1 | Instrucción `e2e:smoke` inexistente y README backend contradictorio sobre CI | La defensa no es reproducible | `README.md`, `backend/README.md`, `.github/workflows/ci.yml` | 1 |
+| Resuelto | Instrucción `e2e:smoke` inexistente y README backend contradictorio sobre CI | La defensa no es reproducible | commit `9b4bf570` | 1 |
 | P1 | Chequeo de código sin uso falla | No hay puerta de calidad completa | `bun run quality:unused` | 4 |
 | P1 | Pruebas/migraciones dependen de entorno local no documentado para worktrees | Evidencia de backend no repetible | errores de `parseEnv` | 4 |
 | P2 | Bundle de Carpeta fuente grande | Carga lenta de una ruta secundaria | build: 1,84 MB | 5 |
@@ -46,7 +46,11 @@
 ## Puerta de entrada a Ola 1
 
 - [x] Línea base versionable y con comandos reproducibles, conforme a la Ola 0 de `docs/specs/2026-10-19-max-out-design.md`.
-- [ ] Contradicciones de documentación de verificación corregidas (Task 3).
+- [x] Contradicciones de documentación de verificación corregidas (commit `9b4bf570`).
 - [x] Resultado de CI local declarado: no verde por TypeScript y Knip; no se presenta como aprobado.
 - [x] Estado de PostgreSQL declarado: disponible, pero sin configuración de base en el worktree.
 - [ ] Evidencias académicas faltantes inventariadas por la Ola 1.
+
+## Cierre
+
+La Ola 0 queda cerrada como línea base, no como aprobación de calidad. El siguiente bloque debe resolver primero el toolchain de TypeScript y el chequeo de código sin uso, porque ambos impiden una CI local completa. Después debe hacer reproducibles las verificaciones con PostgreSQL dentro de un worktree antes de reclamar cobertura backend o iniciar el paquete de evidencia de la defensa.
