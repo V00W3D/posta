@@ -40,7 +40,7 @@ Crear un módulo TypeScript con imports de `node:fs` y `node:path`, y estas func
 
 - [ ] **Step 4: Ejecutar el recolector y validar su contrato**
 
-Run: `bun scripts/baseline.ts | bunx --bun jq -e '.sourceFiles > 0 and .sourceLines > 0 and .migrations > 0'`
+Run: `bun scripts/baseline.ts | jq -e '.sourceFiles > 0 and .sourceLines > 0 and .migrations > 0'`
 
 Expected: exit 0 y JSON con todas las claves definidas.
 
@@ -164,7 +164,7 @@ Run:
 git diff --check
 rg -n 'TODO|TBD|por definir|se verá' docs/audits/2026-10-19-ola-0-baseline.md
 bun run quality:baseline > /tmp/posta-baseline-final.json
-bunx --bun jq -e 'has("generatedAt") and has("dependencies")' /tmp/posta-baseline-final.json
+jq -e 'has("generatedAt") and has("dependencies")' /tmp/posta-baseline-final.json
 ```
 
 Expected: salida cero; la búsqueda no produce resultados; el JSON contiene las claves requeridas.
