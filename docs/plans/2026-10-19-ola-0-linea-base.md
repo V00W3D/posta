@@ -113,7 +113,7 @@ Ejecutar:
 ```sh
 rg -n 'e2e:smoke|no hay workflow|se borró .github' README.md backend/README.md
 test -f .github/workflows/ci.yml
-test -z "$(node -e \"const p=require('./frontend/package.json'); process.exit(p.scripts['e2e:smoke'] ? 0 : 1)\")"
+node -e "const p=require('./frontend/package.json'); process.exit(p.scripts['e2e:smoke'] ? 0 : 1)"
 ```
 
 Expected: el último comando devuelve 1 porque el script no existe; las apariciones documentales identifican las afirmaciones a corregir.
