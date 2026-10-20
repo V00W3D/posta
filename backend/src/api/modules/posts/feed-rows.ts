@@ -22,6 +22,7 @@ export type PostRow = {
 	author_id: string;
 	author_username: string;
 	author_tipo_cuenta: string;
+	author_photo_url: string | null;
 	grupo_id: string | null;
 	grupo_slug: string | null;
 	grupo_name: string | null;
@@ -59,6 +60,7 @@ const feedColumns = () => {
 		author_id: posts.authorId,
 		author_username: users.username,
 		author_tipo_cuenta: users.accountType,
+		author_photo_url: users.photoUrl,
 		grupo_id: posts.groupId,
 		grupo_slug: groups.slug,
 		grupo_name: groups.name,
@@ -200,6 +202,7 @@ export const postJson = (r: PostRow, items: unknown[] = []): Record<string, unkn
 		author_id: r.author_id,
 		author_username: r.author_username,
 		tipo_cuenta: (r as PostRow).author_tipo_cuenta ?? 'persona',
+		author_photo_url: (r as PostRow).author_photo_url ?? null,
 		grupo_id: r.grupo_id ?? null,
 		grupo_slug: r.grupo_slug ?? null,
 		grupo_name: r.grupo_name ?? null,

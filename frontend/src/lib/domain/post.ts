@@ -166,6 +166,8 @@ export type Post = {
 	id: string;
 	author_id: string;
 	author_username: string;
+	/** Foto de perfil del autor (relativa o absoluta), null si no cargó una. */
+	author_photo_url?: string | null;
 	/** Canal del catálogo de /canales (fuente de verdad). */
 	canal: string;
 	/** Documento por bloques (pieza 1 del creador). */

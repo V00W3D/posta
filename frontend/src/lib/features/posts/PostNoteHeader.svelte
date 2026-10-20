@@ -152,7 +152,7 @@ MAIN OPERATION: Ninguna propia; todo sale por callbacks del padre.
 						}}
 						aria-label={`Ver perfil de ${post.author_username}`}
 					>
-						<Avatar username={post.author_username ?? '?'} tamano={32} />
+						<Avatar username={post.author_username ?? '?'} fotoUrl={post.author_photo_url ?? null} tamano={32} />
 						<span class="cabecera-usuario" data-ui="usuario"
 							>@{post.author_username}{placeInAuthor ? ` · ${placeInAuthor}` : ''}</span
 						>
