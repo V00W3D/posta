@@ -4,7 +4,7 @@ RESPONSIBILITY: Renderizar una sección en página nueva con numeración automá
 MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota, etc.).
 -->
 <script lang="ts">
-	import type { Bloque, Seccion } from '$lib/features/carpeta/contenido/tipos';
+	import type { Bloque, Celda, Seccion } from '$lib/features/carpeta/contenido/tipos';
 	import { FIGURAS } from '$lib/features/carpeta/contenido/figuras';
 	import { METRICAS_SISTEMA } from '$lib/features/carpeta/contenido/metricas';
 	import { TECNOLOGIAS } from '$lib/features/carpeta/contenido/tecnologias';
@@ -31,6 +31,15 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	// empieza con dígito ("158 endpoints en…") no debe forzarse a la derecha ni sin cortes.
 	const isShortNumber = (v: unknown): boolean =>
 		typeof v === 'string' && v.length <= 14 && /^[+\-−]?\d[\d.,]*\s*(%|h|hs|pts|USD|\$)?$/.test(v.trim());
+	const cellText = (cell: Celda): string =>
+		typeof cell === 'string' ? cell : cell['texto'];
+	// Una columna es numérica si la mayoría de sus celdas lo son: así encabezado y celdas
+	// quedan alineados juntos ("0", "27" y "en verde" van todos a la derecha).
+	const isNumericColumn = (rows: Celda[][], ci: number): boolean => {
+		const vals = rows.map((r) => r[ci]).filter((v) => v !== undefined);
+		const nums = vals.filter((v) => isShortNumber(cellText(v))).length;
+		return vals.length > 0 && nums / vals.length >= 0.6;
+	};
 	// Una palabra corta sin espacios nunca se parte con guion ("Cum-plido"); solo texto largo justifica corte.
 	const isFixed = (v: unknown): boolean =>
 		typeof v === 'string' && /^[^\s]{1,10}$/.test(v.trim());
@@ -61,7 +70,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 					><tr
 						>{#each bloque.cabeza as col, ci (ci)}<th
 								scope="col"
-								data-align={isShortNumber(bloque.rows[0]?.[ci]) ? 'num' : 'text'}
+								data-align={isNumericColumn(bloque.rows, ci) ? 'num' : 'text'}
 								data-fijo={isFixed(col) || undefined}
 								>{col}</th
 							>{/each}</tr
@@ -70,8 +79,8 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 				<tbody
 					>{#each halfRows as halfRow, fi (fi)}<tr
 							>{#each halfRow as celda, ci2 (ci2)}<td
-									data-align={isShortNumber(celda) ? 'num' : 'text'}
-									data-fijo={isFixed(typeof celda === 'string' ? celda : celda.texto) || undefined}
+									data-align={isNumericColumn(bloque.rows, ci2) ? 'num' : 'text'}
+									data-fijo={isFixed(cellText(celda)) || undefined}
 									>{#if typeof celda === 'string'}{celda}{:else}{#if celda.icono}<TechIcon
 												icono={celda.icono}
 												name={celda.texto}
@@ -83,13 +92,15 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 				>
 			</table>{/each}
 			</div>
-		{:else if bloque.tipo === 'figura'}<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
-				{@html FIGURAS[bloque.svg] ?? ''}
-				<figcaption id="cap-{bloque.id}">
-					<span class="doc-rotulo">Figura {numFigura(bloque.id)}.</span> {bloque.leyenda}
-						<span class="doc-fuente">Fuente: {bloque.fuente ?? 'elaboración propia'}</span>
-				</figcaption>
-			</figure>
+		{:else if bloque.tipo === 'figura'}<div class:doc-apaisada={bloque.orientation === 'landscape'}>
+				<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
+					{@html FIGURAS[bloque.svg] ?? ''}
+					<figcaption id="cap-{bloque.id}">
+						<span class="doc-rotulo">Figura {numFigura(bloque.id)}.</span> {bloque.leyenda}
+							<span class="doc-fuente">Fuente: {bloque.fuente ?? 'elaboración propia'}</span>
+					</figcaption>
+				</figure>
+			</div>
 		{:else if bloque.tipo === 'captura'}<figure class="doc-captura" id={bloque.id} aria-labelledby="cap-{bloque.id}">
 				<img
 					src={bloque.src}

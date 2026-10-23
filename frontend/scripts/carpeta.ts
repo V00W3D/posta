@@ -133,13 +133,16 @@ const cmdMmd = async (): Promise<void> => {
 	await conPagina(9347, async ({ send, expr }) => {
 		await send('Page.navigate', { url: 'about:blank' });
 		await expr(`document.body.innerHTML = '<div id="c"></div>'`);
-		const svg = await expr(`(async () => {
+		let svg = await expr(`(async () => {
 			const m = await import('https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.esm.min.mjs');
 			m.default.initialize({ startOnLoad: false, flowchart: { htmlLabels: false }, sequence: { actorFontSize: '15px', noteFontSize: '14px', messageFontSize: '14px' }, gantt: { todayMarker: 'off' } });
 			const { svg } = await m.default.render('g', ${JSON.stringify(THEME_MMD + src)});
 			return svg;
 		})()`);
 		if (!svg || typeof svg !== 'string' || !svg.includes('<svg')) throw new Error('mermaid no devolvió SVG');
+		// Mermaid fija un max-width en línea que Paged.js resuelve contra su lienzo
+		// interno (más ancho que la hoja) y recorta los diagramas apaisados.
+		svg = svg.replace(/style="max-width:\s*[^;]+;?"/, 'style="width:100%;max-width:100%;"');
 		// Validar viewBox contiene el contenido: comparar bounds de <rect>/<text>.
 		const nums = [...svg.matchAll(/(?:x|y|width|height)="([\d.]+)"/g)].map((m) => parseFloat(m[1]));
 		const vb = svg.match(/viewBox="([\d.\- ]+)"/)?.[1].split(/\s+/).map(Number) ?? [0, 0, 0, 0];
@@ -350,7 +353,7 @@ await conPagina(9348, async ({ send, expr }) => {
 		mobile: false
 	});
 	await send('Network.setCookie', { name: 'posta_sid', value: sid, domain: '127.0.0.1' });
-	await expr(`localStorage.setItem('posta-tema', 'claro')`);
+	await expr(`localStorage.setItem('posta-tema', 'oscuro')`);
 
 	// Sesión cerrada: login y registro.
 	await send('Network.deleteCookies', { name: 'posta_sid', domain: '127.0.0.1' });
@@ -529,7 +532,7 @@ await conPagina(9349, async ({ send, expr }) => {
 		deviceScaleFactor: 1,
 		mobile: false
 	});
-	await expr(`localStorage.setItem('posta-tema', 'claro')`);
+	await expr(`localStorage.setItem('posta-tema', 'oscuro')`);
 
 	// 1. Registro.
 	await send('Network.deleteCookies', { name: 'posta_sid', domain: '127.0.0.1' });

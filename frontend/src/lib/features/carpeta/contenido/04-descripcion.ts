@@ -54,7 +54,14 @@ export const SECCION_DESCRIPCION: Seccion = {
 						['RF-23', 'Búsqueda de personas y grupos; sugerencias de cuentas', 'Cumple'],
 						['RF-24', 'Tarjeta para compartir y vista previa de enlaces', 'Cumple'],
 						['RF-25', 'Aceptación de términos versionados', 'Cumple'],
-						['RF-26', 'ABM de usuarios desde el panel de administración: baja lógica, restauración y cambio de rol', 'Cumple']
+						['RF-26', 'ABM de usuarios desde el panel de administración: baja lógica, restauración y cambio de rol', 'Cumple'],
+						['RF-27', 'Chats volátiles ligados a una publicación, con voto bilateral de cierre', 'Cumple'],
+						['RF-28', 'Mediador de acuerdos: precio, moneda, lugar y fecha extraídos del chat', 'Cumple'],
+						['RF-29', 'Ofertas de mercado visibles para quien vende', 'Cumple'],
+						['RF-30', 'PDF de una publicación con el render real de la interfaz', 'Cumple'],
+						['RF-31', 'Fecha de evento y recordatorio automático 24 horas antes', 'Cumple'],
+						['RF-32', 'Asistencia a eventos con lista de asistentes y confirmación', 'Cumple'],
+						['RF-33', 'Canal público en vivo con anuncios de nuevas publicaciones', 'Cumple']
 					]
 				},
 				{
@@ -73,7 +80,8 @@ export const SECCION_DESCRIPCION: Seccion = {
 						['RNF-08', 'Un único predicado de visibilidad; lo oculto responde 404 como lo inexistente', 'Cumple'],
 						['RNF-09', 'Límites de uso e idempotencia compartidos entre instancias vía base de datos', 'Cumple'],
 						['RNF-10', 'Imágenes reencodadas a WebP sin metadatos EXIF y deduplicadas por hash', 'Cumple'],
-						['RNF-11', 'Observabilidad: salud, disponibilidad, métricas y contrato OpenAPI', 'Cumple']
+						['RNF-11', 'Observabilidad: salud, disponibilidad, métricas y contrato OpenAPI', 'Cumple'],
+						['RNF-12', 'Identidad visual con tokens: sin colores literales en componentes y contraste AA en los temas oscuro y claro', 'Cumple']
 					]
 				}
 			]
@@ -342,7 +350,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 							'Alta, lectura (lista + detalle), edición, resolución, baja',
 							'Cumple'
 						],
-						['Persistencia real', 'Base de datos con 40 tablas', 'Cumple'],
+						['Persistencia real', 'Base de datos con 36 tablas', 'Cumple'],
 						[
 							'Red social con interacción entre usuarios',
 							'Seguimiento, vínculos, comentarios, mensajes directos, grupos y notificaciones (Anexo B)',
@@ -469,7 +477,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Los errores salen con un único sobre {error:{code,message}} y la validación ocurre en ambos lados: el cliente anticipa con las mismas reglas y el servidor decide. El frontend usa design system propio con tokens claros y tipografías del sistema (condensada para titulares, sans para texto).'
+						'Los errores salen con un único sobre {error:{code,message}} y la validación ocurre en ambos lados: el cliente anticipa con las mismas reglas y el servidor decide. El frontend usa un design system propio con tokens de color, tipografía (Fraunces para titulares y Figtree para el texto), radios y sombras definidos una sola vez; el detalle está en la subsección 4.11.'
 				}
 			]
 		},
@@ -559,5 +567,71 @@ export const SECCION_DESCRIPCION: Seccion = {
 				}
 			]
 		}
+		,
+		{
+			id: 'sistema-diseno',
+			numero: '4.11',
+			title: 'Sistema de diseño e identidad visual',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'La identidad visual se rediseñó por completo en octubre de 2026 a partir de la devolución recibida: la primera versión (papel cálido y verde pino) tenía poco color y el verde transmitía tristeza. La nueva identidad, llamada «Índigo», usa una sola familia cromática violeta-azulada en todas las superficies y tintas, sin grises ni blancos puros; el acento es un índigo pastel en el tema oscuro y un índigo profundo en el claro, acompañado por pasteles (lila, celeste, rosa y durazno) en las notas de las publicaciones, las etiquetas y los detalles. El tema oscuro es el predeterminado y el de referencia; el claro y el automático (que sigue al sistema) completan las tres opciones.'
+				},
+				{
+					tipo: 'tabla',
+					id: 'paleta-indigo',
+					cabeza: ['Token', 'Uso', 'Oscuro', 'Claro'],
+					leyenda: 'Paleta Índigo: tokens principales y su valor en cada tema.',
+					rows: [
+					['paper', 'Fondo de la página', '#120E33', '#EBE6FF'],
+					['paper-raised', 'Tarjetas, cabecera y menús', '#1B1646', '#F5F2FF'],
+					['field', 'Campos de formulario', '#231D58', '#F8F6FF'],
+					['ink-900', 'Texto principal', '#F1EEFF', '#1B1459'],
+					['ink-600', 'Texto secundario', '#BFB7F7', '#4F43A2'],
+					['brand', 'Acción primaria y foco', '#B8A9FF', '#4B3BE0'],
+					['on-brand', 'Texto sobre la acción primaria', '#17103F', '#F7F4FF'],
+					['brand-soft', 'Etiquetas y fondos de acento', '#2C2370', '#DCD4FF'],
+					['danger', 'Errores y acciones destructivas', '#FF9FB8', '#B3214F'],
+					['success', 'Confirmaciones', '#8FE3C0', '#10735A']
+					]
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'Todo el color vive en tokens definidos una sola vez (app.css): los componentes no contienen colores literales (cero valores hexadecimales fuera del archivo de tokens), de modo que el cambio de identidad se aplicó en una sola pasada a toda la aplicación y a la carpeta. La accesibilidad se verificó de forma programática: cada par de texto y fondo relevante cumple el contraste AA en los dos temas, con los valores de la tabla siguiente.'
+				},
+				{
+					tipo: 'tabla',
+					id: 'contraste-indigo',
+					cabeza: ['Par', 'Oscuro', 'Claro', 'Mínimo (WCAG AA)'],
+					leyenda: 'Contraste medido de los pares principales (relación de luminancia).',
+					rows: [
+					['Texto principal sobre el fondo', '16,2:1', '13,4:1', '4,5:1'],
+					['Texto secundario sobre el fondo', '10,0:1', '6,5:1', '4,5:1'],
+					['Texto sobre la acción primaria', '8,6:1', '6,4:1', '4,5:1'],
+					['Acento sobre tarjeta', '9,3:1', '7,2:1', '4,5:1'],
+					['Borde del campo sobre el campo', '3,4:1', '3,9:1', '3:1'],
+					['Error sobre el fondo', '9,6:1', '5,3:1', '4,5:1']
+					]
+				},
+				{
+					tipo: 'tabla',
+					id: 'decisiones-visuales',
+					cabeza: ['Elemento', 'Decisión', 'Razón'],
+					leyenda: 'Decisiones de diseño visual de la aplicación.',
+					rows: [
+						['Titulares', 'Fraunces 600, en minúsculas, interlineado 1,15', 'La jerarquía la da el tamaño y el peso, no las mayúsculas.'],
+						['Texto', 'Figtree 15 px con cifras tabulares', 'Legibilidad en pantallas y alineación de números.'],
+						['Radios', '4, 6, 10 y 16 px, más el círculo', 'Esquinas suaves y consistentes, a tono con los pasteles.'],
+						['Sombras', 'Teñidas de índigo y solo para elevar', 'Profundidad sin introducir grises.'],
+						['Fondo', 'Tres brillos radiales y una trama de puntos que se desvanece', 'Color y detalle sin competir con el contenido.'],
+						['Simetría', 'Feed centrado con filtros cerrados por defecto; acceso y registro centrados; filetes que se desvanecen hacia ambos lados', 'Composición equilibrada y minimalista.'],
+						['Marca', 'Isotipo vectorial que sigue la paleta, y favicon SVG', 'Un solo trazo reconocible en cualquier tamaño y tema.']
+					]
+				}
+			]
+		}
 	]
 };
+

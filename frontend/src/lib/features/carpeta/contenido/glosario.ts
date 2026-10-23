@@ -136,5 +136,32 @@ export const GLOSARIO: Termino[] = [
 		termino: 'Calidad de datos',
 		definicion:
 			'Completitud, consistencia, validez, unicidad y actualidad; cada dimensión indica cómo se garantiza en la subsección 4.10.'
+	}
+	,
+	{
+		termino: 'Índigo',
+		definicion:
+			'Nombre de la identidad visual: una sola familia cromática violeta-azulada, con un índigo como acento y pasteles de apoyo (lila, celeste, rosa y durazno), sin grises ni blancos puros.'
 	},
+	{
+		termino: 'Token de diseño',
+		definicion:
+			'Valor con nombre (color, tipografía, radio o sombra) definido una sola vez y usado por todos los componentes; cambiarlo cambia la aplicación completa.'
+	},
+	{
+		termino: 'Contraste AA',
+		definicion:
+			'Nivel de accesibilidad WCAG que exige una relación de luminancia de al menos 4,5 a 1 entre texto y fondo (3 a 1 para bordes y texto grande).'
+	},
+	{
+		termino: 'Chat volátil',
+		definicion:
+			'Conversación ligada a una publicación que se cierra por voto bilateral: dos síes la completan y un no cancela el intento.'
+	},
+	{
+		termino: 'Mediador de acuerdos',
+		definicion:
+			'Modelo local, separado de Laya, que lee una conversación y anota los términos del trato (precio, moneda, lugar y fecha) sin intervenir en ella.'
+	}
 ];
+

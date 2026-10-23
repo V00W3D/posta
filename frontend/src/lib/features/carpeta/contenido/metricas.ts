@@ -2,16 +2,16 @@
 // ROLE: Cifras medidas del repo — única fuente para números en la carpeta.
 // RESPONSIBILITY: Centralizar cada cifra con su fecha de medición. Nada de
 //                  números hardcodeados repetidos en las secciones.
-//                  Endpoints = entradas de apiRoutes en backend/src/api/index.ts
-//                  (130, medido por runtime el 12/10/2026; incluye HEAD / y el
-//                  canal WebSocket; más /openapi.json y /api-openapi.json
-//                  estáticas). El Anexo B se genera de ese registry
-//                  (bun run carpeta:api) y hoy trae las mismas 129 rutas.
-//                  Tablas = 33 exports pgTable en backend/src/schema/*.ts.
-//                  Tests = casos test(/it( en backend/tests (9 archivos);
+//                  Endpoints = filas del Anexo B: un contrato con ruta propia por
+//                  fila (incluye HEAD / y los canales WebSocket /eventos y /vivo),
+//                  revisado por análisis estático de backend/src/api el 15/10/2026
+//                  (139 rutas).
+//                  Tablas = 36: exports pgTable en backend/src/schema/*.ts y
+//                  tablas netas de las migraciones drizzle (coinciden).
+//                  Tests = casos test(/it( en backend/tests (10 archivos);
 //                  el frontend verifica con check + lint + build, sin suite.
 //                  Sin borradores (sin endpoints ni tablas de borradores).
-// DEFINES: METRICAS y METRICAS_SISTEMA (medido el 10/10/2026).
+// DEFINES: METRICAS y METRICAS_SISTEMA (medido el 15/10/2026).
 
 /** Símbolo exportado `Metrica`. */
 export type Metrica = { valor: number; etiqueta: string; unidad?: string };
@@ -19,18 +19,17 @@ export type Metrica = { valor: number; etiqueta: string; unidad?: string };
 export const METRICAS_SISTEMA: Record<string, Metrica> = {
 	testsFrontend: { valor: 0, etiqueta: 'Tests frontend', unidad: '' },
 	testsFrontendArchivos: { valor: 0, etiqueta: 'Archivos de test FE' },
-	endpoints: { valor: 129, etiqueta: 'Endpoints' },
-	tablas: { valor: 40, etiqueta: 'Tablas' },
+	endpoints: { valor: 139, etiqueta: 'Endpoints' },
+	tablas: { valor: 36, etiqueta: 'Tablas' },
 	vistas: { valor: 0, etiqueta: 'Vistas' },
 	funcionesDb: { valor: 1, etiqueta: 'Funciones DB' },
 	triggersDb: { valor: 0, etiqueta: 'Triggers' },
-	testsBackend: { valor: 27, etiqueta: 'Tests backend' }
+	testsBackend: { valor: 29, etiqueta: 'Tests backend' }
 };
 
 /** Cifras verificadas en el repo el 05/10/2026 (ver DOC-01). Si cambian, se cambian acá. */
-// Backend: 27 tests en 9 archivos (*.test.ts) en backend/tests; frontend: 0
-// archivos *.test.ts (verifica con check + lint + build). Rutas: 129 entradas
-// en apiRoutes (verificado por runtime). Tablas: 33 exports pgTable
+// Backend: 29 tests en 10 archivos (*.test.ts) en backend/tests; frontend: 0
+// archivos *.test.ts (verifica con check + lint + build). Rutas: filas del Anexo B. Tablas: 36 exports pgTable
 // en backend/src/schema/*.ts.
 /** Estimación GDS (Politi, 2025): parámetros de cátedra y conteos del autor.
  * Tarifa 8 USD/h (C15 §4); 40 USD por PF y 10 PF por mes y desarrollador
@@ -54,7 +53,7 @@ export const ESTIMACION = {
 
 /** Símbolo exportado `METRICAS`. */
 export const METRICAS = {
-	fechaMedicion: '10/10/2026',
+	fechaMedicion: '15/10/2026',
 	testsFrontend: METRICAS_SISTEMA.testsFrontend.valor,
 	testsFrontendArchivos: METRICAS_SISTEMA.testsFrontendArchivos.valor,
 	testsBackend: METRICAS_SISTEMA.testsBackend.valor,
@@ -65,3 +64,4 @@ export const METRICAS = {
 	triggersDb: METRICAS_SISTEMA.triggersDb.valor,
 	horasTfiExigidas: 95
 } as const;
+

@@ -57,7 +57,14 @@ export type Bloque =
 	| { tipo: 'tabla'; id: string; cabeza: string[]; rows: Celda[][]; leyenda: string; fuente?: string; orientation?: 'portrait' | 'landscape'; columns?: 1 | 2 }
 	| { tipo: 'tarjetas'; id: string; leyenda: string; grupos: GrupoTarjetas[] }
 	| { tipo: 'registro'; id: string; leyenda: string; grupos: GrupoRegistro[] }
-	| { tipo: 'figura'; id: string; svg: string; leyenda: string; fuente?: string }
+	| {
+			tipo: 'figura';
+			id: string;
+			svg: string;
+			leyenda: string;
+			fuente?: string;
+			orientation?: 'portrait' | 'landscape';
+	  }
 	| { tipo: 'ficha-tec'; id: string; leyenda: string; fichas: FichaTec[] }
 	| { tipo: 'captura'; id: string; src: string; leyenda: string; fuente?: string }
 	| { tipo: 'ref'; destino: string }

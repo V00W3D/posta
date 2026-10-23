@@ -113,7 +113,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El sistema gestor elegido fue PostgreSQL, por su soporte de tipos (tsvector para búsqueda en español, JSONB para documentos de publicación) y su diccionario en español con insensibilidad a tildes. Se implementaron 40 tablas en seis dominios (identidad, contenido, social, grupos, moderación y sistema), con claves primarias y foráneas y borrado lógico en lugar de físico. La única pieza SQL fuera de tablas es la función texto_posta (stemming en español para la búsqueda full-text): el resto de la lógica vive en servicios tipados. El diccionario completo y el DER están en la subsección 4.10.'
+						'El sistema gestor elegido fue PostgreSQL, por su soporte de tipos (tsvector para búsqueda en español, JSONB para documentos de publicación) y su diccionario en español con insensibilidad a tildes. Se implementaron 36 tablas en seis dominios (identidad, contenido, social, grupos, moderación y sistema), con claves primarias y foráneas y borrado lógico en lugar de físico. La única pieza SQL fuera de tablas es la función texto_posta (stemming en español para la búsqueda full-text): el resto de la lógica vive en servicios tipados. El diccionario completo y el DER están en la subsección 4.10.'
 				}
 			]
 		},
@@ -136,7 +136,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: `La verificación corre en dos carriles: backend (bun test + tsc --noEmit) y frontend (bun run verify = check de tipos + lint + build). Al ${METRICAS.fechaMedicion}: ${METRICAS.testsBackend} casos en 9 archivos del backend (entorno, clave de grupo, idempotencia, precio, reactores, telemetría, tiempo, tokens y visibilidad) y cero suites en el frontend, donde cada cambio se verifica contra la aplicación real con capturas leídas antes de cerrar.`
+					texto: `La verificación corre en dos carriles: backend (bun test + tsc --noEmit) y frontend (bun run verify = check de tipos + lint + build). Al ${METRICAS.fechaMedicion}: ${METRICAS.testsBackend} casos en 10 archivos del backend (entorno, clave de grupo, idempotencia, precio, cola, reactores, telemetría, tiempo, tokens y visibilidad) y cero suites en el frontend, donde cada cambio se verifica contra la aplicación real con capturas leídas antes de cerrar.`
 				},
 				{
 					tipo: 'parrafo',
@@ -175,3 +175,4 @@ export const SECCION_METODOLOGIA: Seccion = {
 		}
 	]
 };
+

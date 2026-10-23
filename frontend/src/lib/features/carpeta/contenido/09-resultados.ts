@@ -64,7 +64,12 @@ export const SECCION_RESULTADOS: Seccion = {
 							'OE-08 Verificación automatizada',
 							`${METRICAS.testsFrontend} + ${METRICAS.testsBackend} tests y pipeline en verde al ${METRICAS.fechaMedicion}`,
 							'Cumplido'
-						]
+						],
+				[
+					'OE-09 Identidad visual',
+					'Paleta Índigo en tokens (subsección 4.11): cero colores literales fuera del archivo de tokens, contraste AA en los dos temas y 122 archivos Svelte compilados sin errores',
+					'Cumplido'
+				]
 					]
 				},
 								{
@@ -110,7 +115,7 @@ export const SECCION_RESULTADOS: Seccion = {
 						'Integración interdisciplinaria de contenidos: Metodología de Sistemas (requerimientos, casos de uso, MER), Base de Datos (modelo normalizado, SQL real) y Gestión de Desarrollo de Software (estimación, métricas, tablero).',
 						'Aplicación de Scrum en un proyecto individual (sin dailies), con backlog, prioridades y puntos de historia.',
 						'Desarrollo de competencias en arquitectura de software: contenedores, capas con una sola dirección de dependencias y contratos tipados.',
-						'Consolidación de habilidades en modelado de datos: 40 tablas en seis dominios, borrado lógico y diccionario completo.',
+						'Consolidación de habilidades en modelado de datos: 36 tablas en seis dominios, borrado lógico y diccionario completo.',
 						'Aplicación práctica de los conocimientos adquiridos durante la carrera, con las 95 h reloj que exige la normativa (ver sección 7).'
 					]
 				}
@@ -176,8 +181,8 @@ export const SECCION_RESULTADOS: Seccion = {
 					tipo: 'captura',
 					id: 'fig-captura-red-claro',
 					src: '/capturas/manual-feed.png',
-					leyenda: 'Red con datos (claro) — publicaciones y filtros por canal.',
-					fuente: 'Captura 1440 px, tema claro.'
+					leyenda: 'Red con datos (tema oscuro) — publicaciones y filtros por canal.',
+					fuente: 'Captura 1440 px, tema oscuro.'
 				},
 				{
 					tipo: 'captura',
@@ -203,8 +208,38 @@ export const SECCION_RESULTADOS: Seccion = {
 			]
 		},
 		{
-			id: 'cierre-lecciones',
+			id: 'ultima-iteracion',
 			numero: '9.7',
+			title: 'Última iteración: rediseño y funciones nuevas',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'En octubre de 2026, con el proyecto funcionalmente cerrado, se hizo una última iteración con dos frentes: la identidad visual de toda la aplicación y de esta carpeta, y un conjunto de funciones de compraventa y eventos que completan la experiencia entre personas.'
+				},
+				{
+					tipo: 'tabla',
+					id: 'iteracion-final',
+					cabeza: ['Área', 'Qué se hizo', 'Evidencia'],
+					leyenda: 'Trabajo de la última iteración.',
+					rows: [
+						['Identidad visual', 'Rediseño completo en índigo con pasteles, tema oscuro por defecto, tipografía Fraunces y Figtree, radios y sombras, fondo con brillos y trama, isotipo vectorial y composición simétrica', 'Subsección 4.11; app.css; 122 archivos Svelte compilan'],
+						['Esta carpeta', 'Misma identidad: portada con bloque de color, tablas editoriales y encabezado en degradé', 'Documento entregado'],
+						['Chats volátiles', 'Conversación ligada a una publicación con voto bilateral: dos síes la cierran como completada y un no cancela el intento', 'Migración 0064; PATCH /conversaciones/:id/voto; POST /conversaciones/:id/cerrar'],
+						['Mediador de acuerdos', 'Un modelo local separado de Laya anota precio, moneda, lugar y fecha del trato y avisa a las dos personas', 'Migración 0062; GET /conversaciones/:id/acuerdo'],
+						['Ofertas', 'Quien vende ve quién ofertó y cuánto', 'GET /postas/:id/ofertas'],
+						['Eventos', 'Fecha de evento y recordatorio automático 24 horas antes', 'Migraciones 0061 y 0063'],
+						['PDF', 'Descarga de una publicación como PDF con el render real, mediante Chromium sin interfaz', 'GET /postas/:id/pdf; ruta /pdf'],
+						['Canal en vivo', 'Anuncios públicos de nuevas publicaciones sin sesión', 'GET /vivo'],
+						['Avisos', 'Dieciséis tipos de aviso: se suman el recordatorio de evento y la verificación', 'Migraciones 0063 y 0065'],
+						['Cifras', 'Recuento de tablas, endpoints y tests a partir del código', 'Anexo B y Resumen ejecutivo']
+					]
+				}
+			]
+		},
+		{
+			id: 'cierre-lecciones',
+			numero: '9.8',
 			title: 'Cierre y lecciones aprendidas',
 			bloques: [
 				{
@@ -220,6 +255,7 @@ export const SECCION_RESULTADOS: Seccion = {
 					rows: [
 						['Qué funcionó', 'Un solo predicado de visibilidad para todo; contratos versionados con espejos regenerados; no dar nada por terminado sin evidencia leída (captura o log).'],
 						['Qué haría distinto', 'Cerrar el alcance de canales con los tutores antes de estimar: el retiro de ayuda y alertas costó una migración que un alcance firme evitaba.'],
+						['Decisión de diseño', 'Centralizar el color en tokens permitió cambiar de identidad en una sola pasada; conviene fijar la paleta y verificar el contraste antes de maquetar, no después.'],
 						['Riesgo no previsto', 'El límite de intentos de login nunca se reseteaba por claves distintas al contar y al limpiar; se detectó verificando con logins repetidos y se corrigió unificando la clave.'],
 					]
 				},
@@ -228,3 +264,4 @@ export const SECCION_RESULTADOS: Seccion = {
 		}
 	]
 };
+

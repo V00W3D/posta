@@ -64,6 +64,8 @@ export const SECCION_INTRODUCCION: Seccion = {
 				'Entregar un cliente web como SPA estática preparada para empaquetado (previsto, sin código de empaquetado en el repo), con estados de carga, error y vacío.'],
 				['OE-08',
 				'Sostener verificación automatizada (tests, tipos y lint) en verde sobre cada cambio.'],
+				['OE-09',
+				'Dotar a la aplicación de una identidad visual coherente: sistema de diseño con tokens, paleta índigo con pasteles, tema oscuro por defecto y contraste AA verificado (subsección 4.11).'],
 			]
 		},
 		{
@@ -90,3 +92,4 @@ export const SECCION_INTRODUCCION: Seccion = {
 		}
 	]
 };
+

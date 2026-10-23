@@ -47,7 +47,7 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'tabla',
 					id: 'contrato-api',
 					cabeza: ['Método', 'Ruta', 'Acceso', 'Éxito', 'Errores'],
-					leyenda: 'Contrato vigente de la API: 129 rutas (generado del registry del backend).',
+					leyenda: 'Contrato vigente de la API: 139 rutas (registry del backend, revisado el 15/10/2026).',
 					rows: [
 						['GET', '/admin/auditoria/eventos', 'Admin', '200', '—'],
 						['GET', '/admin/carpeta', 'Admin', '200', '404'],
@@ -69,8 +69,11 @@ export const SECCION_ANEXOS: Seccion = {
 						['GET', '/conversaciones', 'Sesión', '200', '—'],
 						['POST', '/conversaciones', 'Sesión', '201', '—'],
 						['PATCH', '/conversaciones/:id', 'Sesión', '200, 204', '—'],
+						['GET', '/conversaciones/:id/acuerdo', 'Sesión', '200', '403, 404'],
+						['POST', '/conversaciones/:id/cerrar', 'Sesión', '200', '403'],
 						['GET', '/conversaciones/:id/mensajes', 'Sesión', '200', '—'],
 						['POST', '/conversaciones/:id/mensajes', 'Sesión', '201', '—'],
+						['PATCH', '/conversaciones/:id/voto', 'Sesión', '200', '409'],
 						['GET', '/enlaces/vista-previa', 'Sesión', '200', '—'],
 						['GET', '/eventos', 'Sesión', '101', '429'],
 						['GET', '/grupos', 'Público', '200', '—'],
@@ -152,12 +155,18 @@ export const SECCION_ANEXOS: Seccion = {
 						['DELETE', '/postas/:id', 'Sesión', '204', '—'],
 						['PUT', '/postas/:id/adhesiones/:tipo', 'Sesión', '200, 201', '—'],
 						['DELETE', '/postas/:id/adhesiones/:tipo', 'Sesión', '204', '—'],
+						['POST', '/postas/:id/asistencia', 'Sesión', '200', '404'],
+						['DELETE', '/postas/:id/asistencia', 'Sesión', '204', '404'],
+						['GET', '/postas/:id/asistentes', 'Sesión', '200', '403, 404'],
+						['PATCH', '/postas/:id/asistentes/:userId', 'Sesión', '200', '403, 404'],
 						['GET', '/postas/:id/comentarios', 'Público', '200', '—'],
 						['POST', '/postas/:id/comentarios', 'Sesión', '201', '—'],
 						['PUT', '/postas/:id/encuentro', 'Sesión', '201', '—'],
 						['GET', '/postas/:id/encuesta', 'Sesión', '200', '—'],
 						['PUT', '/postas/:id/encuesta/voto', 'Sesión', '200', '—'],
 						['GET', '/postas/:id/juicio', 'Público', '200', '—'],
+						['GET', '/postas/:id/ofertas', 'Sesión', '200', '403, 404'],
+						['GET', '/postas/:id/pdf', 'Público', '200', '403, 404'],
 						['GET', '/postas/:id/reacciones', 'Público', '200', '—'],
 						['PUT', '/postas/:id/reacciones/:emoji', 'Sesión', '200, 201', '—'],
 						['DELETE', '/postas/:id/reacciones/:emoji', 'Sesión', '204', '—'],
@@ -171,13 +180,14 @@ export const SECCION_ANEXOS: Seccion = {
 						['GET', '/sesiones', 'Sesión', '200', '—'],
 						['POST', '/sesiones', 'Público', '201', '401, 403'],
 						['DELETE', '/sesiones', 'Sesión', '200', '—'],
-						['DELETE', '/sesiones/:familia', 'Sesión', '200', '—'],
 						['POST', '/sesiones/2fa', 'Público', '201', '400, 401'],
+						['DELETE', '/sesiones/:familia', 'Sesión', '200', '—'],
 						['DELETE', '/sesiones/actual', 'Público', '204', '—'],
 						['GET', '/usuarios', 'Público', '200', '—'],
 						['POST', '/usuarios', 'Público', '201', '—'],
 						['GET', '/usuarios/:username', 'Público', '200', '—'],
 						['GET', '/usuarios/:username/atributos', 'Público', '200', '—'],
+						['GET', '/vivo', 'Público', '101', '—']
 					]
 				},
 				{
@@ -239,3 +249,4 @@ export const SECCION_ANEXOS: Seccion = {
 	}
 ]
 };
+

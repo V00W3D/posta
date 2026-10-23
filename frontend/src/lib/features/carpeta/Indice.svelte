@@ -24,17 +24,21 @@ MAIN OPERATION: Emparejar lados por índice; tabla plana que Paged.js fragmenta 
 			}))
 		])
 	);
-	const right: RowRight[] = $derived([
-		...[...nums.figuras.entries()].map(([fid, fn]) => ({
+	const right: RowRight[] = $derived(
+		[...nums.figuras.entries()].map(([fid, fn]) => ({
 			id: fid,
 			text: `Figura ${fn} — ${captionOf(fid)}`
-		})),
-		...[...nums.tablas.entries()].map(([tid, tn]) => ({
+		}))
+	);
+	const rowCount: number = $derived(Math.max(left.length, right.length));
+	// Las tablas van en un segundo bloque de dos paneles: la lista queda corta y balanceada.
+	const tablas: { id: string; text: string }[] = $derived(
+		[...nums.tablas.entries()].map(([tid, tn]) => ({
 			id: tid,
 			text: `Tabla ${tn} — ${captionOf(tid)}`
 		}))
-	]);
-	const rowCount: number = $derived(Math.max(left.length, right.length));
+	);
+	const mitad: number = $derived(Math.ceil(tablas.length / 2));
 	// Propósito: navegación con numeración automática; falla si faltan ids.
 </script>
 
@@ -44,14 +48,14 @@ MAIN OPERATION: Emparejar lados por índice; tabla plana que Paged.js fragmenta 
 		<thead>
 			<tr>
 				<th colspan="3" scope="colgroup">Capítulos</th>
-				<th colspan="3" scope="colgroup">Figuras y tablas</th>
+				<th colspan="3" scope="colgroup">Figuras</th>
 			</tr>
 			<tr>
 				<th scope="col">#</th>
 				<th scope="col">Capítulo</th>
 				<th scope="col">Pág.</th>
 				<th scope="col">#</th>
-				<th scope="col">Pieza</th>
+				<th scope="col">Figura</th>
 				<th scope="col">Pág.</th>
 			</tr>
 		</thead>
@@ -61,7 +65,7 @@ MAIN OPERATION: Emparejar lados por índice; tabla plana que Paged.js fragmenta 
 				{@const b = right[i]}
 				<tr>
 					{#if a}
-						<td class="doc-indice-num">{a.text.split(' ')[0]}</td>
+						<td class="doc-indice-num" class:sub={a.sub}>{a.text.split(' ')[0]}</td>
 						<td class:sub={a.sub}
 							><a href="#{a.id}"
 								><span>{a.text.slice(a.text.indexOf(' ') + 1)}</span
@@ -88,4 +92,31 @@ MAIN OPERATION: Emparejar lados por índice; tabla plana que Paged.js fragmenta 
 			{/each}
 		</tbody>
 	</table>
+	<table class="doc-indice-tabla doc-indice-tablas">
+		<thead>
+			<tr>
+				<th colspan="6" scope="colgroup">Tablas</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each Array(mitad) as _, i (i)}
+				{@const a = tablas[i]}
+				{@const b = tablas[i + mitad]}
+				<tr>
+					{#each [a, b] as t, k (k)}
+						{#if t}
+							<td class="doc-indice-num">{t.text.split(' ')[0]} {t.text.split(' ')[1]}</td>
+							<td
+								><a href="#{t.id}"><span>{t.text.slice(t.text.indexOf('—') + 2)}</span></a></td
+							>
+							<td class="doc-indice-pag"><span class="doc-pag-num"></span></td>
+						{:else}
+							<td></td><td></td><td></td>
+						{/if}
+					{/each}
+				</tr>
+			{/each}
+		</tbody>
+	</table>
 </nav>
+

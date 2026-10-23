@@ -23,7 +23,7 @@ export const SECCION_RESUMEN: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Se implementó una API REST con sesión en cookie HttpOnly única (tabla única de tokens, sin token en el cuerpo ni endpoint de refresco), un canal WebSocket de eventos y un cliente web como SPA estática, sobre un modelo de datos de 40 tablas con borrado lógico y rotación de sesiones con detección de robo. El feed se ordena por fecha, de lo más nuevo a lo más viejo, sin ranking de recomendación.'
+				'Se implementó una API REST con sesión en cookie HttpOnly única (tabla única de tokens, sin token en el cuerpo ni endpoint de refresco), un canal WebSocket de eventos y un cliente web como SPA estática, sobre un modelo de datos de 36 tablas con borrado lógico y rotación de sesiones con detección de robo. El feed se ordena por fecha, de lo más nuevo a lo más viejo, sin ranking de recomendación. La interfaz usa la identidad visual «Índigo», con tema oscuro por defecto, descrita en la subsección 4.11.'
 		},
 		{
 			tipo: 'tabla',
@@ -65,3 +65,4 @@ export const SECCION_RESUMEN: Seccion = {
 		}
 	]
 };
+

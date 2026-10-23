@@ -205,6 +205,19 @@ export const SECCION_PLAN: Seccion = {
 			title: 'Gantt, etapas y entregables',
 			bloques: [
 				{
+					tipo: 'parrafo',
+					texto:
+						'La {{figura:fig-gantt-hu}} distribuye las doce historias de usuario en los sprints en que se cerraron. Cada barra cubre la semana del sprint, no una duración individual medida en horas; así se conserva la trazabilidad con el registro de commits sin atribuir una duración que git no prueba.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-gantt-hu',
+					svg: 'gantt',
+					orientation: 'landscape',
+					leyenda: 'Gantt apaisado de las doce historias de usuario por sprint (S1: fundación; S2–S4: cierre de HU).',
+					fuente: 'Elaboración propia (fuente: git log y backlog del capítulo 8).'
+				},
+				{
 					tipo: 'tabla',
 					id: 'etapas-cronograma',
 					cabeza: ['Etapa', 'Inicio', 'Fin', 'Días'],

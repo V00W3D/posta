@@ -110,7 +110,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'en-uso',
 		icono: svg(siPostgresql),
 		url: 'https://www.postgresql.org/docs/',
-		rol: 'Base de datos relacional: 40 tablas; la única función SQL es texto_posta (full-text en español).',
+		rol: 'Base de datos relacional: 36 tablas; la única función SQL es texto_posta (full-text en español).',
 		justificacion:
 			'Integridad referencial y CHECKs como red de seguridad; tipos (UUID, JSONB) que el dominio necesita.'
 	},
@@ -179,8 +179,36 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'en-uso',
 		icono: svg(siTailwindcss),
 		url: 'https://tailwindcss.com',
-		rol: 'Estilos por utilidades + design system con tokens del tema claro único.',
-		justificacion: 'Los tokens viven en @theme en una sola hoja de estilo, sin variantes por tema.'
+		rol: 'Estilos por utilidades + design system con tokens de color, tipografía, radios y sombras (temas oscuro, claro y automático).',
+		justificacion: 'Los tokens viven en @theme y en bloques por tema (oscuro, claro y automático) de una sola hoja de estilo.'
+	},
+	{
+		id: 'fraunces',
+		nombre: 'Fraunces',
+		version: 'autoalojada (WOFF2)',
+		autor: 'Undercase Type',
+		licencia: 'OFL-1.1',
+		reference:
+			'Undercase Type. (2026). Fraunces [Fuente tipográfica, SIL OFL 1.1]. https://github.com/undercasetype/Fraunces. (Consulta: [COMPLETAR: fecha de consulta]).',
+		estado: 'en-uso',
+		icono: texto('Aa'),
+		url: 'https://github.com/undercasetype/Fraunces',
+		rol: 'Tipografía serif de los titulares de la aplicación y de esta carpeta.',
+		justificacion: 'Aporta carácter editorial y formalidad; se sirve desde static/fonts sin pedidos a terceros.'
+	},
+	{
+		id: 'figtree',
+		nombre: 'Figtree',
+		version: 'autoalojada (WOFF2)',
+		autor: 'Erik D. Kennedy',
+		licencia: 'OFL-1.1',
+		reference:
+			'Kennedy, E. D. (2026). Figtree [Fuente tipográfica, SIL OFL 1.1]. https://github.com/erikdkennedy/figtree. (Consulta: [COMPLETAR: fecha de consulta]).',
+		estado: 'en-uso',
+		icono: texto('Aa'),
+		url: 'https://github.com/erikdkennedy/figtree',
+		rol: 'Tipografía de la interfaz y del texto corrido.',
+		justificacion: 'Sans geométrica legible a tamaños pequeños, con cifras tabulares para tablas y métricas.'
 	},
 	{
 		id: 'git',
@@ -413,3 +441,4 @@ export const TECNOLOGIAS_EN_USO = TECNOLOGIAS.filter((t) => t.estado === 'en-uso
 
 /** Solo las previstas (trabajo futuro). */
 export const TECNOLOGIAS_PREVISTAS = TECNOLOGIAS.filter((t) => t.estado === 'prevista');
+

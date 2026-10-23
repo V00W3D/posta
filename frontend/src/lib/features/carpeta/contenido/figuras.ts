@@ -25,6 +25,7 @@ import flowModerate from '$lib/assets/carpeta/diagramas/flow-moderar.svg?raw';
 import seqMessages from '$lib/assets/carpeta/diagramas/seq-mensajes.svg?raw';
 import seqModeration from '$lib/assets/carpeta/diagramas/seq-moderacion.svg?raw';
 import derSocial from '$lib/assets/carpeta/diagramas/der-social.svg?raw';
+import gantt from '$lib/assets/carpeta/diagramas/gantt.svg?raw';
 
 /** Símbolo exportado `FIGURAS`. */
 export const FIGURAS: Record<string, string> = {
@@ -50,6 +51,7 @@ export const FIGURAS: Record<string, string> = {
 	seqMessages,
 	seqModeration,
 	'der-social': derSocial,
+	gantt,
 };
 
 /**
