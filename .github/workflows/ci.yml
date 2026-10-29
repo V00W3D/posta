@@ -43,15 +43,20 @@ jobs:
       - name: grep-chequeos (límites y consultas fuera de su fuente)
         run: sh backend/scripts/ci-greps.sh
       - name: estilo funcional (RC-01/RC-02/RC-03)
-        run: bun scripts/check-style.ts
+        run: bun scripts/check.ts estilo
       - name: idioma del código (RC-04)
-        run: bun scripts/check-language.ts
+        run: bun scripts/check.ts lenguaje
       - name: paleta y tokens (DIS-01)
-        run: bun scripts/check-design.ts
+        run: bun scripts/check.ts diseno
       - name: tipografía (DIS-02)
-        run: bun scripts/check-typography.ts
+        run: bun scripts/check.ts tipografia
       - name: medidas y escala (DIS-03)
-        run: bun scripts/check-layout.ts
+        run: bun scripts/check.ts layout
+      - name: contratos y cliente generados
+        run: |
+          bun scripts/gen.ts contracts --check
+          bun scripts/gen.ts client --check
+          bun scripts/gen.ts ejemplos
       - name: duplicación (INFRA-24, jscpd ≤3 %/70 tokens)
         run: bun run quality:duplication
       - name: código sin uso (INFRA-24, knip)
@@ -60,3 +65,5 @@ jobs:
         run: bun run quality:imports
       - name: referencia del código (RC-05)
         run: bun run docs:code
+      - name: pruebas backend
+        run: bun --filter 'posta-backend' test
