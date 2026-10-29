@@ -60,17 +60,12 @@ export const GLOSARIO: Termino[] = [
 	{
 		termino: 'Intención',
 		definicion:
-			'Caso de uso u operación de la API (p. ej. "publicar posta", "resolver posta"). En el código equivale a un contrato con su handler: una intención = un archivo de contrato.'
+			'Operación que una persona puede hacer en la aplicación (por ejemplo "publicar una posta" o "resolver una posta"). Cada intención se resuelve en un caso de uso.'
 	},
 	{
-		termino: 'Contrato',
+		termino: 'Sesión opaca',
 		definicion:
-			'Declaración de un endpoint: tipos de entrada/salida, método HTTP, ruta y nivel de acceso. El handler implementa el negocio que el contrato declara.'
-	},
-	{
-		termino: 'Sesión opaca (JWT-less)',
-		definicion:
-			'Autenticación por tokens aleatorios cuyo hash se guarda en base de datos (tokens.token_hash, SHA-256 para tokens largos; HMAC-SHA256 para códigos de 6 dígitos), en lugar de tokens auto-contenidos firmados (JWT). Revocar es marcar revoked_at en la fila.'
+			'Forma de mantener la sesión con un identificador aleatorio que el servidor puede revocar en cualquier momento, en lugar de un permiso firmado que no se puede anular.'
 	},
 	{
 		termino: 'Historia de usuario (HU)',
@@ -85,7 +80,7 @@ export const GLOSARIO: Termino[] = [
 	{
 		termino: 'Tarjeta (HD, HU, HU-A)',
 		definicion:
-			'Unidad del tablero Scrum del capítulo 8: HD (tarea técnica por endpoint, 258), HU (una por historia, suma las horas y puntos de sus HD) y HU-A (flujo del panel admin, sin costo propio).'
+			'Unidad del tablero Scrum del capítulo 8: HU (una por historia, suma las horas y puntos de sus HD), HD (unidad de trabajo que hace visible una función del sistema) y HU-A (flujo del panel de administración, sin costo propio).'
 	},
 	{
 		termino: 'Scrum adaptado',

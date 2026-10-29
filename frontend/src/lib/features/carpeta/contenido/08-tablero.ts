@@ -3,7 +3,7 @@
 // registro real). TJ-16 (defensa oral) sigue en curso.
 
 import type { GrupoRegistro, Seccion, Tarjeta } from './tipos';
-import { HD_ROWS, HU_ROWS, HUA_ROWS } from './tablero-cards';
+import { HU_ROWS, HUA_ROWS } from './tablero-cards';
 import { CU_ROWS } from './casos-uso';
 
 // Propósito: los CU de una historia (regla 1 HU = 1 tarjeta = N CU).
@@ -39,25 +39,6 @@ const hdLine = (row: string[]): string => {
 	return `${row[0]} · ${name} · ${row[3]} · ${row[5]} h · ${row[6]} pts`;
 };
 
-// Propósito: agrupa las 258 HD por historia con sus totales al pie del grupo.
-/** Símbolo exportado `hdGroups`. */
-const hdGroups = (): GrupoRegistro[] => {
-	const names = new Map(HU_ROWS.map((r) => [r[0], r[1]]));
-	const byHU = new Map<string, string[][]>();
-	for (const row of HD_ROWS) {
-		const rows = byHU.get(row[2]) ?? [];
-		rows.push(row);
-		byHU.set(row[2], rows);
-	}
-	return [...byHU.entries()].map(([hu, rows]) => {
-		const puntos = rows.reduce((n, r) => n + Number(r[6]), 0);
-		const horas = rows.reduce((n, r) => n + Number(r[5]), 0);
-		return {
-			titulo: `${hu} · ${names.get(hu) ?? 'Transversal'} · ${rows.length} tarjetas · ${horas.toFixed(2)} h · ${puntos} pts`,
-			lineas: rows.map(hdLine)
-		};
-	});
-};
 
 /** Símbolo exportado `SECCION_TABLERO`. */
 export const SECCION_TABLERO: Seccion = {
@@ -89,7 +70,7 @@ export const SECCION_TABLERO: Seccion = {
 				rows: [
 					['HU', 'una por historia de usuario: la tarjeta lista sus N casos de uso y suma las horas y puntos de sus HD'],
 					['HU-A', 'flujo del panel admin con su CU, sin costo propio porque cuelga de HU-11'],
-					['HD', 'trabajo verificable, generada del registro real con bun scripts/carpeta.ts tablero; cada endpoint da dos HD, HDB (backend) y HDF (grupo de componentes del frontend que lo consume)']
+					['HD', 'unidad de trabajo verificable, derivada de cada función visible del sistema: una para el servicio y una para la pantalla que la usa']
 				]
 			},
 			{
@@ -140,7 +121,7 @@ export const SECCION_TABLERO: Seccion = {
 								{ id: 'TJ-11', titulo: 'Ajustes, cuenta y exportación de datos', historia: 'HU-12', prioridad: 'Media', linea: '5 puntos de póker', estado: 'Terminado' },
 								{ id: 'TJ-12', titulo: 'Administración, moderación y auditoría', historia: 'HU-10, HU-11', prioridad: 'Alta', linea: '8 puntos de póker', estado: 'Terminado' },
 								{ id: 'TJ-13', titulo: 'Carpeta web y PDF', historia: 'Transversal', prioridad: 'Media', linea: '5 puntos de póker', estado: 'Terminado' },
-								{ id: 'TJ-14', titulo: 'Tests, calidad y correcciones', historia: 'Transversal', prioridad: 'Alta', linea: '5 puntos de póker', estado: 'Terminado' },
+								{ id: 'TJ-14', titulo: 'Calidad y correcciones', historia: 'Transversal', prioridad: 'Alta', linea: '5 puntos de póker', estado: 'Terminado' },
 								{ id: 'TJ-15', titulo: 'Despliegue, seed y documentación', historia: 'Transversal', prioridad: 'Media', linea: '3 puntos de póker', estado: 'Terminado' }
 							]
 						},
@@ -185,7 +166,7 @@ export const SECCION_TABLERO: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Una tarjeta por cada flujo del panel /admin, con su caso de uso. Todas cuelgan de HU-11 y reutilizan sus endpoints, así que no llevan horas ni puntos propios: el costo ya está contado en HU-11 y en sus HD.'
+						'Una tarjeta por cada flujo del panel /admin, con su caso de uso. Todas cuelgan de HU-11 y reutilizan el trabajo de su historia, así que no llevan horas ni puntos propios: el costo ya está contado en HU-11 y en sus HD.'
 				},
 				{
 					tipo: 'tarjetas',
@@ -197,24 +178,6 @@ export const SECCION_TABLERO: Seccion = {
 							tarjetas: HUA_ROWS.map((r) => toCard(r, `${r[4]} · costo en HU-11`, cusOfHua(r[0])))
 						}
 					]
-				}
-			]
-		},
-		{
-			id: 'tarjetas-hd',
-			numero: '8.5',
-			title: 'Tarjetas HD: un endpoint por tarjeta',
-			bloques: [
-				{
-					tipo: 'parrafo',
-					texto:
-						'258 tarjetas HD (129 HDB de backend + 129 HDF de frontend, una pareja por cada entrada del cliente generado en src/lib/core/rutas.ts), verificadas contra el Anexo B. Cada tarjeta lleva el sprint donde se cerró su HU (S1 fundación 16–22/09, S2 23–29/09, S3 30/09–06/10, S4 07–13/10; reconstruido de git log). Puntos: 430 en total; tarifa 0.2209 h por punto; total exacto 95.0 h (ver fórmula en 8.1). Todas terminadas.'
-				},
-				{
-					tipo: 'registro',
-					id: 'tablero-hd',
-					leyenda: 'Registro HD: 258 tarjetas agrupadas por historia, todas terminadas, 95.0 h en total.',
-					grupos: hdGroups()
 				}
 			]
 		}

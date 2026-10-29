@@ -36,9 +36,9 @@ MAIN OPERATION: Marcas arriba, título al centro óptico y ficha de datos abajo;
 		</svg>
 	</div>
 	<div class="doc-portada-bloque">
-		<p class="doc-portada-tipo">Trabajo Final Integrador</p>
+		<p class="doc-portada-tipo">{portada.tipo}</p>
 		<h1 class="doc-portada-titulo">{portada.proyecto}</h1>
-		<p class="doc-portada-sub">Red social de código abierto</p>
+		<p class="doc-portada-sub">{portada.subtitulo}</p>
 	</div>
 	<dl class="doc-portada-datos">
 		<div><dt>Autor</dt><dd>{portada.autor}</dd></div>

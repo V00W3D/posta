@@ -16,7 +16,9 @@
 		"carpeta:verificar": "bun scripts/carpeta.ts verificar",
 		"carpeta:mmd": "bun scripts/carpeta.ts mmd",
 		"carpeta:svg": "bun scripts/carpeta.ts svg",
-		"carpeta:api": "PG_USER=x PG_DB=x bun scripts/carpeta.ts anexo-api"
+		"carpeta:api": "PG_USER=x PG_DB=x bun scripts/carpeta.ts anexo-api",
+		"carpeta:manual": "bun scripts/carpeta.ts pdf-manual",
+		"carpeta:verificar-manual": "bun scripts/carpeta.ts verificar-manual"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-static": "^3.0.10",

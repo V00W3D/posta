@@ -24,12 +24,6 @@ export const SECCION_INTRODUCCION: Seccion = {
 				'El trabajo se justifica porque el problema es real y porque su resolución ejercita de forma integrada los saberes de la carrera: modelado relacional de un grafo social, diseño de una API con contratos, autenticación y seguridad de sesiones, tiempo real, privacidad, moderación y un cliente web. Además obliga a tomar decisiones de producto verificables: feed cronológico sin ranking de recomendación, adhesiones con verbos propios de cada canal en lugar de una reacción genérica y audiencia declarada de forma explícita en cada publicación.'
 		},
 		{
-			tipo: 'figura',
-			id: 'fig-panorama',
-			svg: 'contexto',
-			leyenda: 'Panorama del sistema: quiénes participan y qué contiene Posta.'
-		},
-		{
 			tipo: 'subtitulo',
 			texto: 'Objetivo general'
 		},
@@ -63,33 +57,19 @@ export const SECCION_INTRODUCCION: Seccion = {
 				['OE-07',
 				'Entregar un cliente web como SPA estática preparada para empaquetado (previsto, sin código de empaquetado en el repo), con estados de carga, error y vacío.'],
 				['OE-08',
-				'Sostener verificación automatizada (tests, tipos y lint) en verde sobre cada cambio.'],
-				['OE-09',
 				'Dotar a la aplicación de una identidad visual coherente: sistema de diseño con tokens, paleta índigo con pasteles, tema oscuro por defecto y contraste AA verificado (subsección 4.11).'],
 			]
 		},
 		{
 			tipo: 'parrafo',
 			texto:
-				'Dos decisiones distinguen a Posta de una red social genérica y por eso se ilustran aquí: los cuatro canales con verbos de adhesión propios en lugar de una reacción única (OE-02 y OE-04), y el catálogo real de reacciones de emoji que usa el selector de la aplicación (OE-04).'
+				'Dos decisiones distinguen a Posta de una red social genérica: los cuatro canales con verbos de adhesión propios en lugar de una reacción única (OE-02 y OE-04), y el catálogo acotado de reacciones que usa el selector de la aplicación (OE-04).'
 		},
 		{
 			tipo: 'parrafo',
 			texto:
 				'Los ocho objetivos son SMART (Gestión, U2): específicos (nombran la función exacta), medibles (cada uno remite a su verificación en la sección 9), alcanzables (un autor con stack abierto), relevantes (responden al problema) y temporales (sprints S1–S4 con defensa el 23/11).'
 		},
-		{
-			tipo: 'figura',
-			id: 'fig-canales',
-			svg: 'canales',
-			leyenda: 'Los cuatro canales y sus verbos de adhesión: sin reacción genérica.'
-		},
-		{
-			tipo: 'figura',
-			id: 'fig-reacciones',
-			svg: 'reacciones',
-			leyenda: 'Muestra de 48 reacciones del catálogo real (1659 emojis, grupos 0 a 9 de emojibase-data).'
-		}
 	]
 };
 

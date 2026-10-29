@@ -82,7 +82,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'en-uso',
 		icono: svg(siDrizzle),
 		url: 'https://orm.drizzle.team',
-		rol: 'Acceso a PostgreSQL con esquema tipado en backend/src/schema.ts.',
+		rol: 'Acceso a la base de datos con un modelo de datos definido y consistente.',
 		justificacion:
 			'El esquema es código TypeScript versionado junto a la API; las consultas quedan tipadas sin esconder el SQL.'
 	},
@@ -98,7 +98,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		url: 'https://valibot.dev',
 		rol: 'Validación de entradas en el backend (vía @hono/valibot-validator).',
 		justificacion:
-			'Esquemas pequeños y componibles por endpoint; lo inválido se rechaza antes de llegar a la lógica.'
+			'Reglas de validación pequeñas y reutilizables: lo inválido se rechaza antes de llegar a la lógica.'
 	},
 	{
 		id: 'postgresql',
@@ -110,7 +110,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'en-uso',
 		icono: svg(siPostgresql),
 		url: 'https://www.postgresql.org/docs/',
-		rol: 'Base de datos relacional: 36 tablas; la única función SQL es texto_posta (full-text en español).',
+		rol: 'Base de datos relacional: 36 tablas y búsqueda en español con insensibilidad a tildes.',
 		justificacion:
 			'Integridad referencial y CHECKs como red de seguridad; tipos (UUID, JSONB) que el dominio necesita.'
 	},
@@ -233,7 +233,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'en-uso',
 		icono: svg(siBun),
 		url: 'https://bun.sh',
-		rol: 'Runtime del backend y gestor de paquetes del monorepo (dev, test, build).',
+		rol: 'Entorno de ejecución del servicio y de las herramientas del proyecto.',
 		justificacion:
 			'Un único runtime ejecuta la API, los tests y las herramientas del frontend; instalación y arranque más rápidos que Node para este flujo.'
 	},
@@ -260,7 +260,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'en-uso',
 		icono: svg(siJson),
 		url: 'https://www.json.org',
-		rol: 'Formato de intercambio entre API y web; columnas JSONB en PostgreSQL (atributos, tarjetas).',
+		rol: 'Formato de intercambio de datos entre el servicio y la interfaz.',
 		justificacion:
 			'Todo borde habla JSON: respuestas, validación Valibot y exportación de datos; JSONB evita tablas satélite para datos semi-estructurados.'
 	},
@@ -274,7 +274,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'en-uso',
 		icono: texto('pg'),
 		url: 'https://github.com/porsager/postgres',
-		rol: 'Driver PostgreSQL del backend: una conexión por consulta vía orm().',
+		rol: 'Conexión del servicio con la base de datos.',
 		justificacion:
 			'Sin pool externo: el driver liviano alcanza para el volumen de la app y Drizzle lo usa como transporte.'
 	},
@@ -330,7 +330,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'en-uso',
 		icono: svg(siDrizzle),
 		url: 'https://orm.drizzle.team/kit-docs/overview',
-		rol: 'Genera las migraciones SQL versionadas en backend/drizzle/.',
+		rol: 'Evolución ordenada del modelo de datos a lo largo del proyecto.',
 		justificacion:
 			'El esquema TypeScript es la fuente; el SQL de migración se genera y se revisa como código.'
 	},
@@ -435,10 +435,3 @@ export const TECNOLOGIAS: Tecnologia[] = [
 			'Frente a Electron: binario liviano con backend nativo; el frontend ya compila como SPA estática lista para empaquetar.'
 	}
 ];
-
-/** Solo las en uso (tablas y franja de portada). */
-export const TECNOLOGIAS_EN_USO = TECNOLOGIAS.filter((t) => t.estado === 'en-uso');
-
-/** Solo las previstas (trabajo futuro). */
-export const TECNOLOGIAS_PREVISTAS = TECNOLOGIAS.filter((t) => t.estado === 'prevista');
-

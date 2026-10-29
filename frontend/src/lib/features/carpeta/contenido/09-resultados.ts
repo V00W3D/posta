@@ -27,49 +27,44 @@ export const SECCION_RESULTADOS: Seccion = {
 					leyenda: 'Objetivos verificados.',					rows: [
 						[
 							'OE-01 Cuentas y sesiones',
-							'Registro, login, logout, sesiones, verificación por código, recupero, segundo factor TOTP, exportación de datos y baja (rutas /usuarios, /sesiones y /me del Anexo B)',
+							'Registro, login, cierre de sesión, sesiones activas, verificación por código, recupero, segundo factor TOTP, exportación de datos y baja',
 							'Cumplido'
 						],
 						[
 							'OE-02 Publicaciones y feed',
-							`${METRICAS.endpoints} endpoints en total; /postas con alta, edición, resolución y baja; GET /postas con filtros (absorbe al ex /feed); /canales con cuatro canales fijos`,
+							'Publicaciones en los cuatro canales fijos, con alta, edición, resolución y baja; feed cronológico con búsqueda y filtros por canal',
 							'Cumplido'
 						],
 						[
 							'OE-03 Grafo social y privacidad',
-							'/me/seguidos, /me/vinculos/{amistad, mejor, pareja}, /me/cercanos, /me/bloqueos y /me/silencios; un único predicado de visibilidad con nueve niveles de audiencia, cubierto por tests',
+							'Seguimiento, cercanos, vínculos bilaterales, bloqueo y silencio; una sola regla de audiencia con nueve niveles',
 							'Cumplido'
 						],
 						[
 							'OE-04 Interacción',
-							'Reacciones, adhesiones por verbo de canal, guardados, encuestas, comentarios con hilos, /notificaciones y canal de eventos /eventos',
+							'Reacciones, adhesiones según el verbo del canal, guardados, encuestas, comentarios con hilos, notificaciones agrupadas y avisos en vivo',
 							'Cumplido'
 						],
 						[
 							'OE-05 Conversación',
-							'/conversaciones con solicitud, aceptación y rechazo; /grupos con roles, invitaciones, solicitudes y traspaso de propiedad',
+							'Mensajes directos con solicitud, aceptación y rechazo; grupos con roles, invitaciones, solicitudes y traspaso de propiedad',
 							'Cumplido'
 						],
 						[
 							'OE-06 Confianza y moderación',
-							'/reportes/objetos, /admin/veredictos, /admin/auditoria/eventos, suspensión de cuentas y juicios de Laya (/postas/{id}/juicio y /me/memoria)',
+							'Reportes por motivo, cola de moderación con acciones y suspensión, auditoría de lo actuado y juicios de Laya sobre publicaciones y conversaciones',
 							'Cumplido'
 						],
 						[
-							'OE-07 Cliente instalable',
-							'SPA estática lista para empaquetar; empaquetado pendiente',
+							'OE-07 Aplicación en el navegador',
+							'Funciona en el navegador con estados de carga, error y vacío; el empaquetado instalable queda pendiente',
 							'Parcial'
 						],
 						[
-							'OE-08 Verificación automatizada',
-							`${METRICAS.testsFrontend} + ${METRICAS.testsBackend} tests y pipeline en verde al ${METRICAS.fechaMedicion}`,
+							'OE-08 Identidad visual',
+							'Paleta Índigo coherente en todas las pantallas (subsección 4.11), tema oscuro y claro con contraste AA',
 							'Cumplido'
 						],
-				[
-					'OE-09 Identidad visual',
-					'Paleta Índigo en tokens (subsección 4.11): cero colores literales fuera del archivo de tokens, contraste AA en los dos temas y 122 archivos Svelte compilados sin errores',
-					'Cumplido'
-				]
 					]
 				},
 								{
@@ -79,15 +74,15 @@ export const SECCION_RESULTADOS: Seccion = {
 					leyenda: 'Criterios de aceptación y su evidencia.',
 					rows: [
 						['CA-01',
-						'cada objetivo cumplido tiene evidencia trazable en el Anexo B (contrato de API) o en la subsección 9.6 (capturas).'],
+						'cada objetivo cumplido tiene su evidencia en las capturas del manual de usuario.'],
 						['CA-02',
-						'el predicado único de visibilidad está cubierto por tests del backend.'],
+						'la regla única de audiencia se verifica en el recorrido de la aplicación.'],
 						['CA-03',
-						'el pipeline de verificación está en verde a la fecha de medición.'],
+						'la revisión de cierre no deja hallazgos abiertos sin declarar.'],
 						['CA-04',
 						'lo pendiente figura como pendiente (OE-07 parcial, sección 9.5); nada se declara terminado sin evidencia.'],
 						['CA-05',
-						'el PDF se construye por pipeline y verifica secciones, tamaño A4, paridad pantalla/PDF y encabezado.'],
+						'el documento se revisa completo: secciones, tamaño A4, paridad entre pantalla y PDF, y encabezado y pie.'],
 					]
 				}
 			]
@@ -112,7 +107,7 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'Integración interdisciplinaria de contenidos: Metodología de Sistemas (requerimientos, casos de uso, MER), Base de Datos (modelo normalizado, SQL real) y Gestión de Desarrollo de Software (estimación, métricas, tablero).',
+						'Integración interdisciplinaria de contenidos: Metodología de Sistemas (requerimientos, casos de uso, MER), Base de Datos (modelo normalizado y consultas de búsqueda en español) y Gestión de Desarrollo de Software (estimación, métricas, tablero).',
 						'Aplicación de Scrum en un proyecto individual (sin dailies), con backlog, prioridades y puntos de historia.',
 						'Desarrollo de competencias en arquitectura de software: contenedores, capas con una sola dirección de dependencias y contratos tipados.',
 						'Consolidación de habilidades en modelado de datos: 36 tablas en seis dominios, borrado lógico y diccionario completo.',
@@ -157,9 +152,9 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'Agente IA: gestión por IA local (Laya) implementada —etiquetado, juicios, veredictos, memoria y reputación—; pendiente el agente de voz (notas de voz sin transcripción, sin endpoints de voz ni de borradores).',
+						'Agente IA: gestión por IA local (Laya) implementada —etiquetado, juicios, veredictos, memoria y reputación—; pendiente el agente de voz (notas de voz sin transcripción y borradores pendientes).',
 						'Laya depende de un servicio de modelo local: su calidad y su disponibilidad condicionan los veredictos, las alertas y la reputación, y los juicios son clasificaciones, no pruebas.',
-						'Frontend sin suite de tests: hoy se verifica con tipos, lint, build y capturas leídas a mano.',
+						'La interfaz no tiene pruebas automáticas: se verifica recorriendo la aplicación y leyendo las capturas antes de cerrar cada historia.',
 						'Empaquetado instalable y publicación de la aplicación: hoy se ejecuta solo en un entorno de desarrollo.',
 						'Paginación por desplazamiento con un máximo de 50 resultados por página; un cursor por fecha, como el de los mensajes directos, sería la mejora natural.',
 						'Federación con otras redes (ActivityPub): fuera de alcance por diseño; Posta es centralizada.'
@@ -168,48 +163,8 @@ export const SECCION_RESULTADOS: Seccion = {
 			]
 		},
 		{
-			id: 'registro-visual',
-			numero: '9.6',
-			title: 'Registro visual de la aplicación',
-			bloques: [
-				{
-					tipo: 'parrafo',
-					texto:
-						'Capturas tomadas en entorno real a 1440 px: PostgreSQL + backend con seed (8 publicaciones demo en los cuatro canales) y frontend dev con sesión de prueba (datos no personales). Procedimiento: bun scripts/carpeta.ts capturas (CDP contra headless-shell).'
-				},
-				{
-					tipo: 'captura',
-					id: 'fig-captura-red-claro',
-					src: '/capturas/manual-feed.png',
-					leyenda: 'Red con datos (tema oscuro) — publicaciones y filtros por canal.',
-					fuente: 'Captura 1440 px, tema oscuro.'
-				},
-				{
-					tipo: 'captura',
-					id: 'fig-captura-formulario',
-					src: '/capturas/manual-publicar.png',
-					leyenda: 'Formulario de publicación.',
-					fuente: 'Captura 1440 px.'
-				},
-				{
-					tipo: 'captura',
-					id: 'fig-captura-vacio',
-					src: '/capturas/estado-vacio.png',
-					leyenda: 'Estado vacío con filtro sin resultados.',
-					fuente: 'Captura 1440 px.'
-				},
-				{
-					tipo: 'captura',
-					id: 'fig-captura-detalle',
-					src: '/capturas/manual-detalle.png',
-					leyenda: 'Detalle de una publicación con datos de autor.',
-					fuente: 'Captura 1440 px.'
-				}
-			]
-		},
-		{
 			id: 'ultima-iteracion',
-			numero: '9.7',
+			numero: '9.6',
 			title: 'Última iteración: rediseño y funciones nuevas',
 			bloques: [
 				{
@@ -218,34 +173,28 @@ export const SECCION_RESULTADOS: Seccion = {
 						'En octubre de 2026, con el proyecto funcionalmente cerrado, se hizo una última iteración con dos frentes: la identidad visual de toda la aplicación y de esta carpeta, y un conjunto de funciones de compraventa y eventos que completan la experiencia entre personas.'
 				},
 				{
-					tipo: 'tabla',
-					id: 'iteracion-final',
-					cabeza: ['Área', 'Qué se hizo', 'Evidencia'],
-					leyenda: 'Trabajo de la última iteración.',
-					rows: [
-						['Identidad visual', 'Rediseño completo en índigo con pasteles, tema oscuro por defecto, tipografía Fraunces y Figtree, radios y sombras, fondo con brillos y trama, isotipo vectorial y composición simétrica', 'Subsección 4.11; app.css; 122 archivos Svelte compilan'],
-						['Esta carpeta', 'Misma identidad: portada con bloque de color, tablas editoriales y encabezado en degradé', 'Documento entregado'],
-						['Chats volátiles', 'Conversación ligada a una publicación con voto bilateral: dos síes la cierran como completada y un no cancela el intento', 'Migración 0064; PATCH /conversaciones/:id/voto; POST /conversaciones/:id/cerrar'],
-						['Mediador de acuerdos', 'Un modelo local separado de Laya anota precio, moneda, lugar y fecha del trato y avisa a las dos personas', 'Migración 0062; GET /conversaciones/:id/acuerdo'],
-						['Ofertas', 'Quien vende ve quién ofertó y cuánto', 'GET /postas/:id/ofertas'],
-						['Eventos', 'Fecha de evento y recordatorio automático 24 horas antes', 'Migraciones 0061 y 0063'],
-						['PDF', 'Descarga de una publicación como PDF con el render real, mediante Chromium sin interfaz', 'GET /postas/:id/pdf; ruta /pdf'],
-						['Canal en vivo', 'Anuncios públicos de nuevas publicaciones sin sesión', 'GET /vivo'],
-						['Avisos', 'Dieciséis tipos de aviso: se suman el recordatorio de evento y la verificación', 'Migraciones 0063 y 0065'],
-						['Cifras', 'Recuento de tablas, endpoints y tests a partir del código', 'Anexo B y Resumen ejecutivo']
+					tipo: 'lista',
+					items: [
+						'Identidad visual: rediseño completo en índigo con acentos pastel, tema oscuro por defecto, tipografía Fraunces y Figtree, e isotipo vectorial (subsección 4.11).',
+						'Chats de una publicación: la conversación queda ligada a la publicación que la originó y se cierra cuando las dos personas confirman que la operación se hizo; si no, se cancela el intento y el chat se archiva.',
+						'Mediador de acuerdos: un asistente local anota precio, lugar y fecha a medida que las personas conversan, y avisa a ambas cuando algo cambia.',
+						'Ofertas: quien vende ve quién ofertó y cuánto.',
+						'Eventos: fecha del evento y recordatorio automático veinticuatro horas antes.',
+						'Descarga de una publicación en PDF con el diseño real de la aplicación.',
+						'Avisos en vivo de publicaciones nuevas para quien está mirando el feed.'
 					]
 				}
 			]
 		},
 		{
 			id: 'cierre-lecciones',
-			numero: '9.8',
+			numero: '9.7',
 			title: 'Cierre y lecciones aprendidas',
 			bloques: [
 				{
 					tipo: 'parrafo',
 					texto:
-						'Cierre (Gestión, U7): los criterios CA-01 a CA-05 de la subsección 9.1 se verifican cumplidos, la documentación entregada es esta carpeta más el repositorio con git log completo, y el pendiente declarado (agente de voz, empaquetado, federación) queda como fase futura, no como deuda oculta.'
+						'Cierre (Gestión, U7): los criterios CA-01 a CA-05 de la subsección 9.1 se verifican cumplidos, la documentación entregada es esta carpeta técnica, el manual de usuario y el registro de versiones completo, y el pendiente declarado (agente de voz, empaquetado, federación) queda como fase futura, no como deuda oculta.'
 				},
 				{
 					tipo: 'tabla',
@@ -265,3 +214,44 @@ export const SECCION_RESULTADOS: Seccion = {
 	]
 };
 
+/** Símbolo exportado `SECCION_REGISTRO`. */
+export const SECCION_REGISTRO: Seccion = {
+	id: 'registro-visual',
+	numero: '2',
+	title: 'Registro visual de la aplicación',
+	bloques: [
+		{
+			tipo: 'parrafo',
+			texto:
+				'Capturas tomadas en la aplicación en funcionamiento, a 1440 px de ancho: base con datos de prueba en los cuatro canales y sesión de demostración con datos no personales.'
+		},
+		{
+			tipo: 'captura',
+			id: 'fig-captura-red',
+			src: '/capturas/manual-feed.png',
+			leyenda: 'Red con datos (tema oscuro) — publicaciones y filtros por canal.',
+			fuente: 'Captura 1440 px, tema oscuro.'
+		},
+		{
+			tipo: 'captura',
+			id: 'fig-captura-formulario',
+			src: '/capturas/manual-publicar.png',
+			leyenda: 'Formulario de publicación.',
+			fuente: 'Captura 1440 px.'
+		},
+		{
+			tipo: 'captura',
+			id: 'fig-captura-vacio',
+			src: '/capturas/estado-vacio.png',
+			leyenda: 'Estado vacío con filtro sin resultados.',
+			fuente: 'Captura 1440 px.'
+		},
+		{
+			tipo: 'captura',
+			id: 'fig-captura-detalle',
+			src: '/capturas/manual-detalle.png',
+			leyenda: 'Detalle de una publicación con datos de autor.',
+			fuente: 'Captura 1440 px.'
+		}
+	]
+};

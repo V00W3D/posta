@@ -31,7 +31,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Cronograma reconstruido con git log (27 días con actividad entre el 16/09 y el 13/10/2026). Las horas por etapa son estimación definitiva del autor: días con actividad × ~3.5 h de foco medio, total 95 h reloj, en línea con las 95 h exigidas.'
+						'Cronograma reconstruido del registro de trabajo (27 días con actividad entre el 16/09 y el 13/10/2026). Las horas por etapa son estimación definitiva del autor: días con actividad × ~3.5 h de foco medio, total 95 h reloj, en línea con las 95 h exigidas.'
 				},
 				{
 					tipo: 'tabla',
@@ -48,7 +48,7 @@ export const SECCION_PLAN: Seccion = {
 						[
 							'2. API backend',
 							'17–18/09/2026',
-							'Auth + endpoints + verificación + envelopes',
+							'Cuentas, acceso y verificación',
 							'30*'
 						],
 						[
@@ -60,7 +60,7 @@ export const SECCION_PLAN: Seccion = {
 						[
 							'4. Calidad y auditoría',
 							'18–19/09/2026',
-							'Tests, tipos, lint, revisiones registradas como auditorías',
+							'Revisión, corrección y cierre de cada historia',
 							'12*'
 						],
 						[
@@ -122,7 +122,7 @@ export const SECCION_PLAN: Seccion = {
 						['Ajustes, cuenta y exportación de datos', '5'],
 						['Administración, moderación y auditoría', '8'],
 						['Carpeta web y PDF', '5'],
-						['Tests, calidad y correcciones', '5'],
+						['Calidad y correcciones', '5'],
 						['Despliegue, seed y documentación', '3'],
 						['Total', `${ESTIMACION.puntosHistoria}`]
 					]
@@ -207,14 +207,14 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'La {{figura:fig-gantt-hu}} distribuye las doce historias de usuario en los sprints en que se cerraron. Cada barra cubre la semana del sprint, no una duración individual medida en horas; así se conserva la trazabilidad con el registro de commits sin atribuir una duración que git no prueba.'
+						'La {{figura:fig-gantt-hu}} distribuye las doce historias de usuario en los sprints en que se cerraron. Cada barra cubre la semana del sprint, no una duración individual medida en horas; así se conserva la trazabilidad con el registro de versiones sin atribuir una duración que ese registro no prueba.'
 				},
 				{
 					tipo: 'figura',
 					id: 'fig-gantt-hu',
 					svg: 'gantt',
 					leyenda: 'Gantt de las doce historias de usuario por sprint (S1: fundación; S2–S4: cierre de HU).',
-					fuente: 'Elaboración propia (fuente: git log y backlog del capítulo 8).'
+					fuente: 'Elaboración propia (registro de trabajo y backlog del capítulo 8).'
 				},
 				{
 					tipo: 'tabla',
@@ -227,19 +227,19 @@ export const SECCION_PLAN: Seccion = {
 						['Calidad y auditoría', '18/09/2026', '19/09/2026', '2'],
 						['Carpeta y defensa', '19/09/2026', '13/10/2026', '25']
 					],
-					leyenda: 'Etapas del cronograma con fechas de actividad en git.',
-					fuente: 'Elaboración propia (fuente: git log).'
+					leyenda: 'Etapas del cronograma con su fecha de inicio y de cierre.',
+					fuente: 'Elaboración propia.'
 				},
 				{
 					tipo: 'tabla',
 					id: 'sprints',
-					cabeza: ['Sprint', 'Fechas', 'HU cerradas', 'Foco y evidencia en git'],
-					leyenda: 'Sprints semanales reconstruidos de git log (commits por semana y área).',
+					cabeza: ['Sprint', 'Fechas', 'HU cerradas', 'Foco del sprint'],
+					leyenda: 'Sprints semanales y foco de cada uno.',
 					rows: [
-						['S1', '16–22/09/2026', '— (fundación)', 'Esqueleto, base de datos, CI: 39 commits backend, 17 frontend'],
-						['S2', '23–29/09/2026', 'HU-02, HU-03, HU-04, HU-05, HU-07', 'Feed y publicación: 279 commits frontend, 165 backend'],
-						['S3', '30/09–06/10/2026', 'HU-01, HU-06, HU-08, HU-09, HU-12', 'Cuenta y social: pico AUTH (65 commits), grupos, mensajes, admin'],
-						['S4', '07–13/10/2026', 'HU-10, HU-11', 'Moderación, rework canónico a 129 rutas y carpeta: 53 commits carpeta']
+						['S1', '16–22/09/2026', '— (fundación)', 'Fundación: modelo de datos, cuentas y estructura del servicio y de la interfaz'],
+						['S2', '23–29/09/2026', 'HU-02, HU-03, HU-04, HU-05, HU-07', 'Feed y publicación: creador de documentos, canales y audiencia'],
+						['S3', '30/09–06/10/2026', 'HU-01, HU-06, HU-08, HU-09, HU-12', 'Cuenta y vida social: acceso, grupos, mensajes y panel de administración'],
+						['S4', '07–13/10/2026', 'HU-10, HU-11', 'Moderación, cierre de la identidad visual y carpeta']
 					]
 				},
 								{
@@ -274,7 +274,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Registro de requisitos y seguimiento: el archivo tasks.md en la raíz del repositorio es el registro vivo de requisitos (historias, decisiones de diseño, criterios de aceptación) y de horas estimadas por tarea (épicas FUND, AUTH, PERF, MAPA y DOC); este cronograma resume sus fechas de actividad en git.'
+						'Registro de requisitos y seguimiento: el tablero del capítulo 8 es el registro vivo de requisitos (historias, decisiones de diseño, criterios de aceptación) y de horas estimadas por tarea; este cronograma resume sus fechas de actividad.'
 				}
 			]
 		}

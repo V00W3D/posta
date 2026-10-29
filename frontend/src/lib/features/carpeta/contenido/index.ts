@@ -15,6 +15,7 @@ import { SECCION_PLAN } from './07-plan';
 import { SECCION_TABLERO } from './08-tablero';
 import { SECCION_RESULTADOS } from './09-resultados';
 import { SECCION_MANUAL } from './10-manual';
+import { SECCION_REGISTRO } from './09-resultados';
 import { SECCION_ANEXOS } from './11-anexos';
 
 /** Símbolo exportado `SECCIONES`. */
@@ -28,6 +29,11 @@ export const SECCIONES: Seccion[] = [
 	SECCION_PLAN,
 	SECCION_TABLERO,
 	SECCION_RESULTADOS,
-	SECCION_MANUAL,
 	SECCION_ANEXOS
+];
+
+/** Secciones del manual de usuario (documento separado de la carpeta técnica). */
+export const MANUAL_SECCIONES: Seccion[] = [
+	{ ...SECCION_MANUAL, numero: '1', title: 'Cómo usar Posta' },
+	{ ...SECCION_REGISTRO, numero: '2' }
 ];

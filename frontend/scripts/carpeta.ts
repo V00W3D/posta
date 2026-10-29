@@ -61,8 +61,10 @@ const conPagina = async (
 
 const PORT_PDF = 1427;
 const BASE_PDF = `http://localhost:${PORT_PDF}/carpeta/fuente`;
+const BASE_PDF_MANUAL = `http://localhost:${PORT_PDF}/carpeta/manual`;
 const DIR_PDF = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_PDF = join(DIR_PDF, '..', 'privado', 'carpeta-tfi-posta.pdf');
+const OUT_PDF_MANUAL = join(DIR_PDF, '..', 'privado', 'manual-usuario-posta.pdf');
 
 const esperarPdf = async (url: string, ms: number): Promise<void> => {
 	const t0 = Date.now();
@@ -78,7 +80,9 @@ const esperarPdf = async (url: string, ms: number): Promise<void> => {
 	throw new Error(`Servidor no levantó en ${ms}ms: ${url}`);
 };
 
-const cmdPdf = async (): Promise<void> => {
+const cmdPdf = async (manual = false): Promise<void> => {
+	const base = manual ? BASE_PDF_MANUAL : BASE_PDF;
+	const out = manual ? OUT_PDF_MANUAL : OUT_PDF;
 	console.log('[carpeta:pdf] build...');
 	const build = Bun.spawn(['bun', 'run', 'build'], { cwd: DIR_PDF, stdout: 'inherit', stderr: 'inherit' });
 	await build.exited;
@@ -90,9 +94,9 @@ const cmdPdf = async (): Promise<void> => {
 			cwd: DIR_PDF,
 			stdio: ['ignore', 'pipe', 'pipe']
 		});
-		await esperarPdf(BASE_PDF, 20000);
+		await esperarPdf(base, 20000);
 		await conPagina(9345, async ({ send, expr }) => {
-			await send('Page.navigate', { url: BASE_PDF });
+			await send('Page.navigate', { url: base });
 			for (let i = 0; i < 15; i++) {
 				await Bun.sleep(2000);
 				if ((await expr(`document.body.dataset.carpetaLista === 'true'`)) === true) break;
@@ -104,10 +108,10 @@ const cmdPdf = async (): Promise<void> => {
 				preferCSSPageSize: true,
 				printBackground: true
 			});
-			mkdirSync(dirname(OUT_PDF), { recursive: true });
-			await Bun.write(OUT_PDF, Buffer.from(pdf.data, 'base64'));
-			const bytes = (await Bun.file(OUT_PDF).arrayBuffer()).byteLength;
-			console.log(`[carpeta:pdf] listo: ${OUT_PDF} (${(bytes / 1024).toFixed(1)} KB)`);
+			mkdirSync(dirname(out), { recursive: true });
+			await Bun.write(out, Buffer.from(pdf.data, 'base64'));
+			const bytes = (await Bun.file(out).arrayBuffer()).byteLength;
+			console.log(`[carpeta:pdf] listo: ${out} (${(bytes / 1024).toFixed(1)} KB)`);
 		});
 	} finally {
 		if (preview) {
@@ -199,7 +203,8 @@ const cmdSvg = async (): Promise<void> => {
 // ── verificar (antes verificar-carpeta.ts) ──
 
 const PORT_VER = 1428;
-const BASE_VER = `http://localhost:${PORT_VER}/carpeta/fuente`;
+const BASE_VER_TEC = `http://localhost:${PORT_VER}/carpeta/fuente`;
+const BASE_VER_MAN = `http://localhost:${PORT_VER}/carpeta/manual`;
 const DIR_VER = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_VER = '/tmp/carpeta-verificar.pdf';
 
@@ -223,7 +228,13 @@ const esperarVer = async (url: string, ms: number): Promise<void> => {
 	throw new Error(`Servidor no levantó en ${ms}ms`);
 };
 
-const cmdVer = async (): Promise<void> => {
+const cmdVer = async (manual = false): Promise<void> => {
+	const baseVer = manual ? BASE_VER_MAN : BASE_VER_TEC;
+	const pieEsperado = manual ? 'Posta — Manual de usuario' : 'Posta — Manual técnico';
+	const seccionesEsperadas = manual
+		? ['Cómo usar Posta', 'Registro visual de la aplicación']
+		: ['Resumen Ejecutivo', 'Introducción', 'Estado del Arte', 'Descripción del Proyecto', 'Metodología', 'Recursos Necesarios', 'Plan de Trabajo', 'Backlog y seguimiento', 'Resultados', 'Anexos'];
+	const canarios = manual ? ['Feed con pestañas por canal'] : ['Carpeta y defensa'];
 	const fallos: string[] = [];
 	const ok: string[] = [];
 	console.log('[verificar] build...');
@@ -234,9 +245,9 @@ const cmdVer = async (): Promise<void> => {
 	let hojasPantalla = 0;
 	try {
 		preview = spawn('bunx', ['vite', 'preview', '--port', String(PORT_VER), '--strictPort'], { cwd: DIR_VER, stdio: ['ignore', 'pipe', 'pipe'] });
-		await esperarVer(BASE_VER, 20000);
+		await esperarVer(baseVer, 20000);
 		await conPagina(9346, async ({ send, expr }) => {
-			await send('Page.navigate', { url: BASE_VER });
+			await send('Page.navigate', { url: baseVer });
 			let lista = false;
 			for (let i = 0; i < 15; i++) {
 				await Bun.sleep(2000);
@@ -277,23 +288,24 @@ const cmdVer = async (): Promise<void> => {
 			const words = ptxt.trim().split(/\s+/).filter(Boolean).length;
 			if (words < 12) fallos.push(`página ${i} casi vacía (${words} palabras)`);
 		}
-		const secciones = ['Resumen Ejecutivo', 'Introducción', 'Estado del Arte', 'Descripción del Proyecto', 'Metodología', 'Recursos Necesarios', 'Plan de Trabajo', 'Backlog y seguimiento', 'Resultados', 'Manual de usuario', 'Anexos'];
-		for (const t of secciones) if (!txt.includes(t)) fallos.push(`título no encontrado "${t}"`);
+		for (const t of seccionesEsperadas) if (!txt.includes(t)) fallos.push(`título no encontrado "${t}"`);
 		if (!fallos.some((f) => f.includes('título'))) ok.push('todas las secciones presentes');
 		let headerFails = 0;
 		for (let i = 2; i <= pages; i++) {
 			const { stdout: ptxt } = await shVer('pdftotext', ['-f', String(i), '-l', String(i), OUT_VER, '-']);
-			if (!ptxt.includes('Posta — Trabajo Final Integrador')) headerFails++;
+			if (!ptxt.includes(pieEsperado)) headerFails++;
 			if (!/Página \d+ de \d+/.test(ptxt)) headerFails++;
 		}
 		if (headerFails > 0) fallos.push(`encabezado/pie faltante en ${headerFails} páginas`);
 		else ok.push('encabezado/pie presente (salvo portada)');
-		for (const clave of ['PERT', 'Planning póker', 'Puntos de función', 'Análoga', 'Backlog y seguimiento', 'Marco teórico']) {
-			if (!txt.includes(clave)) fallos.push(`contenido nuevo ausente "${clave}"`);
+		if (!manual) {
+			for (const clave of ['PERT', 'Planning póker', 'Puntos de función', 'Análoga', 'Backlog y seguimiento', 'Marco teórico']) {
+				if (!txt.includes(clave)) fallos.push(`contenido nuevo ausente "${clave}"`);
+			}
+			if (!fallos.some((f) => f.includes('contenido nuevo'))) ok.push('contenido nuevo presente (PERT/póker/PF/análoga/tablero/marco)');
 		}
-		if (!fallos.some((f) => f.includes('contenido nuevo'))) ok.push('contenido nuevo presente (PERT/póker/PF/análoga/tablero/marco)');
 		// Canario anti-filas-perdidas: la última fila de cada tabla corta debe estar en el texto.
-		for (const canario of ['Tests de backend']) {
+		for (const canario of canarios) {
 			if (!txt.includes(canario)) fallos.push(`fila de tabla ausente "${canario}" (Paged.js la perdió al cortar)`);
 		}
 		if (!fallos.some((f) => f.includes('fila de tabla'))) ok.push('filas de tablas cortas presentes');
@@ -979,8 +991,10 @@ const cmdAuditar = async (): Promise<void> => {
 
 /** Subcomandos disponibles. */
 const CMDS: Record<string, () => Promise<void>> = {
-	pdf: cmdPdf,
-	verificar: cmdVer,
+	pdf: () => cmdPdf(false),
+	'pdf-manual': () => cmdPdf(true),
+	verificar: () => cmdVer(false),
+	'verificar-manual': () => cmdVer(true),
 	mmd: cmdMmd,
 	svg: cmdSvg,
 	auditar: cmdAuditar,

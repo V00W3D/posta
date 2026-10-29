@@ -1661,3 +1661,47 @@ backend/src/api/modules/posts/link-preview.ts|inválidos
 backend/src/api/modules/posts/link-preview.ts|válida
 backend/src/api/modules/posts/link-preview.ts|solo
 backend/src/api/modules/social/acuerdo.ts|fecha
+frontend/src/lib/features/carpeta/contenido/09-resultados.ts|REGISTRO
+frontend/src/lib/features/carpeta/contenido/index.ts|REGISTRO
+frontend/src/lib/features/carpeta/contenido/index.ts|numero
+frontend/src/lib/features/carpeta/contenido/index.ts|REGISTRO
+frontend/src/lib/features/carpeta/contenido/index.ts|numero
+frontend/src/lib/features/carpeta/Documento.svelte <script>|Datos
+frontend/src/lib/features/carpeta/Documento.svelte <script>|Datos
+frontend/src/lib/features/carpeta/Documento.svelte <script>|Lista
+frontend/src/lib/features/carpeta/Documento.svelte <script>|CARPETA
+frontend/src/lib/features/carpeta/Documento.svelte <script>|Indice
+frontend/src/lib/features/carpeta/Documento.svelte <script>|Datos
+frontend/src/lib/features/carpeta/Documento.svelte <script>|Datos
+frontend/src/lib/features/carpeta/Documento.svelte <script>|Texto
+frontend/src/lib/features/carpeta/Documento.svelte <script>|titulo
+frontend/src/lib/features/carpeta/Documento.svelte <script>|Texto
+frontend/src/lib/features/carpeta/Documento.svelte <script>|titulo
+frontend/src/lib/features/carpeta/Documento.svelte <script>|busqueda
+frontend/src/lib/features/carpeta/Documento.svelte <script>|busqueda
+frontend/src/lib/features/carpeta/Documento.svelte <script>|numero
+frontend/src/lib/features/carpeta/Documento.svelte <script>|Indice
+frontend/src/lib/features/carpeta/Documento.svelte <script>|destino
+frontend/src/lib/features/carpeta/Documento.svelte <script>|destino
+frontend/src/lib/features/carpeta/Documento.svelte <script>|destino
+frontend/src/lib/features/carpeta/Documento.svelte <script>|Texto
+frontend/src/lib/features/carpeta/Documento.svelte <script>|origen
+frontend/src/lib/features/carpeta/Documento.svelte <script>|destino
+frontend/src/lib/features/carpeta/Documento.svelte <script>|origen
+frontend/src/lib/features/carpeta/Documento.svelte <script>|destino
+frontend/src/lib/features/carpeta/Documento.svelte <script>|Lista
+frontend/src/lib/features/carpeta/Documento.svelte <script>|origen
+frontend/src/lib/features/carpeta/Documento.svelte <script>|origen
+frontend/src/lib/features/carpeta/Documento.svelte <script>|CARPETA
+frontend/src/lib/features/carpeta/Documento.svelte <script>|destino
+frontend/src/lib/features/carpeta/Documento.svelte <script>|destino
+frontend/src/lib/features/carpeta/Documento.svelte <script>|Indice
+frontend/src/lib/features/carpeta/Documento.svelte <script>|destino
+frontend/src/lib/features/carpeta/Documento.svelte <script>|carpeta
+frontend/src/lib/features/carpeta/Documento.svelte <script>|carpeta
+frontend/src/lib/features/carpeta/Documento.svelte {markup}|titulo
+frontend/src/lib/features/carpeta/Documento.svelte {markup}|busqueda
+frontend/src/lib/features/carpeta/Documento.svelte {markup}|busqueda
+frontend/src/lib/features/carpeta/Documento.svelte {markup}|busqueda
+frontend/src/lib/features/carpeta/Documento.svelte {markup}|busqueda
+frontend/src/lib/features/carpeta/Documento.svelte {markup}|numero

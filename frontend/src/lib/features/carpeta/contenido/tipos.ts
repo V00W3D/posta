@@ -92,6 +92,10 @@ export type Seccion = {
 
 /** Símbolo exportado `Portada`. */
 export type Portada = {
+	/** Rótulo de la portada: Manual técnico o Manual de usuario. */
+	tipo: string;
+	/** Bajada del título. */
+	subtitulo: string;
 	proyecto: string;
 	autor: string;
 	legajo: string;

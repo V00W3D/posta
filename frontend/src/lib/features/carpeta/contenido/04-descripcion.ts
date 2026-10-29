@@ -72,16 +72,16 @@ export const SECCION_DESCRIPCION: Seccion = {
 					rows: [
 						['RNF-01', 'Mutaciones solo con sesión válida', 'Cumple'],
 						['RNF-02', 'Validación en cliente y servidor', 'Cumple'],
-						['RNF-03', 'Passwords con Argon2id, nunca en claro', 'Cumple'],
-						['RNF-04', 'Tokens opacos con hash SHA-256 en base', 'Cumple'],
-						['RNF-05', 'Errores con sobre {error:{code,message}}', 'Cumple'],
+						['RNF-03', 'Las contraseñas nunca se guardan en claro', 'Cumple'],
+						['RNF-04', 'La sesión es un identificador opaco y revocable', 'Cumple'],
+						['RNF-05', 'Los errores se informan con un mensaje claro y un código estable', 'Cumple'],
 						['RNF-06', 'Interfaz en español, temas claro y oscuro, responsive', 'Cumple'],
 						['RNF-07', 'Trazabilidad de desarrollo en Git', 'Cumple'],
-						['RNF-08', 'Un único predicado de visibilidad; lo oculto responde 404 como lo inexistente', 'Cumple'],
-						['RNF-09', 'Límites de uso e idempotencia compartidos entre instancias vía base de datos', 'Cumple'],
+						['RNF-08', 'Una sola regla de visibilidad: lo que no se puede ver se comporta como inexistente', 'Cumple'],
+						['RNF-09', 'Límites de uso y protección contra envíos duplicados', 'Cumple'],
 						['RNF-10', 'Imágenes reencodadas a WebP sin metadatos EXIF y deduplicadas por hash', 'Cumple'],
-						['RNF-11', 'Observabilidad: salud, disponibilidad, métricas y contrato OpenAPI', 'Cumple'],
-						['RNF-12', 'Identidad visual con tokens: sin colores literales en componentes y contraste AA en los temas oscuro y claro', 'Cumple']
+						['RNF-11', 'Monitoreo de salud, disponibilidad y métricas de uso', 'Cumple'],
+						['RNF-12', 'Identidad visual coherente y contraste AA en los temas oscuro y claro', 'Cumple']
 					]
 				}
 			]
@@ -163,32 +163,6 @@ export const SECCION_DESCRIPCION: Seccion = {
 					leyenda: 'Casos de uso de feed, vínculos, mensajes, grupos, reportes y moderación.',
 					fuente: 'Elaboración propia.'
 				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'Cada tarjeta HU ejecuta sus N casos de uso en un flujo. Los tres críticos —cuenta, publicación y moderación— se modelan como diagramas de flujo.'
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-flow-auth',
-					svg: 'flowAuth',
-					leyenda: 'Flujo de cuenta (HU-01): registro, verificación, login, 2FA y sesiones.',
-					fuente: 'Elaboración propia.'
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-flow-publicar',
-					svg: 'flowPublicar',
-					leyenda: 'Flujo de publicación (HU-02): canal, audiencia, excepto y cola de etiquetado.',
-					fuente: 'Elaboración propia.'
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-flow-moderar',
-					svg: 'flowModerar',
-					leyenda: 'Flujo de moderación (HU-10 y HU-11): reporte, cola, veredicto, sanción y auditoría.',
-					fuente: 'Elaboración propia.'
-				}
 			]
 		},
 		{
@@ -282,7 +256,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Alcance: API REST completa para el ciclo de vida de la posta (alta, detalle, edición, resolución y baja), la red social (seguimiento, cercanos, vínculos, bloqueo y silencio), la conversación (comentarios, mensajes directos con audio, y grupos), las notificaciones con canal de eventos en tiempo real, la moderación y la administración; cliente web como SPA estática con panel admin en /admin; verificación de email y teléfono con código, recupero de clave, segundo factor TOTP, exportación de datos y baja con restauración. El feed se ordena por fecha de creación y no usa ranking de recomendación. Laya depende de un servicio de modelo local configurable. Limitaciones explícitas: sin agente de voz, sin borradores con endpoint, sin federación con otras redes, sin empaquetado instalable y listados paginados con un máximo de 50 resultados por página.'
+						'Alcance: API REST completa para el ciclo de vida de la posta (alta, detalle, edición, resolución y baja), la red social (seguimiento, cercanos, vínculos, bloqueo y silencio), la conversación (comentarios, mensajes directos con audio, y grupos), las notificaciones con canal de eventos en tiempo real, la moderación y la administración; cliente web como SPA estática con panel admin en /admin; verificación de email y teléfono con código, recupero de clave, segundo factor TOTP, exportación de datos y baja con restauración. El feed se ordena por fecha de creación y no usa ranking de recomendación. Laya depende de un servicio de modelo local configurable. Limitaciones explícitas: sin agente de voz, sin borradores guardados, sin federación con otras redes, sin empaquetado instalable y listados paginados con un máximo de 50 resultados por página.'
 				},
 								{
 					tipo: 'tabla',
@@ -353,7 +327,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 						['Persistencia real', 'Base de datos con 36 tablas', 'Cumple'],
 						[
 							'Red social con interacción entre usuarios',
-							'Seguimiento, vínculos, comentarios, mensajes directos, grupos y notificaciones (Anexo B)',
+							'Seguimiento, vínculos, comentarios, mensajes directos, grupos y notificaciones',
 							'Cumple'
 						],
 						[
@@ -370,114 +344,22 @@ export const SECCION_DESCRIPCION: Seccion = {
 		{
 			id: 'diseno',
 			numero: '4.9',
-			title: 'Diseño y arquitectura',
+			title: 'Diseño del sistema',
 			bloques: [
 				{
 					tipo: 'parrafo',
 					texto:
-						'El sistema se compone de tres contenedores reales —cliente web, API y base de datos— y un previsto —empaquetado instalable— punteado en la figura. Cada contenedor responde la pregunta de dónde se ejecuta cada responsabilidad.'
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-contexto',
-					svg: 'contexto',
-					leyenda: 'Contexto: actores y sistemas externos.',
-					fuente: 'Elaboración propia (C4 nivel 1).'
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-contenedores',
-					svg: 'contenedores',
-					leyenda: 'Contenedores: SPA, API y base (reales); empaquetado (previsto).',
-					fuente: 'Elaboración propia (C4 nivel 2).'
+						'Posta se organiza en tres piezas: el cliente web que usa la persona, el servicio que atiende los pedidos y la base de datos que guarda el contenido. El cliente no conoce la base: todo pasa por el servicio, que decide qué se puede ver y qué no según la audiencia declarada en cada publicación.'
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'El backend se organiza por módulos con una sola dirección de dependencias. La validación es común y los endpoints no contienen ceremonia.'
+						'La seguridad se apoya en una sesión opaca guardada en el navegador: el servidor solo conserva un identificador y puede cerrar sesiones a distancia. Las contraseñas nunca se guardan en claro. El acceso administrativo está separado del acceso común: una cuenta común no puede moderar ni ver la auditoría.'
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'El trabajo async vive en el mismo proceso: un planificador corre tareas de limpieza con lock de aviso (una sola instancia ejecuta) y una cola durable en la tabla jobs atiende el etiquetado automático con reintento y backoff (al quinto fallo el trabajo queda muerto). Agentes externos usan la misma API pública mediante el CLI de primera parte (cli/posta.ts) o el servidor MCP por stdio (cli/mcp.ts): login, ver feed, publicar y responder.'
-				},
-				{
-					tipo: 'tabla',
-					id: 'capas-backend',
-					cabeza: ['Capa', 'Responsabilidad'],
-					leyenda: 'Capas del backend y su responsabilidad.',
-					rows: [
-						['Rutas', 'qué expone cada endpoint: método, ruta y acceso'],
-						['Controladores', 'adaptan el pedido HTTP al servicio'],
-						['Servicios', 'la lógica de cada operación'],
-						['Base de datos', 'persistencia vía esquema tipado']
-					]
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-capas',
-					svg: 'capas',
-					leyenda: 'Capas del backend y dirección de dependencias.',
-					fuente: 'Elaboración propia.'
-				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'La autenticación usa sesión opaca en cookie HttpOnly con tabla única de tokens y rotación con detección de robo que revoca la familia: en base solo viven hashes y revocar es marcar una fila. Las contraseñas usan Argon2id y el panel /admin reserva sus rutas al rol administrador. El flujo se detalla en la secuencia de registro y login.'
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-flujo-auth',
-					svg: 'auth',
-					leyenda: 'Secuencia de login con verificación Argon2id y cookie de sesión.',
-					fuente: 'Elaboración propia.'
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-flujo-rotacion',
-					svg: 'authRotacion',
-					leyenda: 'Rotación de sesión con detección de robo: revoca la familia entera.',
-					fuente: 'Elaboración propia.'
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-publicar',
-					svg: 'publicar',
-					leyenda: 'Secuencia de publicación con verificación de zona.',
-					fuente: 'Elaboración propia.'
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-resolver',
-					svg: 'resolver',
-					leyenda: 'Secuencia de resolución con control de autoría.',
-					fuente: 'Elaboración propia.'
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-seq-mensajes',
-					svg: 'seqMensajes',
-					leyenda: 'Secuencia de mensajes (HU-08): solicitud, aceptación y encuentro.',
-					fuente: 'Elaboración propia.'
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-seq-moderacion',
-						svg: 'seqModeracion',
-					leyenda: 'Secuencia de moderación (HU-10 y HU-11): reporte, cola, veredicto y auditoría.',
-					fuente: 'Elaboración propia.'
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-ciclo',
-					svg: 'ciclo',
-					leyenda: 'Ciclo de vida de una publicación.',
-					fuente: 'Elaboración propia.'
-				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'Los errores salen con un único sobre {error:{code,message}} y la validación ocurre en ambos lados: el cliente anticipa con las mismas reglas y el servidor decide. El frontend usa un design system propio con tokens de color, tipografía (Fraunces para titulares y Figtree para el texto), radios y sombras definidos una sola vez; el detalle está en la subsección 4.11.'
+						'La interfaz sigue un sistema de diseño propio y único: una paleta índigo con acentos pastel, tema oscuro por defecto y claro a elección, tipografía Fraunces para titulares y Figtree para el texto, y un mismo criterio de espaciado y jerarquía en todas las pantallas. El detalle está en la subsección 4.11.'
 				}
 			]
 		},
@@ -489,7 +371,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Las personas publican postas en uno de cuatro canales fijos, con la audiencia que eligen y un ciclo de vida con resolución, y se relacionan mediante vínculos de seguimiento, cercanía y lazos bilaterales. El lugar es un dato declarado del canal mercado (país y provincia, sin GPS ni IP). Treinta y nueve tablas en seis dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (postas, posta_items, mensajes —tabla única por contexto, con audio opcional en directos—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social (vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion), grupos (grupos, grupo_miembros), moderación (colas y auditoría de solo inserción) y sistema (rate_contadores, idem_claves, jobs). Sin tablas de borradores ni endpoints de borradores. Borrado lógico en lugar de físico.'
+						'Las personas publican postas en uno de cuatro canales fijos, con la audiencia que eligen y un ciclo de vida con resolución, y se relacionan mediante vínculos de seguimiento, cercanía y lazos bilaterales. El lugar es un dato declarado del canal mercado (país y provincia, sin GPS ni IP). Treinta y nueve tablas en seis dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (postas, posta_items, mensajes —tabla única por contexto, con audio opcional en directos—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social (vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion), grupos (grupos, grupo_miembros), moderación (colas y auditoría de solo inserción) y sistema (rate_contadores, idem_claves, jobs). Sin borradores guardados. Borrado lógico en lugar de físico.'
 				},
 				{
 					tipo: 'parrafo',
@@ -501,26 +383,26 @@ export const SECCION_DESCRIPCION: Seccion = {
 					id: 'fig-der-identidad',
 					svg: 'der-identidad',
 					leyenda: 'DER — dominio identidad (users, tokens, ajustes).',
-					fuente: 'Elaboración propia desde backend/src/schema/.'
+					fuente: 'Elaboración propia.'
 				},
 				{
 					tipo: 'figura',
 					id: 'fig-der-contenido',
 					svg: 'der-contenido',
 					leyenda: 'DER — dominio contenido (postas, interacciones, reportes, vistas).',
-					fuente: 'Elaboración propia desde backend/src/schema/.'
+					fuente: 'Elaboración propia.'
 				},
 				{
 					tipo: 'figura',
 					id: 'fig-der-social',
 					svg: 'der-social',
 					leyenda: 'DER — dominios social, grupos, moderación y sistema (vínculos, conversaciones, notificaciones, reportes, veredictos, auditoría, jobs).',
-					fuente: 'Elaboración propia desde backend/src/schema/.'
+					fuente: 'Elaboración propia.'
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'Sin vistas ni triggers en el backend actual; la única función SQL es texto_posta (stemming en español para la búsqueda full-text). Normalización: claves primarias UUID, foráneas explícitas, atributos atómicos (1FN), dependencia total de la clave (2FN) y sin dependencias transitivas (3FN); los cuatro canales viven en un contrato versionado.'
+						'Normalización: claves primarias únicas, referencias explícitas entre tablas, atributos atómicos (1FN), dependencia total de la clave (2FN) y sin dependencias transitivas (3FN). Los cuatro canales son un catálogo fijo del sistema.'
 				},
 			{
 				tipo: 'subtitulo',
@@ -552,22 +434,14 @@ export const SECCION_DESCRIPCION: Seccion = {
 				leyenda: 'Calidad de datos en cinco dimensiones (Análisis de Datos, U2).',
 				rows: [
 					['Completitud', 'Campos exigidos por canal (mercado pide precio y foto): sin ellos no se publica.'],
-					['Consistencia', 'Contratos versionados validados en borde; espejos regenerados, nunca editados a mano.'],
-					['Validez', 'Esquemas con formato y rango (teléfono, fechas, montos); lo inválido se rechaza con 400.'],
-					['Unicidad', 'Claves de idempotencia y UUID; sin registros duplicados por reintento.'],
+					['Consistencia', 'Las mismas reglas se aplican al cargar y al mostrar: un dato inválido no entra al sistema.'],
+					['Validez', 'Formatos y rangos definidos (teléfono, fechas, montos): lo inválido se rechaza al publicar.'],
+					['Unicidad', 'Cada publicación y cada mensaje tienen identidad propia: reintentar no duplica.'],
 					['Actualidad', 'Vencimiento y resolución: el dato viejo se marca, no se presenta como vigente.'],
 				]
 			},
-				{
-					tipo: 'figura',
-					id: 'fig-verificacion',
-					svg: 'verificacion',
-					leyenda: 'Zona de mercado: país y provincia declarados, filtro sin acentos. Sin GPS ni IP por diseño.',
-					fuente: 'Elaboración propia.'
-				}
 			]
-		}
-		,
+		},
 		{
 			id: 'sistema-diseno',
 			numero: '4.11',

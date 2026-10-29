@@ -20,7 +20,7 @@ export const SECCION_RECURSOS: Seccion = {
 				['Materiales',
 				'PC de desarrollo con base de datos local.'],
 				['Software',
-				'todo el stack es abierto y sin costo de licencias (ver Anexo C). Costo declarado: cero, porque no se contrató ni licenció nada.'],
+				'todo el stack es abierto y sin costo de licencias (ver subsección 5.3). Costo declarado: cero, porque no se contrató ni licenció nada.'],
 			]
 		},
 		{

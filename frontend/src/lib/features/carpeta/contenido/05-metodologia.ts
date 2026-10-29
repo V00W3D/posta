@@ -77,7 +77,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Herramientas: Obsidian como bitácora metodológica y tablero del proyecto (ver sección 8), Git con historial lineal por funcionalidad, y el pipeline propio de la carpeta (diagramas versionados y PDF verificable). Las tecnologías usadas y previstas, con versión, licencia y rol, se listan únicamente en el Anexo C.'
+						'Herramientas: Obsidian como bitácora metodológica y tablero del proyecto (ver sección 8), un registro de versiones con historial por funcionalidad, y la carpeta verificable que acompaña al proyecto. Las herramientas usadas y previstas, con su licencia y su rol, se detallan en esta misma sección.'
 				}
 			]
 		},
@@ -113,7 +113,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El sistema gestor elegido fue PostgreSQL, por su soporte de tipos (tsvector para búsqueda en español, JSONB para documentos de publicación) y su diccionario en español con insensibilidad a tildes. Se implementaron 36 tablas en seis dominios (identidad, contenido, social, grupos, moderación y sistema), con claves primarias y foráneas y borrado lógico en lugar de físico. La única pieza SQL fuera de tablas es la función texto_posta (stemming en español para la búsqueda full-text): el resto de la lógica vive en servicios tipados. El diccionario completo y el DER están en la subsección 4.10.'
+						'El sistema gestor elegido fue PostgreSQL, por su soporte de tipos (tsvector para búsqueda en español, JSONB para documentos de publicación) y su diccionario en español con insensibilidad a tildes. Se modelaron las tablas en seis dominios (identidad, contenido, social, grupos, moderación y sistema), con claves primarias, referencias entre tablas y baja lógica en lugar de borrado físico. El diccionario completo y el DER están en la subsección 4.10.'
 				}
 			]
 		},
@@ -125,51 +125,19 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Durante todo el desarrollo se empleó Git como control de versiones y fuente de verdad del quién, cuándo y porqué: commits que explican qué y por qué, historial lineal por funcionalidad y revisiones registradas como unidades de trabajo. Esta combinación permitió mantener la trazabilidad de cada cambio y documentar los avances.'
-				}
-			]
-		},
-		{
-			id: 'pruebas',
-			numero: '5.8',
-			title: 'Pruebas e integración',
-			bloques: [
-				{
-					tipo: 'parrafo',
-					texto: `La verificación corre en dos carriles: backend (bun test + tsc --noEmit) y frontend (bun run verify = check de tipos + lint + build). Al ${METRICAS.fechaMedicion}: ${METRICAS.testsBackend} casos en 10 archivos del backend (entorno, clave de grupo, idempotencia, precio, cola, reactores, telemetría, tiempo, tokens y visibilidad) y cero suites en el frontend, donde cada cambio se verifica contra la aplicación real con capturas leídas antes de cerrar.`
-				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'Los datos de la carpeta se verifican por otro camino: la numeración falla si una referencia apunta a una tabla o figura inexistente, y carpeta:verificar construye el PDF y controla secciones, tamaño A4, paridad entre pantalla y PDF, y encabezado y pie.'
-				},
-				{
-					tipo: 'tabla',
-					id: 'alcance-pruebas',
-					cabeza: ['Alcance', 'Detalle'],
-					leyenda: 'Qué cubren las pruebas y qué queda fuera.',					rows: [
-						['Qué se prueba', 'reglas puras del backend, entre ellas el predicado de visibilidad que decide qué ve cada audiencia'],
-						['Qué no', 'flujos con base real (requieren PostgreSQL en marcha) ni capturas automatizadas; las de la subsección 9.6 se toman a mano sobre el entorno real']
-					]
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-pipeline',
-					svg: 'pipeline',
-					leyenda: 'Pipeline de verificación: test, tipos, lint y build.',
-					fuente: 'Elaboración propia.'
+						'Durante todo el desarrollo se llevó un registro de versiones como fuente de verdad del quién, cuándo y por qué: cada cambio quedó identificado, con su motivo, y el historial permitió reconstruir la evolución de cada funcionalidad. Ese registro es la base de la trazabilidad que se presenta en el capítulo 8.'
 				}
 			]
 		},
 		{
 			id: 'implantacion',
-			numero: '5.9',
+			numero: '5.8',
 			title: 'Implantación y capacitación',
 			bloques: [
 				{
 					tipo: 'parrafo',
 					texto:
-						'El cliente web es una SPA estática lista para empaquetar; el empaquetado instalable y la publicación están pendientes. La capacitación se resuelve dentro de la aplicación: ayuda y normas visibles en cada flujo, sin manual externo.'
+						'La aplicación funciona en el navegador y está lista para instalarse como paquete; la publicación pública queda como trabajo futuro. La capacitación se resuelve con el manual de usuario que acompaña a esta carpeta.'
 				}
 			]
 		}

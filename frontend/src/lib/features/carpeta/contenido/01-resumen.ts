@@ -1,8 +1,6 @@
 // Resumen Ejecutivo — problema, solución, alcance, resultado medido.
 
 import type { Seccion } from './tipos';
-import { METRICAS } from './metricas';
-import { TECNOLOGIAS_EN_USO } from './tecnologias';
 
 /** Símbolo exportado `SECCION_RESUMEN`. */
 export const SECCION_RESUMEN: Seccion = {
@@ -23,39 +21,35 @@ export const SECCION_RESUMEN: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Se implementó una API REST con sesión en cookie HttpOnly única (tabla única de tokens, sin token en el cuerpo ni endpoint de refresco), un canal WebSocket de eventos y un cliente web como SPA estática, sobre un modelo de datos de 36 tablas con borrado lógico y rotación de sesiones con detección de robo. El feed se ordena por fecha, de lo más nuevo a lo más viejo, sin ranking de recomendación. La interfaz usa la identidad visual «Índigo», con tema oscuro por defecto, descrita en la subsección 4.11.'
+				'Se construyó y se puso en funcionamiento la aplicación completa: cuentas con verificación y recupero, publicación por bloques en cuatro canales con audiencia declarada, feed cronológico sin ranking, búsqueda y filtros, vínculos entre personas, comentarios, mensajes directos y grupos, notificaciones, moderación con auditoría y un panel de administración. La interfaz usa la identidad visual «Índigo», con tema oscuro por defecto, descrita en la subsección 4.11.'
 		},
 		{
 			tipo: 'tabla',
 			id: 'resumen-ficha',
 			cabeza: ['Aspecto', 'Detalle'],
-			leyenda: 'Ficha del proyecto: alcance, medición, tecnologías y limitaciones.',
+			leyenda: 'Ficha del proyecto: alcance, medición y limitaciones.',
 			rows: [
 				[
 					'Alcance real',
-					`${METRICAS.endpoints} endpoints en cuentas, publicaciones, red social, mensajes, grupos, notificaciones, moderación y administración; cuatro canales fijos; visibilidad por audiencia con un único predicado.`
+					'Cuentas, publicaciones, red social, mensajes, grupos, notificaciones, moderación y administración; cuatro canales fijos; audiencia declarada en cada publicación.'
 				],
-				['Tecnologías en uso', `${TECNOLOGIAS_EN_USO.length} (ver Anexo C).`],
+				['Tecnologías en uso', 'Herramientas abiertas y sin costo de licencia (subsección 5.3).'],
 				[
 					'Limitaciones',
-					'Notas de voz sin transcripción, sin agente de IA, sin empaquetado instalable y sin suite de tests en el frontend.'
+					'Notas de voz sin transcripción, sin agente conversacional y sin paquete instalable: la aplicación se usa desde el navegador.'
 				]
 			]
 		},
 		{
 			tipo: 'tabla',
 			id: 'resumen-medicion',
-			cabeza: [`Medición al ${METRICAS.fechaMedicion}`, 'Valor'],
-			leyenda: 'Medición del sistema a la fecha de cierre.',
+			cabeza: ['Entregable', 'Estado'],
+			leyenda: 'Estado de los entregables a la fecha de cierre.',
 			rows: [
-				['Tests de frontend', String(METRICAS.testsFrontend)],
-				['Tests de backend', String(METRICAS.testsBackend)],
-				['Endpoints', String(METRICAS.endpoints)],
-				['Tablas', String(METRICAS.tablas)],
-				['Vistas', String(METRICAS.vistas)],
-				['Funciones en base', String(METRICAS.funcionesDb)],
-				['Triggers en base', String(METRICAS.triggersDb)],
-				['Pipeline de verificación', 'en verde']
+				['Aplicación en funcionamiento', 'Sí, en uso con datos reales de prueba'],
+				['Historias de usuario cerradas', '12 de 12'],
+				['Carpeta técnica y manual de usuario', 'Sí, en dos documentos separados'],
+				['Paquete instalable', 'Previsto, no incluido']
 			]
 		},
 		{
