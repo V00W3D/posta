@@ -213,8 +213,7 @@ export const SECCION_PLAN: Seccion = {
 					tipo: 'figura',
 					id: 'fig-gantt-hu',
 					svg: 'gantt',
-					orientation: 'landscape',
-					leyenda: 'Gantt apaisado de las doce historias de usuario por sprint (S1: fundación; S2–S4: cierre de HU).',
+					leyenda: 'Gantt de las doce historias de usuario por sprint (S1: fundación; S2–S4: cierre de HU).',
 					fuente: 'Elaboración propia (fuente: git log y backlog del capítulo 8).'
 				},
 				{

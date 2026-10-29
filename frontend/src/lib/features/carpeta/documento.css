@@ -1020,7 +1020,6 @@
 
 /* Tablas apaisadas y en dos columnas. */
 .doc-apaisada {
-	page: apaisada;
 	break-before: page;
 	break-after: page;
 }
