@@ -22,8 +22,9 @@ en `drizzle/` (generado con `drizzle-kit generate`, nunca editado a mano
 salvo tipos). Cuándo correr `bun run db:migrate` (usa `PG_URL` de `.env`):
 
 - **Dev nuevo:** crear DB vacía → `bun run db:migrate` → `bun run dev`.
-- **CI:** paso manual (no hay workflow: se borró `.github/`): levantar
-  Postgres limpia → `bun run db:migrate` → `bun test` con `TEST_PG_DB`.
+- **CI:** `.github/workflows/ci.yml` levanta PostgreSQL y ejecuta migraciones,
+  drift y controles estáticos. Las pruebas de navegador no corren allí: requieren
+  el barrido visual local con servicios y credenciales demo.
 - **Tests con DB (local):** usar `TEST_PG_DB=posta_test` (nunca `posta`:
   los tests crean usuarios `ts_/terr_/adh_/feed_/e2e_` y ensucian la DB
   de desarrollo). `posta_test` se crea con todas las migraciones en orden

@@ -40,7 +40,7 @@ Crear un módulo TypeScript con imports de `node:fs` y `node:path`, y estas func
 
 - [ ] **Step 4: Ejecutar el recolector y validar su contrato**
 
-Run: `bun scripts/baseline.ts | bunx --bun jq -e '.sourceFiles > 0 and .sourceLines > 0 and .migrations > 0'`
+Run: `bun scripts/baseline.ts | jq -e '.sourceFiles > 0 and .sourceLines > 0 and .migrations > 0'`
 
 Expected: exit 0 y JSON con todas las claves definidas.
 
@@ -113,7 +113,7 @@ Ejecutar:
 ```sh
 rg -n 'e2e:smoke|no hay workflow|se borró .github' README.md backend/README.md
 test -f .github/workflows/ci.yml
-test -z "$(node -e \"const p=require('./frontend/package.json'); process.exit(p.scripts['e2e:smoke'] ? 0 : 1)\")"
+node -e "const p=require('./frontend/package.json'); process.exit(p.scripts['e2e:smoke'] ? 0 : 1)"
 ```
 
 Expected: el último comando devuelve 1 porque el script no existe; las apariciones documentales identifican las afirmaciones a corregir.
@@ -164,7 +164,7 @@ Run:
 git diff --check
 rg -n 'TODO|TBD|por definir|se verá' docs/audits/2026-10-19-ola-0-baseline.md
 bun run quality:baseline > /tmp/posta-baseline-final.json
-bunx --bun jq -e 'has("generatedAt") and has("dependencies")' /tmp/posta-baseline-final.json
+jq -e 'has("generatedAt") and has("dependencies")' /tmp/posta-baseline-final.json
 ```
 
 Expected: salida cero; la búsqueda no produce resultados; el JSON contiene las claves requeridas.

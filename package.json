@@ -22,6 +22,7 @@
 		"quality:duplication": "bunx jscpd backend/src frontend/src",
 		"quality:unused": "bunx knip",
 		"quality:imports": "bun scripts/check.ts modularidad",
+		"quality:baseline": "bun scripts/baseline.ts",
 		"ci": "bun install && sh scripts/ci-paralelo.sh"
 	},
 	"devDependencies": {
