@@ -20,7 +20,6 @@ import {
 	siJson,
 	siLucide,
 	siMermaid,
-	siOpenstreetmap,
 	siPostgresql,
 	siPrettier,
 	siSharp,

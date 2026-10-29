@@ -1,8 +1,7 @@
 // Tablero del proyecto (backlog de Scrum) — capítulo 8: método, tarjetas TJ (póker), HU (partes del
-// frontend), HU-A (flujos admin) y HD (un endpoint por tarjeta, generadas del
-// registro real). TJ-16 (defensa oral) sigue en curso.
+// frontend) y HU-A (flujos admin). TJ-16 (defensa oral) sigue en curso.
 
-import type { GrupoRegistro, Seccion, Tarjeta } from './tipos';
+import type { Seccion, Tarjeta } from './tipos';
 import { HU_ROWS, HUA_ROWS } from './tablero-cards';
 import { CU_ROWS } from './casos-uso';
 
@@ -30,14 +29,6 @@ const toCard = (row: string[], linea: string, casos?: string[]): Tarjeta => ({
 	estado: row[7],
 	...(casos ? { casos } : {})
 });
-
-// Propósito: una fila HD como línea de registro de a una por tarjeta.
-// El estado no viaja en la línea: el bloque declara que están terminadas.
-/** Símbolo exportado `hdLine`. */
-const hdLine = (row: string[]): string => {
-	const name = row[1].includes(' (') ? row[1].slice(row[1].indexOf(' (') + 2, -1) : row[1];
-	return `${row[0]} · ${name} · ${row[3]} · ${row[5]} h · ${row[6]} pts`;
-};
 
 
 /** Símbolo exportado `SECCION_TABLERO`. */

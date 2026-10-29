@@ -1,7 +1,6 @@
 // Metodología — espejo de la sección 7 de FLUXX, con el marco GDS como base.
 
 import type { Seccion } from './tipos';
-import { METRICAS } from './metricas';
 
 /** Símbolo exportado `SECCION_METODOLOGIA`. */
 export const SECCION_METODOLOGIA: Seccion = {
