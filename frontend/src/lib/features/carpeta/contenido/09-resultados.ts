@@ -59,11 +59,6 @@ export const SECCION_RESULTADOS: Seccion = {
 							'Funciona en el navegador con estados de carga, error y vacío; el empaquetado instalable queda pendiente',
 							'Parcial'
 						],
-						[
-							'OE-08 Identidad visual',
-							'Paleta Índigo coherente en todas las pantallas (subsección 4.11), tema oscuro y claro con contraste AA',
-							'Cumplido'
-						],
 					]
 				},
 								{
@@ -162,32 +157,8 @@ export const SECCION_RESULTADOS: Seccion = {
 			]
 		},
 		{
-			id: 'ultima-iteracion',
-			numero: '9.6',
-			title: 'Última iteración: rediseño y funciones nuevas',
-			bloques: [
-				{
-					tipo: 'parrafo',
-					texto:
-						'En octubre de 2026, con el proyecto funcionalmente cerrado, se hizo una última iteración con dos frentes: la identidad visual de toda la aplicación y de esta carpeta, y un conjunto de funciones de compraventa y eventos que completan la experiencia entre personas.'
-				},
-				{
-					tipo: 'lista',
-					items: [
-						'Identidad visual: rediseño completo en índigo con acentos pastel, tema oscuro por defecto, tipografía Fraunces y Figtree, e isotipo vectorial (subsección 4.11).',
-						'Chats de una publicación: la conversación queda ligada a la publicación que la originó y se cierra cuando las dos personas confirman que la operación se hizo; si no, se cancela el intento y el chat se archiva.',
-						'Mediador de acuerdos: un asistente local anota precio, lugar y fecha a medida que las personas conversan, y avisa a ambas cuando algo cambia.',
-						'Ofertas: quien vende ve quién ofertó y cuánto.',
-						'Eventos: fecha del evento y recordatorio automático veinticuatro horas antes.',
-						'Descarga de una publicación en PDF con el diseño real de la aplicación.',
-						'Avisos en vivo de publicaciones nuevas para quien está mirando el feed.'
-					]
-				}
-			]
-		},
-		{
 			id: 'cierre-lecciones',
-			numero: '9.7',
+			numero: '9.6',
 			title: 'Cierre y lecciones aprendidas',
 			bloques: [
 				{
@@ -203,7 +174,7 @@ export const SECCION_RESULTADOS: Seccion = {
 					rows: [
 						['Qué funcionó', 'Un solo predicado de visibilidad para todo; contratos versionados con espejos regenerados; no dar nada por terminado sin evidencia leída (captura o log).'],
 						['Qué haría distinto', 'Cerrar el alcance de canales con los tutores antes de estimar: el retiro de ayuda y alertas costó una migración que un alcance firme evitaba.'],
-						['Decisión de diseño', 'Centralizar el color en tokens permitió cambiar de identidad en una sola pasada; conviene fijar la paleta y verificar el contraste antes de maquetar, no después.'],
+						
 						['Riesgo no previsto', 'El límite de intentos de login nunca se reseteaba por claves distintas al contar y al limpiar; se detectó verificando con logins repetidos y se corrigió unificando la clave.'],
 					]
 				},

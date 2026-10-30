@@ -178,8 +178,8 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'en-uso',
 		icono: svg(siTailwindcss),
 		url: 'https://tailwindcss.com',
-		rol: 'Estilos por utilidades + design system con tokens de color, tipografía, radios y sombras (temas oscuro, claro y automático).',
-		justificacion: 'Los tokens viven en @theme y en bloques por tema (oscuro, claro y automático) de una sola hoja de estilo.'
+		rol: 'Definición de los estilos visuales de la interfaz en un solo lugar, con tema oscuro, claro y automático.',
+		justificacion: 'Los valores visuales se definen una sola vez por tema, sin repetirlos en cada pantalla.'
 	},
 	{
 		id: 'fraunces',

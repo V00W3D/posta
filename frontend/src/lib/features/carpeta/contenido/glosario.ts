@@ -134,11 +134,6 @@ export const GLOSARIO: Termino[] = [
 	}
 	,
 	{
-		termino: 'Índigo',
-		definicion:
-			'Nombre de la identidad visual: una sola familia cromática violeta-azulada, con un índigo como acento y pasteles de apoyo (lila, celeste, rosa y durazno), sin grises ni blancos puros.'
-	},
-	{
 		termino: 'Token de diseño',
 		definicion:
 			'Valor con nombre (color, tipografía, radio o sombra) definido una sola vez y usado por todos los componentes; cambiarlo cambia la aplicación completa.'

@@ -56,8 +56,6 @@ export const SECCION_INTRODUCCION: Seccion = {
 				'Brindar confianza y moderación con reportes de motivos cerrados, cola de moderación con acciones y suspensión, auditoría de acciones administrativas y juicios de Laya sobre publicaciones y conversaciones.'],
 				['OE-07',
 				'Entregar un cliente web como SPA estática preparada para empaquetado (previsto, sin código de empaquetado en el repo), con estados de carga, error y vacío.'],
-				['OE-08',
-				'Dotar a la aplicación de una identidad visual coherente: sistema de diseño con tokens, paleta índigo con pasteles, tema oscuro por defecto y contraste AA verificado (subsección 4.11).'],
 			]
 		},
 		{
