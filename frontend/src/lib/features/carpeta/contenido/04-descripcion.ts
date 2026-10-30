@@ -3,13 +3,7 @@
 
 import type { Seccion } from './tipos';
 import { CU_ROWS } from './casos-uso';
-
-// Propósito: rango de CU de una historia para la matriz (CU-01 a CU-06).
-/** Símbolo exportado `rangoCU`. */
-const rangoCU = (hu: string): string => {
-	const ids = CU_ROWS.filter((r) => r[1] === hu).map((r) => r[0]);
-	return ids.length > 1 ? `${ids[0]} a ${ids[ids.length - 1]}` : (ids[0] ?? hu);
-};
+import { BLOQUES_CASOS_USO } from './casos-uso-detalle';
 
 /** Símbolo exportado `SECCION_DESCRIPCION`. */
 export const SECCION_DESCRIPCION: Seccion = {
@@ -85,23 +79,10 @@ export const SECCION_DESCRIPCION: Seccion = {
 					tipo: 'tabla',
 					id: 'casos-uso',
 					cabeza: ['Caso', 'Historia', 'Título'],
-					leyenda: 'Casos de uso del sistema: 46 CU en 12 historias (regla 1 HU = N CU).',
+					leyenda: 'Casos de uso del sistema: 46 CU en 25 historias (regla 1 HU = N CU).',
 					rows: CU_ROWS.map((r) => [r[0], r[1], r[2]]),
 				},
-				{
-					tipo: 'figura',
-					id: 'fig-casos-uso-cuenta',
-					svg: 'usecaseA',
-					leyenda: 'Casos de uso de cuenta, publicación, resolución, privacidad, reacción y comentario por HU. El admin usa la app (HU-01, HU-02) y además modera (HU-11).',
-					fuente: 'Elaboración propia.'
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-casos-uso-busqueda',
-					svg: 'usecaseB',
-					leyenda: 'Casos de uso de feed, vínculos, mensajes, grupos, reportes y moderación.',
-					fuente: 'Elaboración propia.'
-				},
+				...BLOQUES_CASOS_USO()
 			]
 		},
 		{

@@ -6,6 +6,9 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 <script lang="ts">
 	import type { Bloque, Celda, Seccion } from '$lib/features/carpeta/contenido/tipos';
 	import { FIGURAS } from '$lib/features/carpeta/contenido/figuras';
+	import { CASOS_USO, type CuDetalle } from '$lib/features/carpeta/contenido/casos-uso-detalle';
+	import type { Historia } from '$lib/features/carpeta/contenido/historias';
+	import CuDiagrama from '$lib/features/carpeta/CuDiagrama.svelte';
 	import TechIcon from '$lib/features/carpeta/TechIcon.svelte';
 	import { METRICAS_SISTEMA } from '$lib/features/carpeta/contenido/metricas';
 	import {
@@ -23,6 +26,21 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		const out: T[][] = [];
 		for (let i = 0; i < items.length; i += n) out.push(items.slice(i, i + n));
 		return out;
+	};
+	// Agrupa por módulo conservando el orden de aparición.
+	const porModulo = (historias: Historia[]): [string, Historia[]][] => {
+		const mapa = new Map<string, Historia[]>();
+		for (const h of historias) {
+			const lista = mapa.get(h.modulo) ?? [];
+			lista.push(h);
+			mapa.set(h.modulo, lista);
+		}
+		return [...mapa.entries()];
+	};
+	const cuDe = (id: string): CuDetalle => {
+		const cu = CASOS_USO.find((c) => c.id === id);
+		if (!cu) throw new Error(`Caso de uso inexistente: ${id}`);
+		return cu;
 	};
 	const numeros = $derived(mapaNumeracion());
 	const numTabla = (id: string): number => {
@@ -91,13 +109,26 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 				>
 			</table>{/each}
 			</div>
+		{:else if bloque.tipo === 'cu'}
+			<div class="doc-lamina" data-placa={bloque.id}>
+				<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
+					<CuDiagrama cu={cuDe(bloque.cu)} />
+					<figcaption id="cap-{bloque.id}">
+						<span class="doc-rotulo">Figura {numFigura(bloque.id)}.</span> {bloque.leyenda}
+						<span class="doc-fuente">Fuente: {bloque.fuente ?? 'elaboración propia'}</span>
+					</figcaption>
+				</figure>
+			</div>
 		{:else if bloque.tipo === 'figura'}
-			<figure class="doc-figura-ref" id={bloque.id} aria-labelledby="cap-{bloque.id}">
-				<figcaption id="cap-{bloque.id}">
-					<span class="doc-rotulo">Figura {numFigura(bloque.id)}.</span> {bloque.leyenda}
-					<span class="doc-fuente">Ver lámina.</span>
-				</figcaption>
-			</figure>
+			<div class="doc-lamina" data-placa={bloque.id}>
+				<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
+					{@html FIGURAS[bloque.svg] ?? ''}
+					<figcaption id="cap-{bloque.id}">
+						<span class="doc-rotulo">Figura {numFigura(bloque.id)}.</span> {bloque.leyenda}
+						<span class="doc-fuente">Fuente: {bloque.fuente ?? 'elaboración propia'}</span>
+					</figcaption>
+				</figure>
+			</div>
 		{:else if bloque.tipo === 'captura'}<figure class="doc-captura" id={bloque.id} aria-labelledby="cap-{bloque.id}">
 				<img
 					src={bloque.src}
@@ -125,20 +156,30 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		{:else if bloque.tipo === 'hu'}
 			<div class="doc-hus" id={bloque.id}>
 				<p class="doc-hus-leyenda">{bloque.leyenda}</p>
-				{#each groupOf(bloque.historias, 6) as group, gi (gi)}
-					<div class="doc-hus-grupo">
-						{#each group as h (h.id)}
-							<article class="doc-hu" data-prioridad={h.prioridad}>
-								<p class="doc-hu-cabeza">
-									<span class="doc-hu-id">{h.id}</span>
-									<span class="doc-hu-estado" data-estado={h.estado}>{h.estado}</span>
-								</p>
-								<p class="doc-hu-titulo" lang="es">{h.titulo}</p>
-								<p class="doc-hu-meta">{h.modulo} · {h.prioridad} · {h.horas} h</p>
-								<ul class="doc-hu-criterios" lang="es">
-									{#each h.criterios as c, ci (ci)}<li>{c}</li>{/each}
-								</ul>
-							</article>
+				{#each porModulo(bloque.historias) as [modulo, historias] (modulo)}
+					<div class="doc-hus-modulo-bloque">
+						<h4 class="doc-hus-modulo">{modulo}</h4>
+						{#each groupOf(historias, 4) as group, gi (gi)}
+							<div class="doc-hus-grupo">
+								{#each group as h (h.id)}
+									<article class="doc-hu" data-prioridad={h.prioridad}>
+										<p class="doc-hu-cabeza">
+											<span class="doc-hu-id">{h.id}</span>
+											<span class="doc-hu-fichas">
+												<span class="doc-hu-prioridad" data-prioridad={h.prioridad}>{h.prioridad}</span>
+												<span class="doc-hu-horas">{h.horas} h</span>
+											</span>
+										</p>
+										<p class="doc-hu-titulo" lang="es">{h.titulo}</p>
+										<p class="doc-hu-meta">
+											<span class="doc-hu-estado" data-estado={h.estado}>{h.estado}</span>
+										</p>
+										<ul class="doc-hu-criterios" lang="es">
+											{#each h.criterios as c, ci (ci)}<li>{c}</li>{/each}
+										</ul>
+									</article>
+								{/each}
+							</div>
 						{/each}
 					</div>
 				{/each}

@@ -68,7 +68,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Doce historias, cada una con su módulo, su prioridad, su estado, su esfuerzo y sus criterios de aceptación.'
+						'Veinticinco historias agrupadas por módulo, cada una con su prioridad, su estado, su esfuerzo en horas y sus criterios de aceptación. Las horas provienen de partir el total medido de las doce historias originales según sus casos de uso; la suma se conserva en 88,1 h.'
 				},
 				{
 					tipo: 'hu',

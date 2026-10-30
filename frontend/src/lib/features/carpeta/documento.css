@@ -1,3 +1,68 @@
+
+/* ───────────── Páginas (impresión nativa de Chromium) ───────────── */
+@page {
+	size: A4;
+	margin: 24mm 22mm 20mm 22mm;
+	@top-left { content: ''; }
+	@top-right { content: ''; }
+	@bottom-left {
+		content: 'Posta — Manual técnico';
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 7.5pt;
+		color: #6b6480;
+	}
+	@bottom-right {
+		content: 'Página ' counter(page) ' de ' counter(pages);
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 7.5pt;
+		color: #6b6480;
+	}
+}
+@page portada {
+	margin: 0;
+	@bottom-left { content: ''; }
+	@bottom-right { content: ''; }
+}
+@page lamina {
+	size: A4 landscape;
+	margin: 14mm 16mm;
+	@bottom-left {
+		content: 'Posta — Manual técnico';
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 7.5pt;
+		color: #6b6480;
+	}
+	@bottom-right {
+		content: 'Página ' counter(page) ' de ' counter(pages);
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 7.5pt;
+		color: #6b6480;
+	}
+}
+.doc-portada { page: portada; }
+.doc-lamina {
+	page: lamina;
+	break-before: page;
+	break-after: page;
+	height: 178mm;
+	overflow: hidden;
+	text-align: center;
+}
+.doc-lamina figure {
+	margin: 0 auto;
+	max-width: 100%;
+}
+.doc-lamina figure svg {
+	width: 100% !important;
+	height: auto !important;
+	max-height: 148mm;
+}
+.doc-seccion {
+	break-before: page;
+}
+.doc-indice {
+	break-after: page;
+}
 /* TYPE: Declarative/Data
  * ROLE: Estética del documento carpeta TFI — única fuente de verdad A4.
  * RESPONSIBILITY: Paleta --doc-*, tipografía en pt, paginación y componentes doc-*.
@@ -412,6 +477,8 @@
 .doc-carpeta .doc-indice-tabla a {
 	color: var(--doc-tinta);
 	text-decoration: none;
+	overflow-wrap: anywhere;
+	word-break: break-word;
 }
 .doc-carpeta .doc-indice-tabla td.sub {
 	padding-left: 12pt;
@@ -1152,4 +1219,169 @@
 	height: 4.5pt;
 	border: 0.5pt solid var(--doc-acento);
 	border-radius: 1pt;
+}
+
+/* ───────────── Casos de uso individuales (una lámina por CU) ───────────── */
+.doc-carpeta .doc-cu-svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	max-height: 162mm;
+}
+.doc-carpeta .doc-lamina {
+	width: 100%;
+	background: var(--doc-papel);
+}
+.doc-carpeta .doc-lamina figure {
+	width: 100%;
+}
+
+/* ───────────── Historias de usuario por módulo ───────────── */
+.doc-carpeta .doc-hus-modulo-bloque {
+	margin: 0 0 12pt;
+	break-inside: avoid;
+}
+.doc-carpeta .doc-hus-modulo {
+	margin: 10pt 0 5pt;
+	padding-bottom: 2pt;
+	border-bottom: 1pt solid var(--doc-acento);
+	font-family: var(--doc-display);
+	font-size: 12pt;
+	color: var(--doc-tinta);
+	break-after: avoid;
+}
+.doc-carpeta .doc-hu-fichas {
+	display: flex;
+	align-items: center;
+	gap: 4pt;
+}
+.doc-carpeta .doc-hu-prioridad {
+	font-size: 6.8pt;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	padding: 1pt 5pt;
+	border: 0.5pt solid var(--doc-filete);
+	color: var(--doc-tinta-2);
+}
+.doc-carpeta .doc-hu-prioridad[data-prioridad='Alta'] {
+	color: #8a1f2d;
+	border-color: #8a1f2d;
+	background: #fbe6e8;
+}
+.doc-carpeta .doc-hu-prioridad[data-prioridad='Media'] {
+	color: #73551a;
+	border-color: #73551a;
+	background: #fdf3d6;
+}
+.doc-carpeta .doc-hu-horas {
+	font-size: 8pt;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--doc-acento);
+}
+.doc-carpeta .doc-hu-meta {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 6pt;
+}
+
+@media print {
+	html,
+	body {
+		background: #fff !important;
+	}
+	.doc-carpeta {
+		width: 100% !important;
+		max-width: none !important;
+	}
+}
+
+/* ── Pie de página nativo: texto dinámico por hilo (técnico o manual) ── */
+@page {
+	size: A4;
+	margin: 24mm 22mm 20mm 22mm;
+	@bottom-left {
+		content: 'Posta — Manual técnico';
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 7.5pt;
+		color: #6b6480;
+	}
+	@bottom-right {
+		content: 'Página ' counter(page) ' de ' counter(pages);
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 7.5pt;
+		color: #6b6480;
+	}
+}
+@page portada {
+	margin: 0;
+	@bottom-left {
+		content: none;
+	}
+	@bottom-right {
+		content: none;
+	}
+}
+@page lamina {
+	size: A4 landscape;
+	margin: 14mm 16mm;
+	@bottom-left {
+		content: 'Posta — Manual técnico';
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 7.5pt;
+		color: #6b6480;
+	}
+	@bottom-right {
+		content: 'Página ' counter(page) ' de ' counter(pages);
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 7.5pt;
+		color: #6b6480;
+	}
+}
+
+/* Índice a dos páginas: columnas fijas para que el número de página no se corte. */
+.doc-carpeta .doc-indice-tabla {
+	table-layout: fixed;
+}
+.doc-carpeta .doc-indice-tabla .doc-col-num {
+	width: 4%;
+}
+.doc-carpeta .doc-indice-tabla .doc-col-cap {
+	width: 25%;
+}
+.doc-carpeta .doc-indice-tabla .doc-col-fig {
+	width: 50%;
+}
+.doc-carpeta .doc-indice-tabla .doc-col-pag {
+	width: 8%;
+}
+
+/* Índice en dos tablas independientes: capítulos arriba, figuras abajo. */
+.doc-carpeta .doc-indice-capitulos {
+	margin-bottom: 10pt;
+}
+.doc-carpeta .doc-indice-capitulos .doc-col-num,
+.doc-carpeta .doc-indice-figuras .doc-col-num {
+	width: 8%;
+}
+.doc-carpeta .doc-indice-capitulos .doc-col-cap {
+	width: 84%;
+}
+.doc-carpeta .doc-indice-figuras .doc-col-fig {
+	width: 84%;
+}
+.doc-carpeta .doc-indice-capitulos .doc-col-pag,
+.doc-carpeta .doc-indice-figuras .doc-col-pag {
+	width: 8%;
+}
+.doc-carpeta .doc-indice-figuras {
+	break-before: auto;
+}
+
+.doc-carpeta .doc-indice-pag-inline {
+	color: var(--doc-tenue);
+	font-size: 8pt;
+	white-space: nowrap;
 }

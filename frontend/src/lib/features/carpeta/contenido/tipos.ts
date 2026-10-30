@@ -76,6 +76,7 @@ export type Bloque =
 			fuente?: string;
 			orientation?: 'portrait' | 'landscape';
 	  }
+	| { tipo: 'cu'; id: string; cu: string; leyenda: string; fuente?: string }
 	| { tipo: 'ficha-tec'; id: string; leyenda: string; fichas: FichaTec[] }
 	| { tipo: 'hu'; id: string; leyenda: string; historias: Historia[] }
 	| { tipo: 'captura'; id: string; src: string; leyenda: string; fuente?: string }

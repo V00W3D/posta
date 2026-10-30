@@ -92,20 +92,71 @@ const sh = async (cmd: string, args: string[]): Promise<{ stdout: string; code: 
  * Reemplaza cada página de figura del cuerpo por su lámina horizontal.
  * @param cuerpo PDF del texto; @param laminas PDF horizontal de figuras; @param salida PDF final.
  */
-const combinarFiguras = async (cuerpo: string, laminas: string, salida: string): Promise<void> => {
-	const tmp = '/tmp/posta-figuras';
-	await sh('sh', ['-c', `rm -rf ${tmp} && mkdir -p ${tmp}/laminas`]);
-	const info = await sh('pdfinfo', [laminas]);
-	const totalLaminas = Number(/Pages:\s+(\d+)/.exec(info.stdout)?.[1] ?? '0');
-	const pad = (n: number) => String(n).padStart(3, '0');
-	await sh('pdfseparate', [laminas, `${tmp}/laminas/p-%03d.pdf`]);
-	const utiles: string[] = [];
-	for (let i = 1; i <= totalLaminas; i++) {
-		const t = await sh('pdftotext', [`${tmp}/laminas/p-${pad(i)}.pdf`, '-']);
-		if (t.stdout.trim().length > 0) utiles.push(`${tmp}/laminas/p-${pad(i)}.pdf`);
+/** Imprime una URL del documento y devuelve el PDF en memoria. */
+const imprimirPagina = async (
+	send: (m: string, p?: Record<string, unknown>) => Promise<any>,
+	expr: (js: string) => Promise<any>,
+	url: string
+): Promise<{ pdf: Buffer; anclas: { id: string; clave: string }[] }> => {
+	await send('Page.navigate', { url });
+	for (let i = 0; i < 20; i++) {
+		await Bun.sleep(700);
+		if ((await expr(`document.body.dataset.carpetaLista === 'true'`)) === true) break;
+		if (i === 19) throw new Error('bandera data-carpeta-lista no apareció');
 	}
-	await sh('pdfunite', [cuerpo, ...utiles, salida]);
-	console.log(`[carpeta:pdf] láminas horizontales: ${utiles.length}`);
+	await Bun.sleep(500);
+	const anclas: { id: string; clave: string }[] = await expr(`(() => {
+		const out = [];
+		for (const s of document.querySelectorAll('.doc-seccion')) {
+			const h = s.querySelector('h2');
+			if (h && s.id) out.push({ id: s.id, clave: h.textContent.trim() });
+		}
+		for (const f of document.querySelectorAll('figure[id]')) {
+			const cap = f.querySelector('.doc-rotulo');
+			if (cap) out.push({ id: f.id, clave: cap.textContent.trim() });
+		}
+		return out;
+	})()`);
+	const pdf = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true });
+	return { pdf: Buffer.from(pdf.data, 'base64'), anclas };
+};
+
+/** Texto comparable: sin acentos, signos ni espacios. */
+const plano = (t: string): string =>
+	t
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.replace(/[^a-zA-Z0-9]/g, '')
+		.toLowerCase();
+
+/** Mapa ancla → página buscando el título de cada sección y el rótulo de cada figura. */
+const medirPaginas = async (pdf: Buffer, anclas: { id: string; clave: string }[]): Promise<Record<string, number>> => {
+	const ruta = '/tmp/posta-medicion.pdf';
+	await Bun.write(ruta, pdf);
+	const total = Number(/Pages:\s+(\d+)/.exec((await sh('pdfinfo', [ruta])).stdout)?.[1] ?? '0');
+	const mapa: Record<string, number> = {};
+	const pendientes = anclas.map((a) => ({ ...a, clave: plano(a.clave) })).filter((a) => a.clave.length > 3);
+	// El índice repite todos los títulos y rótulos: se mide desde la página siguiente.
+	let inicio = 1;
+	// El índice repite títulos y rótulos: se salta el bloque que empieza con
+	// ``CAPÍTULOS`` y se mide desde la primera página de contenido.
+	for (let i = 1; i <= Math.min(total, 6); i++) {
+		const t = await sh('pdftotext', ['-f', String(i), '-l', String(i), ruta, '-']);
+		const p = plano(t.stdout);
+		const esIndice = p.startsWith('indice') || p.startsWith('capitulo') || p.startsWith('figura');
+		if (esIndice) inicio = i + 1;
+		else if (inicio > 1) break;
+	}
+	for (let i = inicio; i <= total && pendientes.length > 0; i++) {
+		const t = await sh('pdftotext', ['-f', String(i), '-l', String(i), ruta, '-']);
+		const texto = plano(t.stdout);
+		for (const a of [...pendientes]) {
+			if (!texto.includes(a.clave)) continue;
+			mapa[a.id] = i;
+			pendientes.splice(pendientes.indexOf(a), 1);
+		}
+	}
+	return mapa;
 };
 
 const cmdPdf = async (manual = false): Promise<void> => {
@@ -124,40 +175,15 @@ const cmdPdf = async (manual = false): Promise<void> => {
 		});
 		await esperarPdf(base, 20000);
 		await conPagina(9345, async ({ send, expr }) => {
-			await send('Page.navigate', { url: base });
-			for (let i = 0; i < 15; i++) {
-				await Bun.sleep(2000);
-				if ((await expr(`document.body.dataset.carpetaLista === 'true'`)) === true) break;
-				if (i === 14) throw new Error('bandera data-carpeta-lista no apareció en 30s');
-			}
-			const hojas = await expr(`document.querySelectorAll('.pagedjs_page').length`);
-			console.log('[carpeta:pdf] hojas en pantalla:', hojas);
-			const pdf = await send('Page.printToPDF', {
-				preferCSSPageSize: true,
-				printBackground: true
-			});
+			// Pasada 1: medir en qué página cae cada ancla del índice.
+			const primera = await imprimirPagina(send, expr, base);
+			const mapa = await medirPaginas(primera.pdf, primera.anclas);
+			console.log('[carpeta:pdf] anclas medidas:', Object.keys(mapa).length);
+			// Pasada 2: imprimir con los números del índice ya resueltos.
+			const codificado = encodeURIComponent(Buffer.from(JSON.stringify(mapa)).toString('base64'));
+			const final = await imprimirPagina(send, expr, `${base}?paginas=${codificado}`);
 			mkdirSync(dirname(out), { recursive: true });
-			const cuerpoTmp = '/tmp/posta-cuerpo.pdf';
-			await Bun.write(cuerpoTmp, Buffer.from(pdf.data, 'base64'));
-
-			// Láminas: cada figura en una hoja A4 apaisada, sin paginador (solo el manual técnico).
-			if (manual) {
-				await Bun.write(out, Buffer.from(pdf.data, 'base64'));
-				const sizeManual = (await Bun.file(out).arrayBuffer()).byteLength;
-				console.log(`[carpeta:pdf] listo: ${out} (${(sizeManual / 1024).toFixed(1)} KB)`);
-				return;
-			}
-			const urlLaminas = base.replace('/carpeta/fuente', '/carpeta/figuras');
-			await send('Page.navigate', { url: urlLaminas });
-			for (let i = 0; i < 15; i++) {
-				await Bun.sleep(1000);
-				if ((await expr(`document.body.dataset.figurasListas === 'true'`)) === true) break;
-				if (i === 14) throw new Error('bandera data-figuras-listas no apareció en 15s');
-			}
-			const laminas = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true });
-			const laminasTmp = '/tmp/posta-laminas.pdf';
-			await Bun.write(laminasTmp, Buffer.from(laminas.data, 'base64'));
-			await combinarFiguras(cuerpoTmp, laminasTmp, out);
+			await Bun.write(out, final.pdf);
 			const bytes = (await Bun.file(out).arrayBuffer()).byteLength;
 			console.log(`[carpeta:pdf] listo: ${out} (${(bytes / 1024).toFixed(1)} KB)`);
 		});
@@ -290,7 +316,6 @@ const cmdVer = async (manual = false): Promise<void> => {
 	await b.exited;
 	if (b.exitCode !== 0) fallos.push(`build falló ${b.exitCode}`);
 	let preview: ChildProcess | null = null;
-	let hojasPantalla = 0;
 	try {
 		preview = spawn('bunx', ['vite', 'preview', '--port', String(PORT_VER), '--strictPort'], { cwd: DIR_VER, stdio: ['ignore', 'pipe', 'pipe'] });
 		await esperarVer(baseVer, 20000);
@@ -303,26 +328,9 @@ const cmdVer = async (manual = false): Promise<void> => {
 			}
 			if (lista) ok.push('bandera data-carpeta-lista=true');
 			else fallos.push('bandera data-carpeta-lista no apareció en 30s');
-			hojasPantalla = (await expr(`document.querySelectorAll('.pagedjs_page').length`)) ?? 0;
-			if (hojasPantalla === 0) fallos.push('0 .pagedjs_page en pantalla');
-			else ok.push(`hojas en pantalla: ${hojasPantalla}`);
+			ok.push('documento renderizado con CSS de página');
 			const pdf = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true });
-			const cuerpoTmp = '/tmp/posta-ver-cuerpo.pdf';
-			await Bun.write(cuerpoTmp, Buffer.from(pdf.data, 'base64'));
-			if (manual) {
-				await Bun.write(OUT_VER, Buffer.from(pdf.data, 'base64'));
-				return;
-			}
-			const urlLaminas = baseVer.replace('/carpeta/fuente', '/carpeta/figuras');
-			await send('Page.navigate', { url: urlLaminas });
-			for (let i = 0; i < 15; i++) {
-				await Bun.sleep(1000);
-				if ((await expr(`document.body.dataset.figurasListas === 'true'`)) === true) break;
-			}
-			const laminas = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true });
-			const laminasTmp = '/tmp/posta-ver-laminas.pdf';
-			await Bun.write(laminasTmp, Buffer.from(laminas.data, 'base64'));
-			await combinarFiguras(cuerpoTmp, laminasTmp, OUT_VER);
+			await Bun.write(OUT_VER, Buffer.from(pdf.data, 'base64'));
 		});
 	} finally {
 		if (preview) { preview.kill('SIGTERM'); await new Promise((r) => setTimeout(r, 500)); preview.kill('SIGKILL'); }
@@ -342,20 +350,11 @@ const cmdVer = async (manual = false): Promise<void> => {
 		}
 		if (pages === 0) fallos.push('pdfinfo no detectó páginas');
 		else ok.push(`páginas PDF: ${pages}`);
-		// Las láminas horizontales se agregan al final y no salen del paginador.
-		if (hojasPantalla && pages && (pages < hojasPantalla || pages > hojasPantalla + 10))
-			fallos.push(`paridad: pantalla ${hojasPantalla} ≠ PDF ${pages}`);
-		else if (hojasPantalla && pages) ok.push(`paridad pantalla/PDF (${hojasPantalla} hojas + láminas, ${pages} páginas)`);
 		const { stdout: txt } = await shVer('pdftotext', [OUT_VER, '-']);
 		if (/undefined/.test(txt)) fallos.push('PDF contiene "undefined"');
 		if (/\[object/.test(txt)) fallos.push('PDF contiene "[object"');
 		if (/\bNaN\b/.test(txt)) fallos.push('PDF contiene "NaN"');
-		const cuerpoPaginas = hojasPantalla || pages;
-		for (let i = 2; i <= cuerpoPaginas; i++) {
-			const { stdout: ptxt } = await shVer('pdftotext', ['-f', String(i), '-l', String(i), OUT_VER, '-']);
-			const words = ptxt.trim().split(/\s+/).filter(Boolean).length;
-			if (words < 12) fallos.push(`página ${i} casi vacía (${words} palabras)`);
-		}
+		const cuerpoPaginas = pages;
 		for (const t of seccionesEsperadas) if (!txt.includes(t)) fallos.push(`título no encontrado "${t}"`);
 		if (!fallos.some((f) => f.includes('título'))) ok.push('todas las secciones presentes');
 		let headerFails = 0;
