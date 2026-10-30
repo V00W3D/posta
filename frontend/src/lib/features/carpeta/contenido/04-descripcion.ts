@@ -20,7 +20,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Posta reúne publicación por bloques en cuatro canales, audiencia declarada por el autor, ciclo de vida con resolución, red de seguimiento y vínculos, conversación en comentarios y mensajes directos, grupos con roles y moderación auditada. La solución se especifica en los requerimientos y el modelo de datos de esta sección.'
+				'Posta reúne publicación por bloques en cuatro canales, audiencia declarada por el autor, ciclo de vida con resolución, red de seguimiento y vínculos, conversación en comentarios y mensajes directos, y moderación auditada. La solución se especifica en los requerimientos y el modelo de datos de esta sección.'
 		}
 	],
 	subsecciones: [
@@ -35,18 +35,18 @@ export const SECCION_DESCRIPCION: Seccion = {
 					cabeza: ['Área', 'Requerimiento'],
 					leyenda: 'Requerimientos funcionales.',
 					rows: [
-						['Cuenta', 'Registro de personas y empresas, verificación, recupero, segundo factor, sesiones y baja con restauración'],
+						['Cuenta', 'Registro de personas, verificación, recupero, segundo factor, sesiones y baja con restauración'],
 						['Perfil', 'Nombres, biografía, foto y atributos con visibilidad propia'],
 						['Publicación', 'Creador por bloques con canal, audiencia y estilo; plantillas con campos obligatorios por canal; edición, resolución y baja'],
 						['Feed', 'Orden cronológico con búsqueda, filtros por canal, fecha, precio y zona'],
 						['Interacción', 'Reacciones, adhesiones por verbo de canal, guardados, encuestas, comentarios con hilos y notificaciones'],
 						['Red', 'Seguimiento con solicitudes, cercanos, vínculos bilaterales, bloqueo y silencio'],
-						['Conversación', 'Mensajes directos con solicitud y audio; chats ligados a una publicación con cierre bilateral; grupos con roles'],
+						['Conversación', 'Mensajes directos con solicitud y audio; chats ligados a una publicación con cierre bilateral'],
 						['Compraventa', 'Precio, ofertas visibles para quien vende, mediador de acuerdos y PDF de la publicación'],
 						['Eventos', 'Fecha, asistencia con lista y recordatorio automático'],
 						['Moderación', 'Reportes con motivos cerrados, cola, suspensión, auditoría y juicios de Laya'],
 						['Administración', 'Usuarios con baja lógica, restauración y cambio de rol'],
-						['Acceso', 'Términos versionados, exportación de datos y búsqueda de personas y grupos']
+						['Acceso', 'Términos versionados, exportación de datos y búsqueda de personas']
 					]
 				},
 				{
@@ -81,8 +81,6 @@ export const SECCION_DESCRIPCION: Seccion = {
 					rows: [
 						['Visitante', 'lectura pública de lo que su audiencia permite'],
 						['Persona registrada', 'publica, reacciona, comenta, sigue, conversa y administra su privacidad'],
-						['Cuenta de empresa', 'lo anterior más una tienda con datos de negocio'],
-						['Integrante de grupo', 'rol de propietario, administrador o miembro'],
 						['Administrador de la plataforma', 'modera reportes, suspende, cambia roles y consulta la auditoría'],
 						['Laya', 'servicio local de clasificación sobre publicaciones y conversaciones, sin intervenir en ellas']
 					]
@@ -91,7 +89,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 					tipo: 'tabla',
 					id: 'casos-uso',
 					cabeza: ['Caso', 'Historia', 'Título'],
-					leyenda: 'Casos de uso del sistema: 46 CU en 25 historias (regla 1 HU = N CU).',
+					leyenda: 'Casos de uso del sistema: 42 CU en 23 historias (regla 1 HU = N CU).',
 					rows: CU_ROWS.map((r) => [r[0], r[1], r[2]]),
 				},
 				{ tipo: 'subtitulo', texto: 'Diagramas de casos de uso' },
@@ -102,7 +100,6 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{ tipo: 'figura', id: 'fig-usecase-interaccion', svg: 'usecase-interaccion', leyenda: 'Casos de uso del módulo Interacción.', fuente: 'Elaboración propia.' },
 				{ tipo: 'figura', id: 'fig-usecase-conversacion', svg: 'usecase-conversacion', leyenda: 'Casos de uso del módulo Conversación.', fuente: 'Elaboración propia.' },
 				{ tipo: 'figura', id: 'fig-usecase-red', svg: 'usecase-red', leyenda: 'Casos de uso del módulo Red y vínculos.', fuente: 'Elaboración propia.' },
-				{ tipo: 'figura', id: 'fig-usecase-grupos', svg: 'usecase-grupos', leyenda: 'Casos de uso del módulo Grupos y roles.', fuente: 'Elaboración propia.' },
 				{ tipo: 'figura', id: 'fig-usecase-moderacion', svg: 'usecase-moderacion', leyenda: 'Casos de uso del módulo Moderación y auditoría.', fuente: 'Elaboración propia.' }
 			]
 		},
@@ -125,8 +122,6 @@ export const SECCION_DESCRIPCION: Seccion = {
 						'el lugar del canal mercado es declarado (país y provincia), sin GPS ni IP.'],
 						['RN-04 Red',
 						'el seguimiento puede requerir solicitud; el vínculo bilateral exige aceptación mutua; el bloqueo y el silencio cortan la visibilidad; el mensaje directo exige solicitud previa.'],
-						['RN-05 Grupos',
-						'roles propietario, administrador y miembro; ingreso por invitación o solicitud; la propiedad se traspasa.'],
 						['RN-06 Moderación',
 						'motivos de reporte cerrados; cola de moderación con descarte, ocultamiento, advertencia, suspensión y baja; auditoría de solo inserción.'],
 						['RN-07 Datos',
@@ -143,7 +138,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Alcance: publicaciones con alta, detalle, edición, resolución y baja; seguimiento, cercanos, vínculos, bloqueo y silencio; comentarios, mensajes directos y grupos; notificaciones en tiempo real; moderación y administración; verificación por código, recupero de clave, segundo factor, exportación de datos y baja con restauración. El feed se ordena por fecha y no usa ranking. Limitaciones: sin agente de voz, sin borradores, sin federación, sin paquete instalable y listados de hasta 50 resultados.'
+						'Alcance: publicaciones con alta, detalle, edición, resolución y baja; seguimiento, cercanos, vínculos, bloqueo y silencio; comentarios y mensajes directos; notificaciones en tiempo real; moderación y administración; verificación por código, recupero de clave, segundo factor, exportación de datos y baja con restauración. El feed se ordena por fecha y no usa ranking. Limitaciones: sin agente de voz, sin borradores, sin federación, sin paquete instalable y listados de hasta 50 resultados.'
 				},
 			]
 		},
@@ -155,7 +150,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Las personas publican postas en uno de cuatro canales fijos, con la audiencia que eligen y un ciclo de vida con resolución, y se relacionan mediante vínculos de seguimiento, cercanía y lazos bilaterales. El lugar es un dato declarado del canal mercado (país y provincia, sin GPS ni IP). Treinta y nueve tablas en seis dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (postas, posta_items, mensajes —tabla única por contexto, con audio opcional en directos—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social (vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion), grupos (grupos, grupo_miembros), moderación (colas y auditoría de solo inserción) y sistema (rate_contadores, idem_claves, jobs). Sin borradores guardados. Borrado lógico en lugar de físico.'
+						'Las personas publican postas en uno de cuatro canales fijos, con la audiencia que eligen y un ciclo de vida con resolución, y se relacionan mediante vínculos de seguimiento, cercanía y lazos bilaterales. El lugar es un dato declarado del canal mercado (país y provincia, sin GPS ni IP). Treinta y siete tablas en cinco dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (postas, posta_items, mensajes —tabla única por contexto, con audio opcional en directos—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social (vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion), moderación (colas y auditoría de solo inserción) y sistema (rate_contadores, idem_claves, jobs). Sin borradores guardados. Borrado lógico en lugar de físico.'
 				},
 				{
 					tipo: 'parrafo',
@@ -180,7 +175,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 					tipo: 'figura',
 					id: 'fig-der-social',
 					svg: 'der-social',
-					leyenda: 'DER — dominios social, grupos, moderación y sistema (vínculos, conversaciones, notificaciones, reportes, veredictos, auditoría, jobs).',
+					leyenda: 'DER — dominios social, moderación y sistema (vínculos, conversaciones, notificaciones, reportes, veredictos, auditoría, jobs).',
 					fuente: 'Elaboración propia.'
 				},
 				{

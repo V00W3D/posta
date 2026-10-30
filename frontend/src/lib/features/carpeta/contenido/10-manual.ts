@@ -104,7 +104,7 @@ export const SECCION_MANUAL: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'1. Buscar publicaciones, personas y grupos con tolerancia a tildes',
+						'1. Buscar publicaciones y personas con tolerancia a tildes',
 						'2. Cambiar de canal con las pestañas (Mercado, Eventos, Sistema)',
 						'3. Abrir el editor con Publicar',
 					]
@@ -113,8 +113,8 @@ export const SECCION_MANUAL: Seccion = {
 					tipo: 'lista',
 					items: [
 						'Las pestañas Todo, Mercado, Eventos y Sistema filtran por canal.',
-						'El panel Filtros combina palabras, persona, grupo, fechas, solo con fotos y zona; se aplica con Aplicar.',
-						'El buscador de arriba encuentra publicaciones, personas y grupos con tolerancia a tildes.'
+						'El panel Filtros combina palabras, persona, fechas, solo con fotos y zona; se aplica con Aplicar.',
+						'El buscador de arriba encuentra publicaciones y personas con tolerancia a tildes.'
 					]
 				},
 				{ tipo: 'subtitulo', texto: 'MU-04 Publicar' },
@@ -143,7 +143,7 @@ export const SECCION_MANUAL: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'Tocar Publicar; primero se elige quién la ve (Pública, Seguidores, Amigos, Mejores, Pareja, Grupo o Elegir).',
+						'Tocar Publicar; primero se elige quién la ve (Pública, Seguidores, Amigos, Mejores, Pareja o Elegir).',
 						'Luego el canal: mercado pide precio, operación y zona (país y provincia); eventos pide fecha y lugar.',
 						'El editor acepta texto con formato, fotos, listas, tablas y notas de voz: el micrófono graba con Opus y la nota queda como bloque de audio.'
 					]
@@ -208,34 +208,6 @@ export const SECCION_MANUAL: Seccion = {
 						'La pestaña Solicitudes recibe los pedidos de chat: hay que aceptar antes de conversar.',
 						'El micrófono del compositor manda notas de voz (Opus, como WhatsApp); el audio viaja como mensaje y se escucha en el hilo.',
 						'Desde el menú de un chat se exporta o imprime la conversación.'
-					]
-				},
-				{ tipo: 'subtitulo', texto: 'MU-07 Grupos' },
-				{
-					tipo: 'captura',
-					id: 'fig-manual-grupos',
-					src: '/capturas/manual-grupos.png',
-					leyenda: 'Grupos con acción para crear el primero.',
-					fuente: 'Captura 1440 px.'
-				},
-				{
-					tipo: 'captura',
-					id: 'fig-paso-grupos',
-					src: '/capturas/manual-paso-grupos.png',
-					leyenda: 'Grupos: crear (1).',
-					fuente: 'Captura anotada 1440 px.'
-				},
-				{
-					tipo: 'lista',
-					items: [
-						'1. Tocar Crear grupo para organizar salidas, compras o comunidad',
-					]
-				},
-				{
-					tipo: 'lista',
-					items: [
-						'Crear grupo pide nombre y descripción; la creadora queda como propietaria.',
-						'Propietaria y administradoras invitan, aceptan solicitudes y cambian roles; la propiedad se traspasa.'
 					]
 				},
 				{ tipo: 'subtitulo', texto: 'MU-08 Perfil' },
@@ -366,7 +338,7 @@ export const SECCION_MANUAL: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'Las solicitudes llegan por seguimiento, invitación a grupo o conversación pendiente.',
+						'Las solicitudes llegan por seguimiento o conversación pendiente.',
 						'Rechazar no avisa a la otra parte; bloquear evita nuevos pedidos.'
 					]
 				},
@@ -418,14 +390,14 @@ export const SECCION_MANUAL: Seccion = {
 					tipo: 'lista',
 					items: [
 						'1. Escribir en la caja superior o abrir /feed?q=palabra',
-						'2. Afinar con FILTROS: palabras, persona, grupo, fechas o solo con fotos',
+						'2. Afinar con FILTROS: palabras, persona, fechas o solo con fotos',
 						'3. Tocar Aplicar; Quitar filtros vuelve al feed completo'
 					]
 				},
 				{
 					tipo: 'lista',
 					items: [
-						'La búsqueda cubre publicaciones, personas y grupos desde la misma caja.',
+						'La búsqueda cubre publicaciones y personas desde la misma caja.',
 						'Las tarjetas del resultado traen sus etiquetas automáticas: sirven de atajo para buscar por tema.'
 					]
 				},
@@ -441,7 +413,7 @@ export const SECCION_MANUAL: Seccion = {
 					tipo: 'lista',
 					items: [
 						'1. Tocar el botón Publicar del encabezado (abre el modal sin salir del feed)',
-						'2. Elegir quién la ve: Pública, Seguidores, Amigos, Mejores, Pareja o Grupo',
+						'2. Elegir quién la ve: Pública, Seguidores, Amigos, Mejores o Pareja',
 						'3. Elegir canal (Mercado, Eventos) y escribir con formato, fotos o audio',
 						'4. Tocar Publicar; el borrador se conserva si se sale a mitad de camino'
 					]
@@ -481,46 +453,6 @@ export const SECCION_MANUAL: Seccion = {
 					items: [
 						'Las cuentas privadas no muestran publicaciones ni seguidos a quien no aceptaron.',
 						'Quien recibe la solicitud la acepta o rechaza desde Avisos o Solicitudes (MU-11 y MU-12).'
-					]
-				},
-				{ tipo: 'subtitulo', texto: 'MU-17 Crear un grupo' },
-				{
-					tipo: 'captura',
-					id: 'fig-manual-grupo-nuevo',
-					src: '/capturas/manual-grupo-nuevo.png',
-					leyenda: 'Formulario de grupo: nombre, @slug, descripción, foto y tipo.',
-					fuente: 'Captura 1440 px.'
-				},
-				{
-					tipo: 'lista',
-					items: [
-						'1. Abrir /grupos/nuevo desde la sección Grupos',
-						'2. Poner nombre y @slug único (minúsculas, sin espacios)',
-						'3. Elegir tipo: Público se ve y se pide unirse; Cerrado u Oculto restringen',
-						'4. Crear: quien crea queda administradora del grupo'
-					]
-				},
-				{ tipo: 'subtitulo', texto: 'MU-18 Moverse dentro del grupo' },
-				{
-					tipo: 'captura',
-					id: 'fig-manual-grupo-detalle',
-					src: '/capturas/manual-grupo-detalle.png',
-					leyenda: 'Grupo Club de lectura: solapas, miembros y publicar como grupo.',
-					fuente: 'Captura 1440 px.'
-				},
-				{
-					tipo: 'captura',
-					id: 'fig-paso-grupo-detalle',
-					src: '/capturas/manual-paso-grupo-detalle.png',
-					leyenda: 'Grupo: publicar como grupo (1) y lista de miembros (2).',
-					fuente: 'Captura anotada 1440 px.'
-				},
-				{
-					tipo: 'lista',
-					items: [
-						'1. Publicar como grupo firma la tarjeta con el grupo en vez del usuario',
-						'2. Miembros muestra quién está y con qué rol; la admin invita y modera',
-						'3. Acerca de reúne reglas y descripción para visitas nuevas'
 					]
 				},
 				{ tipo: 'subtitulo', texto: 'MU-19 Seguridad, sesiones y datos' },

@@ -1,6 +1,6 @@
 // Historias de usuario — 25 tarjetas agrupadas por módulo real.
 // Las horas provienen de partir el total medido de cada historia original
-// (HU-01 a HU-12) según sus casos de uso; la suma se conserva en 88,1 h.
+// (HU-01 a HU-12) según sus casos de uso; la suma se conserva en 80,6 h.
 
 /** Historia de usuario con su estado, prioridad, módulo y criterios de aceptación. */
 export type Historia = {
@@ -120,7 +120,7 @@ export const HISTORIAS: Historia[] = [
 		estado: 'Terminada',
 		horas: '1,0',
 		criterios: [
-			'Como cuenta de empresa, quiero publicar en mercado con precio, foto y lugar declarado, para ofrecer un bien sin GPS.'
+			'Como persona, quiero publicar en mercado con precio, foto y lugar declarado, para ofrecer un bien sin GPS.'
 		]
 	},
 	{
@@ -257,30 +257,6 @@ export const HISTORIAS: Historia[] = [
 		]
 	},
 	{
-		id: 'HU-21',
-		titulo: 'Creación e ingreso a grupos',
-		modulo: 'Grupos',
-		prioridad: 'Media',
-		estado: 'Terminada',
-		horas: '4,2',
-		criterios: [
-			'Como persona, quiero crear un grupo con su parcela, para reunir a una comunidad.',
-			'Como miembro, quiero invitar y solicitar el ingreso, para sumar gente.'
-		]
-	},
-	{
-		id: 'HU-22',
-		titulo: 'Roles y propiedad de grupos',
-		modulo: 'Grupos',
-		prioridad: 'Media',
-		estado: 'Terminada',
-		horas: '3,3',
-		criterios: [
-			'Como administrador, quiero cambiar roles de miembros, para ordenar el grupo.',
-			'Como dueño, quiero traspasar la propiedad y salir, para dejar el grupo en buenas manos.'
-		]
-	},
-	{
 		id: 'HU-23',
 		titulo: 'Reportar y seguir reportes',
 		modulo: 'Moderación',
@@ -288,7 +264,7 @@ export const HISTORIAS: Historia[] = [
 		estado: 'Terminada',
 		horas: '0,9',
 		criterios: [
-			'Como persona, quiero reportar una posta, perfil, grupo o mensaje, para avisar de un problema.',
+			'Como persona, quiero reportar una posta, perfil o mensaje, para avisar de un problema.',
 			'Como persona, quiero ver el estado de mis reportes, para saber en qué quedaron.'
 		]
 	},

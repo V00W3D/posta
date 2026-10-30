@@ -1,7 +1,7 @@
 // Casos de uso finos del sistema — una fila por caso, agrupado por historia.
 // Regla del tablero: 1 HU = 1 tarjeta de Scrum = N CU. Cada CU cuelga
 // de una sola HU; la tarjeta HU lista sus N CU y suma sus horas.
-// Revisión: 2026-10-30 — 46 CU en 25 HU, agrupadas por módulo real.
+// Revisión: 2026-10-30 — 42 CU en 23 HU, agrupadas por módulo real.
 
 /** Símbolo exportado `CU_ROWS`. Filas: [id, HU, título]. */
 export const CU_ROWS: string[][] = [
@@ -36,11 +36,7 @@ export const CU_ROWS: string[][] = [
 	['CU-29', 'HU-16', 'Escribir un mensaje directo'],
 	['CU-30', 'HU-16', 'Aceptar o rechazar una conversación'],
 	['CU-31', 'HU-17', 'Pactar un encuentro'],
-	['CU-32', 'HU-21', 'Crear un grupo'],
-	['CU-33', 'HU-21', 'Invitar y solicitar el ingreso'],
-	['CU-34', 'HU-22', 'Cambiar roles de miembros'],
-	['CU-35', 'HU-22', 'Traspasar la propiedad y salir'],
-	['CU-36', 'HU-23', 'Reportar una posta, perfil, grupo o mensaje'],
+	['CU-36', 'HU-23', 'Reportar una posta, perfil o mensaje'],
 	['CU-37', 'HU-23', 'Ver mis reportes'],
 	['CU-38', 'HU-24', 'Resolver reportes con veredicto'],
 	['CU-39', 'HU-24', 'Suspender y levantar cuentas'],

@@ -56,7 +56,7 @@ export const SECCION_RESULTADOS: Seccion = {
 						],
 						[
 							'OE-05 Conversación',
-							'Mensajes directos con solicitud, aceptación y rechazo; grupos con roles, invitaciones, solicitudes y traspaso de propiedad',
+							'Mensajes directos con solicitud, aceptación, rechazo y encuentros',
 							'Cumplido'
 						],
 						[

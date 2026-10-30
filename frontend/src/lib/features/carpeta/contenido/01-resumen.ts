@@ -17,7 +17,7 @@ export const SECCION_RESUMEN: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Posta es una red social de código abierto. Cada publicación se arma como un documento de bloques, pertenece a uno de cuatro canales fijos (global, mercado, eventos y sistema), tiene la audiencia que elige su autor y un ciclo de vida con resolución. Las personas se relacionan por seguimiento, cercanía y vínculos bilaterales, conversan en comentarios, grupos y mensajes directos, y cuentan con moderación auditada y con Laya, un juez local que clasifica contenidos sin intervenir en ellos.'
+				'Posta es una red social de código abierto. Cada publicación se arma como un documento de bloques, pertenece a uno de cuatro canales fijos (global, mercado, eventos y sistema), tiene la audiencia que elige su autor y un ciclo de vida con resolución. Las personas se relacionan por seguimiento, cercanía y vínculos bilaterales, conversan en comentarios y mensajes directos, y cuentan con moderación auditada y con Laya, un juez local que clasifica contenidos sin intervenir en ellos.'
 		},
 		{ tipo: 'subtitulo', texto: 'Objetivos principales' },
 		{
@@ -35,7 +35,7 @@ export const SECCION_RESUMEN: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'La aplicación en funcionamiento —cuentas con verificación y recupero, publicación por bloques en cuatro canales, feed cronológico con búsqueda y filtros, vínculos, comentarios, mensajes directos, grupos, notificaciones, moderación con auditoría y panel de administración— y esta carpeta técnica con el manual de usuario.'
+				'La aplicación en funcionamiento —cuentas con verificación y recupero, publicación por bloques en cuatro canales, feed cronológico con búsqueda y filtros, vínculos, comentarios, mensajes directos, notificaciones, moderación con auditoría y panel de administración— y esta carpeta técnica con el manual de usuario.'
 		},
 		{ tipo: 'subtitulo', texto: 'Conclusiones generales' },
 		{

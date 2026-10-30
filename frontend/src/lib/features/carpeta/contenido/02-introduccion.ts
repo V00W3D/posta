@@ -39,7 +39,7 @@ export const SECCION_INTRODUCCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Construir una red social funcional en la que las personas publiquen contenido estructurado por canal, se relacionen con control de privacidad, conversen en comentarios, grupos y mensajes directos, y cuenten con moderación y señales de confianza.'
+				'Construir una red social funcional en la que las personas publiquen contenido estructurado por canal, se relacionen con control de privacidad, conversen en comentarios y mensajes directos, y cuenten con moderación y señales de confianza.'
 		},
 		{
 			tipo: 'subtitulo',
@@ -53,7 +53,7 @@ export const SECCION_INTRODUCCION: Seccion = {
 				'Feed cronológico con búsqueda y filtros.',
 				'Red de seguimiento, cercanos y vínculos bilaterales.',
 				'Reacciones, adhesiones, guardados, encuestas, comentarios y notificaciones.',
-				'Mensajes directos y grupos con roles.',
+				'Mensajes directos con solicitud y aceptación.',
 				'Moderación con reportes, cola, auditoría y juicios de Laya.',
 				'Aplicación web con estados de carga, error y vacío.'
 			]

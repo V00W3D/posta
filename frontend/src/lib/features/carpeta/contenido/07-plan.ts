@@ -138,7 +138,7 @@ export const SECCION_PLAN: Seccion = {
 					rows: [
 						['S1', '16–22/09/2026', '— (fundación)', 'Fundación: modelo de datos, cuentas y estructura del servicio y de la interfaz'],
 						['S2', '23–29/09/2026', 'HU-02, HU-03, HU-04, HU-05, HU-07', 'Feed y publicación: creador de documentos, canales y audiencia'],
-						['S3', '30/09–06/10/2026', 'HU-01, HU-06, HU-08, HU-09, HU-12', 'Cuenta y vida social: acceso, grupos, mensajes y panel de administración'],
+						['S3', '30/09–06/10/2026', 'HU-01, HU-06, HU-08, HU-09, HU-12', 'Cuenta y vida social: acceso, mensajes y panel de administración'],
 						['S4', '07–13/10/2026', 'HU-10, HU-11', 'Moderación y cierre de la carpeta']
 					]
 				},
