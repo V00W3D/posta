@@ -25,6 +25,15 @@ export const SECCION_INTRODUCCION: Seccion = {
 		},
 		{
 			tipo: 'subtitulo',
+			texto: 'Justificación y relevancia'
+		},
+		{
+			tipo: 'parrafo',
+			texto:
+				'La propuesta aporta una alternativa concreta a dos extremos: la red generalista que decide por el usuario y el grupo de mensajería que no estructura el contenido. Posta hace explícitas la audiencia, la vigencia y las reglas de cada canal, y reúne en un solo sistema la publicación, la conversación, la compraventa y la moderación.'
+		},
+		{
+			tipo: 'subtitulo',
 			texto: 'Objetivo general'
 		},
 		{

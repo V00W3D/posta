@@ -9,6 +9,7 @@ export const SECCION_ESTADO: Seccion = {
 	numero: '3',
 	title: 'Estado del Arte',
 	bloques: [
+		{ tipo: 'subtitulo', texto: 'Antecedentes y soluciones existentes' },
 		{
 			tipo: 'parrafo',
 			texto:
@@ -56,6 +57,7 @@ export const SECCION_ESTADO: Seccion = {
 				['Posta (propuesta)', 'Sí', 'Sí', 'Sí', 'Sí', 'Sí']
 			]
 		},
+		{ tipo: 'subtitulo', texto: 'Fundamentación de la propuesta' },
 		{
 			tipo: 'parrafo',
 			texto:

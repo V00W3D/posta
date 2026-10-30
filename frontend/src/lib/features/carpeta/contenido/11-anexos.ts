@@ -47,6 +47,15 @@ export const SECCION_ANEXOS: Seccion = {
 					id: 'fichas-tecnicas',
 					leyenda: 'Tecnologías en uso.',
 					fichas: CLAVES.map((k) => TECNOLOGIAS.find((t) => t.id === k)).filter((t): t is Tecnologia => t !== undefined).map(ficha)
+				},
+				{
+					tipo: 'subtitulo',
+					texto: 'Anexo B — Manual de usuario'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'El recorrido paso a paso de la aplicación se entrega en el documento Manual de usuario de Posta, con capturas de cada pantalla y la referencia al caso de uso que ejecuta cada paso.'
 				}
 	]
 };

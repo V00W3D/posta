@@ -19,6 +19,11 @@ export const SECCION_METODOLOGIA: Seccion = {
 					tipo: 'parrafo',
 					texto:
 						'Se trabajó por iteraciones cortas: cada unidad parte de un caso de uso, se implementa en pasos pequeños y se verifica antes de cerrarse. Una unidad termina cuando el comportamiento se comprueba en la aplicación, no cuando el código compila.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'Marco teórico: Scrum para la gestión iterativa, modelo cliente-servidor con API HTTP y base relacional para la arquitectura, y casos de uso para delimitar el alcance de cada historia. Esas tres ideas ordenan las decisiones de diseño y la verificación.'
 				}
 			]
 		},

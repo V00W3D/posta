@@ -7,7 +7,18 @@ export const SECCION_RESULTADOS: Seccion = {
 	id: 'resultados',
 	numero: '8',
 	title: 'Resultados Esperados',
-	bloques: [],
+	bloques: [
+		{ tipo: 'subtitulo', texto: 'Productos y entregables' },
+		{
+			tipo: 'lista',
+			items: [
+				'Aplicación Posta en funcionamiento: cliente web, API y base de datos con datos de demostración.',
+				'Carpeta técnica en PDF con portada, índice, secciones, referencias y anexos.',
+				'Manual de usuario en PDF con el recorrido completo de la aplicación.',
+				'Repositorio con el código, las migraciones y el registro de trabajo.'
+			]
+		}
+	],
 	subsecciones: [
 		{
 			id: 'objetivos',

@@ -9,7 +9,20 @@ export const SECCION_DESCRIPCION: Seccion = {
 	id: 'descripcion',
 	numero: '4',
 	title: 'Descripción del Proyecto',
-	bloques: [],
+	bloques: [
+		{ tipo: 'subtitulo', texto: 'Problemática y necesidad detectada' },
+		{
+			tipo: 'parrafo',
+			texto:
+				'Quien publica en una red generalista no controla quién ve su contenido ni distingue una publicación vigente de una cerrada; quien usa un grupo de mensajería no encuentra estructura, búsqueda ni reglas de convivencia; quien compra o vende pierde la conversación al salir del sitio de compraventa. Faltan reglas explícitas de audiencia, vigencia y relación en un mismo espacio.'
+		},
+		{ tipo: 'subtitulo', texto: 'Solución propuesta' },
+		{
+			tipo: 'parrafo',
+			texto:
+				'Posta reúne publicación por bloques en cuatro canales, audiencia declarada por el autor, ciclo de vida con resolución, red de seguimiento y vínculos, conversación en comentarios y mensajes directos, grupos con roles y moderación auditada. La solución se especifica en los requerimientos y el modelo de datos de esta sección.'
+		}
+	],
 	subsecciones: [
 		{
 			id: 'requerimientos',
