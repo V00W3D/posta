@@ -299,10 +299,10 @@ const cmdVer = async (manual = false): Promise<void> => {
 		if (headerFails > 0) fallos.push(`encabezado/pie faltante en ${headerFails} páginas`);
 		else ok.push('encabezado/pie presente (salvo portada)');
 		if (!manual) {
-			for (const clave of ['PERT', 'Planning póker', 'Puntos de función', 'Análoga', 'Backlog y seguimiento', 'Marco teórico']) {
+			for (const clave of ['PERT', 'Planning póker', 'Puntos de función', 'Backlog y seguimiento']) {
 				if (!txt.includes(clave)) fallos.push(`contenido nuevo ausente "${clave}"`);
 			}
-			if (!fallos.some((f) => f.includes('contenido nuevo'))) ok.push('contenido nuevo presente (PERT/póker/PF/análoga/tablero/marco)');
+			if (!fallos.some((f) => f.includes('contenido nuevo'))) ok.push('contenido clave presente (PERT/póker/PF/tablero)');
 		}
 		// Canario anti-filas-perdidas: la última fila de cada tabla corta debe estar en el texto.
 		for (const canario of canarios) {

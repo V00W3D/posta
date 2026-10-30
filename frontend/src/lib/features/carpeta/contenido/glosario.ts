@@ -30,7 +30,7 @@ export const GLOSARIO: Termino[] = [
 	{
 		termino: 'Audiencia',
 		definicion:
-			'Quién puede ver una publicación, un perfil o un grupo. Una sola regla de visibilidad la resuelve en listados y detalle; lo que no se puede ver responde como inexistente.'
+			'Quién puede ver una publicación, un perfil o un grupo. Una sola regla la resuelve; lo que no se puede ver se comporta como inexistente.'
 	},
 	{
 		termino: 'Vínculo',

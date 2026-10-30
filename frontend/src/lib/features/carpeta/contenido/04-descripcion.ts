@@ -94,7 +94,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Mínimos para correr el sistema: el cliente es una SPA estática (cualquier hosting sirve); el servidor necesita Bun y PostgreSQL 16 en la misma red o máquina.'
+						'Mínimos: la interfaz corre en cualquier hosting estático; el servicio requiere Bun y PostgreSQL 16 en la misma red o máquina.'
 				},
 				{
 					tipo: 'tabla',
@@ -256,20 +256,20 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Alcance: API REST completa para el ciclo de vida de la posta (alta, detalle, edición, resolución y baja), la red social (seguimiento, cercanos, vínculos, bloqueo y silencio), la conversación (comentarios, mensajes directos con audio, y grupos), las notificaciones con canal de eventos en tiempo real, la moderación y la administración; cliente web como SPA estática con panel admin en /admin; verificación de email y teléfono con código, recupero de clave, segundo factor TOTP, exportación de datos y baja con restauración. El feed se ordena por fecha de creación y no usa ranking de recomendación. Laya depende de un servicio de modelo local configurable. Limitaciones explícitas: sin agente de voz, sin borradores guardados, sin federación con otras redes, sin empaquetado instalable y listados paginados con un máximo de 50 resultados por página.'
+						'Alcance: publicaciones con alta, detalle, edición, resolución y baja; seguimiento, cercanos, vínculos, bloqueo y silencio; comentarios, mensajes directos y grupos; notificaciones en tiempo real; moderación y administración; verificación por código, recupero de clave, segundo factor, exportación de datos y baja con restauración. El feed se ordena por fecha y no usa ranking. Limitaciones: sin agente de voz, sin borradores, sin federación, sin paquete instalable y listados de hasta 50 resultados.'
 				},
 								{
 					tipo: 'tabla',
 					id: 'interesados',
 					cabeza: ['Interesado', 'Poder', 'Interés', 'Trato'],
-					leyenda: 'Matriz de poder e interés (Gestión, U3).',
+					leyenda: 'Matriz de poder e interés.',
 					rows: [
 						['Ruth Díaz (tutora)', 'Alto', 'Alto', 'Gestionar de cerca: revisiones y criterios de la carpeta.'],
-						['Raúl Politi (segundo tutor)', 'Alto', 'Alto', 'Gestionar de cerca: criterios de Gestión y de Análisis de Datos aplicados en esta carpeta.'],
-						['Tribunal de Mesa I', 'Alto', 'Bajo', 'Mantener satisfecho: carpeta + demo + defensa, sin fricción.'],
-						['Autor (desarrollador y dueño del producto)', 'Alto', 'Alto', 'Ejecuta y prioriza; registra decisiones en tasks.md.'],
-						['Usuarios finales (vecinos, comercios)', 'Bajo', 'Alto', 'Mantener informados: textos claros y estados honestos.'],
-						['UTN FRT (institución)', 'Alto', 'Bajo', 'Cumplir normativa: 95 h, seguimiento, defensa.'],
+						['Raúl Politi (segundo tutor)', 'Alto', 'Alto', 'Gestionar de cerca: criterios de estimación y de datos.'],
+						['Tribunal de Mesa I', 'Alto', 'Bajo', 'Mantener informado: carpeta, demostración y defensa.'],
+						['Autor', 'Alto', 'Alto', 'Ejecuta, prioriza y registra las decisiones.'],
+						['Usuarios finales (vecinos, comercios)', 'Bajo', 'Alto', 'Mantener informados: textos claros y estados explícitos.'],
+						['UTN FRT (institución)', 'Alto', 'Bajo', 'Cumplir la normativa.'],
 					]
 				},
 				{
@@ -300,7 +300,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Se informa con precisión qué exige la normativa y en qué estado está, sin maquillaje: lo pendiente figura como pendiente.'
+						'Estado de cada requisito de la guía.'
 				},
 				{
 					tipo: 'tabla',
@@ -308,15 +308,15 @@ export const SECCION_DESCRIPCION: Seccion = {
 					cabeza: ['Requisito', 'Evidencia', 'Estado'],
 					leyenda: 'Matriz de cumplimiento.',
 					rows: [
-						['Sistema real y ejecutable', 'API + cliente + base en este repo', 'Cumple'],
+						['Sistema real y ejecutable', 'Aplicación en funcionamiento', 'Cumple'],
 						[
 							'ABM de usuarios',
-							'Alta (register), baja lógica y cambio de rol vía /admin/users',
+							'Alta, baja lógica y cambio de rol desde el panel de administración',
 							'Cumple'
 						],
 						[
 							'Roles Admin/Usuario',
-							'Rol modelado + control de acceso exigido en /admin/*',
+							'Rol modelado con acceso restringido al panel de administración',
 							'Cumple'
 						],
 						[
@@ -348,17 +348,17 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Posta se organiza en tres piezas: el cliente web que usa la persona, el servicio que atiende los pedidos y la base de datos que guarda el contenido. El cliente no conoce la base: todo pasa por el servicio, que decide qué se puede ver y qué no según la audiencia declarada en cada publicación.'
+						'Posta se organiza en tres piezas: cliente web, servicio y base de datos. Todo pasa por el servicio, que decide qué se puede ver según la audiencia declarada en cada publicación.'
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'La seguridad se apoya en una sesión opaca guardada en el navegador: el servidor solo conserva un identificador y puede cerrar sesiones a distancia. Las contraseñas nunca se guardan en claro. El acceso administrativo está separado del acceso común: una cuenta común no puede moderar ni ver la auditoría.'
+						'La sesión es un identificador opaco que el servidor puede revocar; las contraseñas nunca se guardan en claro. El acceso administrativo está separado del acceso común.'
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'La interfaz sigue un mismo criterio de jerarquía, espaciado y color en todas las pantallas, con un tema oscuro y un tema claro a elección de cada persona.'
+						'La interfaz mantiene un mismo criterio de jerarquía, espaciado y color, con tema oscuro y claro a elección.'
 				}
 			]
 		},
@@ -375,7 +375,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Convenciones de las figuras: trazo 1 pt, radio 3 px, texto Figtree ≥9 pt, punteado = previsto/no implementado. PK marcadas con * y FK con flecha, cardinalidad pata de gallo.'
+						'Convenciones: PK con *, FK con flecha y cardinalidad pata de gallo.'
 				},
 				{
 					tipo: 'figura',
@@ -401,16 +401,16 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Normalización: claves primarias únicas, referencias explícitas entre tablas, atributos atómicos (1FN), dependencia total de la clave (2FN) y sin dependencias transitivas (3FN). Los cuatro canales son un catálogo fijo del sistema.'
+						'Normalización hasta tercera forma normal: claves únicas, referencias explícitas y atributos atómicos.'
 				},
 			{
 				tipo: 'subtitulo',
-				texto: 'El dato como activo: DIKW, ciclo de vida y calidad (Análisis de Datos, U1–U2)'
+				texto: 'El dato como activo: ciclo de vida y calidad'
 			},
 			{
 				tipo: 'parrafo',
 				texto:
-					'Posta se lee con el modelo DIKW: los datos son los bloques, reacciones y mensajes guardados; la información son los contadores, búsquedas y filtros que los agregan; el conocimiento son los juicios de Laya que explican por qué un contenido es problemático; la sabiduría es la decisión de moderación (veredicto) tomada con ese juicio más el criterio humano. Cada nivel se sostiene en el anterior: sin datos íntegros no hay juicio confiable.'
+					'El dato se lee en cuatro niveles: los datos son los bloques, reacciones y mensajes; la información, los contadores y filtros que los agregan; el conocimiento, los juicios de Laya sobre un contenido; y la decisión, el veredicto de moderación tomado con ese juicio y el criterio humano.'
 			},
 			{
 				tipo: 'tabla',
@@ -418,21 +418,21 @@ export const SECCION_DESCRIPCION: Seccion = {
 				cabeza: ['Etapa del ciclo', 'En Posta'],
 				leyenda: 'Ciclo de vida del dato aplicado.',
 				rows: [
-					['Generación y captura', 'El usuario publica, reacciona o escribe; validación de esquema en el borde.'],
-					['Recolección y almacenamiento', 'PostgreSQL: tablas de dominio con UUID, auditoría de solo inserción.'],
-					['Preparación y limpieza', 'Cola de jobs: etiquetado y normalización antes de analizar (lógica ETL: extraer de la cola, transformar, cargar veredictos).'],
-					['Análisis', 'Laya clasifica y juzga; los juicios son clasificaciones, no pruebas.'],
+					['Generación y captura', 'La persona publica, reacciona o escribe; el dato se valida al ingresar.'],
+					['Almacenamiento', 'Tablas de dominio con auditoría de solo inserción.'],
+					['Preparación y limpieza', 'Etiquetado y normalización automáticos antes del análisis.'],
+					['Análisis', 'Laya clasifica; el juicio orienta, no prueba.'],
 					['Uso en decisiones', 'Veredictos de moderación, reputación y alertas.'],
-					['Archivo o descarte', 'Baja lógica con restauración; vencimiento por expira; nada se borra en silencio.'],
+					['Archivo o descarte', 'Baja lógica con restauración y vencimiento declarado.'],
 				]
 			},
 			{
 				tipo: 'tabla',
 				id: 'calidad-datos',
 				cabeza: ['Dimensión', 'Cómo se garantiza'],
-				leyenda: 'Calidad de datos en cinco dimensiones (Análisis de Datos, U2).',
+				leyenda: 'Calidad del dato en cinco dimensiones.',
 				rows: [
-					['Completitud', 'Campos exigidos por canal (mercado pide precio y foto): sin ellos no se publica.'],
+					['Completitud', 'Campos exigidos por canal: sin precio y foto no se publica en mercado.'],
 					['Consistencia', 'Las mismas reglas se aplican al cargar y al mostrar: un dato inválido no entra al sistema.'],
 					['Validez', 'Formatos y rangos definidos (teléfono, fechas, montos): lo inválido se rechaza al publicar.'],
 					['Unicidad', 'Cada publicación y cada mensaje tienen identidad propia: reintentar no duplica.'],

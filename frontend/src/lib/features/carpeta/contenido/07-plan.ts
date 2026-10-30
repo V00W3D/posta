@@ -1,5 +1,5 @@
 // Plan de Trabajo — Scrum adaptado a proyecto individual (sin dailies), cronograma,
-// estimación con cuatro técnicas, Gantt y seguimiento.
+// estimación, Gantt y seguimiento.
 
 import type { Seccion } from './tipos';
 import { ESTIMACION, METRICAS } from './metricas';
@@ -19,7 +19,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El tribunal exige Scrum, adaptado a un proyecto de un solo integrante: el autor asume a la vez los roles de desarrollador y de dueño del producto (prioriza el backlog). Se trabaja por sprints de una semana con tres eventos: planificación (se eligen las tarjetas del sprint desde el backlog del capítulo 8), revisión (demo sobre la aplicación real) y retrospectiva (qué ajustar del proceso). Las dailies no se hacen: sin equipo con quien sincronizar, son ceremonia sin valor. Cada tarjeta trae seis propiedades: identificador, unidad de trabajo, historia de usuario relacionada, prioridad, puntos de historia y estado.'
+						'Scrum adaptado a un solo integrante: el autor asume los roles de desarrollo y de producto. Sprints de una semana con tres eventos: planificación (se eligen las tarjetas del sprint desde el backlog del capítulo 8), revisión (demo sobre la aplicación real) y retrospectiva (qué ajustar del proceso). Las dailies no se hacen: sin equipo con quien sincronizar, son ceremonia sin valor. Cada tarjeta trae seis propiedades: identificador, unidad de trabajo, historia de usuario relacionada, prioridad, puntos de historia y estado.'
 				}
 			]
 		},
@@ -31,22 +31,22 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Cronograma reconstruido del registro de trabajo (27 días con actividad entre el 16/09 y el 13/10/2026). Las horas por etapa son estimación definitiva del autor: días con actividad × ~3.5 h de foco medio, total 95 h reloj, en línea con las 95 h exigidas.'
+						'Cronograma por etapas, reconstruido del registro de trabajo. Las horas son estimación del autor: días con actividad × 3,5 h de foco medio, 95 h en total.'
 				},
 				{
 					tipo: 'tabla',
 					id: 'cronograma',
-					cabeza: ['Etapa', 'Fechas (actividad en git)', 'Entregable', 'Horas'],
-					leyenda: 'Cronograma real por etapas (estimación definitiva del autor).',
+					cabeza: ['Etapa', 'Fechas', 'Entregable', 'Horas'],
+					leyenda: 'Cronograma por etapas.',
 					rows: [
 						[
 							'1. Modelo y base',
 							'16–17/09/2026',
-							'Esquema de base de datos: tablas, seed y migraciones',
+							'Modelo de datos y datos de prueba',
 							'20*'
 						],
 						[
-							'2. API backend',
+							'2. Servicio',
 							'17–18/09/2026',
 							'Cuentas, acceso y verificación',
 							'30*'
@@ -76,7 +76,7 @@ export const SECCION_PLAN: Seccion = {
 		{
 			id: 'estimacion',
 			numero: '7.3',
-			title: 'Estimación de esfuerzo y costo con cuatro técnicas',
+			title: 'Estimación de esfuerzo y costo',
 			bloques: [
 				{
 					tipo: 'parrafo',
@@ -134,7 +134,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Puntos de función mide el tamaño funcional: entradas (EE), salidas (SE), consultas (CE), archivos internos (AI) e interfaces externas (IE). Pesos simples de la técnica.'
+						'Puntos de función mide el tamaño funcional en cinco tipos: entradas, salidas, consultas, archivos internos e interfaces externas.'
 				},
 				{
 					tipo: 'tabla',
@@ -155,22 +155,6 @@ export const SECCION_PLAN: Seccion = {
 					texto: `180 PF a 10 PF por mes dan 18 meses; a 176 h por mes son 3168 h. Costo directo: 180 × USD 40 = USD 7200.`
 				},
 				{
-					tipo: 'parrafo',
-					texto:
-						'La estimación análoga compara con un proyecto previo similar. FLUXX, TFI de gestión del mismo plan, totalizó 95 h en 3 sprints. Posta agrega chat, segundo factor y carpeta web: ajuste +5 %.'
-				},
-				{
-					tipo: 'tabla',
-					id: 'estimacion-analoga',
-					cabeza: ['Proyecto', 'Horas base', 'Ajuste', 'Horas'],
-					leyenda: 'Estimación análoga sobre FLUXX.',
-					rows: [['FLUXX (TFI de gestión, 3 sprints)', '95', '+5 % por superficie adicional', '100']]
-				},
-				{
-					tipo: 'parrafo',
-					texto: 'Análoga: 100 h. Costo: USD 800.'
-				},
-				{
 					tipo: 'tabla',
 					id: 'estimacion-conciliacion',
 					cabeza: ['Método', 'Horas', 'Costo (USD)'],
@@ -178,24 +162,22 @@ export const SECCION_PLAN: Seccion = {
 					rows: [
 						['PERT', '99', '792'],
 						['Planning póker', '152', '1216'],
-						['Puntos de función', '3168', '7200'],
-						['Análoga (FLUXX)', '100', '800']
+						['Puntos de función', '3168', '7200']
 					]
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'Los puntos de función usan parámetros industriales y dan una cota superior teórica. El rango de referencia es 99 a 152 h, o sea USD 792 a USD 1216, en línea con las 95 h exigidas.'
+						'Los puntos de función dan una cota superior teórica. El rango de referencia es 99 a 152 h: USD 792 a USD 1216.'
+				},
+				{
+					tipo: 'parrafo',
+					texto: 'El costo es el esfuerzo por la tarifa de referencia (95 × 8 = USD 760).'
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'Esfuerzo, duración y costo no son lo mismo (Gestión, U4): el esfuerzo son las 95 h de foco del autor; la duración son los 27 días corridos entre el 16/09 y el 13/10/2026; el costo es el esfuerzo por la tarifa de referencia (95 × 8 = USD 760). Un solo autor no paraleliza: por eso la duración supera al esfuerzo.'
-				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'* Estimación definitiva del autor. Criterio: días con actividad en git × ~3.5 h de foco medio (27 días, 16/09–13/10/2026).'
+						'* Estimación del autor: días con actividad registrada × 3,5 h de foco medio.'
 				}
 			]
 		},
@@ -246,7 +228,7 @@ export const SECCION_PLAN: Seccion = {
 					tipo: 'tabla',
 					id: 'hitos',
 					cabeza: ['Hito', 'Fecha', 'Depende de'],
-					leyenda: 'Hitos verificables y sus dependencias (Gestión, U5).',
+					leyenda: 'Hitos verificables y sus dependencias.',
 					rows: [
 						['Modelo de datos operativo', '17/09/2026', '—'],
 						['API con auth y visibilidad', '18/09/2026', 'Modelo de datos'],
@@ -260,7 +242,7 @@ export const SECCION_PLAN: Seccion = {
 					tipo: 'tabla',
 					id: 'tablero-seguimiento',
 					cabeza: ['Indicador', 'Valor al 13/10', 'Semáforo'],
-					leyenda: 'Tablero de seguimiento (Gestión, U6).',
+					leyenda: 'Tablero de seguimiento.',
 					rows: [
 						['Avance del cronograma', '100 % de hitos 1–5 cumplidos', 'Verde'],
 						['Presupuesto ejecutado', '95 h de 99 h PERT (96 %)', 'Verde'],

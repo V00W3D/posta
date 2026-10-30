@@ -12,13 +12,13 @@ export const SECCION_MANUAL: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Guía paso a paso con el frente real: capturas a 1440 px en tema oscuro (el predeterminado), con sesión de prueba (datos demo, nada personal).'
+						'Guía paso a paso de la aplicación, con capturas tomadas sobre datos de prueba.'
 				},
 				{
 					tipo: 'tabla',
 					id: 'manual-trazabilidad',
 					cabeza: ['Guía', 'Historia', 'Casos de uso'],
-					leyenda: 'Trazabilidad: cada paso del manual ejecuta casos de uso del capítulo 4.',
+					leyenda: 'Cada paso ejecuta los casos de uso del capítulo 4.',
 					rows: [
 						['MU-01, MU-02', 'HU-01', 'CU-01 a CU-04'],
 						['MU-03, MU-14', 'HU-03', 'CU-11 a CU-13'],

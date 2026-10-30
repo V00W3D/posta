@@ -1,5 +1,4 @@
-// Resultados — espejo de la sección 10 de FLUXX: objetivos, beneficios,
-// impacto académico e institucional, riesgos y futuro.
+// Resultados — objetivos, beneficios, impacto, riesgos y cierre.
 
 import type { Seccion } from './tipos';
 
@@ -89,7 +88,7 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El desarrollo del sistema permite obtener los siguientes resultados: una red social real y ejecutable (no maqueta) con API, cliente web y base de datos; publicación por cuatro canales fijos con zona declarada sin rastreo; grafo social con nueve niveles de audiencia bajo un único predicado de visibilidad; conversación (comentarios, mensajes directos y grupos), notificaciones en tiempo real y moderación con auditoría; exportación de la copia de datos en JSON, ZIP y CSV; y esta carpeta como documento verificable por construcción.'
+						'Resultados: una red social en funcionamiento, con publicación en cuatro canales, zona declarada sin rastreo, nueve niveles de audiencia bajo una sola regla, visibilidad; conversación (comentarios, mensajes directos y grupos), notificaciones en tiempo real y moderación con auditoría; exportación de la copia de datos en JSON, ZIP y CSV; y esta carpeta como documento verificable por construcción.'
 				}
 			]
 		},
@@ -101,11 +100,11 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'Integración interdisciplinaria de contenidos: Metodología de Sistemas (requerimientos, casos de uso, MER), Base de Datos (modelo normalizado y consultas de búsqueda en español) y Gestión de Desarrollo de Software (estimación, métricas, tablero).',
-						'Aplicación de Scrum en un proyecto individual (sin dailies), con backlog, prioridades y puntos de historia.',
-						'Desarrollo de competencias en arquitectura de software: contenedores, capas con una sola dirección de dependencias y contratos tipados.',
-						'Consolidación de habilidades en modelado de datos: 36 tablas en seis dominios, borrado lógico y diccionario completo.',
-						'Aplicación práctica de los conocimientos adquiridos durante la carrera, con las 95 h reloj que exige la normativa (ver sección 7).'
+						'Integración de requerimientos, casos de uso, modelo de datos, estimación y tablero.',
+						'Scrum en un proyecto individual, con backlog priorizado y puntos de historia.',
+						'Arquitectura en capas con una sola dirección de dependencias.',
+						'Modelado de datos: 36 tablas en seis dominios, con baja lógica.',
+						'95 h de esfuerzo, conforme a la normativa (sección 7).'
 					]
 				}
 			]
@@ -119,9 +118,9 @@ export const SECCION_RESULTADOS: Seccion = {
 					tipo: 'lista',
 					items: [
 						'Proyecto demostrativo para futuras cohortes de la Tecnicatura Universitaria en Programación.',
-						'Ejemplo práctico de sistema completo cliente-servidor con verificación honesta: lo pendiente figura como pendiente.',
-						'Referencia de privacidad por diseño: zona declarada sin GPS ni IP, predicado único de visibilidad y auditoría de solo inserción.',
-						'Potencial escalabilidad a entorno real: empaquetado instalable y publicación como trabajo futuro declarado.'
+						'Caso completo de sistema cliente-servidor con sus límites declarados.',
+						'Privacidad: zona declarada sin GPS ni IP, una sola regla de visibilidad y auditoría de solo inserción.',
+						'Base para un despliegue real: paquete instalable y publicación como trabajo futuro.'
 					]
 				}
 			]
@@ -135,7 +134,7 @@ export const SECCION_RESULTADOS: Seccion = {
 					tipo: 'tabla',
 					id: 'matriz-riesgos',
 					cabeza: ['Riesgo', 'Prob.', 'Impacto', 'Respuesta y estado'],
-					leyenda: 'Matriz de riesgos (Gestión, U5).',
+					leyenda: 'Matriz de riesgos.',
 					rows: [
 						['R-01 Cambio de alcance por criterio del tribunal', 'Media', 'Alto', 'Materializado (retiro de ayuda/alertas): gestionado con migración 0060 sin pérdida de contenido.'],
 						['R-02 Caída del servicio de modelo local de Laya', 'Media', 'Alto', 'Mitigado: los juicios se presentan como clasificaciones y la app degrada sin romper.'],
@@ -151,7 +150,7 @@ export const SECCION_RESULTADOS: Seccion = {
 						'La interfaz no tiene pruebas automáticas: se verifica recorriendo la aplicación y leyendo las capturas antes de cerrar cada historia.',
 						'Empaquetado instalable y publicación de la aplicación: hoy se ejecuta solo en un entorno de desarrollo.',
 						'Paginación por desplazamiento con un máximo de 50 resultados por página; un cursor por fecha, como el de los mensajes directos, sería la mejora natural.',
-						'Federación con otras redes (ActivityPub): fuera de alcance por diseño; Posta es centralizada.'
+						'Federación con otras redes: fuera de alcance; Posta es centralizada.'
 					]
 				}
 			]
@@ -164,7 +163,7 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Cierre (Gestión, U7): los criterios CA-01 a CA-05 de la subsección 9.1 se verifican cumplidos, la documentación entregada es esta carpeta técnica, el manual de usuario y el registro de versiones completo, y el pendiente declarado (agente de voz, empaquetado, federación) queda como fase futura, no como deuda oculta.'
+						'Los criterios CA-01 a CA-05 se verifican cumplidos. Lo entregado es esta carpeta técnica, el manual de usuario y el registro de versiones. Lo pendiente —agente de voz, paquete instalable y federación— queda como trabajo futuro, no como deuda oculta.'
 				},
 				{
 					tipo: 'tabla',
@@ -172,10 +171,10 @@ export const SECCION_RESULTADOS: Seccion = {
 					cabeza: ['Lección', 'Detalle'],
 					leyenda: 'Lecciones aprendidas.',
 					rows: [
-						['Qué funcionó', 'Un solo predicado de visibilidad para todo; contratos versionados con espejos regenerados; no dar nada por terminado sin evidencia leída (captura o log).'],
-						['Qué haría distinto', 'Cerrar el alcance de canales con los tutores antes de estimar: el retiro de ayuda y alertas costó una migración que un alcance firme evitaba.'],
+						['Qué funcionó', 'Una sola regla de visibilidad para todo y la verificación en la aplicación antes de cerrar cada unidad.'],
+						['Qué haría distinto', 'Fijar el alcance de canales antes de estimar.'],
 						
-						['Riesgo no previsto', 'El límite de intentos de login nunca se reseteaba por claves distintas al contar y al limpiar; se detectó verificando con logins repetidos y se corrigió unificando la clave.'],
+						['Riesgo no previsto', 'El límite de intentos de acceso se contaba y se reiniciaba con claves distintas; se unificó la clave.'],
 					]
 				},
 			]

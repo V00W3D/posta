@@ -46,7 +46,7 @@ export const SECCION_TABLERO: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Proyecto individual con Scrum (ver 7.1): el tablero es el backlog priorizado, trabajado por sprints de una semana con una sola tarjeta en curso. Vivió en Obsidian durante todo el proyecto: cada tarjeta era una nota con su bitácora, y moverla de columna dejaba registro de la decisión.'
+						'Scrum con sprints de una semana y una sola tarjeta en curso. El tablero es el backlog priorizado: cada tarjeta reúne su descripción, su bitácora, y moverla de columna dejaba registro de la decisión.'
 				},
 			{
 				tipo: 'parrafo',
@@ -72,7 +72,7 @@ export const SECCION_TABLERO: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Cada HD lleva puntos por carga (lectura 1, escritura 2, administración 3) que se convierten a horas con la tarifa del tablero. El redondeo a 0.05 h (3 minutos) se compensa en las tarjetas de mayor carga, así el total cierra exacto en 95.0 h:'
+						'Cada HD lleva puntos por carga (lectura 1, escritura 2, administración 3) que se convierten a horas. El redondeo se compensa en las tarjetas de mayor carga, así el total cierra exacto en 95.0 h:'
 				},
 				{
 					tipo: 'codigo',
@@ -157,7 +157,7 @@ export const SECCION_TABLERO: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Una tarjeta por cada flujo del panel /admin, con su caso de uso. Todas cuelgan de HU-11 y reutilizan el trabajo de su historia, así que no llevan horas ni puntos propios: el costo ya está contado en HU-11 y en sus HD.'
+						'Una tarjeta por cada flujo del panel de administración. Dependen de HU-11 y no llevan horas ni puntos propios.'
 				},
 				{
 					tipo: 'tarjetas',

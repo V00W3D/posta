@@ -21,32 +21,32 @@ export const SECCION_ESTADO: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Las redes generalistas de contenido (Instagram, X) conectan a las personas mediante relaciones de seguimiento y distribuyen lo publicado con sistemas de recomendación. Dan alcance masivo, pero el contenido no tiene tipo ni estado: una oferta, un aviso y una opinión son el mismo objeto, y no hay forma de saber si algo sigue vigente o ya se resolvió.'
+				'Las redes generalistas (Instagram, X) distribuyen el contenido por recomendación. El contenido no tiene tipo ni estado: una oferta, un aviso y una opinión son el mismo objeto, y no se sabe si algo sigue vigente.'
 		},
 		{
 			tipo: 'parrafo',
 			texto:
-				'Los grupos de mensajería (WhatsApp y similares) son el canal de coordinación más usado: inmediatez y costo cero (WhatsApp, 2026). Su límite es estructural: un flujo continuo sin estructura de publicación, sin búsqueda histórica, sin vigencia y sin forma de saber si algo sigue disponible.'
+				'Los grupos de mensajería (WhatsApp y similares) ofrecen inmediatez y costo cero (WhatsApp, 2026). Su límite es estructural: un flujo continuo sin publicación estructurada, sin búsqueda histórica y sin vigencia.'
 		},
 		{
 			tipo: 'parrafo',
 			texto:
-				'Mercado Libre es el ecosistema de comercio electrónico líder en América Latina, presente en 18 países, que integra marketplace, pagos, logística y publicidad (Mercado Libre, Inc., 2026). Resuelve el comercio a escala con estructura completa de publicación, pero está acotado a la compraventa: no ofrece una red de relaciones entre personas ni audiencias elegidas por quien publica.'
+				'Mercado Libre integra comercio, pagos, logística y publicidad en 18 países (Mercado Libre, Inc., 2026). Resuelve el comercio a escala, pero está acotado a la compraventa: no ofrece relaciones entre personas ni audiencias elegidas por quien publica.'
 		},
 		{
 			tipo: 'parrafo',
 			texto:
-				'Facebook Marketplace permite comprar y vender con la comunidad local, con búsqueda por ubicación y categorías (Meta, 2016). Vive dentro de una red social cuyo algoritmo decide parte de la visibilidad y orienta la publicación a la compraventa, sin canales con reglas propias para otros usos ni una resolución explícita fuera de la venta.'
+				'Facebook Marketplace permite comprar y vender en la comunidad local, con búsqueda por ubicación (Meta, 2016). Su visibilidad depende de un algoritmo y su alcance se limita a la compraventa.'
 		},
 		{
 			tipo: 'parrafo',
 			texto:
-				'Nextdoor es la referencia más cercana entre las redes con relaciones de proximidad: noticias, alertas, recomendaciones y marketplace para más de 110 millones de vecinos verificados en 350.000 barrios (Nextdoor, Inc., 2026). Valida que una red con identidad verificada es un producto en sí mismo; su modelo depende de la verificación de domicilio por parte de la plataforma y no opera en Argentina.'
+				'Nextdoor reúne noticias, alertas, recomendaciones y marketplace para vecinos verificados en 350.000 barrios (Nextdoor, Inc., 2026). Confirma que una red de proximidad es un producto en sí mismo, aunque su modelo depende de la verificación de domicilio y no opera en Argentina.'
 		},
 		{
 			tipo: 'parrafo',
 			texto:
-				'Las redes federadas se apoyan en ActivityPub, un protocolo descentralizado de redes sociales con una API de cliente a servidor y otra de servidor a servidor, estandarizado por el W3C (World Wide Web Consortium, 2018). Mastodon es su implementación más conocida. La federación evita depender de una sola empresa, pero reparte la privacidad y la moderación entre servidores independientes; Posta adopta el modelo opuesto, centralizado, para que una sola autoridad aplique reglas y auditoría coherentes.'
+				'Las redes federadas se apoyan en ActivityPub, protocolo descentralizado estandarizado por el W3C (World Wide Web Consortium, 2018); Mastodon es su implementación más conocida. Evitan depender de una sola empresa, pero reparten la privacidad y la moderación entre servidores independientes; Posta adopta el modelo opuesto, centralizado, para que una sola autoridad aplique reglas y auditoría coherentes.'
 		},
 		{
 			tipo: 'subtitulo',
@@ -68,7 +68,7 @@ export const SECCION_ESTADO: Seccion = {
 			{
 				tipo: 'parrafo',
 				texto:
-					'La valoración es cualitativa y del autor, a partir de la documentación pública consultada; «—» indica que no se verificó.'
+					'Valoración cualitativa a partir de la documentación pública consultada; «—» indica que no se verificó.'
 			},
 		{
 			tipo: 'tabla',
@@ -88,7 +88,7 @@ export const SECCION_ESTADO: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'La celda de Posta se justifica por diseño, no por autoevaluación: la estructura la dan los cuatro canales sin plantillas impuestas; el estado, el ciclo de vida con resolución y borrado lógico; las relaciones, el seguimiento, los cercanos y los vínculos bilaterales junto con los niveles de audiencia; el feed, el orden por fecha de creación; y la confianza, la reputación por rubro derivada de los juicios de Laya sobre las conversaciones (ver sección 4).'
+				'Posta cumple los cinco criterios: cuatro canales sin plantillas impuestas; ciclo de vida con resolución; seguimiento, cercanos y vínculos bilaterales con niveles de audiencia; feed por fecha de creación; y reputación por rubro derivada de los juicios de Laya (sección 4).'
 		}
 	]
 };
