@@ -72,7 +72,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			</ul>
 		{:else if bloque.tipo === 'subtitulo'}{#if nivel === 2}<h3>{resolverTexto(bloque.texto)}</h3>{:else}<h4>{resolverTexto(bloque.texto)}</h4>{/if}
 		{:else if bloque.tipo === 'tabla'}
-			<p class="doc-llamado">La Tabla {numTabla(bloque.id)} presenta los datos que se describen a continuación.</p>
+			<p class="doc-llamado">Véase la Tabla {numTabla(bloque.id)}.</p>
 			{@const wide = bloque.orientation === 'landscape'}
 			{@const twin = (bloque.columns ?? 1) === 2}
 			{@const half = Math.ceil(bloque.rows.length / 2)}
@@ -106,7 +106,6 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			<p class="doc-tabla-nota">Nota. Fuente: {bloque.fuente ?? 'elaboración propia'}.</p>
 			</div>
 		{:else if bloque.tipo === 'figura'}
-			<p class="doc-llamado">Véase la Figura {numFigura(bloque.id)}.</p>
 			<div class="doc-lamina" data-placa={bloque.id}>
 				<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
 					<figcaption id="cap-{bloque.id}">

@@ -1720,14 +1720,6 @@
 }
 
 @media print {
-	.doc-carpeta h1,
-	.doc-carpeta h2,
-	.doc-carpeta h3,
-	.doc-carpeta h4,
-	.doc-carpeta .doc-tabla-titulo,
-	.doc-carpeta .doc-figura-titulo {
-		text-transform: capitalize !important;
-	}
 	.doc-carpeta .doc-llamado {
 		margin: 0 !important;
 		font-size: 12pt !important;
@@ -1749,5 +1741,24 @@
 		text-align: center !important;
 		font-weight: bold !important;
 		margin: 0 0 8pt !important;
+	}
+}
+
+@media print {
+	/* Las secciones fluyen; solo Referencias y Anexos empiezan en página nueva. */
+	.doc-carpeta .doc-seccion {
+		break-before: auto !important;
+		margin-top: 10pt !important;
+	}
+	.doc-carpeta #referencias,
+	.doc-carpeta #anexos {
+		break-before: page !important;
+		margin-top: 0 !important;
+	}
+}
+
+@media print {
+	.doc-carpeta #estimacion-etapas {
+		break-inside: avoid !important;
 	}
 }

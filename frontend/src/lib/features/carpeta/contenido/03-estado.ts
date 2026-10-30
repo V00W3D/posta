@@ -32,7 +32,7 @@ export const SECCION_ESTADO: Seccion = {
 				rows: [
 					['Estructura', 'publicación con campos definidos por tipo vs. texto libre'],
 					['Estado', 'se sabe si la publicación sigue vigente y se cierra de forma explícita'],
-					['Relaciones', 'más que seguir o no seguir: cercanos, vínculos bilaterales y audiencia por nivel'],
+					['Relaciones', 'seguimiento, cercanos, vínculos bilaterales y audiencia por nivel'],
 					['Feed', 'orden cronológico declarado, sin ranking de recomendación'],
 					['Confianza', 'señal derivada de conversaciones o tratos para evaluar a otra persona']
 				]

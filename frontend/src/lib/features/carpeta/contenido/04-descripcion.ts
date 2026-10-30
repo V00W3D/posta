@@ -86,13 +86,16 @@ export const SECCION_DESCRIPCION: Seccion = {
 					]
 				},
 								{
+					tipo: 'parrafo',
+					texto: 'Las Figuras 1 a 8 presentan los casos de uso por módulo.'
+				},
+				{
 					tipo: 'tabla',
 					id: 'casos-uso',
 					cabeza: ['Caso', 'Historia', 'Título'],
 					leyenda: 'Casos de uso del sistema: 42 CU en 23 historias (regla 1 HU = N CU).',
 					rows: CU_ROWS.map((r) => [r[0], r[1], r[2]]),
 				},
-				{ tipo: 'subtitulo', texto: 'Diagramas de casos de uso' },
 				{ tipo: 'figura', id: 'fig-usecase-general', svg: 'usecase-general', leyenda: 'Casos de uso generales de Posta por módulo y actor.', fuente: 'Elaboración propia.' },
 				{ tipo: 'figura', id: 'fig-usecase-identidad', svg: 'usecase-identidad', leyenda: 'Casos de uso del módulo Identidad.', fuente: 'Elaboración propia.' },
 				{ tipo: 'figura', id: 'fig-usecase-publicacion', svg: 'usecase-publicacion', leyenda: 'Casos de uso del módulo Publicación.', fuente: 'Elaboración propia.' },
@@ -150,12 +153,16 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Las personas publican postas en uno de cuatro canales fijos, con la audiencia que eligen y un ciclo de vida con resolución, y se relacionan mediante vínculos de seguimiento, cercanía y lazos bilaterales. El lugar es un dato declarado del canal mercado (país y provincia, sin GPS ni IP). Treinta y siete tablas en cinco dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y user_ajustes), contenido (postas, posta_items, mensajes —tabla única por contexto, con audio opcional en directos—, mensaje_reacciones, posta_interacciones —guardados, adhesiones y reacciones unificadas—, posta_reportes, reportes, posta_vistas, post_juicios, post_veredictos, chat_juicios, post_ocultos, poll_votos y medios), social (vinculos, notificaciones, conversaciones con lecturas y estado, usuario_reputacion), moderación (colas y auditoría de solo inserción) y sistema (rate_contadores, idem_claves, jobs). Sin borradores guardados. Borrado lógico en lugar de físico.'
+						'Las personas publican postas en uno de cuatro canales fijos, con la audiencia que eligen y un ciclo de vida con resolución, y se relacionan mediante vínculos de seguimiento, cercanía y lazos bilaterales. El lugar es un dato declarado del canal mercado (país y provincia, sin GPS ni IP). Treinta y siete tablas en cinco dominios: identidad, contenido, social, moderación y sistema. Las tablas principales son users, postas, mensajes, reportes, vinculos y conversaciones. El borrado es lógico.'
 				},
 				{
 					tipo: 'parrafo',
 					texto:
 						'Convenciones: PK con *, FK con flecha y cardinalidad pata de gallo.'
+				},
+				{
+					tipo: 'parrafo',
+					texto: 'Las Figuras 9 a 11 presentan el modelo de datos por dominio.'
 				},
 				{
 					tipo: 'figura',

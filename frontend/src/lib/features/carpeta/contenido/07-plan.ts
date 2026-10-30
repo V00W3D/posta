@@ -107,7 +107,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'La {{figura:fig-gantt-hu}} distribuye las veintitrés historias de usuario en los sprints en que se cerraron. Cada barra cubre la semana del sprint, no una duración individual medida en horas; así se conserva la trazabilidad con el registro de versiones sin atribuir una duración que ese registro no prueba.'
+						'La {{figura:fig-gantt-hu}} distribuye las veintitrés historias de usuario en los sprints en que se cerraron. Cada barra cubre la semana del sprint; la trazabilidad se conserva con el registro de versiones.'
 				},
 				{
 					tipo: 'figura',

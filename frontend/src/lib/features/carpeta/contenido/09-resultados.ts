@@ -115,7 +115,7 @@ export const SECCION_RESULTADOS: Seccion = {
 					tipo: 'lista',
 					items: [
 						'Agente IA: gestión por IA local (Laya) implementada —etiquetado, juicios, veredictos, memoria y reputación—; pendiente el agente de voz (notas de voz sin transcripción y borradores pendientes).',
-						'Laya depende de un servicio de modelo local: su calidad y su disponibilidad condicionan los veredictos, las alertas y la reputación, y los juicios son clasificaciones, no pruebas.',
+						'Laya depende de un servicio de modelo local: su calidad y su disponibilidad condicionan los veredictos, las alertas y la reputación, y los juicios son clasificaciones orientativas.',
 						'La interfaz no tiene pruebas automáticas: se verifica recorriendo la aplicación y leyendo las capturas antes de cerrar cada historia.',
 						'Empaquetado instalable y publicación de la aplicación: hoy se ejecuta solo en un entorno de desarrollo.',
 						'Paginación por desplazamiento con un máximo de 50 resultados por página; un cursor por fecha, como el de los mensajes directos, sería la mejora natural.',
@@ -132,7 +132,7 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Los criterios CA-01 a CA-05 se verifican cumplidos. Lo entregado es esta carpeta técnica, el manual de usuario y el registro de versiones. Lo pendiente —agente de voz, paquete instalable y federación— queda como trabajo futuro, no como deuda oculta.'
+						'Los criterios CA-01 a CA-05 se verifican cumplidos. Lo entregado es esta carpeta técnica, el manual de usuario y el registro de versiones. El agente de voz, el paquete instalable y la federación quedan como trabajo futuro.'
 				}
 			]
 		}

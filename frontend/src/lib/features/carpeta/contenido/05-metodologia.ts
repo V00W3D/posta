@@ -23,7 +23,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Marco teórico: Scrum para la gestión iterativa, modelo cliente-servidor con API HTTP y base relacional para la arquitectura, y casos de uso para delimitar el alcance de cada historia. Esas tres ideas ordenan las decisiones de diseño y la verificación.'
+						'Marco teórico: Scrum para la gestión iterativa, modelo cliente-servidor con API HTTP y base relacional, y casos de uso para delimitar cada historia.'
 				}
 			]
 		},
