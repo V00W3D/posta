@@ -15,7 +15,7 @@ export const PORTADA: Portada = {
 	dni: '47356699',
 	carrera: 'Tecnicatura Universitaria en Programación (TUP) — Plan 2024',
 	institucion: 'UTN · Facultad Regional Tucumán (FRT)',
-	tutor: 'Ing. Ruth Díaz Lamberti — Prof. Raúl Politi',
+	tutor: 'Ing. Ruth Díaz Lamberti',
 	fecha: '23 de noviembre de 2026'
 };
 

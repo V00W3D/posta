@@ -107,7 +107,7 @@ export const SECCION_RESULTADOS: Seccion = {
 					rows: [
 						['R-01 Cambio de alcance por criterio del tribunal', 'Media', 'Alto', 'Materializado (retiro de ayuda y alertas): gestionado con migración 0060 sin pérdida de contenido.'],
 						['R-02 Caída del servicio de modelo local de Laya', 'Media', 'Alto', 'Mitigado: los juicios se presentan como clasificaciones y la app degrada sin romper.'],
-						['R-03 Pérdida de ritmo por desarrollo individual', 'Alta', 'Medio', 'Mitigado: Scrum adaptado con sprints semanales y backlog visible en el capítulo 7.'],
+						['R-03 Pérdida de ritmo por desarrollo individual', 'Alta', 'Medio', 'Mitigado: Scrum con un sprint único y backlog visible en el capítulo 7.'],
 						['R-04 Falla del entorno en la defensa', 'Baja', 'Alto', 'Mitigado: seed reproducible en un comando y carpeta PDF como respaldo.'],
 					]
 				},

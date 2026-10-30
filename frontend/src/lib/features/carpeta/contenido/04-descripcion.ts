@@ -3,6 +3,13 @@
 
 import type { Seccion } from './tipos';
 import { CU_ROWS } from './casos-uso';
+import { HISTORIAS } from './historias';
+
+const rangoCU = (hu: string): string => {
+	const ids = CU_ROWS.filter((r) => r[1] === hu).map((r) => r[0]);
+	if (ids.length === 0) return '—';
+	return ids.length === 1 ? ids[0]! : `${ids[0]} a ${ids.at(-1)}`;
+};
 
 /** Símbolo exportado `SECCION_DESCRIPCION`. */
 export const SECCION_DESCRIPCION: Seccion = {
@@ -92,9 +99,9 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'tabla',
 					id: 'casos-uso',
-					cabeza: ['Caso', 'Historia', 'Título'],
-					leyenda: 'Casos de uso del sistema: 42 CU en 23 historias (regla 1 HU = N CU).',
-					rows: CU_ROWS.map((r) => [r[0], r[1], r[2]]),
+					cabeza: ['Historia', 'Módulo', 'Casos de uso', 'Título de la historia'],
+					leyenda: 'Historias y sus casos de uso: 23 HU y 42 CU, sin repetir filas.',
+					rows: HISTORIAS.map((h) => [h.id, h.modulo, rangoCU(h.id), h.titulo]),
 				},
 				{ tipo: 'figura', id: 'fig-usecase-general', svg: 'usecase-general', leyenda: 'Casos de uso generales de Posta por módulo y actor.', fuente: 'Elaboración propia.' },
 				{ tipo: 'figura', id: 'fig-usecase-identidad', svg: 'usecase-identidad', leyenda: 'Casos de uso del módulo Identidad.', fuente: 'Elaboración propia.' },

@@ -19,6 +19,7 @@ export const SECCION_REFERENCIAS: Seccion = {
 				'American Psychological Association. (2020). Publication manual of the American Psychological Association (7.ª ed.). https://doi.org/10.1037/0000165-000',
 				'Bun. (2026). Bun documentation. https://bun.sh/docs',
 				'Drizzle Team. (2026). Drizzle ORM documentation. https://orm.drizzle.team/docs/overview',
+				'Gestión de Desarrollo de Software. (2025). Reportes de avance de proyecto [Material de cátedra]. Universidad Tecnológica Nacional, Facultad Regional Tucumán.',
 				'Google. (2026). Figtree. Google Fonts. https://fonts.google.com/specimen/Figtree',
 				'Hono. (2026). Hono documentation. https://hono.dev/docs',
 				'Lucide Contributors. (2026). Lucide. https://lucide.dev',

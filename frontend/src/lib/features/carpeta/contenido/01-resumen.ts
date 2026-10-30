@@ -29,7 +29,7 @@ export const SECCION_RESUMEN: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Scrum adaptado a un equipo individual, con sprints semanales, casos de uso como unidad de trabajo y verificación en la aplicación antes de cerrar cada historia. El modelo de datos, la API y la interfaz se construyeron en ese orden, con controles estáticos y una carpeta generada desde el mismo código.'
+				'Scrum adaptado a un equipo individual, con un sprint único, casos de uso como unidad de trabajo y verificación en la aplicación antes de cerrar cada historia. El modelo de datos, la API y la interfaz se construyeron en ese orden, con controles estáticos y una carpeta generada desde el mismo código.'
 		},
 		{ tipo: 'subtitulo', texto: 'Resultados esperados' },
 		{

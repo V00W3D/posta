@@ -25,7 +25,6 @@ export const SECCION_RECURSOS: Seccion = {
 			rows: [
 				['Autor y desarrollador', 'Navarro, Victor Leandro', 'Análisis, diseño, implementación, pruebas y documentación.'],
 				['Tutora académica', 'Ing. Ruth Díaz Lamberti', 'Orientación metodológica y revisión de la carpeta.'],
-				['Profesor de la cátedra', 'Prof. Raúl Politi', 'Seguimiento académico y criterios de evaluación.']
 			],
 			fuente: 'Elaboración propia.'
 		},

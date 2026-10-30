@@ -15,7 +15,7 @@ export const METRICAS_SISTEMA: Record<string, Metrica> = {
 
 /** Cifras del proyecto al cierre. Si cambian, se cambian acá. */
 // en backend/src/schema/*.ts.
-/** Estimación GDS (Politi, 2025): parámetros de cátedra y conteos del autor.
+/** Estimación GDS (cátedra, 2025): parámetros de cátedra y conteos del autor.
  * Tarifa 8 USD/h (C15 §4); 40 USD por PF y 10 PF por mes y desarrollador
  * (C16 §6); mes de 176 h (8 h por día, 22 días); perfil Mid con 2,0 h por
  * punto (C15 §2). Conteos propios: 66 puntos de historia (§7), 180 PF (§7),
