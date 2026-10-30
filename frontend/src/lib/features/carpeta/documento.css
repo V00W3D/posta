@@ -2,7 +2,7 @@
 /* ───────────── Páginas (impresión nativa de Chromium) ───────────── */
 @page {
 	size: A4;
-	margin: 24mm 22mm 20mm 22mm;
+	margin: 24mm 0 20mm 0;
 	@top-left { content: ''; }
 	@top-right { content: ''; }
 	@bottom-left {
@@ -25,7 +25,7 @@
 }
 @page lamina {
 	size: A4 landscape;
-	margin: 14mm 16mm;
+	margin: 0 0 14mm 0;
 	@bottom-left {
 		content: 'Posta — Manual técnico';
 		font-family: 'Figtree', system-ui, sans-serif;
@@ -44,8 +44,7 @@
 	page: lamina;
 	break-before: page;
 	break-after: page;
-	height: 178mm;
-	overflow: hidden;
+	break-inside: avoid;
 	text-align: center;
 }
 .doc-lamina figure {
@@ -1301,7 +1300,7 @@
 /* ── Pie de página nativo: texto dinámico por hilo (técnico o manual) ── */
 @page {
 	size: A4;
-	margin: 24mm 22mm 20mm 22mm;
+	margin: 24mm 0 20mm 0;
 	@bottom-left {
 		content: 'Posta — Manual técnico';
 		font-family: 'Figtree', system-ui, sans-serif;
@@ -1326,7 +1325,7 @@
 }
 @page lamina {
 	size: A4 landscape;
-	margin: 14mm 16mm;
+	margin: 0 0 14mm 0;
 	@bottom-left {
 		content: 'Posta — Manual técnico';
 		font-family: 'Figtree', system-ui, sans-serif;
@@ -1384,4 +1383,59 @@
 	color: var(--doc-tenue);
 	font-size: 8pt;
 	white-space: nowrap;
+}
+
+/* Anulación total del fondo oscuro de la app y del recorte en impresión. */
+@media print {
+	:root,
+	:root[data-tema='oscuro'],
+	:root[data-tema='auto'] {
+		color-scheme: light !important;
+	}
+	html,
+	body,
+	#svelte,
+	body > div,
+	.min-h-dvh,
+	main,
+	.doc-carpeta,
+	.doc-flujo {
+		background: #fff !important;
+		background-color: #fff !important;
+		background-image: none !important;
+	}
+	html,
+	body {
+		overflow: visible !important;
+	}
+	.doc-carpeta {
+		width: 100% !important;
+		max-width: none !important;
+		margin: 0 !important;
+		padding: 0 22mm !important;
+		box-sizing: border-box !important;
+		overflow: visible !important;
+	}
+	.doc-lamina {
+		width: 100vw !important;
+		margin-left: calc(50% - 50vw) !important;
+		padding: 14mm 16mm !important;
+		box-sizing: border-box !important;
+		height: auto !important;
+		max-height: none !important;
+		overflow: visible !important;
+	}
+	.doc-lamina figure,
+	.doc-lamina figure svg {
+		max-height: none !important;
+	}
+}
+
+/* La tabla de 46 CU entra completa antes de los diagramas. */
+.doc-carpeta #casos-uso td,
+.doc-carpeta #casos-uso th {
+	padding-top: 1pt;
+	padding-bottom: 1pt;
+	font-size: 8.4pt;
+	line-height: 1.24;
 }
