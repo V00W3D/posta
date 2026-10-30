@@ -15,7 +15,6 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
-		import Segmented from '$lib/design-system/primitives/Segmented.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { swipeAuth } from '$lib/features/auth/logic';
 	import { crearAuthPage } from '$lib/features/auth/state.svelte';
@@ -47,7 +46,6 @@
 	let lastNames = $state('');
 	let phone = $state('');
 	let sex = $state('otro');
-	let accountType = $state<'persona' | 'empresa'>('persona');
 	let aceptaTerminos = $state(false);
 	let mayor13 = $state(false);
 	let error = $state('');
@@ -214,7 +212,6 @@
 					lastNames,
 					phone,
 					sex,
-					accountType,
 					aceptaTerminos,
 					mayor13
 				})
@@ -469,22 +466,6 @@
 							</div>
 						</fieldset>
 
-						<fieldset>
-							<legend class="mb-1.5 text-caption font-medium">Tipo de cuenta</legend>
-							<Segmented
-								bind:value={accountType}
-								name="accountType"
-								options={[
-									{ value: 'persona', label: 'Personal' },
-									{ value: 'empresa', label: 'Empresa' }
-								]}
-							/>
-							<p class="mt-1 text-caption text-ink-600">
-								{accountType === 'empresa'
-									? 'Empresa o club: para negocios e instituciones, con datos de tienda.'
-									: 'Personal: tu cuenta como persona.'}
-							</p>
-						</fieldset>
 
 						<fieldset>
 							<legend class="sr-only">Términos</legend>

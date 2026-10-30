@@ -7,7 +7,6 @@ import { log } from '../../../api/telemetry.ts';
 import { MODERATION_LIMITS } from '../../../contracts/index.ts';
 import { Db, orm } from '../../../db.ts';
 import { roles, users } from '../../../schema/auth.ts';
-import { groups } from '../../../schema/groups.ts';
 import { reports } from '../../../schema/moderation.ts';
 import { postMessages, posts } from '../../../schema/posts.ts';
 import { auditLog } from '../../../schema/system.ts';

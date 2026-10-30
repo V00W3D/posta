@@ -127,7 +127,6 @@ export type RegistroCrudo = {
 	lastNames: string;
 	phone: string;
 	sex: string;
-	accountType: 'persona' | 'empresa';
 	/** LEG-01: casilla de términos (obligatoria) y declaración de 13+ (obligatoria). */
 	aceptaTerminos: boolean;
 	mayor13: boolean;
@@ -150,7 +149,6 @@ export const armarRegistro = (v: RegistroCrudo): RegisterInput => {
 		last_names: comaALista(v.lastNames),
 		...(phone ? { phone } : {}),
 		sex: v.sex,
-		tipo_cuenta: v.accountType,
 		acepta_terminos: v.aceptaTerminos,
 		mayor_13: v.mayor13
 	};

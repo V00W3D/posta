@@ -7,13 +7,12 @@ import { log } from '../api/telemetry.ts';
 import { env } from '../env.ts';
 import * as authSchema from '../schema/auth.ts';
 import * as postsSchema from '../schema/posts.ts';
-import * as groupsSchema from '../schema/groups.ts';
 import * as socialSchema from '../schema/social.ts';
 import * as moderationSchema from '../schema/moderation.ts';
 import * as systemSchema from '../schema/system.ts';
 
 /** Tablas de todos los dominios juntas (el drift compara el conjunto). */
-const schema = { ...authSchema, ...postsSchema, ...groupsSchema, ...socialSchema, ...moderationSchema, ...systemSchema };
+const schema = { ...authSchema, ...postsSchema, ...socialSchema, ...moderationSchema, ...systemSchema };
 import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';

@@ -3,7 +3,6 @@
 import { Doc } from '../../../contracts/doc.ts';
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema/auth.ts';
-import { groups } from '../../../schema/groups.ts';
 import { postVeredictos } from '../../../schema/moderation.ts';
 import { postItems, postMessages, posts } from '../../../schema/posts.ts';
 import { postInteractions } from '../../../schema/social.ts';
@@ -21,11 +20,7 @@ export type PostRow = {
 	id: string;
 	author_id: string;
 	author_username: string;
-	author_tipo_cuenta: string;
 	author_photo_url: string | null;
-	grupo_id: string | null;
-	grupo_slug: string | null;
-	grupo_name: string | null;
 	canal: string;
 	doc: Doc;
 	tag: string | null;
@@ -46,7 +41,6 @@ export type PostRow = {
 	fecha_evento: string | null;
 	visibilidad: string;
 	autor_visibilidad: string;
-	grupo_visibilidad: string | null;
 	verdict_kind: string | null;
 	verdict_winner: string | null;
 	verdict_percent: number | null;
@@ -59,11 +53,7 @@ const feedColumns = () => {
 		id: posts.id,
 		author_id: posts.authorId,
 		author_username: users.username,
-		author_tipo_cuenta: users.accountType,
 		author_photo_url: users.photoUrl,
-		grupo_id: posts.groupId,
-		grupo_slug: groups.slug,
-		grupo_name: groups.name,
 		canal: posts.canal,
 		doc: posts.doc,
 		tag: posts.tag,
@@ -84,7 +74,6 @@ const feedColumns = () => {
 		fecha_evento: posts.eventDate,
 		visibilidad: posts.visibility,
 		autor_visibilidad: users.visibility,
-		grupo_visibilidad: groups.visibility,
 		verdict_kind: postVeredictos.kind,
 		verdict_winner: postVeredictos.winner,
 		verdict_percent: postVeredictos.percent,
@@ -97,7 +86,6 @@ const baseFeedQuery = () => {
 		.select(feedColumns())
 		.from(posts)
 		.innerJoin(users, eq(users.id, posts.authorId))
-		.leftJoin(groups, eq(groups.id, posts.groupId))
 		.leftJoin(postVeredictos, eq(postVeredictos.postId, posts.id));
 }
 
@@ -120,7 +108,7 @@ export const vigente = () => {
 		eq(posts.deleted, false),
 		eq(posts.resolved, false),
 		eq(users.deleted, false),
-		sql`("postas"."grupo_id" IS NULL OR "grupos"."deleted" = false)`,
+		sql`TRUE`,
 		sql`("users"."suspendido_hasta" IS NULL OR "users"."suspendido_hasta" <= now())`,
 		or(isNull(posts.expiresAt), gt(posts.expiresAt, sql`now()`))
 	);
@@ -172,7 +160,7 @@ export const postDetailById = async (id: string): Promise<PostRow | null> => {
 				eq(posts.id, id),
 				eq(posts.deleted, false),
 				eq(users.deleted, false),
-				sql`("postas"."grupo_id" IS NULL OR "grupos"."deleted" = false)`,
+				sql`TRUE`,
 				sql`("users"."suspendido_hasta" IS NULL OR "users"."suspendido_hasta" <= now())`,
 				or(isNull(posts.expiresAt), gt(posts.expiresAt, sql`now()`))
 			)
@@ -201,11 +189,8 @@ export const postJson = (r: PostRow, items: unknown[] = []): Record<string, unkn
 		id: r.id,
 		author_id: r.author_id,
 		author_username: r.author_username,
-		tipo_cuenta: (r as PostRow).author_tipo_cuenta ?? 'persona',
+		tipo_cuenta: 'persona',
 		author_photo_url: (r as PostRow).author_photo_url ?? null,
-		grupo_id: r.grupo_id ?? null,
-		grupo_slug: r.grupo_slug ?? null,
-		grupo_name: r.grupo_name ?? null,
 		canal: (r as PostRow).canal,
 		doc: r.doc,
 		tag: r.tag,

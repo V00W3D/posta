@@ -14,7 +14,6 @@ export const POST_VISIBILITY_LEVELS = [
 	'publica',
 	'seguidores',
 	'cercanos',
-	'grupo',
 	'personalizada',
 	'solo_yo',
 	'amigos',

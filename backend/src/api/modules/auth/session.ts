@@ -192,7 +192,6 @@ const verifyDummy = async (plain: string): Promise<boolean> => {
 export type VerifiedAccount = {
 	id: string;
 	username: string;
-	accountType: string;
 	rol: string;
 	vemail: string | null;
 	terminosVersion: string | null;
@@ -211,7 +210,7 @@ export const checkCredentials = async (
 ): Promise<{ found: VerifiedAccount; restored: boolean }> => {
 	const lookup = identifier.includes('@') ? identifier.trim().toLowerCase() : identifier.trim();
 	const rows = await orm()
-		.select({ id: users.id, passHash: users.passHash, username: users.username, accountType: users.accountType, rol: roles.name, vemail: users.vemail, deleted: users.deleted, deletedAt: users.deletedAt, bajaMotivo: users.deactivationReason, terminosVersion: users.termsVersion, suspendidoHasta: users.suspendedUntil, suspensionMotivo: users.suspensionReason, totpSecreto: users.totpSecreto, totpActivo: users.totpActivo })
+		.select({ id: users.id, passHash: users.passHash, username: users.username, rol: roles.name, vemail: users.vemail, deleted: users.deleted, deletedAt: users.deletedAt, bajaMotivo: users.deactivationReason, terminosVersion: users.termsVersion, suspendidoHasta: users.suspendedUntil, suspensionMotivo: users.suspensionReason, totpSecreto: users.totpSecreto, totpActivo: users.totpActivo })
 		.from(users)
 		.innerJoin(roles, eq(roles.id, users.roleId))
 		.where(
@@ -275,7 +274,6 @@ export const checkCredentials = async (
 		found: {
 			id: found.id,
 			username: found.username,
-			accountType: found.accountType,
 			rol: found.rol,
 			vemail: found.vemail,
 			terminosVersion: found.terminosVersion,
@@ -296,7 +294,7 @@ export const openSession = async (
 	userAgent: string,
 	ip: string,
 	remember = false
-): Promise<{ raw: string; userId: string; username: string; accountType: string; rol: string; persistente: boolean; restored: boolean; termsAccepted: boolean; terminosVersion: string; emailVerified: boolean }> => {
+): Promise<{ raw: string; userId: string; username: string; rol: string; persistente: boolean; restored: boolean; termsAccepted: boolean; terminosVersion: string; emailVerified: boolean }> => {
 	const { found, restored } = await checkCredentials(identifier, password, ip);
 	const ua = (userAgent ?? '').trim() || 'unknown';
 	const issued = await emit({
@@ -309,7 +307,7 @@ export const openSession = async (
 	});
 	log.info(JSON.stringify({ evento: 'sesión abierta', ...{ userId: found.id, ip } }));
 	const termsAccepted = found.terminosVersion === LEGAL_VERSION;
-	return { raw: issued.raw, userId: found.id, username: found.username, accountType: found.accountType, rol: found.rol, persistente: remember, restored, termsAccepted, terminosVersion: LEGAL_VERSION, emailVerified: found.vemail != null };
+	return { raw: issued.raw, userId: found.id, username: found.username,  rol: found.rol, persistente: remember, restored, termsAccepted, terminosVersion: LEGAL_VERSION, emailVerified: found.vemail != null };
 }
 
 // ── tokens.ts:  Tokens de auth (emisión, búsqueda, consumo, rotación). ──

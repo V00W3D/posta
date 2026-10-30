@@ -153,7 +153,6 @@ const buildExport = async (userId: string): Promise<Record<string, unknown>> => 
 			phone: users.phone,
 			fotoUrl: users.photoUrl,
 			bio: users.bio,
-			accountType: users.accountType,
 			visibilidad: users.visibility,
 			createdAt: users.createdAt
 		})

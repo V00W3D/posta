@@ -11,7 +11,6 @@ import { CURRENCIES, MESSAGE_LIMITS, POST_LIMITS, PhotoUrlSchema, REPORT_LIMITS,
 import { orm } from '../../../db.ts';
 import { env } from '../../../env.ts';
 import { roles, userAttributes, users } from '../../../schema/auth.ts';
-import { groups } from '../../../schema/groups.ts';
 import { reports } from '../../../schema/moderation.ts';
 import { postItems, postMessages, postViews, posts } from '../../../schema/posts.ts';
 import { messageReactions, postInteractions, type InteractionType } from '../../../schema/social.ts';
@@ -21,7 +20,6 @@ import { enforceOrigin, requireSession, userOf } from '../../middleware/auth.ts'
 import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { type Viewer, visibleTo } from '../../visibility.ts';
-import { canActAs } from '../groups/members.ts';
 import { and, asc, desc, eq, gt, gte, ilike, inArray, isNull, like, lt, lte, or, sql } from 'drizzle-orm';
 import { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
@@ -43,10 +41,10 @@ export const requireAuthorOrGroupRole = () => {
 		} catch {
 			throw new HTTPException(404, { message: 'No encontrado' });
 		}
-		let f: { authorId: string; groupId: string | null; deleted: boolean } | undefined;
+		let f: { authorId: string; deleted: boolean } | undefined;
 		try {
 			const rows = await orm()
-				.select({ authorId: posts.authorId, groupId: posts.groupId, deleted: posts.deleted })
+				.select({ authorId: posts.authorId, deleted: posts.deleted })
 				.from(posts)
 				.where(eq(posts.id, id))
 				.limit(1);
@@ -58,13 +56,6 @@ export const requireAuthorOrGroupRole = () => {
 		if (f.authorId === me.userId) {
 			await next();
 			return;
-		}
-		if (f.groupId) {
-			const isAdmin = await siteAdmin(me.userId);
-			if (await canActAs(me.userId, f.groupId, 'publicar', isAdmin)) {
-				await next();
-				return;
-			}
 		}
 		throw new HTTPException(f.deleted ? 404 : 403, {
 			message: f.deleted ? 'No encontrado' : 'Sin permiso'
@@ -305,7 +296,7 @@ export const reportObject = async (
 	if (ins.length === 0) return false;
 	// MOD-02/D-15: perfil y grupo no se ocultan automático, requieren
 	// revisión manual; sus reportes quedan en la cola.
-	if (objectType === 'perfil' || objectType === 'grupo') return true;
+	if (objectType === 'perfil') return true;
 	const aged = await orm()
 		.select({ n: sql<string>`COUNT(DISTINCT ${reports.reporterId})`.as('n') })
 		.from(reports)
@@ -487,7 +478,7 @@ export const createReport = defineEndpoint(CreateReportContract, async (ctx) => 
 	const tipo = String(ctx.body['objeto_tipo']);
 	const id = String(ctx.body['objeto_id']);
 	if (!isReportObject(tipo))
-		throw new HTTPException(400, { message: 'Datos inválidos: objeto_tipo vale posta, perfil, grupo, mensaje' });
+		throw new HTTPException(400, { message: 'Datos inválidos: objeto_tipo vale posta, perfil, mensaje' });
 	if (!UUID.test(id)) throw new HTTPException(404, { message: 'No encontrado' });
 	const motivo = validateNewReason(String(ctx.body['motivo']));
 	const detalle = validateDetail(ctx.body['detalle'] as string | undefined);

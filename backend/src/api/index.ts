@@ -48,17 +48,6 @@ import { GetTermsContract, getTerms } from './modules/legales/docs.ts';
 import { GetPrivacyContract, getPrivacy } from './modules/legales/docs.ts';
 import { GetRulesContract, getRules } from './modules/legales/docs.ts';
 import { AcceptTermsContract, acceptTerms } from './modules/legales/docs.ts';
-import { CreateGroupContract, createGroup } from './modules/groups/boards.ts';
-import { GetGroupContract, getGroup } from './modules/groups/boards.ts';
-import { UpdateGroupContract, updateGroup } from './modules/groups/boards.ts';
-import { DeleteGroupContract, deleteGroup } from './modules/groups/boards.ts';
-import { UpsertMemberContract, upsertMember } from './modules/groups/members.ts';
-import { RemoveMemberContract, removeMember } from './modules/groups/members.ts';
-import { ChangeMemberContract, changeMember } from './modules/groups/members.ts';
-import { ListMembersContract, listMembers } from './modules/groups/members.ts';
-import { GetMembershipContract, getMembership } from './modules/groups/members.ts';
-import { ListMyGroupsContract, listMyGroups } from './modules/groups/boards.ts';
-import { ListGroupsContract, listGroups } from './modules/groups/boards.ts';
 import { RegisterContract, register } from './modules/auth/access.ts';
 import { LoginContract, login } from './modules/auth/access.ts';
 import { LogoutContract, logout } from './modules/auth/access.ts';
@@ -182,17 +171,6 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: GetPrivacyContract, app: getPrivacy },
 	{ contract: GetRulesContract, app: getRules },
 	{ contract: AcceptTermsContract, app: acceptTerms },
-	{ contract: CreateGroupContract, app: createGroup },
-	{ contract: ListMyGroupsContract, app: listMyGroups },
-	{ contract: ListGroupsContract, app: listGroups },
-	{ contract: GetGroupContract, app: getGroup },
-	{ contract: UpdateGroupContract, app: updateGroup },
-	{ contract: DeleteGroupContract, app: deleteGroup },
-	{ contract: UpsertMemberContract, app: upsertMember },
-	{ contract: RemoveMemberContract, app: removeMember },
-	{ contract: ChangeMemberContract, app: changeMember },
-	{ contract: ListMembersContract, app: listMembers },
-	{ contract: GetMembershipContract, app: getMembership },
 	{ contract: RegisterContract, app: register },
 	{ contract: LoginContract, app: login },
 	{ contract: LogoutContract, app: logout },

@@ -43,9 +43,7 @@ export const listMessageRows = async (
 	const ok = or404(await canSee(visor, {
 		authorId: (r as unknown as Record<string, string>).author_id,
 		visibilidad: ((r as unknown as Record<string, string>).visibilidad as string) ?? 'publica',
-		grupoId: ((r as unknown as Record<string, string>).grupo_id as string) ?? null,
 		autorVisibilidad: ((r as unknown as Record<string, string>).autor_visibilidad as string) ?? 'publico',
-		grupoVisibilidad: ((r as unknown as Record<string, string>).grupo_visibilidad as string) ?? 'publico',
 		postId: id
 	}));
 	if (userId) {

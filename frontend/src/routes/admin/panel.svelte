@@ -375,7 +375,6 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 						<select bind:value={filtrosLocales.tipo} class="round-md border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900">
 							<option value="">Todos</option>
 							<option value="persona">Persona</option>
-							<option value="empresa">Empresa</option>
 						</select>
 					</label>
 					<label class="flex flex-col gap-1 text-caption text-ink-600">

@@ -14,9 +14,7 @@
 	import AvisosAjustes from '$lib/features/settings/NotificationsSettings.svelte';
 	import SeguridadResumen from '$lib/features/settings/SeguridadResumen.svelte';
 	import TwoFactor from '$lib/features/settings/TwoFactor.svelte';
-	import AparienciaAjustes from '$lib/features/settings/AparienciaAjustes.svelte';
 	import ExportarDatos from '$lib/features/settings/ExportarDatos.svelte';
-	import BlockList from '$lib/features/settings/BlockList.svelte';
 	import AccountEditors from '$lib/features/settings/AccountEditors.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import SettingsSection from '$lib/design-system/primitives/SettingsSection.svelte';
@@ -147,24 +145,9 @@
 					<TwoFactor />
 				{:else if seccion === 'privacidad'}
 					<PrivacidadAjustes />
-				{:else if seccion === 'avisos'}
-					<AvisosAjustes />
-				{:else if seccion === 'bloqueados'}
-					<SettingsSection titulo="Bloqueados y silenciados">
-						<BlockList />
-					</SettingsSection>
-				{:else if seccion === 'apariencia'}
-					<AparienciaAjustes />
 				{:else if seccion === 'datos'}
 					<ExportarDatos />
 					<AccountEditors />
-				{:else}
-					<SettingsSection titulo="Zona de peligro" danger>
-						<ul class="mt-2 flex flex-col gap-2 text-body">
-							<li><a class="font-bold text-danger underline" href="/sesiones">Cerrar todas las sesiones</a> — pide confirmación.</li>
-							<li><a class="font-bold text-danger underline" href="/ajustes/datos">Dar de baja mi cuenta</a> — te explica los 30 días y te pide tu contraseña y «BAJA».</li>
-						</ul>
-					</SettingsSection>
 				{/if}
 			</div>
 		</div>

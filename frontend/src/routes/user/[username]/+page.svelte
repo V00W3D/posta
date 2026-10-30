@@ -15,8 +15,6 @@
 	import { classifyError } from '$lib/features/errores/logic';
 	import type { Post } from '$lib/domain/post';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
-	import EmpresaBadge from '$lib/features/world/BusinessBadge.svelte';
-	import EmpresaTienda from '$lib/features/world/BusinessStore.svelte';
 	import AttributeList from '$lib/features/world/AttributeList.svelte';
 	import VerificadoBadge from '$lib/features/world/VerifiedBadge.svelte';
 	import BotonSeguir from '$lib/features/world/FollowButton.svelte';
@@ -60,7 +58,6 @@
 	let verificado = $derived(Boolean(perfil?.email_verificado || perfil?.telefono_verificado));
 	let bio = $derived(recortarBio(perfil?.bio ?? null));
 	let bioVisible = $derived(bioAbierta || !bio.recortada ? (perfil?.bio?.trim() ?? null) : bio.visible);
-	let esEmpresa = $derived(perfil?.tipo_cuenta === 'empresa');
 	let altaTexto = $derived(formatearAlta(perfil?.alta));
 
 	// Propósito: un solo perfilPublicoDe decide 404 (no existe/borrada/bloqueo)
@@ -239,7 +236,6 @@
 								acento="brand"
 							>
 								{#snippet distintivos()}
-									<EmpresaBadge tipo={perfil!.tipo_cuenta} />
 									<VerificadoBadge mostrar={verificado} />
 								{/snippet}
 								{#snippet resumen()}
@@ -342,12 +338,10 @@
 								</div>
 							{:else}
 								<div class="mx-auto mt-4 max-w-reading">
-									{#if esEmpresa}
-										<EmpresaTienda atributos={perfil.atributos} />
-									{/if}
+
 									{#if perfil.atributos.length > 0}
 										<div class="mt-3"><AttributeList attributes={perfil.atributos} /></div>
-									{:else if !esEmpresa}
+									{:else}
 										<p class="mt-3 text-center text-body text-ink-600">@{perfil.username} no contó nada todavía.</p>
 									{/if}
 									{#if esPropio && ocultos.length > 0}

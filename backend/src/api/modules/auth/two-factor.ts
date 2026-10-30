@@ -176,7 +176,6 @@ export const confirmChallenge = defineEndpoint(ConfirmChallengeContract, async (
 	const rows = await orm()
 		.select({
 			username: users.username,
-			accountType: users.accountType,
 			rol: roles.name,
 			vemail: users.vemail,
 			terminosVersion: users.termsVersion,
@@ -207,7 +206,7 @@ export const confirmChallenge = defineEndpoint(ConfirmChallengeContract, async (
 	return {
 		user_id: userId,
 		username: found.username,
-		tipo_cuenta: found.accountType,
+		tipo_cuenta: 'persona',
 		rol: found.rol,
 		email_verificado: found.vemail != null,
 		terminos_aceptados: found.terminosVersion === LEGAL_VERSION,

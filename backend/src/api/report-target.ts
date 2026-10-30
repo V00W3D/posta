@@ -9,11 +9,10 @@
 import { and, eq } from 'drizzle-orm';
 import { orm } from '../db.ts';
 import { users } from '../schema/auth.ts';
-import { groups } from '../schema/groups.ts';
 import { postMessages, posts } from '../schema/posts.ts';
 
 /** Reportable object kind (mirrors ReportObject; kept local to avoid a cycle). */
-export type ReportTarget = 'posta' | 'perfil' | 'grupo' | 'mensaje';
+export type ReportTarget = 'posta' | 'perfil' | 'mensaje';
 
 /** Owner id of a reportable object, or null when truly absent. */
 export const ownerOfObject = async (
@@ -29,11 +28,6 @@ export const ownerOfObject = async (
 	if (objectType === 'perfil') {
 		const where = hide ? and(eq(users.id, objectId), eq(users.deleted, false)) : eq(users.id, objectId);
 		const f = await orm().select({ a: users.id }).from(users).where(where).limit(1);
-		return f[0]?.a ?? null;
-	}
-	if (objectType === 'grupo') {
-		const where = hide ? and(eq(groups.id, objectId), eq(groups.deleted, false)) : eq(groups.id, objectId);
-		const f = await orm().select({ a: groups.createdBy }).from(groups).where(where).limit(1);
 		return f[0]?.a ?? null;
 	}
 	const f = await orm().select({ a: postMessages.authorId }).from(postMessages).where(eq(postMessages.id, objectId)).limit(1);

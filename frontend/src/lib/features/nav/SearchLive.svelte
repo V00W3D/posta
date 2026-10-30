@@ -2,8 +2,8 @@
 TYPE: Functional
 ROLE: Buscador global con resultados vivos agrupados
 RESPONSIBILITY: Envolver SearchField y mostrar un panel con secciones
-colapsables (Publicaciones, Personas, Grupos); navegar al elegir.
-MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
+colapsables (Publicaciones, Personas); navegar al elegir.
+MAIN OPERATION: Debounce 250ms y pide feed y personas en paralelo.
 -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
@@ -15,7 +15,6 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 	import type { Post } from '$lib/domain/post';
 
 	type Person = { username: string; foto_url: string | null; bio: string | null };
-	type Group = { slug: string; nombre: string; foto_url: string | null };
 
 	type Props = {
 		/** Id del input (lo asocia el label externo). */
@@ -38,18 +37,16 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 	let buscando = $state(false);
 	let posts: Post[] = $state([]);
 	let people: Person[] = $state([]);
-	let groups: Group[] = $state([]);
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	let box: HTMLDivElement | null = $state(null);
 
 	const q = $derived(value.trim());
-	const hay = $derived(posts.length + people.length + groups.length > 0);
+	const hay = $derived(posts.length + people.length > 0);
 
 	type Choice = { key: string; href: string };
 	const choices = $derived<Choice[]>([
 		...posts.map((p) => ({ key: `post-${p.id}`, href: `/feed?post=${p.id}` })),
 		...people.map((per) => ({ key: `person-${per.username}`, href: `/user/${per.username}` })),
-		...groups.map((g) => ({ key: `group-${g.slug}`, href: `/grupo/${g.slug}` }))
 	]);
 	let active = $state(-1);
 	const activeKey = $derived(active >= 0 && active < choices.length ? `${id}-op-${choices[active]?.key}` : null);
@@ -58,21 +55,18 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 		if (text.length < 2) {
 			posts = [];
 			people = [];
-			groups = [];
 			buscando = false;
 			return;
 		}
 		buscando = true;
 		try {
-			const [p, per, gru] = await Promise.all([
+			const [p, per] = await Promise.all([
 				worldApi.feed(5, 0, { q: text }).catch(() => []),
 				worldApi.searchPeople(text).catch(() => []),
-				worldApi.searchGroups(text).catch(() => [])
 			]);
 			if (value.trim() !== text) return;
 			posts = p;
 			people = per.slice(0, 5);
-			groups = gru.slice(0, 5);
 			abierto = true;
 		} finally {
 			if (value.trim() === text) buscando = false;
@@ -88,7 +82,6 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 		if (text.length < 2) {
 			posts = [];
 			people = [];
-			groups = [];
 			abierto = false;
 			buscando = false;
 			return;
@@ -103,7 +96,6 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 		value = '';
 		posts = [];
 		people = [];
-		groups = [];
 		void goto(href);
 	};
 
@@ -218,30 +210,7 @@ MAIN OPERATION: Debounce 250ms y pide feed+personas+grupos en paralelo.
 						</ul>
 					</details>
 				{/if}
-				{#if groups.length > 0}
-					<details open>
-						<summary class="cursor-pointer px-3 py-2 text-caption font-bold tracking-wide text-ink-600 uppercase">
-							Grupos ({groups.length})
-						</summary>
-						<ul>
-							{#each groups as g, k (g.slug)}
-								<li>
-									<button
-										type="button"
-										id="{id}-op-group-{g.slug}"
-										role="option"
-										aria-selected={active === posts.length + people.length + k}
-										onclick={() => ir(`/grupo/${g.slug}`)}
-										class:bg-ink-100={active === posts.length + people.length + k}
-										class="block w-full truncate px-3 py-2 text-left text-body hover:bg-ink-100"
-									>
-										{g.nombre}
-									</button>
-								</li>
-							{/each}
-						</ul>
-					</details>
-				{/if}
+if}
 				<button
 					type="button"
 					onclick={() => ir(`/feed?q=${encodeURIComponent(q)}`)}

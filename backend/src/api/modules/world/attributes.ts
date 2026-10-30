@@ -44,11 +44,6 @@ export const field400 = (e: unknown): never => {
 /** Símbolo exportado `replaceAttributeSet`. */
 export const replaceAttributeSet = async (userId: string, items: Attribute[]): Promise<Attribute[]> => {
 	const db = orm();
-	const me = await db.select({ tipo: users.accountType }).from(users).where(eq(users.id, userId)).limit(1);
-	const tipo = (me[0]?.tipo as string | undefined) ?? 'persona';
-	const reservada = items.find((a) => (BUSINESS_KEYS as readonly string[]).includes(a.clave) || a.clave === 'dirección');
-	if (reservada && tipo !== 'empresa')
-		throw new HTTPException(400, { message: `Datos inválidos: atributos: la clave '${reservada.clave}' es solo para cuentas empresa` });
 	await db.transaction(async (t) => {
 		await t.delete(userAttributes).where(eq(userAttributes.userId, userId));
 		if (items.length > 0)
@@ -96,11 +91,6 @@ export const saveAttribute = async (
 		throw new HTTPException(400, { message: 'Datos inválidos: visible: booleano requerido' });
 	const visible = (raw.visible as boolean | undefined) ?? true;
 	const db = orm();
-	const me = await db.select({ tipo: users.accountType }).from(users).where(eq(users.id, userId)).limit(1);
-	const tipo = (me[0]?.tipo as string | undefined) ?? 'persona';
-	if ((BUSINESS_KEYS as readonly string[]).includes(key!) || key! === 'dirección')
-		if (tipo !== 'empresa')
-			throw new HTTPException(400, { message: `Datos inválidos: atributos: la clave '${key}' es solo para cuentas empresa` });
 	const existing = await db.select({ clave: userAttributes.key }).from(userAttributes).where(eq(userAttributes.userId, userId));
 	if (!existing.some((f) => f.clave === key) && existing.length >= ATTRIBUTE_LIMITS.set.max)
 		throw new HTTPException(400, { message: `Datos inválidos: atributos: máximo ${ATTRIBUTE_LIMITS.set.max} por usuario` });

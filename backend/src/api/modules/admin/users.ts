@@ -49,7 +49,6 @@ export const adminUserSelect = () => ({
 	username: users.username,
 	email: users.email,
 	role: roles.name,
-	tipo_cuenta: users.accountType,
 	deleted: users.deleted,
 	created_at: users.createdAt
 });
@@ -82,7 +81,6 @@ export const listUsersAdmin = async (
 	if (filters.rol === 'admin' || filters.rol === 'user')
 		conditions.push(eq(roles.name, filters.rol) as unknown as ReturnType<typeof eq>);
 	if (filters.tipo === 'persona' || filters.tipo === 'empresa')
-		conditions.push(eq(users.accountType, filters.tipo) as unknown as ReturnType<typeof eq>);
 	if (filters.estado === 'activo') conditions.push(eq(users.deleted, false));
 	else if (filters.estado === 'baja') conditions.push(eq(users.deleted, true));
 	else conditions.push(eq(users.deleted, false));

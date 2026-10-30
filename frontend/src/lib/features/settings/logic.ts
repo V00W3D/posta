@@ -101,11 +101,8 @@ export type AjusteSeccion = {
 		| 'perfil'
 		| 'seguridad'
 		| 'privacidad'
-		| 'avisos'
-		| 'bloqueados'
-		| 'apariencia'
 		| 'datos'
-		| 'peligrosa';
+		| 'datos';
 	titulo: string;
 	/** Palabras que encuentra el buscador de ajustes. */
 	keys: string;
@@ -117,11 +114,7 @@ export const AJUSTES_SECCIONES: AjusteSeccion[] = [
 	{ id: 'perfil', titulo: 'Perfil', keys: 'perfil foto bio nombres atributos datos mapa empresa' },
 	{ id: 'seguridad', titulo: 'Seguridad', keys: 'seguridad contraseña clave email teléfono sesiones verificación verificar' },
 	{ id: 'privacidad', titulo: 'Privacidad', keys: 'privacidad privada mensajes búsqueda foto bio postas visibilidad' },
-	{ id: 'avisos', titulo: 'Avisos', keys: 'avisos notificaciones email app canales' },
-	{ id: 'bloqueados', titulo: 'Bloqueados y silenciados', keys: 'bloqueados silenciados bloquear silenciar' },
-	{ id: 'apariencia', titulo: 'Apariencia', keys: 'apariencia tema claro oscuro automático movimiento' },
 	{ id: 'datos', titulo: 'Mis datos', keys: 'datos descargar exportar cuenta' },
-	{ id: 'peligrosa', titulo: 'Zona de peligro', keys: 'baja peligro eliminar cuenta sesiones', peligro: true }
 ];
 
 /** Id de sección de ajustes (coincide con la URL). */
@@ -132,11 +125,7 @@ export const AYUDA_AJUSTES: Record<AjusteSeccionId, { titulo: string; texto: str
 	perfil: { titulo: 'Tu perfil', texto: 'La foto y la bio se ven en tu perfil. Tus datos visibles ayudan a que te encuentren en la búsqueda.', enlace: '/feed', enlaceTexto: 'Ver mi perfil' },
 	seguridad: { titulo: 'Tu seguridad', texto: 'Si no reconocés una sesión, cerrala. Cambiar la contraseña cierra las demás sesiones.', enlace: '/sesiones', enlaceTexto: 'Ver sesiones' },
 	privacidad: { titulo: '¿Cuenta privada?', texto: 'Con cuenta privada aprobás a cada seguidor. Nadie ve tus publicaciones sin tu permiso.', enlace: '/ajustes/bloqueados', enlaceTexto: 'Ver bloqueados' },
-	avisos: { titulo: 'Tus avisos', texto: 'Elegí qué te avisa en la app. Podés silenciar un tipo.', enlace: '/notificaciones', enlaceTexto: 'Ver avisos' },
-	bloqueados: { titulo: 'Bloqueos', texto: 'Una cuenta bloqueada no te escribe ni te avisa. Silenciar solo apaga sus avisos.', enlace: '/ajustes/privacidad', enlaceTexto: 'Ver privacidad' },
-	apariencia: { titulo: 'Apariencia', texto: 'El tema se guarda en este dispositivo. Automático sigue tu sistema.', enlace: '/feed', enlaceTexto: 'Probar en el feed' },
 	datos: { titulo: 'Tus datos', texto: 'Podés descargar todo lo tuyo antes de irte. Se baja un archivo directo, válido 24 horas.', enlace: '/ajustes/peligrosa', enlaceTexto: 'Ver zona de peligro' },
-	peligrosa: { titulo: 'Dar de baja', texto: 'Tu cuenta se apaga 30 días: si volvés a entrar, se restaura. Después se borra.', enlace: '/ajustes/datos', enlaceTexto: 'Leer antes en mi cuenta' }
 };
 
 /** Versión visible en BI. Fuente única: package.json en build; acá el fallback. */

@@ -24,7 +24,6 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 	// Se inicializa vacío y el $effect.pre lo sincroniza antes de pintar.
 	let draftQ = $state('');
 	let draftAuthor = $state('');
-	let draftGroup = $state('');
 	let draftSince = $state('');
 	let draftUntil = $state('');
 	let draftContent: string[] = $state([]);
@@ -35,7 +34,6 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 	$effect.pre(() => {
 		draftQ = query.q;
 		draftAuthor = query.author;
-		draftGroup = query.group;
 		draftSince = query.since;
 		draftUntil = query.until;
 		draftContent = [...query.con];
@@ -53,7 +51,6 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 		onPatch({
 			q: draftQ.trim() || undefined,
 			autor: sinArroba(draftAuthor) || undefined,
-			grupo: sinArroba(draftGroup) || undefined,
 			desde: draftSince || undefined,
 			hasta: draftUntil || undefined,
 			foto: undefined,
@@ -197,19 +194,6 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 					class="mt-2 {inputCls}"
 				/>
 			</div>
-			{#if activeChannel === 'eventos'}
-				<div class="mt-4">
-					<label for="filtro-grupo" class={labelCls}>Del grupo</label>
-					<input
-						id="filtro-grupo"
-						type="text"
-						bind:value={draftGroup}
-						placeholder="@slug-del-grupo"
-						autocomplete="off"
-						class="mt-2 {inputCls}"
-					/>
-				</div>
-			{/if}
 			<fieldset class="mt-4">
 				<legend class={labelCls}>Fecha</legend>
 				<div class="mt-2 flex gap-2">
@@ -231,17 +215,6 @@ MAIN OPERATION: Ninguna propia; emite onPatch y el padre navega.
 					type="text"
 					bind:value={draftAuthor}
 					placeholder="@usuario"
-					autocomplete="off"
-					class="mt-2 {inputCls}"
-				/>
-			</div>
-			<div class="mt-4">
-				<label for="filtro-grupo" class={labelCls}>Del grupo</label>
-				<input
-					id="filtro-grupo"
-					type="text"
-					bind:value={draftGroup}
-					placeholder="@slug-del-grupo"
 					autocomplete="off"
 					class="mt-2 {inputCls}"
 				/>

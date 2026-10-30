@@ -18,7 +18,6 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		Settings,
 		ShieldCheck,
 		Sun,
-		Users
 	} from '@lucide/svelte';
 import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 	import { DESTINOS, destinoActivo, destinosVisibles, type Destino } from './destinos';
@@ -37,7 +36,6 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 		feed: Newspaper,
 		guardados: Bookmark,
 		mensajes: MessagesSquare,
-		grupos: Users,
 		ajustes: Settings,
 		admin: ShieldCheck
 	};
@@ -158,7 +156,6 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 		{ key: 'guardados' },
 		null,
 		{ key: 'mensajes' },
-		{ key: 'grupos' }
 	];
 	const destinoBarra = (key: Destino['key']): Destino & { habilitado: boolean } =>
 		barra.find((x) => x.key === key) ?? {
@@ -196,7 +193,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 					oninput={alEscribir}
 					onkeydown={alEnter}
 					dropdown={true}
-					placeholder="Buscar: publicaciones, personas, grupos…"
+					placeholder="Buscar: publicaciones y personas…"
 				/>
 				</div>
 			</div>
@@ -305,7 +302,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 					oninput={alEscribir}
 					onkeydown={alEnter}
 					dropdown={true}
-					placeholder="Buscar: publicaciones, personas, grupos…"
+					placeholder="Buscar: publicaciones y personas…"
 				/>
 			</div>
 		{/if}

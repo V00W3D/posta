@@ -44,9 +44,7 @@ export const savePost = defineEndpoint(SavePostContract, async (ctx) => {
 	const ok = or404(await canSee(ctx.user.userId, {
 		authorId: String(row['author_id']),
 		visibilidad: (row['visibilidad'] as string) ?? 'publica',
-		grupoId: (row['grupo_id'] as string) ?? null,
 		autorVisibilidad: (row['autor_visibilidad'] as string) ?? 'publico',
-		grupoVisibilidad: (row['grupo_visibilidad'] as string) ?? 'publico',
 		postId: String(ctx.params['id'])
 	}));
 	const nuevo = await markSaved(ctx.user.userId, String(ctx.params['id']));

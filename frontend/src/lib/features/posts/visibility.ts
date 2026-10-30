@@ -19,7 +19,6 @@ export const VISIBILIDADES: ReadonlyArray<{
 	{ value: 'amigos', label: 'Amigos', icon: 'HandHeart', color: 'var(--color-success)', soft: 'var(--color-success-soft)' },
 	{ value: 'mejores', label: 'Mejores', icon: 'BadgeCheck', color: 'var(--color-warning)', soft: 'var(--color-warning-soft)' },
 	{ value: 'pareja', label: 'Pareja', icon: 'Heart', color: 'var(--color-danger)', soft: 'var(--color-danger-soft)' },
-	{ value: 'grupo', label: 'Grupo', icon: 'Users', color: 'var(--color-brand)', soft: 'var(--color-brand-soft)' },
 	{ value: 'personalizada', label: 'Elegir', icon: 'SlidersHorizontal', color: 'var(--color-ink-600)', soft: 'var(--color-ink-100)' }
 ];
 
@@ -57,7 +56,6 @@ export const validarVisibilidad = (
 	excluidos: number
 ): string | null => {
 	if (!esVisibilidad(visibility)) return 'Elegí quién puede verla';
-	if (visibility === 'grupo' && !groupSlug.trim()) return 'Elegí un grupo';
 	if (visibility === 'personalizada' && excluidos === 0) return 'Marcá a quién no se la mostrás';
 	return null;
 }

@@ -530,7 +530,6 @@ const assertVisible = async (me: string, post: { author_id: string } & Record<st
 	const ok = or404(await canSee(me, {
 		authorId: post.author_id,
 		visibilidad: String(post['visibilidad'] ?? 'publica'),
-		grupoId: typeof post['grupo_id'] === 'string' ? (post['grupo_id'] as string) : null
 	}));
 	if (post.author_id !== me) {
 		if (await blockedBetween(me, post.author_id)) throw new HTTPException(404, { message: 'No encontrado' });

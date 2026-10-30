@@ -17,7 +17,6 @@ export type RegisterInput = {
 	last_names: string[];
 	phone?: string;
 	sex?: string;
-	tipo_cuenta?: 'persona' | 'empresa';
 	/** LEG-01: aceptación obligatoria de los términos vigentes. */
 	acepta_terminos: boolean;
 	/** LEG-01: declaración de 13 años o más (decisión documentada, no ley). */

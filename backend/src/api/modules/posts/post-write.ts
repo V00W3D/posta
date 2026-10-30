@@ -10,11 +10,8 @@ import type { Db } from '../../../db.ts';
 import { postItems, postOcultos, posts } from '../../../schema/posts.ts';
 import { postInteractions } from '../../../schema/social.ts';
 import { siteAdmin } from '../../authz.ts';
-import { isGroupPost } from '../../visibility.ts';
 import { anunciar } from '../events/socket.ts';
 import { fetchSettings } from '../auth/settings.ts';
-import { groupIdBySlug } from '../groups/boards.ts';
-import { canActAs } from '../groups/members.ts';
 import { markMediaUsage, ownMediaId } from '../media/files.ts';
 import { enqueue } from '../../jobs/queue.ts';
 import { activePostById, itemsOf, postDetailById, postJson } from './feed-rows.ts';
@@ -79,16 +76,6 @@ export const createPostRow = async (
 			cause: { field: 'regla_resolucion' }
 		});
 	}
-	// GRUP-03: autoría en nombre del grupo. PRIV-01 inexistente: sin filtro extra (comentario).
-	let groupId: string | null = null;
-	const groupSlug = (raw.grupo_slug ?? '').toString().trim() || (raw.grupo_id ?? '').toString().trim() ? ((raw.grupo_slug ?? raw.grupo_id ?? '') as string).trim() : '';
-	if (groupSlug) {
-		const gid = or404(/^[0-9a-f-]{36}$/i.test(groupSlug) ? groupSlug : await groupIdBySlug(groupSlug));
-		const isAdmin = await siteAdmin(userId);
-		if (!(await canActAs(userId, gid, 'publicar', isAdmin)))
-			throw new HTTPException(403, { message: 'Sin permiso' });
-		groupId = gid;
-	}
 	validateItems((raw.items ?? []) as Array<{ kind: string; data: unknown }>);
 	const estilo = JSON.stringify(normalizeStyle(raw.estilo ?? null));
 	// El composer manda precio/lugar dentro de `items` (plantilla del canal);
@@ -129,9 +116,6 @@ export const createPostRow = async (
 		} catch { /* sin ajustes = publica */ }
 		visibilidad = validateVisibility(defecto);
 	} else visibilidad = validateVisibility(visRaw);
-	// PRIV-03: grupo exige pertenecer a un grupo (grupo_id presente); si no, 400.
-	if (isGroupPost(visibilidad) && !groupId)
-		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: grupo pide publicar en un grupo', cause: { field: 'visibilidad' } });
 	if (canal === 'mercado') {
 		if (imageUrls(doc).length === 0)
 			throw new HTTPException(400, { message: 'Datos inválidos: doc: el mercado pide al menos 1 foto', cause: { field: 'doc' } });
@@ -171,7 +155,6 @@ export const createPostRow = async (
 			.insert(posts)
 			.values({
 				authorId: userId,
-				groupId,
 				canal,
 				doc: sql`${JSON.stringify(doc)}::JSONB`,
 				tag,
@@ -326,11 +309,6 @@ export const editPost = async (
 	// PRIV-03: pasar a grupo sin grupo asociado es 400 (solo se puede editar visibilidad, no el grupo).
 	if (raw.visibilidad !== undefined) {
 		const v = validateVisibility(raw.visibilidad);
-		if (isGroupPost(v)) {
-			const rows = await orm().select({ groupId: posts.groupId }).from(posts).where(and(eq(posts.id, id), eq(posts.deleted, false))).limit(1);
-			if (!rows[0]?.groupId)
-				throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: grupo pide publicar en un grupo', cause: { field: 'visibilidad' } });
-		}
 		cambios['visibility'] = v;
 	}
 	if (estiloTxt !== null) cambios['style'] = sql`(${estiloTxt}::TEXT)::JSONB`;

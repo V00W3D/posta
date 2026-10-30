@@ -27,12 +27,11 @@ const isAdmin = (v: Viewer | string | null): boolean => {
 
 import { sql, type SQL } from 'drizzle-orm';
 import { orm } from '../db.ts';
-import { groupMembers } from '../schema/groups.ts';
 import { and, eq } from 'drizzle-orm';
 import { postOcultos } from '../schema/posts.ts';
 import { links } from '../schema/social.ts';
 
-// Fragmento SQL para listados sobre posts + autor (users) + grupo.
+// Fragmento SQL para listados sobre posts + autor (users).
 // Uso: .where(and(vigente(), visiblePara(visor))) — no comparar visibilidad fuera de acá.
 // One row per post level: which relationship grants visibility (K=1 for levels).
 // WIRE: tipo/estado replicate vinculos literals; keep in sync with the schema.
@@ -41,7 +40,6 @@ export const LEVEL_RULES: Record<string, { tie?: { type: string; status?: string
 	publica: { publicOnly: true },
 	seguidores: { tie: { type: 'sigue', status: 'aceptado' } },
 	cercanos: { tie: { type: 'cercano' } },
-	grupo: { member: true },
 	personalizada: { tie: { type: 'sigue', status: 'aceptado' }, ocultos: true },
 	solo_yo: { selfOnly: true },
 	amigos: { tie: { type: 'amistad', status: 'aceptado' } },
@@ -55,12 +53,7 @@ const tieExists = (v: SQL, tie: { type: string; status?: string }): SQL => {
 	return sql`EXISTS (SELECT 1 FROM "vinculos" WHERE "vinculos"."origen_id" = ${v} AND "vinculos"."destino_id" = "postas"."author_id" AND "vinculos"."tipo" = ${tie.type}${status})`;
 };
 
-/** EXISTS fragment for group membership of the viewer in the post group. */
-const memberExists = (v: SQL): SQL => {
-	return sql`EXISTS (SELECT 1 FROM "grupo_miembros" WHERE "grupo_miembros"."grupo_id" = "postas"."grupo_id" AND "grupo_miembros"."user_id" = ${v} AND "grupo_miembros"."estado" = 'activo')`;
-};
-
-// Fragmento SQL para listados sobre posts + autor (users) + grupo.
+// Fragmento SQL para listados sobre posts + autor (users).
 // Uso: .where(and(vigente(), visiblePara(visor))) — no comparar visibilidad fuera de acá.
 /**
  * Fragmento SQL de visibilidad para listados (lo invisible no sale).
@@ -70,19 +63,17 @@ export const visibleTo = (viewer: Viewer | string | null): SQL => {
 	const id = viewerId(viewer);
 	if (!id || isAdmin(viewer)) {
 		if (isAdmin(viewer)) return sql`TRUE`;
-		// Anónimo: solo posts publicas de perfiles no privados y groups no privados.
-		return sql`("postas"."visibilidad" = 'publica' AND COALESCE("users"."visibilidad",'publico') = 'publico' AND ("postas"."grupo_id" IS NULL OR COALESCE("grupos"."visibilidad",'publico') = 'publico'))`;
+		// Anónimo: solo posts publicas de perfiles no privados.
+		return sql`("postas"."visibilidad" = 'publica' AND COALESCE("users"."visibilidad",'publico') = 'publico')`;
 	}
 	const v = sql`${id}::uuid`;
 	const follower = tieExists(v, { type: 'sigue', status: 'aceptado' });
-	const member = memberExists(v);
 	const self = sql`"postas"."author_id" = ${v}`;
-	// Publica: perfil abierto (o seguidor) y grupo abierto (o miembro); igual que puedeVer.
-	const publica = sql`("postas"."visibilidad" = 'publica' AND (COALESCE("users"."visibilidad",'publico') = 'publico' OR ${follower}) AND ("postas"."grupo_id" IS NULL OR COALESCE("grupos"."visibilidad",'publico') = 'publico' OR ${member}))`;
+	// Publica: perfil abierto (o seguidor); igual que puedeVer.
+	const publica = sql`("postas"."visibilidad" = 'publica' AND (COALESCE("users"."visibilidad",'publico') = 'publico' OR ${follower}))`;
 	const byLevel: Record<string, SQL> = {
 		seguidores: tieExists(v, LEVEL_RULES['seguidores'].tie!),
 		cercanos: tieExists(v, LEVEL_RULES['cercanos'].tie!),
-		grupo: sql`("postas"."grupo_id" IS NOT NULL AND ${member})`,
 		personalizada: sql`(${tieExists(v, LEVEL_RULES['personalizada'].tie!)} AND NOT EXISTS (SELECT 1 FROM "post_ocultos" WHERE "post_ocultos"."post_id" = "postas"."id" AND "post_ocultos"."user_id" = ${v}))`,
 		amigos: tieExists(v, LEVEL_RULES['amigos'].tie!),
 		mejores: tieExists(v, LEVEL_RULES['mejores'].tie!),
@@ -94,23 +85,7 @@ export const visibleTo = (viewer: Viewer | string | null): SQL => {
 };
 
 // Chequeo unitario para un recurso ya cargado (detalle, perfil, notificación).
-// recurso: { authorId, visibilidad, grupoId?, autorVisibilidad?, grupoVisibilidad?, esMiembro?, postId? }
-// WIRE: los campos del recurso (visibilidad, grupoId, autorVisibilidad,
-// grupoVisibilidad, esMiembro) y Viewer.rol replican columnas/contrato; se mantienen.
-/**
- * Membresía activa a un grupo (una sola query en toda la visibilidad).
- * @param groupId Grupo; @param userId Usuario; @returns True si es miembro activo.
- */
-/** Símbolo exportado `isGroupMember`. */
-export const isGroupMember = async (groupId: string, userId: string): Promise<boolean> => {
-	const rows = await orm()
-		.select({ id: groupMembers.id })
-		.from(groupMembers)
-		.where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId), eq(groupMembers.status, 'activo')))
-		.limit(1);
-	return Boolean(rows[0]);
-}
-
+// recurso: { authorId, visibilidad, autorVisibilidad?, postId? }
 /**
  * Chequeo unitario para un recurso ya cargado (detalle, perfil, notificación).
  * @param viewer Visor (id, objeto o null anónimo). @param resource Recurso con autor y niveles de visibilidad. @returns True si puede verlo.
@@ -120,10 +95,7 @@ export const canSee = async (
 	resource: {
 		authorId: string;
 		visibilidad: string;
-		grupoId?: string | null;
 		autorVisibilidad?: string | null;
-		grupoVisibilidad?: string | null;
-		esMiembro?: boolean;
 		postId?: string | null;
 	}
 ): Promise<boolean> => {
@@ -132,22 +104,11 @@ export const canSee = async (
 	if (id && id === resource.authorId) return true;
 	const visibilidad = resource.visibilidad ?? 'publica';
 	if (visibilidad === 'solo_yo') return false;
-	if (visibilidad === 'grupo') {
-		if (!resource.grupoId) return false;
-		if (resource.esMiembro === true) return true;
-		if (resource.esMiembro === false) return false;
-		if (!id) return false;
-		return await isGroupMember(resource.grupoId, id);
-	}
 	if (visibilidad === 'publica') {
 		if ((resource.autorVisibilidad ?? 'publico') === 'privado' && (!id || id !== resource.authorId)) {
 			// Perfil privado oculta hasta lo público salvo seguidores.
 			if (!id) return false;
 			return await hasTie(id, resource.authorId, 'sigue', 'aceptado');
-		}
-		if (resource.grupoId && (resource.grupoVisibilidad ?? 'publico') === 'privado') {
-			if (!id) return false;
-			return await isGroupMember(resource.grupoId, id);
 		}
 		return true;
 	}
@@ -176,44 +137,8 @@ export const hasTie = async (viewerId: string, authorId: string, type: string, s
 	return Boolean(rows[0]);
 };
 
-// Grupo privado: solo el nivel 'privado' pide solicitud al unirse; el resto
-// entra directo. Centraliza la comparación para que ningún módulo decida
-// por nivel de grupo por su cuenta (PRIV-02).
-/**
- * Dice si el grupo es privado (solo 'privado' pide solicitud al unirse).
- * @param visibility Visibilidad del grupo. @returns True si es privado.
- */
-export const isGroupPrivate = (visibility: string | null | undefined): boolean => {
-	return (visibility ?? 'publico') === 'privado';
-}
-
-/**
- * Dice si la cuenta es privada (solo 'privado' deja el follow en pendiente).
- * @param visibility Visibilidad del usuario. @returns True si es privada.
- */
 export const isUserPrivate = (visibility: string | null | undefined): boolean => {
 	return (visibility ?? 'publico') === 'privado';
-}
-
-// Normaliza la visibilidad de grupo a 'publico'|'privado' (default publico).
-// Usar al crear/editar grupo en vez de comparar el nivel a mano (PRIV-02).
-/**
- * Normaliza la visibilidad de grupo a 'publico'|'privado' (default publico).
- * @param visibility Valor crudo. @returns Visibilidad normalizada.
- */
-export const normalizeGroupVisibility = (visibility: unknown): 'publico' | 'privado' => {
-	return visibility === 'privado' ? 'privado' : 'publico';
-}
-
-// Valida la visibilidad de grupo: solo 'publico'|'privado', resto es Error
-// (el llamador lo convierte a 400 con campo). Usar en vez de comparar a mano.
-/**
- * Valida la visibilidad de grupo: solo 'publico'|'privado'.
- * @param visibility Valor crudo. @returns Visibilidad válida. @throws Error si no es válida.
- */
-export const validateGroupVisibility = (visibility: unknown): 'publico' | 'privado' => {
-	if (visibility !== 'publico' && visibility !== 'privado') throw new Error('visibilidad: publico o privado');
-	return visibility;
 }
 
 // Posta pública: solo 'publica' muestra título en la tarjeta de compartir
@@ -224,16 +149,6 @@ export const validateGroupVisibility = (visibility: unknown): 'publico' | 'priva
  */
 export const isPublicPost = (visibility: string | null | undefined): boolean => {
 	return (visibility ?? 'publica') === 'publica';
-}
-
-// Posta de grupo: el nivel 'grupo' exige publicar con grupo_id presente.
-// Centraliza la comparación para validar al crear/editar (PRIV-03).
-/**
- * Dice si la posta es de grupo (nivel 'grupo' exige grupo_id presente).
- * @param visibility Visibilidad de la posta. @returns True si es de grupo.
- */
-export const isGroupPost = (visibility: string | null | undefined): boolean => {
-	return visibility === 'grupo';
 }
 
 // Perfil visible: publico siempre; seguidores solo seguidores/autor/admin; privado solo autor/admin.
