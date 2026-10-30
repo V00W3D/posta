@@ -1705,3 +1705,4 @@ frontend/src/lib/features/carpeta/Documento.svelte {markup}|busqueda
 frontend/src/lib/features/carpeta/Documento.svelte {markup}|busqueda
 frontend/src/lib/features/carpeta/Documento.svelte {markup}|busqueda
 frontend/src/lib/features/carpeta/Documento.svelte {markup}|numero
+frontend/src/lib/features/carpeta/contenido/historias.ts|titulo

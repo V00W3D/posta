@@ -1,6 +1,7 @@
 // Metodología — enfoque, técnicas, diseño, desarrollo e implantación.
 
 import type { Seccion } from './tipos';
+import { HISTORIAS } from './historias';
 
 /** Símbolo exportado `SECCION_METODOLOGIA`. */
 export const SECCION_METODOLOGIA: Seccion = {
@@ -54,6 +55,26 @@ export const SECCION_METODOLOGIA: Seccion = {
 					tipo: 'parrafo',
 					texto:
 						'La aplicación funciona en el navegador y está lista para instalarse como paquete; la publicación pública queda como trabajo futuro. La capacitación se resuelve con el manual de usuario que acompaña a esta carpeta.'
+				}
+			]
+		}
+,
+
+		{
+			id: 'historias',
+			numero: '5.6',
+			title: 'Historias de usuario',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'Doce historias, cada una con su módulo, su prioridad, su estado, su esfuerzo y sus criterios de aceptación.'
+				},
+				{
+					tipo: 'hu',
+					id: 'hu-cards',
+					leyenda: 'Historias de usuario del proyecto.',
+					historias: HISTORIAS
 				}
 			]
 		}

@@ -233,7 +233,7 @@ const cmdVer = async (manual = false): Promise<void> => {
 	const pieEsperado = manual ? 'Posta — Manual de usuario' : 'Posta — Manual técnico';
 	const seccionesEsperadas = manual
 		? ['Cómo usar Posta', 'Registro visual de la aplicación']
-		: ['Resumen Ejecutivo', 'Introducción', 'Estado del Arte', 'Descripción del Proyecto', 'Metodología', 'Plan de Trabajo', 'Resultados', 'Referencias'];
+		: ['Resumen Ejecutivo', 'Introducción', 'Estado del Arte', 'Descripción del Proyecto', 'Metodología', 'Plan de Trabajo', 'Resultados', 'Tecnologías utilizadas'];
 	const canarios = manual ? ['Feed con pestañas por canal'] : ['Carpeta y defensa'];
 	const fallos: string[] = [];
 	const ok: string[] = [];

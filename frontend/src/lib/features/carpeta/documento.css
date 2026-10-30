@@ -509,9 +509,14 @@
 .doc-carpeta td:first-child {
 	hyphens: none;
 }
-.doc-carpeta .doc-tabla,
+.doc-carpeta .doc-tabla {
+	margin: 10pt 0 12pt;
+}
 .doc-carpeta .doc-fichas {
-	margin: 14pt 0 18pt;
+	margin: 6pt 0 8pt;
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 4pt;
 }
 .doc-carpeta thead th {
 	font-weight: 650;
@@ -696,27 +701,25 @@
 	width: auto;
 }
 .doc-carpeta .doc-fichas-leyenda {
-	font-size: 9pt;
-	line-height: 1.4;
+	font-size: 8.5pt;
+	line-height: 1.3;
 	color: var(--doc-tinta-2);
-	margin: 0 0 6pt;
+	margin: 0 0 4pt;
 	text-align: left;
 	break-after: avoid;
 }
 .doc-carpeta .doc-ficha {
-	display: flex;
-	gap: 12pt;
+	display: block;
 	border: 0.5pt solid var(--doc-filete);
-	border-radius: 8pt;
+	border-radius: 5pt;
 	background: var(--doc-papel);
-	padding: 9pt 12pt;
-	margin: 0 0 6pt;
+	padding: 4pt 5pt;
+	margin: 0;
 	break-inside: avoid;
 }
 .doc-carpeta .doc-ficha-logo {
-	flex: 0 0 42pt;
-	width: 42pt;
-	height: 42pt;
+	width: 14pt;
+	height: 14pt;
 	border: 0.5pt solid var(--doc-filete-suave);
 	display: flex;
 	align-items: center;
@@ -737,30 +740,29 @@
 }
 .doc-carpeta .doc-ficha-nombre {
 	font-weight: 650;
-	font-size: 11pt;
-	margin: 0 0 5pt;
+	font-size: 8pt;
+	margin: 2pt 0 1pt;
 	text-align: left;
 }
 .doc-carpeta .doc-ficha-filas {
 	margin: 0;
 }
 .doc-carpeta .doc-ficha-filas > div {
-	display: flex;
-	gap: 10pt;
+	display: block;
 	border-top: 0.5pt solid var(--doc-filete-suave);
-	padding: 2.5pt 0;
+	padding: 1pt 0;
 }
 .doc-carpeta .doc-ficha-filas dt {
-	flex: 0 0 66pt;
-	font-size: 8.5pt;
+	font-size: 5.8pt;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
 	color: var(--doc-tenue);
 }
 .doc-carpeta .doc-ficha-filas dd {
 	margin: 0;
-	flex: 1 1 auto;
 	min-width: 0;
-	font-size: 9pt;
-	line-height: 1.4;
+	font-size: 6.6pt;
+	line-height: 1.25;
 	overflow-wrap: anywhere;
 	word-break: break-word;
 	text-align: left;
@@ -1046,4 +1048,108 @@
 }
 .doc-carpeta .doc-columnas table {
 	font-size: 8.5pt;
+}
+
+.doc-carpeta .doc-ficha-ver {
+	font-weight: 500;
+	font-size: 6.4pt;
+	color: var(--doc-tenue);
+}
+.doc-carpeta .doc-ficha-linea {
+	font-size: 6.4pt;
+	color: var(--doc-tinta-2);
+	margin: 0 0 2pt;
+	line-height: 1.25;
+}
+.doc-carpeta .doc-ficha-rol {
+	font-size: 6.8pt;
+	color: var(--doc-tinta-2);
+	margin: 0;
+	line-height: 1.25;
+}
+
+/* ───────────── Historias de usuario (tarjetas tipo publicación) ───────────── */
+.doc-carpeta .doc-hus {
+	margin: 10pt 0 14pt;
+}
+.doc-carpeta .doc-hus-grupo {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6pt;
+	break-inside: avoid;
+}
+.doc-carpeta .doc-hus-leyenda {
+	font-size: 9pt;
+	color: var(--doc-tinta-2);
+	margin: 0 0 6pt;
+	break-after: avoid;
+}
+.doc-carpeta .doc-hu {
+	border: 0.5pt solid var(--doc-filete);
+	border-radius: 6pt;
+	background: var(--doc-papel);
+	padding: 7pt 9pt 8pt;
+	break-inside: avoid;
+}
+.doc-carpeta .doc-hu-cabeza {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6pt;
+	margin: 0 0 4pt;
+}
+.doc-carpeta .doc-hu-id {
+	font-size: 7.5pt;
+	font-weight: 700;
+	color: var(--doc-acento);
+}
+.doc-carpeta .doc-hu-estado {
+	font-size: 7pt;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	border: 0.5pt solid var(--doc-filete);
+	border-radius: 999pt;
+	padding: 1pt 5pt;
+	color: var(--doc-tinta-2);
+}
+.doc-carpeta .doc-hu-estado[data-estado='Terminada'] {
+	color: #1f6f4a;
+	border-color: #1f6f4a;
+}
+.doc-carpeta .doc-hu-titulo {
+	font-family: var(--doc-display);
+	font-size: 11pt;
+	line-height: 1.25;
+	margin: 0 0 3pt;
+	text-align: left;
+}
+.doc-carpeta .doc-hu-meta {
+	font-size: 7.5pt;
+	color: var(--doc-tenue);
+	margin: 0 0 5pt;
+}
+.doc-carpeta .doc-hu-criterios {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 2.5pt;
+}
+.doc-carpeta .doc-hu-criterios li {
+	font-size: 7.8pt;
+	line-height: 1.32;
+	color: var(--doc-tinta-2);
+	padding-left: 9pt;
+	position: relative;
+}
+.doc-carpeta .doc-hu-criterios li::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 2.2pt;
+	width: 4.5pt;
+	height: 4.5pt;
+	border: 0.5pt solid var(--doc-acento);
+	border-radius: 1pt;
 }

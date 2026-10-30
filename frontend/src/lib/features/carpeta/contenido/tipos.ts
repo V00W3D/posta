@@ -37,6 +37,17 @@ export type GrupoRegistro = {
 	lineas: string[];
 };
 
+/** Historia de usuario con su estado y sus criterios. */
+export type Historia = {
+	id: string;
+	titulo: string;
+	modulo: string;
+	prioridad: 'Alta' | 'Media' | 'Baja';
+	estado: 'Backlog' | 'Por hacer' | 'En curso' | 'Terminada';
+	horas: string;
+	criterios: string[];
+};
+
 /** Ficha de tecnología: logo enmarcado + filas uniformes (creador, sitio, licencia, versión, rol). */
 export type FichaTec = {
 	nombre: string;
@@ -66,6 +77,7 @@ export type Bloque =
 			orientation?: 'portrait' | 'landscape';
 	  }
 	| { tipo: 'ficha-tec'; id: string; leyenda: string; fichas: FichaTec[] }
+	| { tipo: 'hu'; id: string; leyenda: string; historias: Historia[] }
 	| { tipo: 'captura'; id: string; src: string; leyenda: string; fuente?: string }
 	| { tipo: 'ref'; destino: string }
 	| { tipo: 'codigo'; lenguaje: string; texto: string }
