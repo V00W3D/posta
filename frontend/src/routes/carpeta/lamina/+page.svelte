@@ -41,7 +41,7 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 		padding: 0;
 		background: #fff;
 		color: #000;
-		font-family: 'Liberation Serif', 'Times New Roman', serif;
+		font-family: 'Times New Roman', 'Liberation Serif', serif;
 	}
 	@page {
 		size: 11in 8.5in;
