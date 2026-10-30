@@ -93,7 +93,17 @@ export const SECCION_DESCRIPCION: Seccion = {
 					cabeza: ['Caso', 'Historia', 'Título'],
 					leyenda: 'Casos de uso del sistema: 46 CU en 25 historias (regla 1 HU = N CU).',
 					rows: CU_ROWS.map((r) => [r[0], r[1], r[2]]),
-				}
+				},
+				{ tipo: 'subtitulo', texto: 'Diagramas de casos de uso' },
+				{ tipo: 'figura', id: 'fig-usecase-general', svg: 'usecase-general', leyenda: 'Casos de uso generales de Posta por módulo y actor.', fuente: 'Elaboración propia.' },
+				{ tipo: 'figura', id: 'fig-usecase-identidad', svg: 'usecase-identidad', leyenda: 'Casos de uso del módulo Identidad.', fuente: 'Elaboración propia.' },
+				{ tipo: 'figura', id: 'fig-usecase-publicacion', svg: 'usecase-publicacion', leyenda: 'Casos de uso del módulo Publicación.', fuente: 'Elaboración propia.' },
+				{ tipo: 'figura', id: 'fig-usecase-feed', svg: 'usecase-feed', leyenda: 'Casos de uso del módulo Feed y búsqueda.', fuente: 'Elaboración propia.' },
+				{ tipo: 'figura', id: 'fig-usecase-interaccion', svg: 'usecase-interaccion', leyenda: 'Casos de uso del módulo Interacción.', fuente: 'Elaboración propia.' },
+				{ tipo: 'figura', id: 'fig-usecase-conversacion', svg: 'usecase-conversacion', leyenda: 'Casos de uso del módulo Conversación.', fuente: 'Elaboración propia.' },
+				{ tipo: 'figura', id: 'fig-usecase-red', svg: 'usecase-red', leyenda: 'Casos de uso del módulo Red y vínculos.', fuente: 'Elaboración propia.' },
+				{ tipo: 'figura', id: 'fig-usecase-grupos', svg: 'usecase-grupos', leyenda: 'Casos de uso del módulo Grupos y roles.', fuente: 'Elaboración propia.' },
+				{ tipo: 'figura', id: 'fig-usecase-moderacion', svg: 'usecase-moderacion', leyenda: 'Casos de uso del módulo Moderación y auditoría.', fuente: 'Elaboración propia.' }
 			]
 		},
 		{

@@ -1,0 +1,19 @@
+graph TD
+    Visitante{{Visitante}}
+    Persona{{Persona}}
+    subgraph Identidad[Identidad]
+        R([CU-01 Registro y términos])
+        V([CU-02 Verificación de contacto])
+        S([CU-03 a CU-05<br/>sesión, 2FA y sesiones])
+        C([CU-06 Recupero de clave])
+        P([CU-41 Privacidad y ajustes])
+        D([CU-42 a CU-44<br/>credenciales, exportación y baja])
+    end
+    Visitante --- R
+    Visitante --- C
+    Persona --- V
+    Persona --- S
+    Persona --- P
+    Persona --- D
+
+    S ~~~ C

@@ -1,0 +1,19 @@
+graph TD
+    Visitante{{Visitante}}
+    Persona{{Persona}}
+    subgraph Red[Red y vínculos]
+        S([CU-24 Seguir y dejar de seguir])
+        C([CU-25 Marcar como cercana])
+        V([CU-26 Vínculo bilateral])
+        B([CU-27 Bloquear o silenciar])
+        P([CU-28 Ver perfil y contadores])
+        N([CU-46 Recibir avisos de la red])
+    end
+    Visitante --- P
+    Persona --- S
+    Persona --- C
+    Persona --- V
+    Persona --- B
+    Persona --- N
+
+    V ~~~ B

@@ -1,0 +1,17 @@
+graph TD
+    Persona{{Persona}}
+    Admin{{Administrador}}
+    subgraph Moderacion[Moderación y auditoría]
+        R([CU-36 Reportar un objeto])
+        M([CU-37 Ver mis reportes])
+        V([CU-38 Resolver con veredicto])
+        S([CU-39 Suspender y restaurar cuentas])
+        A([CU-40 Cambiar roles y ver auditoría])
+    end
+    Persona --- R
+    Persona --- M
+    Admin --- V
+    Admin --- S
+    Admin --- A
+
+    V ~~~ S

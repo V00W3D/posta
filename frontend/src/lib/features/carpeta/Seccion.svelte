@@ -6,7 +6,6 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 <script lang="ts">
 	import { page } from '$app/state';
 	import type { Bloque, Celda, Seccion } from '$lib/features/carpeta/contenido/tipos';
-	import { FIGURAS } from '$lib/features/carpeta/contenido/figuras';
 	import type { Historia } from '$lib/features/carpeta/contenido/historias';
 	import TechIcon from '$lib/features/carpeta/TechIcon.svelte';
 	import { METRICAS_SISTEMA } from '$lib/features/carpeta/contenido/metricas';
@@ -112,7 +111,6 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 						<span class="doc-rotulo">Figura {numFigura(bloque.id)}</span>
 						<span class="doc-figura-titulo">{bloque.leyenda}</span>
 					</figcaption>
-					{@html FIGURAS[bloque.svg] ?? ''}
 					<p class="doc-fuente">Nota. Fuente: {bloque.fuente ?? 'elaboración propia'}.</p>
 					<span class="doc-marca-lamina">LAMINA:{bloque.id}</span>
 				</figure>

@@ -8,6 +8,15 @@ import contenedores from '$lib/assets/carpeta/diagramas/contenedores.svg?raw';
 import capas from '$lib/assets/carpeta/diagramas/capas.svg?raw';
 import usecaseA from '$lib/assets/carpeta/diagramas/usecase-a.svg?raw';
 import usecaseB from '$lib/assets/carpeta/diagramas/usecase-b.svg?raw';
+import usecaseGeneral from '$lib/assets/carpeta/diagramas/usecase-general.svg?raw';
+import usecaseIdentidad from '$lib/assets/carpeta/diagramas/usecase-identidad.svg?raw';
+import usecasePublicacion from '$lib/assets/carpeta/diagramas/usecase-publicacion.svg?raw';
+import usecaseFeed from '$lib/assets/carpeta/diagramas/usecase-feed.svg?raw';
+import usecaseInteraccion from '$lib/assets/carpeta/diagramas/usecase-interaccion.svg?raw';
+import usecaseConversacion from '$lib/assets/carpeta/diagramas/usecase-conversacion.svg?raw';
+import usecaseRed from '$lib/assets/carpeta/diagramas/usecase-red.svg?raw';
+import usecaseGrupos from '$lib/assets/carpeta/diagramas/usecase-grupos.svg?raw';
+import usecaseModeracion from '$lib/assets/carpeta/diagramas/usecase-moderacion.svg?raw';
 import auth from '$lib/assets/carpeta/diagramas/auth.svg?raw';
 import authRotacion from '$lib/assets/carpeta/diagramas/auth-rotacion.svg?raw';
 import publicar from '$lib/assets/carpeta/diagramas/publicar.svg?raw';
@@ -34,6 +43,15 @@ export const FIGURAS: Record<string, string> = {
 	capas,
 	usecaseA,
 	usecaseB,
+	'usecase-general': usecaseGeneral,
+	'usecase-identidad': usecaseIdentidad,
+	'usecase-publicacion': usecasePublicacion,
+	'usecase-feed': usecaseFeed,
+	'usecase-interaccion': usecaseInteraccion,
+	'usecase-conversacion': usecaseConversacion,
+	'usecase-red': usecaseRed,
+	'usecase-grupos': usecaseGrupos,
+	'usecase-moderacion': usecaseModeracion,
 	auth,
 	authRotacion,
 	publicar,

@@ -1,0 +1,10 @@
+graph TD
+    Persona{{Persona}}
+    subgraph Conversacion[Conversación]
+        C([CU-18 a CU-20<br/>comentar, reaccionar y editar])
+        M([CU-29 a CU-30<br/>mensaje directo y solicitud])
+        E([CU-31 Pactar un encuentro])
+    end
+    Persona --- C
+    Persona --- M
+    Persona --- E

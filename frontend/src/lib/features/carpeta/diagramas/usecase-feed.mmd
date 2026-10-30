@@ -1,0 +1,14 @@
+graph TD
+    Visitante{{Visitante}}
+    Persona{{Persona}}
+    subgraph Feed[Feed y búsqueda]
+        F([CU-11 Recorrer el feed])
+        B([CU-12 Buscar por texto, autor y canal])
+        L([CU-13 Filtrar por contenido, precio y fecha])
+        T([CU-45 Tarjeta pública para compartir])
+    end
+    Visitante --- F
+    Visitante --- T
+    Persona --- F
+    Persona --- B
+    Persona --- L

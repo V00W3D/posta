@@ -251,7 +251,7 @@ const DIR_MMD = dirname(fileURLToPath(import.meta.url));
 const SRC_MMD = join(DIR_MMD, '..', 'src/lib/features/carpeta/diagramas');
 const OUT_MMD = join(DIR_MMD, '..', 'src/lib/assets/carpeta/diagramas');
 
-const THEME_MMD = `%%{init:{'theme':'base','flowchart':{'htmlLabels':false},'sequence':{'actorFontSize':'11px','noteFontSize':'11px','messageFontSize':'11px'},'gantt':{'todayMarker':'off'},'themeVariables':{'primaryColor':'#ffffff','primaryTextColor':'#000000','primaryBorderColor':'#000000','lineColor':'#000000','textColor':'#000000','tertiaryColor':'#ffffff','actorBkg':'#ffffff','actorTextColor':'#000000','actorBorder':'#000000','signalColor':'#000000','noteBkgColor':'#ffffff','noteTextColor':'#000000','noteBorderColor':'#000000','labelBoxBkgColor':'#ffffff','labelBoxBorderColor':'#000000','labelTextColor':'#000000','taskBkgColor':'#ffffff','taskTextColor':'#000000','taskTextOutsideColor':'#000000','taskBorderColor':'#000000','activeTaskBkgColor':'#e6e6e6','activeTaskBorderColor':'#000000','doneTaskBkgColor':'#f2f2f2','doneTaskBorderColor':'#000000','critBkgColor':'#d9d9d9','critBorderColor':'#000000','gridColor':'#999999','sectionBkgColor':'#ffffff','altSectionBkgColor':'#ffffff','sectionBkgColor2':'#ffffff','fontFamily':'Liberation Sans, Arial, sans-serif','fontSize':'11px'}}}%%\n`;
+const THEME_MMD = `%%{init:{'theme':'base','flowchart':{'htmlLabels':false},'sequence':{'actorFontSize':'14px','noteFontSize':'14px','messageFontSize':'14px'},'gantt':{'todayMarker':'off'},'themeVariables':{'primaryColor':'#ffffff','primaryTextColor':'#000000','primaryBorderColor':'#000000','lineColor':'#000000','textColor':'#000000','tertiaryColor':'#ffffff','actorBkg':'#ffffff','actorTextColor':'#000000','actorBorder':'#000000','signalColor':'#000000','noteBkgColor':'#ffffff','noteTextColor':'#000000','noteBorderColor':'#000000','labelBoxBkgColor':'#ffffff','labelBoxBorderColor':'#000000','labelTextColor':'#000000','taskBkgColor':'#ffffff','taskTextColor':'#000000','taskTextOutsideColor':'#000000','taskBorderColor':'#000000','activeTaskBkgColor':'#e6e6e6','activeTaskBorderColor':'#000000','doneTaskBkgColor':'#f2f2f2','doneTaskBorderColor':'#000000','critBkgColor':'#d9d9d9','critBorderColor':'#000000','gridColor':'#999999','sectionBkgColor':'#ffffff','altSectionBkgColor':'#ffffff','sectionBkgColor2':'#ffffff','fontFamily':'Liberation Sans, Arial, sans-serif','fontSize':'14px'}}}%%\n`;
 
 const cmdMmd = async (): Promise<void> => {
 	const nombre = Bun.argv[3] ?? process.argv[2];
@@ -290,7 +290,10 @@ const OUT_SVG = join(DIR_SVG, '..', 'src/lib/assets/carpeta/diagramas');
 const PORT_SVG = 1435;
 
 const cmdSvg = async (): Promise<void> => {
-	const files = readdirSync(OUT_SVG).filter((f) => f.endsWith('.svg')).sort();
+	const filtro = Bun.argv[3];
+	const files = readdirSync(OUT_SVG)
+		.filter((f) => f.endsWith('.svg') && (!filtro || f.includes(filtro)))
+		.sort();
 	console.log(`[bake-svg] ${files.length} diagramas`);
 	const dev = spawn('bunx', ['vite', 'dev', '--port', String(PORT_SVG), '--strictPort'], {
 		cwd: join(DIR_SVG, '..'),
