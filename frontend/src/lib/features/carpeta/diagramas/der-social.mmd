@@ -6,8 +6,6 @@ erDiagram
     users ||--o{ notificaciones : "recibe"
     users ||--o{ push_suscripciones : "suscribe"
     users ||--o{ usuario_reputacion : "reputa"
-    users ||--o{ grupo_miembros : "integra"
-    grupos ||--o{ grupo_miembros : "agrupa"
     reportes ||--o{ post_juicios : "juzga"
     reportes ||--o{ chat_juicios : "juzga"
     post_juicios ||--o{ post_veredictos : "resuelve"
@@ -22,10 +20,6 @@ erDiagram
     conversaciones {
         uuid id PK
         string estado
-    }
-    grupos {
-        uuid id PK
-        string slug UK
     }
     reportes {
         uuid id PK

@@ -107,13 +107,13 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'La {{figura:fig-gantt-hu}} distribuye las doce historias de usuario en los sprints en que se cerraron. Cada barra cubre la semana del sprint, no una duración individual medida en horas; así se conserva la trazabilidad con el registro de versiones sin atribuir una duración que ese registro no prueba.'
+						'La {{figura:fig-gantt-hu}} distribuye las veintitrés historias de usuario en los sprints en que se cerraron. Cada barra cubre la semana del sprint, no una duración individual medida en horas; así se conserva la trazabilidad con el registro de versiones sin atribuir una duración que ese registro no prueba.'
 				},
 				{
 					tipo: 'figura',
 					id: 'fig-gantt-hu',
 					svg: 'gantt',
-					leyenda: 'Gantt de las doce historias de usuario por sprint (S1: fundación; S2–S4: cierre de HU).',
+					leyenda: 'Gantt de las veintitrés historias de usuario por sprint (S1: fundación; S2–S4: cierre de HU).',
 					fuente: 'Elaboración propia (registro de trabajo y backlog del capítulo 7).'
 				},
 				{
@@ -137,9 +137,9 @@ export const SECCION_PLAN: Seccion = {
 					leyenda: 'Sprints semanales y foco de cada uno.',
 					rows: [
 						['S1', '16–22/09/2026', '— (fundación)', 'Fundación: modelo de datos, cuentas y estructura del servicio y de la interfaz'],
-						['S2', '23–29/09/2026', 'HU-02, HU-03, HU-04, HU-05, HU-07', 'Feed y publicación: creador de documentos, canales y audiencia'],
-						['S3', '30/09–06/10/2026', 'HU-01, HU-06, HU-08, HU-09, HU-12', 'Cuenta y vida social: acceso, mensajes y panel de administración'],
-						['S4', '07–13/10/2026', 'HU-10, HU-11', 'Moderación y cierre de la carpeta']
+						['S2', '23–29/09/2026', 'HU-08 a HU-14 y HU-18 a HU-20', 'Publicación, feed, interacción y red'],
+						['S3', '30/09–06/10/2026', 'HU-01 a HU-07 y HU-15 a HU-17', 'Identidad, privacidad, conversación y mensajes'],
+						['S4', '07–13/10/2026', 'HU-23 a HU-25', 'Moderación, auditoría y cierre de la carpeta']
 					]
 				},
 								{
@@ -152,7 +152,7 @@ export const SECCION_PLAN: Seccion = {
 						['API con auth y visibilidad', '18/09/2026', 'Modelo de datos'],
 						['Feed y publicación en cuatro canales', '29/09/2026', 'API con auth'],
 						['Moderación con Laya y auditoría', '06/10/2026', 'Feed y publicación'],
-						['Carpeta PDF de 100 hojas', '13/10/2026', 'Todo lo anterior'],
+						['Carpeta PDF completa', '13/10/2026', 'Todo lo anterior'],
 						['Defensa oral en Mesa I', '23/11/2026', 'Carpeta aprobada por tutores'],
 					]
 				},
