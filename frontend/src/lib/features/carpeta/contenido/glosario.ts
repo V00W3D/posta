@@ -85,7 +85,7 @@ export const GLOSARIO: Termino[] = [
 	{
 		termino: 'Scrum adaptado',
 		definicion:
-			'Marco del capítulo 8 para equipo de una persona: sprints semanales con planificación, revisión y retrospectiva, sin dailies; el tablero vive en 8.2 a 8.5.'
+			'Marco del capítulo 8 para una persona: sprints semanales con planificación, revisión y retrospectiva.'
 	},
 	{
 		termino: 'Interesado',

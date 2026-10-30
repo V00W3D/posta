@@ -1,4 +1,4 @@
-// Plan de Trabajo — Scrum adaptado a proyecto individual (sin dailies), cronograma,
+// Plan de Trabajo — Scrum adaptado, cronograma,
 // estimación, Gantt y seguimiento.
 
 import type { Seccion } from './tipos';
@@ -19,7 +19,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Scrum adaptado a un solo integrante: el autor asume los roles de desarrollo y de producto. Sprints de una semana con tres eventos: planificación (se eligen las tarjetas del sprint desde el backlog del capítulo 8), revisión (demo sobre la aplicación real) y retrospectiva (qué ajustar del proceso). Las dailies no se hacen: sin equipo con quien sincronizar, son ceremonia sin valor. Cada tarjeta trae seis propiedades: identificador, unidad de trabajo, historia de usuario relacionada, prioridad, puntos de historia y estado.'
+						'Scrum adaptado a un solo integrante: el autor asume los roles de desarrollo y de producto. Sprints de una semana con planificación, revisión sobre la aplicación y retrospectiva. Cada tarjeta trae identificador, unidad de trabajo, historia relacionada, prioridad, puntos y estado.'
 				}
 			]
 		},
@@ -66,7 +66,7 @@ export const SECCION_PLAN: Seccion = {
 						[
 							'5. Carpeta y defensa',
 							'19/09–13/10/2026',
-							'Este documento + SPA estática preparada para empaquetado + defensa oral',
+							'Esta documentación, la aplicación preparada para empaquetar y la defensa oral',
 							'8*'
 						]
 					]

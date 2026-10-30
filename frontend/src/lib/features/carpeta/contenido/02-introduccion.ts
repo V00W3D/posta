@@ -55,7 +55,7 @@ export const SECCION_INTRODUCCION: Seccion = {
 				['OE-06',
 				'Brindar confianza y moderación con reportes de motivos cerrados, cola de moderación con acciones y suspensión, auditoría de acciones administrativas y juicios de Laya sobre publicaciones y conversaciones.'],
 				['OE-07',
-				'Entregar un cliente web como SPA estática preparada para empaquetado (previsto, sin código de empaquetado en el repo), con estados de carga, error y vacío.'],
+				'Entregar una aplicación web con estados de carga, error y vacío, preparada para empaquetarse.'],
 			]
 		},
 		{

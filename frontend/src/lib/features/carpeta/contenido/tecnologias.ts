@@ -301,7 +301,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'en-uso',
 		icono: svg(siSvelte),
 		url: 'https://kit.svelte.dev',
-		rol: 'Routing, prerender y build del frontend con adapter-static (SPA instalable).',
+		rol: 'Navegación, prerender y compilación de la interfaz.',
 		justificacion:
 			'Una sola app sirve la red social y la carpeta TFI (/carpeta); el build estático sale listo para empaquetar con Tauri.'
 	},
@@ -429,8 +429,8 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'prevista',
 		icono: svg(siTauri),
 		url: 'https://tauri.app',
-		rol: 'Empaquetado desktop/móvil del frontend (SPA estática, puerto fijo).',
+		rol: 'Empaquetado de escritorio y móvil de la interfaz.',
 		justificacion:
-			'Frente a Electron: binario liviano con backend nativo; el frontend ya compila como SPA estática lista para empaquetar.'
+			'Binario liviano frente a un entorno de escritorio completo.'
 	}
 ];
