@@ -1460,3 +1460,261 @@
 	text-align: left;
 	overflow-wrap: anywhere;
 }
+
+/* ═════════════ Normas APA 7.ª edición (formato de impresión) ═════════════ */
+@media print {
+	@page {
+		size: Letter;
+		margin: 2.54cm;
+		@top-right {
+			content: counter(page);
+			font-family: 'Liberation Serif', 'Times New Roman', serif;
+			font-size: 12pt;
+			color: #000;
+		}
+		@bottom-left {
+			content: none;
+		}
+		@bottom-right {
+			content: none;
+		}
+	}
+	@page portada {
+		size: Letter;
+		margin: 2.54cm;
+		@top-right {
+			content: counter(page);
+			font-family: 'Liberation Serif', 'Times New Roman', serif;
+			font-size: 12pt;
+			color: #000;
+		}
+	}
+	@page lamina {
+		size: Letter landscape;
+		margin: 2.54cm;
+		@top-right {
+			content: counter(page);
+			font-family: 'Liberation Serif', 'Times New Roman', serif;
+			font-size: 12pt;
+			color: #000;
+		}
+	}
+	html,
+	body,
+	#svelte,
+	body > div,
+	.min-h-dvh,
+	main,
+	.doc-carpeta,
+	.doc-flujo {
+		background: #fff !important;
+		background-image: none !important;
+		color: #000 !important;
+	}
+	html,
+	body {
+		overflow: visible !important;
+	}
+	.doc-carpeta {
+		width: 100% !important;
+		max-width: none !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		overflow: visible !important;
+		font-family: 'Liberation Serif', 'Times New Roman', serif !important;
+		font-size: 12pt !important;
+		line-height: 2 !important;
+		color: #000 !important;
+		text-align: left !important;
+	}
+	.doc-carpeta p,
+	.doc-carpeta li,
+	.doc-carpeta dd,
+	.doc-carpeta dt,
+	.doc-carpeta td,
+	.doc-carpeta th,
+	.doc-carpeta h1,
+	.doc-carpeta h2,
+	.doc-carpeta h3,
+	.doc-carpeta h4,
+	.doc-carpeta figcaption,
+	.doc-carpeta caption {
+		font-family: 'Liberation Serif', 'Times New Roman', serif !important;
+		font-size: 12pt !important;
+		color: #000 !important;
+	}
+	.doc-carpeta h1,
+	.doc-carpeta h2,
+	.doc-carpeta h3,
+	.doc-carpeta h4 {
+		font-weight: bold !important;
+		line-height: 2 !important;
+		margin: 0 !important;
+	}
+	.doc-carpeta .doc-apertura {
+		margin: 0 !important;
+		padding: 0 !important;
+		border: 0 !important;
+	}
+	.doc-carpeta .doc-apertura::before {
+		display: none !important;
+	}
+	.doc-carpeta h2 {
+		display: block !important;
+		text-align: center !important;
+	}
+	.doc-carpeta h3 {
+		text-align: left !important;
+	}
+	.doc-carpeta h4 {
+		text-align: left !important;
+		font-style: italic !important;
+	}
+	.doc-carpeta p {
+		margin: 0 !important;
+		line-height: 2 !important;
+		text-align: left !important;
+	}
+	.doc-carpeta .doc-seccion p,
+	.doc-carpeta .doc-seccion li {
+		text-indent: 1.27cm;
+	}
+	.doc-carpeta .doc-seccion .doc-fuente,
+	.doc-carpeta .doc-seccion .doc-tabla-leyenda,
+	.doc-carpeta .doc-seccion .doc-fichas-leyenda,
+	.doc-carpeta .doc-seccion .doc-hus-leyenda,
+	.doc-carpeta .doc-seccion .doc-tarjetas-leyenda,
+	.doc-carpeta .doc-seccion .doc-registro-leyenda,
+	.doc-carpeta .doc-seccion figcaption,
+	.doc-carpeta .doc-seccion .doc-nota,
+	.doc-carpeta .doc-seccion .doc-fuente {
+		text-indent: 0 !important;
+	}
+	.doc-carpeta .doc-referencias {
+		line-height: 2 !important;
+	}
+	.doc-carpeta .doc-referencias li {
+		text-indent: -1.27cm !important;
+		padding-left: 1.27cm !important;
+		margin: 0 !important;
+		line-height: 2 !important;
+	}
+	.doc-carpeta table {
+		font-size: 12pt !important;
+		line-height: 1.5 !important;
+		border-top: 1px solid #000 !important;
+		border-bottom: 1px solid #000 !important;
+		background: none !important;
+	}
+	.doc-carpeta th,
+	.doc-carpeta td {
+		border-color: #000 !important;
+		background: none !important;
+		padding: 2pt 4pt !important;
+		vertical-align: top;
+	}
+	.doc-carpeta caption {
+		caption-side: top !important;
+		text-align: left !important;
+		line-height: 2 !important;
+		padding: 0 0 4pt !important;
+	}
+	.doc-carpeta .doc-rotulo {
+		font-weight: bold !important;
+		color: #000 !important;
+	}
+	.doc-carpeta .doc-fuente {
+		display: block !important;
+		font-size: 12pt !important;
+		color: #000 !important;
+		line-height: 2 !important;
+		text-align: left !important;
+		text-indent: 0 !important;
+	}
+	.doc-carpeta .doc-seccion {
+		break-before: page;
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+	.doc-carpeta .doc-indice {
+		break-after: page;
+	}
+	.doc-carpeta .doc-portada {
+		page: portada;
+		break-after: page;
+		display: block !important;
+		height: auto !important;
+		padding-top: 5cm !important;
+		text-align: center !important;
+	}
+	.doc-carpeta .doc-portada-titulo {
+		font-size: 12pt !important;
+		font-weight: bold !important;
+		line-height: 2 !important;
+		text-align: center !important;
+		margin: 0 0 1.27cm !important;
+		color: #000 !important;
+	}
+	.doc-carpeta .doc-portada-dato {
+		font-size: 12pt !important;
+		line-height: 2 !important;
+		text-align: center !important;
+		text-indent: 0 !important;
+		margin: 0 !important;
+		color: #000 !important;
+	}
+	.doc-carpeta .doc-portada-marcas,
+	.doc-carpeta .doc-portada-bloque,
+	.doc-carpeta .doc-portada-datos {
+		display: none !important;
+	}
+	.doc-carpeta .doc-cu-svg,
+	.doc-carpeta .doc-lamina figure svg {
+		font-family: 'Arial', 'Liberation Sans', sans-serif !important;
+	}
+	.doc-carpeta .doc-lamina {
+		width: 100% !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		break-before: page;
+		break-inside: avoid;
+		text-align: center;
+	}
+	.doc-carpeta .doc-marca-lamina {
+		font-size: 4pt !important;
+		color: #fff !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-tabla-titulo {
+		display: block !important;
+		font-style: italic !important;
+		font-weight: normal !important;
+		line-height: 2 !important;
+	}
+	.doc-carpeta .doc-rotulo {
+		display: block !important;
+	}
+}
+
+.doc-carpeta .doc-marca-ancla {
+	font-size: 4pt;
+	color: #fff;
+	line-height: 0;
+}
+
+
+@media print {
+	.doc-carpeta .doc-figura-titulo {
+		display: block !important;
+		font-style: italic !important;
+		font-weight: normal !important;
+	}
+	.doc-carpeta .doc-tabla-nota {
+		margin: 0 !important;
+		font-size: 12pt !important;
+		line-height: 2 !important;
+		text-indent: 0 !important;
+	}
+}

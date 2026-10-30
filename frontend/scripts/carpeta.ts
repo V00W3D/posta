@@ -108,8 +108,7 @@ const imprimirPagina = async (
 	const anclas: { id: string; clave: string }[] = await expr(`(() => {
 		const out = [];
 		for (const s of document.querySelectorAll('.doc-seccion')) {
-			const h = s.querySelector('h2');
-			if (h && s.id) out.push({ id: s.id, clave: h.textContent.trim() });
+			if (s.id) out.push({ id: s.id, clave: 'SECCION:' + s.id });
 		}
 		for (const f of document.querySelectorAll('figure[id]')) {
 			const cap = f.querySelector('.doc-rotulo');
@@ -143,7 +142,7 @@ const medirPaginas = async (pdf: Buffer, anclas: { id: string; clave: string }[]
 	for (let i = 1; i <= Math.min(total, 6); i++) {
 		const t = await sh('pdftotext', ['-f', String(i), '-l', String(i), ruta, '-']);
 		const p = plano(t.stdout);
-		const esIndice = p.startsWith('indice') || p.startsWith('capitulo') || p.startsWith('figura');
+		const esIndice = p.includes('indice') || p.startsWith('capitulo') || p.startsWith('figura');
 		if (esIndice) inicio = i + 1;
 		else if (inicio > 1) break;
 	}
@@ -354,7 +353,6 @@ const esperarVer = async (url: string, ms: number): Promise<void> => {
 
 const cmdVer = async (manual = false): Promise<void> => {
 	const baseVer = manual ? BASE_VER_MAN : BASE_VER_TEC;
-	const pieEsperado = manual ? 'Posta — Manual de usuario' : 'Posta — Manual técnico';
 	const seccionesEsperadas = manual
 		? ['Cómo usar Posta', 'Registro visual de la aplicación']
 		: ['Resumen Ejecutivo', 'Introducción', 'Estado del Arte', 'Descripción del Proyecto', 'Metodología', 'Recursos Necesarios', 'Plan de Trabajo', 'Resultados Esperados', 'Referencias', 'Anexos'];
@@ -393,10 +391,9 @@ const cmdVer = async (manual = false): Promise<void> => {
 		if (size) {
 			const w = parseFloat(size[1]);
 			const h = parseFloat(size[2]);
-			const vertical = Math.abs(w - 595.28) <= 0.6 && Math.abs(h - 841.89) <= 0.6;
-			const horizontal = Math.abs(w - 841.89) <= 0.6 && Math.abs(h - 595.28) <= 0.6;
-			if (!vertical && !horizontal) fallos.push(`tamaño ${w}x${h} ≠ A4`);
-			else ok.push(`tamaño A4 ${w}x${h}`);
+			const vertical = Math.abs(w - 612) <= 1 && Math.abs(h - 792) <= 1;
+			if (!vertical) fallos.push(`tamaño ${w}x${h} ≠ Carta`);
+			else ok.push(`tamaño Carta ${w}x${h}`);
 		}
 		if (pages === 0) fallos.push('pdfinfo no detectó páginas');
 		else ok.push(`páginas PDF: ${pages}`);
@@ -410,11 +407,10 @@ const cmdVer = async (manual = false): Promise<void> => {
 		let headerFails = 0;
 		for (let i = 2; i <= cuerpoPaginas; i++) {
 			const { stdout: ptxt } = await shVer('pdftotext', ['-f', String(i), '-l', String(i), OUT_VER, '-']);
-			if (!ptxt.includes(pieEsperado)) headerFails++;
-			if (!/Página \d+ de \d+/.test(ptxt)) headerFails++;
+			if (!/^\s*\d+\s*$/m.test(ptxt)) headerFails++;
 		}
-		if (headerFails > 0) fallos.push(`encabezado/pie faltante en ${headerFails} páginas`);
-		else ok.push('encabezado/pie presente (salvo portada)');
+		if (headerFails > 0) fallos.push(`número de página APA faltante en ${headerFails} páginas`);
+		else ok.push('número de página APA arriba a la derecha');
 		if (!manual) {
 			for (const clave of ['Scrum', 'Gantt', 'Casos de uso', 'DER']) {
 				if (!txt.includes(clave)) fallos.push(`contenido nuevo ausente "${clave}"`);

@@ -18,7 +18,7 @@ export const SECCION_ESTADO: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Las redes generalistas (Instagram, X) ordenan por recomendación y no distinguen tipo ni vigencia. Los grupos de mensajería (WhatsApp) ofrecen inmediatez sin estructura ni búsqueda. Mercado Libre resuelve el comercio a escala, pero sin relaciones ni audiencias. Facebook Marketplace limita su alcance a la compraventa. Nextdoor confirma que una red de proximidad es un producto en sí mismo. Las redes federadas reparten privacidad y moderación entre servidores.'
+				'Las redes generalistas (Instagram y X) ordenan por recomendación y no distinguen tipo ni vigencia (Meta, 2026; X Corp., 2026). Los grupos de mensajería (WhatsApp) ofrecen inmediatez sin estructura ni búsqueda (WhatsApp, 2026). Mercado Libre resuelve el comercio a escala, pero sin relaciones ni audiencias (Mercado Libre, 2026). Facebook Marketplace limita su alcance a la compraventa (Meta, 2026). Nextdoor confirma que una red de proximidad es un producto en sí mismo (Nextdoor, 2026). Las redes federadas reparten privacidad y moderación entre servidores (World Wide Web Consortium, 2023).'
 		},
 		{
 			tipo: 'subtitulo',

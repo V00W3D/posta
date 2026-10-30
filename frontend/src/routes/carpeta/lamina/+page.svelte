@@ -26,15 +26,11 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 
 {#if figura && figura.tipo === 'figura'}
 	<div class="lamina">
+		<span class="lamina-pagina">{pagina}</span>
+		<p class="lamina-figura-num">Figura {numero}</p>
+		<p class="lamina-figura-titulo">{figura.leyenda}</p>
 		<div class="lamina-dibujo">{@html FIGURAS[figura.svg] ?? ''}</div>
-		<p class="lamina-pie">
-			<span class="rotulo">Figura {numero}.</span>
-			{figura.leyenda}
-			<span class="fuente">Fuente: {figura.fuente ?? 'elaboración propia'}</span>
-		</p>
-		{#if pagina && total}
-			<p class="lamina-numero"><span>Posta — Manual técnico</span><span>Página {pagina} de {total}</span></p>
-		{/if}
+		<p class="lamina-nota">Nota. Fuente: {figura.fuente ?? 'elaboración propia'}.</p>
 	</div>
 {/if}
 
@@ -44,11 +40,11 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 		margin: 0;
 		padding: 0;
 		background: #fff;
-		color: #1b1459;
-		font-family: 'Figtree', system-ui, sans-serif;
+		color: #000;
+		font-family: 'Liberation Serif', 'Times New Roman', serif;
 	}
 	@page {
-		size: A4 landscape;
+		size: 11in 8.5in;
 		margin: 0;
 	}
 	:global(main) {
@@ -57,16 +53,35 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 	}
 	.lamina {
 		box-sizing: border-box;
-		width: 297mm;
-		height: 210mm;
-		overflow: hidden;
-		padding: 12mm 14mm 10mm;
+		width: 11in;
+		height: 8.5in;
+		padding: 2.54cm;
+		position: relative;
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
-		gap: 5mm;
-		position: relative;
+		gap: 0;
 		background: #fff;
+		font-size: 12pt;
+		line-height: 2;
+		color: #000;
+	}
+	.lamina p,
+	.lamina span {
+		color: #000 !important;
+	}
+	.lamina-pagina {
+		position: absolute;
+		top: 1.27cm;
+		right: 2.54cm;
+		font-size: 12pt;
+	}
+	.lamina-figura-num {
+		margin: 0;
+		font-weight: bold;
+	}
+	.lamina-figura-titulo {
+		margin: 0 0 6pt;
+		font-style: italic;
 	}
 	.lamina-dibujo {
 		width: 100%;
@@ -76,40 +91,19 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 		align-items: center;
 	}
 	.lamina-dibujo :global(svg) {
-		width: 112% !important;
-		max-width: 112% !important;
+		width: 100% !important;
+		max-width: 100% !important;
 		height: auto !important;
-		max-height: 150mm;
+		max-height: 4.5in;
 	}
-	.lamina-numero {
-		position: absolute;
-		left: 14mm;
-		right: 14mm;
-		bottom: 4mm;
-		margin: 0;
-		display: flex;
-		justify-content: space-between;
-		font-size: 7.5pt;
-		color: #6b6480;
+	.lamina-nota {
+		margin: 6pt 0 0;
+		font-size: 12pt;
+		line-height: 2;
+		color: #000;
 	}
-	.lamina-pie {
-		position: relative;
-		z-index: 2;
-		margin: 0;
-		padding-top: 2mm;
-		background: #fff;
-		color: #1b1459;
-		text-align: center;
-		font-size: 10pt;
-		line-height: 1.45;
-	}
-	.rotulo {
-		font-weight: 700;
-		color: #4b3be0;
-	}
-	.fuente {
-		display: block;
-		font-size: 8pt;
-		color: #5b50a8;
+	.lamina p,
+	.lamina span {
+		color: #000 !important;
 	}
 </style>

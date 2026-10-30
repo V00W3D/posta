@@ -4,6 +4,7 @@ RESPONSIBILITY: Renderizar una sección en página nueva con numeración automá
 MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota, etc.).
 -->
 <script lang="ts">
+	import { page } from '$app/state';
 	import type { Bloque, Celda, Seccion } from '$lib/features/carpeta/contenido/tipos';
 	import { FIGURAS } from '$lib/features/carpeta/contenido/figuras';
 	import type { Historia } from '$lib/features/carpeta/contenido/historias';
@@ -19,6 +20,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		seccion: Seccion;
 	};
 	let { seccion }: Props = $props();
+	const medir = $derived(!page.url.searchParams.has('paginas'));
 	const metricas = $derived(Object.entries(METRICAS_SISTEMA));
 	const groupOf = <T,>(items: T[], n: number): T[][] => {
 		const out: T[][] = [];
@@ -77,7 +79,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			{@const halves = twin ? [bloque.rows.slice(0, half), bloque.rows.slice(half)] : [bloque.rows]}
 			<div class="doc-tabla" id={bloque.id} class:doc-apaisada={wide} class:doc-columnas={twin}>
 				{#each halves as halfRows, mi (mi)}<table lang="es" class:doc-densa={bloque.cabeza.length >= 5}>
-				{#if mi === 0}<caption class="doc-tabla-leyenda"><span class="doc-rotulo">Tabla {numTabla(bloque.id)}.</span> {bloque.leyenda} <span class="doc-fuente">Fuente: {bloque.fuente ?? 'elaboración propia'}</span></caption>{/if}
+				{#if mi === 0}<caption class="doc-tabla-leyenda"><span class="doc-rotulo">Tabla {numTabla(bloque.id)}</span><span class="doc-tabla-titulo">{bloque.leyenda}</span></caption>{/if}
 				{#if bloque.cabeza.length}<colgroup
 						>{#each bloque.cabeza as _, j (j)}<col />{/each}</colgroup
 					>{/if}
@@ -101,16 +103,18 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 						>{/each}</tbody
 				>
 			</table>{/each}
+			<p class="doc-tabla-nota">Nota. Fuente: {bloque.fuente ?? 'elaboración propia'}.</p>
 			</div>
 		{:else if bloque.tipo === 'figura'}
 			<div class="doc-lamina" data-placa={bloque.id}>
 				<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
-					{@html FIGURAS[bloque.svg] ?? ''}
 					<figcaption id="cap-{bloque.id}">
-						<span class="doc-rotulo">Figura {numFigura(bloque.id)}.</span> {bloque.leyenda}
-						<span class="doc-fuente">Fuente: {bloque.fuente ?? 'elaboración propia'}</span>
-						<span class="doc-marca-lamina">LAMINA:{bloque.id}</span>
+						<span class="doc-rotulo">Figura {numFigura(bloque.id)}</span>
+						<span class="doc-figura-titulo">{bloque.leyenda}</span>
 					</figcaption>
+					{@html FIGURAS[bloque.svg] ?? ''}
+					<p class="doc-fuente">Nota. Fuente: {bloque.fuente ?? 'elaboración propia'}.</p>
+					<span class="doc-marca-lamina">LAMINA:{bloque.id}</span>
 				</figure>
 			</div>
 		{:else if bloque.tipo === 'captura'}<figure class="doc-captura" id={bloque.id} aria-labelledby="cap-{bloque.id}">
@@ -213,7 +217,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 
 <section id={seccion.id} class="doc-seccion">
 	<div class="doc-apertura">
-		<h2><span class="doc-num">{seccion.numero}</span> {seccion.title}</h2>
+		<h2>{seccion.title}{#if medir}<span class="doc-marca-ancla">SECCION:{seccion.id}</span>{/if}</h2>
 	</div>
 	{@render bloques(seccion.bloques)}
 	{#if seccion.id === 'resultados'}
@@ -226,7 +230,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	{#if seccion.subsecciones}
 		{#each seccion.subsecciones as sub, si (si)}
 			<section id={sub.id}>
-				<h3><span class="doc-num">{sub.numero}</span> {sub.title}</h3>
+				<h3>{sub.title}</h3>
 				{@render bloques(sub.bloques)}
 			</section>
 		{/each}

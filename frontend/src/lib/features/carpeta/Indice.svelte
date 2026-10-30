@@ -27,14 +27,13 @@ MAIN OPERATION: Emparejar numeración automática con span.doc-pag-num por ancla
 <nav class="doc-indice" aria-label="Índice">
 	<h2>Índice</h2>
 	<table class="doc-indice-tabla doc-indice-capitulos">
-		<colgroup><col class="doc-col-num" /><col class="doc-col-cap" /></colgroup>
+		<colgroup><col class="doc-col-cap" /><col class="doc-col-pag" /></colgroup>
 		<thead>
-			<tr><th scope="col">#</th><th scope="col">Capítulo</th></tr>
+			<tr><th scope="col">Capítulo</th><th scope="col">Pág.</th></tr>
 		</thead>
 		<tbody>
 			{#each capitulos as c (c.id)}
 				<tr>
-					<td class="doc-indice-num">{c.numero}</td>
 					<td><a href="#{c.id}">{c.title}</a><span class="doc-indice-pag-inline"> · p. <span class="doc-pag-num" data-pagina={c.id}></span></span></td>
 				</tr>
 			{/each}

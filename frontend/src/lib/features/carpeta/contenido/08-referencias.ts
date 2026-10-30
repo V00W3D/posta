@@ -21,6 +21,7 @@ export const SECCION_REFERENCIAS: Seccion = {
 				'Drizzle Team. (2026). Drizzle ORM documentation. https://orm.drizzle.team/docs/overview',
 				'Google. (2026). Figtree. Google Fonts. https://fonts.google.com/specimen/Figtree',
 				'Hono. (2026). Hono documentation. https://hono.dev/docs',
+				'Lucide Contributors. (2026). Lucide. https://lucide.dev',
 				'Mercado Libre. (2026). Mercado Libre: compra y venta en línea. https://www.mercadolibre.com.ar',
 				'Meta. (2026). Facebook Marketplace. https://www.facebook.com/marketplace',
 				'Meta. (2026). Instagram. https://www.instagram.com',

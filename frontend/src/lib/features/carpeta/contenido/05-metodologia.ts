@@ -73,7 +73,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Cliente con SvelteKit y Svelte 5, servicio HTTP con Hono sobre Bun, PostgreSQL con Drizzle ORM y validación con Valibot. La interfaz usa Figtree y una paleta propia; los íconos son SVG de Lucide. El detalle de versiones, licencias y referencias está en el Anexo A.'
+						'Cliente con SvelteKit y Svelte 5, servicio HTTP con Hono sobre Bun, PostgreSQL (PostgreSQL Global Development Group, 2026) con Drizzle ORM y validación con Valibot (Svelte Contributors, 2026; Hono, 2026; Bun, 2026; Drizzle Team, 2026; Valibot Contributors, 2026). La interfaz usa Figtree (Google, 2026) y una paleta propia; los íconos son SVG de Lucide (Lucide Contributors, 2026). El detalle de versiones, licencias y referencias está en el Anexo A.'
 				}
 			]
 		},
