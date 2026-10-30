@@ -1706,3 +1706,7 @@ frontend/src/lib/features/carpeta/Documento.svelte {markup}|busqueda
 frontend/src/lib/features/carpeta/Documento.svelte {markup}|busqueda
 frontend/src/lib/features/carpeta/Documento.svelte {markup}|numero
 frontend/src/lib/features/carpeta/contenido/historias.ts|titulo
+frontend/src/routes/carpeta/figuras/+page.svelte <script>|Orden
+frontend/src/routes/carpeta/figuras/+page.svelte <script>|numero
+frontend/src/routes/carpeta/figuras/+page.svelte {markup}|numero
+frontend/src/routes/carpeta/figuras/+page.svelte {markup}|fuente

@@ -22,6 +22,9 @@ const enOrden = (): Bloque[] => {
 
 let memo: { tablas: Map<string, number>; figuras: Map<string, number> } | null = null;
 
+/** Bloques del documento en orden (figuras y tablas). */
+export const bloquesEnOrden = (): Bloque[] => enOrden();
+
 /** Símbolo exportado `mapaNumeracion`. */
 export const mapaNumeracion = (): { tablas: Map<string, number>; figuras: Map<string, number> } => {
 	if (memo) return memo;

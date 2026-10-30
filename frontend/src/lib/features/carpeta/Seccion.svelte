@@ -91,15 +91,13 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 				>
 			</table>{/each}
 			</div>
-		{:else if bloque.tipo === 'figura'}<div class:doc-apaisada={bloque.orientation === 'landscape'}>
-				<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
-					{@html FIGURAS[bloque.svg] ?? ''}
-					<figcaption id="cap-{bloque.id}">
-						<span class="doc-rotulo">Figura {numFigura(bloque.id)}.</span> {bloque.leyenda}
-							<span class="doc-fuente">Fuente: {bloque.fuente ?? 'elaboración propia'}</span>
-					</figcaption>
-				</figure>
-			</div>
+		{:else if bloque.tipo === 'figura'}
+			<figure class="doc-figura-ref" id={bloque.id} aria-labelledby="cap-{bloque.id}">
+				<figcaption id="cap-{bloque.id}">
+					<span class="doc-rotulo">Figura {numFigura(bloque.id)}.</span> {bloque.leyenda}
+					<span class="doc-fuente">Ver lámina.</span>
+				</figcaption>
+			</figure>
 		{:else if bloque.tipo === 'captura'}<figure class="doc-captura" id={bloque.id} aria-labelledby="cap-{bloque.id}">
 				<img
 					src={bloque.src}
