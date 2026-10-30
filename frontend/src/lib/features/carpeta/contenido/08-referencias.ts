@@ -1,6 +1,7 @@
 // Referencias — fuentes citadas y consultadas, formato APA 7.ª edición.
 
 import type { Seccion } from './tipos';
+import { TECNOLOGIAS } from './tecnologias';
 
 /** Símbolo exportado `SECCION_REFERENCIAS`. */
 export const SECCION_REFERENCIAS: Seccion = {
@@ -12,6 +13,21 @@ export const SECCION_REFERENCIAS: Seccion = {
 			tipo: 'parrafo',
 			texto:
 				'Se listan las fuentes técnicas e institucionales consultadas para el desarrollo y la documentación del proyecto, ordenadas alfabéticamente y con formato APA 7.ª edición.'
+		},
+		{
+			tipo: 'ficha-tec',
+			id: 'tecnologias',
+			leyenda: 'Tecnologías del proyecto, con su referencia.',
+			fichas: TECNOLOGIAS.filter((t) => ['sveltekit','svelte','typescript','vite','tailwindcss','hono','drizzle','postgresql','valibot','argon2','bun','figtree'].includes(t.id)).map((t) => ({
+				nombre: t.nombre,
+				icono: t.icono,
+				autor: t.autor,
+				url: t.url,
+				licencia: t.licencia,
+				reference: t.reference,
+				version: t.version,
+				rol: t.rol
+			}))
 		},
 		{
 			tipo: 'referencias',

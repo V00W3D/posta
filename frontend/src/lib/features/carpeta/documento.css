@@ -1762,3 +1762,37 @@
 		break-inside: avoid !important;
 	}
 }
+
+@media print {
+	.doc-carpeta .doc-hu-figura {
+		margin: 0 0 12pt !important;
+	}
+	.doc-carpeta .doc-hu-cabecera {
+		margin: 0 0 4pt !important;
+	}
+	.doc-carpeta .doc-ficha-referencia {
+		margin: 2pt 0 0 !important;
+		font-size: 7.5pt !important;
+		line-height: 1.25 !important;
+		overflow-wrap: anywhere;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-hu-figura .doc-hus-modulo {
+		display: none !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-hu-figura {
+		break-inside: auto !important;
+	}
+	.doc-carpeta .doc-hu-cabecera {
+		break-inside: avoid !important;
+		break-after: avoid !important;
+	}
+	.doc-carpeta .doc-fichas {
+		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+	}
+}

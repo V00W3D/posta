@@ -294,26 +294,20 @@ export const HISTORIAS: Historia[] = [
 	}
 ];
 
-/** Tablas APA por módulo: una tabla por módulo, con prioridad y horas visibles. */
-export const TABLAS_HU = (): import('./tipos').Bloque[] => {
+/** Figuras APA por módulo: tarjetas de historias con prioridad y horas. */
+export const FIGURAS_HU = (): import('./tipos').Bloque[] => {
 	const modulos = [...new Set(HISTORIAS.map((h) => h.modulo))];
 	return modulos.map((modulo) => {
-		const filas = HISTORIAS.filter((h) => h.modulo === modulo);
+		const historias = HISTORIAS.filter((h) => h.modulo === modulo);
 		const slug = modulo
 			.normalize('NFD')
 			.replace(/[\u0300-\u036f]/g, '')
 			.toLowerCase();
 		return {
-			tipo: 'tabla',
+			tipo: 'hu',
 			id: `hu-${slug}`,
-			cabeza: ['Historia', 'Prioridad y estado', 'Horas', 'Criterios de aceptación'],
 			leyenda: `Historias de usuario del módulo ${modulo}.`,
-			rows: filas.map((h) => [
-				`${h.id} — ${h.titulo}`,
-				`${h.prioridad} · ${h.estado}`,
-				`${h.horas} h`,
-				h.criterios.join(' ')
-			]),
+			historias,
 			fuente: 'Elaboración propia.'
 		};
 	});

@@ -132,17 +132,22 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			</figure>
 		{:else if bloque.tipo === 'ficha-tec'}
 			<div class="doc-fichas" id={bloque.id}>
-				<p class="doc-fichas-leyenda"><span class="doc-rotulo">Tabla {numTabla(bloque.id)}.</span> {bloque.leyenda}</p>
+				<p class="doc-fichas-leyenda"><span class="doc-rotulo">Tecnologías utilizadas.</span> {bloque.leyenda}</p>
 				{#each bloque.fichas as f (f.nombre)}<article class="doc-ficha">
 						<div class="doc-ficha-logo"><TechIcon icono={f.icono} name={f.nombre} size={16} /></div>
 						<p class="doc-ficha-nombre">{f.nombre} <span class="doc-ficha-ver">{f.version}</span></p>
-						<p class="doc-ficha-linea">{f.autor} · {f.licencia}</p>
-						<p class="doc-ficha-rol" lang="es">{f.rol}</p>
+						<p class="doc-ficha-linea"><strong>Autor:</strong> {f.autor} · <strong>Licencia:</strong> {f.licencia}</p>
+						<p class="doc-ficha-rol" lang="es"><strong>Rol:</strong> {f.rol}</p>
+						<p class="doc-ficha-referencia" lang="es"><strong>Referencia:</strong> {f.reference}</p>
 					</article>{/each}
 			</div>
 		{:else if bloque.tipo === 'hu'}
-			<div class="doc-hus" id={bloque.id}>
-				<p class="doc-hus-leyenda">{bloque.leyenda}</p>
+			<figure class="doc-hu-figura" id={bloque.id}>
+				<figcaption class="doc-hu-cabecera">
+					<span class="doc-rotulo">Figura {numFigura(bloque.id)}</span>
+					<span class="doc-figura-titulo">{bloque.leyenda}</span>
+				</figcaption>
+				<div class="doc-hus">
 				{#each porModulo(bloque.historias) as [modulo, historias] (modulo)}
 					<div class="doc-hus-modulo-bloque">
 						<h4 class="doc-hus-modulo">{modulo}</h4>
@@ -170,7 +175,9 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 						{/each}
 					</div>
 				{/each}
-			</div>
+				</div>
+				<p class="doc-fuente">Nota. Fuente: {bloque.fuente ?? 'elaboración propia'}.</p>
+			</figure>
 		{:else if bloque.tipo === 'tarjetas'}
 			<div class="doc-tarjetas" id={bloque.id}>
 				<p class="doc-tarjetas-leyenda">{bloque.leyenda}</p>
