@@ -7,13 +7,13 @@ import { ESTIMACION, METRICAS } from './metricas';
 /** Símbolo exportado `SECCION_PLAN`. */
 export const SECCION_PLAN: Seccion = {
 	id: 'plan',
-	numero: '6',
+	numero: '7',
 	title: 'Plan de Trabajo',
 	bloques: [],
 	subsecciones: [
 		{
 			id: 'metodo-scrum',
-			numero: '6.1',
+			numero: '7.1',
 			title: 'Método: Scrum adaptado a proyecto individual',
 			bloques: [
 				{
@@ -25,7 +25,7 @@ export const SECCION_PLAN: Seccion = {
 		},
 		{
 			id: 'cronograma-hitos',
-			numero: '6.2',
+			numero: '7.2',
 			title: 'Cronograma por hitos',
 			bloques: [
 				{
@@ -75,7 +75,7 @@ export const SECCION_PLAN: Seccion = {
 		},
 		{
 			id: 'estimacion',
-			numero: '6.3',
+			numero: '7.3',
 			title: 'Esfuerzo y costo',
 			bloques: [
 				{
@@ -101,7 +101,7 @@ export const SECCION_PLAN: Seccion = {
 		},
 		{
 			id: 'gantt-seguimiento',
-			numero: '6.4',
+			numero: '7.4',
 			title: 'Gantt, etapas y entregables',
 			bloques: [
 				{
@@ -114,7 +114,7 @@ export const SECCION_PLAN: Seccion = {
 					id: 'fig-gantt-hu',
 					svg: 'gantt',
 					leyenda: 'Gantt de las doce historias de usuario por sprint (S1: fundación; S2–S4: cierre de HU).',
-					fuente: 'Elaboración propia (registro de trabajo y backlog del capítulo 8).'
+					fuente: 'Elaboración propia (registro de trabajo y backlog del capítulo 7).'
 				},
 				{
 					tipo: 'tabla',
@@ -174,7 +174,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Registro de requisitos y seguimiento: el tablero del capítulo 8 es el registro vivo de requisitos (historias, decisiones de diseño, criterios de aceptación) y de horas estimadas por tarea; este cronograma resume sus fechas de actividad.'
+						'Registro de requisitos y seguimiento: el tablero del capítulo 7 es el registro vivo de requisitos (historias, decisiones de diseño, criterios de aceptación) y de horas estimadas por tarea; este cronograma resume sus fechas de actividad.'
 				}
 			]
 		}

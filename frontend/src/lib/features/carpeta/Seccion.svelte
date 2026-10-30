@@ -200,6 +200,10 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		{:else if bloque.tipo === 'nota'}<aside class="doc-nota" lang="es">
 				{resolverTexto(bloque.texto)}
 			</aside>
+		{:else if bloque.tipo === 'referencias'}
+			<ol class="doc-referencias" lang="es">
+				{#each bloque.items as item, i (i)}<li>{item}</li>{/each}
+			</ol>
 		{:else if bloque.tipo === 'cita'}<blockquote lang="es">
 				{resolverTexto(bloque.texto)}<cite>— {bloque.fuente}</cite>
 			</blockquote>

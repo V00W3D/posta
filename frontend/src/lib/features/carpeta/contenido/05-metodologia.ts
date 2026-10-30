@@ -30,7 +30,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Tres piezas: cliente web, servicio y base de datos, más un empaquetado instalable previsto. El servicio se organiza en módulos con una sola dirección de dependencias. El detalle está en la subsección 4.6.'
+						'Tres piezas: cliente web, servicio y base de datos, más un empaquetado instalable previsto. El servicio se organiza en módulos con una sola dirección de dependencias. El detalle está en la sección 4.'
 				}
 			]
 		},
@@ -60,6 +60,18 @@ export const SECCION_METODOLOGIA: Seccion = {
 		}
 ,
 
+		{
+			id: 'tecnologias',
+			numero: '5.5',
+			title: 'Tecnologías utilizadas',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'Cliente con SvelteKit y Svelte 5, servicio HTTP con Hono sobre Bun, PostgreSQL con Drizzle ORM y validación con Valibot. La interfaz usa Figtree y una paleta propia; los íconos son SVG de Lucide. El detalle de versiones, licencias y referencias está en el Anexo A.'
+				}
+			]
+		},
 		{
 			id: 'historias',
 			numero: '5.6',

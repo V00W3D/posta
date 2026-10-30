@@ -1443,3 +1443,20 @@
 	line-height: 1;
 	color: #fbfaff;
 }
+
+/* Referencias APA 7: sangría francesa, sin numeración. */
+.doc-carpeta .doc-referencias {
+	margin: 8pt 0 0;
+	padding-left: 0;
+	list-style: none;
+}
+.doc-carpeta .doc-referencias li {
+	display: block;
+	padding-left: 18pt;
+	text-indent: -18pt;
+	margin: 0 0 5pt;
+	font-size: 9pt;
+	line-height: 1.35;
+	text-align: left;
+	overflow-wrap: anywhere;
+}

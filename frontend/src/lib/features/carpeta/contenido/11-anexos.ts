@@ -35,9 +35,13 @@ const ficha = (t: Tecnologia): FichaTec => ({
 /** Símbolo exportado `SECCION_ANEXOS`. */
 export const SECCION_ANEXOS: Seccion = {
 	id: 'anexos',
-	numero: '8',
-	title: 'Tecnologías utilizadas',
+	numero: '10',
+	title: 'Anexos',
 	bloques: [
+				{
+					tipo: 'subtitulo',
+					texto: 'Anexo A — Tecnologías utilizadas'
+				},
 				{
 					tipo: 'ficha-tec',
 					id: 'fichas-tecnicas',

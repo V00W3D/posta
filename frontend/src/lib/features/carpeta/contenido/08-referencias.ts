@@ -1,0 +1,34 @@
+// Referencias — fuentes citadas y consultadas, formato APA 7.ª edición.
+
+import type { Seccion } from './tipos';
+
+/** Símbolo exportado `SECCION_REFERENCIAS`. */
+export const SECCION_REFERENCIAS: Seccion = {
+	id: 'referencias',
+	numero: '9',
+	title: 'Referencias',
+	bloques: [
+		{
+			tipo: 'parrafo',
+			texto:
+				'Se listan las fuentes técnicas e institucionales consultadas para el desarrollo y la documentación del proyecto, ordenadas alfabéticamente y con formato APA 7.ª edición.'
+		},
+		{
+			tipo: 'referencias',
+			items: [
+				'American Psychological Association. (2020). Publication manual of the American Psychological Association (7.ª ed.). https://doi.org/10.1037/0000165-000',
+				'Bun. (2026). Bun documentation. https://bun.sh/docs',
+				'Drizzle Team. (2026). Drizzle ORM documentation. https://orm.drizzle.team/docs/overview',
+				'Google. (2026). Figtree. Google Fonts. https://fonts.google.com/specimen/Figtree',
+				'Hono. (2026). Hono documentation. https://hono.dev/docs',
+				'PostgreSQL Global Development Group. (2026). PostgreSQL documentation. https://www.postgresql.org/docs/',
+				'Svelte Contributors. (2026). Svelte 5 documentation. https://svelte.dev/docs/svelte/overview',
+				'Svelte Contributors. (2026). SvelteKit documentation. https://svelte.dev/docs/kit',
+				'Thomson, M. (2018). Message encryption for Web Push (RFC 8291). IETF. https://www.rfc-editor.org/rfc/rfc8291',
+				'Thomson, M. y Pironti, A. (2018). Voluntary application server identification (VAPID) for Web Push (RFC 8298). IETF. https://www.rfc-editor.org/rfc/rfc8298',
+				'Universidad Tecnológica Nacional. (2026). Guía para la Carpeta de Presentación del Proyecto PPS/TFI. UTN Facultad Regional Tucumán.',
+				'Valibot Contributors. (2026). Valibot documentation. https://valibot.dev/guides/'
+			]
+		}
+	]
+};

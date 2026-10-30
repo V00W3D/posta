@@ -82,6 +82,7 @@ export type Bloque =
 	| { tipo: 'ref'; destino: string }
 	| { tipo: 'codigo'; lenguaje: string; texto: string }
 	| { tipo: 'nota'; texto: string }
+	| { tipo: 'referencias'; items: string[] }
 	| { tipo: 'cita'; texto: string; fuente: string }
 	| { tipo: 'salto' };
 
