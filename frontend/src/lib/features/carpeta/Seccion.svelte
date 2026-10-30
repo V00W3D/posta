@@ -6,9 +6,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 <script lang="ts">
 	import type { Bloque, Celda, Seccion } from '$lib/features/carpeta/contenido/tipos';
 	import { FIGURAS } from '$lib/features/carpeta/contenido/figuras';
-	import { CASOS_USO, type CuDetalle } from '$lib/features/carpeta/contenido/casos-uso-detalle';
 	import type { Historia } from '$lib/features/carpeta/contenido/historias';
-	import CuDiagrama from '$lib/features/carpeta/CuDiagrama.svelte';
 	import TechIcon from '$lib/features/carpeta/TechIcon.svelte';
 	import { METRICAS_SISTEMA } from '$lib/features/carpeta/contenido/metricas';
 	import {
@@ -36,11 +34,6 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			mapa.set(h.modulo, lista);
 		}
 		return [...mapa.entries()];
-	};
-	const cuDe = (id: string): CuDetalle => {
-		const cu = CASOS_USO.find((c) => c.id === id);
-		if (!cu) throw new Error(`Caso de uso inexistente: ${id}`);
-		return cu;
 	};
 	const numeros = $derived(mapaNumeracion());
 	const numTabla = (id: string): number => {
@@ -108,16 +101,6 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 						>{/each}</tbody
 				>
 			</table>{/each}
-			</div>
-		{:else if bloque.tipo === 'cu'}
-			<div class="doc-lamina" data-placa={bloque.id}>
-				<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
-					<CuDiagrama cu={cuDe(bloque.cu)} />
-					<figcaption id="cap-{bloque.id}">
-						<span class="doc-rotulo">Figura {numFigura(bloque.id)}.</span> {bloque.leyenda}
-						<span class="doc-fuente">Fuente: {bloque.fuente ?? 'elaboración propia'}</span>
-					</figcaption>
-				</figure>
 			</div>
 		{:else if bloque.tipo === 'figura'}
 			<div class="doc-lamina" data-placa={bloque.id}>

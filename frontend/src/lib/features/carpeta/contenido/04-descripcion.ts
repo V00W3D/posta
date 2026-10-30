@@ -3,7 +3,6 @@
 
 import type { Seccion } from './tipos';
 import { CU_ROWS } from './casos-uso';
-import { BLOQUES_CASOS_USO } from './casos-uso-detalle';
 
 /** Símbolo exportado `SECCION_DESCRIPCION`. */
 export const SECCION_DESCRIPCION: Seccion = {
@@ -81,8 +80,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 					cabeza: ['Caso', 'Historia', 'Título'],
 					leyenda: 'Casos de uso del sistema: 46 CU en 25 historias (regla 1 HU = N CU).',
 					rows: CU_ROWS.map((r) => [r[0], r[1], r[2]]),
-				},
-				...BLOQUES_CASOS_USO()
+				}
 			]
 		},
 		{
