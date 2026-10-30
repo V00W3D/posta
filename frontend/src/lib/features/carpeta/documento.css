@@ -41,20 +41,18 @@
 }
 .doc-portada { page: portada; }
 .doc-lamina {
-	page: lamina;
 	break-before: page;
-	break-after: page;
-	break-inside: avoid;
 	text-align: center;
 }
 .doc-lamina figure {
 	margin: 0 auto;
+	width: 100%;
 	max-width: 100%;
 }
 .doc-lamina figure svg {
 	width: 100% !important;
+	max-width: 100% !important;
 	height: auto !important;
-	max-height: 148mm;
 }
 .doc-seccion {
 	break-before: page;
@@ -1417,9 +1415,9 @@
 		overflow: visible !important;
 	}
 	.doc-lamina {
-		width: 100vw !important;
-		margin-left: calc(50% - 50vw) !important;
-		padding: 14mm 16mm !important;
+		width: 100% !important;
+		margin-left: 0 !important;
+		padding: 0 !important;
 		box-sizing: border-box !important;
 		height: auto !important;
 		max-height: none !important;
