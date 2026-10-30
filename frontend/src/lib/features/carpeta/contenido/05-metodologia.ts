@@ -1,7 +1,7 @@
 // Metodología — enfoque, técnicas, diseño, desarrollo e implantación.
 
 import type { Seccion } from './tipos';
-import { HISTORIAS } from './historias';
+import { TABLAS_HU } from './historias';
 
 /** Símbolo exportado `SECCION_METODOLOGIA`. */
 export const SECCION_METODOLOGIA: Seccion = {
@@ -87,12 +87,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 					texto:
 						'Veinticinco historias agrupadas por módulo, cada una con su prioridad, su estado, su esfuerzo en horas y sus criterios de aceptación. Las horas provienen de partir el total medido de las doce historias originales según sus casos de uso; la suma se conserva en 88,1 h.'
 				},
-				{
-					tipo: 'hu',
-					id: 'hu-cards',
-					leyenda: 'Historias de usuario del proyecto.',
-					historias: HISTORIAS
-				}
+				...TABLAS_HU()
 			]
 		}
 	]
