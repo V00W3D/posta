@@ -64,14 +64,15 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	// figuraSegura() + test fallan si entra <script u on*.
 </script>
 
-{#snippet bloques(bloques: Bloque[])}
+{#snippet bloques(bloques: Bloque[], nivel: 2 | 3)}
 	{#each bloques as bloque, i (i)}
 		{#if bloque.tipo === 'parrafo'}<p lang="es">{resolverTexto(bloque.texto)}</p>
 		{:else if bloque.tipo === 'lista'}<ul class:doc-marcas={bloque.items.every((it) => /^\d+\.\s/.test(it))}>
 				{#each bloque.items as item, ii (ii)}<li lang="es">{resolverTexto(item)}</li>{/each}
 			</ul>
-		{:else if bloque.tipo === 'subtitulo'}<h4>{resolverTexto(bloque.texto)}</h4>
+		{:else if bloque.tipo === 'subtitulo'}{#if nivel === 2}<h3>{resolverTexto(bloque.texto)}</h3>{:else}<h4>{resolverTexto(bloque.texto)}</h4>{/if}
 		{:else if bloque.tipo === 'tabla'}
+			<p class="doc-llamado">La Tabla {numTabla(bloque.id)} presenta los datos que se describen a continuación.</p>
 			{@const wide = bloque.orientation === 'landscape'}
 			{@const twin = (bloque.columns ?? 1) === 2}
 			{@const half = Math.ceil(bloque.rows.length / 2)}
@@ -105,6 +106,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			<p class="doc-tabla-nota">Nota. Fuente: {bloque.fuente ?? 'elaboración propia'}.</p>
 			</div>
 		{:else if bloque.tipo === 'figura'}
+			<p class="doc-llamado">Véase la Figura {numFigura(bloque.id)}.</p>
 			<div class="doc-lamina" data-placa={bloque.id}>
 				<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
 					<figcaption id="cap-{bloque.id}">
@@ -199,6 +201,10 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		{:else if bloque.tipo === 'codigo'}<pre><code data-lenguaje={bloque.lenguaje}
 					>{bloque.texto}</code
 				></pre>
+		{:else if bloque.tipo === 'keywords'}<p class="doc-keywords"><em>Palabras clave:</em> {bloque.items.join(', ')}.</p>
+		{:else if bloque.tipo === 'apendice'}
+			<h3 class="doc-apendice">{bloque.label}</h3>
+			<p class="doc-apendice-titulo">{bloque.titulo}</p>
 		{:else if bloque.tipo === 'nota'}<aside class="doc-nota" lang="es">
 				{resolverTexto(bloque.texto)}
 			</aside>
@@ -217,7 +223,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	<div class="doc-apertura">
 		<h2>{seccion.title}{#if medir}<span class="doc-marca-ancla">SECCION:{seccion.id}</span>{/if}</h2>
 	</div>
-	{@render bloques(seccion.bloques)}
+	{@render bloques(seccion.bloques, 2)}
 	{#if seccion.id === 'resultados'}
 		<div class="doc-metricas">
 			{#each metricas as [k, v], mi (mi)}<div class="doc-metrica">
@@ -229,7 +235,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		{#each seccion.subsecciones as sub, si (si)}
 			<section id={sub.id}>
 				<h3>{sub.title}</h3>
-				{@render bloques(sub.bloques)}
+				{@render bloques(sub.bloques, 3)}
 			</section>
 		{/each}
 	{/if}

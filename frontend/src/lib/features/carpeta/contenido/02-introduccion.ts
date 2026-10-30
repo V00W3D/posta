@@ -11,7 +11,7 @@ export const SECCION_INTRODUCCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Trabajo presentado en Metodología de Sistemas II (Mesa I).'
+				'Trabajo presentado en Metodología de Sistemas II (Mesa I). El formato de esta carpeta sigue la guía institucional y el manual APA (American Psychological Association, 2020; Universidad Tecnológica Nacional, 2026).'
 		},
 		{
 			tipo: 'parrafo',

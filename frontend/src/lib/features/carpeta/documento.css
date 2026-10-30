@@ -1718,3 +1718,36 @@
 		text-indent: 0 !important;
 	}
 }
+
+@media print {
+	.doc-carpeta h1,
+	.doc-carpeta h2,
+	.doc-carpeta h3,
+	.doc-carpeta h4,
+	.doc-carpeta .doc-tabla-titulo,
+	.doc-carpeta .doc-figura-titulo {
+		text-transform: capitalize !important;
+	}
+	.doc-carpeta .doc-llamado {
+		margin: 0 !important;
+		font-size: 12pt !important;
+		line-height: 2 !important;
+		text-indent: 1.27cm !important;
+	}
+	.doc-carpeta .doc-keywords {
+		margin: 0 !important;
+		font-size: 12pt !important;
+		line-height: 2 !important;
+		text-indent: 1.27cm !important;
+	}
+	.doc-carpeta .doc-apendice {
+		text-align: center !important;
+		font-weight: bold !important;
+		margin: 0 !important;
+	}
+	.doc-carpeta .doc-apendice-titulo {
+		text-align: center !important;
+		font-weight: bold !important;
+		margin: 0 0 8pt !important;
+	}
+}

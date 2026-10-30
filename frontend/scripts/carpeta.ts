@@ -401,11 +401,12 @@ const cmdVer = async (manual = false): Promise<void> => {
 		if (pages === 0) fallos.push('pdfinfo no detectó páginas');
 		else ok.push(`páginas PDF: ${pages}`);
 		const { stdout: txt } = await shVer('pdftotext', [OUT_VER, '-']);
+		const txtLow = txt.toLowerCase();
 		if (/undefined/.test(txt)) fallos.push('PDF contiene "undefined"');
 		if (/\[object/.test(txt)) fallos.push('PDF contiene "[object"');
 		if (/\bNaN\b/.test(txt)) fallos.push('PDF contiene "NaN"');
 		const cuerpoPaginas = pages;
-		for (const t of seccionesEsperadas) if (!txt.includes(t)) fallos.push(`título no encontrado "${t}"`);
+		for (const t of seccionesEsperadas) if (!txtLow.includes(t.toLowerCase())) fallos.push(`título no encontrado "${t}"`);
 		if (!fallos.some((f) => f.includes('título'))) ok.push('todas las secciones presentes');
 		let headerFails = 0;
 		for (let i = 2; i <= cuerpoPaginas; i++) {
@@ -416,7 +417,7 @@ const cmdVer = async (manual = false): Promise<void> => {
 		else ok.push('número de página APA arriba a la derecha');
 		if (!manual) {
 			for (const clave of ['Scrum', 'Gantt', 'Casos de uso', 'DER']) {
-				if (!txt.includes(clave)) fallos.push(`contenido nuevo ausente "${clave}"`);
+				if (!txtLow.includes(clave.toLowerCase())) fallos.push(`contenido nuevo ausente "${clave}"`);
 			}
 			if (!fallos.some((f) => f.includes('contenido nuevo'))) ok.push('contenido clave presente (Scrum/Gantt/CU/DER)');
 		}

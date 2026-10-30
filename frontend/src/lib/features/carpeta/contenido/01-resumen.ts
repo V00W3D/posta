@@ -37,6 +37,7 @@ export const SECCION_RESUMEN: Seccion = {
 			texto:
 				'La aplicación en funcionamiento —cuentas con verificación y recupero, publicación por bloques en cuatro canales, feed cronológico con búsqueda y filtros, vínculos, comentarios, mensajes directos, notificaciones, moderación con auditoría y panel de administración— y esta carpeta técnica con el manual de usuario.'
 		},
+		{ tipo: 'keywords', items: ['red social', 'publicación estructurada', 'audiencia', 'moderación', 'PostgreSQL'] },
 		{ tipo: 'subtitulo', texto: 'Conclusiones generales' },
 		{
 			tipo: 'parrafo',
