@@ -1745,15 +1745,15 @@
 }
 
 @media print {
-	/* Las secciones fluyen; solo Referencias y Anexos empiezan en página nueva. */
+	/* Cada capítulo empieza arriba de una página; los subtítulos fluyen. */
 	.doc-carpeta .doc-seccion {
-		break-before: auto !important;
-		margin-top: 10pt !important;
-	}
-	.doc-carpeta #referencias,
-	.doc-carpeta #anexos {
 		break-before: page !important;
 		margin-top: 0 !important;
+	}
+	.doc-carpeta h2,
+	.doc-carpeta h3,
+	.doc-carpeta h4 {
+		break-after: avoid !important;
 	}
 }
 

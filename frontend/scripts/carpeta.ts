@@ -116,7 +116,7 @@ const imprimirPagina = async (
 		}
 		return out;
 	})()`);
-	const pdf = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true });
+	const pdf = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true, generateDocumentOutline: true });
 	return { pdf: Buffer.from(pdf.data, 'base64'), anclas };
 };
 
@@ -198,7 +198,7 @@ const insertarLaminas = async (
 			}
 		}
 		if (!lista) throw new Error(`lámina sin bandera: ${id}`);
-		const pdf = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true });
+		const pdf = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true, generateDocumentOutline: true });
 		const lamina = `${tmp}/lamina-${pad(i)}.pdf`;
 		await Bun.write(lamina, Buffer.from(pdf.data, 'base64'));
 		paginas.push(lamina);
@@ -380,7 +380,7 @@ const cmdVer = async (manual = false): Promise<void> => {
 			if (lista) ok.push('bandera data-carpeta-lista=true');
 			else fallos.push('bandera data-carpeta-lista no apareció en 30s');
 			ok.push('documento renderizado con CSS de página');
-			const pdf = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true });
+			const pdf = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true, generateDocumentOutline: true });
 			await Bun.write(OUT_VER, Buffer.from(pdf.data, 'base64'));
 		});
 	} finally {
