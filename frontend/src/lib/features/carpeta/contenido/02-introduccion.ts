@@ -16,7 +16,7 @@ export const SECCION_INTRODUCCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Buena parte de lo que las personas comparten en línea —qué venden, qué buscan, qué organizan, qué avisan, qué opinan— se reparte hoy entre redes generalistas, grupos de mensajería y sitios de compraventa. Cada uno resuelve una parte del problema: alcance, inmediatez o transacción. Ninguno reúne en un mismo lugar publicación estructurada, control fino de la audiencia, relaciones graduadas entre personas y señales de confianza para tratar con desconocidos.'
+				'Lo que las personas comparten en línea se reparte entre redes generalistas, grupos de mensajería y sitios de compraventa. Cada uno resuelve una parte: alcance, inmediatez o transacción. Ninguno reúne publicación estructurada, audiencia elegida, relaciones graduadas y señales de confianza.'
 		},
 		{
 			tipo: 'parrafo',
@@ -36,37 +36,23 @@ export const SECCION_INTRODUCCION: Seccion = {
 			tipo: 'subtitulo',
 			texto: 'Objetivos específicos'
 		},
-				{
-			tipo: 'tabla',
-			id: 'objetivos',
-			cabeza: ['Objetivo', 'Descripción'],
-			leyenda: 'Objetivos específicos del proyecto.',
-			rows: [
-				['OE-01',
-				'Ofrecer cuentas de persona y de empresa con sesión opaca en cookie HttpOnly con rotación y detección de robo, verificación por código, recupero de clave, segundo factor TOTP, gestión de sesiones, exportación de datos propios y baja con restauración (verificado en la sección 9).'],
-				['OE-02',
-				'Permitir publicar con un creador de documentos por bloques en cuatro canales sin plantillas, con ciclo de vida (resolución, baja lógica y vencimiento) y un feed cronológico paginado con búsqueda y filtros (verificado en la sección 9).'],
-				['OE-03',
-				'Modelar un grafo social —seguimiento con solicitudes, cercanos, vínculos bilaterales, bloqueo y silencio— y resolver la audiencia de publicaciones, perfiles y grupos con un único predicado de visibilidad.'],
-				['OE-04',
-				'Habilitar la interacción con reacciones de emoji, adhesiones con verbos propios de cada canal, guardados, encuestas, comentarios con hilos y notificaciones agrupadas con entrega en tiempo real.'],
-				['OE-05',
-				'Habilitar la conversación privada y colectiva con mensajes directos con solicitud y aceptación, y grupos con roles, invitaciones y solicitudes.'],
-				['OE-06',
-				'Brindar confianza y moderación con reportes de motivos cerrados, cola de moderación con acciones y suspensión, auditoría de acciones administrativas y juicios de Laya sobre publicaciones y conversaciones.'],
-				['OE-07',
-				'Entregar una aplicación web con estados de carga, error y vacío, preparada para empaquetarse.'],
+		{
+			tipo: 'lista',
+			items: [
+				'Cuentas con verificación, recupero, segundo factor, sesiones y baja con restauración.',
+				'Publicación por bloques en cuatro canales, con audiencia y ciclo de vida.',
+				'Feed cronológico con búsqueda y filtros.',
+				'Red de seguimiento, cercanos y vínculos bilaterales.',
+				'Reacciones, adhesiones, guardados, encuestas, comentarios y notificaciones.',
+				'Mensajes directos y grupos con roles.',
+				'Moderación con reportes, cola, auditoría y juicios de Laya.',
+				'Aplicación web con estados de carga, error y vacío.'
 			]
 		},
 		{
 			tipo: 'parrafo',
 			texto:
-				'Dos decisiones distinguen a Posta de una red social genérica: cuatro canales con verbos de adhesión propios en lugar de una reacción única (OE-02 y OE-04), y un catálogo acotado de reacciones (OE-04).'
-		},
-		{
-			tipo: 'parrafo',
-			texto:
-				'Los objetivos son específicos, medibles y verificables: cada uno remite a su comprobación en la sección 9.'
+				'Dos decisiones distinguen a Posta: cuatro canales con verbos de adhesión propios en lugar de una reacción única, y un catálogo acotado de reacciones.'
 		},
 	]
 };

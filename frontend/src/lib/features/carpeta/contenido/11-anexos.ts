@@ -1,32 +1,17 @@
-// Anexos — glosario y referencias bibliográficas.
+// Anexos — referencias bibliográficas.
 
 import type { Seccion } from './tipos';
-import { GLOSARIO } from './glosario';
 
 /** Símbolo exportado `SECCION_ANEXOS`. */
 export const SECCION_ANEXOS: Seccion = {
 	id: 'anexos',
-	numero: '10',
-	title: 'Anexos',
+	numero: '8',
+	title: 'Referencias',
 	bloques: [],
 	subsecciones: [
 		{
-			id: 'anexo-glosario',
-			numero: 'A',
-			title: 'Glosario',
-			bloques: [
-				{
-					tipo: 'tabla',
-					id: 'glosario-anexo',
-					cabeza: ['Término', 'Definición'],
-					leyenda: 'Glosario único del documento.',
-					rows: GLOSARIO.map((g) => [g.termino, g.definicion])
-				}
-			]
-		},
-		{
 			id: 'anexo-referencias',
-			numero: 'B',
+			numero: 'A',
 			title: 'Referencias bibliográficas',
 			bloques: [
 				{

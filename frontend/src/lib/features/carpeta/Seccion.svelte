@@ -7,14 +7,12 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	import type { Bloque, Celda, Seccion } from '$lib/features/carpeta/contenido/tipos';
 	import { FIGURAS } from '$lib/features/carpeta/contenido/figuras';
 	import { METRICAS_SISTEMA } from '$lib/features/carpeta/contenido/metricas';
-	import { TECNOLOGIAS } from '$lib/features/carpeta/contenido/tecnologias';
 	import {
 		mapaNumeracion,
 		resolverTexto,
 		labelTabla,
 		labelFigura
 	} from '$lib/features/carpeta/contenido/numeracion';
-	import TechIcon from '$lib/features/carpeta/TechIcon.svelte';
 	type Props = {
 		seccion: Seccion;
 	};
@@ -81,12 +79,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 							>{#each halfRow as celda, ci2 (ci2)}<td
 									data-align={isNumericColumn(bloque.rows, ci2) ? 'num' : 'text'}
 									data-fijo={isFixed(cellText(celda)) || undefined}
-									>{#if typeof celda === 'string'}{celda}{:else}{#if celda.icono}<TechIcon
-												icono={celda.icono}
-												name={celda.texto}
-												size={16}
-											/>
-										{/if}{celda.texto}{/if}</td
+									>{cellText(celda)}</td
 								>{/each}</tr
 						>{/each}</tbody
 				>
@@ -115,24 +108,6 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 						<span class="doc-fuente">Fuente: {bloque.fuente ?? 'captura de la aplicación'}</span>
 				</figcaption>
 			</figure>
-		{:else if bloque.tipo === 'ficha-tec'}
-			<div class="doc-fichas" id={bloque.id}>
-				<p class="doc-fichas-leyenda"><span class="doc-rotulo">Tabla {numTabla(bloque.id)}.</span> {bloque.leyenda}</p>
-				{#each bloque.fichas as f (f.nombre)}<article class="doc-ficha">
-						<div class="doc-ficha-logo"><TechIcon icono={f.icono} name={f.nombre} size={30} /></div>
-						<div class="doc-ficha-cuerpo">
-							<p class="doc-ficha-nombre">{f.nombre}</p>
-							<dl class="doc-ficha-filas">
-								<div><dt>Creador</dt><dd>{f.autor}</dd></div>
-								<div><dt>Sitio oficial</dt><dd>{f.url}</dd></div>
-								<div><dt>Licencia</dt><dd>{f.licencia}</dd></div>
-								<div><dt>Versión</dt><dd>{f.version}</dd></div>
-								<div><dt>Referencia</dt><dd lang="es">{f.reference}</dd></div>
-								<div><dt>Rol</dt><dd lang="es">{f.rol}</dd></div>
-							</dl>
-						</div>
-					</article>{/each}
-			</div>
 		{:else if bloque.tipo === 'tarjetas'}
 			<div class="doc-tarjetas" id={bloque.id}>
 				<p class="doc-tarjetas-leyenda">{bloque.leyenda}</p>
@@ -181,17 +156,6 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		<div class="doc-metricas">
 			{#each metricas as [k, v], mi (mi)}<div class="doc-metrica">
 					<strong>{v.valor}{v.unidad ?? ''}</strong><span>{v.etiqueta}</span>
-				</div>{/each}
-		</div>
-	{/if}
-	{#if seccion.id === 'recursos'}
-		<div class="doc-tecgrid">
-			{#each TECNOLOGIAS as t, ti (ti)}<div class="doc-tec">
-					<TechIcon icono={t.icono} name={t.nombre} size={16} /><span
-						><strong>{t.nombre}</strong>
-						<span class="doc-chip">{t.estado === 'en-uso' ? t.version : t.estado}</span><br
-						/>{t.rol}</span
-					>
 				</div>{/each}
 		</div>
 	{/if}

@@ -5,13 +5,13 @@ import type { Seccion } from './tipos';
 /** Símbolo exportado `SECCION_RESULTADOS`. */
 export const SECCION_RESULTADOS: Seccion = {
 	id: 'resultados',
-	numero: '9',
+	numero: '7',
 	title: 'Resultados',
 	bloques: [],
 	subsecciones: [
 		{
 			id: 'objetivos',
-			numero: '9.1',
+			numero: '7.1',
 			title: 'Objetivos verificados',
 			bloques: [
 				{
@@ -60,74 +60,32 @@ export const SECCION_RESULTADOS: Seccion = {
 						],
 					]
 				},
-								{
-					tipo: 'tabla',
-					id: 'criterios-aceptacion',
-					cabeza: ['Criterio', 'Evidencia'],
-					leyenda: 'Criterios de aceptación y su evidencia.',
-					rows: [
-						['CA-01',
-						'cada objetivo cumplido tiene su evidencia en las capturas del manual de usuario.'],
-						['CA-02',
-						'la regla única de audiencia se verifica en el recorrido de la aplicación.'],
-						['CA-03',
-						'la revisión de cierre no deja hallazgos abiertos sin declarar.'],
-						['CA-04',
-						'lo pendiente figura como pendiente (OE-07 parcial, sección 9.5); nada se declara terminado sin evidencia.'],
-						['CA-05',
-						'el documento se revisa completo: secciones, tamaño A4, paridad entre pantalla y PDF, y encabezado y pie.'],
-					]
-				}
+			{
+				tipo: 'parrafo',
+				texto:
+					'Criterios de aceptación: cada objetivo tiene su evidencia en el manual de usuario; la regla única de audiencia se comprueba en el recorrido; lo pendiente figura como pendiente; y el documento se revisa completo (secciones, A4, paridad pantalla/PDF, encabezado y pie).'
+			}
 			]
 		},
 		{
-			id: 'beneficios',
-			numero: '9.2',
-			title: 'Resultados y beneficios',
-			bloques: [
-				{
-					tipo: 'parrafo',
-					texto:
-						'Resultados: una red social en funcionamiento, con publicación en cuatro canales, zona declarada sin rastreo, nueve niveles de audiencia bajo una sola regla, visibilidad; conversación (comentarios, mensajes directos y grupos), notificaciones en tiempo real y moderación con auditoría; exportación de la copia de datos en JSON, ZIP y CSV; y esta carpeta como documento verificable por construcción.'
-				}
-			]
-		},
-		{
-			id: 'impacto-academico',
-			numero: '9.3',
-			title: 'Impacto académico',
+			id: 'impacto',
+			numero: '7.2',
+			title: 'Impacto',
 			bloques: [
 				{
 					tipo: 'lista',
 					items: [
-						'Integración de requerimientos, casos de uso, modelo de datos, estimación y tablero.',
-						'Scrum en un proyecto individual, con backlog priorizado y puntos de historia.',
-						'Arquitectura en capas con una sola dirección de dependencias.',
-						'Modelado de datos: 36 tablas en seis dominios, con baja lógica.',
-						'95 h de esfuerzo, conforme a la normativa (sección 7).'
-					]
-				}
-			]
-		},
-		{
-			id: 'impacto-institucional',
-			numero: '9.4',
-			title: 'Impacto institucional',
-			bloques: [
-				{
-					tipo: 'lista',
-					items: [
-						'Proyecto demostrativo para futuras cohortes de la Tecnicatura Universitaria en Programación.',
-						'Caso completo de sistema cliente-servidor con sus límites declarados.',
-						'Privacidad: zona declarada sin GPS ni IP, una sola regla de visibilidad y auditoría de solo inserción.',
-						'Base para un despliegue real: paquete instalable y publicación como trabajo futuro.'
+						'Integra los contenidos de la carrera: requerimientos, casos de uso, modelo de datos, estimación y tablero.',
+						'Deja un caso completo de sistema cliente-servidor con sus límites declarados.',
+						'Privacidad por diseño: zona declarada sin GPS ni IP, una sola regla de visibilidad y auditoría de solo inserción.',
+						'Sirve de referencia para futuras cohortes y de base para un despliegue real.'
 					]
 				}
 			]
 		},
 		{
 			id: 'riesgos-futuro',
-			numero: '9.5',
+			numero: '7.3',
 			title: 'Riesgos, limitaciones y trabajo futuro',
 			bloques: [
 				{
@@ -136,7 +94,7 @@ export const SECCION_RESULTADOS: Seccion = {
 					cabeza: ['Riesgo', 'Prob.', 'Impacto', 'Respuesta y estado'],
 					leyenda: 'Matriz de riesgos.',
 					rows: [
-						['R-01 Cambio de alcance por criterio del tribunal', 'Media', 'Alto', 'Materializado (retiro de ayuda/alertas): gestionado con migración 0060 sin pérdida de contenido.'],
+						['R-01 Cambio de alcance por criterio del tribunal', 'Media', 'Alto', 'Materializado (retiro de ayuda y alertas): gestionado con migración 0060 sin pérdida de contenido.'],
 						['R-02 Caída del servicio de modelo local de Laya', 'Media', 'Alto', 'Mitigado: los juicios se presentan como clasificaciones y la app degrada sin romper.'],
 						['R-03 Pérdida de ritmo por desarrollo individual', 'Alta', 'Medio', 'Mitigado: Scrum adaptado con sprints semanales y backlog visible en el capítulo 8.'],
 						['R-04 Falla del entorno en la defensa', 'Baja', 'Alto', 'Mitigado: seed reproducible en un comando y carpeta PDF como respaldo.'],
@@ -157,28 +115,15 @@ export const SECCION_RESULTADOS: Seccion = {
 		},
 		{
 			id: 'cierre-lecciones',
-			numero: '9.6',
+			numero: '7.4',
 			title: 'Cierre y lecciones aprendidas',
 			bloques: [
 				{
 					tipo: 'parrafo',
 					texto:
 						'Los criterios CA-01 a CA-05 se verifican cumplidos. Lo entregado es esta carpeta técnica, el manual de usuario y el registro de versiones. Lo pendiente —agente de voz, paquete instalable y federación— queda como trabajo futuro, no como deuda oculta.'
-				},
-				{
-					tipo: 'tabla',
-					id: 'lecciones',
-					cabeza: ['Lección', 'Detalle'],
-					leyenda: 'Lecciones aprendidas.',
-					rows: [
-						['Qué funcionó', 'Una sola regla de visibilidad para todo y la verificación en la aplicación antes de cerrar cada unidad.'],
-						['Qué haría distinto', 'Fijar el alcance de canales antes de estimar.'],
-						
-						['Riesgo no previsto', 'El límite de intentos de acceso se contaba y se reiniciaba con claves distintas; se unificó la clave.'],
-					]
-				},
+				}
 			]
-
 		}
 	]
 };

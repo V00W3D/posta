@@ -7,13 +7,13 @@ import { ESTIMACION, METRICAS } from './metricas';
 /** Símbolo exportado `SECCION_PLAN`. */
 export const SECCION_PLAN: Seccion = {
 	id: 'plan',
-	numero: '7',
+	numero: '6',
 	title: 'Plan de Trabajo',
 	bloques: [],
 	subsecciones: [
 		{
 			id: 'metodo-scrum',
-			numero: '7.1',
+			numero: '6.1',
 			title: 'Método: Scrum adaptado a proyecto individual',
 			bloques: [
 				{
@@ -25,7 +25,7 @@ export const SECCION_PLAN: Seccion = {
 		},
 		{
 			id: 'cronograma-hitos',
-			numero: '7.2',
+			numero: '6.2',
 			title: 'Cronograma por hitos',
 			bloques: [
 				{
@@ -75,115 +75,33 @@ export const SECCION_PLAN: Seccion = {
 		},
 		{
 			id: 'estimacion',
-			numero: '7.3',
-			title: 'Estimación de esfuerzo y costo',
+			numero: '6.3',
+			title: 'Esfuerzo y costo',
 			bloques: [
 				{
 					tipo: 'parrafo',
 					texto:
-						'PERT combina tres valores por etapa: optimista (O), más probable (M) y pesimista (P). La duración esperada es TE = (O + 4M + P) / 6. M coincide con la estimación del autor del cronograma.'
+						'El esfuerzo estimado es de 95 h. A la tarifa de referencia de 8 USD/h, el costo es USD 760. Una estimación por tres valores, aplicada por etapa, arroja 99 h, equivalentes a USD 792.'
 				},
 				{
 					tipo: 'tabla',
-					id: 'estimacion-pert',
-					cabeza: ['Etapa', 'O', 'M', 'P', 'TE'],
-					leyenda: 'PERT por etapas (horas).',
+					id: 'estimacion-etapas',
+					cabeza: ['Etapa', 'Horas'],
+					leyenda: 'Esfuerzo por etapa.',
 					rows: [
-						['1. Modelo y base', '14', '20', '30', '20,7'],
-						['2. API backend', '22', '30', '44', '31,0'],
-						['3. Cliente web', '18', '25', '38', '26,0'],
-						['4. Calidad y auditoría', '8', '12', '20', '12,7'],
-						['5. Carpeta y defensa', '6', '8', '14', '8,7'],
-						['Total', '—', '—', '—', '99,1']
+						['1. Modelo y base', '20'],
+						['2. Servicio', '30'],
+						['3. Interfaz', '25'],
+						['4. Calidad y auditoría', '12'],
+						['5. Carpeta y defensa', '8'],
+						['Total', '95']
 					]
-				},
-				{
-					tipo: 'parrafo',
-					texto: 'PERT totaliza 99 h. A la tarifa de referencia de 8 USD/h, el costo es USD 792.'
-				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'Planning póker estima esfuerzo relativo con puntos de historia (Fibonacci) y convierte con la velocidad del equipo. Se usa el perfil Mid: 20 puntos por semana y 2,0 h por punto.'
-				},
-				{
-					tipo: 'tabla',
-					id: 'estimacion-poker',
-					cabeza: ['Historia de usuario', 'Puntos'],
-					leyenda: 'Historias de Posta con puntos de historia.',
-					rows: [
-						['Registro, login, sesiones y segundo factor', '8'],
-						['Publicación por canales con validación de mercado', '8'],
-						['Feed, filtros y búsqueda viva', '8'],
-						['Mensajes directos y encuentros', '5'],
-						['Grupos y solicitudes', '5'],
-						['Notificaciones', '3'],
-						['Perfil, reputación y red', '3'],
-						['Ajustes, cuenta y exportación de datos', '5'],
-						['Administración, moderación y auditoría', '8'],
-						['Carpeta web y PDF', '5'],
-						['Calidad y correcciones', '5'],
-						['Despliegue, seed y documentación', '3'],
-						['Total', `${ESTIMACION.puntosHistoria}`]
-					]
-				},
-				{
-					tipo: 'parrafo',
-					texto: `66 puntos × 2,0 h = 132 h, más 15 % de contingencia = 152 h. Costo: USD 1216.`
-				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'Puntos de función mide el tamaño funcional en cinco tipos: entradas, salidas, consultas, archivos internos e interfaces externas.'
-				},
-				{
-					tipo: 'tabla',
-					id: 'estimacion-pf',
-					cabeza: ['Tipo', 'Cantidad', 'Peso', 'PF'],
-					leyenda: 'Puntos de función de Posta.',
-					rows: [
-						['EE', '12', '3', '36'],
-						['SE', '8', '4', '32'],
-						['CE', '6', '3', '18'],
-						['AI', '12', '7', '84'],
-						['IE', '2', '5', '10'],
-						['Total', '—', '—', `${ESTIMACION.puntosFuncion}`]
-					]
-				},
-				{
-					tipo: 'parrafo',
-					texto: `180 PF a 10 PF por mes dan 18 meses; a 176 h por mes son 3168 h. Costo directo: 180 × USD 40 = USD 7200.`
-				},
-				{
-					tipo: 'tabla',
-					id: 'estimacion-conciliacion',
-					cabeza: ['Método', 'Horas', 'Costo (USD)'],
-					leyenda: 'Costo total según cada técnica, a 8 USD/h.',
-					rows: [
-						['PERT', '99', '792'],
-						['Planning póker', '152', '1216'],
-						['Puntos de función', '3168', '7200']
-					]
-				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'Los puntos de función dan una cota superior teórica. El rango de referencia es 99 a 152 h: USD 792 a USD 1216.'
-				},
-				{
-					tipo: 'parrafo',
-					texto: 'El costo es el esfuerzo por la tarifa de referencia (95 × 8 = USD 760).'
-				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'* Estimación del autor: días con actividad registrada × 3,5 h de foco medio.'
 				}
 			]
 		},
 		{
 			id: 'gantt-seguimiento',
-			numero: '7.4',
+			numero: '6.4',
 			title: 'Gantt, etapas y entregables',
 			bloques: [
 				{
