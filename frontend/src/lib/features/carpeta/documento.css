@@ -1437,3 +1437,9 @@
 	font-size: 8.4pt;
 	line-height: 1.24;
 }
+
+.doc-carpeta .doc-marca-lamina {
+	font-size: 4pt;
+	line-height: 1;
+	color: #fbfaff;
+}

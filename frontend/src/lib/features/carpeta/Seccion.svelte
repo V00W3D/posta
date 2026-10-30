@@ -109,6 +109,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 					<figcaption id="cap-{bloque.id}">
 						<span class="doc-rotulo">Figura {numFigura(bloque.id)}.</span> {bloque.leyenda}
 						<span class="doc-fuente">Fuente: {bloque.fuente ?? 'elaboración propia'}</span>
+						<span class="doc-marca-lamina">LAMINA:{bloque.id}</span>
 					</figcaption>
 				</figure>
 			</div>

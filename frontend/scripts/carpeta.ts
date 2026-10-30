@@ -159,6 +159,56 @@ const medirPaginas = async (pdf: Buffer, anclas: { id: string; clave: string }[]
 	return mapa;
 };
 
+/**
+ * Sustituye cada página de figura del cuerpo por su lámina A4 apaisada.
+ * @param cuerpo PDF del texto; @param base origen del preview; @param send CDP; @param expr CDP.
+ */
+const insertarLaminas = async (
+	cuerpo: Buffer,
+	base: string,
+	send: (m: string, p?: Record<string, unknown>) => Promise<any>,
+	expr: (js: string) => Promise<any>,
+	salida: string
+): Promise<number> => {
+	const tmp = `/tmp/posta-laminas-${Date.now()}`;
+	mkdirSync(tmp, { recursive: true });
+	const cuerpoTmp = `${tmp}/cuerpo.pdf`;
+	await Bun.write(cuerpoTmp, cuerpo);
+	const info = await sh('pdfinfo', [cuerpoTmp]);
+	const total = Number(/Pages:\s+(\d+)/.exec(info.stdout)?.[1] ?? '0');
+	const sep = await sh('pdfseparate', [cuerpoTmp, `${tmp}/cuerpo-%03d.pdf`]);
+	if (sep.code !== 0) throw new Error('pdfseparate falló');
+	const pad = (n: number) => String(n).padStart(3, '0');
+	const paginas: string[] = [];
+	const origen = new URL(base).origin;
+	for (let i = 1; i <= total; i++) {
+		const pagina = `${tmp}/cuerpo-${pad(i)}.pdf`;
+		const texto = await sh('pdftotext', [pagina, '-']);
+		const id = /LAMINA:([a-z0-9-]+)/.exec(texto.stdout)?.[1];
+		if (!id) {
+			paginas.push(pagina);
+			continue;
+		}
+		await send('Page.navigate', { url: `${origen}/carpeta/lamina?figura=${id}&pagina=${i}&total=${total}` });
+		let lista = false;
+		for (let j = 0; j < 20; j++) {
+			await Bun.sleep(250);
+			if ((await expr(`document.body.dataset.laminaLista === 'true'`)) === true) {
+				lista = true;
+				break;
+			}
+		}
+		if (!lista) throw new Error(`lámina sin bandera: ${id}`);
+		const pdf = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true });
+		const lamina = `${tmp}/lamina-${pad(i)}.pdf`;
+		await Bun.write(lamina, Buffer.from(pdf.data, 'base64'));
+		paginas.push(lamina);
+	}
+	const unir = await sh('pdfunite', [...paginas, salida]);
+	if (unir.code !== 0) throw new Error('pdfunite falló');
+	return total;
+};
+
 const cmdPdf = async (manual = false): Promise<void> => {
 	const base = manual ? BASE_PDF_MANUAL : BASE_PDF;
 	const out = manual ? OUT_PDF_MANUAL : OUT_PDF;
@@ -183,7 +233,7 @@ const cmdPdf = async (manual = false): Promise<void> => {
 			const codificado = encodeURIComponent(Buffer.from(JSON.stringify(mapa)).toString('base64'));
 			const final = await imprimirPagina(send, expr, `${base}?paginas=${codificado}`);
 			mkdirSync(dirname(out), { recursive: true });
-			await Bun.write(out, final.pdf);
+			await insertarLaminas(final.pdf, base, send, expr, out);
 			const bytes = (await Bun.file(out).arrayBuffer()).byteLength;
 			console.log(`[carpeta:pdf] listo: ${out} (${(bytes / 1024).toFixed(1)} KB)`);
 		});
