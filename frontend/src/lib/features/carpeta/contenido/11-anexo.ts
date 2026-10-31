@@ -7,13 +7,12 @@ import { TECNOLOGIAS } from './tecnologias';
 export const SECCION_ANEXO: Seccion = {
 	id: 'anexo',
 	numero: '10',
-	title: 'Anexos',
+	title: 'Tecnologías utilizadas',
 	bloques: [
-		{ tipo: 'subtitulo', texto: 'Anexo A — Tecnologías utilizadas' },
 		{
 			tipo: 'ficha-tec',
 			id: 'tecnologias',
-			leyenda: 'Tecnologías del proyecto, con su referencia.',
+			leyenda: 'Tecnologías del proyecto y su rol.',
 			fichas: TECNOLOGIAS.filter((t) => ['sveltekit','svelte','typescript','vite','tailwindcss','hono','drizzle','postgresql','valibot','argon2','bun','figtree'].includes(t.id)).map((t) => ({
 				nombre: t.nombre,
 				icono: t.icono,

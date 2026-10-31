@@ -67,11 +67,6 @@ export const SECCION_RESULTADOS: Seccion = {
 						],
 					]
 				},
-			{
-				tipo: 'parrafo',
-				texto:
-					'Criterios de aceptación: cada objetivo tiene su evidencia en el manual de usuario; la regla única de audiencia se comprueba en el recorrido; lo pendiente figura como pendiente; y el documento se revisa completo (formato, paridad pantalla/PDF, encabezado y pie).'
-			}
 			]
 		},
 		{

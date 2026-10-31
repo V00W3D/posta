@@ -7,7 +7,6 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	import { page } from '$app/state';
 	import type { Bloque, Celda, Seccion } from '$lib/features/carpeta/contenido/tipos';
 	import type { Historia } from '$lib/features/carpeta/contenido/historias';
-	import TechIcon from '$lib/features/carpeta/TechIcon.svelte';
 	import { METRICAS_SISTEMA } from '$lib/features/carpeta/contenido/metricas';
 	import {
 		mapaNumeracion,
@@ -134,11 +133,8 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			</figure>
 		{:else if bloque.tipo === 'ficha-tec'}
 			<div class="doc-fichas" id={bloque.id}>
-				<p class="doc-fichas-leyenda"><span class="doc-rotulo">Tecnologías utilizadas.</span> {bloque.leyenda}</p>
 				{#each bloque.fichas as f (f.nombre)}<article class="doc-ficha">
-						<div class="doc-ficha-logo"><TechIcon icono={f.icono} name={f.nombre} size={16} /></div>
-						<p class="doc-ficha-nombre">{f.nombre} <span class="doc-ficha-ver">{f.version}</span></p>
-						<p class="doc-ficha-linea"><strong>Autor:</strong> {f.autor} · <strong>Licencia:</strong> {f.licencia}</p>
+						<p class="doc-ficha-nombre">{f.nombre} <span class="doc-ficha-ver">{f.version}</span> <span class="doc-ficha-meta">{f.autor} · {f.licencia}</span></p>
 						<p class="doc-ficha-rol" lang="es"><strong>Rol:</strong> {f.rol}</p>
 						<p class="doc-ficha-referencia" lang="es"><strong>Referencia:</strong> {f.reference}</p>
 					</article>{/each}

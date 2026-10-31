@@ -188,7 +188,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		autor: 'Undercase Type',
 		licencia: 'OFL-1.1',
 		reference:
-			'Undercase Type. (2026). Fraunces [Fuente tipográfica, SIL OFL 1.1]. https://github.com/undercasetype/Fraunces. (Consulta: [COMPLETAR: fecha de consulta]).',
+			'Undercase Type. (2026). Fraunces [Fuente tipográfica, SIL OFL 1.1]. https://github.com/undercasetype/Fraunces. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: texto('Aa'),
 		url: 'https://github.com/undercasetype/Fraunces',
@@ -202,7 +202,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		autor: 'Erik D. Kennedy',
 		licencia: 'OFL-1.1',
 		reference:
-			'Kennedy, E. D. (2026). Figtree [Fuente tipográfica, SIL OFL 1.1]. https://github.com/erikdkennedy/figtree. (Consulta: [COMPLETAR: fecha de consulta]).',
+			'Kennedy, E. D. (2026). Figtree [Fuente tipográfica, SIL OFL 1.1]. https://github.com/erikdkennedy/figtree. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
 		icono: texto('Aa'),
 		url: 'https://github.com/erikdkennedy/figtree',
