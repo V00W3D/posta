@@ -1796,3 +1796,73 @@
 		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 	}
 }
+
+@media print {
+	.doc-carpeta .doc-hu-figura .doc-hus {
+		display: block !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hus-grupo {
+		display: block !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu {
+		display: block !important;
+		border: 0 !important;
+		border-left: 2pt solid #000 !important;
+		border-radius: 0 !important;
+		background: #fff !important;
+		padding: 0 0 0 10pt !important;
+		margin: 0 0 10pt !important;
+		break-inside: avoid !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-cabeza {
+		display: flex !important;
+		justify-content: space-between !important;
+		align-items: baseline !important;
+		gap: 8pt !important;
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-id {
+		font-size: 10pt !important;
+		font-weight: bold !important;
+		letter-spacing: 0.04em;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-meta {
+		font-size: 9pt !important;
+		color: #000 !important;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		white-space: nowrap;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-titulo {
+		font-size: 12pt !important;
+		font-weight: bold !important;
+		line-height: 1.35 !important;
+		margin: 1pt 0 4pt !important;
+		text-align: left !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-criterios {
+		margin: 0 !important;
+		padding: 0 0 0 10pt !important;
+		list-style: disc !important;
+		display: block !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-criterios li {
+		display: list-item !important;
+		font-size: 10.5pt !important;
+		line-height: 1.4 !important;
+		margin: 0 0 2pt !important;
+		padding: 0 !important;
+		color: #000 !important;
+		text-indent: 0 !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-criterios li::before {
+		display: none !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-fichas,
+	.doc-carpeta .doc-hu-figura .doc-hu-prioridad,
+	.doc-carpeta .doc-hu-figura .doc-hu-horas,
+	.doc-carpeta .doc-hu-figura .doc-hu-estado {
+		display: none !important;
+	}
+}

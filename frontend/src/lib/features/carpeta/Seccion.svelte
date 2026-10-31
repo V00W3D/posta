@@ -148,33 +148,18 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 					<span class="doc-figura-titulo">{bloque.leyenda}</span>
 				</figcaption>
 				<div class="doc-hus">
-				{#each porModulo(bloque.historias) as [modulo, historias] (modulo)}
-					<div class="doc-hus-modulo-bloque">
-						<h4 class="doc-hus-modulo">{modulo}</h4>
-						{#each groupOf(historias, 4) as group, gi (gi)}
-							<div class="doc-hus-grupo">
-								{#each group as h (h.id)}
-									<article class="doc-hu" data-prioridad={h.prioridad}>
-										<p class="doc-hu-cabeza">
-											<span class="doc-hu-id">{h.id}</span>
-											<span class="doc-hu-fichas">
-												<span class="doc-hu-prioridad" data-prioridad={h.prioridad}>{h.prioridad}</span>
-												<span class="doc-hu-horas">{h.horas} h</span>
-											</span>
-										</p>
-										<p class="doc-hu-titulo" lang="es">{h.titulo}</p>
-										<p class="doc-hu-meta">
-											<span class="doc-hu-estado" data-estado={h.estado}>{h.estado}</span>
-										</p>
-										<ul class="doc-hu-criterios" lang="es">
-											{#each h.criterios as c, ci (ci)}<li>{c}</li>{/each}
-										</ul>
-									</article>
-								{/each}
-							</div>
-						{/each}
-					</div>
-				{/each}
+					{#each bloque.historias as h (h.id)}
+						<article class="doc-hu" data-prioridad={h.prioridad}>
+							<p class="doc-hu-cabeza">
+								<span class="doc-hu-id">{h.id}</span>
+								<span class="doc-hu-meta">{h.prioridad} · {h.horas} h · {h.estado}</span>
+							</p>
+							<h4 class="doc-hu-titulo">{h.titulo}</h4>
+							<ul class="doc-hu-criterios" lang="es">
+								{#each h.criterios as c, ci (ci)}<li>{c}</li>{/each}
+							</ul>
+						</article>
+					{/each}
 				</div>
 				<p class="doc-fuente">Nota. Fuente: {bloque.fuente ?? 'elaboración propia'}.</p>
 			</figure>

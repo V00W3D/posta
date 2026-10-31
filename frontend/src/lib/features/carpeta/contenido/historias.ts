@@ -294,21 +294,30 @@ export const HISTORIAS: Historia[] = [
 	}
 ];
 
-/** Figuras APA por módulo: tarjetas de historias con prioridad y horas. */
+/** Figuras APA por módulo: tarjetas de historias, en bloques de hasta 4. */
 export const FIGURAS_HU = (): import('./tipos').Bloque[] => {
 	const modulos = [...new Set(HISTORIAS.map((h) => h.modulo))];
-	return modulos.map((modulo) => {
+	const out: import('./tipos').Bloque[] = [];
+	for (const modulo of modulos) {
 		const historias = HISTORIAS.filter((h) => h.modulo === modulo);
-		const slug = modulo
-			.normalize('NFD')
-			.replace(/[\u0300-\u036f]/g, '')
-			.toLowerCase();
-		return {
-			tipo: 'hu',
-			id: `hu-${slug}`,
-			leyenda: `Historias de usuario del módulo ${modulo}.`,
-			historias,
-			fuente: 'Elaboración propia.'
-		};
-	});
+		const partes = historias.length > 4 ? Math.ceil(historias.length / 4) : 1;
+		for (let i = 0; i < partes; i++) {
+			const grupo = historias.slice(i * 4, i * 4 + 4);
+			const slug = modulo
+				.normalize('NFD')
+				.replace(/[\u0300-\u036f]/g, '')
+				.toLowerCase();
+			out.push({
+				tipo: 'hu',
+				id: partes === 1 ? `hu-${slug}` : `hu-${slug}-${i + 1}`,
+				leyenda:
+					partes === 1
+						? `Historias de usuario del módulo ${modulo}.`
+						: `Historias de usuario del módulo ${modulo} (${i + 1} de ${partes}).`,
+				historias: grupo,
+				fuente: 'Elaboración propia.'
+			});
+		}
+	}
+	return out;
 };

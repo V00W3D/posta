@@ -85,7 +85,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Veintitrés historias agrupadas por módulo, presentadas como figuras con tarjetas. Cada tarjeta muestra identificador, prioridad, estado, horas y criterios de aceptación. Las horas provienen de partir el total medido de las doce historias originales; la suma se conserva en 80,6 h. Las {{figura:hu-identidad}} a {{figura:hu-moderacion}} concentran las tarjetas por módulo.'
+						'Veintitrés historias agrupadas por módulo, presentadas como figuras con tarjetas. Cada tarjeta muestra identificador, prioridad, estado, horas y criterios de aceptación. Las horas provienen de partir el total medido de las doce historias originales; la suma se conserva en 80,6 h. Las Figuras 12 a 19 concentran las tarjetas por módulo.'
 				},
 				...FIGURAS_HU()
 			]
