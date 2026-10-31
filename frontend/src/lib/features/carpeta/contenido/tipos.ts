@@ -84,6 +84,7 @@ export type Bloque =
 	| { tipo: 'nota'; texto: string }
 	| { tipo: 'referencias'; items: string[] }
 	| { tipo: 'keywords'; items: string[] }
+	| { tipo: 'definiciones'; items: { label: string; text: string }[] }
 	| { tipo: 'apendice'; label: string; titulo: string }
 	| { tipo: 'cita'; texto: string; fuente: string }
 	| { tipo: 'salto' };

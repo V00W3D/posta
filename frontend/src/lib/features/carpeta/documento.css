@@ -1866,3 +1866,43 @@
 		display: none !important;
 	}
 }
+
+@media print {
+	.doc-carpeta .doc-tabla-leyenda .doc-rotulo,
+	.doc-carpeta .doc-hu-cabecera .doc-rotulo,
+	.doc-carpeta .doc-figura-cabecera .doc-rotulo {
+		display: inline !important;
+	}
+	.doc-carpeta .doc-tabla-titulo {
+		display: inline !important;
+	}
+	.doc-carpeta .doc-definicion {
+		margin: 0 0 6pt !important;
+		text-indent: 0 !important;
+		line-height: 2 !important;
+	}
+	.doc-carpeta .doc-hus-modulo {
+		display: block !important;
+	}
+}
+
+@media print {
+	/* El marcador de figura ocupa su página: el texto siguiente no cae en la lámina. */
+	.doc-carpeta .doc-lamina {
+		min-height: 230mm !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-definiciones {
+		margin: 0 0 6pt !important;
+		padding-left: 1.27cm !important;
+		list-style: disc !important;
+	}
+	.doc-carpeta .doc-definiciones li {
+		margin: 0 0 3pt !important;
+		padding-left: 4pt !important;
+		text-indent: 0 !important;
+		line-height: 2 !important;
+	}
+}

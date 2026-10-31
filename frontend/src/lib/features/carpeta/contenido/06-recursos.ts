@@ -11,22 +11,7 @@ export const SECCION_RECURSOS: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'El proyecto se desarrolló con un equipo individual y los recursos materiales disponibles en el ámbito académico y doméstico. No requirió infraestructura contratada ni servicios pagos.'
-		},
-		{
-			tipo: 'subtitulo',
-			texto: 'Recursos humanos'
-		},
-		{
-			tipo: 'tabla',
-			id: 'recursos-humanos',
-			cabeza: ['Rol', 'Persona', 'Responsabilidad'],
-			leyenda: 'Roles del proyecto y responsabilidad principal.',
-			rows: [
-				['Autor y desarrollador', 'Navarro, Victor Leandro', 'Análisis, diseño, implementación, pruebas y documentación.'],
-				['Tutora académica', 'Ing. Ruth Díaz Lamberti', 'Orientación metodológica y revisión de la carpeta.'],
-			],
-			fuente: 'Elaboración propia.'
+				'El proyecto se desarrolló de forma individual con una notebook personal y software libre. No requirió infraestructura contratada ni servicios pagos; la aplicación se ejecuta localmente y la carpeta se entrega como PDF.'
 		},
 		{
 			tipo: 'subtitulo',
@@ -45,11 +30,6 @@ export const SECCION_RECURSOS: Seccion = {
 				['Documentación', 'Navegador Chromium y utilidades PDF', 'Impresión A4, figuras y control de páginas.']
 			],
 			fuente: 'Elaboración propia.'
-		},
-		{
-			tipo: 'parrafo',
-			texto:
-				'El proyecto no requiere servidores dedicados para la defensa: la aplicación se ejecuta en el equipo del autor y la carpeta se entrega como PDF. El despliegue público queda como trabajo futuro.'
 		}
 	]
 };

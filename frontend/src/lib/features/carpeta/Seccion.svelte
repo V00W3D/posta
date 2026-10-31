@@ -72,14 +72,13 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			</ul>
 		{:else if bloque.tipo === 'subtitulo'}{#if nivel === 2}<h3>{resolverTexto(bloque.texto)}</h3>{:else}<h4>{resolverTexto(bloque.texto)}</h4>{/if}
 		{:else if bloque.tipo === 'tabla'}
-			<p class="doc-llamado">Véase la Tabla {numTabla(bloque.id)}.</p>
 			{@const wide = bloque.orientation === 'landscape'}
 			{@const twin = (bloque.columns ?? 1) === 2}
 			{@const half = Math.ceil(bloque.rows.length / 2)}
 			{@const halves = twin ? [bloque.rows.slice(0, half), bloque.rows.slice(half)] : [bloque.rows]}
 			<div class="doc-tabla" id={bloque.id} class:doc-apaisada={wide} class:doc-columnas={twin}>
 				{#each halves as halfRows, mi (mi)}<table lang="es" class:doc-densa={bloque.cabeza.length >= 5}>
-				{#if mi === 0}<caption class="doc-tabla-leyenda"><span class="doc-rotulo">Tabla {numTabla(bloque.id)}</span><span class="doc-tabla-titulo">{bloque.leyenda}</span></caption>{/if}
+				{#if mi === 0}<caption class="doc-tabla-leyenda"><span class="doc-rotulo">Tabla {numTabla(bloque.id)} — </span><span class="doc-tabla-titulo">{bloque.leyenda}</span></caption>{/if}
 				{#if bloque.cabeza.length}<colgroup
 						>{#each bloque.cabeza as _, j (j)}<col />{/each}</colgroup
 					>{/if}
@@ -103,7 +102,6 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 						>{/each}</tbody
 				>
 			</table>{/each}
-			<p class="doc-tabla-nota">Nota. Fuente: {bloque.fuente ?? 'elaboración propia'}.</p>
 			</div>
 		{:else if bloque.tipo === 'figura'}
 			<div class="doc-lamina" data-placa={bloque.id}>
@@ -112,7 +110,6 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 						<span class="doc-rotulo">Figura {numFigura(bloque.id)}</span>
 						<span class="doc-figura-titulo">{bloque.leyenda}</span>
 					</figcaption>
-					<p class="doc-fuente">Nota. Fuente: {bloque.fuente ?? 'elaboración propia'}.</p>
 					<span class="doc-marca-lamina">LAMINA:{bloque.id}</span>
 				</figure>
 			</div>
@@ -127,7 +124,6 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 				/>
 				<figcaption id="cap-{bloque.id}">
 					<span class="doc-rotulo">Figura {numFigura(bloque.id)}.</span> {bloque.leyenda}
-						<span class="doc-fuente">Fuente: {bloque.fuente ?? 'captura de la aplicación'}</span>
 				</figcaption>
 			</figure>
 		{:else if bloque.tipo === 'ficha-tec'}
@@ -161,7 +157,6 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 						</article>
 					{/each}
 				</div>
-				<p class="doc-fuente">Nota. Fuente: {bloque.fuente ?? 'elaboración propia'}.</p>
 			</figure>
 		{:else if bloque.tipo === 'tarjetas'}
 			<div class="doc-tarjetas" id={bloque.id}>
@@ -193,6 +188,10 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 					>{bloque.texto}</code
 				></pre>
 		{:else if bloque.tipo === 'keywords'}<p class="doc-keywords"><em>Palabras clave:</em> {bloque.items.join(', ')}.</p>
+		{:else if bloque.tipo === 'definiciones'}
+			<ul class="doc-definiciones">
+				{#each bloque.items as d (d.label)}<li><strong>{d.label}:</strong> {d.text}</li>{/each}
+			</ul>
 		{:else if bloque.tipo === 'apendice'}
 			<h3 class="doc-apendice">{bloque.label}</h3>
 			<p class="doc-apendice-titulo">{bloque.titulo}</p>

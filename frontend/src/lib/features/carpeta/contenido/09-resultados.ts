@@ -13,7 +13,7 @@ export const SECCION_RESULTADOS: Seccion = {
 			tipo: 'lista',
 			items: [
 				'Aplicación Posta en funcionamiento: cliente web, API y base de datos con datos de demostración.',
-				'Carpeta técnica en PDF con portada, índice, secciones, referencias y anexos.',
+				'Carpeta técnica en PDF con portada, índice, secciones y referencias.',
 				'Manual de usuario en PDF con el recorrido completo de la aplicación.',
 				'Repositorio con el código, las migraciones y el registro de trabajo.'
 			]

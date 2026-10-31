@@ -152,7 +152,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'La {{figura:fig-gantt-hu}} muestra las veintitrés historias dentro del sprint único. Cada barra indica el tramo en que se trabajó la historia; la trazabilidad se conserva con el registro de versiones.'
+						'El cronograma muestra las veintitrés historias dentro del sprint único. Cada barra indica el tramo en que se trabajó la historia.'
 				},
 				{
 					tipo: 'figura',

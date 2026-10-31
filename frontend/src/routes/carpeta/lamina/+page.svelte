@@ -30,7 +30,6 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 		<p class="lamina-figura-num">Figura {numero}</p>
 		<p class="lamina-figura-titulo">{figura.leyenda}</p>
 		<div class="lamina-dibujo">{@html FIGURAS[figura.svg] ?? ''}</div>
-		<p class="lamina-nota">Nota. Fuente: {figura.fuente ?? 'elaboración propia'}.</p>
 	</div>
 {/if}
 

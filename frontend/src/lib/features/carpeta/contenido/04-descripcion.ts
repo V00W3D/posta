@@ -83,8 +83,8 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'tabla',
 					id: 'actores',
-					cabeza: ['Actor', 'Rol'],
-					leyenda: 'Actores del sistema y su rol.',
+					cabeza: ['Actor', 'Descripción'],
+					leyenda: 'Actores del sistema.',
 					rows: [
 						['Visitante', 'lectura pública de lo que su audiencia permite'],
 						['Persona registrada', 'publica, reacciona, comenta, sigue, conversa y administra su privacidad'],
@@ -93,15 +93,15 @@ export const SECCION_DESCRIPCION: Seccion = {
 					]
 				},
 								{
-					tipo: 'parrafo',
-					texto: 'Las Figuras 1 a 8 presentan los casos de uso por módulo.'
-				},
-				{
 					tipo: 'tabla',
 					id: 'casos-uso',
-					cabeza: ['Historia', 'Módulo', 'Casos de uso', 'Título de la historia'],
-					leyenda: 'Historias y sus casos de uso: 23 HU y 42 CU, sin repetir filas.',
-					rows: HISTORIAS.map((h) => [h.id, h.modulo, rangoCU(h.id), h.titulo]),
+					cabeza: ['Módulo', 'Historias', 'Casos de uso'],
+					leyenda: 'Cobertura por módulo.',
+					rows: [...new Set(HISTORIAS.map((h) => h.modulo))].map((modulo) => {
+						const hs = HISTORIAS.filter((h) => h.modulo === modulo);
+						const cus = CU_ROWS.filter((r) => hs.some((h) => h.id === r[1]));
+						return [modulo, String(hs.length), String(cus.length)];
+					}),
 				},
 				{ tipo: 'figura', id: 'fig-usecase-general', svg: 'usecase-general', leyenda: 'Casos de uso generales de Posta por módulo y actor.', fuente: 'Elaboración propia.' },
 				{ tipo: 'figura', id: 'fig-usecase-identidad', svg: 'usecase-identidad', leyenda: 'Casos de uso del módulo Identidad.', fuente: 'Elaboración propia.' },
@@ -146,10 +146,18 @@ export const SECCION_DESCRIPCION: Seccion = {
 			title: 'Alcance y limitaciones',
 			bloques: [
 				{
-					tipo: 'parrafo',
-					texto:
-						'Alcance: publicaciones con alta, detalle, edición, resolución y baja; seguimiento, cercanos, vínculos, bloqueo y silencio; comentarios y mensajes directos; notificaciones en tiempo real; moderación y administración; verificación por código, recupero de clave, segundo factor, exportación de datos y baja con restauración. El feed se ordena por fecha y no usa ranking. Limitaciones: sin agente de voz, sin borradores, sin federación, sin paquete instalable y listados de hasta 50 resultados.'
-				},
+					tipo: 'definiciones',
+					items: [
+						{
+							label: 'Alcance',
+							text: 'publicaciones con alta, detalle, edición, resolución y baja; seguimiento, cercanos, vínculos, bloqueo y silencio; comentarios y mensajes directos; notificaciones; moderación y administración; verificación, recupero de clave, segundo factor, exportación de datos y baja con restauración.'
+						},
+						{
+							label: 'Limitaciones',
+							text: 'sin agente de voz, sin borradores, sin federación, sin paquete instalable y listados de hasta 50 resultados. El feed se ordena por fecha y no usa ranking.'
+						}
+					]
+				}
 			]
 		},
 		{
@@ -160,16 +168,22 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Las personas publican postas en uno de cuatro canales fijos, con la audiencia que eligen y un ciclo de vida con resolución, y se relacionan mediante vínculos de seguimiento, cercanía y lazos bilaterales. El lugar es un dato declarado del canal mercado (país y provincia, sin GPS ni IP). Treinta y siete tablas en cinco dominios: identidad, contenido, social, moderación y sistema. Las tablas principales son users, postas, mensajes, reportes, vinculos y conversaciones. El borrado es lógico.'
+						'El modelo tiene treinta y siete tablas en cinco dominios. Las personas publican postas en cuatro canales fijos, con audiencia y ciclo de vida; el lugar del canal mercado es declarado, sin GPS ni IP. El borrado es lógico.'
+				},
+				{
+					tipo: 'definiciones',
+					items: [
+						{ label: 'Identidad', text: 'users, user_names, roles, sexes, user_atributos, tokens y user_ajustes.' },
+						{ label: 'Contenido', text: 'postas, posta_items, mensajes, reacciones, interacciones, reportes, vistas, juicios y medios.' },
+						{ label: 'Social', text: 'vinculos, notificaciones, conversaciones y reputación.' },
+						{ label: 'Moderación', text: 'reportes, veredictos, ocultamientos y auditoría de solo inserción.' },
+						{ label: 'Sistema', text: 'rate_contadores, idem_claves y jobs.' }
+					]
 				},
 				{
 					tipo: 'parrafo',
 					texto:
 						'Convenciones: PK con *, FK con flecha y cardinalidad pata de gallo.'
-				},
-				{
-					tipo: 'parrafo',
-					texto: 'Las Figuras 9 a 11 presentan el modelo de datos por dominio.'
 				},
 				{
 					tipo: 'figura',
@@ -220,19 +234,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 					['Archivo o descarte', 'Baja lógica con restauración y vencimiento declarado.'],
 				]
 			},
-			{
-				tipo: 'tabla',
-				id: 'calidad-datos',
-				cabeza: ['Dimensión', 'Cómo se garantiza'],
-				leyenda: 'Calidad del dato en cinco dimensiones.',
-				rows: [
-					['Completitud', 'Campos exigidos por canal: sin precio y foto no se publica en mercado.'],
-					['Consistencia', 'Las mismas reglas se aplican al cargar y al mostrar: un dato inválido no entra al sistema.'],
-					['Validez', 'Formatos y rangos definidos (teléfono, fechas, montos): lo inválido se rechaza al publicar.'],
-					['Unicidad', 'Cada publicación y cada mensaje tienen identidad propia: reintentar no duplica.'],
-					['Actualidad', 'Vencimiento y resolución: el dato viejo se marca, no se presenta como vigente.'],
-				]
-			}
+
 		]
 	}
 	]

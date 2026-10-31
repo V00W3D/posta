@@ -1,4 +1,4 @@
-// Metodología — enfoque, técnicas, diseño, desarrollo e implantación.
+// Metodología — Scrum, arquitectura y una sola figura de historias.
 
 import type { Seccion } from './tipos';
 import { FIGURAS_HU } from './historias';
@@ -18,12 +18,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Se trabajó por iteraciones cortas: cada unidad parte de un caso de uso, se implementa en pasos pequeños y se verifica antes de cerrarse. Una unidad termina cuando el comportamiento se comprueba en la aplicación, no cuando el código compila.'
-				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'Marco teórico: Scrum para la gestión iterativa, modelo cliente-servidor con API HTTP y base relacional, y casos de uso para delimitar cada historia.'
+						'Se utilizó la metodología ágil Scrum. El proyecto se organizó en un único sprint de desarrollo, con Sprint Planning, daily meetings, Sprint Review y Retrospective.'
 				}
 			]
 		},
@@ -35,61 +30,22 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Tres piezas: cliente web, servicio y base de datos, más un empaquetado instalable previsto. El servicio se organiza en módulos con una sola dirección de dependencias. El detalle está en la sección 4.'
-				}
-			]
-		},
-		{
-			id: 'desarrollo',
-			numero: '5.3',
-			title: 'Desarrollo e implementación',
-			bloques: [
-				{
-					tipo: 'parrafo',
-					texto:
-						'Uso de IA: se empleó un asistente de programación bajo dirección del autor; cada cambio se verificó en la aplicación antes de aceptarse.'
-				}
-			]
-		},
-		{
-			id: 'implantacion',
-			numero: '5.4',
-			title: 'Implantación y capacitación',
-			bloques: [
-				{
-					tipo: 'parrafo',
-					texto:
-						'La aplicación funciona en el navegador y está lista para instalarse como paquete; la publicación pública queda como trabajo futuro. La capacitación se resuelve con el manual de usuario que acompaña a esta carpeta.'
-				}
-			]
-		}
-,
-
-		{
-			id: 'tecnologias',
-			numero: '5.5',
-			title: 'Tecnologías utilizadas',
-			bloques: [
-				{
-					tipo: 'parrafo',
-					texto:
-						'Cliente con SvelteKit y Svelte 5, servicio HTTP con Hono sobre Bun, PostgreSQL (PostgreSQL Global Development Group, 2026) con Drizzle ORM y validación con Valibot (Svelte Contributors, 2026; Hono, 2026; Bun, 2026; Drizzle Team, 2026; Valibot Contributors, 2026). La interfaz usa Figtree (Google, 2026) y una paleta propia; los íconos son SVG de Lucide (Lucide Contributors, 2026). El detalle de versiones, licencias y referencias está en el Anexo A.'
+						'La solución tiene tres piezas: cliente web, servicio HTTP y base de datos relacional. El servicio se organiza en módulos con una sola dirección de dependencias.'
 				}
 			]
 		},
 		{
 			id: 'historias',
-			numero: '5.6',
+			numero: '5.3',
 			title: 'Historias de usuario',
 			bloques: [
 				{
 					tipo: 'parrafo',
 					texto:
-						'Veintitrés historias agrupadas por módulo, presentadas como figuras con tarjetas. Cada tarjeta muestra identificador, prioridad, estado, horas y criterios de aceptación. Las horas provienen de partir el total medido de las doce historias originales; la suma se conserva en 80,6 h. Las Figuras 12 a 19 concentran las tarjetas por módulo.'
+						'Veintitrés historias agrupadas por módulo, con prioridad, estado, horas y criterios de aceptación.'
 				},
 				...FIGURAS_HU()
 			]
 		}
 	]
 };
-
