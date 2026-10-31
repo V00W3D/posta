@@ -192,7 +192,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'en-uso',
 		icono: texto('F'),
 		url: 'https://github.com/undercasetype/Fraunces',
-		rol: 'Tipografía serif de los titulares de la aplicación y de esta carpeta.',
+		rol: 'Tipografía serif de los titulares de la aplicación.',
 		justificacion: 'Aporta carácter editorial y formalidad; se sirve desde static/fonts sin pedidos a terceros.'
 	},
 	{

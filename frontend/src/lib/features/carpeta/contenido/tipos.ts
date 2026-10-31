@@ -46,6 +46,8 @@ export type Historia = {
 	prioridad: 'Alta' | 'Media' | 'Baja';
 	estado: 'Backlog' | 'Por hacer' | 'En curso' | 'Terminada';
 	horas: string;
+	pp: number;
+	fp: number;
 	actor: string;
 	objetivo: string;
 	criterios: string[];
@@ -94,6 +96,7 @@ export type Bloque =
 	| { tipo: 'ficha-tec'; id: string; leyenda: string; fichas: FichaTec[] }
 	| { tipo: 'ficha-ref'; id: string; fichas: FichaRef[] }
 	| { tipo: 'hu'; id: string; leyenda: string; historias: Historia[]; fuente?: string }
+	| { tipo: 'formula'; id: string; leyenda: string; html: string }
 	| { tipo: 'captura'; id: string; src: string; leyenda: string; fuente?: string }
 	| { tipo: 'ref'; destino: string }
 	| { tipo: 'codigo'; lenguaje: string; texto: string }

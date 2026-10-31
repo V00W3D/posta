@@ -23,7 +23,7 @@ MAIN OPERATION: Emparejar numeración automática con span.doc-pag-num por ancla
 	const figuras = $derived.by(() => {
 		const leyendas = new Map(
 			bloquesEnOrden()
-				.filter((b) => b.tipo === 'figura' || b.tipo === 'captura' || b.tipo === 'hu')
+				.filter((b) => b.tipo === 'figura' || b.tipo === 'captura' || b.tipo === 'hu' || b.tipo === 'formula')
 				.map((b) => [b.id, b.leyenda])
 		);
 		return [...nums.figuras.entries()].map(([id, numero]) => ({

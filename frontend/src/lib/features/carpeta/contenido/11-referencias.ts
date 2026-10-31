@@ -46,13 +46,7 @@ const OTRAS_REFERENCIAS: FichaRef[] = [
 			'Nextdoor. (2026). Nextdoor: el vecindario digital. https://nextdoor.com',
 		icono: svg(siNextdoor)
 	},
-	{
-		nombre: 'Universidad Tecnológica Nacional (UTN)',
-		rol: 'Estructura de la carpeta.',
-		reference:
-			'Universidad Tecnológica Nacional. (2026). Guía para la Carpeta de Presentación del Proyecto PPS/TFI. UTN Facultad Regional Tucumán.',
-		icono: img('/logos/utn-frt-icon.png', 'Universidad Tecnológica Nacional')
-	},
+
 	{
 		nombre: 'WhatsApp',
 		rol: 'Grupos y mensajería.',

@@ -27,11 +27,11 @@ export const ESTIMACION = {
 	pfPerMonth: 10,
 	hoursPerMonth: 176,
 	hoursPerPoint: 2.0,
-	puntosHistoria: 66,
+	puntosHistoria: 72,
 	horasPlanningPoker: 152,
 	puntosFuncion: 180,
 	horasPuntosFuncion: 3168,
-	horasPert: 99,
+	horasPert: 81,
 	horasAnaloga: 100
 } as const;
 

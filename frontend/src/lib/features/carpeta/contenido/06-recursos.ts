@@ -33,12 +33,11 @@ export const SECCION_RECURSOS: Seccion = {
 			cabeza: ['Recurso', 'Detalle', 'Uso en el proyecto'],
 			leyenda: 'Equipos, software y servicios utilizados.',
 			rows: [
-				['Equipo de desarrollo', 'PC principal con Linux', 'Desarrollo, ejecución local y generación de la carpeta.'],
+				['Equipo de desarrollo', 'PC principal con Linux', 'Desarrollo y ejecución local.'],
 				['Equipo de demostración', 'Notebook con Linux', 'Presentación y recorrido del proyecto.'],
 				['Software de desarrollo', 'Bun, SvelteKit, TypeScript, PostgreSQL y Git', 'Construcción de la aplicación y control de versiones.'],
-				['Herramientas de calidad', 'TypeScript, svelte-check, oxlint y scripts de verificación', 'Controles estáticos y verificación del PDF.'],
+				['Herramientas de calidad', 'TypeScript, svelte-check, oxlint y scripts de verificación', 'Controles estáticos y verificación funcional.'],
 				['Servicio de clasificación', 'Modelo local de lenguaje (Laya)', 'Clasificación de contenido sin servicios externos pagos.'],
-				['Documentación', 'Navegador Chromium y utilidades PDF', 'Impresión A4, figuras y control de páginas.']
 			],
 		}
 	]

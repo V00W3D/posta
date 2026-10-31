@@ -13,8 +13,6 @@ export const SECCION_RESULTADOS: Seccion = {
 			tipo: 'lista',
 			items: [
 				'Aplicación Posta en funcionamiento: cliente web, API y base de datos con datos de demostración.',
-				'Carpeta técnica en PDF.',
-				'Manual de usuario en PDF con el recorrido completo de la aplicación.',
 				'Repositorio con el código, las migraciones y el registro de trabajo.'
 			]
 		}
@@ -79,8 +77,8 @@ export const SECCION_RESULTADOS: Seccion = {
 					items: [
 						'El sistema queda operativo con datos de demostración y un recorrido verificable por historia.',
 						'La moderación auditada y la regla única de audiencia quedan implementadas y documentadas.',
-						'El repositorio conserva migraciones, registro de trabajo y una carpeta reproducible.',
-						'La carpeta deja un caso de arquitectura con IA local en el ciclo de vida, reutilizable por futuras cohortes.'
+						'El repositorio conserva migraciones y registro de trabajo.',
+						'El repositorio deja un caso de arquitectura con IA local en el ciclo de vida, reutilizable por futuras cohortes.'
 					]
 				}
 			]
@@ -98,7 +96,7 @@ export const SECCION_RESULTADOS: Seccion = {
 					rows: [
 						['R-01 Caída del servicio de modelo local de Laya', 'Media', 'Alto', 'Mitigado: los juicios se presentan como clasificaciones y la app degrada sin romper.'],
 						['R-02 Pérdida de ritmo por desarrollo individual', 'Alta', 'Medio', 'Mitigado: Scrum con un sprint único y backlog visible.'],
-						['R-03 Falla del entorno en la defensa', 'Baja', 'Alto', 'Mitigado: seed reproducible en un comando y carpeta PDF como respaldo.'],
+						['R-03 Falla del entorno en la defensa', 'Baja', 'Alto', 'Mitigado: seed reproducible en un comando.'],
 					]
 				},
 				{
@@ -122,7 +120,7 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Los criterios CA-01 a CA-05 se verifican cumplidos. Lo entregado es esta carpeta técnica, el manual de usuario y el registro de versiones. El agente de voz, el paquete instalable y la federación quedan como trabajo futuro.'
+						'Los criterios CA-01 a CA-05 se verifican cumplidos. Lo entregado es la aplicación y el repositorio con su registro de versiones. El agente de voz, el paquete instalable y la federación quedan como trabajo futuro.'
 				}
 			]
 		}

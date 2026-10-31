@@ -1,16 +1,12 @@
-// Plan de Trabajo — Scrum de un único sprint, backlog, reportes, Gantt e hitos.
+// Plan de Trabajo — Scrum de un único sprint, backlog, reportes, estimación y Gantt.
 
 import type { Seccion } from './tipos';
 import { HISTORIAS } from './historias';
-import { METRICAS } from './metricas';
 
-const MODULOS = [...new Set(HISTORIAS.map((h) => h.modulo))];
-const resumenModulo = MODULOS.map((modulo) => {
-	const hs = HISTORIAS.filter((h) => h.modulo === modulo);
-	const horas = hs.reduce((n, h) => n + Number(h.horas.replace(',', '.')), 0);
-	const altas = hs.filter((h) => h.prioridad === 'Alta').length;
-	return [modulo, String(hs.length), `${horas.toFixed(1).replace('.', ',')} h`, `${altas} de ${hs.length}`];
-});
+const TOTAL_HORAS = HISTORIAS.reduce((n, h) => n + Number(h.horas.replace(',', '.')), 0);
+const TOTAL_PP = HISTORIAS.reduce((n, h) => n + h.pp, 0);
+const TOTAL_FP = HISTORIAS.reduce((n, h) => n + h.fp, 0);
+
 
 /** Símbolo exportado `SECCION_PLAN`. */
 export const SECCION_PLAN: Seccion = {
@@ -37,10 +33,19 @@ export const SECCION_PLAN: Seccion = {
 					rows: [
 						['Sprint Planning', '16/09/2026', 'Sprint Backlog con las 23 historias priorizadas y estimadas.'],
 						['Daily meeting', 'Cada día hábil', 'Reporte diario con avance, impedimentos y decisiones.'],
-						['Sprint Review', '14/10/2026', 'Demostración del incremento y verificación contra criterios de aceptación.'],
-						['Sprint Retrospective', '14/10/2026', 'Lecciones aprendidas y acciones de mejora.']
+						['Sprint Review', 'Martes y viernes desde 13/10/2026', 'Revisión del incremento con la tutora.'],
+						['Sprint Retrospective', 'Martes y viernes desde 13/10/2026', 'Ajustes y acciones acordadas con la tutora.']
 					],
 					fuente: 'Elaboración propia.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'Las revisiones y retrospectivas las condujo la tutora los martes y viernes desde el 13/10/2026, primera reunión y fecha del cambio de identidad visual. El 16/10 no hubo reunión por enfermedad; el 20/10 se retomó con correcciones y, en la reunión siguiente, se fijaron la guía de presentación y las normas APA 7.'
+				},
+				{
+					tipo: 'nota',
+					texto: 'El cierre del sprint de desarrollo fue el 14/10/2026; las reuniones de revisión y retrospectiva continuaron después con la tutora.'
 				}
 			]
 		},
@@ -54,19 +59,6 @@ export const SECCION_PLAN: Seccion = {
 					texto:
 						'El Sprint Planning del 16/09 seleccionó las 23 historias del Product Backlog y las convirtió en el Sprint Backlog. Cada historia se estimó por horas de trabajo registradas y se priorizó según valor para el usuario. '
 				},
-				{
-					tipo: 'tabla',
-					id: 'sprint-backlog-resumen',
-					cabeza: ['Módulo', 'Historias', 'Horas', 'Prioridad alta'],
-					leyenda: 'Sprint Backlog resumido por módulo.',
-					rows: resumenModulo,
-					fuente: 'Elaboración propia.'
-				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'Criterio de Done: comportamiento verificado en la aplicación, criterios de aceptación cumplidos, controles estáticos en verde y evidencia registrada. Una historia no se cerró por compilar, sino por funcionar.'
-				}
 			]
 		},
 		{
@@ -77,23 +69,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Cada día hábil se realizó una daily meeting breve. El reporte de avance siguió la estructura de la cátedra: periodo, estado general, avance, desvíos, impedimentos, riesgos, decisiones y próximos pasos. Los reportes se conservaron como bitácora del sprint y se usaron para ajustar el trabajo del día siguiente.'
-				},
-				{
-					tipo: 'tabla',
-					id: 'estructura-reporte',
-					cabeza: ['Campo', 'Contenido'],
-					leyenda: 'Estructura del reporte diario de avance.',
-					rows: [
-						['Periodo', 'Fecha y alcance del día.'],
-						['Estado general', 'Verde, amarillo o rojo según avance y bloqueos.'],
-						['Avance', 'Historias y tareas completadas, con evidencia.'],
-						['Desvíos', 'Diferencia entre lo planificado y lo realizado.'],
-						['Impedimentos', 'Errores, dependencias o problemas que frenaron el trabajo.'],
-						['Decisiones', 'Acción tomada y responsable.'],
-						['Próximos pasos', 'Trabajo comprometido para el día siguiente.']
-					],
-					fuente: 'Elaboración propia a partir de la teoría de reportes de la cátedra.'
+						'Cada día hábil se realizó una daily meeting breve. El reporte de avance siguió la estructura de la cátedra: periodo, estado general, avance, desvíos, impedimentos, riesgos, decisiones y próximos pasos.'
 				},
 				{
 					tipo: 'tabla',
@@ -111,7 +87,7 @@ export const SECCION_PLAN: Seccion = {
 						['06/10', 'Red y vínculos', 'Seguimiento, cercanos y bloqueos', 'Reglas de visibilidad unificadas en un solo predicado'],
 						['08/10', 'Moderación y Laya', 'Reportes, veredictos y auditoría', 'Latencia del modelo local: juicios asincrónicos'],
 						['10/10', 'Audio, eventos y notificaciones', 'Notas de voz y avisos', 'Permisos del dispositivo y reintentos de push'],
-						['13/10', 'Carpeta y revisión final', 'PDF, manual y verificación', 'Paginación y figuras ajustadas al formato APA'],
+						['13/10', 'Cierre técnico y revisión final', 'Pruebas y ajustes finales', 'Correcciones acordadas con la tutora'],
 						['14/10', 'Sprint Review y Retrospective', 'Incremento aceptado', 'Cierre del sprint único y trabajo futuro declarado']
 					],
 					fuente: 'Elaboración propia a partir del registro de versiones.'
@@ -119,35 +95,81 @@ export const SECCION_PLAN: Seccion = {
 			]
 		},
 		{
-			id: 'estimacion',
+			id: 'estimacion-pp',
 			numero: '7.4',
-			title: 'Esfuerzo y costo',
+			title: 'Planning Poker',
 			bloques: [
 				{
 					tipo: 'parrafo',
 					texto:
-						'El esfuerzo estimado es de 95 h. A la tarifa de referencia de 8 USD/h, el costo es USD 760. Una estimación por tres valores, aplicada por etapa, arroja 99 h, equivalentes a USD 792.'
+						'Cada historia lleva su estimación relativa en puntos de Planning Poker. La suma del backlog es de ' + TOTAL_PP + ' puntos; se usan 1,1 h por punto y una tarifa de 8 USD/h.'
 				},
 				{
-					tipo: 'tabla',
-					id: 'estimacion-etapas',
-					cabeza: ['Etapa', 'Horas'],
-					leyenda: 'Esfuerzo por etapa.',
-					rows: [
-						['1. Modelo y base', '20'],
-						['2. Servicio', '30'],
-						['3. Interfaz', '25'],
-						['4. Calidad y auditoría', '12'],
-						['5. Carpeta y defensa', '8'],
-						['Total', '95']
-					]
+					tipo: 'formula',
+					id: 'formula-pp',
+					leyenda: 'Costo por Planning Poker.',
+					html:
+						'<div><em>C</em><sub>PP</sub> = <em>PP</em> × <em>H</em><sub>p</sub> × <em>T</em></div>'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'Con PP = ' + TOTAL_PP + ', Hp = 1,1 h y T = 8 USD/h, el costo estimado es de USD 634.'
+				}
+			]
+		},
+		{
+			id: 'estimacion-pert',
+			numero: '7.5',
+			title: 'PERT',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'La estimación por tres valores usa un escenario optimista de 72 h, uno más probable de 80,6 h y uno pesimista de 92 h.'
+				},
+				{
+					tipo: 'formula',
+					id: 'formula-pert',
+					leyenda: 'Tiempo esperado y desvío en PERT.',
+					html:
+						'<div><em>E</em> = (<em>O</em> + 4<em>M</em> + <em>P</em>) / 6</div><div><em>σ</em> = (<em>P</em> − <em>O</em>) / 6</div>'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'El tiempo esperado es de 81,1 h, con un desvío de 3,3 h. A 8 USD/h, el costo asciende a USD 649.'
+				}
+			]
+		},
+		{
+			id: 'estimacion-fp',
+			numero: '7.6',
+			title: 'Function Points',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto:
+						'El backlog suma ' + TOTAL_FP + ' puntos de función sin ajustar. Se usa un factor de ajuste neutro y 0,45 h por punto de función.'
+				},
+				{
+					tipo: 'formula',
+					id: 'formula-fp',
+					leyenda: 'Puntos de función ajustados.',
+					html:
+						'<div><em>AFP</em> = <em>UFP</em> × <em>VAF</em></div><div><em>VAF</em> = 0,65 + 0,01 × Σ<em>F</em><sub>i</sub></div>'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'Con AFP = 180, 0,45 h por punto y 8 USD/h, el costo estimado es de USD 648.'
 				}
 			]
 		},
 		{
 			id: 'gantt-seguimiento',
-			numero: '7.5',
-			title: 'Gantt, hitos y seguimiento',
+			numero: '7.7',
+			title: 'Gantt y seguimiento',
 			bloques: [
 				{
 					tipo: 'parrafo',
@@ -155,54 +177,15 @@ export const SECCION_PLAN: Seccion = {
 						'El cronograma muestra las veintitrés historias dentro del sprint único. Cada barra indica el tramo en que se trabajó la historia.'
 				},
 				{
+					tipo: 'parrafo',
+					texto: `Total registrado: ${TOTAL_HORAS.toFixed(1).replace('.', ',')} h de desarrollo.`
+				},
+				{
 					tipo: 'figura',
 					id: 'fig-gantt-hu',
 					svg: 'gantt',
 					leyenda: 'Gantt del sprint único: 23 historias de usuario (16/09–14/10/2026).',
 					fuente: 'Elaboración propia (registro de trabajo y Sprint Backlog).'
-				},
-				{
-					tipo: 'tabla',
-					id: 'etapas-cronograma',
-					cabeza: ['Etapa', 'Inicio', 'Fin', 'Días'],
-					leyenda: 'Etapas dentro del sprint único.',
-					rows: [
-						['Modelo y base', '16/09/2026', '17/09/2026', '2'],
-						['API backend', '17/09/2026', '18/09/2026', '2'],
-						['Cliente web', '16/09/2026', '18/09/2026', '3'],
-						['Calidad y auditoría', '18/09/2026', '19/09/2026', '2'],
-						['Carpeta y defensa', '19/09/2026', '13/10/2026', '25']
-					],
-					fuente: 'Elaboración propia.'
-				},
-				{
-					tipo: 'tabla',
-					id: 'hitos',
-					cabeza: ['Hito', 'Fecha', 'Depende de'],
-					leyenda: 'Hitos verificables y sus dependencias.',
-					rows: [
-						['Modelo de datos operativo', '17/09/2026', '—'],
-						['API con autenticación y visibilidad', '18/09/2026', 'Modelo de datos'],
-						['Feed y publicación en cuatro canales', '29/09/2026', 'API con autenticación'],
-						['Moderación con Laya y auditoría', '06/10/2026', 'Feed y publicación'],
-						['Carpeta PDF completa', '13/10/2026', 'Todo lo anterior'],
-						['Defensa oral en Mesa I', '23/11/2026', 'Carpeta aprobada por tutores']
-					]
-				},
-				{
-					tipo: 'tabla',
-					id: 'tablero-seguimiento',
-					cabeza: ['Indicador', 'Valor al 14/10', 'Semáforo'],
-					leyenda: 'Tablero de seguimiento del sprint.',
-					rows: [
-						['Avance del sprint', '23 de 23 historias cerradas', 'Verde'],
-						['Presupuesto ejecutado', `95 h de 99 h PERT (96 %)`, 'Verde'],
-						['Riesgos materializados', '1 de 4 (cambio de alcance, gestionado con migración)', 'Amarillo']
-					]
-				},
-				{
-					tipo: 'parrafo',
-					texto: `Total: 95 h reloj definitivas (27 días × ~3,5 h de foco), en línea con la exigencia normativa de ${METRICAS.horasTfiExigidas} h.`
 				}
 			]
 		}

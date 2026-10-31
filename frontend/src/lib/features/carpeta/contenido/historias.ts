@@ -9,6 +9,8 @@ export type Historia = {
 	prioridad: 'Alta' | 'Media' | 'Baja';
 	estado: 'Backlog' | 'Por hacer' | 'En curso' | 'Terminada';
 	horas: string;
+	pp: number;
+	fp: number;
 	actor: string;
 	objetivo: string;
 	criterios: string[];
@@ -27,6 +29,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Alta',
 		estado: 'Terminada',
 		horas: '4,5',
+		pp: 3,
+		fp: 10,
 		actor: 'Visitante',
 		objetivo: 'Crear una cuenta y dejar constancia de la versión de términos aceptada.',
 		criterios: [
@@ -61,6 +65,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Alta',
 		estado: 'Terminada',
 		horas: '2,5',
+		pp: 2,
+		fp: 6,
 		actor: 'Persona registrada',
 		objetivo: 'Confirmar que el email o el teléfono pertenecen a la persona que creó la cuenta.',
 		criterios: [
@@ -94,6 +100,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Alta',
 		estado: 'Terminada',
 		horas: '4,5',
+		pp: 3,
+		fp: 10,
 		actor: 'Persona registrada',
 		objetivo: 'Entrar, mantener la sesión y proteger la cuenta con un segundo factor.',
 		criterios: [
@@ -127,6 +135,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Media',
 		estado: 'Terminada',
 		horas: '2,2',
+		pp: 2,
+		fp: 5,
 		actor: 'Persona que olvidó su clave',
 		objetivo: 'Recuperar el acceso sin exponer la cuenta ni dejar sesiones abiertas.',
 		criterios: [
@@ -160,6 +170,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Media',
 		estado: 'Terminada',
 		horas: '5,0',
+		pp: 5,
+		fp: 11,
 		actor: 'Persona registrada',
 		objetivo: 'Decidir qué parte del perfil se muestra y mantener los datos personales al día.',
 		criterios: [
@@ -194,6 +206,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Media',
 		estado: 'Terminada',
 		horas: '2,6',
+		pp: 2,
+		fp: 6,
 		actor: 'Persona registrada',
 		objetivo: 'Cambiar clave o datos de contacto sin perder la trazabilidad de la cuenta.',
 		criterios: [
@@ -227,6 +241,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Media',
 		estado: 'Terminada',
 		horas: '5,5',
+		pp: 5,
+		fp: 12,
 		actor: 'Persona registrada',
 		objetivo: 'Llevarse una copia de los datos y abandonar la cuenta con posibilidad de restaurarla.',
 		criterios: [
@@ -260,6 +276,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Alta',
 		estado: 'Terminada',
 		horas: '1,2',
+		pp: 1,
+		fp: 3,
 		actor: 'Autor',
 		objetivo: 'Publicar contenido estructurado en el canal correcto y con la audiencia elegida.',
 		criterios: [
@@ -294,6 +312,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Media',
 		estado: 'Terminada',
 		horas: '1,0',
+		pp: 1,
+		fp: 2,
 		actor: 'Persona que ofrece o busca un bien',
 		objetivo: 'Publicar una operación de mercado con precio, foto y lugar declarado, sin usar GPS.',
 		criterios: [
@@ -328,6 +348,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Media',
 		estado: 'Terminada',
 		horas: '3,1',
+		pp: 3,
+		fp: 7,
 		actor: 'Autor',
 		objetivo: 'Editar, resolver o retirar una publicación sin romper su historial.',
 		criterios: [
@@ -361,6 +383,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Alta',
 		estado: 'Terminada',
 		horas: '0,7',
+		pp: 1,
+		fp: 2,
 		actor: 'Visitante o persona registrada',
 		objetivo: 'Recorrer el contenido público y encontrar publicaciones por texto, autor o canal.',
 		criterios: [
@@ -395,6 +419,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Media',
 		estado: 'Terminada',
 		horas: '0,5',
+		pp: 1,
+		fp: 1,
 		actor: 'Persona que busca o comparte contenido',
 		objetivo: 'Acotar el feed y compartir una publicación fuera de la aplicación.',
 		criterios: [
@@ -428,6 +454,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Media',
 		estado: 'Terminada',
 		horas: '5,5',
+		pp: 5,
+		fp: 12,
 		actor: 'Lector o interesado',
 		objetivo: 'Responder a una publicación con una reacción o con el verbo propio del canal.',
 		criterios: [
@@ -461,6 +489,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Media',
 		estado: 'Terminada',
 		horas: '5,1',
+		pp: 5,
+		fp: 11,
 		actor: 'Lector o autor',
 		objetivo: 'Guardar publicaciones para después y consultar a la audiencia con una encuesta.',
 		criterios: [
@@ -495,6 +525,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Media',
 		estado: 'Terminada',
 		horas: '3,1',
+		pp: 3,
+		fp: 7,
 		actor: 'Lector',
 		objetivo: 'Conversar sobre una publicación con respuestas ordenadas y sin perder el contexto.',
 		criterios: [
@@ -528,6 +560,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Alta',
 		estado: 'Terminada',
 		horas: '3,8',
+		pp: 3,
+		fp: 8,
 		actor: 'Persona registrada',
 		objetivo: 'Hablar en privado con otra persona y decidir con quién se mantiene la conversación.',
 		criterios: [
@@ -562,6 +596,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Media',
 		estado: 'Terminada',
 		horas: '1,5',
+		pp: 2,
+		fp: 3,
 		actor: 'Parte de un trato',
 		objetivo: 'Coordinar lugar y momento de un encuentro y confirmar la asistencia.',
 		criterios: [
@@ -595,6 +631,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Alta',
 		estado: 'Terminada',
 		horas: '6,0',
+		pp: 5,
+		fp: 13,
 		actor: 'Persona registrada',
 		objetivo: 'Armar una red de personas y separar los contactos cercanos del resto.',
 		criterios: [
@@ -628,6 +666,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Alta',
 		estado: 'Terminada',
 		horas: '6,0',
+		pp: 5,
+		fp: 13,
 		actor: 'Persona registrada',
 		objetivo: 'Declarar relaciones con acuerdo mutuo y controlar lo que se ve y lo que llega.',
 		criterios: [
@@ -661,6 +701,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Media',
 		estado: 'Terminada',
 		horas: '4,0',
+		pp: 3,
+		fp: 9,
 		actor: 'Visitante o persona registrada',
 		objetivo: 'Conocer a alguien desde su perfil y enterarse de lo que pasa en la red.',
 		criterios: [
@@ -695,6 +737,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Alta',
 		estado: 'Terminada',
 		horas: '0,9',
+		pp: 1,
+		fp: 2,
 		actor: 'Persona registrada',
 		objetivo: 'Avisar de un contenido problemático y saber en qué quedó el reporte.',
 		criterios: [
@@ -728,6 +772,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Alta',
 		estado: 'Terminada',
 		horas: '7,4',
+		pp: 8,
+		fp: 16,
 		actor: 'Administrador de la plataforma',
 		objetivo: 'Resolver reportes con un veredicto y aplicar la sanción que corresponda.',
 		criterios: [
@@ -762,6 +808,8 @@ export const HISTORIAS: Historia[] = [
 		prioridad: 'Alta',
 		estado: 'Terminada',
 		horas: '4,0',
+		pp: 3,
+		fp: 11,
 		actor: 'Administrador de la plataforma',
 		objetivo: 'Administrar permisos y revisar lo actuado sin poder borrar el registro.',
 		criterios: [

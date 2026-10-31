@@ -136,6 +136,11 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 						<p class="doc-ficha-referencia" lang="es"><strong>Referencia:</strong> {f.reference}</p>
 					</article>{/each}
 			</div>
+		{:else if bloque.tipo === 'formula'}
+			<figure class="doc-formula" id={bloque.id}>
+				<figcaption class="doc-formula-cabecera"><strong>Figura {numFigura(bloque.id)} —</strong> <em>{bloque.leyenda}</em></figcaption>
+				<div class="doc-formula-cuerpo">{@html bloque.html}</div>
+			</figure>
 		{:else if bloque.tipo === 'ficha-ref'}
 			<div class="doc-fichas" id={bloque.id}>
 				{#each bloque.fichas as f (f.nombre)}<article class="doc-ficha">
@@ -156,7 +161,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 						<article class="doc-hu" data-prioridad={h.prioridad}>
 							<p class="doc-hu-cabeza">
 								<span class="doc-hu-id">{h.id}</span>
-								<span class="doc-hu-meta">{h.prioridad} · {h.horas} h · {h.estado}</span>
+								<span class="doc-hu-meta">{h.prioridad} · {h.horas} h · PP: {h.pp} · FP: {h.fp} · {h.estado}</span>
 							</p>
 							<h4 class="doc-hu-titulo">{h.titulo}</h4>
 							<p class="doc-hu-actor"><strong>Actor:</strong> {h.actor}</p>

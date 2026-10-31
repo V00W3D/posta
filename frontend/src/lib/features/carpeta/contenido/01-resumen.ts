@@ -26,7 +26,7 @@ export const SECCION_RESUMEN: Seccion = {
 				{ label: 'Metodología utilizada', text: 'Scrum.' },
 				{
 					label: 'Resultados esperados',
-					text: 'Aplicación operativa en el alcance declarado y carpeta técnica con manual de usuario.'
+					text: 'Aplicación operativa en el alcance declarado.'
 				}
 			]
 		},

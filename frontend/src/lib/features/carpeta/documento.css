@@ -2485,3 +2485,40 @@
 		line-height: 1.28 !important;
 	}
 }
+
+@media print {
+	.doc-carpeta .doc-formula {
+		margin: 8pt 0 12pt !important;
+		text-align: center !important;
+		break-inside: avoid !important;
+	}
+	.doc-carpeta .doc-formula figcaption {
+		text-align: left !important;
+		margin-bottom: 4pt !important;
+	}
+	.doc-carpeta .doc-formula-cuerpo {
+		font-family: 'Times New Roman', 'Liberation Serif', serif !important;
+		font-size: 15pt !important;
+		line-height: 1.8 !important;
+		text-align: center !important;
+	}
+	.doc-carpeta .doc-formula-cuerpo sub {
+		font-size: 9pt !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-formula .doc-figura-titulo {
+		display: inline !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-formula-cabecera {
+		text-align: left !important;
+		margin: 0 0 4pt !important;
+	}
+	.doc-carpeta .doc-formula-cabecera em {
+		font-style: italic !important;
+	}
+}
