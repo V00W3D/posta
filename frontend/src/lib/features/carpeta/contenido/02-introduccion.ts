@@ -11,17 +11,12 @@ export const SECCION_INTRODUCCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Trabajo presentado en Metodología de Sistemas II (Mesa I). El formato de esta carpeta sigue la guía institucional y el manual APA (American Psychological Association, 2020; Universidad Tecnológica Nacional, 2026).'
+				'Las plataformas existentes cubren audiencia, vigencia, relaciones y compraventa. La inteligencia artificial, cuando aparece, se concentra en recomendación o moderación externa; no forma parte del ciclo de vida de la publicación.'
 		},
 		{
 			tipo: 'parrafo',
 			texto:
-				'Lo que las personas comparten en línea se reparte entre redes generalistas, grupos de mensajería y sitios de compraventa. Cada uno resuelve una parte: alcance, inmediatez o transacción. Ninguno reúne publicación estructurada, audiencia elegida, relaciones graduadas y señales de confianza.'
-		},
-		{
-			tipo: 'parrafo',
-			texto:
-				'El proyecto integra los contenidos de la carrera —modelado de datos, servicios, sesiones y seguridad, tiempo real, privacidad, moderación y cliente web— y fija tres decisiones de producto: feed cronológico sin ranking, adhesiones propias de cada canal y audiencia declarada en cada publicación.'
+				'Posta explora esa integración: un sistema cliente-servidor donde Laya clasifica contenido y emite juicios dentro de publicación, conversación y moderación, con reglas explícitas de audiencia y sin ranking.'
 		},
 		{
 			tipo: 'subtitulo',
@@ -30,7 +25,7 @@ export const SECCION_INTRODUCCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'La propuesta aporta una alternativa concreta a dos extremos: la red generalista que decide por el usuario y el grupo de mensajería que no estructura el contenido. Posta hace explícitas la audiencia, la vigencia y las reglas de cada canal, y reúne en un solo sistema la publicación, la conversación, la compraventa y la moderación.'
+				'La relevancia no está en sumar funciones que ya existen, sino en probar una arquitectura donde la IA participa del ciclo de vida con el juicio a la vista. Esa integración es la que se documenta y se verifica.'
 		},
 		{
 			tipo: 'subtitulo',
@@ -57,12 +52,6 @@ export const SECCION_INTRODUCCION: Seccion = {
 				'Moderación con reportes, cola, auditoría y juicios de Laya.',
 				'Aplicación web con estados de carga, error y vacío.'
 			]
-		},
-		{
-			tipo: 'parrafo',
-			texto:
-				'Dos decisiones distinguen a Posta: cuatro canales con verbos de adhesión propios en lugar de una reacción única, y un catálogo acotado de reacciones.'
-		},
+		}
 	]
 };
-

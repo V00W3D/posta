@@ -86,10 +86,10 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'Integra los contenidos de la carrera: requerimientos, casos de uso, modelo de datos, estimación y tablero.',
-						'Deja un caso completo de sistema cliente-servidor con sus límites declarados.',
-						'Privacidad por diseño: zona declarada sin GPS ni IP, una sola regla de visibilidad y auditoría de solo inserción.',
-						'Sirve de referencia para futuras cohortes y de base para un despliegue real.'
+						'El sistema queda operativo con datos de demostración y un recorrido verificable por historia.',
+						'La moderación auditada y la regla única de audiencia quedan implementadas y documentadas.',
+						'El repositorio conserva migraciones, registro de trabajo y una carpeta reproducible.',
+						'La carpeta deja un caso de arquitectura con IA local en el ciclo de vida, reutilizable por futuras cohortes.'
 					]
 				}
 			]

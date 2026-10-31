@@ -15,6 +15,15 @@ export const SECCION_RECURSOS: Seccion = {
 		},
 		{
 			tipo: 'subtitulo',
+			texto: 'Recursos humanos'
+		},
+		{
+			tipo: 'parrafo',
+			texto:
+				'Una persona asume los roles de Product Owner, Scrum Master y equipo de desarrollo; no hubo equipo adicional.'
+		},
+		{
+			tipo: 'subtitulo',
 			texto: 'Recursos materiales'
 		},
 		{
@@ -29,7 +38,6 @@ export const SECCION_RECURSOS: Seccion = {
 				['Servicio de clasificación', 'Modelo local de lenguaje (Laya)', 'Clasificación de contenido sin servicios externos pagos.'],
 				['Documentación', 'Navegador Chromium y utilidades PDF', 'Impresión A4, figuras y control de páginas.']
 			],
-			fuente: 'Elaboración propia.'
 		}
 	]
 };

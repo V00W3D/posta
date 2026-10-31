@@ -65,7 +65,7 @@ export type Bloque =
 	| { tipo: 'parrafo'; texto: string }
 	| { tipo: 'lista'; items: string[] }
 	| { tipo: 'subtitulo'; texto: string }
-	| { tipo: 'tabla'; id: string; cabeza: string[]; rows: Celda[][]; leyenda: string; fuente?: string; orientation?: 'portrait' | 'landscape'; columns?: 1 | 2 }
+	| { tipo: 'tabla'; id: string; cabeza: string[]; rows: Celda[][]; leyenda: string; nota?: string; fuente?: string; orientation?: 'portrait' | 'landscape'; columns?: 1 | 2 }
 	| { tipo: 'tarjetas'; id: string; leyenda: string; grupos: GrupoTarjetas[] }
 	| { tipo: 'registro'; id: string; leyenda: string; grupos: GrupoRegistro[] }
 	| {

@@ -12,36 +12,29 @@ export const SECCION_RESUMEN: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Las redes generalistas ordenan por recomendación; los grupos de mensajería carecen de estructura y búsqueda; los sitios de compraventa separan la conversación de la transacción. Quien publica no decide quién lo ve y quien lee no distingue una publicación vigente de una resuelta.'
-		},
-		{
-			tipo: 'parrafo',
-			texto:
-				'Posta es una red social de código abierto. Cada publicación se arma como un documento de bloques, pertenece a uno de cuatro canales fijos (global, mercado, eventos y sistema), tiene la audiencia que elige su autor y un ciclo de vida con resolución. Las personas se relacionan por seguimiento, cercanía y vínculos bilaterales, conversan en comentarios y mensajes directos, y cuentan con moderación auditada y con Laya, un juez local que clasifica contenidos sin intervenir en ellos.'
+				'Posta es una red social de código abierto. Cada publicación se arma como un documento de bloques, pertenece a uno de cuatro canales fijos (global, mercado, eventos y sistema), tiene la audiencia que elige su autor y un ciclo de vida con resolución. Las personas se relacionan por seguimiento, cercanía y vínculos bilaterales, conversan en comentarios y mensajes directos, y cuentan con moderación auditada y con Laya, un juez local que clasifica contenido dentro del ciclo de vida.'
 		},
 		{ tipo: 'subtitulo', texto: 'Objetivos principales' },
 		{
 			tipo: 'parrafo',
 			texto:
-				'Construir una red social funcional con publicación estructurada por canal, audiencia declarada, relaciones graduadas, conversación privada y moderación con auditoría.'
+				'Construir una red social funcional con publicación estructurada por canal, audiencia declarada, relaciones graduadas, conversación privada y moderación con auditoría, e integrar a Laya en el ciclo de vida de la publicación.'
 		},
-		{ tipo: 'subtitulo', texto: 'Metodología utilizada' },
 		{
 			tipo: 'parrafo',
-			texto:
-				'Scrum adaptado a un equipo individual, con un sprint único, casos de uso como unidad de trabajo y verificación en la aplicación antes de cerrar cada historia. El modelo de datos, la API y la interfaz se construyeron en ese orden, con controles estáticos y una carpeta generada desde el mismo código.'
+			texto: 'Metodología utilizada: Scrum.'
 		},
 		{ tipo: 'subtitulo', texto: 'Resultados esperados' },
 		{
 			tipo: 'parrafo',
 			texto:
-				'La aplicación en funcionamiento —cuentas con verificación y recupero, publicación por bloques en cuatro canales, feed cronológico con búsqueda y filtros, vínculos, comentarios, mensajes directos, notificaciones, moderación con auditoría y panel de administración— y esta carpeta técnica con el manual de usuario.'
+				'Aplicación operativa en el alcance declarado y carpeta técnica con manual de usuario.'
 		},
 		{ tipo: 'subtitulo', texto: 'Conclusiones generales' },
 		{
 			tipo: 'parrafo',
 			texto:
-				'El proyecto demuestra que una red social con reglas explícitas de audiencia, estructura y moderación puede construirse como un sistema cliente-servidor completo con tecnologías abiertas. Lo pendiente —agente de voz, paquete instalable y federación— queda declarado como trabajo futuro.'
+				'El alcance declarado se cumplió: la aplicación funciona y cada historia se cerró con un recorrido verificado. La evaluación no mide uso real, escala ni calidad del modelo; quedan fuera el agente de voz, el paquete instalable y la federación.'
 		}
 	]
 };

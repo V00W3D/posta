@@ -1906,3 +1906,18 @@
 		line-height: 2 !important;
 	}
 }
+
+@media print {
+	.doc-carpeta .doc-tabla-nota {
+		margin: 2pt 0 6pt !important;
+		font-size: 10pt !important;
+		line-height: 1.5 !important;
+		text-indent: 0 !important;
+	}
+}
+
+@media print {
+	.doc-carpeta #comparativa-soluciones {
+		break-inside: avoid;
+	}
+}

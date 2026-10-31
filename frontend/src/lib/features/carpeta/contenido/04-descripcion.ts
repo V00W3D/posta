@@ -21,13 +21,13 @@ export const SECCION_DESCRIPCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Quien publica en una red generalista no controla quién ve su contenido ni distingue una publicación vigente de una cerrada; quien usa un grupo de mensajería no encuentra estructura, búsqueda ni reglas de convivencia; quien compra o vende pierde la conversación al salir del sitio de compraventa. Faltan reglas explícitas de audiencia, vigencia y relación en un mismo espacio.'
+				'El vacío no es funcional: audiencia, vigencia, relaciones y compraventa ya existen. La IA suele operar como recomendación o moderación externa, sobre datos que la persona no controla. Posta propone una arquitectura donde Laya, un juez local, clasifica y emite juicios dentro del ciclo de vida, con reglas explícitas y sin ranking.'
 		},
 		{ tipo: 'subtitulo', texto: 'Solución propuesta' },
 		{
 			tipo: 'parrafo',
 			texto:
-				'Posta reúne publicación por bloques en cuatro canales, audiencia declarada por el autor, ciclo de vida con resolución, red de seguimiento y vínculos, conversación en comentarios y mensajes directos, y moderación auditada. La solución se especifica en los requerimientos y el modelo de datos.'
+				'Posta reúne publicación por bloques en cuatro canales, audiencia declarada por el autor, ciclo de vida con resolución, red de seguimiento y vínculos, conversación en comentarios y mensajes directos, y moderación auditada. Laya clasifica contenido y emite juicios dentro de publicación, conversación y moderación, sin ranking ni telemetría. La solución se especifica en los requerimientos y el modelo de datos.'
 		}
 	],
 	subsecciones: [

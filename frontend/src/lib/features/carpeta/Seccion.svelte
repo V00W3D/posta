@@ -78,7 +78,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			{@const halves = twin ? [bloque.rows.slice(0, half), bloque.rows.slice(half)] : [bloque.rows]}
 			<div class="doc-tabla" id={bloque.id} class:doc-apaisada={wide} class:doc-columnas={twin}>
 				{#each halves as halfRows, mi (mi)}<table lang="es" class:doc-densa={bloque.cabeza.length >= 5}>
-				{#if mi === 0}<caption class="doc-tabla-leyenda"><span class="doc-rotulo">Tabla {numTabla(bloque.id)} — </span><span class="doc-tabla-titulo">{bloque.leyenda}</span></caption>{/if}
+				{#if mi === 0}<caption class="doc-tabla-leyenda"><span class="doc-rotulo">Tabla {numTabla(bloque.id)} —&nbsp;</span><span class="doc-tabla-titulo">{bloque.leyenda}</span></caption>{/if}
 				{#if bloque.cabeza.length}<colgroup
 						>{#each bloque.cabeza as _, j (j)}<col />{/each}</colgroup
 					>{/if}
@@ -102,6 +102,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 						>{/each}</tbody
 				>
 			</table>{/each}
+				{#if bloque.nota}<p class="doc-tabla-nota">{resolverTexto(bloque.nota)}</p>{/if}
 			</div>
 		{:else if bloque.tipo === 'figura'}
 			<div class="doc-lamina" data-placa={bloque.id}>
