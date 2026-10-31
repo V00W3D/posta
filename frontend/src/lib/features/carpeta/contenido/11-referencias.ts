@@ -9,7 +9,7 @@ const svg = (brandIcon: { path: string; hex: string }): IconBrand => ({
 	path: brandIcon.path,
 	hex: brandIcon.hex
 });
-const texto = (texto: string): IconBrand => ({ tipo: 'texto', texto });
+const img = (src: string, alt: string): IconBrand => ({ tipo: 'img', src, alt });
 
 const OTRAS_REFERENCIAS: FichaRef[] = [
 	{
@@ -17,21 +17,21 @@ const OTRAS_REFERENCIAS: FichaRef[] = [
 		rol: 'Manual de estilo y citación.',
 		reference:
 			'American Psychological Association. (2020). Publication manual of the American Psychological Association (7.ª ed.). https://doi.org/10.1037/0000165-000',
-		icono: texto('APA')
+		icono: img('/logos/apa.png', 'American Psychological Association')
 	},
 	{
 		nombre: 'Gestión de Desarrollo de Software (GDS)',
 		rol: 'Estructura de los reportes de avance.',
 		reference:
 			'Gestión de Desarrollo de Software. (2025). Reportes de avance de proyecto [Material de cátedra]. Universidad Tecnológica Nacional, Facultad Regional Tucumán.',
-		icono: texto('GDS')
+		icono: img('/logos/utn-frt-icon.png', 'Universidad Tecnológica Nacional')
 	},
 	{
 		nombre: 'Mercado Libre',
 		rol: 'Compraventa como antecedente.',
 		reference:
 			'Mercado Libre. (2026). Mercado Libre: compra y venta en línea. https://www.mercadolibre.com.ar',
-		icono: texto('ML')
+		icono: img('/logos/ml.png', 'Mercado Libre')
 	},
 	{
 		nombre: 'Facebook Marketplace',
@@ -58,21 +58,21 @@ const OTRAS_REFERENCIAS: FichaRef[] = [
 		rol: 'Cifrado de mensajes para Web Push.',
 		reference:
 			'Thomson, M. (2018). Message encryption for Web Push (RFC 8291). IETF. https://www.rfc-editor.org/rfc/rfc8291',
-		icono: texto('RFC')
+		icono: img('/logos/ietf.png', 'IETF')
 	},
 	{
 		nombre: 'RFC 8298 — VAPID',
 		rol: 'Identificación del servidor para Web Push.',
 		reference:
 			'Thomson, M. y Pironti, A. (2018). Voluntary application server identification (VAPID) for Web Push (RFC 8298). IETF. https://www.rfc-editor.org/rfc/rfc8298',
-		icono: texto('RFC')
+		icono: img('/logos/ietf.png', 'IETF')
 	},
 	{
 		nombre: 'Universidad Tecnológica Nacional (UTN)',
 		rol: 'Estructura de la carpeta.',
 		reference:
 			'Universidad Tecnológica Nacional. (2026). Guía para la Carpeta de Presentación del Proyecto PPS/TFI. UTN Facultad Regional Tucumán.',
-		icono: texto('UTN')
+		icono: img('/logos/utn-frt-icon.png', 'Universidad Tecnológica Nacional')
 	},
 	{
 		nombre: 'WhatsApp',
@@ -86,7 +86,7 @@ const OTRAS_REFERENCIAS: FichaRef[] = [
 		rol: 'Federación con ActivityPub.',
 		reference:
 			'World Wide Web Consortium. (2023). ActivityPub. https://www.w3.org/TR/activitypub/',
-		icono: texto('W3C')
+		icono: img('/logos/w3c.png', 'World Wide Web Consortium')
 	},
 	{
 		nombre: 'X',

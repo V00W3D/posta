@@ -9,7 +9,8 @@
 export type IconBrand =
 	| { tipo: 'svg'; path: string; hex: string }
 	| { tipo: 'raw'; svg: string }
-	| { tipo: 'texto'; texto: string };
+	| { tipo: 'texto'; texto: string }
+	| { tipo: 'img'; src: string; alt: string };
 
 /** Celda de tabla: texto o texto con ícono identificatorio. */
 export type Celda = string | { texto: string; icono?: IconBrand };

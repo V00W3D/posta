@@ -60,6 +60,8 @@
 	</span>
 {:else if icono.tipo === 'raw'}
 	<span class="logo-raw" style="width: {size}px; height: {size}px">{@html svgDimensionado(icono.svg, size)}</span>
+{:else if icono.tipo === 'img'}
+	<span class="logo-img" style="width: {size}px; height: {size}px"><img src={icono.src} alt={icono.alt} /></span>
 {:else}
 	<code class="distintivo" style="font-size: {Math.max(12, size * 0.6)}px">{icono.texto}</code>
 {/if}
@@ -80,6 +82,17 @@
 	.logo-raw {
 		display: inline-flex;
 		flex: none;
+	}
+	.logo-img {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+	}
+	.logo-img :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
 	}
 	.logo-raw :global(svg) {
 		display: block;
