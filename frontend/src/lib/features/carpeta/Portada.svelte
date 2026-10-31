@@ -1,6 +1,6 @@
 <!-- TYPE: Functional
 ROLE: Portada APA 7 (trabajo de estudiante) para la carpeta TFI.
-RESPONSIBILITY: Título, autor, afiliación, materia, docente y fecha, centrados.
+RESPONSIBILITY: Título, autor, legajo, afiliación, materia, tutor y fecha, centrados.
 MAIN OPERATION: Una página Letter con interlineado doble y sin ornamentos.
 -->
 <script lang="ts">
@@ -12,9 +12,10 @@ MAIN OPERATION: Una página Letter con interlineado doble y sin ornamentos.
 <section class="doc-portada" aria-label="Portada">
 	<h1 class="doc-portada-titulo">{portada.proyecto}: {portada.subtitulo}</h1>
 	<p class="doc-portada-dato">{portada.autor}</p>
+	<p class="doc-portada-dato">Legajo: {portada.legajo}</p>
 	<p class="doc-portada-dato">{portada.institucion}</p>
 	<p class="doc-portada-dato">{portada.carrera}</p>
 	<p class="doc-portada-dato">Metodología de Sistemas II — Proyecto Final PPS/TFI</p>
-	<p class="doc-portada-dato">Docentes: {portada.tutor}</p>
+	<p class="doc-portada-dato">Tutor: {portada.tutor}</p>
 	<p class="doc-portada-dato">{portada.fecha}</p>
 </section>
