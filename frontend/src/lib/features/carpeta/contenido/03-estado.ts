@@ -20,10 +20,6 @@ export const SECCION_ESTADO: Seccion = {
 			texto:
 				'Las redes generalistas (Instagram y X) ordenan por recomendación y no distinguen tipo ni vigencia (Meta, 2026; X Corp., 2026). Los grupos de mensajería (WhatsApp) ofrecen inmediatez sin estructura ni búsqueda (WhatsApp, 2026). Mercado Libre resuelve el comercio a escala, pero sin relaciones ni audiencias (Mercado Libre, 2026). Facebook Marketplace limita su alcance a la compraventa (Meta, 2026). Nextdoor confirma que una red de proximidad es un producto en sí mismo (Nextdoor, 2026). Las redes federadas reparten privacidad y moderación entre servidores (World Wide Web Consortium, 2023).'
 		},
-		{
-			tipo: 'subtitulo',
-			texto: 'Tabla comparativa'
-		},
 			{
 				tipo: 'tabla',
 				id: 'criterios-comparativa',
@@ -61,7 +57,7 @@ export const SECCION_ESTADO: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Posta cumple los cinco criterios: cuatro canales sin plantillas impuestas; ciclo de vida con resolución; seguimiento, cercanos y vínculos bilaterales con niveles de audiencia; feed por fecha de creación; y reputación por rubro derivada de los juicios de Laya (sección 4).'
+				'Posta cumple los cinco criterios: cuatro canales sin plantillas impuestas; ciclo de vida con resolución; seguimiento, cercanos y vínculos bilaterales con niveles de audiencia; feed por fecha de creación; y reputación por rubro derivada de los juicios de Laya.'
 		}
 	]
 };

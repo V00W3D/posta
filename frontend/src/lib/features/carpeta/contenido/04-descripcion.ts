@@ -27,7 +27,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Posta reúne publicación por bloques en cuatro canales, audiencia declarada por el autor, ciclo de vida con resolución, red de seguimiento y vínculos, conversación en comentarios y mensajes directos, y moderación auditada. La solución se especifica en los requerimientos y el modelo de datos de esta sección.'
+				'Posta reúne publicación por bloques en cuatro canales, audiencia declarada por el autor, ciclo de vida con resolución, red de seguimiento y vínculos, conversación en comentarios y mensajes directos, y moderación auditada. La solución se especifica en los requerimientos y el modelo de datos.'
 		}
 	],
 	subsecciones: [

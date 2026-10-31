@@ -52,7 +52,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El Sprint Planning del 16/09 seleccionó las 23 historias del Product Backlog y las convirtió en el Sprint Backlog. Cada historia se estimó por horas de trabajo registradas y se priorizó según valor para el usuario. El detalle de las tarjetas está en la sección 5.6; la tabla siguiente resume el compromiso por módulo.'
+						'El Sprint Planning del 16/09 seleccionó las 23 historias del Product Backlog y las convirtió en el Sprint Backlog. Cada historia se estimó por horas de trabajo registradas y se priorizó según valor para el usuario. '
 				},
 				{
 					tipo: 'tabla',

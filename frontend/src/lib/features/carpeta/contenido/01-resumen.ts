@@ -23,7 +23,7 @@ export const SECCION_RESUMEN: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Construir una red social funcional con publicación estructurada por canal, audiencia declarada, relaciones graduadas, conversación privada y moderación con auditoría. Los objetivos específicos se detallan en la sección 2.'
+				'Construir una red social funcional con publicación estructurada por canal, audiencia declarada, relaciones graduadas, conversación privada y moderación con auditoría.'
 		},
 		{ tipo: 'subtitulo', texto: 'Metodología utilizada' },
 		{

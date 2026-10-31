@@ -1,4 +1,4 @@
-// Manual de usuario — capítulo 10: guía paso a paso con el frente real.
+// Manual de usuario — guía paso a paso con el frente real.
 // Capturas a 1440 px en tema oscuro.
 
 import type { Seccion } from './tipos';
@@ -18,7 +18,7 @@ export const SECCION_MANUAL: Seccion = {
 					tipo: 'tabla',
 					id: 'manual-trazabilidad',
 					cabeza: ['Guía', 'Historia', 'Casos de uso'],
-					leyenda: 'Cada paso ejecuta los casos de uso del capítulo 4.',
+					leyenda: 'Cada paso corresponde a un caso de uso del sistema.',
 					rows: [
 						['MU-01, MU-02', 'HU-01', 'CU-01 a CU-04'],
 						['MU-03, MU-14', 'HU-03', 'CU-11 a CU-13'],

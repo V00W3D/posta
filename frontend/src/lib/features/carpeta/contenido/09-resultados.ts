@@ -13,7 +13,7 @@ export const SECCION_RESULTADOS: Seccion = {
 			tipo: 'lista',
 			items: [
 				'Aplicación Posta en funcionamiento: cliente web, API y base de datos con datos de demostración.',
-				'Carpeta técnica en PDF con portada, índice, secciones y referencias.',
+				'Carpeta técnica en PDF.',
 				'Manual de usuario en PDF con el recorrido completo de la aplicación.',
 				'Repositorio con el código, las migraciones y el registro de trabajo.'
 			]
@@ -27,7 +27,7 @@ export const SECCION_RESULTADOS: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: 'Cada objetivo específico de la sección 2 se verifica contra su evidencia:'
+					texto: 'Cada objetivo específico se verifica contra su evidencia:'
 				},
 				{
 					tipo: 'tabla',
@@ -74,7 +74,7 @@ export const SECCION_RESULTADOS: Seccion = {
 			{
 				tipo: 'parrafo',
 				texto:
-					'Criterios de aceptación: cada objetivo tiene su evidencia en el manual de usuario; la regla única de audiencia se comprueba en el recorrido; lo pendiente figura como pendiente; y el documento se revisa completo (secciones, A4, paridad pantalla/PDF, encabezado y pie).'
+					'Criterios de aceptación: cada objetivo tiene su evidencia en el manual de usuario; la regla única de audiencia se comprueba en el recorrido; lo pendiente figura como pendiente; y el documento se revisa completo (formato, paridad pantalla/PDF, encabezado y pie).'
 			}
 			]
 		},
@@ -107,7 +107,7 @@ export const SECCION_RESULTADOS: Seccion = {
 					rows: [
 						['R-01 Cambio de alcance por criterio del tribunal', 'Media', 'Alto', 'Materializado (retiro de ayuda y alertas): gestionado con migración 0060 sin pérdida de contenido.'],
 						['R-02 Caída del servicio de modelo local de Laya', 'Media', 'Alto', 'Mitigado: los juicios se presentan como clasificaciones y la app degrada sin romper.'],
-						['R-03 Pérdida de ritmo por desarrollo individual', 'Alta', 'Medio', 'Mitigado: Scrum con un sprint único y backlog visible en el capítulo 7.'],
+						['R-03 Pérdida de ritmo por desarrollo individual', 'Alta', 'Medio', 'Mitigado: Scrum con un sprint único y backlog visible.'],
 						['R-04 Falla del entorno en la defensa', 'Baja', 'Alto', 'Mitigado: seed reproducible en un comando y carpeta PDF como respaldo.'],
 					]
 				},
