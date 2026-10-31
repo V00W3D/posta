@@ -13,9 +13,15 @@ export const SECCION_RECURSOS: Seccion = {
 			texto: 'Recursos humanos'
 		},
 		{
-			tipo: 'parrafo',
-			texto:
-				'Una persona asume los roles de Product Owner, Scrum Master y equipo de desarrollo; no hubo equipo adicional.'
+			tipo: 'tabla',
+			id: 'roles-scrum',
+			cabeza: ['Rol de Scrum', 'Responsabilidad', 'Asignación'],
+			leyenda: 'Roles de Scrum asumidos en el proyecto.',
+			rows: [
+				['Product Owner', 'Define el Product Backlog, prioriza por valor y valida el incremento.', 'Autor'],
+				['Scrum Master', 'Facilita las ceremonias, elimina impedimentos y cuida el marco de Scrum.', 'Autor'],
+				['Equipo de desarrollo', 'Diseña, implementa, verifica y entrega las historias.', 'Autor']
+			]
 		},
 		{
 			tipo: 'subtitulo',
@@ -27,7 +33,8 @@ export const SECCION_RECURSOS: Seccion = {
 			cabeza: ['Recurso', 'Detalle', 'Uso en el proyecto'],
 			leyenda: 'Equipos, software y servicios utilizados.',
 			rows: [
-				['Equipo de desarrollo', 'Notebook personal con Linux', 'Edición, ejecución local y generación de la carpeta.'],
+				['Equipo de desarrollo', 'PC principal con Linux', 'Desarrollo, ejecución local y generación de la carpeta.'],
+				['Equipo de demostración', 'Notebook con Linux', 'Presentación y recorrido del proyecto.'],
 				['Software de desarrollo', 'Bun, SvelteKit, TypeScript, PostgreSQL y Git', 'Construcción de la aplicación y control de versiones.'],
 				['Herramientas de calidad', 'TypeScript, svelte-check, oxlint y scripts de verificación', 'Controles estáticos y verificación del PDF.'],
 				['Servicio de clasificación', 'Modelo local de lenguaje (Laya)', 'Clasificación de contenido sin servicios externos pagos.'],

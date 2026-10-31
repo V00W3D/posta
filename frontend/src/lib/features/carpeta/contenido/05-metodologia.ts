@@ -28,9 +28,33 @@ export const SECCION_METODOLOGIA: Seccion = {
 			title: 'Diseño del sistema y arquitectura',
 			bloques: [
 				{
-					tipo: 'parrafo',
-					texto:
-						'La solución tiene tres piezas: cliente web, servicio HTTP y base de datos relacional. El servicio se organiza en módulos con una sola dirección de dependencias.'
+					tipo: 'definiciones',
+					items: [
+						{
+							label: 'Monorepo',
+							text: 'dos workspaces, backend y frontend, con los contratos y los scripts en la raíz.'
+						},
+						{
+							label: 'Backend',
+							text: 'API HTTP modular por dominio (auth, posts, social, world, admin, media, events y legales); cada módulo separa contratos Valibot, servicios y endpoints.'
+						},
+						{
+							label: 'Frontend',
+							text: 'SvelteKit y Svelte 5 con runes; capas core (HTTP y async), domain (tipos y reglas), features (UI y API delgada) y design-system.'
+						},
+						{
+							label: 'Persistencia',
+							text: 'Drizzle sobre PostgreSQL; pool y ORM únicos creados de forma perezosa (singleton de módulo), sin clases.'
+						},
+						{
+							label: 'Estilo',
+							text: 'funciones, closures y objetos literales; el código de la aplicación no usa POO.'
+						},
+						{
+							label: 'Comunicación',
+							text: 'HTTP/JSON y WebSocket para avisos en vivo, con una sola dirección de dependencia entre capas.'
+						}
+					]
 				}
 			]
 		},

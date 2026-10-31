@@ -26,10 +26,6 @@ export const SECCION_RESULTADOS: Seccion = {
 			title: 'Objetivos verificados',
 			bloques: [
 				{
-					tipo: 'parrafo',
-					texto: 'Cada objetivo específico se verifica contra su evidencia:'
-				},
-				{
 					tipo: 'tabla',
 					id: 'objetivos-verificados',
 					cabeza: ['Objetivo', 'Evidencia', 'Estado'],
@@ -105,10 +101,9 @@ export const SECCION_RESULTADOS: Seccion = {
 					cabeza: ['Riesgo', 'Prob.', 'Impacto', 'Respuesta y estado'],
 					leyenda: 'Matriz de riesgos.',
 					rows: [
-						['R-01 Cambio de alcance por criterio del tribunal', 'Media', 'Alto', 'Materializado (retiro de ayuda y alertas): gestionado con migración 0060 sin pérdida de contenido.'],
-						['R-02 Caída del servicio de modelo local de Laya', 'Media', 'Alto', 'Mitigado: los juicios se presentan como clasificaciones y la app degrada sin romper.'],
-						['R-03 Pérdida de ritmo por desarrollo individual', 'Alta', 'Medio', 'Mitigado: Scrum con un sprint único y backlog visible.'],
-						['R-04 Falla del entorno en la defensa', 'Baja', 'Alto', 'Mitigado: seed reproducible en un comando y carpeta PDF como respaldo.'],
+						['R-01 Caída del servicio de modelo local de Laya', 'Media', 'Alto', 'Mitigado: los juicios se presentan como clasificaciones y la app degrada sin romper.'],
+						['R-02 Pérdida de ritmo por desarrollo individual', 'Alta', 'Medio', 'Mitigado: Scrum con un sprint único y backlog visible.'],
+						['R-03 Falla del entorno en la defensa', 'Baja', 'Alto', 'Mitigado: seed reproducible en un comando y carpeta PDF como respaldo.'],
 					]
 				},
 				{

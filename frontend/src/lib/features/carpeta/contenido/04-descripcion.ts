@@ -36,42 +36,38 @@ export const SECCION_DESCRIPCION: Seccion = {
 			numero: '4.1',
 			title: 'Requerimientos funcionales y no funcionales',
 			bloques: [
+				{ tipo: 'subtitulo', texto: 'Requerimientos funcionales' },
 				{
-					tipo: 'tabla',
-					id: 'req-funcionales',
-					cabeza: ['Área', 'Requerimiento'],
-					leyenda: 'Requerimientos funcionales.',
-					rows: [
-						['Cuenta', 'Registro de personas, verificación, recupero, segundo factor, sesiones y baja con restauración'],
-						['Perfil', 'Nombres, biografía, foto y atributos con visibilidad propia'],
-						['Publicación', 'Creador por bloques con canal, audiencia y estilo; plantillas con campos obligatorios por canal; edición, resolución y baja'],
-						['Feed', 'Orden cronológico con búsqueda, filtros por canal, fecha, precio y zona'],
-						['Interacción', 'Reacciones, adhesiones por verbo de canal, guardados, encuestas, comentarios con hilos y notificaciones'],
-						['Red', 'Seguimiento con solicitudes, cercanos, vínculos bilaterales, bloqueo y silencio'],
-						['Conversación', 'Mensajes directos con solicitud y audio; chats ligados a una publicación con cierre bilateral'],
-						['Compraventa', 'Precio, ofertas visibles para quien vende, mediador de acuerdos y PDF de la publicación'],
-						['Eventos', 'Fecha, asistencia con lista y recordatorio automático'],
-						['Moderación', 'Reportes con motivos cerrados, cola, suspensión, auditoría y juicios de Laya'],
-						['Administración', 'Usuarios con baja lógica, restauración y cambio de rol'],
-						['Acceso', 'Términos versionados, exportación de datos y búsqueda de personas']
+					tipo: 'lista',
+					items: [
+						'Registro de personas, verificación, recupero, segundo factor, sesiones y baja con restauración.',
+						'Nombres, biografía, foto y atributos con visibilidad propia.',
+						'Creador por bloques con canal, audiencia y estilo; plantillas con campos obligatorios por canal; edición, resolución y baja.',
+						'Orden cronológico con búsqueda, filtros por canal, fecha, precio y zona.',
+						'Reacciones, adhesiones por verbo de canal, guardados, encuestas, comentarios con hilos y notificaciones.',
+						'Seguimiento con solicitudes, cercanos, vínculos bilaterales, bloqueo y silencio.',
+						'Mensajes directos con solicitud y audio; chats ligados a una publicación con cierre bilateral.',
+						'Precio, ofertas visibles para quien vende, mediador de acuerdos y PDF de la publicación.',
+						'Fecha, asistencia con lista y recordatorio automático.',
+						'Reportes con motivos cerrados, cola, suspensión, auditoría y juicios de Laya.',
+						'Usuarios con baja lógica, restauración y cambio de rol.',
+						'Términos versionados, exportación de datos y búsqueda de personas.'
 					]
 				},
+				{ tipo: 'subtitulo', texto: 'Requerimientos no funcionales' },
 				{
-					tipo: 'tabla',
-					id: 'req-no-funcionales',
-					cabeza: ['Categoría', 'Requerimiento'],
-					leyenda: 'Requerimientos no funcionales.',
-					rows: [
-						['Seguridad', 'Sesión opaca y revocable, contraseñas nunca en claro, mutaciones solo con sesión válida'],
-						['Privacidad', 'Una sola regla de visibilidad; lo que no se puede ver se comporta como inexistente'],
-						['Validación', 'Las mismas reglas al cargar y al mostrar; errores con mensaje claro y código estable'],
-						['Experiencia', 'Interfaz en español, temas claro y oscuro, diseño adaptable'],
-						['Trazabilidad', 'Cada cambio registrado con su motivo en el historial de versiones'],
-						['Operación', 'Límites de uso, protección contra duplicados y monitoreo de salud'],
-						['Medios', 'Imágenes reencodadas sin metadatos y deduplicadas'],
-						['Accesibilidad', 'Contraste AA en los dos temas y navegación por teclado']
+					tipo: 'lista',
+					items: [
+						'Seguridad: sesión opaca y revocable, contraseñas nunca en claro, mutaciones solo con sesión válida.',
+						'Privacidad: una sola regla de visibilidad; lo que no se puede ver se comporta como inexistente.',
+						'Validación: las mismas reglas al cargar y al mostrar; errores con mensaje claro y código estable.',
+						'Experiencia: interfaz en español, temas claro y oscuro, diseño adaptable.',
+						'Trazabilidad: cada cambio registrado con su motivo en el historial de versiones.',
+						'Operación: límites de uso, protección contra duplicados y monitoreo de salud.',
+						'Medios: imágenes reencodadas sin metadatos y deduplicadas.',
+						'Accesibilidad: contraste AA en los dos temas y navegación por teclado.'
 					]
-				},
+				}
 			]
 		},
 
@@ -108,15 +104,29 @@ export const SECCION_DESCRIPCION: Seccion = {
 			title: 'Alcance y limitaciones',
 			bloques: [
 				{
-					tipo: 'definiciones',
-					items: [
+					tipo: 'lista-grupos',
+					grupos: [
 						{
-							label: 'Alcance',
-							text: 'publicaciones con alta, detalle, edición, resolución y baja; seguimiento, cercanos, vínculos, bloqueo y silencio; comentarios y mensajes directos; notificaciones; moderación y administración; verificación, recupero de clave, segundo factor, exportación de datos y baja con restauración.'
+							titulo: 'Alcance',
+							items: [
+								'Publicaciones: alta, detalle, edición, resolución y baja.',
+								'Red: seguimiento, cercanos, vínculos, bloqueo y silencio.',
+								'Conversación: comentarios y mensajes directos.',
+								'Avisos: notificaciones.',
+								'Moderación y administración: reportes, cola, auditoría y panel.',
+								'Cuenta: verificación, recupero, segundo factor, exportación de datos y baja con restauración.'
+							]
 						},
 						{
-							label: 'Limitaciones',
-							text: 'sin agente de voz, sin borradores, sin federación, sin paquete instalable y listados de hasta 50 resultados. El feed se ordena por fecha y no usa ranking.'
+							titulo: 'Limitaciones',
+							items: [
+								'Sin agente de voz.',
+								'Sin borradores.',
+								'Sin federación.',
+								'Sin paquete instalable.',
+								'Listados de hasta 50 resultados.',
+								'El feed se ordena por fecha y no usa ranking.'
+							]
 						}
 					]
 				}
@@ -141,11 +151,6 @@ export const SECCION_DESCRIPCION: Seccion = {
 						{ label: 'Moderación', text: 'reportes, veredictos, ocultamientos y auditoría de solo inserción.' },
 						{ label: 'Sistema', text: 'rate_contadores, idem_claves y jobs.' }
 					]
-				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'Convenciones: PK con *, FK con flecha y cardinalidad pata de gallo.'
 				},
 				{
 					tipo: 'figura',

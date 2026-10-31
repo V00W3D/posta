@@ -27,7 +27,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El proyecto se gestionó con Scrum y un solo sprint de desarrollo, del 16 de septiembre al 14 de octubre de 2026. El autor asumió los roles de Product Owner, Scrum Master y equipo de desarrollo. No hubo sprints sucesivos: todas las historias se planificaron y trabajaron dentro de ese sprint único.'
+						'El proyecto se gestionó con Scrum y un solo sprint de desarrollo, del 16 de septiembre al 14 de octubre de 2026. El autor asumió los roles de Product Owner, Scrum Master y equipo de desarrollo.'
 				},
 				{
 					tipo: 'tabla',

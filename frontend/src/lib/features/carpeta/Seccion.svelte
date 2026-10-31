@@ -70,6 +70,11 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		{:else if bloque.tipo === 'lista'}<ul class:doc-marcas={bloque.items.every((it) => /^\d+\.\s/.test(it))}>
 				{#each bloque.items as item, ii (ii)}<li lang="es">{resolverTexto(item)}</li>{/each}
 			</ul>
+		{:else if bloque.tipo === 'lista-grupos'}<ul class="doc-lista-grupos">
+				{#each bloque.grupos as grupo (grupo.titulo)}<li><strong>{grupo.titulo}</strong>
+					<ul>{#each grupo.items as item, ii (ii)}<li lang="es">{resolverTexto(item)}</li>{/each}</ul>
+				</li>{/each}
+			</ul>
 		{:else if bloque.tipo === 'subtitulo'}{#if nivel === 2}<h3>{resolverTexto(bloque.texto)}</h3>{:else}<h4>{resolverTexto(bloque.texto)}</h4>{/if}
 		{:else if bloque.tipo === 'tabla'}
 			{@const wide = bloque.orientation === 'landscape'}
@@ -108,7 +113,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			<div class="doc-lamina" data-placa={bloque.id}>
 				<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
 					<figcaption id="cap-{bloque.id}">
-						<span class="doc-rotulo">Figura {numFigura(bloque.id)}</span>
+						<span class="doc-rotulo">Figura {numFigura(bloque.id)} —&nbsp;</span>
 						<span class="doc-figura-titulo">{bloque.leyenda}</span>
 					</figcaption>
 					<span class="doc-marca-lamina">LAMINA:{bloque.id}</span>
@@ -124,7 +129,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 					decoding="async"
 				/>
 				<figcaption id="cap-{bloque.id}">
-					<span class="doc-rotulo">Figura {numFigura(bloque.id)}.</span> {bloque.leyenda}
+					<span class="doc-rotulo">Figura {numFigura(bloque.id)} —&nbsp;</span>{bloque.leyenda}
 				</figcaption>
 			</figure>
 		{:else if bloque.tipo === 'ficha-tec'}
@@ -141,7 +146,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		{:else if bloque.tipo === 'hu'}
 			<figure class="doc-hu-figura" id={bloque.id}>
 				<figcaption class="doc-hu-cabecera">
-					<span class="doc-rotulo">Figura {numFigura(bloque.id)}</span>
+					<span class="doc-rotulo">Figura {numFigura(bloque.id)} —&nbsp;</span>
 					<span class="doc-figura-titulo">{bloque.leyenda}</span>
 				</figcaption>
 				<div class="doc-hus">
