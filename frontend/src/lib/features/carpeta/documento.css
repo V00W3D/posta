@@ -2213,3 +2213,78 @@
 		align-self: center !important;
 	}
 }
+
+@media print {
+	.doc-carpeta .doc-indice {
+		break-after: page !important;
+	}
+	.doc-carpeta .doc-indice h2 {
+		text-align: center !important;
+		margin: 0 0 18pt !important;
+	}
+	.doc-carpeta .doc-indice-bloque {
+		margin: 0 0 16pt !important;
+	}
+	.doc-carpeta .doc-indice-bloque:last-child {
+		margin-bottom: 0 !important;
+	}
+	.doc-carpeta .doc-indice h3 {
+		font-size: 11pt !important;
+		font-weight: bold !important;
+		letter-spacing: 0 !important;
+		text-transform: none !important;
+		margin: 0 0 4pt !important;
+		padding: 0 !important;
+		border: 0 !important;
+	}
+	.doc-carpeta .doc-indice-lista {
+		list-style: none !important;
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+	.doc-carpeta .doc-indice-lista li {
+		display: flex !important;
+		align-items: baseline !important;
+		gap: 6pt !important;
+		margin: 0 !important;
+		padding: 1.8pt 0 !important;
+		text-indent: 0 !important;
+		border: 0 !important;
+		line-height: 1.45 !important;
+		font-size: 11pt !important;
+	}
+	.doc-carpeta .doc-indice-lista li a {
+		flex: 1 1 auto !important;
+		color: #000 !important;
+		text-decoration: none !important;
+	}
+	.doc-carpeta .doc-indice-lista .doc-pag-num {
+		flex: 0 0 auto !important;
+		min-width: 2em !important;
+		text-align: right !important;
+		font-variant-numeric: tabular-nums !important;
+	}
+	.doc-carpeta .doc-indice-figuras li {
+		display: grid !important;
+		grid-template-columns: 1.8em minmax(0, 1fr) auto !important;
+	}
+	.doc-carpeta .doc-indice-num {
+		color: #000 !important;
+		font-weight: normal !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-indice h3 {
+		font-size: 12pt !important;
+	}
+	.doc-carpeta .doc-indice-lista li {
+		font-size: 12pt !important;
+		padding: 2pt 0 !important;
+		line-height: 1.4 !important;
+	}
+	.doc-carpeta .doc-indice-lista .doc-pag-num,
+	.doc-carpeta .doc-indice-num {
+		font-size: 12pt !important;
+	}
+}

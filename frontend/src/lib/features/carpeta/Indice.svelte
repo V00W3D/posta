@@ -33,7 +33,6 @@ MAIN OPERATION: Emparejar numeración automática con span.doc-pag-num por ancla
 			{#each capitulos as c (c.id)}
 				<li>
 					<a href="#{c.id}">{c.title}</a>
-					<span class="doc-indice-puntos" aria-hidden="true"></span>
 					<span class="doc-pag-num" data-pagina={c.id}></span>
 				</li>
 			{/each}
@@ -47,7 +46,6 @@ MAIN OPERATION: Emparejar numeración automática con span.doc-pag-num por ancla
 				<li>
 					<span class="doc-indice-num">{f.numero}</span>
 					<a href="#{f.id}">{f.title}</a>
-					<span class="doc-indice-puntos" aria-hidden="true"></span>
 					<span class="doc-pag-num" data-pagina={f.id}></span>
 				</li>
 			{/each}
