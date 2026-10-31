@@ -20,13 +20,6 @@ const OTRAS_REFERENCIAS: FichaRef[] = [
 		icono: img('/logos/apa.png', 'American Psychological Association')
 	},
 	{
-		nombre: 'Gestión de Desarrollo de Software (GDS)',
-		rol: 'Estructura de los reportes de avance.',
-		reference:
-			'Gestión de Desarrollo de Software. (2025). Reportes de avance de proyecto [Material de cátedra]. Universidad Tecnológica Nacional, Facultad Regional Tucumán.',
-		icono: img('/logos/utn-frt-icon.png', 'Universidad Tecnológica Nacional')
-	},
-	{
 		nombre: 'Mercado Libre',
 		rol: 'Compraventa como antecedente.',
 		reference:
@@ -54,20 +47,6 @@ const OTRAS_REFERENCIAS: FichaRef[] = [
 		icono: svg(siNextdoor)
 	},
 	{
-		nombre: 'RFC 8291 — Web Push',
-		rol: 'Cifrado de mensajes para Web Push.',
-		reference:
-			'Thomson, M. (2018). Message encryption for Web Push (RFC 8291). IETF. https://www.rfc-editor.org/rfc/rfc8291',
-		icono: img('/logos/ietf.png', 'IETF')
-	},
-	{
-		nombre: 'RFC 8298 — VAPID',
-		rol: 'Identificación del servidor para Web Push.',
-		reference:
-			'Thomson, M. y Pironti, A. (2018). Voluntary application server identification (VAPID) for Web Push (RFC 8298). IETF. https://www.rfc-editor.org/rfc/rfc8298',
-		icono: img('/logos/ietf.png', 'IETF')
-	},
-	{
 		nombre: 'Universidad Tecnológica Nacional (UTN)',
 		rol: 'Estructura de la carpeta.',
 		reference:
@@ -80,13 +59,6 @@ const OTRAS_REFERENCIAS: FichaRef[] = [
 		reference:
 			'WhatsApp. (2026). WhatsApp Messenger. https://www.whatsapp.com',
 		icono: svg(siWhatsapp)
-	},
-	{
-		nombre: 'World Wide Web Consortium (W3C)',
-		rol: 'Federación con ActivityPub.',
-		reference:
-			'World Wide Web Consortium. (2023). ActivityPub. https://www.w3.org/TR/activitypub/',
-		icono: img('/logos/w3c.png', 'World Wide Web Consortium')
 	},
 	{
 		nombre: 'X',

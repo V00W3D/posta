@@ -2113,3 +2113,36 @@
 		align-items: center !important;
 	}
 }
+
+@media print {
+	.doc-carpeta .doc-ficha {
+		grid-template-columns: 28pt minmax(0, 1fr) !important;
+		column-gap: 4pt !important;
+	}
+	.doc-carpeta .doc-ficha-logo {
+		width: 28pt !important;
+		height: 28pt !important;
+		overflow: hidden !important;
+	}
+	.doc-carpeta .doc-ficha-logo :global(img),
+	.doc-carpeta .doc-ficha-logo :global(svg) {
+		max-width: 100% !important;
+		max-height: 100% !important;
+	}
+	.doc-carpeta .doc-ficha-nombre,
+	.doc-carpeta .doc-ficha-rol,
+	.doc-carpeta .doc-ficha-referencia {
+		min-width: 0 !important;
+		overflow-wrap: anywhere !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-ficha-nombre,
+	.doc-carpeta .doc-ficha-rol,
+	.doc-carpeta .doc-ficha-referencia,
+	.doc-carpeta .doc-ficha-linea,
+	.doc-carpeta .doc-ficha-meta {
+		text-indent: 0 !important;
+	}
+}

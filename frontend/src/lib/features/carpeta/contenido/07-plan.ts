@@ -77,7 +77,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Cada día hábil se realizó una daily meeting breve. El reporte de avance siguió la estructura de la cátedra (Gestión de Desarrollo de Software, 2025): periodo, estado general, avance, desvíos, impedimentos, riesgos, decisiones y próximos pasos. Los reportes se conservaron como bitácora del sprint y se usaron para ajustar el trabajo del día siguiente.'
+						'Cada día hábil se realizó una daily meeting breve. El reporte de avance siguió la estructura de la cátedra: periodo, estado general, avance, desvíos, impedimentos, riesgos, decisiones y próximos pasos. Los reportes se conservaron como bitácora del sprint y se usaron para ajustar el trabajo del día siguiente.'
 				},
 				{
 					tipo: 'tabla',

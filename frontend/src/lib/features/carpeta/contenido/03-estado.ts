@@ -18,7 +18,7 @@ export const SECCION_ESTADO: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Instagram y X ofrecen audiencia y estados, pero ordenan por recomendación (Meta, 2026; X Corp., 2026). WhatsApp organiza grupos y conversación, sin publicación estructurada ni búsqueda (WhatsApp, 2026). Mercado Libre tiene publicaciones con estado y reputación (Mercado Libre, 2026). Marketplace hereda audiencia y grupos de Facebook (Meta, 2026). Nextdoor verifica cercanía y pertenencia (Nextdoor, 2026). Mastodon ofrece audiencia por publicación y feed cronológico federado (World Wide Web Consortium, 2023). La IA aparece sobre todo como recomendación o moderación interna, no como un juicio visible dentro del ciclo de vida.'
+				'Instagram y X ofrecen audiencia y estados, pero ordenan por recomendación (Meta, 2026; X Corp., 2026). WhatsApp organiza grupos y conversación, sin publicación estructurada ni búsqueda (WhatsApp, 2026). Mercado Libre tiene publicaciones con estado y reputación (Mercado Libre, 2026). Marketplace hereda audiencia y grupos de Facebook (Meta, 2026). Nextdoor verifica cercanía y pertenencia (Nextdoor, 2026). Mastodon ofrece audiencia por publicación y feed cronológico federado. La IA aparece sobre todo como recomendación o moderación interna, no como un juicio visible dentro del ciclo de vida.'
 		},
 		{
 			tipo: 'tabla',
