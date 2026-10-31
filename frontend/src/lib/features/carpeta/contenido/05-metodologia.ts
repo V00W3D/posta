@@ -28,32 +28,17 @@ export const SECCION_METODOLOGIA: Seccion = {
 			title: 'Diseño del sistema y arquitectura',
 			bloques: [
 				{
-					tipo: 'definiciones',
-					items: [
-						{
-							label: 'Monorepo',
-							text: 'dos workspaces, backend y frontend, con los contratos y los scripts en la raíz.'
-						},
-						{
-							label: 'Backend',
-							text: 'API HTTP modular por dominio (auth, posts, social, world, admin, media, events y legales); cada módulo separa contratos Valibot, servicios y endpoints.'
-						},
-						{
-							label: 'Frontend',
-							text: 'SvelteKit y Svelte 5 con runes; capas core (HTTP y async), domain (tipos y reglas), features (UI y API delgada) y design-system.'
-						},
-						{
-							label: 'Persistencia',
-							text: 'Drizzle sobre PostgreSQL; pool y ORM únicos creados de forma perezosa (singleton de módulo), sin clases.'
-						},
-						{
-							label: 'Estilo',
-							text: 'funciones, closures y objetos literales; el código de la aplicación no usa POO.'
-						},
-						{
-							label: 'Comunicación',
-							text: 'HTTP/JSON y WebSocket para avisos en vivo, con una sola dirección de dependencia entre capas.'
-						}
+					tipo: 'tabla',
+					id: 'arquitectura',
+					cabeza: ['Pieza', 'Implementación'],
+					leyenda: 'Arquitectura del sistema.',
+					rows: [
+						['Monorepo', 'Dos workspaces, backend y frontend, con contratos y scripts compartidos en la raíz.'],
+						['Backend', 'API HTTP modular por dominio: auth, posts, social, world, admin, media, events y legales. Cada módulo separa contratos Valibot, servicios y endpoints.'],
+						['Frontend', 'SvelteKit y Svelte 5 con runes; capas core (HTTP y async), domain (tipos y reglas), features (UI y API delgada) y design-system.'],
+						['Persistencia', 'Drizzle sobre PostgreSQL; pool y ORM únicos creados de forma perezosa como singleton de módulo, sin clases.'],
+						['Estilo', 'Funciones, closures y objetos literales; el código de la aplicación no usa POO.'],
+						['Comunicación', 'HTTP/JSON y WebSocket para avisos en vivo, con una sola dirección de dependencia entre capas.']
 					]
 				}
 			]

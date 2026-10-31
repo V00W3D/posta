@@ -7,9 +7,9 @@
 export type Metrica = { valor: number; etiqueta: string; unidad?: string };
 /** Símbolo exportado `METRICAS_SISTEMA`. */
 export const METRICAS_SISTEMA: Record<string, Metrica> = {
-	historias: { valor: 12, etiqueta: 'Historias de usuario' },
+	historias: { valor: 23, etiqueta: 'Historias de usuario' },
 	canales: { valor: 4, etiqueta: 'Canales fijos' },
-	tablas: { valor: 36, etiqueta: 'Tablas del modelo' },
+	tablas: { valor: 37, etiqueta: 'Tablas del modelo' },
 	horas: { valor: 95, etiqueta: 'Horas de trabajo', unidad: ' h' }
 };
 

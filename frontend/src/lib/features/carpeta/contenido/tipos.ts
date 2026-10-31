@@ -46,7 +46,13 @@ export type Historia = {
 	prioridad: 'Alta' | 'Media' | 'Baja';
 	estado: 'Backlog' | 'Por hacer' | 'En curso' | 'Terminada';
 	horas: string;
+	actor: string;
+	objetivo: string;
 	criterios: string[];
+	interfaz: string[];
+	servicio: string[];
+	datos: string[];
+	reglas: string[];
 };
 
 /** Ficha de tecnología: logo enmarcado + filas uniformes (creador, sitio, licencia, versión, rol). */

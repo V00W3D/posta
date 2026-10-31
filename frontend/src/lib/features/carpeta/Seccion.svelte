@@ -159,9 +159,17 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 								<span class="doc-hu-meta">{h.prioridad} · {h.horas} h · {h.estado}</span>
 							</p>
 							<h4 class="doc-hu-titulo">{h.titulo}</h4>
+							<p class="doc-hu-actor"><strong>Actor:</strong> {h.actor}</p>
+							<p class="doc-hu-objetivo">{h.objetivo}</p>
 							<ul class="doc-hu-criterios" lang="es">
 								{#each h.criterios as c, ci (ci)}<li>{c}</li>{/each}
 							</ul>
+							<div class="doc-hu-lentes">
+								<div class="doc-hu-lente"><h5>Interfaz</h5><ul>{#each h.interfaz as x, xi (xi)}<li lang="es">{x}</li>{/each}</ul></div>
+								<div class="doc-hu-lente"><h5>Servicio</h5><ul>{#each h.servicio as x, xi (xi)}<li lang="es">{x}</li>{/each}</ul></div>
+								<div class="doc-hu-lente"><h5>Datos</h5><ul>{#each h.datos as x, xi (xi)}<li lang="es">{x}</li>{/each}</ul></div>
+							</div>
+							<div class="doc-hu-reglas"><h5>Reglas y bordes</h5><ul>{#each h.reglas as x, xi (xi)}<li lang="es">{x}</li>{/each}</ul></div>
 						</article>
 					{/each}
 				</div>

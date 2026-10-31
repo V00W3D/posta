@@ -2411,3 +2411,77 @@
 		page-break-inside: avoid !important;
 	}
 }
+
+@media print {
+	.doc-carpeta .doc-hu-figura .doc-hu-actor {
+		font-size: 8pt !important;
+		line-height: 1.25 !important;
+		margin: 0 0 1pt !important;
+		text-indent: 0 !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-objetivo {
+		font-size: 9pt !important;
+		line-height: 1.3 !important;
+		margin: 0 0 4pt !important;
+		text-indent: 0 !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-criterios {
+		padding-left: 9pt !important;
+		margin-bottom: 4pt !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-criterios li {
+		font-size: 8.8pt !important;
+		line-height: 1.3 !important;
+		margin-bottom: 1pt !important;
+	}
+	.doc-carpeta .doc-hu-lentes {
+		display: grid !important;
+		grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+		gap: 7pt !important;
+		margin: 2pt 0 3pt !important;
+	}
+	.doc-carpeta .doc-hu-lente h5,
+	.doc-carpeta .doc-hu-reglas h5 {
+		font-size: 7.5pt !important;
+		font-weight: bold !important;
+		text-transform: uppercase !important;
+		letter-spacing: 0.04em !important;
+		margin: 0 0 1pt !important;
+		line-height: 1.2 !important;
+	}
+	.doc-carpeta .doc-hu-lente ul,
+	.doc-carpeta .doc-hu-reglas ul {
+		margin: 0 !important;
+		padding-left: 8pt !important;
+		list-style: disc !important;
+	}
+	.doc-carpeta .doc-hu-lente li,
+	.doc-carpeta .doc-hu-reglas li {
+		font-size: 7.5pt !important;
+		line-height: 1.25 !important;
+		margin: 0 0 1pt !important;
+		padding: 0 !important;
+		text-indent: 0 !important;
+	}
+	.doc-carpeta .doc-hu-reglas {
+		margin-top: 1pt !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-hu-figura .doc-hu-objetivo {
+		font-size: 9.4pt !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-criterios li {
+		font-size: 9.2pt !important;
+	}
+	.doc-carpeta .doc-hu-lente h5,
+	.doc-carpeta .doc-hu-reglas h5 {
+		font-size: 7.8pt !important;
+	}
+	.doc-carpeta .doc-hu-lente li,
+	.doc-carpeta .doc-hu-reglas li {
+		font-size: 8.2pt !important;
+		line-height: 1.28 !important;
+	}
+}
