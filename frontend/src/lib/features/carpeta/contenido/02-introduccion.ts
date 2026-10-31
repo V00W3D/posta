@@ -25,7 +25,7 @@ export const SECCION_INTRODUCCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'La relevancia no está en sumar funciones que ya existen, sino en probar una arquitectura donde la IA participa del ciclo de vida con el juicio a la vista. Esa integración es la que se documenta y se verifica.'
+				'La relevancia no está en sumar funciones que ya existen, sino en probar una arquitectura donde la IA participa del ciclo de vida con el juicio a la vista.'
 		},
 		{
 			tipo: 'subtitulo',

@@ -21,14 +21,14 @@ export const SECCION_RESUMEN: Seccion = {
 				'Construir una red social funcional con publicación estructurada por canal, audiencia declarada, relaciones graduadas, conversación privada y moderación con auditoría, e integrar a Laya en el ciclo de vida de la publicación.'
 		},
 		{
-			tipo: 'parrafo',
-			texto: 'Metodología utilizada: Scrum.'
-		},
-		{ tipo: 'subtitulo', texto: 'Resultados esperados' },
-		{
-			tipo: 'parrafo',
-			texto:
-				'Aplicación operativa en el alcance declarado y carpeta técnica con manual de usuario.'
+			tipo: 'definiciones',
+			items: [
+				{ label: 'Metodología utilizada', text: 'Scrum.' },
+				{
+					label: 'Resultados esperados',
+					text: 'Aplicación operativa en el alcance declarado y carpeta técnica con manual de usuario.'
+				}
+			]
 		},
 		{ tipo: 'subtitulo', texto: 'Conclusiones generales' },
 		{

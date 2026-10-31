@@ -9,11 +9,6 @@ export const SECCION_RECURSOS: Seccion = {
 	title: 'Recursos Necesarios',
 	bloques: [
 		{
-			tipo: 'parrafo',
-			texto:
-				'El proyecto se desarrolló de forma individual con una notebook personal y software libre. No requirió infraestructura contratada ni servicios pagos; la aplicación se ejecuta localmente y la carpeta se entrega como PDF.'
-		},
-		{
 			tipo: 'subtitulo',
 			texto: 'Recursos humanos'
 		},

@@ -46,18 +46,6 @@ export const SECCION_METODOLOGIA: Seccion = {
 				},
 				...FIGURAS_HU()
 			]
-		},
-		{
-			id: 'tecnologias-met',
-			numero: '5.4',
-			title: 'Tecnologías utilizadas',
-			bloques: [
-				{
-					tipo: 'parrafo',
-					texto:
-						'SvelteKit y Svelte 5 en el cliente; Hono sobre Bun en el servicio; PostgreSQL con Drizzle para los datos; Valibot para validación y Figtree como tipografía.'
-				}
-			]
 		}
 	]
 };

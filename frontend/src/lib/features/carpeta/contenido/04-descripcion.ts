@@ -92,17 +92,6 @@ export const SECCION_DESCRIPCION: Seccion = {
 						['Laya', 'servicio local de clasificación sobre publicaciones y conversaciones, sin intervenir en ellas']
 					]
 				},
-								{
-					tipo: 'tabla',
-					id: 'casos-uso',
-					cabeza: ['Módulo', 'Historias', 'Casos de uso'],
-					leyenda: 'Cobertura por módulo.',
-					rows: [...new Set(HISTORIAS.map((h) => h.modulo))].map((modulo) => {
-						const hs = HISTORIAS.filter((h) => h.modulo === modulo);
-						const cus = CU_ROWS.filter((r) => hs.some((h) => h.id === r[1]));
-						return [modulo, String(hs.length), String(cus.length)];
-					}),
-				},
 				{ tipo: 'figura', id: 'fig-usecase-general', svg: 'usecase-general', leyenda: 'Casos de uso generales de Posta por módulo y actor.', fuente: 'Elaboración propia.' },
 				{ tipo: 'figura', id: 'fig-usecase-identidad', svg: 'usecase-identidad', leyenda: 'Casos de uso del módulo Identidad.', fuente: 'Elaboración propia.' },
 				{ tipo: 'figura', id: 'fig-usecase-publicacion', svg: 'usecase-publicacion', leyenda: 'Casos de uso del módulo Publicación.', fuente: 'Elaboración propia.' },
@@ -114,35 +103,8 @@ export const SECCION_DESCRIPCION: Seccion = {
 			]
 		},
 		{
-			id: 'reglas',
-			numero: '4.3',
-			title: 'Reglas de negocio',
-			bloques: [
-								{
-					tipo: 'tabla',
-					id: 'reglas-negocio',
-					cabeza: ['Regla', 'Descripción'],
-					leyenda: 'Reglas de negocio.',
-					rows: [
-						['RN-01 Cuentas y acceso',
-						'el registro valida identidad; la sesión es por dispositivo con rotación y detección de robo; el segundo factor es opcional; existen roles Admin y Usuario.'],
-						['RN-02 Publicaciones',
-						'cuatro canales fijos; mercado pide precio y foto, eventos aceptan fecha y lugar; la audiencia se elige por nivel; el feed es cronológico, sin ranking de recomendación.'],
-						['RN-03 Zona',
-						'el lugar del canal mercado es declarado (país y provincia), sin GPS ni IP.'],
-						['RN-04 Red',
-						'el seguimiento puede requerir solicitud; el vínculo bilateral exige aceptación mutua; el bloqueo y el silencio cortan la visibilidad; el mensaje directo exige solicitud previa.'],
-						['RN-06 Moderación',
-						'motivos de reporte cerrados; cola de moderación con descarte, ocultamiento, advertencia, suspensión y baja; auditoría de solo inserción.'],
-						['RN-07 Datos',
-						'borrado lógico con restauración; exportación de la copia de datos; baja de cuenta reversible.'],
-					]
-				}
-			]
-		},
-		{
 			id: 'alcance',
-			numero: '4.4',
+			numero: '4.3',
 			title: 'Alcance y limitaciones',
 			bloques: [
 				{
@@ -162,7 +124,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 		},
 		{
 			id: 'modelo-resumen',
-			numero: '4.5',
+			numero: '4.4',
 			title: 'Modelo de datos',
 			bloques: [
 				{
@@ -206,34 +168,6 @@ export const SECCION_DESCRIPCION: Seccion = {
 					leyenda: 'DER — dominios social, moderación y sistema (vínculos, conversaciones, notificaciones, reportes, veredictos, auditoría, jobs).',
 					fuente: 'Elaboración propia.'
 				},
-				{
-					tipo: 'parrafo',
-					texto:
-						'Normalización hasta tercera forma normal: claves únicas, referencias explícitas y atributos atómicos.'
-				},
-			{
-				tipo: 'subtitulo',
-				texto: 'El dato como activo: ciclo de vida y calidad'
-			},
-			{
-				tipo: 'parrafo',
-				texto:
-					'El dato se lee en cuatro niveles: los datos son los bloques, reacciones y mensajes; la información, los contadores y filtros que los agregan; el conocimiento, los juicios de Laya sobre un contenido; y la decisión, el veredicto de moderación tomado con ese juicio y el criterio humano.'
-			},
-			{
-				tipo: 'tabla',
-				id: 'ciclo-dato',
-				cabeza: ['Etapa del ciclo', 'En Posta'],
-				leyenda: 'Ciclo de vida del dato aplicado.',
-				rows: [
-					['Generación y captura', 'La persona publica, reacciona o escribe; el dato se valida al ingresar.'],
-					['Almacenamiento', 'Tablas de dominio con auditoría de solo inserción.'],
-					['Preparación y limpieza', 'Etiquetado y normalización automáticos antes del análisis.'],
-					['Análisis', 'Laya clasifica; el juicio orienta, no prueba.'],
-					['Uso en decisiones', 'Veredictos de moderación, reputación y alertas.'],
-					['Archivo o descarte', 'Baja lógica con restauración y vencimiento declarado.'],
-				]
-			},
 
 		]
 	}
