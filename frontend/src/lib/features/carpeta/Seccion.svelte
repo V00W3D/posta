@@ -14,6 +14,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		labelTabla,
 		labelFigura
 	} from '$lib/features/carpeta/contenido/numeracion';
+	import TechIcon from '$lib/features/carpeta/TechIcon.svelte';
 	type Props = {
 		seccion: Seccion;
 	};
@@ -134,9 +135,19 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		{:else if bloque.tipo === 'ficha-tec'}
 			<div class="doc-fichas" id={bloque.id}>
 				{#each bloque.fichas as f (f.nombre)}<article class="doc-ficha">
-						<p class="doc-ficha-nombre">{f.nombre} <span class="doc-ficha-ver">{f.version}</span> <span class="doc-ficha-meta">{f.autor} · {f.licencia}</span></p>
+						<div class="doc-ficha-logo"><TechIcon icono={f.icono} name={f.nombre} size={16} /></div>
+						<p class="doc-ficha-nombre">{f.nombre} <span class="doc-ficha-ver">{f.version}</span> · <span class="doc-ficha-meta">{f.autor} · {f.licencia}</span></p>
 						<p class="doc-ficha-rol" lang="es"><strong>Rol:</strong> {f.rol}</p>
 						<p class="doc-ficha-referencia" lang="es"><strong>Referencia:</strong> {f.reference}</p>
+					</article>{/each}
+			</div>
+		{:else if bloque.tipo === 'ficha-ref'}
+			<div class="doc-fichas" id={bloque.id}>
+				{#each bloque.fichas as f (f.nombre)}<article class="doc-ficha">
+						<div class="doc-ficha-logo"><TechIcon icono={f.icono} name={f.nombre} size={16} /></div>
+						<p class="doc-ficha-nombre">{f.nombre}</p>
+						<p class="doc-ficha-rol" lang="es"><strong>Rol:</strong> {f.rol}</p>
+						<p class="doc-ficha-referencia" lang="es">{f.reference}</p>
 					</article>{/each}
 			</div>
 		{:else if bloque.tipo === 'hu'}

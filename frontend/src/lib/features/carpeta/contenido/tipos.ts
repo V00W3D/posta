@@ -60,6 +60,14 @@ export type FichaTec = {
 	icono: IconBrand;
 };
 
+/** Ficha de una fuente no técnica: nombre, rol y referencia APA. */
+export type FichaRef = {
+	nombre: string;
+	rol: string;
+	reference: string;
+	icono: IconBrand;
+};
+
 /** Bloque de contenido del documento: una sola forma por bloque. */
 export type Bloque =
 	| { tipo: 'parrafo'; texto: string }
@@ -78,6 +86,7 @@ export type Bloque =
 			orientation?: 'portrait' | 'landscape';
 	  }
 	| { tipo: 'ficha-tec'; id: string; leyenda: string; fichas: FichaTec[] }
+	| { tipo: 'ficha-ref'; id: string; fichas: FichaRef[] }
 	| { tipo: 'hu'; id: string; leyenda: string; historias: Historia[]; fuente?: string }
 	| { tipo: 'captura'; id: string; src: string; leyenda: string; fuente?: string }
 	| { tipo: 'ref'; destino: string }

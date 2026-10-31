@@ -2030,3 +2030,30 @@
 		font-size: 8pt !important;
 	}
 }
+
+@media print {
+	.doc-carpeta .doc-ficha {
+		display: grid !important;
+		grid-template-columns: 18pt minmax(0, 1fr) !important;
+		column-gap: 6pt !important;
+		padding: 3pt 0 !important;
+	}
+	.doc-carpeta .doc-ficha-logo {
+		grid-row: 1 / span 4 !important;
+		width: 15pt !important;
+		height: 15pt !important;
+		border: 0 !important;
+		margin-top: 1.5pt !important;
+	}
+	.doc-carpeta .doc-ficha-logo .distintivo {
+		white-space: nowrap !important;
+		overflow-wrap: normal !important;
+		font-size: 5.5pt !important;
+		line-height: 1 !important;
+	}
+	.doc-carpeta .doc-ficha-nombre,
+	.doc-carpeta .doc-ficha-rol,
+	.doc-carpeta .doc-ficha-referencia {
+		grid-column: 2 !important;
+	}
+}

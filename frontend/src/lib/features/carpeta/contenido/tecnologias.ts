@@ -121,7 +121,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		licencia: 'RFC 9106; implementación en Bun',
 	reference: 'Biryukov, A., et al. (2021). RFC 9106: Argon2 memory-hard function. IRTF. https://datatracker.ietf.org/doc/html/rfc9106. OWASP Foundation. (2026). Password Storage Cheat Sheet. https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Password_Storage_Cheat_Sheet.md. (Consulta: 19/09/2026).',
 		estado: 'en-uso',
-		icono: texto('argon2'),
+		icono: texto('A'),
 		url: 'https://owasp.org/www-community/Password_Storage_Cheat_Sheet',
 		rol: 'Hash de contraseñas con Argon2id (Bun.password).',
 		justificacion:
@@ -190,7 +190,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		reference:
 			'Undercase Type. (2026). Fraunces [Fuente tipográfica, SIL OFL 1.1]. https://github.com/undercasetype/Fraunces. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
-		icono: texto('Aa'),
+		icono: texto('F'),
 		url: 'https://github.com/undercasetype/Fraunces',
 		rol: 'Tipografía serif de los titulares de la aplicación y de esta carpeta.',
 		justificacion: 'Aporta carácter editorial y formalidad; se sirve desde static/fonts sin pedidos a terceros.'
@@ -204,7 +204,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		reference:
 			'Kennedy, E. D. (2026). Figtree [Fuente tipográfica, SIL OFL 1.1]. https://github.com/erikdkennedy/figtree. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
-		icono: texto('Aa'),
+		icono: texto('F'),
 		url: 'https://github.com/erikdkennedy/figtree',
 		rol: 'Tipografía de la interfaz y del texto corrido.',
 		justificacion: 'Sans geométrica legible a tamaños pequeños, con cifras tabulares para tablas y métricas.'
