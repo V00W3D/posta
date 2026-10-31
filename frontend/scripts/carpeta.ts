@@ -109,6 +109,10 @@ const imprimirPagina = async (
 		const out = [];
 		for (const s of document.querySelectorAll('.doc-seccion')) {
 			if (s.id) out.push({ id: s.id, clave: 'SECCION:' + s.id });
+			for (const sub of s.querySelectorAll(':scope > section[id]')) {
+				const h = sub.querySelector(':scope > h3');
+				if (h?.textContent.trim()) out.push({ id: sub.id, clave: h.textContent.trim() });
+			}
 		}
 		for (const f of document.querySelectorAll('figure[id]')) {
 			const cap = f.querySelector('.doc-rotulo');

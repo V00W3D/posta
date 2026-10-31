@@ -1,6 +1,6 @@
 <!-- TYPE: Functional
-ROLE: Índice del documento en dos listas (capítulos y figuras).
-RESPONSIBILITY: Listar secciones y piezas numeradas; la página se completa al imprimir.
+ROLE: Índice del documento en dos columnas (capítulos con secciones y figuras).
+RESPONSIBILITY: Listar secciones, subsecciones y figuras; la página se completa al imprimir.
 MAIN OPERATION: Emparejar numeración automática con span.doc-pag-num por ancla.
 -->
 <script lang="ts">
@@ -9,7 +9,17 @@ MAIN OPERATION: Emparejar numeración automática con span.doc-pag-num por ancla
 	type Props = { secciones: Seccion[] };
 	let { secciones }: Props = $props();
 	const nums = $derived(mapaNumeracion());
-	const capitulos = $derived(secciones.map((s) => ({ id: s.id, title: s.title })));
+	const capitulos = $derived(
+		secciones.flatMap((s) => [
+			{ id: s.id, title: s.title, numero: '', tipo: 'capitulo' as const },
+			...(s.subsecciones ?? []).map((sub) => ({
+				id: sub.id,
+				title: sub.title,
+				numero: sub.numero,
+				tipo: 'subseccion' as const
+			}))
+		])
+	);
 	const figuras = $derived.by(() => {
 		const leyendas = new Map(
 			bloquesEnOrden()
@@ -27,28 +37,38 @@ MAIN OPERATION: Emparejar numeración automática con span.doc-pag-num por ancla
 <nav class="doc-indice" aria-label="Índice">
 	<h2>Índice</h2>
 
-	<section class="doc-indice-bloque">
-		<h3>Capítulos</h3>
-		<ul class="doc-indice-lista">
-			{#each capitulos as c (c.id)}
-				<li>
-					<a href="#{c.id}">{c.title}</a>
-					<span class="doc-pag-num" data-pagina={c.id}></span>
-				</li>
-			{/each}
-		</ul>
-	</section>
+	<div class="doc-indice-columnas">
+		<section class="doc-indice-bloque">
+			<h3>Capítulos y secciones</h3>
+			<ul class="doc-indice-lista">
+				{#each capitulos as c (c.id)}
+					{#if c.tipo === 'capitulo'}
+						<li class="doc-indice-cap">
+							<a href="#{c.id}">{c.title}</a>
+							<span class="doc-pag-num" data-pagina={c.id}></span>
+						</li>
+					{:else}
+						<li class="doc-indice-sub">
+							<span class="doc-indice-num">{c.numero}</span>
+							<a href="#{c.id}">{c.title}</a>
+							<span class="doc-pag-num" data-pagina={c.id}></span>
+						</li>
+					{/if}
+				{/each}
+			</ul>
+		</section>
 
-	<section class="doc-indice-bloque">
-		<h3>Figuras</h3>
-		<ul class="doc-indice-lista doc-indice-figuras">
-			{#each figuras as f (f.id)}
-				<li>
-					<span class="doc-indice-num">{f.numero}</span>
-					<a href="#{f.id}">{f.title}</a>
-					<span class="doc-pag-num" data-pagina={f.id}></span>
-				</li>
-			{/each}
-		</ul>
-	</section>
+		<section class="doc-indice-bloque">
+			<h3>Figuras</h3>
+			<ul class="doc-indice-lista doc-indice-figuras">
+				{#each figuras as f (f.id)}
+					<li>
+						<span class="doc-indice-num">{f.numero}</span>
+						<a href="#{f.id}">{f.title}</a>
+						<span class="doc-pag-num" data-pagina={f.id}></span>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	</div>
 </nav>
