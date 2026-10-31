@@ -73,7 +73,6 @@ export type FichaRef = {
 export type Bloque =
 	| { tipo: 'parrafo'; texto: string }
 	| { tipo: 'lista'; items: string[] }
-	| { tipo: 'lista-grupos'; grupos: { titulo: string; items: string[] }[] }
 	| { tipo: 'subtitulo'; texto: string }
 	| { tipo: 'tabla'; id: string; cabeza: string[]; rows: Celda[][]; leyenda: string; nota?: string; fuente?: string; orientation?: 'portrait' | 'landscape'; columns?: 1 | 2 }
 	| { tipo: 'tarjetas'; id: string; leyenda: string; grupos: GrupoTarjetas[] }

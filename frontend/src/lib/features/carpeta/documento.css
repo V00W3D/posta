@@ -1928,24 +1928,6 @@
 		font-style: italic !important;
 		font-weight: normal !important;
 	}
-	.doc-carpeta .doc-lista-grupos {
-		margin: 0 0 6pt !important;
-		padding-left: 1.27cm !important;
-		list-style: disc outside !important;
-	}
-	.doc-carpeta .doc-lista-grupos > li {
-		margin: 0 0 4pt !important;
-		text-indent: 0 !important;
-	}
-	.doc-carpeta .doc-lista-grupos ul {
-		margin: 2pt 0 0 !important;
-		padding-left: 1.27cm !important;
-		list-style: circle outside !important;
-	}
-	.doc-carpeta .doc-lista-grupos ul li {
-		text-indent: 0 !important;
-		margin: 0 0 2pt !important;
-	}
 }
 
 @media print {
@@ -2416,5 +2398,16 @@
 	}
 	.doc-carpeta .doc-indice-sub a {
 		flex: 1 1 auto !important;
+	}
+}
+
+@media print {
+	.doc-carpeta #req-funcionales,
+	.doc-carpeta #req-no-funcionales,
+	.doc-carpeta #actores,
+	.doc-carpeta #alcance,
+	.doc-carpeta #limitaciones {
+		break-inside: avoid !important;
+		page-break-inside: avoid !important;
 	}
 }

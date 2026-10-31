@@ -36,36 +36,40 @@ export const SECCION_DESCRIPCION: Seccion = {
 			numero: '4.1',
 			title: 'Requerimientos funcionales y no funcionales',
 			bloques: [
-				{ tipo: 'subtitulo', texto: 'Requerimientos funcionales' },
 				{
-					tipo: 'lista',
-					items: [
-						'Registro de personas, verificación, recupero, segundo factor, sesiones y baja con restauración.',
-						'Nombres, biografía, foto y atributos con visibilidad propia.',
-						'Creador por bloques con canal, audiencia y estilo; plantillas con campos obligatorios por canal; edición, resolución y baja.',
-						'Orden cronológico con búsqueda, filtros por canal, fecha, precio y zona.',
-						'Reacciones, adhesiones por verbo de canal, guardados, encuestas, comentarios con hilos y notificaciones.',
-						'Seguimiento con solicitudes, cercanos, vínculos bilaterales, bloqueo y silencio.',
-						'Mensajes directos con solicitud y audio; chats ligados a una publicación con cierre bilateral.',
-						'Precio, ofertas visibles para quien vende, mediador de acuerdos y PDF de la publicación.',
-						'Fecha, asistencia con lista y recordatorio automático.',
-						'Reportes con motivos cerrados, cola, suspensión, auditoría y juicios de Laya.',
-						'Usuarios con baja lógica, restauración y cambio de rol.',
-						'Términos versionados, exportación de datos y búsqueda de personas.'
+					tipo: 'tabla',
+					id: 'req-funcionales',
+					cabeza: ['Código', 'Requerimiento'],
+					leyenda: 'Requerimientos funcionales.',
+					rows: [
+						['RF-01', 'Registro de personas, verificación, recupero, segundo factor, sesiones y baja con restauración.'],
+						['RF-02', 'Nombres, biografía, foto y atributos con visibilidad propia.'],
+						['RF-03', 'Creador por bloques con canal, audiencia y estilo; plantillas con campos obligatorios por canal; edición, resolución y baja.'],
+						['RF-04', 'Orden cronológico con búsqueda, filtros por canal, fecha, precio y zona.'],
+						['RF-05', 'Reacciones, adhesiones por verbo de canal, guardados, encuestas, comentarios con hilos y notificaciones.'],
+						['RF-06', 'Seguimiento con solicitudes, cercanos, vínculos bilaterales, bloqueo y silencio.'],
+						['RF-07', 'Mensajes directos con solicitud y audio; chats ligados a una publicación con cierre bilateral.'],
+						['RF-08', 'Precio, ofertas visibles para quien vende, mediador de acuerdos y PDF de la publicación.'],
+						['RF-09', 'Fecha, asistencia con lista y recordatorio automático.'],
+						['RF-10', 'Reportes con motivos cerrados, cola, suspensión, auditoría y juicios de Laya.'],
+						['RF-11', 'Usuarios con baja lógica, restauración y cambio de rol.'],
+						['RF-12', 'Términos versionados, exportación de datos y búsqueda de personas.']
 					]
 				},
-				{ tipo: 'subtitulo', texto: 'Requerimientos no funcionales' },
 				{
-					tipo: 'lista',
-					items: [
-						'Seguridad: sesión opaca y revocable, contraseñas nunca en claro, mutaciones solo con sesión válida.',
-						'Privacidad: una sola regla de visibilidad; lo que no se puede ver se comporta como inexistente.',
-						'Validación: las mismas reglas al cargar y al mostrar; errores con mensaje claro y código estable.',
-						'Experiencia: interfaz en español, temas claro y oscuro, diseño adaptable.',
-						'Trazabilidad: cada cambio registrado con su motivo en el historial de versiones.',
-						'Operación: límites de uso, protección contra duplicados y monitoreo de salud.',
-						'Medios: imágenes reencodadas sin metadatos y deduplicadas.',
-						'Accesibilidad: contraste AA en los dos temas y navegación por teclado.'
+					tipo: 'tabla',
+					id: 'req-no-funcionales',
+					cabeza: ['Código', 'Requerimiento'],
+					leyenda: 'Requerimientos no funcionales.',
+					rows: [
+						['RNF-01', 'Seguridad: sesión opaca y revocable, contraseñas nunca en claro, mutaciones solo con sesión válida.'],
+						['RNF-02', 'Privacidad: una sola regla de visibilidad; lo que no se puede ver se comporta como inexistente.'],
+						['RNF-03', 'Validación: las mismas reglas al cargar y al mostrar; errores con mensaje claro y código estable.'],
+						['RNF-04', 'Experiencia: interfaz en español, temas claro y oscuro, diseño adaptable.'],
+						['RNF-05', 'Trazabilidad: cada cambio registrado con su motivo en el historial de versiones.'],
+						['RNF-06', 'Operación: límites de uso, protección contra duplicados y monitoreo de salud.'],
+						['RNF-07', 'Medios: imágenes reencodadas sin metadatos y deduplicadas.'],
+						['RNF-08', 'Accesibilidad: contraste AA en los dos temas y navegación por teclado.']
 					]
 				}
 			]
@@ -104,30 +108,31 @@ export const SECCION_DESCRIPCION: Seccion = {
 			title: 'Alcance y limitaciones',
 			bloques: [
 				{
-					tipo: 'lista-grupos',
-					grupos: [
-						{
-							titulo: 'Alcance',
-							items: [
-								'Publicaciones: alta, detalle, edición, resolución y baja.',
-								'Red: seguimiento, cercanos, vínculos, bloqueo y silencio.',
-								'Conversación: comentarios y mensajes directos.',
-								'Avisos: notificaciones.',
-								'Moderación y administración: reportes, cola, auditoría y panel.',
-								'Cuenta: verificación, recupero, segundo factor, exportación de datos y baja con restauración.'
-							]
-						},
-						{
-							titulo: 'Limitaciones',
-							items: [
-								'Sin agente de voz.',
-								'Sin borradores.',
-								'Sin federación.',
-								'Sin paquete instalable.',
-								'Listados de hasta 50 resultados.',
-								'El feed se ordena por fecha y no usa ranking.'
-							]
-						}
+					tipo: 'tabla',
+					id: 'alcance',
+					cabeza: ['Módulo', 'Incluye'],
+					leyenda: 'Alcance del proyecto.',
+					rows: [
+						['Cuenta', 'Registro, verificación, recupero, segundo factor, sesiones, exportación de datos y baja con restauración.'],
+						['Publicaciones', 'Alta, detalle, edición, resolución y baja en cuatro canales; plantillas y audiencia declarada.'],
+						['Red', 'Seguimiento, cercanos, vínculos bilaterales, bloqueo y silencio.'],
+						['Conversación', 'Comentarios con hilos y mensajes directos con solicitud y audio.'],
+						['Avisos', 'Notificaciones y avisos en vivo.'],
+						['Moderación', 'Reportes, cola, veredictos, suspensión, administración y auditoría.']
+					]
+				},
+				{
+					tipo: 'tabla',
+					id: 'limitaciones',
+					cabeza: ['Limitación', 'Efecto'],
+					leyenda: 'Limitaciones declaradas.',
+					rows: [
+						['Agente de voz', 'Sin transcripción ni respuestas por voz.'],
+						['Borradores', 'La publicación se guarda al enviar, sin borrador previo.'],
+						['Federación', 'Posta es centralizada; no se conecta con ActivityPub.'],
+						['Paquete instalable', 'Se ejecuta en entorno de desarrollo, sin instalador.'],
+						['Listados', 'Máximo de 50 resultados por página.'],
+						['Feed', 'Orden cronológico, sin ranking ni recomendación.']
 					]
 				}
 			]
