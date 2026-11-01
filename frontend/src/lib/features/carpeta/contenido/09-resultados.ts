@@ -121,22 +121,42 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Este proyecto me cambió la forma de trabajar. Empecé queriendo construir una red social con muchas funciones y, en las revisiones con Ruth, entendí que el valor no estaba en sumar pantallas sino en sostener una idea: la IA dentro del ciclo de vida, con reglas explícitas y sin ranking. Aceptar recortes —grupos, cuentas de empresa, ayudas y alertas— fue más difícil que programar, pero ordenó el alcance.'
+						'Mi paso por la Universidad Tecnológica Nacional empezó con PSeint y siguió con C#, Java, JavaScript, HTML y CSS. En esos dos años aprendí tanto las malas prácticas como las buenas, y sobre todo aprendí a distinguirlas. Esa base me permitió construir una identidad propia como desarrollador; cuando terminé las materias sentí que la facultad no era suficiente y seguí estudiando por mi cuenta. Ese esfuerzo se vio en los últimos cuatrimestres, donde rendí con una soltura que no tenía al principio.'
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'Aprendí a medir el trabajo por historias verificables y no por código acumulado. Planning Poker, PERT y Function Points me obligaron a poner números antes de opinar; las daily me mostraron qué se había hecho de verdad y qué solo estaba empezado. También aprendí que una revisión no es una pérdida de tiempo: la mirada externa detecta antes lo que uno defiende por costumbre.'
+						'El primer TFI no salió como esperaba. La profesora Nadia Petrelli lo rechazó por ser demasiado básico. En ese momento no tenía una visión clara de lo que quería hacer cuando me graduara y, entre la presión por aprobar y otras cosas, regularicé la materia. Después dediqué buena parte de 2026 a investigar, probar y construir proyectos propios. Hice varios intentos de TFI; ninguno me convencía. Necesitaba algo que pudiera defender con convicción. El miedo a volver a fallar estuvo presente todo el tiempo, pero fue también lo que me empujó a formarme en serio.'
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'Lo haría distinto en tres cosas: fijar el alcance antes de abrir el editor, no confundir la documentación con el producto y reservar tiempo para las revisiones desde la primera semana. Llegué a la última etapa con decisiones que podrían haber sido más tempranas. Esa es la deuda que me llevo como aprendizaje, no como excusa.'
+						'De ese recorrido salió una definición que hoy me ordena: busco soberanía tecnológica. No quiero depender de otros para usar la tecnología; quiero, algún día, construir software y hardware libres de esas dependencias. En lo profesional me inclino por el backend, no por el frontend; me siento cómodo resolviendo datos, contratos, seguridad y arquitectura. Mi objetivo es trabajar como freelancer o emprender, antes que someterme a una jerarquía que nunca me resultó natural.'
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'Queda la revisión con la tutora y el trabajo futuro: agente de voz, paquete instalable y federación. No los presento como pendientes menores; son las partes que todavía no están resueltas y que deberían resolverse antes de hablar de un producto terminado.'
+						'Posta nació de esa búsqueda, pero el proyecto me enseñó algo que no estaba en el código: a sostener un alcance. Empecé con una red social llena de funciones y, en las revisiones con Ruth, entendí que el valor estaba en una idea concreta, la IA dentro del ciclo de vida, con reglas explícitas y sin ranking. Aceptar recortes —grupos, cuentas de empresa, ayudas y alertas— fue más difícil que programar, pero ordenó el trabajo. También aprendí a medir con Planning Poker, PERT y Function Points, y a no dar una historia por cerrada hasta recorrerla en la aplicación.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'El proyecto me dejó varias certezas. La primera: la perfección no existe. Un producto perfecto nunca va a existir; lo que importa es satisfacer la necesidad del cliente. El ego de querer hacer todo bien puede condenar un proyecto a no terminar. Las librerías cambian, el código queda deprecado, la interfaz que uno considera correcta puede no gustarle al cliente. El mundo no se detiene y obliga a seguirle el ritmo. La segunda: los errores no son el fin del mundo. Programar permite corregir; una cirugía a una computadora no es una cirugía a una persona. Esa tolerancia es la que permite mejorar.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'En el camino aprendí a depurar, a pensar la ciberseguridad, a hashear contraseñas, a diseñar bases de datos, a ordenar carpetas y responsabilidades, a trabajar con APIs y contratos, a transportar datos entre cliente y servidor, a usar metodologías ágiles y a organizar mi propio código. También aprendí programación orientada a objetos; al principio me gustaba, con el tiempo aprendí a odiarla, y esa decisión hoy forma parte de mi identidad como desarrollador. No es una lista de tecnologías: es la caja de herramientas con la que puedo resolver problemas distintos.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'Agradezco al profesor Matías Chocobar, al profesor Raúl Politi, al ingeniero Moris —que falleció este año— y a la ingeniera Ruth Díaz Lamberti, que junto con Raúl hizo posible que completara este trabajo, justo lo que más me costaba. Agradezco a mi madre, que pagó cada cuota y fue sostén en todo el camino. Agradezco a la facultad por abrirme la puerta: mi experiencia fue excelente, sin problemas con la institución; los roces, cuando los hubo, fueron con compañeros, no con la facultad. Y agradezco a mis compañeros por los buenos momentos y por las manos que me dieron cuando las necesité.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'Me llevo la marca de estos años, las clases, las discusiones, los proyectos que no salieron y los que sí. Este trabajo final fue uno de esos trabajos que dejan huella. Me llevo, sobre todo, la certeza de que el miedo también puede ser una forma de formación: mientras lo tenía, seguí estudiando. Hoy puedo decir que sé qué quiero hacer con lo que aprendí y que el próximo paso —la revisión con Ruth, el trabajo que queda— no me encuentra sin herramientas. Gracias.'
 				}
 			]
 		}
