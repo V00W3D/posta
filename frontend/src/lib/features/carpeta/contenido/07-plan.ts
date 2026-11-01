@@ -157,6 +157,18 @@ export const SECCION_PLAN: Seccion = {
 						'<div><em>C</em><sub>PP</sub> = <em>PP</em> × <em>H</em><sub>p</sub> × <em>T</em></div>'
 				},
 				{
+					tipo: 'tabla',
+					id: 'glosario-pp',
+					cabeza: ['Símbolo', 'Significado', 'Uso'],
+					leyenda: 'Glosario de Planning Poker.',
+					rows: [
+						['PP', 'Puntos de Planning Poker', 'Complejidad relativa asignada a cada historia.'],
+						['Hp', 'Horas por punto', 'Convierte puntos de historia en esfuerzo estimado.'],
+						['T', 'Tarifa horaria', 'Valor económico de una hora de trabajo.'],
+						['Cpp', 'Costo por Planning Poker', 'Resultado de multiplicar puntos, horas y tarifa.']
+					]
+				},
+				{
 					tipo: 'parrafo',
 					texto:
 						'Con PP = ' + TOTAL_PP + ', Hp = 1,1 h por punto y T = 8 USD/h, el resultado es USD 634. El cálculo reproduce 79,2 h, muy cerca de las ' + TOTAL_HORAS.toFixed(1).replace('.', ',') + ' h registradas: la diferencia es el costo de las tareas que no quedaron dentro de una historia.'
@@ -179,6 +191,19 @@ export const SECCION_PLAN: Seccion = {
 					leyenda: 'Tiempo esperado y desvío en PERT.',
 					html:
 						'<div><em>E</em> = (<em>O</em> + 4<em>M</em> + <em>P</em>) / 6</div><div><em>σ</em> = (<em>P</em> − <em>O</em>) / 6</div>'
+				},
+				{
+					tipo: 'tabla',
+					id: 'glosario-pert',
+					cabeza: ['Símbolo', 'Significado', 'Uso'],
+					leyenda: 'Glosario de PERT.',
+					rows: [
+						['O', 'Escenario optimista', 'Duración si todo sale sin desvíos.'],
+						['M', 'Escenario más probable', 'Duración esperada con la información disponible.'],
+						['P', 'Escenario pesimista', 'Duración si aparecen revisiones o dependencias.'],
+						['E', 'Tiempo esperado', 'Promedio ponderado de O, M y P.'],
+						['σ', 'Desvío estándar', 'Amplitud del intervalo de incertidumbre.']
+					]
 				},
 				{
 					tipo: 'parrafo',
@@ -205,29 +230,21 @@ export const SECCION_PLAN: Seccion = {
 						'<div><em>AFP</em> = <em>UFP</em> × <em>VAF</em></div><div><em>VAF</em> = 0,65 + 0,01 × Σ<em>F</em><sub>i</sub></div>'
 				},
 				{
+					tipo: 'tabla',
+					id: 'glosario-fp',
+					cabeza: ['Símbolo', 'Significado', 'Uso'],
+					leyenda: 'Glosario de Function Points.',
+					rows: [
+						['UFP', 'Puntos de función sin ajustar', 'Tamaño funcional del backlog.'],
+						['VAF', 'Factor de ajuste', 'Corrige UFP según catorce características del sistema.'],
+						['AFP', 'Puntos de función ajustados', 'Resultado de multiplicar UFP por VAF.'],
+						['Fi', 'Característica general', 'Cada uno de los catorce factores de ajuste.']
+					]
+				},
+				{
 					tipo: 'parrafo',
 					texto:
 						'Con AFP = 180, 0,45 h por punto de función y 8 USD/h, el costo estimado es de USD 648. Los tres métodos quedan dentro de un margen del 2 %: Planning Poker, PERT y Function Points miden cosas distintas, pero coinciden en el orden de magnitud del esfuerzo.'
-				},
-				{
-					tipo: 'tabla',
-					id: 'glosario-estimacion',
-					cabeza: ['Símbolo', 'Significado', 'Uso'],
-					leyenda: 'Glosario de los símbolos de estimación.',
-					rows: [
-						['PP', 'Puntos de Planning Poker', 'Complejidad relativa de una historia.'],
-						['Hp', 'Horas por punto', 'Traduce puntos de historia a esfuerzo.'],
-						['T', 'Tarifa horaria', 'Valor económico de una hora de trabajo.'],
-						['O', 'Escenario optimista', 'Duración si todo sale sin desvíos.'],
-						['M', 'Escenario más probable', 'Duración esperada con la información disponible.'],
-						['P', 'Escenario pesimista', 'Duración si aparecen revisiones o dependencias.'],
-						['E', 'Tiempo esperado PERT', 'Promedio ponderado de O, M y P.'],
-						['σ', 'Desvío estándar', 'Amplitud del intervalo de incertidumbre.'],
-						['UFP', 'Puntos de función sin ajustar', 'Tamaño funcional del backlog.'],
-						['VAF', 'Factor de ajuste', 'Corrige UFP según catorce características del sistema.'],
-						['AFP', 'Puntos de función ajustados', 'UFP multiplicado por VAF.'],
-						['Fi', 'Característica general', 'Cada uno de los catorce factores de ajuste.']
-					]
 				}
 			]
 		},

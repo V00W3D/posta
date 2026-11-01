@@ -9,14 +9,16 @@ export const SECCION_RESULTADOS: Seccion = {
 	title: 'Resultados Esperados',
 	bloques: [
 		{
-			tipo: 'parrafo',
-			texto:
-				'El resultado principal es Posta en funcionamiento: cliente web, API y base de datos con datos de demostración. La aplicación permite publicar, relacionarse, conversar y moderar con reglas explícitas, y cada historia tiene un recorrido verificable.'
-		},
-		{
-			tipo: 'parrafo',
-			texto:
-				'El repositorio conserva las migraciones, los contratos y el registro de trabajo. No se entrega un paquete instalable ni una instancia publicada: el alcance verificable es la aplicación en el entorno de desarrollo y el recorrido funcional documentado.'
+			tipo: 'tabla',
+			id: 'resultados-esperados',
+			cabeza: ['Dimensión', 'Resultado esperado', 'Cómo se reconoce'],
+			leyenda: 'Resultados esperados del proyecto.',
+			rows: [
+				['Producto', 'Aplicación operativa con identidad, publicación, conversación y moderación.', 'Recorrido completo con datos de demostración.'],
+				['Usuario', 'Publicar con audiencia explícita, encontrar por fecha, conversar y moderar sin ranking.', 'Recorrido por historia y estados de carga, error y vacío.'],
+				['IA', 'Laya clasifica y deja juicios visibles dentro del ciclo de vida.', 'Caso de moderación con juicio y veredicto.'],
+				['Conocimiento', 'Arquitectura reproducible y deuda declarada.', 'Repositorio con migraciones, seed y registro de trabajo.']
+			]
 		}
 	],
 	subsecciones: [
