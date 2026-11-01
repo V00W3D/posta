@@ -73,13 +73,19 @@ export const SECCION_RESULTADOS: Seccion = {
 			title: 'Impacto',
 			bloques: [
 				{
-					tipo: 'lista',
-					items: [
-						'El sistema queda operativo con datos de demostración y un recorrido verificable por historia.',
-						'La moderación auditada y la regla única de audiencia quedan implementadas y documentadas.',
-						'El repositorio conserva migraciones y registro de trabajo.',
-						'El repositorio deja un caso de arquitectura con IA local en el ciclo de vida, reutilizable por futuras cohortes.'
-					]
+					tipo: 'parrafo',
+					texto:
+						'En el uso, Posta deja un recorrido completo: una persona publica con audiencia explícita, encuentra contenido por fecha, conversa, coordina un trato y cuenta con una moderación que deja rastro. La aplicación funciona con datos de demostración y cada historia tiene un recorrido verificable.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'En la arquitectura, el aporte es la integración de Laya dentro del ciclo de vida: clasifica, orienta y deja juicios visibles sin reemplazar la decisión humana. Esa integración, más que la cantidad de funciones, es lo que distingue a Posta de una red social convencional.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'En lo académico, el repositorio conserva migraciones, contratos y registro de trabajo. El valor para otra cohorte no está en copiar la aplicación, sino en ver cómo se sostuvo una decisión de producto y cómo se verificó cada historia antes de darla por cerrada.'
 				}
 			]
 		},
@@ -120,7 +126,22 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Los criterios CA-01 a CA-05 se verifican cumplidos. Lo entregado es la aplicación y el repositorio con su registro de versiones. El agente de voz, el paquete instalable y la federación quedan como trabajo futuro.'
+						'Este proyecto me cambió la forma de trabajar. Empecé queriendo construir una red social con muchas funciones y, en las revisiones con Ruth, entendí que el valor no estaba en sumar pantallas sino en sostener una idea: la IA dentro del ciclo de vida, con reglas explícitas y sin ranking. Aceptar recortes —grupos, cuentas de empresa, ayudas y alertas— fue más difícil que programar, pero ordenó el alcance.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'Aprendí a medir el trabajo por historias verificables y no por código acumulado. Planning Poker, PERT y Function Points me obligaron a poner números antes de opinar; las daily me mostraron qué se había hecho de verdad y qué solo estaba empezado. También aprendí que una revisión no es una pérdida de tiempo: la mirada externa detecta antes lo que uno defiende por costumbre.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'Lo haría distinto en tres cosas: fijar el alcance antes de abrir el editor, no confundir la documentación con el producto y reservar tiempo para las revisiones desde la primera semana. Llegué a la última etapa con decisiones que podrían haber sido más tempranas. Esa es la deuda que me llevo como aprendizaje, no como excusa.'
+				},
+				{
+					tipo: 'parrafo',
+					texto:
+						'Queda la revisión con la tutora y el trabajo futuro: agente de voz, paquete instalable y federación. No los presento como pendientes menores; son las partes que todavía no están resueltas y que deberían resolverse antes de hablar de un producto terminado.'
 				}
 			]
 		}

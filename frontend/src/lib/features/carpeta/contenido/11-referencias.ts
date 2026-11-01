@@ -48,6 +48,13 @@ const OTRAS_REFERENCIAS: FichaRef[] = [
 	},
 
 	{
+		nombre: 'Universidad Tecnológica Nacional (UTN)',
+		rol: 'Guía de presentación.',
+		reference:
+			'Universidad Tecnológica Nacional. (2026). Guía para la Carpeta de Presentación del Proyecto PPS/TFI. UTN Facultad Regional Tucumán.',
+		icono: img('/logos/utn-frt-icon.png', 'Universidad Tecnológica Nacional')
+	},
+	{
 		nombre: 'WhatsApp',
 		rol: 'Grupos y mensajería.',
 		reference:

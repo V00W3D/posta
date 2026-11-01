@@ -364,7 +364,7 @@ const cmdVer = async (manual = false): Promise<void> => {
 	const seccionesEsperadas = manual
 		? ['Cómo usar Posta', 'Registro visual de la aplicación']
 		: ['Resumen Ejecutivo', 'Introducción', 'Estado del Arte', 'Descripción del Proyecto', 'Metodología', 'Recursos Necesarios', 'Plan de Trabajo', 'Resultados Esperados', 'Referencias'];
-	const canarios = manual ? ['Feed con pestañas por canal'] : ['Cierre técnico y revisión final'];
+	const canarios = manual ? ['Feed con pestañas por canal'] : ['Daily meetings y avance por historia'];
 	const fallos: string[] = [];
 	const ok: string[] = [];
 	console.log('[verificar] build...');

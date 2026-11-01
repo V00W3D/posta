@@ -23,7 +23,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El proyecto se gestionó con Scrum y un solo sprint de desarrollo, del 16 de septiembre al 14 de octubre de 2026. El autor asumió los roles de Product Owner, Scrum Master y equipo de desarrollo.'
+						'El proyecto se gestionó con Scrum y un solo sprint de desarrollo, abierto desde el 16 de septiembre de 2026. El autor asumió los roles de Product Owner, Scrum Master y equipo de desarrollo. El sprint no tiene una fecha de cierre fija: se cierra cuando la tutora aprueba el incremento.'
 				},
 				{
 					tipo: 'tabla',
@@ -43,10 +43,6 @@ export const SECCION_PLAN: Seccion = {
 					texto:
 						'Las revisiones y retrospectivas las condujo la tutora los martes y viernes desde el 13/10/2026, primera reunión y fecha del cambio de identidad visual. El 16/10 no hubo reunión por enfermedad; el 20/10 se retomó con correcciones y, en la reunión siguiente, se fijaron la guía de presentación y las normas APA 7.'
 				},
-				{
-					tipo: 'nota',
-					texto: 'El cierre del sprint de desarrollo fue el 14/10/2026; las reuniones de revisión y retrospectiva continuaron después con la tutora.'
-				}
 			]
 		},
 		{
@@ -72,25 +68,74 @@ export const SECCION_PLAN: Seccion = {
 						'Cada día hábil se realizó una daily meeting breve. El reporte de avance siguió la estructura de la cátedra: periodo, estado general, avance, desvíos, impedimentos, riesgos, decisiones y próximos pasos.'
 				},
 				{
+					tipo: 'parrafo',
+					texto:
+						'La bitácora registra solo los días con trabajo efectivo; los huecos entre fechas corresponden a fines de semana o jornadas sin commit. Símbolos: ● historia cerrada, ◐ en curso, ○ iniciada.'
+				},
+				{
 					tipo: 'tabla',
-					id: 'bitacora-sprint',
-					cabeza: ['Fecha', 'Objetivo', 'Resultado', 'Impedimento o decisión'],
-					leyenda: 'Bitácora diaria del sprint único.',
+					id: 'daily-detalle',
+					cabeza: ['Fecha', 'Historias', 'Estado', 'Trabajo realizado', 'Evidencia'],
+					leyenda: 'Daily meetings y avance por historia.',
 					rows: [
-						['16/09', 'Sprint Planning y modelo de datos', 'Backlog y esquema inicial', 'Alcance amplio: se priorizó por módulos'],
-						['17/09', 'API de cuentas y sesiones', 'Alta, login y verificación', 'Errores de validación corregidos antes de cerrar'],
-						['18/09', 'Cliente web y feed', 'Navegación y publicación inicial', 'Ajustes de estados de carga y error'],
-						['22/09', 'Publicación por canales', 'Cuatro canales y audiencia', 'Se limitó el alcance a campos obligatorios por canal'],
-						['26/09', 'Reacciones y guardados', 'Interacción completa', 'Duplicados de reacción resueltos con operación idempotente'],
-						['30/09', 'Identidad y privacidad', 'Sesiones, 2FA y ajustes', 'Recupero y verificación probados con casos límite'],
-						['03/10', 'Mensajes directos', 'Solicitud, aceptación y encuentros', 'Conversaciones no deseadas requirieron solicitud previa'],
-						['06/10', 'Red y vínculos', 'Seguimiento, cercanos y bloqueos', 'Reglas de visibilidad unificadas en un solo predicado'],
-						['08/10', 'Moderación y Laya', 'Reportes, veredictos y auditoría', 'Latencia del modelo local: juicios asincrónicos'],
-						['10/10', 'Audio, eventos y notificaciones', 'Notas de voz y avisos', 'Permisos del dispositivo y reintentos de push'],
-						['13/10', 'Cierre técnico y revisión final', 'Pruebas y ajustes finales', 'Correcciones acordadas con la tutora'],
-						['14/10', 'Sprint Review y Retrospective', 'Incremento aceptado', 'Cierre del sprint único y trabajo futuro declarado']
-					],
-					fuente: 'Elaboración propia a partir del registro de versiones.'
+						['16/09', 'HU-01, HU-08, HU-11', '○ ○ ○', 'Esqueleto del monorepo, SvelteKit, backend y esquema inicial.', '618011c0'],
+						['17/09', 'HU-01, HU-08, HU-10', '◐ ◐ ○', 'Modelo de datos, unificación de posta y autenticación inicial.', 'be5d7570'],
+						['18/09', 'HU-01, HU-03', '◐ ○', 'Arquitectura por capas, bloqueantes de seguridad y tokens.', '472563a6'],
+						['21/09', 'HU-01, HU-03', '◐ ◐', 'Errores tipados, salud y registro único de rutas.', '99f0d8f5'],
+						['22/09', 'HU-01, HU-08, HU-11', '◐ ◐ ◐', 'Contratos OpenAPI y descripciones públicas.', '9175b88f'],
+						['26/09', 'HU-01, HU-03, HU-08, HU-11, HU-13, HU-18, HU-20', '● ● ◐ ◐ ○ ○ ○', 'Auth, sesiones, feed, interacción y base social.', 'd50d2a74'],
+						['28/09', 'HU-05, HU-08, HU-11', '◐ ◐ ◐', 'Atributos, foto, bio y nombres editables.', 'da885e64'],
+						['29/09', 'HU-05, HU-11, HU-12', '◐ ◐ ◐', 'Tarjetas, estados de UI y filtros del feed.', 'f98ccd23'],
+						['30/09', 'HU-08, HU-10, HU-13, HU-18', '◐ ◐ ◐ ◐', 'Publicación, resolución y reglas sociales.', 'ef60c7ce'],
+						['01/10', 'HU-20, HU-25', '◐ ◐', 'Infraestructura, respaldos y controles de calidad.', '4ce1f506'],
+						['02/10', 'HU-01, HU-03', '● ●', 'Cierre de autenticación y migración del árbol.', '3711d386'],
+						['03/10', 'HU-08, HU-11', '◐ ◐', 'Limpieza de barriles y ajustes de UI.', '273eea83'],
+						['04/10', 'HU-11, HU-12', '◐ ◐', 'Barra de propiedades en el feed.', '3dd9c529'],
+						['05/10', 'HU-08, HU-10', '◐ ◐', 'Poda de tooling y build.', '93fde6d9'],
+						['06/10', 'HU-25', '◐', 'Respaldos probados y timer diario.', 'f64a9039'],
+						['07/10', 'HU-16, HU-18, HU-19', '◐ ◐ ◐', 'Vínculos, chat y composer.', 'be3a7342'],
+						['08/10', 'HU-15, HU-16, HU-20, HU-25', '◐ ◐ ◐ ◐', 'Mensajes, notificaciones y administración.', '0fdb8fc1'],
+						['09/10', 'HU-07, HU-20, HU-23', '● ◐ ◐', 'Push, exportación y reportes.', 'b6a59639'],
+						['10/10', 'HU-23, HU-24', '◐ ◐', 'Moderación, Laya y preetiquetado.', 'ef30331f'],
+						['12/10', 'HU-08, HU-11, HU-25', '◐ ◐ ◐', 'Publicación desde el feed y cola de jobs.', 'a6b967b1'],
+						['13/10', 'HU-09, HU-16, HU-18', '◐ ◐ ◐', 'Mercado, chat privado y perfil.', '892e2dd8'],
+						['14/10', 'HU-18, HU-19, HU-20', '● ● ●', 'Perfil, bloqueos y eventos.', '232ac3e8'],
+						['15/10', 'HU-11, HU-13', '◐ ◐', 'Feed y reacciones; identidad visual.', '1668de88'],
+						['16/10', 'HU-08, HU-16, HU-17', '◐ ◐ ◐', 'Plantillas de canal, chats y trato.', 'c9bd8a41'],
+						['17/10', 'HU-08, HU-09, HU-17', '● ● ●', 'Mercado con operación inferida y eventos.', 'fb687d79'],
+						['19/10', 'HU-20', '●', 'Foto de perfil del autor en el feed.', 'ae7e0985']
+					]
+				},
+				{
+					tipo: 'tabla',
+					id: 'cronologia-hu',
+					cabeza: ['HU', 'Inicio', 'Fin', 'Días', 'Estado'],
+					leyenda: 'Cronología de las historias según el registro de versiones.',
+					rows: [
+						['HU-01', '16/09', '26/09', '11', 'Cerrada'],
+						['HU-02', '17/09', '09/10', '23', 'Cerrada'],
+						['HU-03', '18/09', '26/09', '9', 'Cerrada'],
+						['HU-04', '26/09', '26/09', '1', 'Cerrada'],
+						['HU-05', '28/09', '08/10', '11', 'Cerrada'],
+						['HU-06', '08/10', '14/10', '7', 'Cerrada'],
+						['HU-07', '09/10', '09/10', '1', 'Cerrada'],
+						['HU-08', '16/09', '17/10', '32', 'Cerrada'],
+						['HU-09', '23/09', '17/10', '25', 'Cerrada'],
+						['HU-10', '18/09', '13/10', '26', 'Cerrada'],
+						['HU-11', '21/09', '15/10', '25', 'Cerrada'],
+						['HU-12', '07/10', '13/10', '7', 'Cerrada'],
+						['HU-13', '26/09', '15/10', '20', 'Cerrada'],
+						['HU-14', '26/09', '08/10', '13', 'Cerrada'],
+						['HU-15', '26/09', '13/10', '18', 'Cerrada'],
+						['HU-16', '26/09', '16/10', '21', 'Cerrada'],
+						['HU-17', '26/09', '17/10', '22', 'Cerrada'],
+						['HU-18', '26/09', '14/10', '19', 'Cerrada'],
+						['HU-19', '26/09', '14/10', '19', 'Cerrada'],
+						['HU-20', '26/09', '19/10', '24', 'Cerrada'],
+						['HU-23', '09/10', '13/10', '5', 'Cerrada'],
+						['HU-24', '10/10', '13/10', '4', 'Cerrada'],
+						['HU-25', '01/10', '13/10', '13', 'Cerrada']
+					]
 				}
 			]
 		},
@@ -102,7 +147,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Cada historia lleva su estimación relativa en puntos de Planning Poker. La suma del backlog es de ' + TOTAL_PP + ' puntos; se usan 1,1 h por punto y una tarifa de 8 USD/h.'
+						'Planning Poker no estima horas: ordena la complejidad relativa de las historias. Cada tarjeta recibió un valor de la serie 1, 2, 3, 5 y 8; el backlog suma ' + TOTAL_PP + ' puntos, con un promedio de 3,1 por historia. La estimación se contrastó con el tiempo real de las HU para fijar el valor del punto.'
 				},
 				{
 					tipo: 'formula',
@@ -114,7 +159,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Con PP = ' + TOTAL_PP + ', Hp = 1,1 h y T = 8 USD/h, el costo estimado es de USD 634.'
+						'Con PP = ' + TOTAL_PP + ', Hp = 1,1 h por punto y T = 8 USD/h, el resultado es USD 634. El cálculo reproduce 79,2 h, muy cerca de las ' + TOTAL_HORAS.toFixed(1).replace('.', ',') + ' h registradas: la diferencia es el costo de las tareas que no quedaron dentro de una historia.'
 				}
 			]
 		},
@@ -126,7 +171,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'La estimación por tres valores usa un escenario optimista de 72 h, uno más probable de 80,6 h y uno pesimista de 92 h.'
+						'PERT obliga a declarar la incertidumbre. O es el escenario optimista (72 h), M el más probable (80,6 h) y P el pesimista (92 h); la fórmula pondera M cuatro veces porque es el valor con más evidencia. El desvío mide cuánto puede correrse el resultado si aparecen revisiones o dependencias.'
 				},
 				{
 					tipo: 'formula',
@@ -138,7 +183,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El tiempo esperado es de 81,1 h, con un desvío de 3,3 h. A 8 USD/h, el costo asciende a USD 649.'
+						'El tiempo esperado es de 81,1 h, con σ = 3,3 h: el intervalo razonable va de 74,5 a 87,7 h. A 8 USD/h, el costo asciende a USD 649. Es el método que mejor refleja el riesgo de un proyecto individual.'
 				}
 			]
 		},
@@ -150,7 +195,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El backlog suma ' + TOTAL_FP + ' puntos de función sin ajustar. Se usa un factor de ajuste neutro y 0,45 h por punto de función.'
+						'Function Points mide el tamaño funcional del sistema, no las horas ni la tecnología. El backlog suma UFP = ' + TOTAL_FP + ' puntos sin ajustar; el factor VAF corrige catorce características generales del sistema entre 0,65 y 1,35. Con un ajuste neutro, AFP queda igual a UFP.'
 				},
 				{
 					tipo: 'formula',
@@ -162,7 +207,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Con AFP = 180, 0,45 h por punto y 8 USD/h, el costo estimado es de USD 648.'
+						'Con AFP = 180, 0,45 h por punto de función y 8 USD/h, el costo estimado es de USD 648. Los tres métodos quedan dentro de un margen del 2 %: Planning Poker, PERT y Function Points miden cosas distintas, pero coinciden en el orden de magnitud del esfuerzo.'
 				}
 			]
 		},
@@ -184,7 +229,7 @@ export const SECCION_PLAN: Seccion = {
 					tipo: 'figura',
 					id: 'fig-gantt-hu',
 					svg: 'gantt',
-					leyenda: 'Gantt del sprint único: 23 historias de usuario (16/09–14/10/2026).',
+					leyenda: 'Gantt del sprint único con las 23 historias de usuario.',
 					fuente: 'Elaboración propia (registro de trabajo y Sprint Backlog).'
 				}
 			]
