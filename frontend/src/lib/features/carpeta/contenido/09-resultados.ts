@@ -156,7 +156,7 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Me llevo la marca de estos años, las clases, las discusiones, los proyectos que no salieron y los que sí. Este trabajo final fue uno de esos trabajos que dejan huella. Me llevo, sobre todo, la certeza de que el miedo también puede ser una forma de formación: mientras lo tenía, seguí estudiando. Hoy puedo decir que sé qué quiero hacer con lo que aprendí y que el próximo paso —la revisión con Ruth, el trabajo que queda— no me encuentra sin herramientas. Gracias.'
+						'Me llevo la marca de estos años, las clases, las discusiones, los proyectos que no salieron y los que sí. Este trabajo final fue uno de esos trabajos que dejan huella. Me llevo, sobre todo, la certeza de que el miedo también puede ser una forma de formación: mientras lo tenía, seguí estudiando. Hoy puedo decir que sé qué quiero hacer con lo que aprendí y que el próximo paso —entrar a Ingeniería en Sistemas— no me encuentra sin herramientas. Gracias.'
 				}
 			]
 		}
