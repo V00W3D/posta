@@ -8,13 +8,15 @@ export const SECCION_RESULTADOS: Seccion = {
 	numero: '8',
 	title: 'Resultados Esperados',
 	bloques: [
-		{ tipo: 'subtitulo', texto: 'Productos y entregables' },
 		{
-			tipo: 'lista',
-			items: [
-				'Aplicación Posta en funcionamiento: cliente web, API y base de datos con datos de demostración.',
-				'Repositorio con el código, las migraciones y el registro de trabajo.'
-			]
+			tipo: 'parrafo',
+			texto:
+				'El resultado principal es Posta en funcionamiento: cliente web, API y base de datos con datos de demostración. La aplicación permite publicar, relacionarse, conversar y moderar con reglas explícitas, y cada historia tiene un recorrido verificable.'
+		},
+		{
+			tipo: 'parrafo',
+			texto:
+				'El repositorio conserva las migraciones, los contratos y el registro de trabajo. No se entrega un paquete instalable ni una instancia publicada: el alcance verificable es la aplicación en el entorno de desarrollo y el recorrido funcional documentado.'
 		}
 	],
 	subsecciones: [
@@ -26,45 +28,18 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'tabla',
 					id: 'objetivos-verificados',
-					cabeza: ['Objetivo', 'Evidencia', 'Estado'],
-					leyenda: 'Objetivos verificados.',					rows: [
-						[
-							'OE-01 Cuentas y sesiones',
-							'Registro, login, cierre de sesión, sesiones activas, verificación por código, recupero, segundo factor TOTP, exportación de datos y baja',
-							'Cumplido'
-						],
-						[
-							'OE-02 Publicaciones y feed',
-							'Publicaciones en los cuatro canales fijos, con alta, edición, resolución y baja; feed cronológico con búsqueda y filtros por canal',
-							'Cumplido'
-						],
-						[
-							'OE-03 Grafo social y privacidad',
-							'Seguimiento, cercanos, vínculos bilaterales, bloqueo y silencio; una sola regla de audiencia con nueve niveles',
-							'Cumplido'
-						],
-						[
-							'OE-04 Interacción',
-							'Reacciones, adhesiones según el verbo del canal, guardados, encuestas, comentarios con hilos, notificaciones agrupadas y avisos en vivo',
-							'Cumplido'
-						],
-						[
-							'OE-05 Conversación',
-							'Mensajes directos con solicitud, aceptación, rechazo y encuentros',
-							'Cumplido'
-						],
-						[
-							'OE-06 Confianza y moderación',
-							'Reportes por motivo, cola de moderación con acciones y suspensión, auditoría de lo actuado y juicios de Laya sobre publicaciones y conversaciones',
-							'Cumplido'
-						],
-						[
-							'OE-07 Aplicación en el navegador',
-							'Funciona en el navegador con estados de carga, error y vacío; el empaquetado instalable queda pendiente',
-							'Parcial'
-						],
+					cabeza: ['Objetivo', 'Resultado observado', 'Verificación', 'Estado'],
+					leyenda: 'Objetivos del proyecto y su verificación.',
+					rows: [
+						['OE-01 Cuentas y sesiones', 'Alta, verificación, login, TOTP, recupero, exportación y baja con restauración.', 'Recorrido completo de identidad y prueba de restauración.', 'Cumplido'],
+						['OE-02 Publicación y feed', 'Cuatro canales, bloques, audiencia, edición, resolución y búsqueda cronológica.', 'Publicación en cada canal y búsqueda por texto, autor y fecha.', 'Cumplido'],
+						['OE-03 Red y privacidad', 'Seguimiento, cercanos, vínculos, bloqueo, silencio y nueve niveles de audiencia.', 'Matriz de visibilidad y prueba con cuentas privadas.', 'Cumplido'],
+						['OE-04 Interacción', 'Reacciones, adhesiones, guardados, encuestas, comentarios y avisos.', 'Recorrido de interacción y comprobación de voto único.', 'Cumplido'],
+						['OE-05 Conversación', 'Mensajes directos con solicitud, audio, cierre bilateral y encuentros.', 'Conversación completa con aceptación, audio y cierre.', 'Cumplido'],
+						['OE-06 Moderación y Laya', 'Reportes, cola, veredictos, suspensión, auditoría y juicios de Laya.', 'Caso de reporte a veredicto con auditoría de la acción.', 'Cumplido'],
+						['OE-07 Aplicación en navegador', 'Cliente web con estados de carga, error y vacío; empaquetado pendiente.', 'Recorrido en navegador con los dos temas.', 'Parcial']
 					]
-				},
+				}
 			]
 		},
 		{
@@ -94,26 +69,44 @@ export const SECCION_RESULTADOS: Seccion = {
 			numero: '8.3',
 			title: 'Riesgos, limitaciones y trabajo futuro',
 			bloques: [
+				{ tipo: 'subtitulo', texto: 'Riesgos' },
 				{
 					tipo: 'tabla',
 					id: 'matriz-riesgos',
-					cabeza: ['Riesgo', 'Prob.', 'Impacto', 'Respuesta y estado'],
-					leyenda: 'Matriz de riesgos.',
+					cabeza: ['Riesgo', 'Probabilidad', 'Impacto', 'Mitigación y estado'],
+					leyenda: 'Riesgos identificados durante el proyecto.',
 					rows: [
-						['R-01 Caída del servicio de modelo local de Laya', 'Media', 'Alto', 'Mitigado: los juicios se presentan como clasificaciones y la app degrada sin romper.'],
-						['R-02 Pérdida de ritmo por desarrollo individual', 'Alta', 'Medio', 'Mitigado: Scrum con un sprint único y backlog visible.'],
-						['R-03 Falla del entorno en la defensa', 'Baja', 'Alto', 'Mitigado: seed reproducible en un comando.'],
+						['Caída del modelo local de Laya', 'Media', 'Alto', 'Los juicios se muestran como orientativos y la aplicación sigue funcionando sin ellos.'],
+						['Pérdida de ritmo por desarrollo individual', 'Alta', 'Medio', 'Sprint único con backlog visible y revisiones periódicas con la tutora.'],
+						['Falla del entorno durante la demostración', 'Baja', 'Alto', 'Seed reproducible y recorrido de respaldo preparado.']
 					]
 				},
+				{ tipo: 'subtitulo', texto: 'Limitaciones' },
 				{
-					tipo: 'lista',
-					items: [
-						'Agente IA: gestión por IA local (Laya) implementada —etiquetado, juicios, veredictos, memoria y reputación—; pendiente el agente de voz (notas de voz sin transcripción y borradores pendientes).',
-						'Laya depende de un servicio de modelo local: su calidad y su disponibilidad condicionan los veredictos, las alertas y la reputación, y los juicios son clasificaciones orientativas.',
-						'La interfaz no tiene pruebas automáticas: se verifica recorriendo la aplicación y leyendo las capturas antes de cerrar cada historia.',
-						'Empaquetado instalable y publicación de la aplicación: hoy se ejecuta solo en un entorno de desarrollo.',
-						'Paginación por desplazamiento con un máximo de 50 resultados por página; un cursor por fecha, como el de los mensajes directos, sería la mejora natural.',
-						'Federación con otras redes: fuera de alcance; Posta es centralizada.'
+					tipo: 'tabla',
+					id: 'limitaciones-resultados',
+					cabeza: ['Limitación', 'Efecto'],
+					leyenda: 'Límites del alcance entregado.',
+					rows: [
+						['Agente de voz', 'No hay transcripción ni respuestas por voz.'],
+						['Borradores', 'La publicación se guarda al enviar, sin borrador previo.'],
+						['Federación', 'Posta es centralizada; no se conecta con ActivityPub.'],
+						['Paquete instalable', 'Se ejecuta en entorno de desarrollo, sin instalador.'],
+						['Listados', 'Máximo de 50 resultados por página.'],
+						['Feed', 'Orden cronológico, sin ranking ni recomendación.']
+					]
+				},
+				{ tipo: 'subtitulo', texto: 'Trabajo futuro' },
+				{
+					tipo: 'tabla',
+					id: 'trabajo-futuro',
+					cabeza: ['Pendiente', 'Por qué queda fuera', 'Próximo paso'],
+					leyenda: 'Trabajo pendiente para una entrega posterior.',
+					rows: [
+						['Agente de voz', 'Requiere transcripción y un modelo adicional.', 'Integrar el servicio de voz y probar el flujo completo.'],
+						['Paquete instalable', 'Hoy la aplicación se ejecuta desde el entorno de desarrollo.', 'Empaquetar el cliente y definir la instalación.'],
+						['Federación', 'El alcance definido es una red centralizada.', 'Evaluar ActivityPub y la moderación entre servidores.'],
+						['Paginación por cursor', 'Los listados usan un máximo fijo de 50 resultados.', 'Reemplazar el desplazamiento por un cursor por fecha.']
 					]
 				}
 			]

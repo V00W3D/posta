@@ -7,7 +7,6 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	import { page } from '$app/state';
 	import type { Bloque, Celda, Seccion } from '$lib/features/carpeta/contenido/tipos';
 	import type { Historia } from '$lib/features/carpeta/contenido/historias';
-	import { METRICAS_SISTEMA } from '$lib/features/carpeta/contenido/metricas';
 	import {
 		mapaNumeracion,
 		resolverTexto,
@@ -20,7 +19,6 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	};
 	let { seccion }: Props = $props();
 	const medir = $derived(!page.url.searchParams.has('paginas'));
-	const metricas = $derived(Object.entries(METRICAS_SISTEMA));
 	const groupOf = <T,>(items: T[], n: number): T[][] => {
 		const out: T[][] = [];
 		for (let i = 0; i < items.length; i += n) out.push(items.slice(i, i + n));
@@ -235,13 +233,6 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		<h2>{seccion.title}{#if medir}<span class="doc-marca-ancla">SECCION:{seccion.id}</span>{/if}</h2>
 	</div>
 	{@render bloques(seccion.bloques, 2)}
-	{#if seccion.id === 'resultados'}
-		<div class="doc-metricas">
-			{#each metricas as [k, v], mi (mi)}<div class="doc-metrica">
-					<strong>{v.valor}{v.unidad ?? ''}</strong><span>{v.etiqueta}</span>
-				</div>{/each}
-		</div>
-	{/if}
 	{#if seccion.subsecciones}
 		{#each seccion.subsecciones as sub, si (si)}
 			<section id={sub.id}>

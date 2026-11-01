@@ -23,7 +23,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El proyecto se gestionó con Scrum y un solo sprint de desarrollo, abierto desde el 16 de septiembre de 2026. El autor asumió los roles de Product Owner, Scrum Master y equipo de desarrollo. El sprint no tiene una fecha de cierre fija: se cierra cuando la tutora aprueba el incremento.'
+						'El proyecto se gestionó con Scrum y un solo sprint de desarrollo, abierto desde el 16 de septiembre de 2026. El autor asumió los roles de Product Owner, Scrum Master y equipo de desarrollo.'
 				},
 				{
 					tipo: 'tabla',
@@ -83,7 +83,7 @@ export const SECCION_PLAN: Seccion = {
 						['18/09', 'HU-01, HU-03', '◐ ○', 'Arquitectura por capas, bloqueantes de seguridad y tokens.', '472563a6'],
 						['21/09', 'HU-01, HU-03', '◐ ◐', 'Errores tipados, salud y registro único de rutas.', '99f0d8f5'],
 						['22/09', 'HU-01, HU-08, HU-11', '◐ ◐ ◐', 'Contratos OpenAPI y descripciones públicas.', '9175b88f'],
-						['26/09', 'HU-01, HU-03, HU-08, HU-11, HU-13, HU-18, HU-20', '● ● ◐ ◐ ○ ○ ○', 'Auth, sesiones, feed, interacción y base social.', 'd50d2a74'],
+						['26/09', 'HU-01, HU-03, HU-04, HU-08, HU-11, HU-13, HU-18, HU-20', '● ● ● ◐ ◐ ○ ○ ○', 'Auth, sesiones, feed, interacción y base social.', 'd50d2a74'],
 						['28/09', 'HU-05, HU-08, HU-11', '◐ ◐ ◐', 'Atributos, foto, bio y nombres editables.', 'da885e64'],
 						['29/09', 'HU-05, HU-11, HU-12', '◐ ◐ ◐', 'Tarjetas, estados de UI y filtros del feed.', 'f98ccd23'],
 						['30/09', 'HU-08, HU-10, HU-13, HU-18', '◐ ◐ ◐ ◐', 'Publicación, resolución y reglas sociales.', 'ef60c7ce'],
@@ -94,14 +94,14 @@ export const SECCION_PLAN: Seccion = {
 						['05/10', 'HU-08, HU-10', '◐ ◐', 'Poda de tooling y build.', '93fde6d9'],
 						['06/10', 'HU-25', '◐', 'Respaldos probados y timer diario.', 'f64a9039'],
 						['07/10', 'HU-16, HU-18, HU-19', '◐ ◐ ◐', 'Vínculos, chat y composer.', 'be3a7342'],
-						['08/10', 'HU-15, HU-16, HU-20, HU-25', '◐ ◐ ◐ ◐', 'Mensajes, notificaciones y administración.', '0fdb8fc1'],
-						['09/10', 'HU-07, HU-20, HU-23', '● ◐ ◐', 'Push, exportación y reportes.', 'b6a59639'],
+						['08/10', 'HU-05, HU-14, HU-15, HU-16, HU-20, HU-25', '● ● ◐ ◐ ◐ ◐', 'Mensajes, notificaciones y administración.', '0fdb8fc1'],
+						['09/10', 'HU-02, HU-07, HU-20, HU-23', '● ● ◐ ◐', 'Push, exportación y reportes.', 'b6a59639'],
 						['10/10', 'HU-23, HU-24', '◐ ◐', 'Moderación, Laya y preetiquetado.', 'ef30331f'],
 						['12/10', 'HU-08, HU-11, HU-25', '◐ ◐ ◐', 'Publicación desde el feed y cola de jobs.', 'a6b967b1'],
-						['13/10', 'HU-09, HU-16, HU-18', '◐ ◐ ◐', 'Mercado, chat privado y perfil.', '892e2dd8'],
-						['14/10', 'HU-18, HU-19, HU-20', '● ● ●', 'Perfil, bloqueos y eventos.', '232ac3e8'],
-						['15/10', 'HU-11, HU-13', '◐ ◐', 'Feed y reacciones; identidad visual.', '1668de88'],
-						['16/10', 'HU-08, HU-16, HU-17', '◐ ◐ ◐', 'Plantillas de canal, chats y trato.', 'c9bd8a41'],
+						['13/10', 'HU-09, HU-10, HU-12, HU-15, HU-16, HU-18, HU-23, HU-24, HU-25', '◐ ● ● ● ◐ ● ● ● ●', 'Mercado, chat privado, moderación y perfil.', '892e2dd8'],
+						['14/10', 'HU-06, HU-18, HU-19, HU-20', '● ● ● ●', 'Perfil, bloqueos y eventos.', '232ac3e8'],
+						['15/10', 'HU-11, HU-13', '● ●', 'Feed y reacciones; identidad visual.', '1668de88'],
+						['16/10', 'HU-08, HU-16, HU-17', '◐ ● ◐', 'Plantillas de canal, chats y trato.', 'c9bd8a41'],
 						['17/10', 'HU-08, HU-09, HU-17', '● ● ●', 'Mercado con operación inferida y eventos.', 'fb687d79'],
 						['19/10', 'HU-20', '●', 'Foto de perfil del autor en el feed.', 'ae7e0985']
 					]
@@ -109,32 +109,32 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'tabla',
 					id: 'cronologia-hu',
-					cabeza: ['HU', 'Inicio', 'Fin', 'Días', 'Estado'],
+					cabeza: ['HU', 'Período', 'Días', 'Estado'],
 					leyenda: 'Cronología de las historias según el registro de versiones.',
 					rows: [
-						['HU-01', '16/09', '26/09', '11', 'Cerrada'],
-						['HU-02', '17/09', '09/10', '23', 'Cerrada'],
-						['HU-03', '18/09', '26/09', '9', 'Cerrada'],
-						['HU-04', '26/09', '26/09', '1', 'Cerrada'],
-						['HU-05', '28/09', '08/10', '11', 'Cerrada'],
-						['HU-06', '08/10', '14/10', '7', 'Cerrada'],
-						['HU-07', '09/10', '09/10', '1', 'Cerrada'],
-						['HU-08', '16/09', '17/10', '32', 'Cerrada'],
-						['HU-09', '23/09', '17/10', '25', 'Cerrada'],
-						['HU-10', '18/09', '13/10', '26', 'Cerrada'],
-						['HU-11', '21/09', '15/10', '25', 'Cerrada'],
-						['HU-12', '07/10', '13/10', '7', 'Cerrada'],
-						['HU-13', '26/09', '15/10', '20', 'Cerrada'],
-						['HU-14', '26/09', '08/10', '13', 'Cerrada'],
-						['HU-15', '26/09', '13/10', '18', 'Cerrada'],
-						['HU-16', '26/09', '16/10', '21', 'Cerrada'],
-						['HU-17', '26/09', '17/10', '22', 'Cerrada'],
-						['HU-18', '26/09', '14/10', '19', 'Cerrada'],
-						['HU-19', '26/09', '14/10', '19', 'Cerrada'],
-						['HU-20', '26/09', '19/10', '24', 'Cerrada'],
-						['HU-23', '09/10', '13/10', '5', 'Cerrada'],
-						['HU-24', '10/10', '13/10', '4', 'Cerrada'],
-						['HU-25', '01/10', '13/10', '13', 'Cerrada']
+						['HU-01', '16/09–26/09', '11', 'Cerrada'],
+						['HU-02', '17/09–09/10', '23', 'Cerrada'],
+						['HU-03', '18/09–26/09', '9', 'Cerrada'],
+						['HU-04', '26/09–26/09', '1', 'Cerrada'],
+						['HU-05', '28/09–08/10', '11', 'Cerrada'],
+						['HU-06', '08/10–14/10', '7', 'Cerrada'],
+						['HU-07', '09/10–09/10', '1', 'Cerrada'],
+						['HU-08', '16/09–17/10', '32', 'Cerrada'],
+						['HU-09', '23/09–17/10', '25', 'Cerrada'],
+						['HU-10', '18/09–13/10', '26', 'Cerrada'],
+						['HU-11', '21/09–15/10', '25', 'Cerrada'],
+						['HU-12', '07/10–13/10', '7', 'Cerrada'],
+						['HU-13', '26/09–15/10', '20', 'Cerrada'],
+						['HU-14', '26/09–08/10', '13', 'Cerrada'],
+						['HU-15', '26/09–13/10', '18', 'Cerrada'],
+						['HU-16', '26/09–16/10', '21', 'Cerrada'],
+						['HU-17', '26/09–17/10', '22', 'Cerrada'],
+						['HU-18', '26/09–14/10', '19', 'Cerrada'],
+						['HU-19', '26/09–14/10', '19', 'Cerrada'],
+						['HU-20', '26/09–19/10', '24', 'Cerrada'],
+						['HU-23', '09/10–13/10', '5', 'Cerrada'],
+						['HU-24', '10/10–13/10', '4', 'Cerrada'],
+						['HU-25', '01/10–13/10', '13', 'Cerrada']
 					]
 				}
 			]
@@ -208,6 +208,26 @@ export const SECCION_PLAN: Seccion = {
 					tipo: 'parrafo',
 					texto:
 						'Con AFP = 180, 0,45 h por punto de función y 8 USD/h, el costo estimado es de USD 648. Los tres métodos quedan dentro de un margen del 2 %: Planning Poker, PERT y Function Points miden cosas distintas, pero coinciden en el orden de magnitud del esfuerzo.'
+				},
+				{
+					tipo: 'tabla',
+					id: 'glosario-estimacion',
+					cabeza: ['Símbolo', 'Significado', 'Uso'],
+					leyenda: 'Glosario de los símbolos de estimación.',
+					rows: [
+						['PP', 'Puntos de Planning Poker', 'Complejidad relativa de una historia.'],
+						['Hp', 'Horas por punto', 'Traduce puntos de historia a esfuerzo.'],
+						['T', 'Tarifa horaria', 'Valor económico de una hora de trabajo.'],
+						['O', 'Escenario optimista', 'Duración si todo sale sin desvíos.'],
+						['M', 'Escenario más probable', 'Duración esperada con la información disponible.'],
+						['P', 'Escenario pesimista', 'Duración si aparecen revisiones o dependencias.'],
+						['E', 'Tiempo esperado PERT', 'Promedio ponderado de O, M y P.'],
+						['σ', 'Desvío estándar', 'Amplitud del intervalo de incertidumbre.'],
+						['UFP', 'Puntos de función sin ajustar', 'Tamaño funcional del backlog.'],
+						['VAF', 'Factor de ajuste', 'Corrige UFP según catorce características del sistema.'],
+						['AFP', 'Puntos de función ajustados', 'UFP multiplicado por VAF.'],
+						['Fi', 'Característica general', 'Cada uno de los catorce factores de ajuste.']
+					]
 				}
 			]
 		},
