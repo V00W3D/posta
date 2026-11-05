@@ -248,5 +248,27 @@ export const SECCION_PLAN: Seccion = {
 				}
 			]
 		},
+		{
+			id: 'entregables-parciales',
+			numero: '7.7',
+			title: 'Entregables parciales',
+			bloques: [
+				{
+					tipo: 'tabla',
+					id: 'entregables-parciales',
+					cabeza: ['Entregable', 'Fecha', 'Estado'],
+					leyenda: 'Entregables parciales del plan de trabajo.',
+					rows: [
+						['Modelo de datos y API base', '18/09/2026', 'Verificado'],
+						['Publicación y feed', '29/09/2026', 'Verificado'],
+						['Identidad, privacidad y sesiones', '30/09/2026', 'Verificado'],
+						['Conversación y red', '07/10/2026', 'Verificado'],
+						['Moderación y Laya', '10/10/2026', 'Verificado'],
+						['Cierre técnico', '19/10/2026', 'Verificado']
+					]
+				}
+			]
+		}
+
 	]
 };
