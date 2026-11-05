@@ -1,7 +1,6 @@
 // Referencias — tecnologías del proyecto y fuentes no técnicas, en fichas.
 
 import type { FichaRef, IconBrand, Seccion } from './tipos';
-import { TECNOLOGIAS } from './tecnologias';
 import { siFacebook, siInstagram, siNextdoor, siWhatsapp, siX } from 'simple-icons';
 
 const svg = (brandIcon: { path: string; hex: string }): IconBrand => ({
@@ -76,22 +75,6 @@ export const SECCION_REFERENCIAS: Seccion = {
 	numero: '9',
 	title: 'Referencias',
 	bloques: [
-		{ tipo: 'subtitulo', texto: 'Tecnologías utilizadas' },
-		{
-			tipo: 'ficha-tec',
-			id: 'tecnologias',
-			leyenda: 'Tecnologías del proyecto y su rol.',
-			fichas: TECNOLOGIAS.filter((t) => ['sveltekit','svelte','typescript','vite','tailwindcss','hono','drizzle','postgresql','valibot','argon2','bun','figtree'].includes(t.id)).map((t) => ({
-				nombre: t.nombre,
-				icono: t.icono,
-				autor: t.autor,
-				url: t.url,
-				licencia: t.licencia,
-				reference: t.reference,
-				version: t.version,
-				rol: t.rol
-			}))
-		},
 		{ tipo: 'subtitulo', texto: 'Otras referencias' },
 		{
 			tipo: 'ficha-ref',

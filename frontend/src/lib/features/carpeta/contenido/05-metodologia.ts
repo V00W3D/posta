@@ -2,6 +2,7 @@
 
 import type { Seccion } from './tipos';
 import { FIGURAS_HU } from './historias';
+import { TECNOLOGIAS } from './tecnologias';
 
 /** Símbolo exportado `SECCION_METODOLOGIA`. */
 export const SECCION_METODOLOGIA: Seccion = {
@@ -62,9 +63,19 @@ export const SECCION_METODOLOGIA: Seccion = {
 			title: 'Tecnologías utilizadas',
 			bloques: [
 				{
-					tipo: 'parrafo',
-					texto:
-						'El cliente usa SvelteKit y Svelte 5; el servicio, Hono sobre Bun; la persistencia, PostgreSQL con Drizzle; la validación, Valibot; la tipografía, Figtree.'
+					tipo: 'ficha-tec',
+					id: 'tecnologias-metodologia',
+					leyenda: 'Tecnologías del proyecto y su rol.',
+					fichas: TECNOLOGIAS.filter((t) => ['sveltekit','svelte','typescript','vite','tailwindcss','hono','drizzle','postgresql','valibot','argon2','bun','figtree'].includes(t.id)).map((t) => ({
+						nombre: t.nombre,
+						icono: t.icono,
+						autor: t.autor,
+						url: t.url,
+						licencia: t.licencia,
+						reference: t.reference,
+						version: t.version,
+						rol: t.rol
+					}))
 				}
 			]
 		}
