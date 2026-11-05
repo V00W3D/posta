@@ -236,7 +236,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	{#if seccion.subsecciones}
 		{#each seccion.subsecciones as sub, si (si)}
 			<section id={sub.id}>
-				<h3>{sub.title}</h3>
+				<h3>{sub.title}{#if medir}<span class="doc-marca-ancla">SUB:{sub.id}</span>{/if}</h3>
 				{@render bloques(sub.bloques, 3)}
 			</section>
 		{/each}
