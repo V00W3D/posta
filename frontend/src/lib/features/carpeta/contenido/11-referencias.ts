@@ -75,7 +75,6 @@ export const SECCION_REFERENCIAS: Seccion = {
 	numero: '9',
 	title: 'Referencias',
 	bloques: [
-		{ tipo: 'subtitulo', texto: 'Otras referencias' },
 		{
 			tipo: 'ficha-ref',
 			id: 'otras-referencias',
