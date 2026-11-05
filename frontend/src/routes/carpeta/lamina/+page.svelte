@@ -27,7 +27,8 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 {#if figura && figura.tipo === 'figura'}
 	<div class="lamina">
 		<span class="lamina-pagina">{pagina}</span>
-		<p class="lamina-figura-cabecera"><span class="lamina-figura-num">Figura {numero} —&nbsp;</span><span class="lamina-figura-titulo">{figura.leyenda}</span></p>
+		<p class="lamina-figura-num">Figura {numero}</p>
+		<p class="lamina-figura-titulo">{figura.leyenda}</p>
 		<div class="lamina-dibujo">{@html FIGURAS[figura.svg] ?? ''}</div>
 	</div>
 {/if}
@@ -73,13 +74,12 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 		right: 2.54cm;
 		font-size: 12pt;
 	}
-	.lamina-figura-cabecera {
-		margin: 0 0 6pt;
-	}
 	.lamina-figura-num {
+		margin: 0;
 		font-weight: bold;
 	}
 	.lamina-figura-titulo {
+		margin: 0 0 6pt;
 		font-style: italic;
 	}
 	.lamina-dibujo {

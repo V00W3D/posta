@@ -2522,3 +2522,37 @@
 		font-style: italic !important;
 	}
 }
+
+@media print {
+	.doc-carpeta .doc-portada-logo {
+		display: block !important;
+		width: 3.5cm !important;
+		height: auto !important;
+		margin: 0 auto 1.2cm !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-tabla-leyenda .doc-rotulo,
+	.doc-carpeta .doc-tabla-leyenda .doc-tabla-titulo,
+	.doc-carpeta .doc-hu-cabecera .doc-rotulo,
+	.doc-carpeta .doc-hu-cabecera .doc-figura-titulo,
+	.doc-carpeta .doc-formula-cabecera .doc-rotulo,
+	.doc-carpeta .doc-formula-cabecera .doc-figura-titulo {
+		display: block !important;
+	}
+	.doc-carpeta .doc-tabla-leyenda .doc-tabla-titulo,
+	.doc-carpeta .doc-figura-titulo,
+	.doc-carpeta .doc-hu-cabecera .doc-figura-titulo {
+		font-style: italic !important;
+		font-weight: normal !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-tabla-nota {
+		font-size: 12pt !important;
+		line-height: 2 !important;
+		text-indent: 0 !important;
+	}
+}

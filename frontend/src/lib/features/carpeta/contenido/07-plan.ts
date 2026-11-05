@@ -248,28 +248,5 @@ export const SECCION_PLAN: Seccion = {
 				}
 			]
 		},
-		{
-			id: 'gantt-seguimiento',
-			numero: '7.7',
-			title: 'Gantt y seguimiento',
-			bloques: [
-				{
-					tipo: 'parrafo',
-					texto:
-						'El cronograma muestra las veintitrés historias dentro del sprint único. Cada barra indica el tramo en que se trabajó la historia.'
-				},
-				{
-					tipo: 'parrafo',
-					texto: `Total registrado: ${TOTAL_HORAS.toFixed(1).replace('.', ',')} h de desarrollo.`
-				},
-				{
-					tipo: 'figura',
-					id: 'fig-gantt-hu',
-					svg: 'gantt',
-					leyenda: 'Gantt del sprint único con las 23 historias de usuario.',
-					fuente: 'Elaboración propia (registro de trabajo y Sprint Backlog).'
-				}
-			]
-		}
 	]
 };

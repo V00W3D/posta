@@ -14,6 +14,7 @@ import { SECCION_RECURSOS } from './06-recursos';
 import { SECCION_PLAN } from './07-plan';
 import { SECCION_RESULTADOS } from './09-resultados';
 import { SECCION_REFERENCIAS } from './11-referencias';
+import { SECCION_ANEXO } from './12-anexo';
 import { SECCION_MANUAL } from './10-manual';
 import { SECCION_REGISTRO } from './09-resultados';
 
@@ -27,7 +28,8 @@ export const SECCIONES: Seccion[] = [
 	SECCION_RECURSOS,
 	SECCION_PLAN,
 	SECCION_RESULTADOS,
-	SECCION_REFERENCIAS
+	SECCION_REFERENCIAS,
+	SECCION_ANEXO
 ];
 
 /** Secciones del manual de usuario (documento separado de la carpeta técnica). */

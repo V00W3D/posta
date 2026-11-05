@@ -76,7 +76,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			{@const halves = twin ? [bloque.rows.slice(0, half), bloque.rows.slice(half)] : [bloque.rows]}
 			<div class="doc-tabla" id={bloque.id} class:doc-apaisada={wide} class:doc-columnas={twin}>
 				{#each halves as halfRows, mi (mi)}<table lang="es" class:doc-densa={bloque.cabeza.length >= 5}>
-				{#if mi === 0}<caption class="doc-tabla-leyenda"><span class="doc-rotulo">Tabla {numTabla(bloque.id)} —&nbsp;</span><span class="doc-tabla-titulo">{bloque.leyenda}</span></caption>{/if}
+				{#if mi === 0}<caption class="doc-tabla-leyenda"><span class="doc-rotulo">Tabla {numTabla(bloque.id)}</span><span class="doc-tabla-titulo">{bloque.leyenda}</span></caption>{/if}
 				{#if bloque.cabeza.length}<colgroup
 						>{#each bloque.cabeza as _, j (j)}<col />{/each}</colgroup
 					>{/if}
@@ -106,7 +106,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			<div class="doc-lamina" data-placa={bloque.id}>
 				<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
 					<figcaption id="cap-{bloque.id}">
-						<span class="doc-rotulo">Figura {numFigura(bloque.id)} —&nbsp;</span>
+						<span class="doc-rotulo">Figura {numFigura(bloque.id)}</span>
 						<span class="doc-figura-titulo">{bloque.leyenda}</span>
 					</figcaption>
 					<span class="doc-marca-lamina">LAMINA:{bloque.id}</span>
@@ -122,7 +122,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 					decoding="async"
 				/>
 				<figcaption id="cap-{bloque.id}">
-					<span class="doc-rotulo">Figura {numFigura(bloque.id)} —&nbsp;</span>{bloque.leyenda}
+					<span class="doc-rotulo">Figura {numFigura(bloque.id)}</span> {bloque.leyenda}
 				</figcaption>
 			</figure>
 		{:else if bloque.tipo === 'ficha-tec'}
@@ -136,7 +136,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			</div>
 		{:else if bloque.tipo === 'formula'}
 			<figure class="doc-formula" id={bloque.id}>
-				<figcaption class="doc-formula-cabecera"><strong>Figura {numFigura(bloque.id)} —</strong> <em>{bloque.leyenda}</em></figcaption>
+				<figcaption class="doc-formula-cabecera"><span class="doc-rotulo">Figura {numFigura(bloque.id)}</span><span class="doc-figura-titulo">{bloque.leyenda}</span></figcaption>
 				<div class="doc-formula-cuerpo">{@html bloque.html}</div>
 			</figure>
 		{:else if bloque.tipo === 'ficha-ref'}

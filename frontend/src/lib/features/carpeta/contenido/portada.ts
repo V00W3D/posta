@@ -16,7 +16,7 @@ export const PORTADA: Portada = {
 	carrera: 'Tecnicatura Universitaria en Programación (TUP) — Plan 2024',
 	institucion: 'UTN · Facultad Regional Tucumán (FRT)',
 	tutor: 'Ing. Ruth Díaz Lamberti',
-	fecha: '23 de noviembre de 2026'
+	fecha: '6 de noviembre de 2026'
 };
 
 /** Portada del manual de usuario (documento separado). */

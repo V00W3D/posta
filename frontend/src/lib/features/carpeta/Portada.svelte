@@ -4,12 +4,14 @@ RESPONSIBILITY: Título, autor, legajo, afiliación, materia, tutor y fecha, cen
 MAIN OPERATION: Una página Letter con interlineado doble y sin ornamentos.
 -->
 <script lang="ts">
+	import utnLogo from '$lib/assets/utn-tuc.png';
 	import type { Portada } from '$lib/features/carpeta/contenido/tipos';
 	type Props = { portada: Portada };
 	let { portada }: Props = $props();
 </script>
 
 <section class="doc-portada" aria-label="Portada">
+	<img class="doc-portada-logo" src={utnLogo} alt="UTN Facultad Regional Tucumán" />
 	<h1 class="doc-portada-titulo">{portada.proyecto}: {portada.subtitulo}</h1>
 	<p class="doc-portada-dato">{portada.autor}</p>
 	<p class="doc-portada-dato">Legajo: {portada.legajo}</p>
@@ -17,4 +19,5 @@ MAIN OPERATION: Una página Letter con interlineado doble y sin ornamentos.
 	<p class="doc-portada-dato">{portada.carrera}</p>
 	<p class="doc-portada-dato">Metodología de Sistemas II — Proyecto Final PPS/TFI</p>
 	<p class="doc-portada-dato">Tutor: {portada.tutor}</p>
+	<p class="doc-portada-dato">{portada.fecha}</p>
 </section>
