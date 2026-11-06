@@ -2,6 +2,7 @@ graph TD
     Visitante{{Visitante}}
     Persona{{Persona}}
     Admin{{Administrador}}
+    Admin -.->|hereda| Persona
     subgraph Posta[Posta]
         ID([Identidad y cuenta])
         PUB([Publicación por canales])

@@ -1,5 +1,7 @@
 graph TD
     Persona{{Persona}}
+    Admin{{Administrador}}
+    Admin -.->|hereda| Persona
     subgraph Conversacion[Conversación]
         C([CU-18 a CU-20<br/>comentar, reaccionar y editar])
         M([CU-29 a CU-30<br/>mensaje directo y solicitud])

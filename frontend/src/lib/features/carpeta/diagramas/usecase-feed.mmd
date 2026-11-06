@@ -1,6 +1,8 @@
 graph TD
     Visitante{{Visitante}}
     Persona{{Persona}}
+    Admin{{Administrador}}
+    Admin -.->|hereda| Persona
     subgraph Feed[Feed y búsqueda]
         F([CU-11 Recorrer el feed])
         B([CU-12 Buscar por texto, autor y canal])

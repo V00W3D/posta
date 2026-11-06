@@ -1,15 +1,117 @@
 erDiagram
-    users ||--o{ postas : "publica"
-    postas ||--o{ posta_items : "contiene"
-    postas ||--o{ mensajes : "conversa"
-    postas ||--o{ posta_interacciones : "guarda/adhiere"
-    postas ||--o{ posta_reportes : "reporta"
-    postas ||--o{ posta_vistas : "cuenta"
-    mensajes ||--o{ mensaje_reacciones : "reacciona"
-
+    users ||--o{ postas : "author id"
+    users ||--o{ postas : "resolved by"
+    users ||--o{ post_ocultos : "user id"
+    users ||--o{ poll_votos : "user id"
+    users ||--o{ mensajes : "author id"
+    users ||--o{ medios : "owner id"
+    users ||--o{ asistencias : "user id"
+    users {
+        uuid id PK
+        text username UK
+        text pass_hash
+        text email UK
+        text vemail UK
+        text phone UK
+        text vphone UK
+        uuid role_id
+        text foto_url
+        text bio
+        uuid sex_id
+        boolean deleted
+        timestamp deleted_at
+        text visibilidad
+        text baja_motivo
+        timestamp suspendido_hasta
+        text suspension_motivo
+        text terminos_version
+        timestamp terminos_at
+        text totp_secreto
+        boolean totp_activo
+        timestamp created_at
+        timestamp updated_at
+        tsvector busqueda
+    }
     postas {
         uuid id PK
-        uuid author_id FK
-        string canal
-        string regla_resolucion
+        uuid author_id
+        text canal
+        jsonb doc
+        integer doc_version
+        text tag
+        text tags
+        text regla_resolucion
+        boolean resolved
+        uuid resolved_by
+        boolean deleted
+        timestamp deleted_at
+        timestamp created_at
+        timestamp updated_at
+        timestamp expires_at
+        jsonb estilo
+        integer vistas
+        text precio
+        text lugar
+        boolean flex_price
+        boolean disponible
+        text visibilidad
+        text modo_evento
+        timestamp fecha_evento
+        tsvector busqueda
+    }
+    post_ocultos {
+        uuid post_id
+        uuid user_id
+    }
+    poll_votos {
+        uuid post_id
+        text bloque_id
+        uuid user_id
+        integer opcion
+        timestamp creado_en
+    }
+    posta_items {
+        uuid id PK
+        uuid posta_id
+        text kind
+        text label
+        jsonb data
+        smallint position
+        timestamp created_at
+    }
+    mensajes {
+        uuid id PK
+        text contexto_tipo
+        uuid contexto_id
+        uuid author_id
+        text cuerpo
+        text media_url
+        uuid parent_id
+        timestamp editado_at
+        boolean deleted
+        timestamp deleted_at
+        timestamp created_at
+    }
+    posta_vistas {
+        uuid id PK
+        uuid posta_id
+        text visitante
+        timestamp created_at
+    }
+    medios {
+        uuid id PK
+        uuid owner_id
+        text hash UK
+        integer bytes
+        integer ancho
+        integer alto
+        text usado_por
+        timestamp created_at
+    }
+    asistencias {
+        uuid id PK
+        uuid post_id
+        uuid user_id
+        text estado
+        timestamp creado_en
     }

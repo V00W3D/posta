@@ -1,6 +1,7 @@
 graph LR
     Persona{{Persona}}
     Admin{{Administrador}}
+    Admin -.->|hereda| Persona
     subgraph HU01[HU-01 · Cuenta]
         UC0106[[CU-01 a CU-06<br/>registro, verificación,<br/>login, 2FA, sesiones]]
     end

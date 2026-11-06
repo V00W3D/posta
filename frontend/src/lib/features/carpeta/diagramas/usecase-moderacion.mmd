@@ -1,6 +1,7 @@
 graph TD
     Persona{{Persona}}
     Admin{{Administrador}}
+    Admin -.->|hereda| Persona
     subgraph Moderacion[Moderación y auditoría]
         R([CU-36 Reportar un objeto])
         M([CU-37 Ver mis reportes])

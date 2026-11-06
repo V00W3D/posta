@@ -1,6 +1,8 @@
 graph TD
     Visitante{{Visitante}}
     Persona{{Persona}}
+    Admin{{Administrador}}
+    Admin -.->|hereda| Persona
     subgraph Identidad[Identidad]
         R([CU-01 Registro y términos])
         V([CU-02 Verificación de contacto])

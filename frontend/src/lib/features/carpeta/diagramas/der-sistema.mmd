@@ -1,0 +1,64 @@
+erDiagram
+    users ||--o{ auditoria : "actor id"
+    users {
+        uuid id PK
+        text username UK
+        text pass_hash
+        text email UK
+        text vemail UK
+        text phone UK
+        text vphone UK
+        uuid role_id
+        text foto_url
+        text bio
+        uuid sex_id
+        boolean deleted
+        timestamp deleted_at
+        text visibilidad
+        text baja_motivo
+        timestamp suspendido_hasta
+        text suspension_motivo
+        text terminos_version
+        timestamp terminos_at
+        text totp_secreto
+        boolean totp_activo
+        timestamp created_at
+        timestamp updated_at
+        tsvector busqueda
+    }
+    rate_contadores {
+        text nombre
+        text clave
+        integer n
+        bigint inicio_ms
+    }
+    idem_claves {
+        text user_id
+        text key
+        text cuerpo
+        text location
+        integer status
+        text huella
+        bigint creada_ms
+    }
+    auditoria {
+        uuid id PK
+        uuid actor_id
+        text accion
+        text objeto_tipo
+        text objeto_id
+        jsonb detalle
+        text ip
+        timestamp created_at
+    }
+    jobs {
+        uuid id PK
+        text tipo
+        jsonb carga
+        text estado
+        integer intentos
+        timestamp proximo_intento
+        text error
+        timestamp creado_en
+        timestamp tomado_en
+    }

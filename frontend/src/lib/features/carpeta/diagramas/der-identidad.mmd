@@ -1,26 +1,83 @@
 erDiagram
-    roles ||--o{ users : "asigna"
-    sexes ||--o{ users : "define"
-    users ||--o{ user_names : "tiene"
-    users ||--o{ tokens : "posee"
-    users ||--o{ user_atributos : "describe"
-    users ||--|| user_ajustes : "configura"
-
+    roles ||--o{ users : "role id"
+    sexes ||--o{ users : "sex id"
+    users ||--o{ user_names : "user id"
+    users ||--o{ user_atributos : "user id"
+    users ||--o{ tokens : "user id"
+    users ||--|| user_ajustes : "user id"
+    roles {
+        uuid id PK
+        text name UK
+        timestamp created_at
+    }
+    sexes {
+        uuid id PK
+        text name UK
+        timestamp created_at
+    }
     users {
         uuid id PK
-        string username UK
-        string email UK
-        uuid role_id FK
-    }
-    tokens {
-        uuid id PK
-        uuid user_id FK
-        string kind
-        string token_hash UK
+        text username UK
+        text pass_hash
+        text email UK
+        text vemail UK
+        text phone UK
+        text vphone UK
+        uuid role_id
+        text foto_url
+        text bio
+        uuid sex_id
+        boolean deleted
+        timestamp deleted_at
+        text visibilidad
+        text baja_motivo
+        timestamp suspendido_hasta
+        text suspension_motivo
+        text terminos_version
+        timestamp terminos_at
+        text totp_secreto
+        boolean totp_activo
+        timestamp created_at
+        timestamp updated_at
+        tsvector busqueda
     }
     user_names {
         uuid id PK
-        uuid user_id FK
-        string kind
-        string name
+        uuid user_id
+        text kind
+        text name
+        smallint position
+    }
+    user_atributos {
+        uuid id PK
+        uuid user_id
+        text clave
+        text valor
+        boolean visible
+        text owner_tipo
+        uuid owner_id
+        timestamp created_at
+    }
+    tokens {
+        uuid id PK
+        uuid user_id
+        text kind
+        text token_hash
+        uuid family_id
+        boolean persistente
+        text payload
+        smallint intentos
+        text ip
+        text user_agent
+        timestamp created_at
+        timestamp last_seen_at
+        timestamp expires_at
+        timestamp used_at
+        timestamp revoked_at
+    }
+    user_ajustes {
+        uuid user_id PK
+        jsonb valores
+        timestamp created_at
+        timestamp updated_at
     }

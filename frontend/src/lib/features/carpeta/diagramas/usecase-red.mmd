@@ -1,6 +1,8 @@
 graph TD
     Visitante{{Visitante}}
     Persona{{Persona}}
+    Admin{{Administrador}}
+    Admin -.->|hereda| Persona
     subgraph Red[Red y vínculos]
         S([CU-24 Seguir y dejar de seguir])
         C([CU-25 Marcar como cercana])
