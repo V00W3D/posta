@@ -11,8 +11,6 @@ export const PORTADA: Portada = {
 	subtitulo: 'Red social de código abierto',
 	proyecto: 'Posta',
 	autor: 'Victor Leandro Navarro',
-	legajo: '61550',
-	dni: '47356699',
 	carrera: 'Tecnicatura Universitaria en Programación (TUP) — Plan 2024',
 	institucion: 'UTN · Facultad Regional Tucumán (FRT)',
 	tutor: 'Ing. Ruth Díaz Lamberti',

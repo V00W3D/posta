@@ -362,7 +362,7 @@ const cmdVer = async (manual = false): Promise<void> => {
 	const baseVer = manual ? BASE_VER_MAN : BASE_VER_TEC;
 	const seccionesEsperadas = manual
 		? ['Cómo usar Posta', 'Registro visual de la aplicación']
-		: ['Resumen Ejecutivo', 'Introducción', 'Estado del Arte', 'Descripción del Proyecto', 'Metodología', 'Recursos Necesarios', 'Plan de Trabajo', 'Resultados Esperados', 'Referencias', 'Anexo A'];
+		: ['Resumen Ejecutivo', 'Introducción', 'Estado del Arte', 'Descripción del Proyecto', 'Metodología', 'Recursos Necesarios', 'Plan de Trabajo', 'Resultados Esperados', 'Referencias', 'Anexo'];
 	const canarios = manual ? ['Feed con pestañas por canal'] : ['Daily meetings y avance por historia'];
 	const fallos: string[] = [];
 	const ok: string[] = [];

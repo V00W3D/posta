@@ -1,4 +1,4 @@
-// Anexo A — gráficos, diagramas y esquemas del proyecto.
+// Anexo — gráficos, diagramas y esquemas del proyecto.
 
 import type { Seccion } from './tipos';
 
@@ -6,7 +6,7 @@ import type { Seccion } from './tipos';
 export const SECCION_ANEXO: Seccion = {
 	id: 'anexo-a',
 	numero: '10',
-	title: 'Anexo A',
+	title: 'Anexo',
 	bloques: [
 		{ tipo: 'apendice', label: '', titulo: 'Diagramas y esquemas' },
 		{

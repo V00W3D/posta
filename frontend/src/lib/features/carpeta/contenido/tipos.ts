@@ -132,8 +132,6 @@ export type Portada = {
 	subtitulo: string;
 	proyecto: string;
 	autor: string;
-	legajo: string;
-	dni: string;
 	carrera: string;
 	institucion: string;
 	tutor: string;

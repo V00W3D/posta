@@ -2694,3 +2694,15 @@
 		text-indent: 0 !important;
 	}
 }
+
+/* La guía APA prohíbe guiones automáticos: el corte de línea no parte palabras. */
+@media print {
+	.doc-carpeta p,
+	.doc-carpeta li,
+	.doc-carpeta dd,
+	.doc-carpeta dt,
+	.doc-carpeta blockquote {
+		hyphens: none !important;
+		text-align: left !important;
+	}
+}
