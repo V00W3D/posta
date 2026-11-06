@@ -2669,6 +2669,7 @@
 		line-height: 2 !important;
 	}
 	.doc-carpeta .doc-referencia-logo {
+		order: 2 !important;
 		flex: 0 0 48pt !important;
 		width: 48pt !important;
 		height: 30pt !important;
@@ -2693,6 +2694,7 @@
 		display: block !important;
 	}
 	.doc-carpeta .doc-referencia-texto {
+		order: 1 !important;
 		flex: 1 1 auto !important;
 		padding-left: 1.27cm !important;
 		text-indent: -1.27cm !important;
