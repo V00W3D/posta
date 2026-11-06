@@ -145,7 +145,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		{:else if bloque.tipo === 'ficha-ref'}
 			<ol class="doc-referencias doc-referencias-logos" id={bloque.id}>
 				{#each bloque.fichas as f (f.nombre)}<li>
-						<span class="doc-referencia-logo"><TechIcon icono={f.icono} name={f.nombre} size={20} /></span>
+						<span class="doc-referencia-logo"><TechIcon icono={f.icono} name={f.nombre} size={48} /></span>
 						<span class="doc-referencia-texto" lang="es">{@html f.reference}</span>
 					</li>{/each}
 			</ol>

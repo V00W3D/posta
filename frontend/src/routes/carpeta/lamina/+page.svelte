@@ -49,6 +49,10 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 		size: 11in 8.5in;
 		margin: 0;
 	}
+	@page lamina-der {
+		size: 8.5in 11in;
+		margin: 0;
+	}
 	:global(main) {
 		margin: 0;
 		padding: 0;
@@ -57,7 +61,7 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 		box-sizing: border-box;
 		width: 11in;
 		height: 8.5in;
-		padding: 2.54cm;
+		padding: 1.7cm 1.4cm 0.8cm;
 		position: relative;
 		display: flex;
 		flex-direction: column;
@@ -111,22 +115,29 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 	}
 	.lamina-dibujo {
 		width: 100%;
+		flex: 1 1 auto;
 		overflow: hidden;
 		display: flex;
 		justify-content: center;
 		align-items: center;
 	}
 	.lamina.lamina-der {
-		padding: 2cm 1.4cm 0.9cm;
+		page: lamina-der;
+		width: 8.5in;
+		height: 11in;
+		padding: 1.9cm 1.5cm 0.8cm;
 	}
 	.lamina.lamina-der .lamina-dibujo :global(svg) {
-		max-height: 5.9in;
+		height: 8.5in !important;
+		width: auto !important;
+		max-width: 100% !important;
+		max-height: 8.5in !important;
 	}
 	.lamina-dibujo :global(svg) {
 		width: 100% !important;
 		max-width: 100% !important;
 		height: auto !important;
-		max-height: 4.5in;
+		max-height: 6.5in;
 	}
 	.lamina-nota {
 		margin: 6pt 0 0;
