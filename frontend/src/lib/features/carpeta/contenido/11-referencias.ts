@@ -11,9 +11,7 @@ export const SECCION_REFERENCIAS: Seccion = {
 		{
 			tipo: 'referencias',
 			items: [
-				'American Psychological Association. (2020). Publication manual of the American Psychological Association (7.ª ed.). https://doi.org/10.1037/0000165-000',
 				'Biryukov, A., Dinu, D., Khovratovich, D. y Josefsson, S. (2021). RFC 9106: Argon2 memory-hard function for password hashing and proof-of-work applications. IRTF. https://datatracker.ietf.org/doc/html/rfc9106',
-				'Bun. (2026). Bun documentation. https://bun.sh/docs',
 				'Drizzle Team. (2026). Drizzle ORM documentation. https://orm.drizzle.team/docs/overview',
 				'Hono. (2026). Hono documentation. https://hono.dev/docs',
 				'Kennedy, E. D. (2026). Figtree [Fuente tipográfica, SIL OFL 1.1]. https://github.com/erikdkennedy/figtree',
@@ -28,7 +26,6 @@ export const SECCION_REFERENCIAS: Seccion = {
 				'Svelte Contributors. (2024). SvelteKit (v2.70.3). https://kit.svelte.dev',
 				'Svelte Contributors. (2026). Svelte 5 (v5.57.1). https://svelte.dev',
 				'Tailwind Labs. (2026). Tailwind CSS (v4.3.3). https://tailwindcss.com',
-				'Universidad Tecnológica Nacional. (2026). Guía para la Carpeta de Presentación del Proyecto PPS/TFI. UTN Facultad Regional Tucumán.',
 				'Valibot Contributors. (2026). Valibot (v1.5.0). https://valibot.dev',
 				'Vite Contributors. (2026). Vite (v8.3.0). https://vite.dev',
 				'WhatsApp. (2026). WhatsApp Messenger. https://www.whatsapp.com',
