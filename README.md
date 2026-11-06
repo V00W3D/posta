@@ -148,7 +148,7 @@ Los documentos de referencia del TFI están en [`docs/tfi/`](docs/tfi/_extracto.
 | `1 - Guía para la Carpeta de Presentación del Proyecto PPS-TFI.pdf` | Guía para armar la carpeta de presentación |
 | `2 - FORMULARIO INSCRIPCION PPS - TFI.pdf` | Formulario de inscripción |
 | `3 - Planilla Evaluación Proyecto Final PPS - TFI.pdf` | Rúbrica de evaluación |
-| `referencia-carpeta-TFI-FLUXX.pdf` | Modelo de carpeta TFI de proyecto anterior (referencia) |
+| `Guia-Normas-APA-7ma-edicion.pdf` | Guía de normas APA 7.ª edición |
 | `Normalización de Tablas.pdf` | Herramienta conceptual — normalización de DB |
 
 ---

@@ -38,11 +38,6 @@ temática, carga horaria, tribunal (presidente + 2 vocales), dictamen
 - Conformidad del tutor para defender; carpeta por correo + Mesa de Entrada.
 - Defensa oral. Sin cliente real ni convenio obligatorios.
 
-## 4. Referencia FLUXX — piso de calidad
-
-Carpeta con DER, Gantt (calendarización + completo), anexos, despliegue,
-requerimientos numerados (RN3…), diagramas de DB. Profundidad alta.
-
 ## 5. Normalización — terminología a usar
 
 PK, FK, dependencia funcional, 1FN (atomicidad), 2FN (dependencia total de
