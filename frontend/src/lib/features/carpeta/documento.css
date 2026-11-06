@@ -2675,8 +2675,6 @@
 		display: flex !important;
 		align-items: center !important;
 		justify-content: center !important;
-		border: 0.5pt solid var(--doc-filete-suave) !important;
-		border-radius: 3pt !important;
 		background: #fff !important;
 		padding: 2pt !important;
 	}
