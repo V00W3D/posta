@@ -1,0 +1,41 @@
+erDiagram
+    users ||--o{ postas : "author id"
+    users ||--o{ postas : "resolved by"
+    users ||--o{ conversaciones : "a id"
+    users ||--o{ conversaciones : "b id"
+    users ||--o{ conversaciones : "solicitada por"
+    users ||--o{ conversacion_lecturas : "user id"
+    users ||--o{ conversacion_estado : "user id"
+    users {
+        uuid id PK
+        text username UK
+        text email UK
+        text vemail UK
+        text phone UK
+        text vphone UK
+        uuid role_id
+        uuid sex_id
+    }
+    postas {
+        uuid id PK
+        uuid author_id
+        uuid resolved_by
+    }
+    conversaciones {
+        uuid id PK
+        uuid a_id
+        uuid b_id
+        uuid solicitada_por
+        uuid posta_id
+    }
+    conversacion_lecturas {
+        uuid conversacion_id
+        uuid user_id
+    }
+    acuerdo_terminos {
+        uuid conversacion_id
+    }
+    conversacion_estado {
+        uuid conversacion_id
+        uuid user_id
+    }

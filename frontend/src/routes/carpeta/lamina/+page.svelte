@@ -25,7 +25,7 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 </svelte:head>
 
 {#if figura && figura.tipo === 'figura'}
-	<div class="lamina">
+	<div class="lamina" class:lamina-der={figura.id.startsWith('fig-der')}>
 		<span class="lamina-pagina">{pagina}</span>
 		<span class="lamina-marcas"><img src="/logos/utn-marca.png" alt="UTN" /></span>
 		<span class="lamina-posta"><img src="/logos/posta-marca.png" alt="Posta" /></span>
@@ -114,6 +114,12 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 		display: flex;
 		justify-content: center;
 		align-items: center;
+	}
+	.lamina.lamina-der {
+		padding: 2cm 1.4cm 0.9cm;
+	}
+	.lamina.lamina-der .lamina-dibujo :global(svg) {
+		max-height: 5.9in;
 	}
 	.lamina-dibujo :global(svg) {
 		width: 100% !important;

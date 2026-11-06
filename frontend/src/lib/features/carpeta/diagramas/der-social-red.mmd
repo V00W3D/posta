@@ -1,0 +1,34 @@
+erDiagram
+    users ||--o{ vinculos : "origen id"
+    users ||--o{ vinculos : "destino id"
+    users ||--o{ notificaciones : "user id"
+    users ||--o{ notificaciones : "actor id"
+    users ||--o{ push_suscripciones : "user id"
+    users ||--o{ usuario_reputacion : "user id"
+    users {
+        uuid id PK
+        text username UK
+        text email UK
+        text vemail UK
+        text phone UK
+        text vphone UK
+        uuid role_id
+        uuid sex_id
+    }
+    vinculos {
+        uuid id PK
+        uuid origen_id
+        uuid destino_id
+    }
+    notificaciones {
+        uuid id PK
+        uuid user_id
+        uuid actor_id
+    }
+    push_suscripciones {
+        uuid id PK
+        uuid user_id
+    }
+    usuario_reputacion {
+        uuid user_id
+    }

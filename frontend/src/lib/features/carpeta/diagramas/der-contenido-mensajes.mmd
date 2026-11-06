@@ -1,0 +1,29 @@
+erDiagram
+    users ||--o{ postas : "author id"
+    users ||--o{ postas : "resolved by"
+    users ||--o{ mensajes : "author id"
+    users ||--o{ mensaje_reacciones : "user id"
+    users {
+        uuid id PK
+        text username UK
+        text email UK
+        text vemail UK
+        text phone UK
+        text vphone UK
+        uuid role_id
+        uuid sex_id
+    }
+    postas {
+        uuid id PK
+        uuid author_id
+        uuid resolved_by
+    }
+    mensajes {
+        uuid id PK
+        uuid author_id
+    }
+    mensaje_reacciones {
+        uuid id PK
+        uuid mensaje_id
+        uuid user_id
+    }

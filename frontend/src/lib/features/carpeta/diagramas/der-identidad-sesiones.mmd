@@ -1,0 +1,16 @@
+erDiagram
+    users ||--o{ tokens : "user id"
+    users {
+        uuid id PK
+        text username UK
+        text email UK
+        text vemail UK
+        text phone UK
+        text vphone UK
+        uuid role_id
+        uuid sex_id
+    }
+    tokens {
+        uuid id PK
+        uuid user_id
+    }

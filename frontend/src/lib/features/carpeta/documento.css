@@ -2639,3 +2639,18 @@
 		}
 	}
 }
+
+@media print {
+	.doc-carpeta .doc-indice-lista li {
+		font-size: 8.8pt !important;
+		padding: 0.7pt 0 !important;
+		line-height: 1.2 !important;
+	}
+	.doc-carpeta .doc-indice-lista .doc-pag-num,
+	.doc-carpeta .doc-indice-num {
+		font-size: 8.8pt !important;
+	}
+	.doc-carpeta .doc-indice h3 {
+		font-size: 9.5pt !important;
+	}
+}

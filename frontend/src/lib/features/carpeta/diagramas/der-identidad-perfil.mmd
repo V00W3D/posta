@@ -1,0 +1,25 @@
+erDiagram
+    users ||--o{ user_names : "user id"
+    users ||--o{ user_atributos : "user id"
+    users ||--|| user_ajustes : "user id"
+    users {
+        uuid id PK
+        text username UK
+        text email UK
+        text vemail UK
+        text phone UK
+        text vphone UK
+        uuid role_id
+        uuid sex_id
+    }
+    user_names {
+        uuid id PK
+        uuid user_id
+    }
+    user_atributos {
+        uuid id PK
+        uuid user_id
+    }
+    user_ajustes {
+        uuid user_id PK
+    }
