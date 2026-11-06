@@ -11,7 +11,10 @@ MAIN OPERATION: Una página Letter con interlineado doble y sin ornamentos.
 </script>
 
 <section class="doc-portada" aria-label="Portada">
-	<img class="doc-portada-logo" src={utnLogo} alt="UTN Facultad Regional Tucumán" />
+	<div class="doc-portada-logos">
+		<img class="doc-portada-logo" src="/logos/posta-header.png" alt="Posta" />
+		<img class="doc-portada-logo" src={utnLogo} alt="UTN Facultad Regional Tucumán" />
+	</div>
 	<h1 class="doc-portada-titulo">{portada.proyecto}: {portada.subtitulo}</h1>
 	<p class="doc-portada-dato">{portada.autor}</p>
 	<p class="doc-portada-dato">Legajo: {portada.legajo}</p>

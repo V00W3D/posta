@@ -27,6 +27,7 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 {#if figura && figura.tipo === 'figura'}
 	<div class="lamina">
 		<span class="lamina-pagina">{pagina}</span>
+		<span class="lamina-marcas"><img src="/logos/posta-marca.png" alt="Posta" /><img src="/logos/utn-marca.png" alt="UTN" /></span>
 		<p class="lamina-figura-num">Figura {numero}</p>
 		<p class="lamina-figura-titulo">{figura.leyenda}</p>
 		<div class="lamina-dibujo">{@html FIGURAS[figura.svg] ?? ''}</div>
@@ -67,6 +68,19 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 	.lamina p,
 	.lamina span {
 		color: #000 !important;
+	}
+	.lamina-marcas {
+		position: absolute;
+		top: 1.27cm;
+		left: 2.54cm;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.lamina-marcas img {
+		height: 22px;
+		width: auto;
+		display: block;
 	}
 	.lamina-pagina {
 		position: absolute;
