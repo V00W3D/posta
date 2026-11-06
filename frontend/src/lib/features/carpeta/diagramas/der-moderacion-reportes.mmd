@@ -1,15 +1,29 @@
-flowchart LR
-    users["<div style="white-space:nowrap;text-align:left"><b>users</b><br/>id (uuid) PK<br/>username (text) UK<br/>email (text) UK<br/>vemail (text) UK<br/>phone (text) UK<br/>vphone (text) UK<br/>role_id (uuid)<br/>sex_id (uuid)</div>"]
-    postas["<div style="white-space:nowrap;text-align:left"><b>postas</b><br/>id (uuid) PK<br/>author_id (uuid)<br/>resolved_by (uuid)</div>"]
-    reportes["<div style="white-space:nowrap;text-align:left"><b>reportes</b><br/>id (uuid) PK<br/>reporter_id (uuid)<br/>resuelto_por (uuid)</div>"]
-    posta_reportes["<div style="white-space:nowrap;text-align:left"><b>posta_reportes</b><br/>id (uuid) PK<br/>posta_id (uuid)<br/>reporter_id (uuid)</div>"]
-    users -->|1:N · PUBLICA| postas
-    users -->|1:N · TIENE| postas
-    users -->|1:N · REPORTA| reportes
-    users -->|1:N · TIENE| reportes
-    users -->|1:N · REPORTA| posta_reportes
-    linkStyle 0 stroke:#15803d,stroke-width:2px
-    linkStyle 1 stroke:#15803d,stroke-width:2px
-    linkStyle 2 stroke:#15803d,stroke-width:2px
-    linkStyle 3 stroke:#15803d,stroke-width:2px
-    linkStyle 4 stroke:#15803d,stroke-width:2px
+erDiagram
+    users ||--o{ postas : "1:N · TIENE"
+    users ||--o{ reportes : "1:N · TIENE"
+    users ||--o{ posta_reportes : "1:N · TIENE"
+    users {
+        uuid id PK
+        text username UK
+        text email UK
+        text vemail UK
+        text phone UK
+        text vphone UK
+        uuid role_id
+        uuid sex_id
+    }
+    postas {
+        uuid id PK
+        uuid author_id
+        uuid resolved_by
+    }
+    reportes {
+        uuid id PK
+        uuid reporter_id
+        uuid resuelto_por
+    }
+    posta_reportes {
+        uuid id PK
+        uuid posta_id
+        uuid reporter_id
+    }

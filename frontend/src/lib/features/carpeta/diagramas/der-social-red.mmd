@@ -1,18 +1,32 @@
-flowchart LR
-    users["<div style="white-space:nowrap;text-align:left"><b>users</b><br/>id (uuid) PK<br/>username (text) UK<br/>email (text) UK<br/>vemail (text) UK<br/>phone (text) UK<br/>vphone (text) UK<br/>role_id (uuid)<br/>sex_id (uuid)</div>"]
-    vinculos["<div style="white-space:nowrap;text-align:left"><b>vinculos</b><br/>id (uuid) PK<br/>origen_id (uuid)<br/>destino_id (uuid)</div>"]
-    notificaciones["<div style="white-space:nowrap;text-align:left"><b>notificaciones</b><br/>id (uuid) PK<br/>user_id (uuid)<br/>actor_id (uuid)</div>"]
-    push_suscripciones["<div style="white-space:nowrap;text-align:left"><b>push_suscripciones</b><br/>id (uuid) PK<br/>user_id (uuid)</div>"]
-    usuario_reputacion["<div style="white-space:nowrap;text-align:left"><b>usuario_reputacion</b><br/>user_id (uuid)</div>"]
-    users -->|1:N · VINCULA| vinculos
-    users -->|1:N · VINCULA| vinculos
-    users -->|1:N · TIENE| notificaciones
-    users -->|1:N · AUDITA| notificaciones
-    users -->|1:N · TIENE| push_suscripciones
-    users -->|1:N · TIENE| usuario_reputacion
-    linkStyle 0 stroke:#15803d,stroke-width:2px
-    linkStyle 1 stroke:#15803d,stroke-width:2px
-    linkStyle 2 stroke:#15803d,stroke-width:2px
-    linkStyle 3 stroke:#15803d,stroke-width:2px
-    linkStyle 4 stroke:#15803d,stroke-width:2px
-    linkStyle 5 stroke:#15803d,stroke-width:2px
+erDiagram
+    users ||--o{ vinculos : "1:N · TIENE"
+    users ||--o{ notificaciones : "1:N · TIENE"
+    users ||--o{ push_suscripciones : "1:N · TIENE"
+    users ||--o{ usuario_reputacion : "1:N · TIENE"
+    users {
+        uuid id PK
+        text username UK
+        text email UK
+        text vemail UK
+        text phone UK
+        text vphone UK
+        uuid role_id
+        uuid sex_id
+    }
+    vinculos {
+        uuid id PK
+        uuid origen_id
+        uuid destino_id
+    }
+    notificaciones {
+        uuid id PK
+        uuid user_id
+        uuid actor_id
+    }
+    push_suscripciones {
+        uuid id PK
+        uuid user_id
+    }
+    usuario_reputacion {
+        uuid user_id
+    }
