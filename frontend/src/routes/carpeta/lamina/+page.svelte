@@ -12,7 +12,8 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 	const figura = $derived(
 		bloquesEnOrden().find((b) => b.tipo === 'figura' && b.id === id)
 	);
-	const numero = $derived(figura && figura.tipo === 'figura' ? mapaNumeracion().figuras.get(figura.id) ?? 0 : 0);
+	const numero = $derived(figura && figura.tipo === 'figura' ? mapaNumeracion().figuras.get(figura.id) ?? '0' : 0);
+	const sinPuntoFinal = (texto: string): string => texto.replace(/\.\s*$/, '');
 	const pagina = $derived(Number(page.url.searchParams.get('pagina') ?? '0'));
 	const total = $derived(Number(page.url.searchParams.get('total') ?? '0'));
 	onMount(() => {
@@ -30,7 +31,7 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 		<span class="lamina-marcas"><img src="/logos/utn-marca.png" alt="UTN" /></span>
 		<span class="lamina-posta"><img src="/logos/posta-marca.png" alt="Posta" /></span>
 		<p class="lamina-figura-num">Figura {numero}</p>
-		<p class="lamina-figura-titulo">{figura.leyenda}</p>
+		<p class="lamina-figura-titulo">{sinPuntoFinal(figura.leyenda)}</p>
 		<div class="lamina-dibujo">{@html FIGURAS[figura.svg] ?? ''}</div>
 	</div>
 {/if}

@@ -2654,3 +2654,100 @@
 		font-size: 9.5pt !important;
 	}
 }
+
+/* Referencias APA 7 con el ícono de la fuente a la izquierda. */
+@media print {
+	.doc-carpeta .doc-referencias-logos li {
+		display: flex !important;
+		align-items: flex-start !important;
+		gap: 10pt !important;
+		padding-left: 0 !important;
+		text-indent: 0 !important;
+	}
+	.doc-carpeta .doc-referencia-logo {
+		flex: 0 0 22pt !important;
+		width: 22pt !important;
+		padding-top: 2pt !important;
+	}
+	.doc-carpeta .doc-referencia-logo img,
+	.doc-carpeta .doc-referencia-logo svg {
+		width: 20pt !important;
+		height: 20pt !important;
+		display: block !important;
+	}
+	.doc-carpeta .doc-referencia-texto {
+		flex: 1 1 auto !important;
+		padding-left: 1.27cm !important;
+		text-indent: -1.27cm !important;
+		font-size: 12pt !important;
+		line-height: 2 !important;
+		text-align: left !important;
+	}
+	.doc-carpeta .doc-captura .doc-figura-titulo {
+		display: block !important;
+		font-style: italic !important;
+		font-weight: normal !important;
+	}
+	.doc-carpeta .doc-tabla-nota em {
+		font-style: italic !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-referencias-logos li {
+		font-size: 12pt !important;
+		line-height: 2 !important;
+	}
+	.doc-carpeta .doc-hu-cabecera {
+		text-align: left !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-indice-figuras li {
+		grid-template-columns: 2.6em minmax(0, 1fr) auto !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-referencias-logos li {
+		display: block !important;
+		position: relative !important;
+		padding-left: 0 !important;
+		text-indent: 0 !important;
+	}
+	.doc-carpeta .doc-referencias-logos .doc-referencia-logo {
+		position: absolute !important;
+		left: -24pt !important;
+		top: 2pt !important;
+		width: 20pt !important;
+		flex: none !important;
+	}
+	.doc-carpeta .doc-referencias-logos .doc-referencia-texto {
+		padding-left: 1.27cm !important;
+		text-indent: -1.27cm !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-referencias-logos li {
+		display: flex !important;
+		position: static !important;
+		align-items: flex-start !important;
+		gap: 10pt !important;
+	}
+	.doc-carpeta .doc-referencias-logos .doc-referencia-logo {
+		position: static !important;
+		left: auto !important;
+		flex: 0 0 22pt !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-referencia-logo img {
+		width: auto !important;
+		height: auto !important;
+		max-width: 28pt !important;
+		max-height: 20pt !important;
+	}
+}

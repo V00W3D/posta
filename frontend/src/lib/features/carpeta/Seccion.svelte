@@ -38,8 +38,8 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	const numTabla = (id: string): number => {
 		return numeros.tablas.get(id) ?? 0;
 	}
-	const numFigura = (id: string): number => {
-		return numeros.figuras.get(id) ?? 0;
+	const numFigura = (id: string): string => {
+		return numeros.figuras.get(id) ?? '0';
 	}
 	// Una celda es numérica solo si es un valor corto (cifra, %, horas); un texto que
 	// empieza con dígito ("158 endpoints en…") no debe forzarse a la derecha ni sin cortes.
@@ -47,6 +47,8 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		typeof v === 'string' && v.length <= 14 && /^[+\-−]?\d[\d.,]*\s*(%|h|hs|pts|USD|\$)?$/.test(v.trim());
 	const cellText = (cell: Celda): string =>
 		typeof cell === 'string' ? cell : cell['texto'];
+	// APA 7: el título de tabla o figura no lleva punto final.
+	const sinPuntoFinal = (texto: string): string => texto.replace(/\.\s*$/, '');
 	// Una columna es numérica si la mayoría de sus celdas lo son: así encabezado y celdas
 	// quedan alineados juntos ("0", "27" y "en verde" van todos a la derecha).
 	const isNumericColumn = (rows: Celda[][], ci: number): boolean => {
@@ -76,7 +78,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			{@const halves = twin ? [bloque.rows.slice(0, half), bloque.rows.slice(half)] : [bloque.rows]}
 			<div class="doc-tabla" id={bloque.id} class:doc-apaisada={wide} class:doc-columnas={twin}>
 				{#each halves as halfRows, mi (mi)}<table lang="es" class:doc-densa={bloque.cabeza.length >= 5}>
-				{#if mi === 0}<caption class="doc-tabla-leyenda"><span class="doc-rotulo">Tabla {numTabla(bloque.id)}</span><span class="doc-tabla-titulo">{bloque.leyenda}</span></caption>{/if}
+				{#if mi === 0}<caption class="doc-tabla-leyenda"><span class="doc-rotulo">Tabla {numTabla(bloque.id)}</span><span class="doc-tabla-titulo">{sinPuntoFinal(bloque.leyenda)}</span></caption>{/if}
 				{#if bloque.cabeza.length}<colgroup
 						>{#each bloque.cabeza as _, j (j)}<col />{/each}</colgroup
 					>{/if}
@@ -100,14 +102,14 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 						>{/each}</tbody
 				>
 			</table>{/each}
-				{#if bloque.nota}<p class="doc-tabla-nota">{resolverTexto(bloque.nota)}</p>{/if}
+				{#if bloque.nota}<p class="doc-tabla-nota"><em>Nota.</em> {resolverTexto(bloque.nota)}</p>{/if}
 			</div>
 		{:else if bloque.tipo === 'figura'}
 			<div class="doc-lamina" data-placa={bloque.id}>
 				<figure id={bloque.id} aria-labelledby="cap-{bloque.id}">
 					<figcaption id="cap-{bloque.id}">
 						<span class="doc-rotulo">Figura {numFigura(bloque.id)}</span>
-						<span class="doc-figura-titulo">{bloque.leyenda}</span>
+						<span class="doc-figura-titulo">{sinPuntoFinal(bloque.leyenda)}</span>
 					</figcaption>
 					<span class="doc-marca-lamina">LAMINA:{bloque.id}</span>
 				</figure>
@@ -122,7 +124,8 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 					decoding="async"
 				/>
 				<figcaption id="cap-{bloque.id}">
-					<span class="doc-rotulo">Figura {numFigura(bloque.id)}</span> {bloque.leyenda}
+					<span class="doc-rotulo">Figura {numFigura(bloque.id)}</span>
+					<span class="doc-figura-titulo">{sinPuntoFinal(bloque.leyenda)}</span>
 				</figcaption>
 			</figure>
 		{:else if bloque.tipo === 'ficha-tec'}
@@ -136,23 +139,21 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			</div>
 		{:else if bloque.tipo === 'formula'}
 			<figure class="doc-formula" id={bloque.id}>
-				<figcaption class="doc-formula-cabecera"><span class="doc-rotulo">Figura {numFigura(bloque.id)}</span><span class="doc-figura-titulo">{bloque.leyenda}</span></figcaption>
+				<figcaption class="doc-formula-cabecera"><span class="doc-rotulo">Figura {numFigura(bloque.id)}</span><span class="doc-figura-titulo">{sinPuntoFinal(bloque.leyenda)}</span></figcaption>
 				<div class="doc-formula-cuerpo">{@html bloque.html}</div>
 			</figure>
 		{:else if bloque.tipo === 'ficha-ref'}
-			<div class="doc-fichas" id={bloque.id}>
-				{#each bloque.fichas as f (f.nombre)}<article class="doc-ficha">
-						<div class="doc-ficha-logo"><TechIcon icono={f.icono} name={f.nombre} size={28} /></div>
-						<p class="doc-ficha-nombre">{f.nombre}</p>
-						<p class="doc-ficha-rol" lang="es"><strong>Rol:</strong> {f.rol}</p>
-						<p class="doc-ficha-referencia" lang="es">{f.reference}</p>
-					</article>{/each}
-			</div>
+			<ol class="doc-referencias doc-referencias-logos" id={bloque.id}>
+				{#each bloque.fichas as f (f.nombre)}<li>
+						<span class="doc-referencia-logo"><TechIcon icono={f.icono} name={f.nombre} size={20} /></span>
+						<span class="doc-referencia-texto" lang="es">{@html f.reference}</span>
+					</li>{/each}
+			</ol>
 		{:else if bloque.tipo === 'hu'}
 			<figure class="doc-hu-figura" id={bloque.id}>
 				<figcaption class="doc-hu-cabecera">
-					<span class="doc-rotulo">Figura {numFigura(bloque.id)} —&nbsp;</span>
-					<span class="doc-figura-titulo">{bloque.leyenda}</span>
+					<span class="doc-rotulo">Figura {numFigura(bloque.id)}</span>
+					<span class="doc-figura-titulo">{sinPuntoFinal(bloque.leyenda)}</span>
 				</figcaption>
 				<div class="doc-hus">
 					{#each bloque.historias as h (h.id)}
@@ -212,7 +213,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 				{#each bloque.items as d (d.label)}<li><strong>{d.label}:</strong> {d.text}</li>{/each}
 			</ul>
 		{:else if bloque.tipo === 'apendice'}
-			<h3 class="doc-apendice">{bloque.label}</h3>
+			{#if bloque.label}<h3 class="doc-apendice">{bloque.label}</h3>{/if}
 			<p class="doc-apendice-titulo">{bloque.titulo}</p>
 		{:else if bloque.tipo === 'nota'}<aside class="doc-nota" lang="es">
 				{resolverTexto(bloque.texto)}

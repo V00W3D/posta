@@ -20,20 +20,23 @@ const enOrden = (): Bloque[] => {
 	return out;
 }
 
-let memo: { tablas: Map<string, number>; figuras: Map<string, number> } | null = null;
+let memo: { tablas: Map<string, number>; figuras: Map<string, string> } | null = null;
 
 /** Bloques del documento en orden (figuras y tablas). */
 export const bloquesEnOrden = (): Bloque[] => enOrden();
 
 /** Símbolo exportado `mapaNumeracion`. */
-export const mapaNumeracion = (): { tablas: Map<string, number>; figuras: Map<string, number> } => {
+export const mapaNumeracion = (): { tablas: Map<string, number>; figuras: Map<string, string> } => {
 	if (memo) return memo;
 	const tablas = new Map<string, number>();
-	const figuras = new Map<string, number>();
+	const figuras = new Map<string, string>();
+	let enAnexo = false;
+	let figurasAnexo = 0;
 	for (const b of enOrden()) {
+		if (b.tipo === 'apendice') enAnexo = true;
 		if ((b.tipo === 'tabla' || b.tipo === 'ficha-tec') && !tablas.has(b.id)) tablas.set(b.id, tablas.size + 1);
 		if ((b.tipo === 'figura' || b.tipo === 'hu' || b.tipo === 'captura' || b.tipo === 'formula') && !figuras.has(b.id))
-			figuras.set(b.id, figuras.size + 1);
+			figuras.set(b.id, enAnexo ? `A${++figurasAnexo}` : `${figuras.size + 1}`);
 	}
 	memo = { tablas, figuras };
 	return memo;

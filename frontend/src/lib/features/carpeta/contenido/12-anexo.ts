@@ -8,6 +8,7 @@ export const SECCION_ANEXO: Seccion = {
 	numero: '10',
 	title: 'Anexo A',
 	bloques: [
+		{ tipo: 'apendice', label: '', titulo: 'Diagramas y esquemas' },
 		{
 			tipo: 'parrafo',
 			texto:

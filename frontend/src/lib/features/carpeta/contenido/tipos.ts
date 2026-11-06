@@ -69,10 +69,9 @@ export type FichaTec = {
 	icono: IconBrand;
 };
 
-/** Ficha de una fuente no técnica: nombre, rol y referencia APA. */
+/** Ficha de una fuente no técnica: nombre, referencia APA e ícono. */
 export type FichaRef = {
 	nombre: string;
-	rol: string;
 	reference: string;
 	icono: IconBrand;
 };
