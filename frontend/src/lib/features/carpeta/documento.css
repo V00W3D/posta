@@ -2610,3 +2610,32 @@
 		}
 	}
 }
+
+@media print {
+	.doc-carpeta .doc-portada-logos {
+		flex-direction: column !important;
+		gap: 8pt !important;
+	}
+	.doc-carpeta .doc-portada-logos .doc-portada-logo:first-child {
+		height: 1.2cm !important;
+	}
+	.doc-carpeta .doc-portada-logos .doc-portada-logo:last-child {
+		height: 1cm !important;
+	}
+	@page {
+		@top-left {
+			content: url('/logos/utn-marca.png');
+		}
+		@top-center {
+			content: url('/logos/posta-marca.png');
+		}
+	}
+	@page portada {
+		@top-left {
+			content: none;
+		}
+		@top-center {
+			content: none;
+		}
+	}
+}
