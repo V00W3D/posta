@@ -19,7 +19,7 @@ MAIN OPERATION: Una página Letter con interlineado doble y sin ornamentos.
 	<p class="doc-portada-dato">{portada.autor}</p>
 	<p class="doc-portada-dato">{portada.institucion}</p>
 	<p class="doc-portada-dato">{portada.carrera}</p>
-	<p class="doc-portada-dato">Metodología de Sistemas II — Proyecto Final PPS/TFI</p>
+	<p class="doc-portada-dato">Metodología de Sistemas II — Proyecto Final TFI</p>
 	<p class="doc-portada-dato">Tutor: {portada.tutor}</p>
 	<p class="doc-portada-dato">{portada.fecha}</p>
 </section>
