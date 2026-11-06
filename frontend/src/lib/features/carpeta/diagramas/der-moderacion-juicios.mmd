@@ -1,28 +1,10 @@
-erDiagram
-    users ||--o{ postas : "author id"
-    users ||--o{ postas : "resolved by"
-    users {
-        uuid id PK
-        text username UK
-        text email UK
-        text vemail UK
-        text phone UK
-        text vphone UK
-        uuid role_id
-        uuid sex_id
-    }
-    postas {
-        uuid id PK
-        uuid author_id
-        uuid resolved_by
-    }
-    post_juicios {
-        uuid id PK
-        uuid posta_id
-    }
-    post_veredictos {
-        uuid posta_id PK
-    }
-    chat_juicios {
-        uuid id PK
-    }
+flowchart LR
+    users["<div style="white-space:nowrap;text-align:left"><b>users</b><br/>id (uuid) PK<br/>username (text) UK<br/>email (text) UK<br/>vemail (text) UK<br/>phone (text) UK<br/>vphone (text) UK<br/>role_id (uuid)<br/>sex_id (uuid)</div>"]
+    postas["<div style="white-space:nowrap;text-align:left"><b>postas</b><br/>id (uuid) PK<br/>author_id (uuid)<br/>resolved_by (uuid)</div>"]
+    post_juicios["<div style="white-space:nowrap;text-align:left"><b>post_juicios</b><br/>id (uuid) PK<br/>posta_id (uuid)</div>"]
+    post_veredictos["<div style="white-space:nowrap;text-align:left"><b>post_veredictos</b><br/>posta_id (uuid) PK</div>"]
+    chat_juicios["<div style="white-space:nowrap;text-align:left"><b>chat_juicios</b><br/>id (uuid) PK</div>"]
+    users -->|1:N · PUBLICA| postas
+    users -->|1:N · TIENE| postas
+    linkStyle 0 stroke:#15803d,stroke-width:2px
+    linkStyle 1 stroke:#15803d,stroke-width:2px

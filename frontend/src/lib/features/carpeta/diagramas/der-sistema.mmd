@@ -1,23 +1,8 @@
-erDiagram
-    users ||--o{ auditoria : "actor id"
-    users {
-        uuid id PK
-        text username UK
-        text email UK
-        text vemail UK
-        text phone UK
-        text vphone UK
-        uuid role_id
-        uuid sex_id
-    }
-    rate_contadores {
-    }
-    idem_claves {
-    }
-    auditoria {
-        uuid id PK
-        uuid actor_id
-    }
-    jobs {
-        uuid id PK
-    }
+flowchart LR
+    users["<div style="white-space:nowrap;text-align:left"><b>users</b><br/>id (uuid) PK<br/>username (text) UK<br/>email (text) UK<br/>vemail (text) UK<br/>phone (text) UK<br/>vphone (text) UK<br/>role_id (uuid)<br/>sex_id (uuid)</div>"]
+    rate_contadores["<div style="white-space:nowrap;text-align:left"><b>rate_contadores</b><br/></div>"]
+    idem_claves["<div style="white-space:nowrap;text-align:left"><b>idem_claves</b><br/></div>"]
+    auditoria["<div style="white-space:nowrap;text-align:left"><b>auditoria</b><br/>id (uuid) PK<br/>actor_id (uuid)</div>"]
+    jobs["<div style="white-space:nowrap;text-align:left"><b>jobs</b><br/>id (uuid) PK</div>"]
+    users -->|1:N · AUDITA| auditoria
+    linkStyle 0 stroke:#15803d,stroke-width:2px

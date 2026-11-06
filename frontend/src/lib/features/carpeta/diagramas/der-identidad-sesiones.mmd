@@ -1,16 +1,5 @@
-erDiagram
-    users ||--o{ tokens : "user id"
-    users {
-        uuid id PK
-        text username UK
-        text email UK
-        text vemail UK
-        text phone UK
-        text vphone UK
-        uuid role_id
-        uuid sex_id
-    }
-    tokens {
-        uuid id PK
-        uuid user_id
-    }
+flowchart LR
+    users["<div style="white-space:nowrap;text-align:left"><b>users</b><br/>id (uuid) PK<br/>username (text) UK<br/>email (text) UK<br/>vemail (text) UK<br/>phone (text) UK<br/>vphone (text) UK<br/>role_id (uuid)<br/>sex_id (uuid)</div>"]
+    tokens["<div style="white-space:nowrap;text-align:left"><b>tokens</b><br/>id (uuid) PK<br/>user_id (uuid)</div>"]
+    users -->|1:N · TIENE| tokens
+    linkStyle 0 stroke:#15803d,stroke-width:2px

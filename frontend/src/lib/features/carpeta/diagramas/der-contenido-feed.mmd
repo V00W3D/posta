@@ -1,32 +1,14 @@
-erDiagram
-    users ||--o{ postas : "author id"
-    users ||--o{ postas : "resolved by"
-    users ||--o{ post_ocultos : "user id"
-    users ||--o{ poll_votos : "user id"
-    users {
-        uuid id PK
-        text username UK
-        text email UK
-        text vemail UK
-        text phone UK
-        text vphone UK
-        uuid role_id
-        uuid sex_id
-    }
-    postas {
-        uuid id PK
-        uuid author_id
-        uuid resolved_by
-    }
-    posta_vistas {
-        uuid id PK
-        uuid posta_id
-    }
-    post_ocultos {
-        uuid post_id
-        uuid user_id
-    }
-    poll_votos {
-        uuid post_id
-        uuid user_id
-    }
+flowchart LR
+    users["<div style="white-space:nowrap;text-align:left"><b>users</b><br/>id (uuid) PK<br/>username (text) UK<br/>email (text) UK<br/>vemail (text) UK<br/>phone (text) UK<br/>vphone (text) UK<br/>role_id (uuid)<br/>sex_id (uuid)</div>"]
+    postas["<div style="white-space:nowrap;text-align:left"><b>postas</b><br/>id (uuid) PK<br/>author_id (uuid)<br/>resolved_by (uuid)</div>"]
+    posta_vistas["<div style="white-space:nowrap;text-align:left"><b>posta_vistas</b><br/>id (uuid) PK<br/>posta_id (uuid)</div>"]
+    post_ocultos["<div style="white-space:nowrap;text-align:left"><b>post_ocultos</b><br/>post_id (uuid)<br/>user_id (uuid)</div>"]
+    poll_votos["<div style="white-space:nowrap;text-align:left"><b>poll_votos</b><br/>post_id (uuid)<br/>user_id (uuid)</div>"]
+    users -->|1:N · PUBLICA| postas
+    users -->|1:N · TIENE| postas
+    users -->|1:N · TIENE| post_ocultos
+    users -->|1:N · TIENE| poll_votos
+    linkStyle 0 stroke:#15803d,stroke-width:2px
+    linkStyle 1 stroke:#15803d,stroke-width:2px
+    linkStyle 2 stroke:#15803d,stroke-width:2px
+    linkStyle 3 stroke:#15803d,stroke-width:2px

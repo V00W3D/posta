@@ -1,21 +1,8 @@
-erDiagram
-    roles ||--o{ users : "role id"
-    sexes ||--o{ users : "sex id"
-    roles {
-        uuid id PK
-        text name UK
-    }
-    sexes {
-        uuid id PK
-        text name UK
-    }
-    users {
-        uuid id PK
-        text username UK
-        text email UK
-        text vemail UK
-        text phone UK
-        text vphone UK
-        uuid role_id
-        uuid sex_id
-    }
+flowchart LR
+    roles["<div style="white-space:nowrap;text-align:left"><b>roles</b><br/>id (uuid) PK<br/>name (text) UK</div>"]
+    sexes["<div style="white-space:nowrap;text-align:left"><b>sexes</b><br/>id (uuid) PK<br/>name (text) UK</div>"]
+    users["<div style="white-space:nowrap;text-align:left"><b>users</b><br/>id (uuid) PK<br/>username (text) UK<br/>email (text) UK<br/>vemail (text) UK<br/>phone (text) UK<br/>vphone (text) UK<br/>role_id (uuid)<br/>sex_id (uuid)</div>"]
+    roles -->|1:N · ASIGNA| users
+    sexes -->|1:N · DEFINE| users
+    linkStyle 0 stroke:#15803d,stroke-width:2px
+    linkStyle 1 stroke:#15803d,stroke-width:2px

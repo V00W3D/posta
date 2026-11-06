@@ -11,7 +11,7 @@ export const SECCION_ANEXO: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Este anexo reúne los diagramas de casos de uso, los diagramas entidad-relación y el cronograma del proyecto. Los DER muestran tablas, claves y relaciones; el diccionario de datos lista todos los campos del modelo.'
+				'Este anexo reúne los diagramas de casos de uso, los diagramas entidad-relación y el cronograma del proyecto. Los DER muestran tablas, claves y relaciones: azul indica 1:1 y verde 1:N; el extremo 1 queda en la tabla padre y el N en la tabla hija. Las tablas asociativas resuelven las relaciones N:N. El diccionario de datos lista todos los campos del modelo.'
 		},
 		{ tipo: 'figura', id: 'fig-usecase-general', svg: 'usecase-general', leyenda: 'Casos de uso generales de Posta por módulo y actor.', fuente: 'Elaboración propia.' },
 		{ tipo: 'figura', id: 'fig-usecase-identidad', svg: 'usecase-identidad', leyenda: 'Casos de uso del módulo Identidad.', fuente: 'Elaboración propia.' },

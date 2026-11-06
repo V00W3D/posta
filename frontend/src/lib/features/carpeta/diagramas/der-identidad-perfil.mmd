@@ -1,25 +1,11 @@
-erDiagram
-    users ||--o{ user_names : "user id"
-    users ||--o{ user_atributos : "user id"
-    users ||--|| user_ajustes : "user id"
-    users {
-        uuid id PK
-        text username UK
-        text email UK
-        text vemail UK
-        text phone UK
-        text vphone UK
-        uuid role_id
-        uuid sex_id
-    }
-    user_names {
-        uuid id PK
-        uuid user_id
-    }
-    user_atributos {
-        uuid id PK
-        uuid user_id
-    }
-    user_ajustes {
-        uuid user_id PK
-    }
+flowchart LR
+    users["<div style="white-space:nowrap;text-align:left"><b>users</b><br/>id (uuid) PK<br/>username (text) UK<br/>email (text) UK<br/>vemail (text) UK<br/>phone (text) UK<br/>vphone (text) UK<br/>role_id (uuid)<br/>sex_id (uuid)</div>"]
+    user_names["<div style="white-space:nowrap;text-align:left"><b>user_names</b><br/>id (uuid) PK<br/>user_id (uuid)</div>"]
+    user_atributos["<div style="white-space:nowrap;text-align:left"><b>user_atributos</b><br/>id (uuid) PK<br/>user_id (uuid)</div>"]
+    user_ajustes["<div style="white-space:nowrap;text-align:left"><b>user_ajustes</b><br/>user_id (uuid) PK</div>"]
+    users -->|1:N · TIENE| user_names
+    users -->|1:N · TIENE| user_atributos
+    users -->|1:1 · TIENE| user_ajustes
+    linkStyle 0 stroke:#15803d,stroke-width:2px
+    linkStyle 1 stroke:#15803d,stroke-width:2px
+    linkStyle 2 stroke:#2563eb,stroke-width:2px

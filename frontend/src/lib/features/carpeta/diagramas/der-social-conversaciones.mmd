@@ -1,41 +1,21 @@
-erDiagram
-    users ||--o{ postas : "author id"
-    users ||--o{ postas : "resolved by"
-    users ||--o{ conversaciones : "a id"
-    users ||--o{ conversaciones : "b id"
-    users ||--o{ conversaciones : "solicitada por"
-    users ||--o{ conversacion_lecturas : "user id"
-    users ||--o{ conversacion_estado : "user id"
-    users {
-        uuid id PK
-        text username UK
-        text email UK
-        text vemail UK
-        text phone UK
-        text vphone UK
-        uuid role_id
-        uuid sex_id
-    }
-    postas {
-        uuid id PK
-        uuid author_id
-        uuid resolved_by
-    }
-    conversaciones {
-        uuid id PK
-        uuid a_id
-        uuid b_id
-        uuid solicitada_por
-        uuid posta_id
-    }
-    conversacion_lecturas {
-        uuid conversacion_id
-        uuid user_id
-    }
-    acuerdo_terminos {
-        uuid conversacion_id
-    }
-    conversacion_estado {
-        uuid conversacion_id
-        uuid user_id
-    }
+flowchart LR
+    users["<div style="white-space:nowrap;text-align:left"><b>users</b><br/>id (uuid) PK<br/>username (text) UK<br/>email (text) UK<br/>vemail (text) UK<br/>phone (text) UK<br/>vphone (text) UK<br/>role_id (uuid)<br/>sex_id (uuid)</div>"]
+    postas["<div style="white-space:nowrap;text-align:left"><b>postas</b><br/>id (uuid) PK<br/>author_id (uuid)<br/>resolved_by (uuid)</div>"]
+    conversaciones["<div style="white-space:nowrap;text-align:left"><b>conversaciones</b><br/>id (uuid) PK<br/>a_id (uuid)<br/>b_id (uuid)<br/>solicitada_por (uuid)<br/>posta_id (uuid)</div>"]
+    conversacion_lecturas["<div style="white-space:nowrap;text-align:left"><b>conversacion_lecturas</b><br/>conversacion_id (uuid)<br/>user_id (uuid)</div>"]
+    acuerdo_terminos["<div style="white-space:nowrap;text-align:left"><b>acuerdo_terminos</b><br/>conversacion_id (uuid)</div>"]
+    conversacion_estado["<div style="white-space:nowrap;text-align:left"><b>conversacion_estado</b><br/>conversacion_id (uuid)<br/>user_id (uuid)</div>"]
+    users -->|1:N · PUBLICA| postas
+    users -->|1:N · TIENE| postas
+    users -->|1:N · TIENE| conversaciones
+    users -->|1:N · TIENE| conversaciones
+    users -->|1:N · TIENE| conversaciones
+    users -->|1:N · TIENE| conversacion_lecturas
+    users -->|1:N · TIENE| conversacion_estado
+    linkStyle 0 stroke:#15803d,stroke-width:2px
+    linkStyle 1 stroke:#15803d,stroke-width:2px
+    linkStyle 2 stroke:#15803d,stroke-width:2px
+    linkStyle 3 stroke:#15803d,stroke-width:2px
+    linkStyle 4 stroke:#15803d,stroke-width:2px
+    linkStyle 5 stroke:#15803d,stroke-width:2px
+    linkStyle 6 stroke:#15803d,stroke-width:2px
