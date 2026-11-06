@@ -28,8 +28,6 @@ MAIN OPERATION: Leer ?figura=id, resolver el bloque y renderizar el SVG.
 {#if figura && figura.tipo === 'figura'}
 	<div class="lamina" class:lamina-der={figura.id.startsWith('fig-der')}>
 		<span class="lamina-pagina">{pagina}</span>
-		<span class="lamina-marcas"><img src="/logos/utn-marca.png" alt="UTN" /></span>
-		<span class="lamina-posta"><img src="/logos/posta-marca.png" alt="Posta" /></span>
 		<p class="lamina-figura-num">Figura {numero}</p>
 		<p class="lamina-figura-titulo">{sinPuntoFinal(figura.leyenda)}</p>
 		<div class="lamina-dibujo">{@html FIGURAS[figura.svg] ?? ''}</div>

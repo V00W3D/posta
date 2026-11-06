@@ -2599,16 +2599,6 @@
 		height: 1.2cm !important;
 		margin: 0 !important;
 	}
-	@page {
-		@top-left {
-			content: url('/logos/posta-marca.png') '  ' url('/logos/utn-marca.png');
-		}
-	}
-	@page portada {
-		@top-left {
-			content: none;
-		}
-	}
 }
 
 @media print {
@@ -2621,22 +2611,6 @@
 	}
 	.doc-carpeta .doc-portada-logos .doc-portada-logo:last-child {
 		height: 1cm !important;
-	}
-	@page {
-		@top-left {
-			content: url('/logos/utn-marca.png');
-		}
-		@top-center {
-			content: url('/logos/posta-marca.png');
-		}
-	}
-	@page portada {
-		@top-left {
-			content: none;
-		}
-		@top-center {
-			content: none;
-		}
 	}
 }
 
@@ -2712,5 +2686,11 @@
 	}
 	.doc-carpeta .doc-tabla-nota em {
 		font-style: italic !important;
+	}
+}
+
+@media print {
+	.doc-carpeta #resumen p:first-of-type {
+		text-indent: 0 !important;
 	}
 }
