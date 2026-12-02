@@ -10,6 +10,7 @@ graph TD
         INT([Reacciones y guardados])
         CONV([Comentarios y mensajes])
         RED([Red y vínculos])
+        GRUP([Grupos y roles])
         MOD([Moderación y auditoría])
     end
     Visitante --- ID
@@ -20,6 +21,7 @@ graph TD
     Persona --- INT
     Persona --- CONV
     Persona --- RED
+    Persona --- GRUP
     Admin --- MOD
 
     INT ~~~ CONV
