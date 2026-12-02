@@ -173,7 +173,7 @@ const genMirrors = async (check: boolean): Promise<boolean> => {
 // ── gen-client (antes gen-client.ts) ──
 
 const BACKEND_RUTAS = new URL('../backend/src/api/modules/', import.meta.url);
-const TARGET_RUTAS = new URL('../frontend/src/lib/core/rutas.ts', import.meta.url);
+const TARGET_RUTAS = new URL('../frontend/src/lib/nucleo/rutas.ts', import.meta.url);
 
 type RutaCli = { name: string; method: string; path: string };
 

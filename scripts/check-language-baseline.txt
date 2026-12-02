@@ -57,7 +57,7 @@ backend/src/api/modules/auth/session.ts|baja
 backend/src/api/modules/auth/session.ts|hasta
 backend/src/api/modules/auth/session.ts|suspendido
 backend/src/api/modules/auth/session.ts|suspension
-backend/src/api/modules/auth/verify.ts|verificado
+backend/src/api/modules/auth/verificar.ts|verificado
 backend/src/api/modules/events/socket.ts|datos
 backend/src/api/modules/events/socket.ts|vigente
 backend/src/api/modules/groups/boards.ts|foto
@@ -91,29 +91,29 @@ backend/src/api/modules/posts/board.ts|atributo
 backend/src/api/modules/posts/board.ts|Canal
 backend/src/api/modules/posts/board.ts|CANAL
 backend/src/api/modules/posts/board.ts|Categoria
-backend/src/api/modules/posts/feed-rows.ts|autor
-backend/src/api/modules/posts/feed-rows.ts|estilo
-backend/src/api/modules/posts/feed-rows.ts|grupo
-backend/src/api/modules/posts/feed-rows.ts|guardados
-backend/src/api/modules/posts/feed-rows.ts|mensajes
-backend/src/api/modules/posts/feed-rows.ts|regla
-backend/src/api/modules/posts/feed-rows.ts|tipo
-backend/src/api/modules/posts/feed-rows.ts|vigente
-backend/src/api/modules/posts/feed-search.ts|adhesiones
-backend/src/api/modules/posts/feed-search.ts|atributo
-backend/src/api/modules/posts/feed-search.ts|autor
-backend/src/api/modules/posts/feed-search.ts|Canal
-backend/src/api/modules/posts/feed-search.ts|filtros
-backend/src/api/modules/posts/feed-search.ts|grupo
-backend/src/api/modules/posts/feed-search.ts|guardada
-backend/src/api/modules/posts/feed-search.ts|guardados
-backend/src/api/modules/posts/feed-search.ts|orden
-backend/src/api/modules/posts/feed-search.ts|Por
-backend/src/api/modules/posts/feed-search.ts|sumo
-backend/src/api/modules/posts/feed-search.ts|tiene
-backend/src/api/modules/posts/feed-search.ts|valor
-backend/src/api/modules/posts/feed-search.ts|vigente
-backend/src/api/modules/posts/feed-search.ts|visor
+backend/src/api/modules/posts/inicio-rows.ts|autor
+backend/src/api/modules/posts/inicio-rows.ts|estilo
+backend/src/api/modules/posts/inicio-rows.ts|grupo
+backend/src/api/modules/posts/inicio-rows.ts|guardados
+backend/src/api/modules/posts/inicio-rows.ts|mensajes
+backend/src/api/modules/posts/inicio-rows.ts|regla
+backend/src/api/modules/posts/inicio-rows.ts|tipo
+backend/src/api/modules/posts/inicio-rows.ts|vigente
+backend/src/api/modules/posts/inicio-search.ts|adhesiones
+backend/src/api/modules/posts/inicio-search.ts|atributo
+backend/src/api/modules/posts/inicio-search.ts|autor
+backend/src/api/modules/posts/inicio-search.ts|Canal
+backend/src/api/modules/posts/inicio-search.ts|filtros
+backend/src/api/modules/posts/inicio-search.ts|grupo
+backend/src/api/modules/posts/inicio-search.ts|guardada
+backend/src/api/modules/posts/inicio-search.ts|guardados
+backend/src/api/modules/posts/inicio-search.ts|orden
+backend/src/api/modules/posts/inicio-search.ts|Por
+backend/src/api/modules/posts/inicio-search.ts|sumo
+backend/src/api/modules/posts/inicio-search.ts|tiene
+backend/src/api/modules/posts/inicio-search.ts|valor
+backend/src/api/modules/posts/inicio-search.ts|vigente
+backend/src/api/modules/posts/inicio-search.ts|visor
 backend/src/api/modules/posts/meetups.ts|á
 backend/src/api/modules/posts/meetups.ts|accion
 backend/src/api/modules/posts/meetups.ts|activa
@@ -1246,25 +1246,25 @@ frontend/src/lib/voz/messages.ts|red
 frontend/src/lib/voz/messages.ts|RED
 frontend/src/lib/voz/messages.ts|zona
 frontend/src/lib/voz/messages.ts|ZONA
-frontend/src/routes/account-recovery/+page.svelte {markup}|AVISO
-frontend/src/routes/account-recovery/+page.svelte {markup}|pedir
-frontend/src/routes/account-recovery/+page.svelte {markup}|TITULO
-frontend/src/routes/account-recovery/+page.svelte <script>|AVISO
-frontend/src/routes/account-recovery/+page.svelte <script>|pedir
-frontend/src/routes/account-recovery/+page.svelte <script>|TITULO
-frontend/src/routes/account-recovery/reset/+page.svelte {markup}|cerrar
-frontend/src/routes/account-recovery/reset/+page.svelte {markup}|etiqueta
-frontend/src/routes/account-recovery/reset/+page.svelte {markup}|guardar
-frontend/src/routes/account-recovery/reset/+page.svelte {markup}|MENSAJE
-frontend/src/routes/account-recovery/reset/+page.svelte {markup}|nivel
-frontend/src/routes/account-recovery/reset/+page.svelte {markup}|texto
-frontend/src/routes/account-recovery/reset/+page.svelte {markup}|TITULO
-frontend/src/routes/account-recovery/reset/+page.svelte <script>|cerrar
-frontend/src/routes/account-recovery/reset/+page.svelte <script>|De
-frontend/src/routes/account-recovery/reset/+page.svelte <script>|guardar
-frontend/src/routes/account-recovery/reset/+page.svelte <script>|leer
-frontend/src/routes/account-recovery/reset/+page.svelte <script>|MENSAJE
-frontend/src/routes/account-recovery/reset/+page.svelte <script>|TITULO
+frontend/src/routes/recuperar/+page.svelte {markup}|AVISO
+frontend/src/routes/recuperar/+page.svelte {markup}|pedir
+frontend/src/routes/recuperar/+page.svelte {markup}|TITULO
+frontend/src/routes/recuperar/+page.svelte <script>|AVISO
+frontend/src/routes/recuperar/+page.svelte <script>|pedir
+frontend/src/routes/recuperar/+page.svelte <script>|TITULO
+frontend/src/routes/recuperar/reset/+page.svelte {markup}|cerrar
+frontend/src/routes/recuperar/reset/+page.svelte {markup}|etiqueta
+frontend/src/routes/recuperar/reset/+page.svelte {markup}|guardar
+frontend/src/routes/recuperar/reset/+page.svelte {markup}|MENSAJE
+frontend/src/routes/recuperar/reset/+page.svelte {markup}|nivel
+frontend/src/routes/recuperar/reset/+page.svelte {markup}|texto
+frontend/src/routes/recuperar/reset/+page.svelte {markup}|TITULO
+frontend/src/routes/recuperar/reset/+page.svelte <script>|cerrar
+frontend/src/routes/recuperar/reset/+page.svelte <script>|De
+frontend/src/routes/recuperar/reset/+page.svelte <script>|guardar
+frontend/src/routes/recuperar/reset/+page.svelte <script>|leer
+frontend/src/routes/recuperar/reset/+page.svelte <script>|MENSAJE
+frontend/src/routes/recuperar/reset/+page.svelte <script>|TITULO
 frontend/src/routes/admin/+page.svelte {markup}|texto
 frontend/src/routes/admin/+page.svelte <script>|Cargar
 frontend/src/routes/admin/panel.svelte {markup}|accion
@@ -1355,34 +1355,34 @@ frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|Mensaje
 frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|mensajes
 frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|moneda
 frontend/src/routes/exportar/[tipo]/[id]/+page.svelte <script>|Moneda
-frontend/src/routes/feed/+page.svelte {markup}|cargar
-frontend/src/routes/feed/+page.svelte {markup}|cerrar
-frontend/src/routes/feed/+page.svelte {markup}|Crear
-frontend/src/routes/feed/+page.svelte {markup}|Detalle
-frontend/src/routes/feed/+page.svelte {markup}|etiqueta
-frontend/src/routes/feed/+page.svelte {markup}|Filtros
-frontend/src/routes/feed/+page.svelte {markup}|Guardar
-frontend/src/routes/feed/+page.svelte {markup}|limpiar
-frontend/src/routes/feed/+page.svelte {markup}|nuevas
-frontend/src/routes/feed/+page.svelte {markup}|publicar
-frontend/src/routes/feed/+page.svelte {markup}|ver
-frontend/src/routes/feed/+page.svelte <script>|cargar
-frontend/src/routes/feed/+page.svelte <script>|cerrar
-frontend/src/routes/feed/+page.svelte <script>|contar
-frontend/src/routes/feed/+page.svelte <script>|Crear
-frontend/src/routes/feed/+page.svelte <script>|Detalle
-frontend/src/routes/feed/+page.svelte <script>|Estado
-frontend/src/routes/feed/+page.svelte <script>|Filtros
-frontend/src/routes/feed/+page.svelte <script>|guardada
-frontend/src/routes/feed/+page.svelte <script>|guardados
-frontend/src/routes/feed/+page.svelte <script>|Guardar
-frontend/src/routes/feed/+page.svelte <script>|limpiar
-frontend/src/routes/feed/+page.svelte <script>|lote
-frontend/src/routes/feed/+page.svelte <script>|nuevas
-frontend/src/routes/feed/+page.svelte <script>|Nuevas
-frontend/src/routes/feed/+page.svelte <script>|publicar
-frontend/src/routes/feed/+page.svelte <script>|ultimo
-frontend/src/routes/feed/+page.svelte <script>|ver
+frontend/src/routes/inicio/+page.svelte {markup}|cargar
+frontend/src/routes/inicio/+page.svelte {markup}|cerrar
+frontend/src/routes/inicio/+page.svelte {markup}|Crear
+frontend/src/routes/inicio/+page.svelte {markup}|Detalle
+frontend/src/routes/inicio/+page.svelte {markup}|etiqueta
+frontend/src/routes/inicio/+page.svelte {markup}|Filtros
+frontend/src/routes/inicio/+page.svelte {markup}|Guardar
+frontend/src/routes/inicio/+page.svelte {markup}|limpiar
+frontend/src/routes/inicio/+page.svelte {markup}|nuevas
+frontend/src/routes/inicio/+page.svelte {markup}|publicar
+frontend/src/routes/inicio/+page.svelte {markup}|ver
+frontend/src/routes/inicio/+page.svelte <script>|cargar
+frontend/src/routes/inicio/+page.svelte <script>|cerrar
+frontend/src/routes/inicio/+page.svelte <script>|contar
+frontend/src/routes/inicio/+page.svelte <script>|Crear
+frontend/src/routes/inicio/+page.svelte <script>|Detalle
+frontend/src/routes/inicio/+page.svelte <script>|Estado
+frontend/src/routes/inicio/+page.svelte <script>|Filtros
+frontend/src/routes/inicio/+page.svelte <script>|guardada
+frontend/src/routes/inicio/+page.svelte <script>|guardados
+frontend/src/routes/inicio/+page.svelte <script>|Guardar
+frontend/src/routes/inicio/+page.svelte <script>|limpiar
+frontend/src/routes/inicio/+page.svelte <script>|lote
+frontend/src/routes/inicio/+page.svelte <script>|nuevas
+frontend/src/routes/inicio/+page.svelte <script>|Nuevas
+frontend/src/routes/inicio/+page.svelte <script>|publicar
+frontend/src/routes/inicio/+page.svelte <script>|ultimo
+frontend/src/routes/inicio/+page.svelte <script>|ver
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|aceptar
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|baja
 frontend/src/routes/grupo/[slug]/+page.svelte {markup}|editar
@@ -1453,25 +1453,25 @@ frontend/src/routes/guardados/+page.svelte <script>|visibles
 frontend/src/routes/+layout.svelte <script>|avisos
 frontend/src/routes/+layout.svelte <script>|iniciar
 frontend/src/routes/+layout.svelte <script>|Terminos
-frontend/src/routes/legal/[doc]/+page.svelte {markup}|destino
-frontend/src/routes/legal/[doc]/+page.svelte <script>|destino
-frontend/src/routes/legal/[doc]/+page.svelte <script>|privacidad
-frontend/src/routes/login/+page.svelte {markup}|aviso
-frontend/src/routes/login/+page.svelte {markup}|Cuenta
-frontend/src/routes/login/+page.svelte {markup}|destino
-frontend/src/routes/login/+page.svelte {markup}|Fecha
-frontend/src/routes/login/+page.svelte {markup}|limpiar
-frontend/src/routes/login/+page.svelte {markup}|segundos
-frontend/src/routes/login/+page.svelte {markup}|suspendida
-frontend/src/routes/login/+page.svelte <script>|crear
-frontend/src/routes/login/+page.svelte <script>|Cuenta
-frontend/src/routes/login/+page.svelte <script>|destino
-frontend/src/routes/login/+page.svelte <script>|Destino
-frontend/src/routes/login/+page.svelte <script>|Estado
-frontend/src/routes/login/+page.svelte <script>|Fecha
-frontend/src/routes/login/+page.svelte <script>|limpiar
-frontend/src/routes/login/+page.svelte <script>|segundos
-frontend/src/routes/login/+page.svelte <script>|suspendida
+frontend/src/routes/normas/[doc]/+page.svelte {markup}|destino
+frontend/src/routes/normas/[doc]/+page.svelte <script>|destino
+frontend/src/routes/normas/[doc]/+page.svelte <script>|privacidad
+frontend/src/routes/ingresar/+page.svelte {markup}|aviso
+frontend/src/routes/ingresar/+page.svelte {markup}|Cuenta
+frontend/src/routes/ingresar/+page.svelte {markup}|destino
+frontend/src/routes/ingresar/+page.svelte {markup}|Fecha
+frontend/src/routes/ingresar/+page.svelte {markup}|limpiar
+frontend/src/routes/ingresar/+page.svelte {markup}|segundos
+frontend/src/routes/ingresar/+page.svelte {markup}|suspendida
+frontend/src/routes/ingresar/+page.svelte <script>|crear
+frontend/src/routes/ingresar/+page.svelte <script>|Cuenta
+frontend/src/routes/ingresar/+page.svelte <script>|destino
+frontend/src/routes/ingresar/+page.svelte <script>|Destino
+frontend/src/routes/ingresar/+page.svelte <script>|Estado
+frontend/src/routes/ingresar/+page.svelte <script>|Fecha
+frontend/src/routes/ingresar/+page.svelte <script>|limpiar
+frontend/src/routes/ingresar/+page.svelte <script>|segundos
+frontend/src/routes/ingresar/+page.svelte <script>|suspendida
 frontend/src/routes/mantenimiento/+page.svelte {markup}|texto
 frontend/src/routes/mensajes/+page.svelte {markup}|Acepta
 frontend/src/routes/mensajes/+page.svelte {markup}|aceptada
@@ -1553,103 +1553,103 @@ frontend/src/routes/postas/[id]/editar/+page.svelte <script>|puede
 frontend/src/routes/postas/nueva/+page.svelte {markup}|BORRADOR
 frontend/src/routes/postas/nueva/+page.svelte <script>|Borrador
 frontend/src/routes/postas/nueva/+page.svelte <script>|BORRADOR
-frontend/src/routes/register/+page.svelte {markup}|acepta
-frontend/src/routes/register/+page.svelte {markup}|aviso
-frontend/src/routes/register/+page.svelte {markup}|Campo
-frontend/src/routes/register/+page.svelte {markup}|etiqueta
-frontend/src/routes/register/+page.svelte {markup}|legales
-frontend/src/routes/register/+page.svelte {markup}|nivel
-frontend/src/routes/register/+page.svelte {markup}|Red
-frontend/src/routes/register/+page.svelte {markup}|sugerencia
-frontend/src/routes/register/+page.svelte <script>|acepta
-frontend/src/routes/register/+page.svelte <script>|campo
-frontend/src/routes/register/+page.svelte <script>|Campo
-frontend/src/routes/register/+page.svelte <script>|crear
-frontend/src/routes/register/+page.svelte <script>|legales
-frontend/src/routes/register/+page.svelte <script>|Lista
-frontend/src/routes/register/+page.svelte <script>|mensaje
-frontend/src/routes/register/+page.svelte <script>|ORDEN
-frontend/src/routes/register/+page.svelte <script>|Red
-frontend/src/routes/register/+page.svelte <script>|Registro
-frontend/src/routes/register/+page.svelte <script>|sugerencia
-frontend/src/routes/register/+page.svelte <script>|Usuario
+frontend/src/routes/crear-cuenta/+page.svelte {markup}|acepta
+frontend/src/routes/crear-cuenta/+page.svelte {markup}|aviso
+frontend/src/routes/crear-cuenta/+page.svelte {markup}|Campo
+frontend/src/routes/crear-cuenta/+page.svelte {markup}|etiqueta
+frontend/src/routes/crear-cuenta/+page.svelte {markup}|legales
+frontend/src/routes/crear-cuenta/+page.svelte {markup}|nivel
+frontend/src/routes/crear-cuenta/+page.svelte {markup}|Red
+frontend/src/routes/crear-cuenta/+page.svelte {markup}|sugerencia
+frontend/src/routes/crear-cuenta/+page.svelte <script>|acepta
+frontend/src/routes/crear-cuenta/+page.svelte <script>|campo
+frontend/src/routes/crear-cuenta/+page.svelte <script>|Campo
+frontend/src/routes/crear-cuenta/+page.svelte <script>|crear
+frontend/src/routes/crear-cuenta/+page.svelte <script>|legales
+frontend/src/routes/crear-cuenta/+page.svelte <script>|Lista
+frontend/src/routes/crear-cuenta/+page.svelte <script>|mensaje
+frontend/src/routes/crear-cuenta/+page.svelte <script>|ORDEN
+frontend/src/routes/crear-cuenta/+page.svelte <script>|Red
+frontend/src/routes/crear-cuenta/+page.svelte <script>|Registro
+frontend/src/routes/crear-cuenta/+page.svelte <script>|sugerencia
+frontend/src/routes/crear-cuenta/+page.svelte <script>|Usuario
 frontend/src/routes/sesiones/+page.svelte {markup}|actual
 frontend/src/routes/sesiones/+page.svelte <script>|Estado
 frontend/src/routes/solicitudes/+page.svelte <script>|Lista
-frontend/src/routes/user/[username]/+page.svelte {markup}|bloquear
-frontend/src/routes/user/[username]/+page.svelte {markup}|Bloqueo
-frontend/src/routes/user/[username]/+page.svelte {markup}|cargar
-frontend/src/routes/user/[username]/+page.svelte {markup}|compartir
-frontend/src/routes/user/[username]/+page.svelte {markup}|Empresa
-frontend/src/routes/user/[username]/+page.svelte {markup}|etiqueta
-frontend/src/routes/user/[username]/+page.svelte {markup}|foto
-frontend/src/routes/user/[username]/+page.svelte {markup}|Mensaje
-frontend/src/routes/user/[username]/+page.svelte {markup}|perfil
-frontend/src/routes/user/[username]/+page.svelte {markup}|pestana
-frontend/src/routes/user/[username]/+page.svelte {markup}|Pestana
-frontend/src/routes/user/[username]/+page.svelte {markup}|privado
-frontend/src/routes/user/[username]/+page.svelte {markup}|Propio
-frontend/src/routes/user/[username]/+page.svelte {markup}|red
-frontend/src/routes/user/[username]/+page.svelte {markup}|Red
-frontend/src/routes/user/[username]/+page.svelte {markup}|reportar
-frontend/src/routes/user/[username]/+page.svelte {markup}|Reporte
-frontend/src/routes/user/[username]/+page.svelte {markup}|seguidores
-frontend/src/routes/user/[username]/+page.svelte {markup}|seguidos
-frontend/src/routes/user/[username]/+page.svelte {markup}|silenciar
-frontend/src/routes/user/[username]/+page.svelte {markup}|Texto
-frontend/src/routes/user/[username]/+page.svelte {markup}|verificado
-frontend/src/routes/user/[username]/+page.svelte <script>|Bloquear
-frontend/src/routes/user/[username]/+page.svelte <script>|Bloqueo
-frontend/src/routes/user/[username]/+page.svelte <script>|Boton
-frontend/src/routes/user/[username]/+page.svelte <script>|cargar
-frontend/src/routes/user/[username]/+page.svelte <script>|compartir
-frontend/src/routes/user/[username]/+page.svelte <script>|Empresa
-frontend/src/routes/user/[username]/+page.svelte <script>|Estado
-frontend/src/routes/user/[username]/+page.svelte <script>|foto
-frontend/src/routes/user/[username]/+page.svelte <script>|lote
-frontend/src/routes/user/[username]/+page.svelte <script>|LOTE
-frontend/src/routes/user/[username]/+page.svelte <script>|Mensaje
-frontend/src/routes/user/[username]/+page.svelte <script>|perfil
-frontend/src/routes/user/[username]/+page.svelte <script>|Perfil
-frontend/src/routes/user/[username]/+page.svelte <script>|pestana
-frontend/src/routes/user/[username]/+page.svelte <script>|Pestana
-frontend/src/routes/user/[username]/+page.svelte <script>|privado
-frontend/src/routes/user/[username]/+page.svelte <script>|Propio
-frontend/src/routes/user/[username]/+page.svelte <script>|red
-frontend/src/routes/user/[username]/+page.svelte <script>|Red
-frontend/src/routes/user/[username]/+page.svelte <script>|reportar
-frontend/src/routes/user/[username]/+page.svelte <script>|Reportar
-frontend/src/routes/user/[username]/+page.svelte <script>|Reporte
-frontend/src/routes/user/[username]/+page.svelte <script>|silenciar
-frontend/src/routes/user/[username]/+page.svelte <script>|telefono
-frontend/src/routes/user/[username]/+page.svelte <script>|Texto
-frontend/src/routes/user/[username]/+page.svelte <script>|verificado
-frontend/src/routes/user/[username]/+page.svelte <script>|Verificado
-frontend/src/routes/verify/+page.svelte {markup}|bloqueo
-frontend/src/routes/verify/+page.svelte {markup}|cambiar
-frontend/src/routes/verify/+page.svelte {markup}|canal
-frontend/src/routes/verify/+page.svelte {markup}|codigo
-frontend/src/routes/verify/+page.svelte {markup}|confirmar
-frontend/src/routes/verify/+page.svelte {markup}|Confirmar
-frontend/src/routes/verify/+page.svelte {markup}|destino
-frontend/src/routes/verify/+page.svelte {markup}|pedir
-frontend/src/routes/verify/+page.svelte {markup}|Pedir
-frontend/src/routes/verify/+page.svelte {markup}|salir
-frontend/src/routes/verify/+page.svelte {markup}|Salir
-frontend/src/routes/verify/+page.svelte <script>|bloqueo
-frontend/src/routes/verify/+page.svelte <script>|cambiar
-frontend/src/routes/verify/+page.svelte <script>|canal
-frontend/src/routes/verify/+page.svelte <script>|Canal
-frontend/src/routes/verify/+page.svelte <script>|codigo
-frontend/src/routes/verify/+page.svelte <script>|confirmar
-frontend/src/routes/verify/+page.svelte <script>|Confirmar
-frontend/src/routes/verify/+page.svelte <script>|De
-frontend/src/routes/verify/+page.svelte <script>|destino
-frontend/src/routes/verify/+page.svelte <script>|pedir
-frontend/src/routes/verify/+page.svelte <script>|Pedir
-frontend/src/routes/verify/+page.svelte <script>|salir
-frontend/src/routes/verify/+page.svelte <script>|Salir
-frontend/src/routes/verify/+page.svelte <script>|verificado
+frontend/src/routes/persona/[username]/+page.svelte {markup}|bloquear
+frontend/src/routes/persona/[username]/+page.svelte {markup}|Bloqueo
+frontend/src/routes/persona/[username]/+page.svelte {markup}|cargar
+frontend/src/routes/persona/[username]/+page.svelte {markup}|compartir
+frontend/src/routes/persona/[username]/+page.svelte {markup}|Empresa
+frontend/src/routes/persona/[username]/+page.svelte {markup}|etiqueta
+frontend/src/routes/persona/[username]/+page.svelte {markup}|foto
+frontend/src/routes/persona/[username]/+page.svelte {markup}|Mensaje
+frontend/src/routes/persona/[username]/+page.svelte {markup}|perfil
+frontend/src/routes/persona/[username]/+page.svelte {markup}|pestana
+frontend/src/routes/persona/[username]/+page.svelte {markup}|Pestana
+frontend/src/routes/persona/[username]/+page.svelte {markup}|privado
+frontend/src/routes/persona/[username]/+page.svelte {markup}|Propio
+frontend/src/routes/persona/[username]/+page.svelte {markup}|red
+frontend/src/routes/persona/[username]/+page.svelte {markup}|Red
+frontend/src/routes/persona/[username]/+page.svelte {markup}|reportar
+frontend/src/routes/persona/[username]/+page.svelte {markup}|Reporte
+frontend/src/routes/persona/[username]/+page.svelte {markup}|seguidores
+frontend/src/routes/persona/[username]/+page.svelte {markup}|seguidos
+frontend/src/routes/persona/[username]/+page.svelte {markup}|silenciar
+frontend/src/routes/persona/[username]/+page.svelte {markup}|Texto
+frontend/src/routes/persona/[username]/+page.svelte {markup}|verificado
+frontend/src/routes/persona/[username]/+page.svelte <script>|Bloquear
+frontend/src/routes/persona/[username]/+page.svelte <script>|Bloqueo
+frontend/src/routes/persona/[username]/+page.svelte <script>|Boton
+frontend/src/routes/persona/[username]/+page.svelte <script>|cargar
+frontend/src/routes/persona/[username]/+page.svelte <script>|compartir
+frontend/src/routes/persona/[username]/+page.svelte <script>|Empresa
+frontend/src/routes/persona/[username]/+page.svelte <script>|Estado
+frontend/src/routes/persona/[username]/+page.svelte <script>|foto
+frontend/src/routes/persona/[username]/+page.svelte <script>|lote
+frontend/src/routes/persona/[username]/+page.svelte <script>|LOTE
+frontend/src/routes/persona/[username]/+page.svelte <script>|Mensaje
+frontend/src/routes/persona/[username]/+page.svelte <script>|perfil
+frontend/src/routes/persona/[username]/+page.svelte <script>|Perfil
+frontend/src/routes/persona/[username]/+page.svelte <script>|pestana
+frontend/src/routes/persona/[username]/+page.svelte <script>|Pestana
+frontend/src/routes/persona/[username]/+page.svelte <script>|privado
+frontend/src/routes/persona/[username]/+page.svelte <script>|Propio
+frontend/src/routes/persona/[username]/+page.svelte <script>|red
+frontend/src/routes/persona/[username]/+page.svelte <script>|Red
+frontend/src/routes/persona/[username]/+page.svelte <script>|reportar
+frontend/src/routes/persona/[username]/+page.svelte <script>|Reportar
+frontend/src/routes/persona/[username]/+page.svelte <script>|Reporte
+frontend/src/routes/persona/[username]/+page.svelte <script>|silenciar
+frontend/src/routes/persona/[username]/+page.svelte <script>|telefono
+frontend/src/routes/persona/[username]/+page.svelte <script>|Texto
+frontend/src/routes/persona/[username]/+page.svelte <script>|verificado
+frontend/src/routes/persona/[username]/+page.svelte <script>|Verificado
+frontend/src/routes/verificar/+page.svelte {markup}|bloqueo
+frontend/src/routes/verificar/+page.svelte {markup}|cambiar
+frontend/src/routes/verificar/+page.svelte {markup}|canal
+frontend/src/routes/verificar/+page.svelte {markup}|codigo
+frontend/src/routes/verificar/+page.svelte {markup}|confirmar
+frontend/src/routes/verificar/+page.svelte {markup}|Confirmar
+frontend/src/routes/verificar/+page.svelte {markup}|destino
+frontend/src/routes/verificar/+page.svelte {markup}|pedir
+frontend/src/routes/verificar/+page.svelte {markup}|Pedir
+frontend/src/routes/verificar/+page.svelte {markup}|salir
+frontend/src/routes/verificar/+page.svelte {markup}|Salir
+frontend/src/routes/verificar/+page.svelte <script>|bloqueo
+frontend/src/routes/verificar/+page.svelte <script>|cambiar
+frontend/src/routes/verificar/+page.svelte <script>|canal
+frontend/src/routes/verificar/+page.svelte <script>|Canal
+frontend/src/routes/verificar/+page.svelte <script>|codigo
+frontend/src/routes/verificar/+page.svelte <script>|confirmar
+frontend/src/routes/verificar/+page.svelte <script>|Confirmar
+frontend/src/routes/verificar/+page.svelte <script>|De
+frontend/src/routes/verificar/+page.svelte <script>|destino
+frontend/src/routes/verificar/+page.svelte <script>|pedir
+frontend/src/routes/verificar/+page.svelte <script>|Pedir
+frontend/src/routes/verificar/+page.svelte <script>|salir
+frontend/src/routes/verificar/+page.svelte <script>|Salir
+frontend/src/routes/verificar/+page.svelte <script>|verificado
 scripts/gen.ts|fábrica
 scripts/gen.ts|multilínea
 frontend/src/lib/features/posts/download.ts|Moneda

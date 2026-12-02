@@ -1,7 +1,7 @@
 // TYPE: Script
 // ROLE: HTTP client over the public REST API for CLI and MCP (R2').
 // RESPONSIBILITY: Session jar (~/.config/posta/sid), login, typed calls.
-// MAIN OPERATION: login/feed/show/publish/reply against POSTA_URL.
+// MAIN OPERATION: login/inicio/show/publish/reply against POSTA_URL.
 // DEFINES: api, login, feed, show, publish, reply.
 
 import { join } from 'node:path';

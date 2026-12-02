@@ -153,7 +153,7 @@ const COLOR_PREFIX_DIS = /^(ink|paper|post|field|brand|on-brand|on-senal|senal|c
 const isTokenDis = (file: string): boolean =>
   file.endsWith("frontend/src/app.css") ||
   file.endsWith("design-system/tokens.ts") ||
-  file.endsWith("features/posts/note-palette.ts") ||
+  file.endsWith("features/postas/note-palette.ts") ||
   file.includes("features/carpeta/") ||
   file.includes("routes/carpeta/") ||
   file.includes("/diagramas/") ||
@@ -383,9 +383,9 @@ const checkCintasDis = (seed: Map<string, string>, cintas: Map<string, string>):
   for (const [slug, acc] of seed) {
     const cinta = cintas.get(slug);
     if (!cinta) {
-      v.push({ file: "frontend/src/lib/features/posts/note-palette.ts", line: 1, rule: "CA-01-05:acento-faltante:" + slug, text: `sin acento para ${slug}` });
+      v.push({ file: "frontend/src/lib/features/postas/note-palette.ts", line: 1, rule: "CA-01-05:acento-faltante:" + slug, text: `sin acento para ${slug}` });
     } else if (cinta !== acc) {
-      v.push({ file: "frontend/src/lib/features/posts/note-palette.ts", line: 1, rule: "CA-01-05:deriva:" + slug, text: `${slug}: seed ${acc} != acento ${cinta}` });
+      v.push({ file: "frontend/src/lib/features/postas/note-palette.ts", line: 1, rule: "CA-01-05:deriva:" + slug, text: `${slug}: seed ${acc} != acento ${cinta}` });
     }
   }
   return v;
@@ -426,7 +426,7 @@ const checkTreeDis = async (root: string): Promise<ViolationDis[]> => {
   out.push(...checkContrastesDis(tokens));
   try {
     const seed = await readFile(join(root, "backend/src/scripts/seed.ts"), "utf8");
-    const pal = await readFile(join(root, "frontend/src/lib/features/posts/note-palette.ts"), "utf8");
+    const pal = await readFile(join(root, "frontend/src/lib/features/postas/note-palette.ts"), "utf8");
     out.push(...checkCintasDis(parseSeedAccentsDis(seed), parseCintasDis(pal)));
   } catch { /* seed o paleta ausentes: no se juzga */ }
   return out;

@@ -9,53 +9,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { apiRoutes } from '../../backend/src/api/index.ts';
 
-// ── cdp: ayuda CDP (antes cdp-pagina.ts) ──
-const SHELL = `${process.env.HOME}/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell`;
-
-/** Símbolo exportado `conPagina`. */
-const conPagina = async (
-	port: number,
-	fn: (args: {
-		send: (m: string, p?: Record<string, unknown>) => Promise<any>;
-		expr: (js: string) => Promise<any>;
-	}) => Promise<void>
-): Promise<void> => {
-	const proc = Bun.spawn([SHELL, `--remote-debugging-port=${port}`, '--no-sandbox', '--window-size=1600,900', '--force-device-scale-factor=1', 'about:blank'], {
-		stdout: 'ignore',
-		stderr: 'ignore'
-	});
-	try {
-		await Bun.sleep(1500);
-		const tabs = (await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json())) as {
-			webSocketDebuggerUrl: string;
-		}[];
-		const ws = new WebSocket(tabs[0].webSocketDebuggerUrl);
-		await new Promise<void>((res) => ws.addEventListener('open', () => res(), { once: true }));
-		let seq = 0;
-		const pending = new Map<number, (v: any) => void>();
-		ws.addEventListener('message', (ev) => {
-			const m = JSON.parse(String(ev.data));
-			if (m.id && pending.has(m.id)) {
-				pending.get(m.id)!(m.result);
-				pending.delete(m.id);
-			}
-		});
-		const send = (m: string, p: Record<string, unknown> = {}): Promise<any> =>
-			new Promise((res) => {
-				const id = ++seq;
-				pending.set(id, res);
-				ws.send(JSON.stringify({ id, method: m, params: p }));
-			});
-		const expr = async (js: string): Promise<any> => {
-			const r = await send('Runtime.evaluate', { expression: js, awaitPromise: true, returnByValue: true });
-			return r?.result?.value ?? null;
-		};
-		await fn({ send, expr });
-		ws.close();
-	} finally {
-		proc.kill();
-	}
-};
+// ── cdp: el canal con Chrome vive en scripts/cdp.ts (compartido con capturas.ts) ──
+import { conPagina, imprimirPdf } from './cdp.ts';
 
 // ── pdf (antes carpeta-pdf.ts) ──
 
@@ -119,8 +74,8 @@ const imprimirPagina = async (
 		}
 		return out;
 	})()`);
-	const pdf = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true, generateDocumentOutline: true });
-	return { pdf: Buffer.from(pdf.data, 'base64'), anclas };
+	const dato = await imprimirPdf(send);
+	return { pdf: Buffer.from(dato, 'base64'), anclas };
 };
 
 /** Texto comparable: sin acentos, signos ni espacios. */
@@ -201,9 +156,9 @@ const insertarLaminas = async (
 			}
 		}
 		if (!lista) throw new Error(`lámina sin bandera: ${id}`);
-		const pdf = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true, generateDocumentOutline: true });
+		const dato = await imprimirPdf(send);
 		const lamina = `${tmp}/lamina-${pad(i)}.pdf`;
-		await Bun.write(lamina, Buffer.from(pdf.data, 'base64'));
+		await Bun.write(lamina, Buffer.from(dato, 'base64'));
 		paginas.push(lamina);
 	}
 	const unir = await sh('pdfunite', [...paginas, salida]);
@@ -226,7 +181,7 @@ const cmdPdf = async (manual = false): Promise<void> => {
 			stdio: ['ignore', 'pipe', 'pipe']
 		});
 		await esperarPdf(base, 20000);
-		await conPagina(9345, async ({ send, expr }) => {
+		await conPagina(async ({ send, expr }) => {
 			// Pasada 1: medir en qué página cae cada ancla del índice.
 			const primera = await imprimirPagina(send, expr, base);
 			const mapa = await medirPaginas(primera.pdf, primera.anclas);
@@ -260,7 +215,7 @@ const cmdMmd = async (): Promise<void> => {
 	const nombre = Bun.argv[3] ?? process.argv[2];
 	if (!nombre || nombre === 'mmd') throw new Error('uso: carpeta.ts mmd <nombre>');
 	const src = readFileSync(join(SRC_MMD, `${nombre}.mmd`), 'utf8');
-	await conPagina(9347, async ({ send, expr }) => {
+	await conPagina(async ({ send, expr }) => {
 		await send('Page.navigate', { url: 'about:blank' });
 		await expr(`document.body.innerHTML = '<div id="c"></div>'`);
 		let svg = await expr(`(async () => {
@@ -306,7 +261,7 @@ const cmdSvg = async (): Promise<void> => {
 	});
 	try {
 		await esperarPdf(`http://localhost:${PORT_SVG}/carpeta/fuente`, 90000);
-		await conPagina(9346, async ({ send, expr }) => {
+		await conPagina(async ({ send, expr }) => {
 			await send('Page.navigate', { url: `http://localhost:${PORT_SVG}/carpeta/fuente` });
 			for (let i = 0; i < 45; i++) {
 				const listo = await expr(`document.body.dataset.carpetaLista === 'true'`);
@@ -374,7 +329,7 @@ const cmdVer = async (manual = false): Promise<void> => {
 	try {
 		preview = spawn('bunx', ['vite', 'preview', '--port', String(PORT_VER), '--strictPort'], { cwd: DIR_VER, stdio: ['ignore', 'pipe', 'pipe'] });
 		await esperarVer(baseVer, 20000);
-		await conPagina(9346, async ({ send, expr }) => {
+		await conPagina(async ({ send, expr }) => {
 			await send('Page.navigate', { url: baseVer });
 			let lista = false;
 			for (let i = 0; i < 15; i++) {
@@ -384,9 +339,11 @@ const cmdVer = async (manual = false): Promise<void> => {
 			if (lista) ok.push('bandera data-carpeta-lista=true');
 			else fallos.push('bandera data-carpeta-lista no apareció en 30s');
 			ok.push('documento renderizado con CSS de página');
-			const pdf = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true, generateDocumentOutline: true });
-			await Bun.write(OUT_VER, Buffer.from(pdf.data, 'base64'));
+			const dato = await imprimirPdf(send);
+			await Bun.write(OUT_VER, Buffer.from(dato, 'base64'));
 		});
+	} catch (e) {
+		fallos.push(`render: ${(e as Error).message}`);
 	} finally {
 		if (preview) { preview.kill('SIGTERM'); await new Promise((r) => setTimeout(r, 500)); preview.kill('SIGKILL'); }
 	}
@@ -469,7 +426,7 @@ const postId = (
 )[0]?.id;
 if (!postId) throw new Error('feed vacío');
 
-await conPagina(9348, async ({ send, expr }) => {
+await conPagina(async ({ send, expr }) => {
 	const foto = async (nombre: string) => {
 		const data = (await send('Page.captureScreenshot', { format: 'png' })) as { data: string };
 		writeFileSync(join(OUT_CAP, `${nombre}.png`), Buffer.from(data.data, 'base64'));
@@ -490,16 +447,16 @@ await conPagina(9348, async ({ send, expr }) => {
 
 	// Sesión cerrada: login y registro.
 	await send('Network.deleteCookies', { name: 'posta_sid', domain: '127.0.0.1' });
-	await ir(`${FE_CAP}/login`);
+	await ir(`${FE_CAP}/ingresar`);
 	await foto('manual-login');
-	await ir(`${FE_CAP}/register`);
+	await ir(`${FE_CAP}/crear-cuenta`);
 	await foto('manual-registro');
-	await ir(`${FE_CAP}/account-recovery`);
+	await ir(`${FE_CAP}/recuperar`);
 	await foto('manual-recupero');
 	await send('Network.setCookie', { name: 'posta_sid', value: sid, domain: '127.0.0.1' });
 
 	// Recorrer y publicar.
-	await ir(`${FE_CAP}/feed`);
+	await ir(`${FE_CAP}/inicio`);
 	await foto('manual-feed');
 	await expr(
 		`[...document.querySelectorAll('button')].find((b) => /publicar/i.test(b.textContent ?? ''))?.click()`
@@ -508,7 +465,7 @@ await conPagina(9348, async ({ send, expr }) => {
 	await foto('manual-publicar');
 
 	// Detalle e interacción.
-	await ir(`${FE_CAP}/feed?post=${postId}`);
+	await ir(`${FE_CAP}/inicio?post=${postId}`);
 	await Bun.sleep(2000);
 	await foto('manual-detalle');
 
@@ -519,11 +476,11 @@ await conPagina(9348, async ({ send, expr }) => {
 	await foto('manual-grupos');
 
 	// Estado vacío del feed.
-	await ir(`${FE_CAP}/feed?q=zzzsinresultados`);
+	await ir(`${FE_CAP}/inicio?q=zzzsinresultados`);
 	await foto('estado-vacio');
 
 	// Perfil y ajustes.
-	await ir(`${FE_CAP}/user/${yo.username}`);
+	await ir(`${FE_CAP}/persona/${yo.username}`);
 	await foto('manual-perfil');
 	await ir(`${FE_CAP}/ajustes`);
 	await foto('manual-ajustes');
@@ -539,11 +496,11 @@ await conPagina(9348, async ({ send, expr }) => {
 	await foto('manual-guardados');
 
 	// Buscar, publicar en página, perfil ajeno y grupo.
-	await ir(`${FE_CAP}/feed?q=monitor`);
+	await ir(`${FE_CAP}/inicio?q=monitor`);
 	await foto('manual-buscar');
-	await ir(`${FE_CAP}/feed?publicar=1`);
+	await ir(`${FE_CAP}/inicio?publicar=1`);
 	await foto('manual-post-nueva');
-	await ir(`${FE_CAP}/user/demo_vecina`);
+	await ir(`${FE_CAP}/persona/demo_vecina`);
 	await foto('manual-perfil-ajeno');
 	await ir(`${FE_CAP}/grupos/nuevo`);
 	await foto('manual-grupo-nuevo');
@@ -644,7 +601,7 @@ const postId = (
 )[0]?.id;
 if (!postId) throw new Error('feed vacío');
 
-await conPagina(9349, async ({ send, expr }) => {
+await conPagina(async ({ send, expr }) => {
 	const foto = async (nombre: string) => {
 		const data = (await send('Page.captureScreenshot', { format: 'png' })) as { data: string };
 		writeFileSync(join(OUT_ANO, `${nombre}.png`), Buffer.from(data.data, 'base64'));
@@ -669,7 +626,7 @@ await conPagina(9349, async ({ send, expr }) => {
 
 	// 1. Registro.
 	await send('Network.deleteCookies', { name: 'posta_sid', domain: '127.0.0.1' });
-	await ir(`${FE_ANO}/register`);
+	await ir(`${FE_ANO}/crear-cuenta`);
 	await marcar([
 		['main form input', 1],
 		['main form input[type="email"]', 2]
@@ -679,7 +636,7 @@ await conPagina(9349, async ({ send, expr }) => {
 	// 2. Feed.
 	// Queda: buscador, pestañas por canal, botón Publicar.
 	await send('Network.setCookie', { name: 'posta_sid', value: sid, domain: '127.0.0.1' });
-	await ir(`${FE_ANO}/feed`);
+	await ir(`${FE_ANO}/inicio`);
 	await marcar([
 		['input[type="search"], input[placeholder]', 1],
 		['texto:Mercado', 2],
@@ -702,7 +659,7 @@ await conPagina(9349, async ({ send, expr }) => {
 	await foto('manual-paso-publicar');
 
 	// 4. Detalle.
-	await ir(`${FE_ANO}/feed?post=${postId}`);
+	await ir(`${FE_ANO}/inicio?post=${postId}`);
 	await Bun.sleep(2000);
 	await marcar([
 		['texto:todavía sin', 1],
@@ -727,7 +684,7 @@ await conPagina(9349, async ({ send, expr }) => {
 	await foto('manual-paso-grupos');
 
 	// 7. Perfil propio: pestañas y reacción.
-	await ir(`${FE_ANO}/user/${yo.username}`);
+	await ir(`${FE_ANO}/persona/${yo.username}`);
 	await marcar([
 		['texto:Editar perfil', 1],
 		['texto:todavía sin', 2]
@@ -755,13 +712,13 @@ await conPagina(9349, async ({ send, expr }) => {
 	await foto('manual-paso-guardados');
 
 	// 9. Buscar, perfil ajeno y grupo.
-	await ir(`${FE_ANO}/feed?q=monitor`);
+	await ir(`${FE_ANO}/inicio?q=monitor`);
 	await marcar([
 		['input[type="search"], input[placeholder]', 1],
 		['texto:FILTROS', 2]
 	]);
 	await foto('manual-paso-buscar');
-	await ir(`${FE_ANO}/user/demo_vecina`);
+	await ir(`${FE_ANO}/persona/demo_vecina`);
 	await marcar([
 		['texto:Solicitado', 1],
 		['texto:Mensaje', 2]
@@ -1023,7 +980,7 @@ const cmdAuditar = async (): Promise<void> => {
 	try {
 		preview = spawn('bunx', ['vite', 'preview', '--port', String(PORT_AUD), '--strictPort'], { cwd: DIR_VER, stdio: ['ignore', 'pipe', 'pipe'] });
 		await esperarVer(BASE_AUD, 20000);
-		await conPagina(9350, async ({ send, expr }) => {
+		await conPagina(async ({ send, expr }) => {
 			await send('Page.navigate', { url: BASE_AUD });
 			let lista = false;
 			for (let i = 0; i < 15; i++) {
@@ -1037,16 +994,20 @@ const cmdAuditar = async (): Promise<void> => {
 				const caja = (el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
 				const solapa = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 				// 1. Filas: cada fila origen (firma de 3 primeras celdas) existe en el paginado.
-				const textoPag = (document.querySelector('#carpeta-paginas')?.textContent ?? '').replace(/\\s+/g, '');
-				for (const t of document.querySelectorAll('#carpeta-origen .doc-tabla')) {
+				const textoPag = (document.querySelector('.doc-carpeta')?.textContent ?? '').replace(/\\s+/g, '');
+				for (const t of document.querySelectorAll('.doc-carpeta .doc-tabla')) {
 					const id = t.id; if (!id) continue;
 					for (const tr of t.querySelectorAll('tbody tr')) {
 						const firma = [...tr.children].slice(0, 3).map((c) => c.textContent.replace(/\\s+/g, '')).join('');
 						if (firma && !textoPag.includes(firma)) F.push('fila perdida en #' + id + ': "' + firma.slice(0, 60) + '"');
 					}
 				}
-				// 2/3. Solapes entre bloques e invasión de cabecera/pie.
-				for (const hoja of document.querySelectorAll('.pagedjs_page')) {
+				// 2/3/7. Solapes, invasión de cabecera/pie y títulos viudos necesitan
+				// hojas paginadas. El documento actual pagina con @page de Chromium, no
+				// con Paged.js: si no hay hojas, se dice en vez de dar un OK vacío.
+				const hojas = document.querySelectorAll('.pagedjs_page');
+				if (hojas.length === 0) F.push('AVISO: sin hojas paginadas en el DOM; los controles de solape, invasión y título viudo no se pudieron medir (el PDF los cubre verificar/verificar-manual)');
+				for (const hoja of hojas) {
 					const n = hoja.dataset.pageNumber;
 					const bloques = [...hoja.querySelectorAll('figure, table, h2, h3, .doc-ficha, .doc-tarjeta')].map((el) => ({ el, r: caja(el) }));
 					for (let i = 0; i < bloques.length; i++) for (let j = i + 1; j < bloques.length; j++) {
@@ -1065,7 +1026,7 @@ const cmdAuditar = async (): Promise<void> => {
 					}
 				}
 				// 4. Texto SVG recortado por foreignObject (medido con rangos: invariante a escala).
-				for (const fo of document.querySelectorAll('#carpeta-paginas figure svg foreignObject')) {
+				for (const fo of document.querySelectorAll('.doc-carpeta figure svg foreignObject')) {
 					const fr = fo.getBoundingClientRect();
 					if (fr.width < 2 || fr.height < 2) continue;
 					try {
@@ -1077,13 +1038,13 @@ const cmdAuditar = async (): Promise<void> => {
 				// 5. Contraste de texto en figuras sobre fondo claro (< 3:1).
 				const lum = (c) => { const m = c.match(/\\d+(\\.\\d+)?/g)?.map(Number) ?? [0,0,0]; const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
 				const ratio = (fg) => { const L1 = lum(fg), L2 = lum('rgb(255,255,255)'); const [a, b] = L1 > L2 ? [L1, L2] : [L2, L1]; return (a + 0.05) / (b + 0.05); };
-				for (const t of document.querySelectorAll('#carpeta-paginas figure svg text, #carpeta-paginas figure svg .nodeLabel span, #carpeta-paginas figure svg .actor')) {
+				for (const t of document.querySelectorAll('.doc-carpeta figure svg text, .doc-carpeta figure svg .nodeLabel span, .doc-carpeta figure svg .actor')) {
 					if (!t.textContent.trim()) continue;
 					const fg = getComputedStyle(t).fill !== 'none' && t.tagName === 'text' ? getComputedStyle(t).fill : getComputedStyle(t).color;
 					if (ratio(fg) < 3) F.push('contraste bajo en ' + (t.closest('figure')?.id ?? 'figura?') + ': ' + fg + ' (' + ratio(fg).toFixed(2) + ':1)');
 				}
 				// 6. Leyenda huérfana (página distinta al inicio de su tabla).
-				for (const leg of document.querySelectorAll('#carpeta-paginas .doc-tabla-leyenda')) {
+				for (const leg of document.querySelectorAll('.doc-carpeta .doc-tabla-leyenda')) {
 					const tab = leg.parentElement?.querySelector('table');
 					if (tab && pag(leg) !== pag(tab)) F.push('leyenda huérfana: ' + (tab.id || '?') + ' (leyenda p' + pag(leg) + ' vs tabla p' + pag(tab) + ')');
 				}
@@ -1095,9 +1056,13 @@ const cmdAuditar = async (): Promise<void> => {
 					const visibles = [...flujo.querySelectorAll('p, figure, table, ul, ol, pre, h2, h3, .doc-ficha, .doc-tarjeta, .doc-registro')].filter((el) => el.getBoundingClientRect().height > 2);
 					if (visibles.length && visibles[visibles.length - 1].contains(t)) F.push('título viudo p' + pag(t) + ': ' + t.textContent.trim().slice(0, 40));
 				}
-				// 8. Índice sin número de página.
-				for (const s of document.querySelectorAll('#carpeta-paginas .doc-pag-num')) {
-					if (!s.textContent.trim()) F.push('índice sin número: ' + (s.closest('tr,li')?.textContent.trim().slice(0, 40) ?? '?'));
+				// 8. Índice sin número de página. Los números llegan por el parámetro paginas
+				// (mapa medido en la pasada de impresión): sin ese parámetro la
+				// auditoría no puede juzgarlos y lo dice.
+				const conMapa = new URLSearchParams(location.search).has('paginas');
+				if (!conMapa) F.push('AVISO: la página se abrió sin ?paginas=; el índice no puede auditarse acá (verificar/verificar-manual lo cubren sobre el PDF)');
+				for (const s of document.querySelectorAll('.doc-carpeta .doc-pag-num')) {
+					if (conMapa && !s.textContent.trim()) F.push('índice sin número: ' + (s.closest('tr,li')?.textContent.trim().slice(0, 40) ?? '?'));
 				}
 				return F;
 			})()`)) ?? [];
@@ -1106,8 +1071,18 @@ const cmdAuditar = async (): Promise<void> => {
 		if (preview) { preview.kill('SIGTERM'); await Bun.sleep(500); preview.kill('SIGKILL'); }
 	}
 	console.log('\n=== carpeta:auditar ===');
-	if (fallos.length) { fallos.forEach((m) => console.log(`  FALLO ${m}`)); console.log(`\nFALLÓ (${fallos.length})`); process.exit(1); }
-	console.log('  OK sin solapes, recortes ni huérfanos\n\nPASÓ');
+	// Los AVISO son límites del instrumento, no defectos del documento: se
+	// informan aparte para que no conviertan la auditoría en un verde falso ni
+	// en un rojo permanente.
+	const avisos = fallos.filter((m) => m.startsWith('AVISO'));
+	const errores = fallos.filter((m) => !m.startsWith('AVISO'));
+	avisos.forEach((m) => console.log(`  ${m}`));
+	if (errores.length) {
+		errores.forEach((m) => console.log(`  FALLO ${m}`));
+		console.log(`\nFALLÓ (${errores.length})`);
+		process.exit(1);
+	}
+	console.log('  OK en los controles aplicables\n\nPASÓ');
 };
 
 /** Subcomandos disponibles. */

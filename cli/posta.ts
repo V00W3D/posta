@@ -1,7 +1,7 @@
 // TYPE: Script
 // ROLE: CLI for humans and external agents over the public REST API (R2').
 // RESPONSIBILITY: Parse argv, call cli/client.ts, print JSON. No domain logic.
-// MAIN OPERATION: login/feed/ver/publicar/responder.
+// MAIN OPERATION: login/inicio/ver/publicar/responder.
 // DEFINES: nada (solo uso CLI).
 
 import { feed, login, publish, reply, show } from './client.ts';
