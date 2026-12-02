@@ -7,6 +7,9 @@
 // (register: tipo_cuenta y sexo; admin: rol; reportes: estados).
 
 // En uso hoy: users.tipo_cuenta, catálogo sexes, catálogo roles.
+/** Tipos de cuenta del alta (persona o empresa). */
+export const ACCOUNT_TYPE = ['persona', 'empresa'] as const;
+
 /** Sexos admitidos en el alta. */
 export const SEX = ['masculino', 'femenino', 'otro'] as const;
 
@@ -24,7 +27,7 @@ export const REPORT_REASON = ['spam', 'estafa', 'acoso', 'contenido_sexual', 'vi
 export type ReportReason = (typeof REPORT_REASON)[number];
 
 /** Objetos reportables en la tabla única `reportes` (MOD-01). */
-export const REPORT_OBJECT = ['posta', 'perfil', 'mensaje'] as const;
+export const REPORT_OBJECT = ['posta', 'perfil', 'grupo', 'mensaje'] as const;
 export type ReportObject = (typeof REPORT_OBJECT)[number];
 
 /** Kinds de la tabla única `tokens` (FUND-01: sesión, verificación y recovery). */

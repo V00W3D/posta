@@ -4,6 +4,7 @@ import { Doc } from '../../../contracts/doc.ts';
 import { CURRENCIES, POST_LIMITS, POST_VISIBILITY_LEVELS, PhotoUrlSchema, priceIssue } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema/auth.ts';
+import { groupMembers, groups } from '../../../schema/groups.ts';
 import { links } from '../../../schema/social.ts';
 import { and, eq, inArray, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
@@ -107,6 +108,8 @@ export type CreatePostRaw = {
 	disponible?: unknown;
 	items?: Array<{ kind: string; label?: string; data: unknown }>;
 	estilo?: unknown;
+	grupo_slug?: string | null;
+	grupo_id?: string | null;
 	ocultos?: unknown;
 }
 
@@ -139,7 +142,7 @@ export const VISIBILIDADES = POST_VISIBILITY_LEVELS;
 export const validateVisibility = (v: unknown): string => {
 	const s = typeof v === 'string' ? v.trim() : '';
 	if (!(VISIBILIDADES as readonly string[]).includes(s))
-		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: vale publica, seguidores, cercanos, personalizada, solo_yo, amigos, mejores o pareja', cause: { field: 'visibilidad' } });
+		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: vale publica, seguidores, cercanos, grupo, personalizada, solo_yo, amigos, mejores o pareja', cause: { field: 'visibilidad' } });
 	return s;
 }
 
@@ -147,12 +150,12 @@ export const validateVisibility = (v: unknown): string => {
 const LINK_TYPES = ['sigue', 'cercano', 'amistad', 'mejor', 'pareja'] as const;
 
 /**
- * Resuelve excluidos a ids (usernames con vínculo).
- * @param authorId Autor. @param raw Usernames.
+ * Resuelve excluidos a ids (usernames con vínculo o slugs de grupos propios).
+ * @param authorId Autor. @param raw Usernames y/o slugs de grupo.
  */
 export const resolveOcultos = async (authorId: string, raw: unknown): Promise<string[]> => {
 	if (raw === undefined || raw === null) return [];
-	if (!Array.isArray(raw)) throw new HTTPException(400, { message: 'Datos inválidos: ocultos: lista de usuarios', cause: { field: 'ocultos' } });
+	if (!Array.isArray(raw)) throw new HTTPException(400, { message: 'Datos inválidos: ocultos: lista de usuarios o grupos', cause: { field: 'ocultos' } });
 	const names = [...new Set(raw.map((u) => String(u).trim().toLowerCase().replace(/^@+/, '')).filter(Boolean))];
 	if (names.length === 0) return [];
 	if (names.length > POST_LIMITS.ocultos.max) throw new HTTPException(400, { message: 'Datos inválidos: ocultos: como máximo 50', cause: { field: 'ocultos' } });
@@ -161,9 +164,19 @@ export const resolveOcultos = async (authorId: string, raw: unknown): Promise<st
 		.from(users)
 		.where(and(inArray(sql`lower(${users.username})`, names), eq(users.deleted, false)));
 	const byName = new Map(found.map((u) => [u.username.toLowerCase(), u.id]));
+	const remaining = names.filter((n) => !byName.has(n));
+	const bySlug = new Map<string, string>();
+	if (remaining.length > 0) {
+		const mine = await orm()
+			.select({ slug: sql<string>`lower(${groups.slug})`, id: groups.id })
+			.from(groupMembers)
+			.innerJoin(groups, eq(groups.id, groupMembers.groupId))
+			.where(and(eq(groupMembers.userId, authorId), eq(groupMembers.status, 'activo'), inArray(sql`lower(${groups.slug})`, remaining)));
+		for (const g of mine) bySlug.set(g.slug, g.id);
+	}
 	for (const n of names) {
-		if (!byName.has(n))
-			throw new HTTPException(400, { message: `Datos inválidos: ocultos: ${n} no existe`, cause: { field: 'ocultos' } });
+		if (!byName.has(n) && !bySlug.has(n))
+			throw new HTTPException(400, { message: `Datos inválidos: ocultos: ${n} no existe o no es un grupo tuyo`, cause: { field: 'ocultos' } });
 	}
 	const ids = names.filter((n) => byName.has(n)).map((n) => byName.get(n)!);
 	if (ids.length > 0) {
@@ -186,6 +199,14 @@ export const resolveOcultos = async (authorId: string, raw: unknown): Promise<st
 			if (id && !related.has(id))
 				throw new HTTPException(400, { message: `Datos inválidos: ocultos: ${n} no tiene relación con vos`, cause: { field: 'ocultos' } });
 		}
+	}
+	const groupIds = names.filter((n) => bySlug.has(n)).map((n) => bySlug.get(n)!);
+	if (groupIds.length > 0) {
+		const members = await orm()
+			.select({ id: groupMembers.userId })
+			.from(groupMembers)
+			.where(and(inArray(groupMembers.groupId, groupIds), eq(groupMembers.status, 'activo')));
+		for (const m of members) if (m.id !== authorId) ids.push(m.id);
 	}
 	return [...new Set(ids)];
 }

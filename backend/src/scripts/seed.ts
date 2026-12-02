@@ -89,7 +89,7 @@ const seedDemoUsers = async (sql: postgres.Sql): Promise<void> => {
 			const roleId = (roleRow[0] as { id: string } | undefined)?.id;
 			if (!roleId) throw new Error(`sin rol ${d.role}`);
 			const ins = await t`
-				INSERT INTO users (username, pass_hash, email, vemail, role_id, deleted, terminos_version, terminos_at)
+				INSERT INTO users (username, pass_hash, email, vemail, role_id, tipo_cuenta, deleted, terminos_version, terminos_at)
 				VALUES (${d.username}, ${passHash}, ${d.email}, ${d.email}, ${roleId}, 'persona', false, '1.0.0', now())
 				ON CONFLICT DO NOTHING
 				RETURNING id

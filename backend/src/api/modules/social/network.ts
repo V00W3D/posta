@@ -101,14 +101,14 @@ export const listNetwork = async (
 	const conds = [eq(links.type, 'sigue'), eq(links.status, 'aceptado'), eq(fija, obj.id), eq(users.id, col), eq(users.deleted, false)];
 	if (excl.length > 0) conds.push(sql`${users.id} NOT IN (${sql.join(excl.map((e) => sql`${e}`), sql`, `)})`);
 	const rows = await orm()
-		.select({ username: users.username, photoUrl: users.photoUrl, bio: users.bio })
+		.select({ username: users.username, photoUrl: users.photoUrl, bio: users.bio, accountType: users.accountType })
 		.from(links)
 		.innerJoin(users, eq(users.id, col))
 		.where(and(...conds))
 		.orderBy(users.username)
 		.limit(limit)
 		.offset(offset);
-	const out = rows.map((f) => ({ username: f.username, foto_url: f.photoUrl, bio: f.bio, tipo_cuenta: 'persona' }));
+	const out = rows.map((f) => ({ username: f.username, foto_url: f.photoUrl, bio: f.bio, tipo_cuenta: f.accountType }));
 	return out;
 }
 

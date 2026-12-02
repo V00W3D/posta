@@ -63,6 +63,7 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
 			username: users.username,
 			photoUrl: users.photoUrl,
 			bio: users.bio,
+			accountType: users.accountType,
 			vemail: users.vemail,
 			vphone: users.vphone,
 			visibilidad: users.visibility,
@@ -77,7 +78,7 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
 	}
 	if (!(await profileVisibleTo(viewerId, { id: row.id, visibilidad: (row as unknown as Record<string, string>).visibilidad ?? 'publico' }))) {
 		return {
-			user_id: row.id, username: row.username, nombre: null, foto_url: null, bio: null, tipo_cuenta: 'persona',
+			user_id: row.id, username: row.username, nombre: null, foto_url: null, bio: null, tipo_cuenta: row.accountType ?? 'persona',
 			alta: null, email_verificado: false, telefono_verificado: false, atributos: [], privado: true,
 			n_seguidores: 0, n_seguidos: 0
 		};
@@ -95,7 +96,7 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
 		nombre: name,
 		foto_url: row.photoUrl ?? null,
 		bio: row.bio ?? null,
-		tipo_cuenta: 'persona',
+		tipo_cuenta: row.accountType ?? 'persona',
 		alta: row.createdAt ? (row.createdAt as Date).toISOString() : null,
 		email_verificado: row.vemail != null,
 		telefono_verificado: row.vphone != null,

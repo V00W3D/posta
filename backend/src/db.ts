@@ -7,12 +7,13 @@ import postgres, { type Sql } from 'postgres';
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import * as authSchema from './schema/auth.ts';
 import * as postsSchema from './schema/posts.ts';
+import * as groupsSchema from './schema/groups.ts';
 import * as socialSchema from './schema/social.ts';
 import * as moderationSchema from './schema/moderation.ts';
 import * as systemSchema from './schema/system.ts';
 
 /** Tablas de todos los dominios juntas (lo que drizzle relacional espera). */
-const schema = { ...authSchema, ...postsSchema, ...socialSchema, ...moderationSchema, ...systemSchema };
+const schema = { ...authSchema, ...postsSchema, ...groupsSchema, ...socialSchema, ...moderationSchema, ...systemSchema };
 import { env } from './env.ts';
 import { log } from './api/telemetry.ts';
 

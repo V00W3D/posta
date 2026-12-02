@@ -22,6 +22,8 @@ export const NOTICE_KEYS = [
 	'mensaje_posta',
 	'mensaje_directo',
 	'resuelta',
+	'invitacion_grupo',
+	'solicitud_grupo',
 	'moderacion',
 	'evento_manana',
 	'verificacion'
@@ -64,6 +66,8 @@ export const SETTINGS_DEFAULT: Settings = {
 		mensaje_posta: true,
 		mensaje_directo: true,
 		resuelta: true,
+		invitacion_grupo: true,
+		solicitud_grupo: true,
 		moderacion: true,
 		evento_manana: true,
 		verificacion: true
@@ -119,7 +123,7 @@ export const checkSettingsPatch = (raw: unknown): Partial<Settings> => {
 		out.visibilidad_default = r.visibilidad_default as DefaultVisibility;
 	}
 	if (r.excluidos_default !== undefined) {
-		if (!Array.isArray(r.excluidos_default)) throw fieldError('excluidos_default', 'lista de usuarios');
+		if (!Array.isArray(r.excluidos_default)) throw fieldError('excluidos_default', 'lista de usuarios o grupos');
 		const items = [...new Set(r.excluidos_default.map((u) => String(u).trim().toLowerCase().replace(/^@+/, '')).filter(Boolean))];
 		if (items.length > 50) throw fieldError('excluidos_default', 'como máximo 50');
 		if (items.some((u) => u.length > 60)) throw fieldError('excluidos_default', 'nombres de hasta 60 caracteres');

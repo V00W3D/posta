@@ -13,7 +13,7 @@
 
 import * as v from 'valibot';
 import { POST_LIMITS, MESSAGE_LIMITS, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS } from './limites.ts';
-import { SEX } from './enums.ts';
+import { ACCOUNT_TYPE, SEX } from './enums.ts';
 import { DocInput } from './doc.ts';
 
 /** Error de regla con campo: el backend lo envuelve en HTTPException 400
@@ -185,6 +185,7 @@ export const PhoneValueSchema = v.pipe(
 
 /** Sexo y tipo de cuenta del alta (enums únicos). */
 export const SexSchema = v.picklist([...SEX], 'el sexo vale masculino, femenino u otro');
+export const AccountTypeSchema = v.picklist([...ACCOUNT_TYPE], 'el tipo de cuenta vale persona o empresa');
 
 // Perfil: bio y foto. Vacío/null la borra (semántica PATCH: checkBio/Foto
 // devuelven null); si hay algo, se valida con BioSchema/PhotoUrlSchema.

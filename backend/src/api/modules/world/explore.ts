@@ -4,6 +4,7 @@
 // DEFINES: ver marcadores por bloque.
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema/auth.ts';
+import { groups } from '../../../schema/groups.ts';
 import { optionalUser } from '../../middleware/auth.ts';
 import { fetchSettingsFor } from '../auth/settings.ts';
 import { and, eq, or, sql } from 'drizzle-orm';
@@ -37,4 +38,22 @@ export const findPeople = async (raw: string): Promise<unknown[]> => {
 		.map((r) => ({ username: r.username, foto_url: r.photoUrl, bio: r.bio }));
 };
 
-
+/**
+ * Grupos activos cuyo nombre o slug contiene q.
+ * @param raw Texto crudo de ?q=.
+ * @returns Hasta 20 filas { slug, nombre, foto_url }.
+ */
+/** Símbolo exportado `findGroups`. */
+export const findGroups = async (raw: string): Promise<unknown[]> => {
+	const q = raw.trim().slice(0, 60);
+	if (!q) return [];
+	const like = `%${q}%`;
+	const tsQuery = sql`plainto_tsquery('spanish', ${q})`;
+	const rows = await orm()
+		.select({ slug: groups.slug, name: groups.name, photoUrl: groups.photoUrl })
+		.from(groups)
+		.where(and(eq(groups.deleted, false), sql`("grupos"."busqueda" @@ ${tsQuery} OR ${groups.name} ILIKE ${like} OR ${groups.slug} ILIKE ${like})`))
+		.orderBy(sql`ts_rank("grupos"."busqueda", ${tsQuery}) DESC`, groups.name)
+		.limit(20);
+	return rows.map((r) => ({ slug: r.slug, nombre: r.name, foto_url: r.photoUrl }));
+};

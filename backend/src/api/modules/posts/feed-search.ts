@@ -4,6 +4,7 @@ import { blockedBetween, blockedWith, mutedIds } from '../../../api/modules/soci
 import { isCanal } from '../../../contracts/canales.ts';
 import { orm } from '../../../db.ts';
 import { userAttributes, users } from '../../../schema/auth.ts';
+import { groups } from '../../../schema/groups.ts';
 import { postOcultos, posts } from '../../../schema/posts.ts';
 import { postInteractions } from '../../../schema/social.ts';
 import { limit } from '../../middleware/limits.ts';
@@ -141,6 +142,7 @@ export const searchPosts = async (
 		if (validos.length) conds.push(inArray(posts.canal, validos));
 	}
 	if (f.autor) conds.push(sql`lower(${users.username}) = lower(${f.autor})`);
+	if (f.grupo) conds.push(sql`(lower(${groups.slug}) = lower(${f.grupo}))`);
 	// En eventos el rango filtra por cuándo ES el evento, no por cuándo se publicó.
 	const onlyEvents = (f.canales ?? []).filter(isCanal).length === 1 && f.canales?.includes('eventos');
 	const dateCol = onlyEvents ? posts.eventDate : posts.createdAt;
@@ -247,18 +249,21 @@ export const searchPosts = async (
 					and(eq(postInteractions.postId, posts.id), eq(postInteractions.type, SAVED_TYPE))
 				)
 				.innerJoin(users, eq(users.id, posts.authorId))
+				.leftJoin(groups, eq(groups.id, posts.groupId))
 				.where(and(...condsFinal)!)
 		: tieneFiltroAtributo
 			? orm()
 					.select({ total: sql<string>`COUNT(*)`.as('total') })
 					.from(posts)
 					.innerJoin(users, eq(users.id, posts.authorId))
-						.where(and(...condsFinal)!)
+					.leftJoin(groups, eq(groups.id, posts.groupId))
+					.where(and(...condsFinal)!)
 			: orm()
 					.select({ total: sql<string>`COUNT(*)`.as('total') })
 					.from(posts)
 					.innerJoin(users, eq(users.id, posts.authorId))
-						.where(and(...conds)!);
+					.leftJoin(groups, eq(groups.id, posts.groupId))
+					.where(and(...conds)!);
 	const [rows, counted] = await Promise.all([rowsP, countP]);
 	const total = String(counted[0]?.total ?? '0');
 	const normalizadas = (rows as Record<string, unknown>[]).map((r) => normalizeRowExport(r));
@@ -314,7 +319,9 @@ export const viewPost = async (
 	const ok = or404(await canSee(visor, {
 		authorId: (r as unknown as Record<string, string>).author_id,
 		visibilidad: ((r as unknown as Record<string, string>).visibilidad as string) ?? 'publica',
+		grupoId: ((r as unknown as Record<string, string>).grupo_id as string) ?? null,
 		autorVisibilidad: ((r as unknown as Record<string, string>).autor_visibilidad as string) ?? 'publico',
+		grupoVisibilidad: ((r as unknown as Record<string, string>).grupo_visibilidad as string) ?? 'publico',
 		postId: id
 	}));
 	const vid = typeof visor === 'string' ? visor : (visor?.id ?? null);

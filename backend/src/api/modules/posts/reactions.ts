@@ -553,6 +553,16 @@ const { Contract: UnreactMessageContract, app: unreactMessageEndpoint } = makeUn
 
 export { UnreactMessageContract, unreactMessageEndpoint };
 
+// Entrada y ejemplo comunes a las dos rutas de reacciones: el mismo id de
+// destino y el mismo `detalle=reactors`. Se declaran una vez.
+const ENTRADA_REACCIONES = [
+	{ from: 'params' as const, schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
+	{ from: 'query' as const, schema: v.object({ detalle: v.optional(v.string()) }) }
+];
+const EJEMPLO_REACCIONES = [
+	{ title: 'aggregate counts', answers: { counts: { '❤️': 2 }, my_reactions: [] } }
+];
+
 // ── list-reactions.ts:  Endpoint GET /posts/:id/reacciones (aggregate counts, author-only who). ──
 /** Contrato: conteos públicos, `my_reactions` con sesión, `reactors` solo isAuthor o admin (resto 403). */
 export const ListReactionsContract = {
@@ -560,16 +570,8 @@ export const ListReactionsContract = {
 	method: 'GET',
 	summary: 'Aggregate emoji counts; who-reacted only for the author.',
 	tags: ['posts'],
-	I: [
-		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
-		{ from: 'query', schema: v.object({ detalle: v.optional(v.string()) }) }
-	],
-	examples: [
-		{
-			title: 'aggregate counts',
-			answers: { counts: { '❤️': 2 }, my_reactions: [] },
-		}
-	]
+	I: ENTRADA_REACCIONES,
+	examples: EJEMPLO_REACCIONES
 } satisfies Contract;
 
 /**
@@ -605,16 +607,8 @@ export const ListMessageReactionsContract = {
 	method: 'GET',
 	summary: 'Aggregate emoji counts for a comment; who-reacted only for the post author or admin.',
 	tags: ['posts'],
-	I: [
-		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
-		{ from: 'query', schema: v.object({ detalle: v.optional(v.string()) }) }
-	],
-	examples: [
-		{
-			title: 'aggregate counts',
-			answers: { counts: { '❤️': 2 }, my_reactions: [] },
-		}
-	]
+	I: ENTRADA_REACCIONES,
+	examples: EJEMPLO_REACCIONES
 } satisfies Contract;
 
 /**
