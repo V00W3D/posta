@@ -202,7 +202,7 @@ export const resetRecoveryService = async (
 	}
 	const passHash = await hashPassword(newPassword);
 	// El éxito prueba la titularidad del email: el cupo se libera igual
-	// que en verify/login (antes nunca se limpiaba y la ventana quedaba consumida).
+	// que en verify/ingresar (antes nunca se limpiaba y la ventana quedaba consumida).
 	if (row.payload) await clearAsync('recovery', row.payload);
 	await orm().update(users).set({ passHash }).where(eq(users.id, row.userId));
 	if (closeSessions) await revokeUser(row.userId, 'session');

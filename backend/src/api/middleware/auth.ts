@@ -52,6 +52,13 @@ const sessionOfCookie = async (c: Context, opts?: { rotate?: boolean }): Promise
 			const replacement = row.familyId ? await validInFamily(row.familyId) : null;
 			if (!replacement || replacement.kind !== 'session')
 				throw new HTTPException(401, { message: 'Credenciales inválidas' });
+			// El cliente quedó con el token viejo (otra pestaña rotó primero).
+			// Se le entrega uno nuevo de la misma familia: si no, su próxima
+			// petición cae fuera de la gracia y se interpreta como robo, con lo
+			// que la sesión se cerraba sola treinta segundos después.
+			const ttlSecs = Math.max(60, Math.floor((msOf(replacement.expiresAt) - nowMs()) / 1000));
+			const fresh = await rotateSession(replacement, ttlSecs);
+			setSessionCookie(c, fresh.raw, replacement.persistent ?? false);
 			row = replacement;
 		} else {
 			if (row.familyId) await revokeFamily(row.familyId);

@@ -18,7 +18,7 @@ import {and, eq, or, sql} from 'drizzle-orm';
 import {Context} from 'hono';
 import {HTTPException} from 'hono/http-exception';
 import * as v from 'valibot';
-import {UsernameSchema, EmailSchema, PasswordSchema, PhoneValueSchema, SexSchema} from '../../../contracts/index.ts';
+import {UsernameSchema, EmailSchema, PasswordSchema, PhoneValueSchema, SexSchema, AccountTypeSchema} from '../../../contracts/index.ts';
 
 // ── login.ts:  Endpoint POST /sesiones (apertura de sesión única). ──
 /** Símbolo exportado `LoginInput`. */
@@ -90,7 +90,7 @@ export const runLogin = async (ctx: Ctx, c: Context): Promise<Record<string, unk
 	return {
 		user_id: out.userId,
 		username: out.username,
-		tipo_cuenta: 'persona',
+		tipo_cuenta: out.accountType,
 		rol: out.rol,
 		email_verificado: out.emailVerified,
 		terminos_aceptados: out.termsAccepted,
@@ -100,7 +100,7 @@ export const runLogin = async (ctx: Ctx, c: Context): Promise<Record<string, unk
 };
 
 /**
- * Ready Hono app answering POST /auth/login.
+ * Ready Hono app answering POST /auth/ingresar.
  * Mount it with `app.route('/', login)`.
  */
 export const login = defineEndpoint(LoginContract, async (ctx, c) => runLogin(ctx, c));
@@ -136,6 +136,7 @@ export const RegisterInput = v.object({
 		v.boolean(),
 		v.check((b) => b === true, 'mayor_13: tenés que declarar que tenés 13 años o más')
 	),
+	tipo_cuenta: v.optional(AccountTypeSchema, 'persona')
 });
 
 /** Símbolo exportado `RegisterInput`. */
@@ -152,6 +153,7 @@ export const normalizeRegister = (val: RegisterInput): RegisterInput => {
 		middle_names: (val.middle_names ?? []).map(clean).filter(Boolean),
 		last_names: val.last_names.map(clean).filter(Boolean),
 		phone: val.phone?.trim() ? val.phone.trim() : undefined,
+		tipo_cuenta: val.tipo_cuenta ?? 'persona'
 	};
 }
 
@@ -199,7 +201,7 @@ export const register = defineEndpoint(RegisterContract, async (ctx, c) => {
 		body: {
 			user_id: out.userId,
 			username: out.username,
-			tipo_cuenta: 'persona',
+			tipo_cuenta: out.accountType,
 			rol: out.rol,
 			terminos_aceptados: out.termsAccepted,
 			terminos_version: out.terminosVersion
@@ -284,6 +286,7 @@ export const registerAccount = async (input: RegisterInput): Promise<string> => 
 				email: norm.email,
 				roleId: rol.id,
 				phone: norm.phone ?? null,
+				accountType: norm.tipo_cuenta ?? 'persona',
 				deleted: false,
 				termsVersion: LEGAL_VERSION,
 				termsAt: nowDate(),
@@ -380,6 +383,7 @@ export const sessionMe = defineEndpoint(SessionMeContract, async (ctx) => {
 		.select({
 			userId: users.id,
 			username: users.username,
+			accountType: users.accountType,
 			rol: roles.name,
 			emailVerifiedAt: users.vemail,
 			terminosVersion: users.termsVersion
@@ -393,7 +397,7 @@ export const sessionMe = defineEndpoint(SessionMeContract, async (ctx) => {
 	return {
 		user_id: row.userId,
 		username: row.username,
-		tipo_cuenta: 'persona',
+		tipo_cuenta: row.accountType,
 		rol: row.rol,
 		email_verificado: row.emailVerifiedAt != null,
 		terminos_aceptados: row.terminosVersion === LEGAL_VERSION,

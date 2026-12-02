@@ -25,6 +25,26 @@ export const changePassword = defineEndpoint(ChangePasswordContract, async (ctx)
 	return { cambiada: true, cerradas: closed };
 });
 
+// Lectura del contacto con su estado de verificación: la comparten la consulta
+// (GET /me/contacto) y la actualización (PATCH /me/contacto), que además
+// informa cuántos segundos vale el código recién enviado.
+const leerContacto = async (userId: string, expiresInSecs?: number) => {
+	const rows = await orm()
+		.select({ email: users.email, vemail: users.vemail, phone: users.phone, vphone: users.vphone })
+		.from(users)
+		.where(eq(users.id, userId))
+		.limit(1);
+	const row = rows[0];
+	if (!row) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	return {
+		email: row.email,
+		email_verificado: row.vemail != null,
+		phone: row.phone,
+		phone_verificado: row.vphone != null,
+		...(expiresInSecs === undefined ? {} : { expires_in_secs: expiresInSecs })
+	};
+};
+
 /**
  * Ready Hono app answering PATCH /me/contacto.
  * Mount it with `app.route('/', updateContact)`.
@@ -38,20 +58,7 @@ export const updateContact = defineEndpoint(UpdateContactContract, async (ctx) =
 	let secs = 0;
 	if (body.email) secs = await requestEmailChangeCode(ctx.user.userId, body.password, body.email);
 	if (body.phone) secs = await requestPhoneChangeCode(ctx.user.userId, body.password, body.phone);
-	const rows = await orm()
-		.select({ email: users.email, vemail: users.vemail, phone: users.phone, vphone: users.vphone })
-		.from(users)
-		.where(eq(users.id, ctx.user.userId))
-		.limit(1);
-	const row = rows[0];
-	if (!row) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return {
-		email: row.email,
-		email_verificado: row.vemail != null,
-		phone: row.phone,
-		phone_verificado: row.vphone != null,
-		expires_in_secs: secs
-	};
+	return leerContacto(ctx.user.userId, secs);
 });
 
 /**
@@ -99,19 +106,7 @@ export const ContactInfoContract = {
 export const contactInfo = defineEndpoint(ContactInfoContract, async (ctx) => {
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const rows = await orm()
-		.select({ email: users.email, vemail: users.vemail, phone: users.phone, vphone: users.vphone })
-		.from(users)
-		.where(eq(users.id, ctx.user.userId))
-		.limit(1);
-	const row = rows[0];
-	if (!row) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return {
-		email: row.email,
-		email_verificado: row.vemail != null,
-		phone: row.phone,
-		phone_verificado: row.vphone != null
-	};
+	return leerContacto(ctx.user.userId);
 });
 
 // Cambio de credenciales propias, antes en services/cuenta.ts.

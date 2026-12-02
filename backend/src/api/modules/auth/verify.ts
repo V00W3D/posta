@@ -16,7 +16,7 @@ import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 
-// ── verify.ts:  Endpoints POST /auth/verify/* (pedido y confirmación de códigos). ──
+// ── verify.ts:  Endpoints POST /auth/verificar/* (pedido y confirmación de códigos). ──
 
 /** Símbolo exportado `VerifyRequestInput`. */
 export const VerifyRequestInput = v.object({
