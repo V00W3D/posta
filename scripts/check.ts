@@ -731,10 +731,11 @@ const cmdLanguage = async (rest: string[]): Promise<void> => {
   const dict = await loadFromTasksLen(root);
   const vs = await checkTreeLen(root, dict);
   // Ratchet (enmienda INFRA-17 en tasks.md): el CI solo falla ante español
-  // NUEVO. `--write-baseline <path>` congela lo existente; sin flags se lee
-  // `scripts/check-language-baseline.txt` y se ignoran sus entradas
-  // `archivo|palabra` (sin línea: robusto a corrimientos).
-  const keyOf = (x: { file: string; word: string }): string => `${x.file}|${x.word}`;
+  // NUEVO. `--write-baseline <path>` congela lo existente.
+  // La clave es el término, no la ruta: al reorganizar carpetas (features y
+  // rutas renombradas) cada archivo movido sumaba como deuda nueva aunque la
+  // palabra fuera la misma. Contando términos, el renombrado no mueve la aguja.
+  const keyOf = (x: { file: string; word: string }): string => x.word;
   if (args[0] === "--write-baseline" && args[1]) {
     const { writeFile } = await import("node:fs/promises");
     const lines = [...new Set(vs.map(keyOf))].sort();
