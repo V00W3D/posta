@@ -5,7 +5,7 @@ import type { Seccion } from './tipos';
 /** Símbolo exportado `SECCION_ANEXO`. */
 export const SECCION_ANEXO: Seccion = {
 	id: 'anexo-a',
-	numero: '10',
+	numero: '12',
 	title: 'Anexo',
 	bloques: [
 		{ tipo: 'apendice', label: '', titulo: 'Diagramas y esquemas' },
@@ -21,6 +21,7 @@ export const SECCION_ANEXO: Seccion = {
 		{ tipo: 'figura', id: 'fig-usecase-interaccion', svg: 'usecase-interaccion', leyenda: 'Casos de uso del módulo Interacción.', fuente: 'Elaboración propia.' },
 		{ tipo: 'figura', id: 'fig-usecase-conversacion', svg: 'usecase-conversacion', leyenda: 'Casos de uso del módulo Conversación.', fuente: 'Elaboración propia.' },
 		{ tipo: 'figura', id: 'fig-usecase-red', svg: 'usecase-red', leyenda: 'Casos de uso del módulo Red y vínculos.', fuente: 'Elaboración propia.' },
+		{ tipo: 'figura', id: 'fig-usecase-grupos', svg: 'usecase-grupos', leyenda: 'Casos de uso del módulo Grupos y roles.', fuente: 'Elaboración propia.' },
 		{ tipo: 'figura', id: 'fig-usecase-moderacion', svg: 'usecase-moderacion', leyenda: 'Casos de uso del módulo Moderación y auditoría.', fuente: 'Elaboración propia.' },
 		{ tipo: 'figura', id: 'fig-der-identidad-users', svg: 'der-identidad-users', leyenda: 'DER — identidad: usuarios y catálogos.', fuente: 'Elaboración propia.' },
 		{ tipo: 'figura', id: 'fig-der-identidad-perfil', svg: 'der-identidad-perfil', leyenda: 'DER — identidad: perfil y ajustes.', fuente: 'Elaboración propia.' },
@@ -34,6 +35,6 @@ export const SECCION_ANEXO: Seccion = {
 		{ tipo: 'figura', id: 'fig-der-moderacion-reportes', svg: 'der-moderacion-reportes', leyenda: 'DER — moderación: reportes.', fuente: 'Elaboración propia.' },
 		{ tipo: 'figura', id: 'fig-der-moderacion-juicios', svg: 'der-moderacion-juicios', leyenda: 'DER — moderación: juicios y veredictos.', fuente: 'Elaboración propia.' },
 		{ tipo: 'figura', id: 'fig-der-sistema', svg: 'der-sistema', leyenda: 'DER — sistema: contadores, auditoría y jobs.', fuente: 'Elaboración propia.' },
-		{ tipo: 'figura', id: 'fig-gantt-hu', svg: 'gantt', leyenda: 'Gantt del sprint único con las 23 historias de usuario.', fuente: 'Elaboración propia (registro de trabajo y Sprint Backlog).' }
+		{ tipo: 'figura', id: 'fig-gantt-hu', svg: 'gantt', leyenda: 'Gantt del sprint único con las 25 historias de usuario.', fuente: 'Elaboración propia (registro de trabajo y Sprint Backlog).' }
 	]
 };

@@ -10,24 +10,24 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { createResource } from '$lib/core/async.svelte';
-	import { notificacionesApi, type Notificacion } from '$lib/features/social/api';
+	import { createResource } from '$lib/nucleo/async.svelte';
+	import { notificacionesApi, type Notificacion } from '$lib/features/red/api';
 	import {
 		agruparAvisos,
 		destinoAviso,
 		filtrarAvisos,
 		iconFor,
 		type Pestana
-	} from '$lib/features/social/notifications';
+	} from '$lib/features/red/notifications';
 	import { avisos } from '$lib/stores.svelte';
 	import { onSessionSettled, session } from '$lib/stores.svelte';
-	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
+	import Tabs from '$lib/diseno/primitives/Tabs.svelte';
 	import { toast } from '$lib/stores.svelte';
 	import { timeAgo } from '$lib/utils';
-	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
-	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
-	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
-	import Menu from '$lib/design-system/primitives/Menu.svelte';
+	import Avatar from '$lib/diseno/primitives/Avatar.svelte';
+	import EstadoVista from '$lib/diseno/primitives/ViewState.svelte';
+	import Icon, { type IconName } from '$lib/diseno/primitives/Icon.svelte';
+	import Menu from '$lib/diseno/primitives/Menu.svelte';
 
 	// Propósito: iconFor devuelve slugs ('user-plus'); Icono pide nombres
 	// PascalCase. Tabla local porque el slug es contrato del backend.
@@ -72,7 +72,7 @@
 	$effect(() => {
 		onSessionSettled(gate, () => {
 			if (!session.isAuthenticated()) {
-				void goto('/login?redirect=/notificaciones');
+				void goto('/ingresar?redirect=/notificaciones');
 				return;
 			}
 			void cargar();

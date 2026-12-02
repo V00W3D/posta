@@ -1,4 +1,4 @@
-// Historias de usuario — 23 tarjetas agrupadas por módulo real.
+// Historias de usuario — 25 tarjetas agrupadas por módulo real.
 // Cada tarjeta describe el resultado visible, la interfaz, el servicio y los datos.
 
 /** Historia de usuario con su estado, prioridad, módulo y lentes de implementación. */
@@ -134,7 +134,7 @@ export const HISTORIAS: Historia[] = [
 		modulo: 'Identidad',
 		prioridad: 'Media',
 		estado: 'Terminada',
-		horas: '2,2',
+		horas: '2,4',
 		pp: 2,
 		fp: 5,
 		actor: 'Persona que olvidó su clave',
@@ -205,7 +205,7 @@ export const HISTORIAS: Historia[] = [
 		modulo: 'Identidad',
 		prioridad: 'Media',
 		estado: 'Terminada',
-		horas: '2,6',
+		horas: '2,8',
 		pp: 2,
 		fp: 6,
 		actor: 'Persona registrada',
@@ -275,7 +275,7 @@ export const HISTORIAS: Historia[] = [
 		modulo: 'Publicación',
 		prioridad: 'Alta',
 		estado: 'Terminada',
-		horas: '1,2',
+		horas: '1,6',
 		pp: 1,
 		fp: 3,
 		actor: 'Autor',
@@ -311,7 +311,7 @@ export const HISTORIAS: Historia[] = [
 		modulo: 'Publicación',
 		prioridad: 'Media',
 		estado: 'Terminada',
-		horas: '1,0',
+		horas: '1,4',
 		pp: 1,
 		fp: 2,
 		actor: 'Persona que ofrece o busca un bien',
@@ -382,7 +382,7 @@ export const HISTORIAS: Historia[] = [
 		modulo: 'Feed',
 		prioridad: 'Alta',
 		estado: 'Terminada',
-		horas: '0,7',
+		horas: '1,2',
 		pp: 1,
 		fp: 2,
 		actor: 'Visitante o persona registrada',
@@ -418,7 +418,7 @@ export const HISTORIAS: Historia[] = [
 		modulo: 'Feed',
 		prioridad: 'Media',
 		estado: 'Terminada',
-		horas: '0,5',
+		horas: '1,0',
 		pp: 1,
 		fp: 1,
 		actor: 'Persona que busca o comparte contenido',
@@ -595,7 +595,7 @@ export const HISTORIAS: Historia[] = [
 		modulo: 'Conversación',
 		prioridad: 'Media',
 		estado: 'Terminada',
-		horas: '1,5',
+		horas: '1,8',
 		pp: 2,
 		fp: 3,
 		actor: 'Parte de un trato',
@@ -731,12 +731,85 @@ export const HISTORIAS: Historia[] = [
 		]
 	},
 	{
+		id: 'HU-21',
+		titulo: 'Creación e ingreso a grupos',
+		modulo: 'Grupos',
+		prioridad: 'Media',
+		estado: 'Terminada',
+		horas: '5,0',
+		pp: 4,
+		fp: 8,
+		actor: 'Persona',
+		objetivo: 'Crear un grupo con su propia parcela y sumar gente por invitación o solicitud.',
+		criterios: [
+			'Puedo crear un grupo con nombre y @slug único y quedo como propietario.',
+			'Puedo invitar a una persona o recibir su solicitud de ingreso y decidir si entra.',
+			'El grupo tiene su propia página con publicaciones firmadas por el grupo.'
+		],
+		interfaz: [
+			'Listado Mis grupos con la acción de crear el primero.',
+			'Formulario con nombre, @slug, descripción, foto y tipo de grupo.',
+			'Página del grupo con solapas de publicaciones, miembros y acerca de.'
+		],
+		servicio: [
+			'Valida el slug único sin distinguir mayúsculas y reserva el nombre en la parcela del grupo.',
+			'Registra la membresía del creador con rol propietario y estado activo.',
+			'Resuelve invitación, solicitud y aceptación con la misma decisión de membresía.'
+		],
+		datos: [
+			'grupos: slug, nombre, bio, foto, tipo, visibilidad y creador.',
+			'grupo_miembros: grupo, persona, rol y estado.',
+			'postas.grupo_id y búsqueda full-text del nombre del grupo.'
+		],
+		reglas: [
+			'Un @slug pertenece a un solo grupo, sin importar mayúsculas.',
+			'El creador no puede quedar sin membresía activa.',
+			'El ingreso es por invitación o por solicitud aprobada; nunca automático en grupos privados.'
+		]
+	},
+	{
+		id: 'HU-22',
+		titulo: 'Roles y propiedad del grupo',
+		modulo: 'Grupos',
+		prioridad: 'Media',
+		estado: 'Terminada',
+		horas: '4,0',
+		pp: 3,
+		fp: 7,
+		actor: 'Propietario y administrador',
+		objetivo: 'Ordenar el grupo con roles y dejar la propiedad en buenas manos al salir.',
+		criterios: [
+			'Como administrador puedo cambiar el rol de un miembro entre administrador y miembro.',
+			'Como propietario puedo traspasar la propiedad y salir del grupo.',
+			'Como administrador puedo quitar a un miembro, con confirmación previa.'
+		],
+		interfaz: [
+			'Lista de miembros con su rol actual y el menú de acciones permitidas.',
+			'Confirmación explícita antes de expulsar o de traspasar la propiedad.',
+			'Aviso en la campana cuando cambia un rol o se cierra el grupo.'
+		],
+		servicio: [
+			'Comprueba que quien actúa sea propietario o administrador del grupo.',
+			'Traspasa la propiedad en una sola operación y deja al anterior dueño como miembro.',
+			'Registra cada cambio de rol y cada baja en el historial de la membresía.'
+		],
+		datos: [
+			'grupo_miembros: rol owner, admin o miembro; estado activo, invitado o solicitud.',
+			'notificaciones: aviso por cambio de rol, ingreso o cierre del grupo.'
+		],
+		reglas: [
+			'Solo el propietario traspasa la propiedad; un administrador no puede ascenderse a propietario.',
+			'Al cerrar el grupo se purgan sus avisos y sus membresías.',
+			'El último propietario no puede salir sin traspasar antes la propiedad.'
+		]
+	},
+	{
 		id: 'HU-23',
 		titulo: 'Reportar y seguir reportes',
 		modulo: 'Moderación',
 		prioridad: 'Alta',
 		estado: 'Terminada',
-		horas: '0,9',
+		horas: '1,4',
 		pp: 1,
 		fp: 2,
 		actor: 'Persona registrada',

@@ -38,14 +38,26 @@ export const fullDate = (date: Date): string => {
 };
 
 /**
+ * Minutos transcurridos desde una fecha, o `null` si no se puede leer.
+ * Es el preámbulo común de `timeAgo` y `shortAgo`: parsea, descarta lo
+ * inválido y nunca devuelve negativos (un reloj adelantado no rompe la UI).
+ * @param iso ISO-8601 o ausente; @param now Reloj inyectable en ms.
+ */
+const minutosDesde = (iso: string | null | undefined, now: number): { t: number; min: number } | null => {
+	if (!iso) return null;
+	const t = new Date(iso).getTime();
+	if (isNaN(t)) return null;
+	return { t, min: Math.max(0, Math.floor((now - t) / 60000)) };
+};
+
+/**
  * Tiempo relativo rioplatense hasta 7 días, después fecha corta.
  * @param iso ISO-8601 o ausente; @param now Reloj inyectable en ms; @returns "recién", "hace 3 h", "ayer" o fecha.
  */
 export const timeAgo = (iso: string | null | undefined, now: number = Date.now()): string => {
-	if (!iso) return 'fecha desconocida';
-	const t = new Date(iso).getTime();
-	if (isNaN(t)) return 'fecha desconocida';
-	const diffMin = Math.max(0, Math.floor((now - t) / 60000));
+	const desde = minutosDesde(iso, now);
+	if (!desde) return 'fecha desconocida';
+	const { t, min: diffMin } = desde;
 	if (diffMin < 1) return 'recién';
 	if (diffMin < 60) return rtf.format(-diffMin, 'minute');
 	const hs = Math.floor(diffMin / 60);
@@ -118,10 +130,9 @@ export const safeFullDate = (iso: string | null | undefined): string | null => {
  */
 /** Símbolo exportado `shortAgo`. */
 export const shortAgo = (iso: string | null | undefined, now: number = Date.now()): string => {
-	if (!iso) return 'fecha desconocida';
-	const t = new Date(iso).getTime();
-	if (isNaN(t)) return 'fecha desconocida';
-	const diffMin = Math.max(0, Math.floor((now - t) / 60000));
+	const desde = minutosDesde(iso, now);
+	if (!desde) return 'fecha desconocida';
+	const { min: diffMin } = desde;
 	if (diffMin < 1) return 'recién';
 	if (diffMin <= 99) return `hace ${diffMin} min`;
 	const hs = Math.floor(diffMin / 60);

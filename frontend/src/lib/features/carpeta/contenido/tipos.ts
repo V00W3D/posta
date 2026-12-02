@@ -132,6 +132,8 @@ export type Portada = {
 	subtitulo: string;
 	proyecto: string;
 	autor: string;
+	/** Legajo del estudiante (portada del documento). */
+	legajo?: string;
 	carrera: string;
 	institucion: string;
 	tutor: string;

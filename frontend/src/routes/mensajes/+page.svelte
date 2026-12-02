@@ -16,12 +16,12 @@
 	import { goto } from '$app/navigation';
 	import { onSessionSettled, session } from '$lib/stores.svelte';
 	import { toast } from '$lib/stores.svelte';
-	import { esApiError } from '$lib/core/http';
-	import { mensajesApi, type Conversacion, type LayaSignals, type MensajeDirecto } from '$lib/features/messages/api';
-	import { downloadThread, type ExportFormat } from '$lib/features/posts/download';
-	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import Modal from '$lib/design-system/primitives/Modal.svelte';
-	import Menu from '$lib/design-system/primitives/Menu.svelte';
+	import { esApiError } from '$lib/nucleo/http';
+	import { mensajesApi, type Conversacion, type LayaSignals, type MensajeDirecto } from '$lib/features/mensajes/api';
+	import { downloadThread, type ExportFormat } from '$lib/features/postas/download';
+	import Icon from '$lib/diseno/primitives/Icon.svelte';
+	import Modal from '$lib/diseno/primitives/Modal.svelte';
+	import Menu from '$lib/diseno/primitives/Menu.svelte';
 	import {
 		groupByDay,
 		debeBajarAlRecibir,
@@ -32,17 +32,17 @@
 		MENSAJE_AVISO,
 		MENSAJE_MAX,
 		vistoUltimoPropio
-	} from '$lib/features/messages/chat';
-	import Button from '$lib/design-system/primitives/Button.svelte';
+	} from '$lib/features/mensajes/chat';
+	import Button from '$lib/diseno/primitives/Button.svelte';
 	import { shortId } from '$lib/utils';
-	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
-	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
-	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
-	import { askConfirm } from '$lib/design-system/primitives/confirm.svelte';
+	import Botonera from '$lib/diseno/primitives/Botonera.svelte';
+	import Avatar from '$lib/diseno/primitives/Avatar.svelte';
+	import EstadoVista from '$lib/diseno/primitives/ViewState.svelte';
+	import { askConfirm } from '$lib/diseno/primitives/confirm.svelte';
 	import BloquearModal from '$lib/features/ventanas/BloquearModal.svelte';
-	import Inbox from '$lib/features/messages/Inbox.svelte';
-	import DealPanel, { type DealTerms } from '$lib/features/messages/DealPanel.svelte';
-	import { displayablePhotoUrl, recordVoice, canRecord, subirMedio, type Grabacion } from '$lib/features/media';
+	import Inbox from '$lib/features/mensajes/Inbox.svelte';
+	import DealPanel, { type DealTerms } from '$lib/features/mensajes/DealPanel.svelte';
+	import { displayablePhotoUrl, recordVoice, canRecord, subirMedio, type Grabacion } from '$lib/features/medios';
 
 	let conversations = $state<Conversacion[]>([]);
 	let loading = $state(true);
@@ -419,12 +419,12 @@
 	}
 
 	// Propósito: esperar a session.refresh() del layout; el onMount sin
-	// espera redirigía a /login incluso con sesión válida en recarga directa.
+	// espera redirigía a /ingresar incluso con sesión válida en recarga directa.
 	let gate = $state({ done: false });
 	$effect(() => {
 		onSessionSettled(gate, () => {
 			if (!session.isAuthenticated()) {
-				void goto('/login?redirect=/mensajes');
+				void goto('/ingresar?redirect=/mensajes');
 				return;
 			}
 			void loadInbox();
@@ -529,7 +529,7 @@
 						items={[
 							{ label: activaConv?.silenciada ? 'Dejar de silenciar' : 'Silenciar chat', action: () => void mute() },
 							{ label: layaOn ? 'Apagar la IA' : 'Prender la IA', action: () => void toggleLaya() },
-							{ label: 'Ver perfil', action: () => void goto(`/user/${otro}`) },
+							{ label: 'Ver perfil', action: () => void goto(`/persona/${otro}`) },
 							...(activaConv
 								? [
 										{

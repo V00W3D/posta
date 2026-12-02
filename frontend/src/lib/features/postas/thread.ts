@@ -1,0 +1,46 @@
+// TYPE: Functional
+// ROLE: ver marcador original abajo.
+// RESPONSIBILITY: extraído de logic.ts (R4: un archivo por responsabilidad).
+import type {Post, PostItem, PostMessage} from '$lib/dominio/post';
+
+/** Tope visual de sangría (POST-14): más allá sigue anidado sin más margen. */
+export const MAX_VISUAL_DEPTH = 6;
+
+/** Nodo del hilo: mensaje más hijos en orden cronológico y profundidad. */
+export type ThreadNode = {
+	message: PostMessage;
+	children: ThreadNode[];
+	/** Profundidad lógica (0 = raíz). */
+	depth: number;
+	/** Cantidad de descendientes (para "N respuestas"). */
+	descendants: number;
+};
+
+/** Arma el árbol del hilo desde la lista plana cronológica. */
+export const buildThread = (messages: PostMessage[]): ThreadNode[] => {
+	const byId = new Map<string, ThreadNode>();
+	for (const m of messages) byId.set(m.id, { message: m, children: [], depth: 0, descendants: 0 });
+	const roots: ThreadNode[] = [];
+	for (const node of byId.values()) {
+		const parentId = node.message.parent_id ?? null;
+		const parent = parentId ? byId.get(parentId) : undefined;
+		if (parent && parent !== node) {
+			node.depth = parent.depth + 1;
+			parent.children.push(node);
+		} else {
+			node.depth = 0;
+			roots.push(node);
+		}
+	}
+	const count = (n: ThreadNode): number => {
+		let total = 0;
+		for (const c of n.children) total += 1 + count(c);
+		n.descendants = total;
+		return total;
+	};
+	for (const r of roots) count(r);
+	return roots;
+};
+
+/** Profundidad visual con tope (la sangría no crece más allá del máximo). */
+export const visualDepth = (depth: number): number => Math.min(Math.max(0, depth), MAX_VISUAL_DEPTH);

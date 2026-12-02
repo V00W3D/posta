@@ -1,0 +1,156 @@
+<script lang="ts">
+	import { caida } from '$lib/voz/messages';
+	/**
+	 * @component EditarPerfil
+	 * @description Editor de foto, bio y nombres propios con vista previa,
+	 * contador de bio y toasts. La foto sigue siendo URL pegada
+	 * (decisión MED-01: sin subida de archivo).
+	 */
+	import { worldApi } from '$lib/features/mundo/api';
+	import { toast } from '$lib/stores.svelte';
+	import { esApiError } from '$lib/nucleo/http';
+	import { displayablePhotoUrl, UploadPhoto } from '$lib/features/medios';
+	import Avatar from '$lib/diseno/primitives/Avatar.svelte';
+	import Button from '$lib/diseno/primitives/Button.svelte';
+	import Field from '$lib/diseno/primitives/Field.svelte';
+	import Input from '$lib/diseno/primitives/Input.svelte';
+	import Textarea from '$lib/diseno/primitives/Textarea.svelte';
+	import { onMount } from 'svelte';
+	import { ACCOUNT_LIMITS } from '$lib/contracts/limits';
+
+	let photo = $state('');
+	let bio = $state('');
+	let name = $state('');
+	let segundos = $state('');
+	let apellidos = $state('');
+	let loading = $state(true);
+	let guardando = $state(false);
+	let errorPhoto = $state<string | null>(null);
+	let errorBio = $state<string | null>(null);
+	let errorNames = $state<string | null>(null);
+
+	let vistaPrevia = $derived(displayablePhotoUrl(photo.trim() ? photo.trim() : null));
+	let restantes = $derived(ACCOUNT_LIMITS.bio.max - bio.length);
+
+	const esPhotoOk = (u: string): boolean => {
+		const t = u.trim();
+		if (!t) return true;
+		if (t.startsWith('/medios/')) return true;
+		return isHttpUrl(t);
+	}
+
+	const isHttpUrl = (u: string): boolean => {
+		const t = u.trim();
+		if (!t) return true;
+		const b = t.toLowerCase();
+		if (b.startsWith('javascript:') || b.startsWith('data:') || b.startsWith('vbscript:')) return false;
+		try {
+			const url = new URL(t);
+			return url.protocol === 'http:' || url.protocol === 'https:';
+		} catch {
+			return false;
+		}
+	}
+
+	const cargar = async () => {
+		loading = true;
+		try {
+			const [f, b] = await Promise.all([worldApi.myPhoto(), worldApi.miBio()]);
+			photo = f.foto_url ?? '';
+			bio = b.bio ?? '';
+			const n = await worldApi.misNames().catch(() => null);
+			if (n) {
+				name = n.first_name ?? '';
+				segundos = (n.middle_names ?? []).join(' ');
+				apellidos = (n.last_names ?? []).join(', ');
+			}
+		} catch {
+			toast.show('error', caida('cargar tu perfil'));
+		} finally {
+			loading = false;
+		}
+	}
+
+	// Propósito: valida inline con las mismas reglas del backend, guarda cada
+	// campo por su endpoint y avisa con toast. Si falla, muestra el 400 con campo.
+	const guardar = async () => {
+		errorPhoto = photo.trim() && !esPhotoOk(photo) ? 'debe ser una URL http/https o propia (/medios/…)' : null;
+		errorBio = bio.length > ACCOUNT_LIMITS.bio.max ? 'como mucho 280 caracteres' : null;
+		const lasts = apellidos
+			.split(',')
+			.map((s) => s.trim())
+			.filter(Boolean);
+		errorNames = !name.trim()
+			? 'el nombre debe medir 1 a 100 caracteres'
+			: lasts.length === 0
+				? 'de 1 a 10 apellidos'
+				: null;
+		if (errorPhoto || errorBio || errorNames) return;
+		guardando = true;
+		try {
+			await worldApi.savePhoto(photo.trim());
+			await worldApi.saveBio(bio.trim());
+			await worldApi.guardarNames({
+				first_name: name.trim(),
+				middle_names: segundos
+					.split(/\s+/)
+					.map((s) => s.trim())
+					.filter(Boolean),
+				last_names: lasts
+			});
+			toast.show('success', 'Perfil guardado');
+		} catch (e) {
+			toast.show('error', esApiError(e) ? e.message : caida('guardar'));
+		} finally {
+			guardando = false;
+		}
+	}
+
+	onMount(() => void cargar());
+</script>
+
+<section aria-label="Editar mi perfil" class="round-lg  border border-ink-300 bg-paper-raised p-4">
+	{#if loading}
+		<p class="mt-2 text-body text-ink-600">Cargando…</p>
+	{:else}
+		<div class="mt-3 flex items-center gap-3">
+			<Avatar username={name.trim() || '?'} fotoUrl={vistaPrevia} tamano={64} />
+			<p class="text-caption text-ink-600">Vista previa de cómo queda tu perfil.</p>
+		</div>
+		<div class="mt-3 flex flex-col gap-3">
+			<Field label="Foto" ayuda="Subí un archivo o pegá una URL. Si la vaciás, se borra." error={errorPhoto ?? undefined}>
+				{#snippet children(id)}
+					<span id={id}>
+						<UploadPhoto value={photo} onchange={(u) => (photo = u)} />
+					</span>
+				{/snippet}
+			</Field>
+			<Field label="Bio" error={errorBio ?? undefined}>
+				{#snippet children(id)}
+					<Textarea id={id} bind:value={bio} maxlength={ACCOUNT_LIMITS.bio.max} placeholder="Contá quién sos…" />
+				{/snippet}
+			</Field>
+			<p class="text-caption text-ink-600" aria-live="polite">{restantes} caracteres libres</p>
+			<Field label="Nombre" error={errorNames ?? undefined}>
+				{#snippet children(id)}
+					<Input id={id} bind:value={name} placeholder="Tu nombre" />
+				{/snippet}
+			</Field>
+			<Field label="Segundos nombres (separados por espacio)">
+				{#snippet children(id)}
+					<Input id={id} bind:value={segundos} placeholder="Opcional" />
+				{/snippet}
+			</Field>
+			<Field label="Apellidos (separados por coma)">
+				{#snippet children(id)}
+					<Input id={id} bind:value={apellidos} placeholder="Pérez, Gómez" />
+				{/snippet}
+			</Field>
+			<div>
+				<Button variant="brand" onclick={() => void guardar()} disabled={guardando}>
+					{guardando ? 'Guardando…' : 'Guardar perfil'}
+				</Button>
+			</div>
+		</div>
+	{/if}
+</section>

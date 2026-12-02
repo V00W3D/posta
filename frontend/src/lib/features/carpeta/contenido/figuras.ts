@@ -15,6 +15,7 @@ import usecaseFeed from '$lib/assets/carpeta/diagramas/usecase-feed.svg?raw';
 import usecaseInteraccion from '$lib/assets/carpeta/diagramas/usecase-interaccion.svg?raw';
 import usecaseConversacion from '$lib/assets/carpeta/diagramas/usecase-conversacion.svg?raw';
 import usecaseRed from '$lib/assets/carpeta/diagramas/usecase-red.svg?raw';
+import usecaseGrupos from '$lib/assets/carpeta/diagramas/usecase-grupos.svg?raw';
 import usecaseModeracion from '$lib/assets/carpeta/diagramas/usecase-moderacion.svg?raw';
 import auth from '$lib/assets/carpeta/diagramas/auth.svg?raw';
 import authRotacion from '$lib/assets/carpeta/diagramas/auth-rotacion.svg?raw';
@@ -58,6 +59,7 @@ export const FIGURAS: Record<string, string> = {
 	'usecase-interaccion': usecaseInteraccion,
 	'usecase-conversacion': usecaseConversacion,
 	'usecase-red': usecaseRed,
+	'usecase-grupos': usecaseGrupos,
 	'usecase-moderacion': usecaseModeracion,
 	auth,
 	authRotacion,

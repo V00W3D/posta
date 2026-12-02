@@ -7,11 +7,11 @@
 	 * con confirmación; la actual se cierra con Cerrar sesión del menú de cuenta.
 	 */
 	import { goto } from '$app/navigation';
-	import { createSessions } from '$lib/features/auth';
+	import { createSessions } from '$lib/features/cuenta';
 	import { onSessionSettled, session } from '$lib/stores.svelte';
 	import { timeAgo } from '$lib/utils';
-	import Button from '$lib/design-system/primitives/Button.svelte';
-	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
+	import Button from '$lib/diseno/primitives/Button.svelte';
+	import EstadoVista from '$lib/diseno/primitives/ViewState.svelte';
 
 	// Propósito: lista propia con la actual marcada; sin sesión redirige a login.
 	// La carga y los cierres viven en el estado compartido (misma lógica que /ajustes).
@@ -25,7 +25,7 @@
 	$effect(() => {
 		onSessionSettled(gate, () => {
 			if (!session.isAuthenticated()) {
-				void goto(`/login?redirect=${encodeURIComponent('/sesiones')}`);
+				void goto(`/ingresar?redirect=${encodeURIComponent('/sesiones')}`);
 				return;
 			}
 			void st.load();

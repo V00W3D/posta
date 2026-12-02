@@ -6,9 +6,9 @@
 	import { exigeTerminos, urlAceptacionTerminos } from '$lib/features/legales/docs';
 	import { avisos } from '$lib/stores.svelte';
 	import '../app.css';
-	import Shell from '$lib/features/nav/Shell.svelte';
-	import ToastContainer from '$lib/design-system/primitives/ToastContainer.svelte';
-	import ConfirmHost from '$lib/design-system/primitives/ConfirmHost.svelte';
+	import Shell from '$lib/features/navegacion/Shell.svelte';
+	import ToastContainer from '$lib/diseno/primitives/ToastContainer.svelte';
+	import ConfirmHost from '$lib/diseno/primitives/ConfirmHost.svelte';
 
 	let { children } = $props();
 

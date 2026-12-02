@@ -9,9 +9,10 @@ MAIN OPERATION: Renderiza el flujo completo y deja lista la bandera para imprimi
 	import type { Seccion as SeccionDatos, Portada as PortadaDatos } from '$lib/features/carpeta/contenido/tipos';
 	import '$lib/features/carpeta/documento.css';
 	import Portada from '$lib/features/carpeta/Portada.svelte';
-	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import Icon from '$lib/diseno/primitives/Icon.svelte';
 	import Indice from '$lib/features/carpeta/Indice.svelte';
 	import Seccion from '$lib/features/carpeta/Seccion.svelte';
+	import { mapaDe } from '$lib/features/carpeta/contenido/numeracion';
 
 	type Props = {
 		/** Secciones a imprimir, en orden. */
@@ -25,6 +26,7 @@ MAIN OPERATION: Renderiza el flujo completo y deja lista la bandera para imprimi
 	};
 	let { secciones, portada, pieTexto, titulo }: Props = $props();
 	let busqueda = $state('');
+	const numeros = $derived(mapaDe(secciones));
 	// Índice local barato: se deriva del mismo contenido fuente; solo enlaza a las
 	// anclas de sección, no filtra el documento.
 	let resultados = $derived.by(() => {
@@ -67,7 +69,7 @@ MAIN OPERATION: Renderiza el flujo completo y deja lista la bandera para imprimi
 
 <div class="doc-carpeta" data-pie={pieTexto}>
 	<div class="doc-barra no-print">
-		<a href="/feed"><Icon name="ArrowLeft" /> Volver al feed</a>
+		<a href="/inicio"><Icon name="ArrowLeft" /> Volver al feed</a>
 		<label class="doc-buscar"
 			>Buscar en la carpeta
 			<input
@@ -102,9 +104,9 @@ MAIN OPERATION: Renderiza el flujo completo y deja lista la bandera para imprimi
 
 	<div class="doc-flujo">
 		<Portada portada={portada} />
-		<Indice {secciones} />
+		<Indice {secciones} {numeros} />
 		{#each secciones as seccion (seccion.id)}
-			<Seccion {seccion} />
+			<Seccion {seccion} {numeros} />
 		{/each}
 	</div>
 </div>

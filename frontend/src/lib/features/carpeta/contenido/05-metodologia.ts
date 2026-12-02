@@ -1,19 +1,19 @@
 // Metodología — Scrum, arquitectura y una sola figura de historias.
 
 import type { Seccion } from './tipos';
-import { FIGURAS_HU } from './historias';
+import { FIGURAS_HU, HISTORIAS } from './historias';
 import { TECNOLOGIAS } from './tecnologias';
 
 /** Símbolo exportado `SECCION_METODOLOGIA`. */
 export const SECCION_METODOLOGIA: Seccion = {
 	id: 'metodologia',
-	numero: '5',
+	numero: '7',
 	title: 'Metodología',
 	bloques: [],
 	subsecciones: [
 		{
 			id: 'enfoque',
-			numero: '5.1',
+			numero: '7.1',
 			title: 'Enfoque metodológico',
 			bloques: [
 				{
@@ -25,7 +25,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 		},
 		{
 			id: 'diseno-met',
-			numero: '5.2',
+			numero: '7.2',
 			title: 'Diseño del sistema y arquitectura',
 			bloques: [
 				{
@@ -36,7 +36,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 					rows: [
 						['Monorepo', 'Dos workspaces, backend y frontend, con contratos y scripts compartidos en la raíz.'],
 						['Backend', 'API HTTP modular por dominio: auth, posts, social, world, admin, media, events y legales. Cada módulo separa contratos Valibot, servicios y endpoints.'],
-						['Frontend', 'SvelteKit y Svelte 5 con runes; capas core (HTTP y async), domain (tipos y reglas), features (UI y API delgada) y design-system.'],
+						['Frontend', 'SvelteKit y Svelte 5 con runes; capas núcleo (HTTP y async), dominio (tipos y reglas), features (UI y API delgada) y diseño (primitivas).'],
 						['Persistencia', 'Drizzle sobre PostgreSQL; pool y ORM únicos creados de forma perezosa como singleton de módulo, sin clases.'],
 						['Estilo', 'Funciones, closures y objetos literales; el código de la aplicación no usa POO.'],
 						['Comunicación', 'HTTP/JSON y WebSocket para avisos en vivo, con una sola dirección de dependencia entre capas.']
@@ -46,20 +46,20 @@ export const SECCION_METODOLOGIA: Seccion = {
 		},
 		{
 			id: 'historias',
-			numero: '5.3',
+			numero: '7.3',
 			title: 'Historias de usuario',
 			bloques: [
 				{
 					tipo: 'parrafo',
 					texto:
-						'Veintitrés historias agrupadas por módulo, con prioridad, estado, horas y criterios de aceptación.'
+						`${HISTORIAS.length} historias agrupadas por módulo, con prioridad, estado, horas y criterios de aceptación.`
 				},
 				...FIGURAS_HU()
 			]
 		},
 		{
 			id: 'tecnologias-metodologia',
-			numero: '5.4',
+			numero: '7.4',
 			title: 'Tecnologías utilizadas',
 			bloques: [
 				{

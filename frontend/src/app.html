@@ -14,7 +14,11 @@
 			try {
 				var t = localStorage.getItem('posta-tema');
 				if (t !== 'claro' && t !== 'oscuro' && t !== 'auto') t = 'oscuro';
-				document.documentElement.dataset.tema = t;
+				// 'auto' se resuelve acá, antes del primer pintado: así el CSS no
+				// necesita media queries ni una segunda copia de la paleta.
+				var oscuro = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+				document.documentElement.dataset.tema = t === 'auto' ? (oscuro ? 'oscuro' : 'claro') : t;
+				document.documentElement.dataset.modo = t;
 			} catch (e) {
 				document.documentElement.dataset.tema = 'oscuro';
 			}

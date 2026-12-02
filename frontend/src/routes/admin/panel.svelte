@@ -15,8 +15,8 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	 *   completa. Cada modal destructivo pide motivo y muestra qué actor queda
 	 *   en la auditoría. Se carga diferido: solo el admin recibe este bundle.
 	 */
-	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
+	import Icon from '$lib/diseno/primitives/Icon.svelte';
+	import Tabs from '$lib/diseno/primitives/Tabs.svelte';
 	import { page } from '$app/stores';
 	import {
 		adminApi,
@@ -28,10 +28,10 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	} from '$lib/features/admin/api';
 	import { session } from '$lib/stores.svelte';
 	import { safeFormatDate, shortId } from '$lib/utils';
-	import Button from '$lib/design-system/primitives/Button.svelte';
-	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
-	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
-	import Modal from '$lib/design-system/primitives/Modal.svelte';
+	import Button from '$lib/diseno/primitives/Button.svelte';
+	import ErrorBanner from '$lib/diseno/primitives/ErrorBanner.svelte';
+	import EstadoVista from '$lib/diseno/primitives/ViewState.svelte';
+	import Modal from '$lib/diseno/primitives/Modal.svelte';
 	import {
 		FILTROS_LOCALES_VACIOS,
 		labelAccionReporte,
@@ -42,7 +42,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		rangoMostrado,
 		type FiltrosLocales,
 		type PestanaAdmin
-	} from '$lib/features/settings/logic';
+	} from '$lib/features/ajustes/logic';
 
 	const actorAuditoria = session.getUsername() ? `@${session.getUsername()}` : 'esta cuenta admin';
 
@@ -375,6 +375,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 						<select bind:value={filtrosLocales.tipo} class="round-md border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900">
 							<option value="">Todos</option>
 							<option value="persona">Persona</option>
+							<option value="empresa">Empresa</option>
 						</select>
 					</label>
 					<label class="flex flex-col gap-1 text-caption text-ink-600">
@@ -463,7 +464,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 										<td class="px-3 py-2 text-ink-700">{u.role}</td>
 										<td class="px-3 py-2 text-ink-700">{u.tipo_cuenta ?? '—'}</td>
 										<td class="px-3 py-2 text-ink-700">{u.deleted ? 'Dada de baja' : 'Activa'}</td>
-										<td class="px-3 py-2 text-ink-600">{safeFormatDate(u.created_at)}</td>
+										<td class="px-3 py-2 whitespace-nowrap text-ink-600">{safeFormatDate(u.created_at)}</td>
 										<td class="px-3 py-2" onclick={(e) => e.stopPropagation()}>
 											<button type="button" class="inline-flex min-h-[24px] items-center text-caption underline hover:text-brand" onclick={() => (detalleId = u.id)}>
 												Ver
@@ -509,7 +510,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 										<td class="px-3 py-2 text-ink-700">{g.reports[0]?.details ?? '—'}</td>
 										<td class="px-3 py-2 text-ink-700">{g.motivos[0] ?? '—'}</td>
 										<td class="px-3 py-2 text-ink-700">{g.n_reportes}</td>
-										<td class="px-3 py-2 text-ink-600">{g.reports[0]?.createdAt ? safeFormatDate(g.reports[0].createdAt ?? '') : '—'}</td>
+										<td class="px-3 py-2 whitespace-nowrap text-ink-600">{g.reports[0]?.createdAt ? safeFormatDate(g.reports[0].createdAt ?? '') : '—'}</td>
 									</tr>
 								{/each}
 							</tbody>
@@ -549,7 +550,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 										<td class="px-3 py-2 text-ink-900">{a.accion}</td>
 										<td class="px-3 py-2 text-ink-700">{objectLabel(a.objeto_tipo)} {shortId(a.objeto_id, '')}</td>
 										<td class="px-3 py-2 text-ink-700">{a.ip ?? '—'}</td>
-										<td class="px-3 py-2 text-ink-600">{safeFormatDate(a.created_at)}</td>
+										<td class="px-3 py-2 whitespace-nowrap text-ink-600">{safeFormatDate(a.created_at)}</td>
 									</tr>
 								{/each}
 							</tbody>

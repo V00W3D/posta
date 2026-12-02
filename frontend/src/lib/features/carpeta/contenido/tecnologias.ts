@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Cada tecnología con versión tomada de package.json (no de
 //                  memoria), estado en-uso/prevista y justificación breve.
 //                  Los íconos de marca son oficiales (Simple Icons, CC0) o
-//                  logos oficiales vendored (Valibot, Paged.js); JSON usa el
+//                  logos oficiales vendored (Valibot); JSON usa el
 //                  glifo oficial de Simple Icons. Argon2, el driver postgres
 //                  y Web Push no tienen logo oficial: usan distintivo
 //                  tipográfico neutro (nunca se inventa un logo ni se usa
@@ -31,7 +31,6 @@ import {
 } from 'simple-icons';
 import type { IconBrand } from './tipos';
 import { VALIBOT_SVG } from '../logos/valibot-icon';
-import { PAGEDJS_SVG } from '../logos/pagedjs-icon';
 
 const svg = (brandIcon: { path: string; hex: string }): IconBrand => ({
 	tipo: 'svg',
@@ -345,20 +344,6 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		url: 'https://lucide.dev',
 		rol: 'Iconografía de la interfaz (la UI no usa emojis).',
 		justificacion: 'Iconos SVG consistentes por componente; se importan solo los usados.'
-	},
-	{
-		id: 'pagedjs',
-		nombre: 'Paged.js',
-		version: '0.4.3',
-		autor: 'Paged.js contributors',
-		licencia: 'MIT',
-	reference: 'Paged.js Contributors. (2024). Paged.js (v0.4.3). https://pagedjs.org. (Consulta: 12/10/2026).',
-		estado: 'en-uso',
-		icono: { tipo: 'raw', svg: PAGEDJS_SVG },
-		url: 'https://pagedjs.org',
-		rol: 'Pagina la carpeta web a A4: encabezado, pie, índice con números reales y tabla de 130 rutas sin perder filas.',
-		justificacion:
-			'El documento es la misma app web impresa: lo que ve el tribunal es lo que genera el código, verificado por script.'
 	},
 	{
 		id: 'mermaid',

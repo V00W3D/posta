@@ -9,7 +9,7 @@ MAIN OPERATION: Renderiza el aviso fijo sin red ni estado remoto
 	 * @component Mantenimiento
 	 * @description Pantalla estática de mantenimiento: sin red ni estado.
 	 */
-	import IlustracionVacio from '$lib/design-system/primitives/IlustracionVacio.svelte';
+	import IlustracionVacio from '$lib/diseno/primitives/IlustracionVacio.svelte';
 	import { TEXT_MAINTENANCE } from '$lib/features/errores/logic';
 
 	let titular: HTMLElement | null = $state(null);

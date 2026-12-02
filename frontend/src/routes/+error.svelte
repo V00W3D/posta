@@ -12,8 +12,8 @@ MAIN OPERATION: Clasifica el status y muestra el posta o el error propio
 	 * Reintentar y el request_id en micro. Foco al titular.
 	 */
 	import { page } from '$app/state';
-	import IlustracionVacio from '$lib/design-system/primitives/IlustracionVacio.svelte';
-	import Button from '$lib/design-system/primitives/Button.svelte';
+	import IlustracionVacio from '$lib/diseno/primitives/IlustracionVacio.svelte';
+	import Button from '$lib/diseno/primitives/Button.svelte';
 	import ResourceUnavailable from '$lib/features/errores/ResourceUnavailable.svelte';
 	import {
 		classifyError,
@@ -65,7 +65,7 @@ MAIN OPERATION: Clasifica el status y muestra el posta o el error propio
 		<p class="mt-3 text-body text-ink-600">{TEXT_NOT_FOUND.texto}</p>
 		<div class="mt-8 flex flex-wrap justify-center gap-3">
 			<a
-				href="/feed"
+				href="/inicio"
 				class="round-md inline-flex items-center justify-center bg-brand px-4 py-2 font-bold text-white shadow-sm"
 				>Ir al feed</a
 			>
@@ -84,7 +84,7 @@ MAIN OPERATION: Clasifica el status y muestra el posta o el error propio
 		<div class="mt-8 flex flex-wrap justify-center gap-3">
 			<Button variant="brand" onclick={reintentar}>Reintentar</Button>
 			<a
-				href="/feed"
+				href="/inicio"
 				class="round-md inline-flex items-center justify-center border border-ink-300 bg-paper-raised px-4 py-2 font-medium text-ink-900"
 				>Ir al feed</a
 			>

@@ -6,7 +6,7 @@ import type { Seccion } from './tipos';
 /** Símbolo exportado `SECCION_ESTADO`. */
 export const SECCION_ESTADO: Seccion = {
 	id: 'estado',
-	numero: '3',
+	numero: '5',
 	title: 'Estado del Arte',
 	bloques: [
 		{ tipo: 'subtitulo', texto: 'Antecedentes y soluciones existentes' },

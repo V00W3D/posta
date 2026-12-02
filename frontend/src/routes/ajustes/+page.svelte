@@ -5,8 +5,8 @@
 	 */
 	import { goto } from '$app/navigation';
 	import { onSessionSettled, session } from '$lib/stores.svelte';
-	import { redirectLogin } from '$lib/features/settings/logic';
-	import AjustesShell from '$lib/features/settings/SettingsShell.svelte';
+	import { redirectLogin } from '$lib/features/ajustes/logic';
+	import AjustesShell from '$lib/features/ajustes/SettingsShell.svelte';
 
 	// Propósito: el onMount único perdía la carrera si la sesión no estaba
 	// lista (redirectLogin devuelve null con !listo y nunca se reevaluaba).

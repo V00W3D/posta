@@ -14,9 +14,9 @@
 	 * @prop {() => Promise<void>} [onsilenciar] - Acción alternativa de silenciar.
 	 */
 	import { toast } from '$lib/stores.svelte';
-	import Modal from '$lib/design-system/primitives/Modal.svelte';
-	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
-	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
+	import Modal from '$lib/diseno/primitives/Modal.svelte';
+	import Avatar from '$lib/diseno/primitives/Avatar.svelte';
+	import Botonera from '$lib/diseno/primitives/Botonera.svelte';
 
 	type Props = {
 		open: boolean;

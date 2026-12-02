@@ -16,8 +16,10 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	import TechIcon from '$lib/features/carpeta/TechIcon.svelte';
 	type Props = {
 		seccion: Seccion;
+		/** Numeración del documento al que pertenece la sección. */
+		numeros?: ReturnType<typeof mapaNumeracion>;
 	};
-	let { seccion }: Props = $props();
+	let { seccion, numeros = mapaNumeracion() }: Props = $props();
 	const medir = $derived(!page.url.searchParams.has('paginas'));
 	const groupOf = <T,>(items: T[], n: number): T[][] => {
 		const out: T[][] = [];
@@ -34,7 +36,6 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		}
 		return [...mapa.entries()];
 	};
-	const numeros = $derived(mapaNumeracion());
 	const numTabla = (id: string): number => {
 		return numeros.tablas.get(id) ?? 0;
 	}

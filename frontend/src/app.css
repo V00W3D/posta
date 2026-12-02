@@ -215,7 +215,7 @@
 
 	/* --- DIS-27 · Contrato de altura y scroll de las vistas ---
 	 * Marco: header 64 (escritorio) / 56 (celular), fila de búsqueda
-	 * móvil 48 solo en /feed, barra inferior 56 + safe-area.
+	 * móvil 48 solo en /inicio, barra inferior 56 + safe-area.
 	 * --h-view = 100dvh menos el marco que aplique; el lienzo la usa
 	 * con overflow hidden y sin padding inferior; la lista usa min-height. */
 	--h-header: 64px;
@@ -224,14 +224,14 @@
 	--h-view: calc(100dvh - var(--h-header));
 }
 
-/* DIS-27: en celular se resta la barra inferior; en /feed además la
+/* DIS-27: en celular se resta la barra inferior; en /inicio además la
  * fila de búsqueda móvil (48). El body lleva data-ruta desde Shell. */
 @media (max-width: 639px) {
 	:root {
 		--h-header: 56px;
 		--h-view: calc(100dvh - var(--h-header) - var(--h-barra-inferior));
 	}
-	body[data-ruta='feed'] {
+	body[data-ruta='inicio'] {
 		--h-view: calc(
 			100dvh - var(--h-header) - var(--h-mobile-search) - var(--h-barra-inferior)
 		);
@@ -293,6 +293,7 @@
 	--color-paper: #ebe6ff;
 	--color-paper-sunken: #ded7fb;
 	--color-paper-raised: #f5f2ff;
+	--color-line: rgb(27 20 89 / 0.12);
 	--color-field: #f8f6ff;
 	--color-field-border: #7a6fcf;
 	--color-field-border-hover: #5a4fb8;
@@ -387,6 +388,7 @@
 	--rule-hairline: 1px solid var(--color-ink-300);
 }
 :root[data-tema='claro'] {
+	color-scheme: light;
 	--sombra: 43 30 150;
 	--glow-a: rgb(160 140 255 / 0.34);
 	--glow-b: rgb(255 168 226 / 0.28);
@@ -398,7 +400,9 @@
  * TEMA OSCURO (por defecto). Se activa con :root (sin atributo),
  * [data-tema='oscuro'], o [data-tema='auto'] + sistema oscuro.
  * ============================================================ */
-:root,
+/* El oscuro es la base, pero solo cuando nadie eligió claro: si la regla
+ * fuera `:root` a secas, le ganaría a la paleta clara de @theme por orden. */
+:root:not([data-tema]),
 :root[data-tema='oscuro'] {
 	color-scheme: dark;
 	--color-brand: #b8a9ff;
@@ -413,6 +417,9 @@
 	--color-paper: #120e33;
 	--color-paper-sunken: #0d0a26;
 	--color-paper-raised: #1b1646;
+	/* Filete de separación entre superficies: con alfa para que funcione sobre
+	 * cualquier fondo (antes se usaba ink-300 y las tarjetas se fundían con la página). */
+	--color-line: rgb(255 255 255 / 0.09);
 	--color-field: #231d58;
 	--color-field-border: #7468d6;
 	--color-field-border-hover: #9a90ee;
@@ -459,134 +466,6 @@
 	--color-post-fondo-servicio: #2c2a80;
 	--color-post-fondo-lugares: #47296b;
 }
-@media (prefers-color-scheme: light) {
-	:root[data-tema='auto'] {
-		color-scheme: light;
-		--color-brand: #4b3be0;
-		--color-brand-hover: #3d2dc6;
-		--color-brand-active: #3123a8;
-		--color-brand-ink: #4332d4;
-		--color-brand-deep: #271d86;
-		--color-brand-soft: #dcd4ff;
-		--color-on-brand: #f7f4ff;
-		--color-disabled-bg: #e1dbfc;
-		--color-disabled-ink: #7d72cf;
-		--color-paper: #ebe6ff;
-		--color-paper-sunken: #ded7fb;
-		--color-paper-raised: #f5f2ff;
-		--color-field: #f8f6ff;
-		--color-field-border: #7a6fcf;
-		--color-field-border-hover: #5a4fb8;
-		--color-field-border-focus: #4b3be0;
-		--color-field-disabled: #e1dbfc;
-		--color-ink-100: #e1dbfc;
-		--color-ink-200: #d0c8f7;
-		--color-ink-300: #b4aaee;
-		--color-ink-400: #8277d4;
-		--color-ink-500: #6357b8;
-		--color-ink-600: #4f43a2;
-		--color-ink-700: #3c3188;
-		--color-ink-800: #2b2270;
-		--color-ink-900: #1b1459;
-		--color-success: #10735a;
-		--color-success-deep: #0a5a45;
-		--color-success-soft: #d3f1e6;
-		--color-warning: #8f5a08;
-		--color-warning-soft: #fde7c3;
-		--color-danger: #b3214f;
-		--color-danger-soft: #fbd3e1;
-		--color-info: #2a56b8;
-		--color-info-soft: #d5e1ff;
-		--color-caution: #8f5a08;
-		--color-caution-soft: #fde7c3;
-		--color-senal: #4b3be0;
-		--color-on-senal: #f7f4ff;
-		--color-scrim: rgb(27 20 89 / 0.5);
-		--color-white: #f7f4ff;
-		--color-pastel-lila: #ddd0ff;
-		--color-pastel-celeste: #cfdcff;
-		--color-pastel-rosa: #f8d0ec;
-		--color-pastel-durazno: #ffddc9;
-		--color-pastel-menta: #cdeee3;
-		--color-papel-mercado: #f8d0ec;
-		--color-papel-ayuda: #cfdcff;
-		--color-papel-aviso: #ffddc9;
-		--color-papel-dialogo: #ddd0ff;
-		--color-post-fondo-venta_oferta: #f8d0ec;
-		--color-post-fondo-objetos_perdidos: #cfdcff;
-		--color-post-fondo-alerta_reporte: #ffddc9;
-		--color-post-fondo-ayuda_mutua: #cfdcff;
-		--color-post-fondo-propuesta: #ddd0ff;
-		--color-post-fondo-servicio: #d9d2ff;
-		--color-post-fondo-lugares: #f1d4f4;
-		--sombra: 43 30 150;
-		--glow-a: rgb(160 140 255 / 0.34);
-		--glow-b: rgb(255 168 226 / 0.28);
-		--glow-c: rgb(140 170 255 / 0.26);
-		--punto: rgb(75 59 224 / 0.12);
-	}
-}
-:root[data-tema='claro'] {
-	color-scheme: light;
-	--color-brand: #4b3be0;
-	--color-brand-hover: #3d2dc6;
-	--color-brand-active: #3123a8;
-	--color-brand-ink: #4332d4;
-	--color-brand-deep: #271d86;
-	--color-brand-soft: #dcd4ff;
-	--color-on-brand: #f7f4ff;
-	--color-disabled-bg: #e1dbfc;
-	--color-disabled-ink: #7d72cf;
-	--color-paper: #ebe6ff;
-	--color-paper-sunken: #ded7fb;
-	--color-paper-raised: #f5f2ff;
-	--color-field: #f8f6ff;
-	--color-field-border: #7a6fcf;
-	--color-field-border-hover: #5a4fb8;
-	--color-field-border-focus: #4b3be0;
-	--color-field-disabled: #e1dbfc;
-	--color-ink-100: #e1dbfc;
-	--color-ink-200: #d0c8f7;
-	--color-ink-300: #b4aaee;
-	--color-ink-400: #8277d4;
-	--color-ink-500: #6357b8;
-	--color-ink-600: #4f43a2;
-	--color-ink-700: #3c3188;
-	--color-ink-800: #2b2270;
-	--color-ink-900: #1b1459;
-	--color-success: #10735a;
-	--color-success-deep: #0a5a45;
-	--color-success-soft: #d3f1e6;
-	--color-warning: #8f5a08;
-	--color-warning-soft: #fde7c3;
-	--color-danger: #b3214f;
-	--color-danger-soft: #fbd3e1;
-	--color-info: #2a56b8;
-	--color-info-soft: #d5e1ff;
-	--color-caution: #8f5a08;
-	--color-caution-soft: #fde7c3;
-	--color-senal: #4b3be0;
-	--color-on-senal: #f7f4ff;
-	--color-scrim: rgb(27 20 89 / 0.5);
-	--color-white: #f7f4ff;
-	--color-pastel-lila: #ddd0ff;
-	--color-pastel-celeste: #cfdcff;
-	--color-pastel-rosa: #f8d0ec;
-	--color-pastel-durazno: #ffddc9;
-	--color-pastel-menta: #cdeee3;
-	--color-papel-mercado: #f8d0ec;
-	--color-papel-ayuda: #cfdcff;
-	--color-papel-aviso: #ffddc9;
-	--color-papel-dialogo: #ddd0ff;
-	--color-post-fondo-venta_oferta: #f8d0ec;
-	--color-post-fondo-objetos_perdidos: #cfdcff;
-	--color-post-fondo-alerta_reporte: #ffddc9;
-	--color-post-fondo-ayuda_mutua: #cfdcff;
-	--color-post-fondo-propuesta: #ddd0ff;
-	--color-post-fondo-servicio: #d9d2ff;
-	--color-post-fondo-lugares: #f1d4f4;
-}
-
 /* ============================================================
  * WCAG AA VERIFICADO (2026-10-04, fórmula luminancia relativa, bun):
  * ink-900 #1E1C18/paper #F4F1EA 15.1 · on-brand/blanco sobre brand
@@ -714,7 +593,7 @@ progress {
 /* Control de formulario único (DIS-08): caja blanca con borde completo
  * visible (3.3:1 mínimo contra cualquier superficie). El foco pinta el
  * borde de brand; el error lo tiñe de danger. Lo usan Input/Select/
- * Textarea y los password con ojo de login/register. */
+ * Textarea y los password con ojo de login/crear-cuenta. */
 @utility field-control {
 	width: 100%;
 	border: 1px solid var(--color-field-border);
@@ -1383,4 +1262,77 @@ button:not(:disabled) {
 .tarjeta img,
 .tarjeta video {
 	border-radius: var(--radius-md);
+}
+
+/* ============================================================
+ * COMPONENTES BASE (capa única)
+ * Reglas que antes vivían duplicadas y con alcance de componente
+ * (por eso el botón de asistencia no tomaba el estilo). Un solo
+ * lugar, un solo nombre: `.chip` para el dato, `.chip--accion`
+ * para lo que se toca y `.chip--principal` para la acción que
+ * el usuario tiene que ver.
+ * ============================================================ */
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	font-size: var(--text-micro);
+	line-height: 1.2;
+	color: var(--color-ink-600);
+	font-variant-numeric: tabular-nums;
+}
+
+.chip--accion {
+	border: 0;
+	background: transparent;
+	font: inherit;
+	font-size: var(--text-micro);
+	color: inherit;
+	padding: 0.25rem 0.375rem;
+	border-radius: var(--radius-sm);
+	cursor: pointer;
+	min-width: var(--toque-min);
+	min-height: var(--toque-min);
+	justify-content: center;
+	transition:
+		background-color var(--duration-fast) var(--ease-out),
+		color var(--duration-fast) var(--ease-out);
+}
+.chip--accion:hover {
+	background: var(--color-ink-100);
+	color: var(--color-ink-900);
+}
+.chip--accion:focus-visible {
+	outline: 2px solid var(--color-brand);
+	outline-offset: 2px;
+}
+
+.chip--principal {
+	border: 1px solid transparent;
+	background: var(--color-brand-soft);
+	color: var(--color-brand-deep);
+	font-size: var(--text-micro);
+	font-weight: 600;
+	padding: 0.4375rem 0.75rem;
+	border-radius: var(--radius-full);
+	cursor: pointer;
+	min-height: var(--toque-min);
+	transition:
+		background-color var(--duration-fast) var(--ease-out),
+		transform var(--duration-fast) var(--ease-out);
+}
+.chip--principal:hover {
+	background: var(--color-brand);
+	color: var(--color-on-brand);
+}
+.chip--principal:focus-visible {
+	outline: 2px solid var(--color-brand);
+	outline-offset: 2px;
+}
+.chip--principal:active {
+	transform: translateY(1px);
+}
+.chip--principal:disabled {
+	opacity: 0.6;
+	cursor: progress;
 }

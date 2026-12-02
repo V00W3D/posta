@@ -11,7 +11,7 @@ MAIN OPERATION: Muestra el posta ya no clavado con foco al titular
 	 * bloqueado se ven idénticos (sin oráculo). Foco al titular
 	 * para que el lector de pantalla anuncie el aviso al cargar.
 	 */
-	import IlustracionVacio from '$lib/design-system/primitives/IlustracionVacio.svelte';
+	import IlustracionVacio from '$lib/diseno/primitives/IlustracionVacio.svelte';
 	import { TEXT_UNAVAILABLE } from '$lib/features/errores/logic';
 
 	let titular: HTMLElement | null = $state(null);
@@ -36,7 +36,7 @@ MAIN OPERATION: Muestra el posta ya no clavado con foco al titular
 	<p class="mt-3 text-body text-ink-600">{TEXT_UNAVAILABLE.texto}</p>
 	<div class="mt-8 flex flex-wrap justify-center gap-3">
 		<a
-			href="/feed"
+			href="/inicio"
 			class="round-md inline-flex items-center justify-center bg-brand px-4 py-2 font-bold text-white shadow-sm"
 			>Ir al feed</a
 		>

@@ -5,42 +5,50 @@
 // MAIN OPERATION: Resolver referencias y validar destinos existentes.
 
 import { SECCIONES } from './index';
-import type { Bloque, Subseccion } from './tipos';
+import type { Bloque, Seccion, Subseccion } from './tipos';
 
 // Propósito: una sola fuente para "Tabla N"/"Figura N"; falla si un ref
 // apunta a un id inexistente, para no publicar citas rotas.
 // Memoiza el mapa (SECCIONES es estático: se calcula una sola vez).
-const enOrden = (): Bloque[] => {
+const enOrden = (secciones: Seccion[]): Bloque[] => {
 	const out: Bloque[] = [];
 	const juntar = (bloques: Bloque[], subs?: Subseccion[]) => {
 		out.push(...bloques);
 		for (const sub of subs ?? []) juntar(sub.bloques);
 	};
-	for (const s of SECCIONES) juntar(s.bloques, s.subsecciones);
+	for (const s of secciones) juntar(s.bloques, s.subsecciones);
 	return out;
 }
 
-let memo: { tablas: Map<string, number>; figuras: Map<string, string> } | null = null;
+/** Mapa de numeración de un documento (técnico o manual). */
+export type MapaNumeracion = { tablas: Map<string, number>; figuras: Map<string, string> };
+
+const memoPorDocumento = new WeakMap<Seccion[], MapaNumeracion>();
 
 /** Bloques del documento en orden (figuras y tablas). */
-export const bloquesEnOrden = (): Bloque[] => enOrden();
+export const bloquesEnOrden = (secciones: Seccion[] = SECCIONES): Bloque[] => enOrden(secciones);
 
 /** Símbolo exportado `mapaNumeracion`. */
-export const mapaNumeracion = (): { tablas: Map<string, number>; figuras: Map<string, string> } => {
-	if (memo) return memo;
+export const mapaDe = (secciones: Seccion[]): MapaNumeracion => {
+	const previo = memoPorDocumento.get(secciones);
+	if (previo) return previo;
 	const tablas = new Map<string, number>();
 	const figuras = new Map<string, string>();
 	let enAnexo = false;
 	let figurasAnexo = 0;
-	for (const b of enOrden()) {
+	for (const b of enOrden(secciones)) {
 		if (b.tipo === 'apendice') enAnexo = true;
 		if (b.tipo === 'tabla' && !tablas.has(b.id)) tablas.set(b.id, tablas.size + 1);
 		if ((b.tipo === 'figura' || b.tipo === 'hu' || b.tipo === 'captura' || b.tipo === 'formula') && !figuras.has(b.id))
 			figuras.set(b.id, enAnexo ? `A${++figurasAnexo}` : `${figuras.size + 1}`);
 	}
-	memo = { tablas, figuras };
-	return memo;
-}
+	const mapa = { tablas, figuras };
+	memoPorDocumento.set(secciones, mapa);
+	return mapa;
+};
+
+/** Mapa del documento técnico (el de siempre). */
+export const mapaNumeracion = (): MapaNumeracion => mapaDe(SECCIONES);
 
 /** Símbolo exportado `labelTabla`. */
 export const labelTabla = (id: string): string => {

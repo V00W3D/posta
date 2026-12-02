@@ -3,8 +3,8 @@
 // RESPONSIBILITY: Solo mapear endpoint → función tipada (docs públicos + aceptación).
 // MAIN OPERATION: legalesApi (doc, aceptar).
 
-import { http } from '$lib/core/http';
-import { Rutas } from '$lib/core/rutas';
+import { http } from '$lib/nucleo/http';
+import { Rutas } from '$lib/nucleo/rutas';
 
 /** Documento legal tal cual lo sirve el backend (fuente única versionada). */
 export type DocLegal = {

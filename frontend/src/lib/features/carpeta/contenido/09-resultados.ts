@@ -5,7 +5,7 @@ import type { Seccion } from './tipos';
 /** Símbolo exportado `SECCION_RESULTADOS`. */
 export const SECCION_RESULTADOS: Seccion = {
 	id: 'resultados',
-	numero: '8',
+	numero: '10',
 	title: 'Resultados Esperados',
 	bloques: [
 		{
@@ -24,7 +24,7 @@ export const SECCION_RESULTADOS: Seccion = {
 	subsecciones: [
 		{
 			id: 'objetivos',
-			numero: '8.1',
+			numero: '10.1',
 			title: 'Objetivos verificados',
 			bloques: [
 				{
@@ -37,7 +37,7 @@ export const SECCION_RESULTADOS: Seccion = {
 						['OE-02 Publicación y feed', 'Cuatro canales, bloques, audiencia, edición, resolución y búsqueda cronológica.', 'Publicación en cada canal y búsqueda por texto, autor y fecha.', 'Cumplido'],
 						['OE-03 Red y privacidad', 'Seguimiento, cercanos, vínculos, bloqueo, silencio y nueve niveles de audiencia.', 'Matriz de visibilidad y prueba con cuentas privadas.', 'Cumplido'],
 						['OE-04 Interacción', 'Reacciones, adhesiones, guardados, encuestas, comentarios y avisos.', 'Recorrido de interacción y comprobación de voto único.', 'Cumplido'],
-						['OE-05 Conversación', 'Mensajes directos con solicitud, audio, cierre bilateral y encuentros.', 'Conversación completa con aceptación, audio y cierre.', 'Cumplido'],
+						['OE-05 Conversación', 'Mensajes directos con solicitud, audio, cierre bilateral y encuentros; grupos con roles, invitaciones y traspaso de propiedad.', 'Conversación completa con aceptación, audio y cierre.', 'Cumplido'],
 						['OE-06 Moderación y Laya', 'Reportes, cola, veredictos, suspensión, auditoría y juicios de Laya.', 'Caso de reporte a veredicto con auditoría de la acción.', 'Cumplido'],
 						['OE-07 Aplicación en navegador', 'Cliente web con estados de carga, error y vacío; empaquetado pendiente.', 'Recorrido en navegador con los dos temas.', 'Parcial']
 					]
@@ -46,13 +46,13 @@ export const SECCION_RESULTADOS: Seccion = {
 		},
 		{
 			id: 'impacto',
-			numero: '8.2',
+			numero: '10.2',
 			title: 'Impacto',
 			bloques: [
 				{
 					tipo: 'parrafo',
 					texto:
-						'En el uso, Posta deja un recorrido completo: una persona publica con audiencia explícita, encuentra contenido por fecha, conversa, coordina un trato y cuenta con una moderación que deja rastro. La aplicación funciona con datos de demostración y cada historia tiene un recorrido verificable.'
+						'En el uso, Posta deja un recorrido completo: una persona publica con audiencia explícita, encuentra contenido por fecha, conversa en grupos, coordina un trato y cuenta con una moderación que deja rastro. La aplicación funciona con datos de demostración y cada historia tiene un recorrido verificable.'
 				},
 				{
 					tipo: 'parrafo',
@@ -68,7 +68,7 @@ export const SECCION_RESULTADOS: Seccion = {
 		},
 		{
 			id: 'riesgos-futuro',
-			numero: '8.3',
+			numero: '10.3',
 			title: 'Riesgos, limitaciones y trabajo futuro',
 			bloques: [
 				{ tipo: 'subtitulo', texto: 'Riesgos' },
@@ -115,7 +115,7 @@ export const SECCION_RESULTADOS: Seccion = {
 		},
 		{
 			id: 'cierre-lecciones',
-			numero: '8.4',
+			numero: '10.4',
 			title: 'Cierre y lecciones aprendidas',
 			bloques: [
 				{
