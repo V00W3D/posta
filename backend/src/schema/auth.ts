@@ -2,6 +2,11 @@
 // ROLE: Tablas Drizzle del dominio auth (identidad, credenciales, sesiones y ajustes de cuenta).
 // RESPONSIBILITY: Declarar las tablas para tipar queries; el DDL versionado vive en drizzle/.
 // DEFINES: roles, sexes, users, userNames, userAttributes, tokens, userSettings.
+//
+// Frontera de nombres: la propiedad de TypeScript va en inglés y la columna
+// SQL en español; la correspondencia está escrita en la misma línea
+// (accountType: text('tipo_cuenta')), así que se lee sin traducir nada.
+
 
 import { boolean, customType, index, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
@@ -48,6 +53,7 @@ export const users = pgTable('users', {
 		.references(() => roles.id),
 	photoUrl: text('foto_url'),
 	bio: text('bio'),
+	accountType: text('tipo_cuenta').notNull().default('persona'),
 	sexId: uuid('sex_id').references(() => sexes.id),
 	deleted: boolean('deleted').notNull().default(false),
 	deletedAt: timestamp('deleted_at', { withTimezone: true }),

@@ -2,10 +2,16 @@
 // ROLE: Tablas Drizzle del dominio posts (postas y sus contenidos asociados).
 // RESPONSIBILITY: Declarar las tablas para tipar queries; el DDL versionado vive en drizzle/.
 // DEFINES: posts, postOcultos, pollVotos, postItems, postMessages, postViews, media, asistencias.
+//
+// Frontera de nombres: la propiedad de TypeScript va en inglés y la columna
+// SQL en español; la correspondencia está escrita en la misma línea
+// (accountType: text('tipo_cuenta')), así que se lee sin traducir nada.
+
 
 import { boolean, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { tsvector, users } from './auth.ts';
+import { groups } from './groups.ts';
 
 // Postas y contenidos (0001).
 /**
@@ -41,6 +47,7 @@ export const posts = pgTable(
 		available: boolean('disponible').notNull().default(true),
 		// PRIV-01: publica|seguidores|cercanos|grupo|solo_yo (default publica; reversible 0017).
 		visibility: text('visibilidad').notNull().default('publica'),
+		groupId: uuid('grupo_id').references(() => groups.id, { onDelete: 'set null' }),
 		// AUD-eventos: publico (auto-confirma) | privado (requiere aprobación del autor). Solo eventos.
 		eventMode: text('modo_evento').notNull().default('publico'),
 		// Fecha del evento (solo eventos; el muro la muestra como cuándo). Null = sin fecha.
@@ -48,7 +55,7 @@ export const posts = pgTable(
 		// FT-01: tsvector generado del doc para búsqueda full-text (0052).
 		searchVector: tsvector('busqueda')
 	},
-	(t) => [index('idx_postas_author').on(t.authorId)]
+	(t) => [index('idx_postas_author').on(t.authorId), index('idx_postas_grupo').on(t.groupId)]
 );
 
 /** Exclusiones de la visibilidad personalizada: quién no ve cada post. */
