@@ -20,7 +20,7 @@ volcado del `git log`.
 
 ## 2026.09.28 — Pulido de identidad y docs sinceras
 
-- **Correcciones:** lenguaje mundo en toda la UI (adiós cartelera/tablón/vecinos: mundo, feed, terreno, casa, user); métricas al día (150 frontend, 54 backend); llms.txt y sitemap con rutas reales; refresh acepta gemelo loopback tras recarga; E2E migrado a world/feed (9 aserciones en verde).
+- **Correcciones:** lenguaje mundo en toda la UI (adiós cartelera/tablón/vecinos: mundo, feed, terreno, casa, user); métricas al día (150 frontend, 54 backend); llms.txt y sitemap con rutas reales; refresh acepta gemelo loopback tras recarga; E2E migrado a world/inicio (9 aserciones en verde).
 
 ## 2026.09.27 — Baja del backend Rust y de voz/borradores (frontend + docs)
 
@@ -125,7 +125,7 @@ volcado del `git log`.
 
 - **Incompatible:** backend reescrito a actix-web 4 con tokio-postgres
   nativo; consultas sin macros (`db::query/query_one/query_opt/execute`).
-- **Correcciones:** `POST /register` funcionando, cero warnings, logs con
+- **Correcciones:** `POST /crear-cuenta` funcionando, cero warnings, logs con
   colores y lista de endpoints al arranque.
 
 ## 2026.09.19 — Carpeta TFI en la web

@@ -22,7 +22,7 @@ DEFINES: 6 escenas, textos en pantalla, correspondencia escena↔código/ruta
 | 2 | 3–7 s | Buscador del header: se escribe «bici»; aparecen sugerencias y los cubos que coinciden se resaltan. | «Buscá "bici" y encontrá quién la tiene.» | Búsqueda — `lib/features/buscador/sugerencias.ts`, `GET /mapa/sugerencias`, `GET /mapa/buscar` |
 | 3 | 7–12 s | Se abre la tarjeta de una cuenta: perfil público con su posta real (mismo componente `PostNote`). | «Cada cuenta muestra lo suyo.» | Tarjeta/perfil — `GET /usuarios/:username/perfil`, componente `Papelito` (DIS-15) |
 | 4 | 12–18 s | `/publicar`: se completa el formulario y se publica; la posta nueva cae en el feed. | «Publicá lo tuyo.» | Publicar — `frontend/src/routes/publicar/`, `POST /postas` |
-| 5 | 18–24 s | `/feed`: lista de postas de varias categorías, más nuevas primero; scroll corto. | «Mirá lo que pasa cerca.» | Feed — `frontend/src/routes/feed/`, `GET /feed`, `GET /categorias` |
+| 5 | 18–24 s | `/inicio`: lista de postas de varias categorías, más nuevas primero; scroll corto. | «Mirá lo que pasa cerca.» | Feed — `frontend/src/routes/inicio/`, `GET /inicio`, `GET /categorias` |
 | 6 | 24–30 s | Vuelta a la ciudad completa en `/mapa`; fundido a la marca `posta`. | «Posta.» (solo marca) | Marca — `frontend/static/` (`llms.txt`, `humans.txt`), cierre sobre el mapa |
 
 Duración total: 30 s. Cortes en 3 / 7 / 12 / 18 / 24 s.
@@ -33,9 +33,9 @@ Duración total: 30 s. Cortes en 3 / 7 / 12 / 18 / 24 s.
 |--------|--------------|----------------------------|--------|
 | 1 mapa cubo | `/mapa` | `frontend/src/routes/mapa/` · `GET /world/plots`, `GET /world/resumen` | Terminado (UI-11 Done) |
 | 2 búsqueda | header → `/mapa?q=bici` | `lib/features/buscador/sugerencias.ts` · `GET /mapa/sugerencias`, `GET /mapa/buscar` | Terminado |
-| 3 tarjeta | `/user/:username` | `GET /usuarios/:username/perfil` · componente `Papelito` (DIS-15) | Terminado |
-| 4 publicar | `/publicar` → `/feed` | `frontend/src/routes/publicar/` · `POST /postas` | Terminado |
-| 5 feed | `/feed` | `frontend/src/routes/feed/` · `GET /feed`, `GET /categorias` | Terminado (raíz `/` redirige a `/feed`) |
+| 3 tarjeta | `/persona/:username` | `GET /usuarios/:username/perfil` · componente `Papelito` (DIS-15) | Terminado |
+| 4 publicar | `/publicar` → `/inicio` | `frontend/src/routes/publicar/` · `POST /postas` | Terminado |
+| 5 feed | `/inicio` | `frontend/src/routes/inicio/` · `GET /inicio`, `GET /categorias` | Terminado (raíz `/` redirige a `/inicio`) |
 | 6 marca | `/mapa` + marca `posta` | `frontend/static/llms.txt`, `humans.txt` | Terminado |
 
 ## No hacer (de la card)

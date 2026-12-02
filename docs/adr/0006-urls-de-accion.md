@@ -5,7 +5,7 @@
 ## Contexto
 
 Rutas como `/resolver`, `/reservar`, `/posicion`, `/encuentro`, `/turno`, `/publicar`,
-`/transcribir` y `/verify/...` llevan verbo en la URL en vez de ser recursos CRUD puros.
+`/transcribir` y `/verificar/...` llevan verbo en la URL en vez de ser recursos CRUD puros.
 
 ## Decisión
 

@@ -1,6 +1,9 @@
 # Verificación de la carpeta TFI — Posta
 
-**Documento verificado:** `privado/carpeta-tfi-posta.pdf` — 62 páginas.
+**Documentos verificados:**
+- `privado/carpeta-tfi-posta.pdf` — 68 páginas (manual técnico).
+- `privado/manual-usuario-posta.pdf` — 37 páginas (guía de uso, mismo formato).
+
 **Normas usadas:**
 - `docs/tfi/1 - Guía para la Carpeta de Presentación del Proyecto PPS-TFI.pdf` (guía UTN).
 - `docs/tfi/Guia-Normas-APA-7ma-edicion.pdf` (guía APA 7 descargada; es una guía de normas-apa.org, no el *Publication Manual* oficial).
@@ -18,7 +21,7 @@
 | Portada: carrera | “Carrera: Tecnicatura Universitaria en Programación (TUP).” | p. 1: **Tecnicatura Universitaria en Programación (TUP) — Plan 2024**. |
 | Portada: institución | “Nombre de la institución o empresa vinculante.” | p. 1: **UTN · Facultad Regional Tucumán (FRT)**. |
 | Portada: tutor | “Tutor/a académico/a.” | p. 1: **Tutor: Ing. Ruth Díaz Lamberti**. |
-| Portada: fecha | “Fecha de presentación.” | p. 1: **6 de noviembre de 2026**. |
+| Portada: fecha | “Fecha de presentación.” | p. 1: **24 de noviembre de 2026**. |
 | Portada: logos | “Logotipos institucionales (UTN-FRT, empresa, etc., si aplica).” | p. 1: logos UTN TUC y Posta. |
 | Índice | “Lista del contenido con numeración de páginas para facilitar la lectura y navegación.” | p. 2: índice de capítulos, subsecciones y figuras con página. |
 | Resumen: descripción | “Breve descripción del proyecto.” | p. 3: primer párrafo del Resumen Ejecutivo. |
@@ -72,7 +75,7 @@
 | “La numeración debe estar ubicada en la esquina superior derecha.” | Número arriba a la derecha en las 62 páginas. |
 | “El número de página debe aparecer en todas las páginas y la portada lleva el número de página 1.” | p. 1 = 1; numeración correlativa hasta p. 62. |
 | “El título debe escribirse en mayúsculas y minúsculas, centrado entre los márgenes izquierdo y derecho, y posicionarse en la mitad superior de la página.” | p. 1: título centrado y en la mitad superior. |
-| “La portada para trabajos académicos incluye el título del trabajo, los nombres del autor o de los autores, la afiliación del autor (nombre de la universidad), el nombre del curso y profesor/orientador para el cual se presenta el trabajo. También se debe agregar la fecha y el número de página.” | p. 1: título, autor, UTN, carrera/materia, tutor y fecha; sin legajo. |
+| “La portada para trabajos académicos incluye el título del trabajo, los nombres del autor o de los autores, la afiliación del autor (nombre de la universidad), el nombre del curso y profesor/orientador para el cual se presenta el trabajo. También se debe agregar la fecha y el número de página.” | p. 1: título, autor, legajo (pedido del autor), UTN, carrera/materia, tutor y fecha. |
 | “Nivel 1: Centrado • Negrita • Cada Palabra Iniciando en Mayúscula.” | Títulos de sección: Resumen, Introducción, Estado del Arte, etc., incluidos Referencias y Anexo. |
 | “Nivel 2: Alineado a la izquierda • Negrita • Cada Palabra Iniciando en Mayúscula.” | Subtítulos como **Justificación y relevancia**, **Objetivo general**, etc. |
 | “Nivel 3: Alineado a la izquierda • Negrita • Cursiva • Cada Palabra Iniciando en Mayúscula.” | Subtítulos internos de las secciones. |
@@ -97,7 +100,7 @@
 ## 3. Resultado de la verificación
 
 - **62 páginas**, sin páginas en blanco.
-- Sin legajo en la portada.
+- Portada con legajo 61550 por pedido explícito del autor y fecha de presentación 24/11/2026.
 - Sin logos en el encabezado: solo número de página.
 - Primera línea del Resumen Ejecutivo sin sangría.
 - Referencias con sangría francesa y logos alineados a la derecha, sin bordes.
@@ -108,3 +111,77 @@
 ## 4. Observación sobre los iconos de Referencias
 
 La guía APA descargada no menciona iconos ni logos dentro de la lista de referencias. No hay una frase que los prohíba; tampoco forman parte de los cuatro elementos de una entrada. Se conservaron por pedido explícito, alineados a la derecha y sin borde, sin alterar el texto APA de cada entrada.
+
+
+---
+
+## 5. Actualización del 18/11/2026 — grupos, horas y manual de usuario
+
+- **Módulo Grupos restaurado.** Historias HU-21 y HU-22, casos de uso CU-32 a CU-35 y la figura A8 de casos de uso vuelven a la carpeta y a la aplicación. La migración `0067_restore_groups.sql` recrea `grupos`, `grupo_miembros`, `postas.grupo_id` y `users.tipo_cuenta`; `GET /grupos` responde 200 contra la base migrada.
+- **Carga horaria.** 25 historias suman 92,6 h imputadas más 8,4 h de tareas transversales: 101,0 h declaradas, por encima del mínimo de 95 h. La sección 7.4 explica el origen de cada hora y las secciones 7.5 a 7.7 contrastan el total con Planning Poker (79 puntos, 1,28 h por punto), PERT (E = 102,3 h; σ = 5,0) y Function Points (195 UFP × 0,52 h).
+- **Manual de usuario.** Se regeneró con la misma portada APA 7, índice con paginación, numeración propia de figuras (1 a 32) y capturas rotuladas como Figura. Incluye MU-07, MU-17 y MU-18 con las capturas del módulo de grupos, y la tabla de trazabilidad MU → HU → CU corregida.
+- **Numeración por documento.** `mapaDe(secciones)` reemplazó el mapa global: cada PDF numera sus propias tablas y figuras, de modo que el manual no hereda la numeración del manual técnico.
+
+---
+
+## 6. Actualización del 02/12/2026 — carpeta alineada a la guía y a los criterios
+
+Se descargó el material completo del Departamento TUP (`Estudios/CURSADO/TUP/PPS-TFI - Recursos UTN FRT/`)
+y se contrastó la carpeta contra dos documentos que antes no estaban: el deck
+*Criterios generales PPS-TFI* y la *Guía para la Carpeta*, además del modelo FLUXX.
+
+### Numeración de secciones
+
+El modelo FLUXX numera **1 Portada · 2 Índice · 3 Resumen … 12 Anexo**. La carpeta
+numeraba el cuerpo 1–10 (Resumen = 1), de modo que “8. Recursos Necesarios” de la
+guía caía sobre “8. Resultados Esperados”. Ahora las secciones usan la numeración
+de la guía y el índice lista Portada (p. 1) e Índice (p. 2) antes del capítulo 3.
+
+| Antes | Ahora |
+| --- | --- |
+| 1 Resumen Ejecutivo | 3 Resumen Ejecutivo |
+| 2 Introducción | 4 Introducción |
+| 3 Estado del Arte | 5 Estado del Arte |
+| 4 Descripción (4.1–4.4) | 6 Descripción (6.1–6.5) |
+| 5 Metodología (5.1–5.4) | 7 Metodología (7.1–7.4) |
+| 6 Recursos Necesarios | 8 Recursos Necesarios |
+| 7 Plan de Trabajo (7.1–7.8) | 9 Plan de Trabajo (9.1–9.9) |
+| 8 Resultados Esperados (8.1–8.4) | 10 Resultados Esperados (10.1–10.4) |
+| 9 Referencias | 11 Referencias |
+| 10 Anexo | 12 Anexo |
+
+Las referencias cruzadas en el texto (“sección 7.3”, “sección 5.3”) se actualizaron
+con la misma renumeración.
+
+### Secciones nuevas
+
+- **6.5 Cumplimiento de los requisitos obligatorios de la cátedra.** Quince
+  requisitos del deck (ABM de usuarios, login, roles, recupero, CRUD sobre dos
+  entidades, persistencia relacional, DER, PK/FK, integridad, 3FN, arquitectura,
+  modularidad, robustez, reportes en pantalla y exportación) con la evidencia de
+  cada uno en Posta. Cierra el punto que el deck marca como excluyente: reportes
+  con exportación.
+- **9.9 Mejora y presupuesto del sistema.** Mejora concreta propuesta (moderación
+  con juicio local de Laya, HU-23 a HU-25), valor hora de 8 USD, costo del sistema
+  original (USD 706 · 88,2 h), costo de la ampliación (USD 102 · 12,8 h) y
+  presupuesto total (USD 808 · 101,0 h). Todos los importes se derivan de las horas
+  registradas por historia, no de una estimación aparte.
+
+### Correcciones verificadas
+
+- **Modelo de datos:** decía “treinta y nueve tablas”; el esquema real tiene **36**
+  (contadas sobre `backend/src/schema/*.ts`).
+- **Portada:** la línea de materia decía “Metodología de Sistemas II — Proyecto Final
+  TFI”. Ahora dice **Trabajo Final Integrador (TFI) — Plan 2024** y agrega
+  “Institución vinculante: no corresponde (TFI sin cliente real ni convenio)”,
+  que es lo que pide la guía para el Plan 2024.
+- **Índice:** los capítulos muestran su número y el número de página de Portada e
+  Índice. Se corrigió el ancho de la columna de numeración, que pegaba “10” al
+  título.
+
+### Estado
+
+- `carpeta:verificar`: **PASÓ** (68 páginas, Carta 612×792, secciones presentes,
+  sin `undefined`/`NaN`, filas de tablas completas).
+- `bun run check`: 1 error **preexistente** en `src/routes/crear-cuenta/+page.svelte`
+  (`accountType` falta en el objeto que arma el registro); no lo introduce la carpeta.

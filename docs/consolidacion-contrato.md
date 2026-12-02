@@ -42,7 +42,7 @@
   `split-tasks.ts`/`tasks-evidencia.jsonl` son subsistema de auditoría referenciado
   por `dump.sh`; knip verde con entrada `tests/*.test.ts`).
 
-### Nota I9 (medición 2026-10-08, 5000 postas locales, /feed limit=20)
+### Nota I9 (medición 2026-10-08, 5000 postas locales, /inicio limit=20)
 
 offset=0: 98ms · offset=1000: 34ms · offset=4900: 45ms. El costo
 estructural no es el OFFSET sino el `COUNT(*)` que `feed-search` corre en

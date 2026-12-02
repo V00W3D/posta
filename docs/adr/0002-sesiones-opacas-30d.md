@@ -4,7 +4,7 @@
 
 ## Contexto
 
-`POST /login` abría sesión opaca de 30 días. Lo diferido se implementó:
+`POST /ingresar` abría sesión opaca de 30 días. Lo diferido se implementó:
 tabla `refresh_tokens` (migración `0002_sesiones`), access de 15 min
 (`Sessions::MINUTOS`), `POST /auth/refresh` con rotación por familia.
 
