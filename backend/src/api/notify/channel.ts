@@ -55,16 +55,7 @@ const channelWithTransport = (name: 'smtp' | 'sms', transport: Transport): Chann
 	};
 };
 
-/**
- * Transport de correo: SMTP real con nodemailer (Gmail o cualquier servidor).
- *
- * Variables: `SMTP_HOST` (por defecto smtp.gmail.com), `SMTP_PORT` (587),
- * `SMTP_USER` y `SMTP_CLAVE` (contraseña de aplicación, nunca la del correo),
- * `SMTP_DESDE` (remitente visible, por defecto el usuario).
- *
- * @param crearEnvio Inyector del envío (pruebas); por defecto usa nodemailer.
- * @returns Transport listo para usar.
- */
+/** Transport de correo por SMTP real (nodemailer); acepta un inyector para pruebas. */
 export const smtpTransport = (
 	crearEnvio?: (e: { subject: string; text: string }) => Promise<void>
 ): Transport => {

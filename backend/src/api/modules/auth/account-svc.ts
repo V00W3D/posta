@@ -113,8 +113,7 @@ export const confirmEmailChangeCode = async (userId: string, code: string): Prom
 	log.info(JSON.stringify({ evento: 'email cambiado, avisar al anterior (sin SMTP real)', destino: mask(previousEmail) }));
 	return next;
 }
-
-
+/** Da de baja la cuenta propia: verifica la clave y marca la baja. */
 export const deleteOwnAccount = async (userId: string, password: string): Promise<void> => {
 	const rows = await orm()
 		.select({ passHash: users.passHash })

@@ -64,10 +64,7 @@ export const ConfirmVerificationContract = {
 	examples: [{ title: 'confirma código', sends: { code: '123456' }, answers: { verificado: true } }]
 } satisfies Contract;
 
-/**
- * Pide el código para el correo de la cuenta.
- * Mount it with `app.route('/', requestVerificationCode)`.
- */
+/** Pide el código para el correo de la cuenta. */
 export const requestVerificationCode = defineEndpoint(RequestVerificationContract, async (ctx) => {
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
@@ -76,11 +73,7 @@ export const requestVerificationCode = defineEndpoint(RequestVerificationContrac
 	return { status: 202, body: { expires_in_secs: secs } };
 });
 
-/**
- * Confirma el código: acepta tanto el de verificación como el de cambio de
- * correo, porque los dos terminan en el mismo lugar (el correo verificado).
- * Mount it with `app.route('/', confirmVerificationCode)`.
- */
+/** Confirma el código: sirve el de verificación y el de cambio de correo. */
 export const confirmVerificationCode = defineEndpoint(ConfirmVerificationContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const code = String(ctx.body['code']);
@@ -101,11 +94,7 @@ const RESEND_SECS = 60;
 // Pide un código para el correo de la cuenta y lo envía por el canal de correo.
 // Propósito: emitir un código solo si el correo existe y aún no está verificado.
 // Falla si: falta el correo en el perfil (400), ya verificado (400), formato inválido (400).
-/**
- * Emite el código de verificación del correo.
- * @param userId Cuenta; @param value Correo a verificar.
- * @returns Segundos de validez del código.
- */
+/** Emite el código del correo y devuelve cuántos segundos vale. */
 export const requestVerification = async (userId: string, value: string): Promise<number> => {
 	const target = value.trim().toLowerCase();
 	if (!target) throw error400('Datos inválidos: el destino no puede estar vacío');
@@ -154,10 +143,7 @@ export const requestVerification = async (userId: string, value: string): Promis
 // Confirma el código en un solo uso; al 5to fallo queda bloqueado (429).
 // Propósito: validar el código sin oráculo; inválido, vencido o reutilizado dan el mismo 400.
 // Falla si: código erróneo/ausente/vencido/reusado (400), bloqueado por intentos o rate-limit (429).
-/**
- * Consume el código de verificación del correo.
- * @param userId Cuenta; @param code Código de 6 dígitos.
- */
+/** Consume el código del correo y marca la dirección como verificada. */
 export const confirmVerification = async (userId: string, code: string): Promise<void> => {
 	const waitSecs = await recordAsync('verify', `${userId}:email_verify`);
 	if (waitSecs != null)
