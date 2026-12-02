@@ -31,5 +31,5 @@ export const REPORT_OBJECT = ['posta', 'perfil', 'grupo', 'mensaje'] as const;
 export type ReportObject = (typeof REPORT_OBJECT)[number];
 
 /** Kinds de la tabla única `tokens` (FUND-01: sesión, verificación y recovery). */
-export const TOKEN_KIND = ['session', 'email_verify', 'phone_verify', 'recovery'] as const;
+export const TOKEN_KIND = ['session', 'email_verify', 'recovery'] as const;
 export type TokenKind = (typeof TOKEN_KIND)[number];

@@ -47,7 +47,6 @@ export type PerfilPublico = {
 	tipo_cuenta?: 'persona' | 'empresa' | string | null;
 	alta?: string | null;
 	email_verificado?: boolean;
-	telefono_verificado?: boolean;
 	privado?: boolean;
 	visibilidad?: string | null;
 	n_seguidores?: number;

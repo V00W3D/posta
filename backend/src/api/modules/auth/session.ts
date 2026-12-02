@@ -317,17 +317,14 @@ export const openSession = async (
 export type TokenKind =
 	| TokenKindBase
 	| 'email_change'
-	| 'phone_change'
 	| 'datos_export';
 
 // Kinds de un solo uso: emitir uno nuevo invalida los vigentes del mismo (user, kind).
 /** Símbolo exportado `SINGLE_USE`. */
 export const SINGLE_USE: ReadonlySet<TokenKind> = new Set([
 	'email_verify',
-	'phone_verify',
 	'recovery',
-	'email_change',
-	'phone_change'
+	'email_change'
 ]);
 
 // Fallos tolerados antes de bloquear un código de 6 dígitos.

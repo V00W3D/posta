@@ -39,15 +39,6 @@
 	</p>
 </SettingsSection>
 
-<SettingsSection titulo="Teléfono">
-	<p class="mt-1 text-body font-bold text-ink-900">{contact?.phone ?? 'Sin teléfono cargado'}</p>
-	<p class="mt-1 text-body text-ink-600">
-		{#if contact?.phone && contact.phone_verificado}<span class="font-bold text-green-700"><Icon name="Check" /> Verificado</span>
-			{:else if contact?.phone}<a class="font-bold underline" href="/verificar">Verificar</a>{/if}
-		{#if contact?.phone} · {/if}<a class="font-bold underline" href="/ajustes/datos">{(contact?.phone ? 'Cambiar' : 'Agregar')}</a>
-	</p>
-</SettingsSection>
-
 <SettingsSection titulo="Sesiones">
 	<h3 class="mt-4 font-display text-base font-bold text-ink-900">Abiertas ahora</h3>
 	{#if st.loading()}

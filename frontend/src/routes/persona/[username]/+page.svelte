@@ -57,7 +57,7 @@
 		perfil !== null && session.isAuthenticated() && session.getUsername().toLowerCase() === perfil.username.toLowerCase()
 	);
 	let foto = $derived(safeUrl(perfil?.foto_url ?? null));
-	let verificado = $derived(Boolean(perfil?.email_verificado || perfil?.telefono_verificado));
+	let verificado = $derived(Boolean(perfil?.email_verificado));
 	let bio = $derived(recortarBio(perfil?.bio ?? null));
 	let bioVisible = $derived(bioAbierta || !bio.recortada ? (perfil?.bio?.trim() ?? null) : bio.visible);
 	let esEmpresa = $derived(perfil?.tipo_cuenta === 'empresa');

@@ -15,7 +15,6 @@ export type RegisterInput = {
 	first_name: string;
 	middle_names: string[];
 	last_names: string[];
-	phone?: string;
 	sex?: string;
 	tipo_cuenta?: 'persona' | 'empresa';
 	/** LEG-01: aceptación obligatoria de los términos vigentes. */
@@ -134,30 +133,19 @@ export type VerifyConfirmResult = {
 export const verifyApi = {
 	/** Pide código para el email (202, `{expires_in_secs}`). */
 	pedirEmail: (value: string): Promise<VerifyRequestResult> =>
-		http.post<VerifyRequestResult>(Rutas.RequestVerification.path(), { canal: 'email', destino: value }),
+		http.post<VerifyRequestResult>(Rutas.RequestVerification.path(), { value }),
 
 	/** Confirma el código del email (200, `{verificado}`). */
 	confirmarEmail: (code: string): Promise<VerifyConfirmResult> =>
-		http.patch<VerifyConfirmResult>(Rutas.ConfirmVerification.path({ canal: 'email' }), { codigo: code }),
+		http.patch<VerifyConfirmResult>(Rutas.ConfirmVerification.path(), { code }),
 
-	/** Pide código para el teléfono (202, `{expires_in_secs}`). */
-	pedirTelefono: (value: string): Promise<VerifyRequestResult> =>
-		http.post<VerifyRequestResult>(Rutas.RequestVerification.path(), { canal: 'telefono', destino: value }),
-
-	/** Confirma el código del teléfono (200, `{verificado}`). */
-	confirmarTelefono: (code: string): Promise<VerifyConfirmResult> =>
-		http.patch<VerifyConfirmResult>(Rutas.ConfirmVerification.path({ canal: 'telefono' }), { codigo: code })
 };
 
-/** Cuenta propia: cambio de clave, email y teléfono (AUTH-11). */
+/** Cuenta propia: cambio de clave y email (AUTH-11). */
 export const accountApi = {
-	/** Lee mi email y teléfono actuales con su estado de verificación. */
-	contactInfo: (): Promise<{
-		email: string;
-		email_verificado: boolean;
-		phone: string | null;
-		phone_verificado: boolean;
-	}> => http.get<{ email: string; email_verificado: boolean; phone: string | null; phone_verificado: boolean }>(Rutas.ContactInfo.path()),
+	/** Lee mi email actual con su estado de verificación. */
+	contactInfo: (): Promise<{ email: string; email_verificado: boolean }> =>
+		http.get<{ email: string; email_verificado: boolean }>(Rutas.ContactInfo.path()),
 	/** Cambia la clave verificando la actual; revoca las otras sesiones. */
 	cambiarKey: (actual: string, nueva: string): Promise<{ cambiada: boolean; cerradas: number }> =>
 		http.patch<{ cambiada: boolean; cerradas: number }>(Rutas.ChangePassword.path(), { actual, nueva }),
@@ -168,15 +156,7 @@ export const accountApi = {
 
 	/** Confirma el cambio de email con el código. */
 	confirmarEmail: (code: string): Promise<{ email: string }> =>
-		http.patch<{ verificado: boolean; email: string }>(Rutas.ConfirmVerification.path({ canal: 'email' }), { codigo: code }),
-
-	/** Pide el cambio de teléfono: pide clave actual, código al número nuevo. */
-	pedirTelefono: (password: string, phone: string): Promise<VerifyRequestResult> =>
-		http.patch<VerifyRequestResult>(Rutas.UpdateContact.path(), { password, phone }),
-
-	/** Confirma el cambio de teléfono con el código. */
-	confirmarTelefono: (code: string): Promise<{ phone: string }> =>
-		http.patch<{ verificado: boolean; phone: string }>(Rutas.ConfirmVerification.path({ canal: 'telefono' }), { codigo: code }),
+		http.patch<{ verificado: boolean; email: string }>(Rutas.ConfirmVerification.path(), { code }),
 
 	/** Baja voluntaria (AUTH-17): verifica la clave + confirmación BAJA, revoca todo y reserva la caja 30 días. */
 	darDeBaja: (password: string): Promise<{ baja: boolean; dias_restaurar: number }> =>

@@ -11,9 +11,6 @@ import { HTTPException } from 'hono/http-exception';
 // ── account-svc.ts:  Lógica de cuenta (códigos, credenciales, baja). ──
 /** Símbolo exportado `EMAIL_CHANGE_SECS`. */
 export const EMAIL_CHANGE_SECS = 900;
-/** Símbolo exportado `PHONE_CHANGE_SECS`. */
-export const PHONE_CHANGE_SECS = 900;
-
 /** Símbolo exportado `error400`. */
 export const error400 = (msg: string): HTTPException => {
 	return new HTTPException(400, { message: msg });
@@ -117,66 +114,7 @@ export const confirmEmailChangeCode = async (userId: string, code: string): Prom
 	return next;
 }
 
-// Pide el cambio de teléfono: verifica clave y emite phone_change al número nuevo.
-// Propósito: atar el teléfono nuevo a un código sin tocar el anterior hasta confirmar.
-// Falla si: clave incorrecta (400 con campo password), teléfono duplicado (409).
-/** Símbolo exportado `requestPhoneChangeCode`. */
-export const requestPhoneChangeCode = async (userId: string, password: string, phone: string): Promise<number> => {
-	const next = phone.trim();
-	await assertCurrentPassword(userId, password);
-	const clash = await orm().select({ id: users.id }).from(users).where(eq(users.phone, next)).limit(1);
-	if (clash[0] && clash[0].id !== userId)
-		throw new HTTPException(409, { message: 'ese teléfono ya está en uso', cause: { field: 'phone' } });
-	if (clash[0] && clash[0].id === userId)
-		throw error400('Datos inválidos: es tu teléfono actual');
-	const code = code6();
-	await emit({ userId, kind: 'phone_change', ttlSecs: PHONE_CHANGE_SECS, payload: next, code });
-	log.info(
-		JSON.stringify({ evento: 'código de cambio de teléfono (sin SMS real)', destino: mask(next), codigo: code })
-	);
-	return PHONE_CHANGE_SECS;
-}
 
-// Confirma el cambio de teléfono: consume el código y aplica el nuevo sin verificar.
-// Propósito: el anterior sigue vigente hasta que el código del nuevo se confirma.
-// Falla si: código inválido/vencido/reusado (400), teléfono tomado en carrera (409).
-/** Símbolo exportado `confirmPhoneChangeCode`. */
-export const confirmPhoneChangeCode = async (userId: string, code: string): Promise<string> => {
-	let row;
-	try {
-		row = await searchCode(userId, 'phone_change', code);
-	} catch (e) {
-		if (e instanceof HTTPException && (e.status === 401 || e.status === 429)) {
-			if (e.status === 429) throw e;
-			throw error400('Datos inválidos: código inválido o vencido');
-		}
-		throw e;
-	}
-	const next = (row.payload ?? '').trim();
-	if (!next) throw error400('Datos inválidos: el pedido no trae teléfono nuevo');
-	try {
-		await consume(row.id);
-	} catch (e) {
-		if (e instanceof HTTPException && e.status === 401) throw error400('Datos inválidos: código inválido o vencido');
-		throw e;
-	}
-	try {
-		await orm().update(users).set({ phone: next, vphone: null }).where(eq(users.id, userId));
-	} catch {
-		throw new HTTPException(409, { message: 'ese teléfono ya está en uso', cause: { field: 'phone' } });
-	}
-	return next;
-}
-
-// Baja voluntaria propia, antes en services/baja.ts.
-
-// Da de baja la cuenta propia: verifica la clave con Argon2, marca
-// deleted+baja_motivo='voluntaria' y revoca todas las sesiones.
-// Falla si: clave incorrecta (400 con campo password), cuenta ya dada de baja (404).
-// NOTA: pasado el plazo la purga la hace purgarCuentas (api/jobs/tasks.ts,
-// INFRA-05, cada 24h): borra el usuario. Acá no se borra
-// nada, la fila queda para auditoría.
-/** Símbolo exportado `deleteOwnAccount`. */
 export const deleteOwnAccount = async (userId: string, password: string): Promise<void> => {
 	const rows = await orm()
 		.select({ passHash: users.passHash })

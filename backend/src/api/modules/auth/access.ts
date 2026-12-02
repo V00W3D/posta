@@ -18,7 +18,7 @@ import {and, eq, or, sql} from 'drizzle-orm';
 import {Context} from 'hono';
 import {HTTPException} from 'hono/http-exception';
 import * as v from 'valibot';
-import {UsernameSchema, EmailSchema, PasswordSchema, PhoneValueSchema, SexSchema, AccountTypeSchema} from '../../../contracts/index.ts';
+import {UsernameSchema, EmailSchema, PasswordSchema, SexSchema, AccountTypeSchema} from '../../../contracts/index.ts';
 
 // ── login.ts:  Endpoint POST /sesiones (apertura de sesión única). ──
 /** Símbolo exportado `LoginInput`. */
@@ -124,7 +124,6 @@ export const RegisterInput = v.object({
 		v.minLength(ACCOUNT_LIMITS.apellidos.min, 'de 1 a 10 apellidos'),
 		v.maxLength(ACCOUNT_LIMITS.apellidos.max, 'de 1 a 10 apellidos')
 	),
-	phone: v.optional(PhoneValueSchema),
 	sex: v.optional(SexSchema),
 	// LEG-01: consentimiento obligatorio. literal true → 400 con el campo si falta o es false.
 	// Decisión documentada (no ley): menores de 13 se rechazan con checkbox "tengo 13+".
@@ -152,7 +151,6 @@ export const normalizeRegister = (val: RegisterInput): RegisterInput => {
 		first_name: clean(val.first_name),
 		middle_names: (val.middle_names ?? []).map(clean).filter(Boolean),
 		last_names: val.last_names.map(clean).filter(Boolean),
-		phone: val.phone?.trim() ? val.phone.trim() : undefined,
 		tipo_cuenta: val.tipo_cuenta ?? 'persona'
 	};
 }
@@ -285,7 +283,6 @@ export const registerAccount = async (input: RegisterInput): Promise<string> => 
 				passHash,
 				email: norm.email,
 				roleId: rol.id,
-				phone: norm.phone ?? null,
 				accountType: norm.tipo_cuenta ?? 'persona',
 				deleted: false,
 				termsVersion: LEGAL_VERSION,

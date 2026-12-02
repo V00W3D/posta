@@ -41,7 +41,7 @@ const isLastAdmin = async (id: string): Promise<boolean> => {
 
 // Lista con buscador (q en username/email, case-insensitive) y filtros rol/estado/tipo.
 // Devuelve tipo_cuenta y deleted; jamás pass_hash/tokens/teléfonos sin verificar
-// (no se seleccionan: vphone/phone quedan fuera a propósito).
+// (no se seleccionan datos de contacto ajenos a propósito).
 /** Columnas públicas del usuario para el panel admin (sin hashes ni tokens). */
 /** Símbolo exportado `adminUserSelect`. */
 export const adminUserSelect = () => ({

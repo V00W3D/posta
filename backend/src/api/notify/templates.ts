@@ -1,12 +1,11 @@
 // TYPE: Declarative/Data
 // ROLE: Catálogo único de mensajes de notificación en español.
 // RESPONSIBILITY: Declara las templates ES por clave, con la misma redacción en todos los canales.
-// DEFINES: PLANTILLAS (verificar_email, verificar_telefono, recovery, email_cambiado, sesion_nueva) y renderPlantilla.
+// DEFINES: PLANTILLAS (verificar_email, recovery, email_cambiado, sesion_nueva) y renderPlantilla.
 
 /** Clave de plantilla de notificación (verificación, recupero y avisos). */
 export type PlantillaKey =
 	| 'verificar_email'
-	| 'verificar_telefono'
 	| 'recovery'
 	| 'email_cambiado'
 	| 'sesion_nueva';
@@ -24,11 +23,6 @@ type Template = {
 /** Catálogo de plantillas en español, una por clave. */
 export const PLANTILLAS: Record<PlantillaKey, Template> = {
 	verificar_email: {
-		asunto: 'Tu código de Posta',
-		cuerpo: (d) => `Tu código de verificación es ${d.codigo}. Vence en 10 minutos.`,
-		secreto: 'codigo'
-	},
-	verificar_telefono: {
 		asunto: 'Tu código de Posta',
 		cuerpo: (d) => `Tu código de verificación es ${d.codigo}. Vence en 10 minutos.`,
 		secreto: 'codigo'

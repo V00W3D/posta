@@ -37,7 +37,7 @@ export const SECCION_MANUAL: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'1. Completar usuario, email, contraseña y nombre (teléfono opcional)',
+						'1. Completar usuario, email, contraseña y nombre',
 						'2. Dar un email válido: ahí llega el código de verificación',
 					]
 				},
@@ -45,7 +45,7 @@ export const SECCION_MANUAL: Seccion = {
 					tipo: 'lista',
 					items: [
 						'Abrir /crear-cuenta o tocar Crear cuenta.',
-						'Elegir usuario (3 a 30 caracteres, sin espacios), email, contraseña y nombre; el teléfono es opcional.',
+						'Elegir usuario (3 a 30 caracteres, sin espacios), email, contraseña y nombre.',
 						'Al registrarse llega un código para verificar el email; sin esa verificación la cuenta queda limitada.'
 					]
 				},
@@ -514,7 +514,7 @@ export const SECCION_MANUAL: Seccion = {
 					tipo: 'captura',
 					id: 'fig-manual-seguridad',
 					src: '/capturas/manual-seguridad.png',
-					leyenda: 'Seguridad: contraseña, email, teléfono, sesiones y segundo factor.',
+					leyenda: 'Seguridad: contraseña, email, sesiones y segundo factor.',
 					fuente: 'Captura 1440 px.'
 				},
 				{

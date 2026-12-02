@@ -6,7 +6,7 @@
 /** Símbolo exportado `CU_ROWS`. Filas: [id, HU, título]. */
 export const CU_ROWS: string[][] = [
 	['CU-01', 'HU-01', 'Registrarse con datos y aceptación de términos'],
-	['CU-02', 'HU-02', 'Verificar email y teléfono con código'],
+	['CU-02', 'HU-02', 'Verificar el email con código'],
 	['CU-03', 'HU-03', 'Iniciar y cerrar sesión'],
 	['CU-04', 'HU-03', 'Activar y desafiar segundo factor'],
 	['CU-05', 'HU-03', 'Ver y cerrar sesiones abiertas'],
@@ -46,7 +46,7 @@ export const CU_ROWS: string[][] = [
 	['CU-39', 'HU-24', 'Suspender y levantar cuentas'],
 	['CU-40', 'HU-25', 'Cambiar roles y consultar la auditoría'],
 	['CU-41', 'HU-05', 'Ajustar privacidad y contacto'],
-	['CU-42', 'HU-06', 'Cambiar clave y email/teléfono'],
+	['CU-42', 'HU-06', 'Cambiar clave y email'],
 	['CU-43', 'HU-07', 'Exportar la copia de datos'],
 	['CU-44', 'HU-07', 'Dar de baja la cuenta'],
 	['CU-45', 'HU-12', 'Ver tarjeta pública para compartir'],

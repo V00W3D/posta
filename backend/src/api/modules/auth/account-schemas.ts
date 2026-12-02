@@ -1,6 +1,6 @@
 // TYPE: Functional
 // ROLE: Esquemas propios: credenciales y contratos de cuenta.
-import { EmailSchema, PasswordSchema, PhoneValueSchema } from '../../../contracts/index.ts';
+import { EmailSchema, PasswordSchema } from '../../../contracts/index.ts';
 import { Contract } from '../../contract.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { and } from 'drizzle-orm';
@@ -63,13 +63,12 @@ export const ChangePasswordContract = accountContract(
 export const UpdateContactContract = accountContract(
 	'/me/contacto',
 	'PATCH',
-	'Change my email and/or phone (code required, stays unverified).',
+	'Change my email (code required, stays unverified).',
 	v.object({
 		password: v.pipe(v.string(), v.minLength(1, 'la clave actual es obligatoria')),
 		email: v.optional(EmailSchema),
-		phone: v.optional(PhoneValueSchema)
 	}),
-	v.looseObject({ email: v.string(), email_verificado: v.boolean(), phone: v.nullable(v.string()), phone_verificado: v.boolean(), expires_in_secs: v.number() }),
+	v.looseObject({ email: v.string(), email_verificado: v.boolean(), expires_in_secs: v.number() }),
 	'Contacto actualizado'
 );
 

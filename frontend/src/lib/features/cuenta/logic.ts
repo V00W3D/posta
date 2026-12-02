@@ -125,7 +125,6 @@ export type RegistroCrudo = {
 	firstName: string;
 	middleNames: string;
 	lastNames: string;
-	phone: string;
 	sex: string;
 	/** LEG-01: casilla de términos (obligatoria) y declaración de 13+ (obligatoria). */
 	aceptaTerminos: boolean;
@@ -139,7 +138,6 @@ export type RegistroCrudo = {
  */
 /** Símbolo exportado `armarRegistro`. */
 export const armarRegistro = (v: RegistroCrudo): RegisterInput => {
-	const phone = v.phone.trim();
 	return {
 		username: v.username.trim(),
 		email: v.email.trim(),
@@ -147,7 +145,6 @@ export const armarRegistro = (v: RegistroCrudo): RegisterInput => {
 		first_name: v.firstName.trim(),
 		middle_names: comaALista(v.middleNames),
 		last_names: comaALista(v.lastNames),
-		...(phone ? { phone } : {}),
 		sex: v.sex,
 		acepta_terminos: v.aceptaTerminos,
 		mayor_13: v.mayor13
@@ -156,7 +153,7 @@ export const armarRegistro = (v: RegistroCrudo): RegisterInput => {
 
 /** Error ya clasificado para la pantalla: campo afectado y mensaje a mostrar. */
 export type ErrorRegistro = {
-	campo: 'username' | 'email' | 'password' | 'phone' | null;
+	campo: 'username' | 'email' | 'password' | null;
 	mensaje: string;
 }
 
@@ -165,7 +162,6 @@ const normalizarCampo = (field: string | undefined): ErrorRegistro['campo'] => {
 	if (field === 'username' || field === 'user') return 'username';
 	if (field === 'email') return 'email';
 	if (field === 'password') return 'password';
-	if (field === 'phone') return 'phone';
 	return null;
 }
 
@@ -294,13 +290,6 @@ export const maskEmail = (email: string): string => {
 	if (!domain || !localPart) return '***@***';
 	const head = localPart.charAt(0) || '*';
 	return `${head}***@${domain}`;
-}
-
-/** Muestra solo los últimos 2 dígitos del teléfono. */
-export const maskPhone = (phone: string): string => {
-	const digits = phone.replace(/\D/g, '');
-	if (digits.length < 2) return '***';
-	return `***${digits.slice(-2)}`;
 }
 
 /** Lee "quedan N intentos" del mensaje del backend; null si no lo dice. */

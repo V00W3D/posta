@@ -22,7 +22,6 @@
 		validateUsername,
 		validateEmail,
 		validatePassword,
-		validatePhone,
 		passwordChecks
 	} from '$lib/utils';
 	import { comaALista, desenfocar } from '$lib/utils';
@@ -44,7 +43,6 @@
 	let firstName = $state('');
 	let middleNames = $state('');
 	let lastNames = $state('');
-	let phone = $state('');
 	let sex = $state('otro');
 	let aceptaTerminos = $state(false);
 	let mayor13 = $state(false);
@@ -82,7 +80,6 @@
 		| 'confirm'
 		| 'firstName'
 		| 'lastNames'
-		| 'phone'
 		| 'sex'
 		| null = $state(null);
 
@@ -97,7 +94,6 @@
 		confirm: '',
 		firstName: '',
 		lastNames: '',
-		phone: '',
 		legales: ''
 	});
 
@@ -131,9 +127,6 @@
 			case 'lastNames':
 				errores.lastNames = comaALista(lastNames).length === 0 ? 'Al menos un apellido.' : '';
 				break;
-			case 'phone':
-				errores.phone = validatePhone(phone) ?? '';
-				break;
 		}
 	}
 
@@ -141,7 +134,6 @@
 	const ORDEN_CAMPOS = [
 		'username',
 		'email',
-		'phone',
 		'password',
 		'confirm',
 		'firstName',
@@ -210,7 +202,6 @@
 					firstName,
 					middleNames,
 					lastNames,
-					phone,
 					sex,
 					aceptaTerminos,
 					mayor13
@@ -346,25 +337,7 @@
 							onblur={onFieldBlur('email')}
 						/>
 
-						<Field label="Teléfono (opcional)" error={errores.phone} ayuda="Opcional, con prefijo de país, ej. +54 381 1234567.">
-							{#snippet children(id)}
-								<input
-									{id}
-									bind:value={phone}
-									type="tel"
-									placeholder="+54 381 1234567"
-									autocomplete="tel"
-									data-campo="phone"
-									class="field-control min-h-[44px] flex-1 placeholder:text-ink-600/50 {errores.phone
-										? 'field-control-error'
-										: ''}"
-									onfocus={() => (foco = 'phone')}
-									onblur={onFieldBlur('phone')}
-								/>
-							{/snippet}
-						</Field>
-
-						<div>
+												<div>
 							<PasswordField
 								label="Contraseña"
 								bind:value={password}

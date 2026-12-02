@@ -46,8 +46,6 @@ export const users = pgTable('users', {
 	passHash: text('pass_hash').notNull(),
 	email: text('email').notNull().unique(),
 	vemail: text('vemail').unique(),
-	phone: text('phone').unique(),
-	vphone: text('vphone').unique(),
 	roleId: uuid('role_id')
 		.notNull()
 		.references(() => roles.id),

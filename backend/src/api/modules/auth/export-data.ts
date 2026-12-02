@@ -150,7 +150,6 @@ const buildExport = async (userId: string): Promise<Record<string, unknown>> => 
 		.select({
 			username: users.username,
 			email: users.email,
-			phone: users.phone,
 			fotoUrl: users.photoUrl,
 			bio: users.bio,
 			accountType: users.accountType,

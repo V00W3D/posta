@@ -290,7 +290,6 @@ import {
 	PasswordSchema,
 	EmailSchema,
 	messageOf,
-	PhoneValueSchema,
 	UsernameSchema
 } from '$lib/contracts/schemas';
 
@@ -339,20 +338,6 @@ export const validateEmail = (email: string): string | null => {
 /** Símbolo exportado `validatePassword`. */
 export const validatePassword = (password: string): string | null => {
 	return messageOf(PasswordSchema, password);
-}
-
-/**
- * Valida el teléfono opcional con el esquema compartido: vacío vale; si hay
- * algo, 7 a 20 caracteres del alfabeto permitido (mismo mensaje que la API).
- *
- * @param phone - Teléfono ya recortado o sin recortar.
- * @returns `null` si es válido, string de error si no lo es.
- */
-/** Símbolo exportado `validatePhone`. */
-export const validatePhone = (phone: string): string | null => {
-	const v = phone.trim();
-	if (!v) return null;
-	return messageOf(PhoneValueSchema, phone);
 }
 
 /**

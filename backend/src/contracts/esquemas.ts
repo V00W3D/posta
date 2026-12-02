@@ -1,7 +1,7 @@
 // TYPE: Contract
 // ROLE: Esquemas valibot del dominio compartidos por backend y frontend.
 // RESPONSIBILITY: Declarar los esquemas de cuenta, perfil, atributos y coordenadas con su mensaje único.
-// DEFINED: UsernameSchema, EmailSchema, PasswordSchema, PhoneValueSchema, BioSchema, PhotoUrlSchema, AtributoItemSchema, checkAttributeSet, checkPhoto, checkBio, FieldError.
+// DEFINED: UsernameSchema, EmailSchema, PasswordSchema, BioSchema, PhotoUrlSchema, AtributoItemSchema, checkAttributeSet, checkPhoto, checkBio, FieldError.
 
 // Fuente única de las reglas hoy duplicadas: backend/src/modules/auth/contracts
 // (username 3–30, email, clave fuerte, teléfono), backend/src/modules/world/
@@ -170,17 +170,6 @@ export const STRONG_KEY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,
 export const PasswordSchema = v.pipe(
 	v.string(),
 	v.regex(STRONG_KEY, 'la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial')
-);
-
-/** Teléfono (valor no vacío): 7 a 20 caracteres del alfabeto permitido. */
-export const PHONE_RE = /^[+0-9\- ()]+$/;
-/** Constante de regla (viaja al espejo frontend). */
-export const PHONE_MSG = 'el teléfono pide 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis';
-export const PhoneValueSchema = v.pipe(
-	v.string(),
-	v.minLength(ACCOUNT_LIMITS.telefono.min, PHONE_MSG),
-	v.maxLength(ACCOUNT_LIMITS.telefono.max, PHONE_MSG),
-	v.regex(PHONE_RE, PHONE_MSG)
 );
 
 /** Sexo y tipo de cuenta del alta (enums únicos). */

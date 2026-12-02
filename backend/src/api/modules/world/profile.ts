@@ -36,7 +36,6 @@ export type PublicProfile = {
 	tipo_cuenta: string;
 	alta: string | null;
 	email_verificado: boolean;
-	telefono_verificado: boolean;
 	atributos: Array<{ clave: string; valor: string }>;
 	n_seguidores?: number;
 	n_seguidos?: number;
@@ -65,7 +64,6 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
 			bio: users.bio,
 			accountType: users.accountType,
 			vemail: users.vemail,
-			vphone: users.vphone,
 			visibilidad: users.visibility,
 			createdAt: users.createdAt
 		})
@@ -79,7 +77,7 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
 	if (!(await profileVisibleTo(viewerId, { id: row.id, visibilidad: (row as unknown as Record<string, string>).visibilidad ?? 'publico' }))) {
 		return {
 			user_id: row.id, username: row.username, nombre: null, foto_url: null, bio: null, tipo_cuenta: row.accountType ?? 'persona',
-			alta: null, email_verificado: false, telefono_verificado: false, atributos: [], privado: true,
+			alta: null, email_verificado: false, atributos: [], privado: true,
 			n_seguidores: 0, n_seguidos: 0
 		};
 	}
@@ -99,7 +97,6 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
 		tipo_cuenta: row.accountType ?? 'persona',
 		alta: row.createdAt ? (row.createdAt as Date).toISOString() : null,
 		email_verificado: row.vemail != null,
-		telefono_verificado: row.vphone != null,
 		atributos: (visibles.get(row.id) ?? []).map((a) => ({ clave: a.clave, valor: a.valor })),
 		n_seguidores: cont.seguidores,
 		n_seguidos: cont.seguidos,

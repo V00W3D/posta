@@ -3,7 +3,7 @@
 	/**
 	 * @component VerifyPage
 	 * @description Verificación en 2 pasos (UI-04): tarjeta 440px con 6 casillas,
-	 *              countdown, reenvío con cooldown 60s, tabs Email/Teléfono con ✓,
+	 *              countdown, reenvío con cooldown 60s,
 	 *              estados incorrecto/vencido/bloqueo/éxito con redirect 1.5s.
 	 */
 	import { onMount, onDestroy } from 'svelte';
@@ -18,12 +18,10 @@
 	import Icon from '$lib/diseno/primitives/Icon.svelte';
 	import { esApiError } from '$lib/nucleo/http';
 	import { formatoTiempo } from '$lib/features/cuenta/logic';
-	import { maskEmail, maskPhone, intentosDe } from '$lib/features/cuenta/logic';
+	import { maskEmail, intentosDe } from '$lib/features/cuenta/logic';
 	import AuthLayout from '$lib/features/cuenta/AuthLayout.svelte';
 
-	type Canal = 'email' | 'phone';
 
-	let canal = $state<Canal>(page.url.searchParams.get('canal') === 'phone' ? 'phone' : 'email');
 	let destino = $state(page.url.searchParams.get('email') ?? '');
 	let codigo = $state('');
 	let pedido = $state(false);
@@ -31,7 +29,6 @@
 	let error = $state('');
 	let intentos = $state<number | null>(null);
 	let emailOk = $state(false);
-	let telOk = $state(false);
 	let loadingPedir = $state(false);
 	let loadingConfirmar = $state(false);
 	let loadingSalir = $state(false);
@@ -42,105 +39,9 @@
 	let exitoTimer: ReturnType<typeof setTimeout> | null = null;
 	let intervalo: ReturnType<typeof setInterval> | null = null;
 
-	let destinoMascara = $derived(
-		!destino ? '' : canal === 'email' ? maskEmail(destino) : maskPhone(destino)
-	);
-	let title = $derived(canal === 'email' ? 'Revisá tu email' : 'Revisá tu teléfono');
+	let destinoMascara = $derived(!destino ? '' : maskEmail(destino));
+	let title = $derived('Revisá tu email');
 
-	const cambiarCanal = (c: Canal) => {
-		if (c === canal) return;
-		canal = c;
-		destino = '';
-		codigo = '';
-		pedido = false;
-		status = 'idle';
-		error = '';
-		intentos = null;
-		cooldown = 0;
-		venceEn = 0;
-	}
-
-	const marcarError = (msg: string, nIntentos: number | null = null) => {
-		status = 'error';
-		error = msg;
-		if (nIntentos !== null) intentos = nIntentos;
-		else if (intentos !== null && intentos > 0) intentos -= 1;
-		vibrar = true;
-		try {
-			navigator.vibrate?.(200);
-		} catch {
-			// Sin vibración disponible: solo animación CSS.
-		}
-		setTimeout(() => (vibrar = false), 250);
-	}
-
-	// Propósito: esperar a session.refresh() del layout; el onMount directo
-	// expulsaba a /ingresar en recarga con sesión válida (misma carrera que
-	// el resto de páginas protegidas).
-	let gate = $state({ done: false });
-	$effect(() => {
-		onSessionSettled(gate, () => {
-			if (!session.isAuthenticated()) void goto('/ingresar?redirect=/verificar');
-		});
-	});
-
-	onMount(() => {
-		intervalo = setInterval(() => {
-			if (cooldown > 0) cooldown -= 1;
-			if (venceEn > 0) {
-				venceEn -= 1;
-				if (venceEn === 0 && pedido && status === 'idle') {
-					status = 'vencido';
-					error = ERROR_VERIFY_VENCIDO;
-				}
-			}
-			if (bloqueoEn > 0) {
-				bloqueoEn -= 1;
-				if (bloqueoEn === 0 && status === 'bloqueo') {
-					status = 'idle';
-					error = '';
-				}
-			}
-		}, 1000);
-	});
-
-	onDestroy(() => {
-		if (intervalo) clearInterval(intervalo);
-		if (exitoTimer) clearTimeout(exitoTimer);
-	});
-
-	// Propósito: pide el código y arranca cooldown 60s + countdown de 15 min.
-	// Falla si: sin dato o ya verificado (400), rate-limit (429 → bloqueo visible).
-	const pedir = async () => {
-		if (!destino.trim() || cooldown > 0 || loadingPedir || status === 'bloqueo') return;
-		loadingPedir = true;
-		error = '';
-		status = 'idle';
-		try {
-			const r =
-				canal === 'email'
-					? await verifyApi.pedirEmail(destino.trim())
-					: await verifyApi.pedirTelefono(destino.trim());
-			pedido = true;
-			codigo = '';
-			cooldown = 60;
-			venceEn = r.expires_in_secs;
-		} catch (err) {
-			if (esApiError(err) && err.status === 429) {
-				status = 'bloqueo';
-				bloqueoEn = 60;
-				cooldown = 60;
-				error = ERROR_VERIFY_LIMITE;
-			} else {
-				marcarError(err instanceof Error ? err.message : caida('pedir el código, reintentá.'));
-			}
-		} finally {
-			loadingPedir = false;
-		}
-	}
-
-	// Propósito: confirma los 6 dígitos; éxito muestra tilde y redirige en 1.5s.
-	// Falla si: inválido/vencido/reusado (400 mismo mensaje), bloqueo (429).
 	const confirmar = async () => {
 		if (codigo.length !== 6 || loadingConfirmar || status === 'bloqueo' || status === 'exito') {
 			if (codigo.length !== 6) marcarError(ERROR_VERIFY_SEIS);
@@ -148,15 +49,11 @@
 		}
 		loadingConfirmar = true;
 		try {
-			const r =
-				canal === 'email'
-					? await verifyApi.confirmarEmail(codigo)
-					: await verifyApi.confirmarTelefono(codigo);
+			const r = await verifyApi.confirmarEmail(codigo);
 			if (r.verificado) {
 				status = 'exito';
 				error = '';
-				if (canal === 'email') emailOk = true;
-				else telOk = true;
+				emailOk = true;
 				toast.show('success', '¡Listo, tu cuenta está verificada!');
 				exitoTimer = setTimeout(() => void goto('/inicio'), 1500);
 			}
@@ -207,6 +104,42 @@
 		}
 	}
 
+	/** Marca el error del código y guarda cuántos intentos quedan (vibra al fallar). */
+	const marcarError = (mensaje: string, n: number | null = null) => {
+		status = 'error';
+		error = mensaje;
+		intentos = n;
+		vibrar = false;
+		requestAnimationFrame(() => (vibrar = true));
+	}
+
+	// Propósito: pide el código del correo y arranca el cooldown de reenvío.
+	// Falla si: destino vacío (no hace nada), límite de reenvío (429) o error de red.
+	const pedir = async () => {
+		if (!destino.trim() || cooldown > 0 || loadingPedir || status === 'bloqueo') return;
+		loadingPedir = true;
+		error = '';
+		status = 'idle';
+		try {
+			const r = await verifyApi.pedirEmail(destino.trim());
+			pedido = true;
+			codigo = '';
+			cooldown = 60;
+			venceEn = r.expires_in_secs;
+		} catch (err) {
+			if (esApiError(err) && err.status === 429) {
+				status = 'bloqueo';
+				bloqueoEn = 60;
+				cooldown = 60;
+				error = ERROR_VERIFY_LIMITE;
+			} else {
+				marcarError(err instanceof Error ? err.message : caida('pedir el código, reintentá.'));
+			}
+		} finally {
+			loadingPedir = false;
+		}
+	}
+
 	const salir = async () => {
 		loadingSalir = true;
 		try {
@@ -229,28 +162,7 @@
 	enlaceHref="/"
 	nota="¿No te llegó? Revisá spam."
 >
-		<div class="flex gap-2" role="group" aria-label="Canal de verificación">
-				<button
-					type="button"
-					aria-pressed={canal === 'email'}
-					onclick={() => cambiarCanal('email')}
-					class="border-b-2 px-2 py-1 text-body font-medium {canal === 'email'
-						? 'border-brand text-ink-900'
-						: 'border-transparent text-ink-500'}"
-				>
-					Email {#if emailOk}<Icon name="Check" />{/if}
-				</button>
-				<button
-					type="button"
-					aria-pressed={canal === 'phone'}
-					onclick={() => cambiarCanal('phone')}
-					class="border-b-2 px-2 py-1 text-body font-medium {canal === 'phone'
-						? 'border-brand text-ink-900'
-						: 'border-transparent text-ink-500'}"
-				>
-					Teléfono {#if telOk}<Icon name="Check" />{/if}
-				</button>
-			</div>
+		
 
 			{#if status === 'exito'}
 				<div class="py-6 text-center">
@@ -269,25 +181,25 @@
 					</p>
 				{:else}
 					<p class="mt-1 text-body text-ink-700">
-						Escribí tu {canal === 'email' ? 'email' : 'teléfono'} y te mandamos un código de 6
+						Escribí tu email y te mandamos un código de 6
 						dígitos.
 					</p>
 				{/if}
 
 				<div class="mt-4 flex gap-2">
 					<label class="flex-1 text-caption text-ink-600">
-						{canal === 'email' ? 'Email' : 'Teléfono'}
+						Email
 						<input
 							bind:value={destino}
 							oninput={onTargetChange}
-							placeholder={canal === 'email' ? 'Ej.: juan@ejemplo.com' : 'Ej.: +5493811234567'}
-							autocomplete={canal === 'email' ? 'email' : 'tel'}
+							placeholder="Ej.: juan@ejemplo.com"
+							autocomplete="email"
 							class="round-md mt-1 w-full border border-ink-300 bg-paper px-3 py-2 text-body text-ink-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
 						/>
 					</label>
 				</div>
 				<button type="button" onclick={() => (pedido = false)} class="mt-1 text-caption text-brand underline">
-					Cambiar el {canal === 'email' ? 'email' : 'teléfono'}
+					Cambiar el email
 				</button>
 
 				{#if pedido}
