@@ -44,7 +44,7 @@ MAIN OPERATION: Renderiza contenedor relative con zona de icono flex centrada e 
 		bind:value
 		{placeholder}
 		aria-label={label}
-		class="round-md h-11 w-full border border-field-border bg-field pr-3 pl-10 text-body placeholder:text-ink-500 focus:border-field-border-focus focus:ring-2 focus:ring-brand"
+		class="round-md h-11 w-full border border-field-border bg-field pr-3 pl-12 text-body placeholder:text-ink-500 focus:border-field-border-focus focus:ring-2 focus:ring-brand"
 		{...rest}
 	/>
 </div>

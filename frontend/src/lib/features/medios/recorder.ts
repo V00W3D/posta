@@ -85,17 +85,13 @@ const grabar = async (
 };
 
 /**
- * Pide cámara y micrófono y empieza a grabar video.
- * @param base Nombre base del archivo resultante.
- * @returns Control con parar (resuelve File) y cancelar.
+ * Pide cámara y micrófono y empieza a grabar video; `base` nombra el archivo.
  */
 export const recordVideo = (base = 'video'): Promise<Grabacion> =>
 	grabar({ video: true, audio: true }, MIMES_VIDEO, base, 'video/webm');
 
 /**
- * Pide el micrófono y empieza a grabar una nota de voz.
- * @param base Nombre base del archivo resultante.
- * @returns Control con parar (resuelve File) y cancelar.
+ * Pide el micrófono y empieza a grabar una nota de voz; `base` nombra el archivo.
  */
 export const recordVoice = (base = 'nota-de-voz'): Promise<Grabacion> =>
 	grabar({ audio: true }, MIMES_AUDIO, base, 'audio/webm');

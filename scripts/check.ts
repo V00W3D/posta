@@ -950,7 +950,9 @@ const checkFontLoadingTip = (html: string, css: string): ViolationTip[] => {
  */
 const checkFontFamilyTip = (file: string, raw: string): ViolationTip[] => {
 	const v: ViolationTip[] = [];
-	if (file.includes("features/carpeta/") || file.includes("/diagramas/") || file.endsWith("app.css")) return v;
+	// La carpeta y sus láminas son documento impreso: eligen tipografía a
+	// propósito (Times en la lámina de figuras), no la escala de la interfaz.
+	if (file.includes("features/carpeta/") || file.includes("routes/carpeta/") || file.includes("/diagramas/") || file.endsWith("app.css")) return v;
 	const lines = raw.split("\n");
 	lines.forEach((ln, idx) => {
 		const t = ln.trim();
