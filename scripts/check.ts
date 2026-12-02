@@ -150,14 +150,15 @@ type ViolationDis = { file: string; line: number; rule: string; text: string };
 const COLOR_PREFIX_DIS = /^(ink|paper|post|field|brand|on-brand|on-senal|senal|caution|success|warning|danger|info|scrim|disabled)(-|$)/;
 
 /** Archivos donde los literales de color están permitidos (fuente de tokens o generados). */
+// Fuentes de color legítimas. Las rutas se actualizan con el código: al
+// renombrar `design-system/` a `diseno/`, la lista seguía apuntando al nombre
+// viejo y el chequeo marcaba como violación la propia fuente de tokens.
 const isTokenDis = (file: string): boolean =>
   file.endsWith("frontend/src/app.css") ||
-  file.endsWith("design-system/tokens.ts") ||
-  file.endsWith("features/postas/note-palette.ts") ||
+  file.includes("frontend/src/lib/diseno/") ||
   file.includes("features/carpeta/") ||
   file.includes("routes/carpeta/") ||
-  file.includes("/diagramas/") ||
-  file.endsWith("backend/src/api/docs.ts"); // espejo del tema en Scalar (fondo paper, acento brand)
+  file.includes("/diagramas/");
 
 /** Reemplaza solo comentarios (línea, bloque y HTML) por espacios; los strings se conservan (las clases viven en atributos). */
 const stripCommentsDis = (src: string): string => {
