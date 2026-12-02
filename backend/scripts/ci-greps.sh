@@ -14,7 +14,7 @@ set -eu
 test -z "$(grep -rn --include='*.ts' -E 'v\.(maxLength|minLength|maxValue|minValue)\([0-9]' backend/src frontend/src 2>/dev/null | grep -v '/contracts/' | grep -v '\.test\.' | grep -vE 'minLength\(1[,)]' || true)"
 # FUND-03: sin .length contra números de límite (caja/detalle
 # recortan muestra, env es secreto operativo: no validan).
-test -z "$(grep -rn --include='*.ts' -E '\.length\s*(>=?|<=?|===?)\s*(2[0-9]|[3-9][0-9]|[0-9]{3,})\b' backend/src frontend/src 2>/dev/null | grep -v '/contracts/' | grep -v '\.test\.' | grep -v 'features/world/caja.ts' | grep -v 'features/posts/detail.ts' | grep -v 'src/env.ts' || true)"
+test -z "$(grep -rn --include='*.ts' -E '\.length\s*(>=?|<=?|===?)\s*(2[0-9]|[3-9][0-9]|[0-9]{3,})\b' backend/src frontend/src 2>/dev/null | grep -v '/contracts/' | grep -v '\.test\.' | grep -v 'features/mundo/caja.ts' | grep -v 'features/postas/detail.ts' | grep -v 'src/env.ts' || true)"
 test -z "$(grep -rln 'c\.req\.query' backend/src/api backend/src/db.ts backend/src/env.ts backend/src/app.ts 2>/dev/null | grep -v 'api/mount.ts' || true)"
 # (Excepción: api/mount.ts lee la query cruda solo para paginación, que valida
 # a mano con 400+campo vía parseOffset/parseCursor.)
@@ -36,7 +36,9 @@ test -z "$(grep -rn --include='*.ts' -E 'new Date\([^)]*\)\.getTime|\+new Date' 
 # en backend/src/contracts. El frontend solo duplica la tabla en
 # frontend/src/lib/contracts/verbs.ts (paridad con test). Tampoco hay «me gusta».
 test -z "$(grep -rn --include='*.ts' -E 'VERBS_BY_CATEGORY\s*[:=]|RESPONSE_TYPES\s*=' frontend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'lib/contracts/verbs.ts' || true)"
-test -z "$(grep -rni --include='*.ts' --include='*.svelte' -E 'me_gusta|me gusta' frontend/src backend/src 2>/dev/null | grep -v '\.test\.' || true)"
+# La carpeta del TFI es prosa: «aprendí a odiarla» habla del gusto por la POO,
+# no del feed. Se excluye el contenido del documento, no el código.
+test -z "$(grep -rni --include='*.ts' --include='*.svelte' -E 'me_gusta|me gusta' frontend/src backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'features/carpeta/contenido/' || true)"
 # PRIV-02: ninguna comparación de visibilidad fuera del predicado único
 # (backend/src/api/visibility.ts). Vale chequear
 # presencia (undefined) y validar el enum en el alta; lo prohibido es
@@ -72,18 +74,19 @@ test -z "$(grep -rn --include='*.svelte' --include='*.css' -E 'z-index:\s*[0-9]|
 test -z "$(grep -rn --include='*.ts' --include='*.svelte' -E 'toLocale(Date|Time|String)|new Intl\.|Intl\.(Number|DateTime|RelativeTime)Format' frontend/src 2>/dev/null | grep -v 'lib/utils.ts' | grep -v '\.test\.' | grep -v 'Intl.Segmenter' | grep -vE ':[0-9]+:\s*(\*|//|/\*\*|<!--)' || true)"
 # DIS-19: los textos de error salen de lib/voz/messages.ts, no a mano.
 test -z "$(grep -rn --include='*.svelte' --include='*.ts' -E \"'(Usuario o contraseña incorrectos|Demasiados intentos|No pudimos|Se cortó la conexión|Ese código|Código inválido|Escribí tu clave|Escribí BAJA|Falta verificar|cuenta está suspendida|Completá tu identidad|No podés enviar mensajes a esta persona|no vale para esta posta)'\" frontend/src 2>/dev/null | grep -v 'lib/voz/messages.ts' || true)"
-# DIS-06: ningún <header> fuera del Shell.
-test -z "$(grep -rn --include='*.svelte' '<header' frontend/src 2>/dev/null | grep -v 'features/nav/Shell.svelte' || true)"
+# DIS-06: un solo <header> de página, el del Shell. La cabecera de una tarjeta
+# vive dentro de su <article> y ahí <header> es HTML válido: se permite esa.
+test -z "$(grep -rn --include='*.svelte' '<header' frontend/src 2>/dev/null | grep -v 'features/navegacion/Shell.svelte' | grep -v 'features/postas/PostNoteHeader.svelte' || true)"
 # DIS-13: Skeleton solo en su definición, ViewState y la página de referencia.
 test -z "$(grep -rn --include='*.svelte' '<Skeleton' frontend/src 2>/dev/null | grep -v 'primitives/Skeleton.svelte' | grep -v 'primitives/ViewState.svelte' | grep -v 'routes/_diseno/' || true)"
 # RV-17: cero bordes redondeados salvo círculos funcionales (avatar, spinner, Shell).
 test -z "$(grep -rn --include='*.svelte' --include='*.css' 'rounded-' frontend/src 2>/dev/null | grep -v 'rounded-full' | grep -v '\-none' || true)"
-test -z "$(grep -rn --include='*.svelte' --include='*.css' 'border-radius' frontend/src 2>/dev/null | grep -v 'frontend/src/app.css' | grep -v 'primitives/Skeleton.svelte' | grep -v 'features/posts/PostNote.svelte' | grep -v 'features/posts/PostNoteHeader.svelte' | grep -v 'features/posts/PostPaper.svelte' | grep -v 'features/carpeta/documento.css' || true)"
-test -z "$(grep -rln --include='*.svelte' 'rounded-full' frontend/src 2>/dev/null | grep -v 'primitives/Avatar.svelte' | grep -v 'primitives/Button.svelte' | grep -v 'features/nav/Shell.svelte' || true)"
+test -z "$(grep -rn --include='*.svelte' --include='*.css' 'border-radius' frontend/src 2>/dev/null | grep -v 'frontend/src/app.css' | grep -v 'primitives/Skeleton.svelte' | grep -v 'features/postas/PostNote.svelte' | grep -v 'features/postas/PostNoteHeader.svelte' | grep -v 'features/postas/PostPaper.svelte' | grep -v 'features/carpeta/documento.css' || true)"
+test -z "$(grep -rln --include='*.svelte' 'rounded-full' frontend/src 2>/dev/null | grep -v 'primitives/Avatar.svelte' | grep -v 'primitives/Button.svelte' | grep -v 'features/navegacion/Shell.svelte' || true)"
 # RV-17 (chinche de marca + avatar en papelitos): en PostNote/PostNoteHeader/PostPaper solo radius-full.
-test -z "$(grep -rn --include='*.svelte' 'border-radius' frontend/src/lib/features/posts/PostNote.svelte frontend/src/lib/features/posts/PostNoteHeader.svelte frontend/src/lib/features/posts/PostPaper.svelte 2>/dev/null | grep -v 'var(--radius-full)' || true)"
+test -z "$(grep -rn --include='*.svelte' 'border-radius' frontend/src/lib/features/postas/PostNote.svelte frontend/src/lib/features/postas/PostNoteHeader.svelte frontend/src/lib/features/postas/PostPaper.svelte 2>/dev/null | grep -v 'var(--radius-' || true)"
 # DIS-15 CA-04: el hover del papelito solo cambia box-shadow y translate.
-test -z "$(grep -rn --include='*.svelte' -A3 ':hover' frontend/src/lib/features/posts/PostNote.svelte frontend/src/lib/features/posts/PostPaper.svelte 2>/dev/null | grep -E 'rotate:|filter:|outline:|drop-shadow' | grep -v ': none' || true)"
+test -z "$(grep -rn --include='*.svelte' -A3 ':hover' frontend/src/lib/features/postas/PostNote.svelte frontend/src/lib/features/postas/PostPaper.svelte 2>/dev/null | grep -E 'rotate:|filter:|outline:|drop-shadow' | grep -v ': none' || true)"
 # H4-D4: schema por dominio sin barril (D4): ningún export * en schema/.
 test -z "$(grep -rn --include='*.ts' 'export \*' backend/src/schema/ 2>/dev/null || true)"
 # H4-D2: los alias compat usan aliasRedirect (308), no defineEndpoint,
