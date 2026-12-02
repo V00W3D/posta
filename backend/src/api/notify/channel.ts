@@ -55,18 +55,38 @@ const channelWithTransport = (name: 'smtp' | 'sms', transport: Transport): Chann
 	};
 };
 
-/** Transport SMTP por entorno (sin credenciales reales): POST a SMTP_URL con el mensaje. */
-export const smtpTransport = (fetchFn: typeof fetch = fetch): Transport => {
+/**
+ * Transport de correo: SMTP real con nodemailer (Gmail o cualquier servidor).
+ *
+ * Variables: `SMTP_HOST` (por defecto smtp.gmail.com), `SMTP_PORT` (587),
+ * `SMTP_USER` y `SMTP_CLAVE` (contraseña de aplicación, nunca la del correo),
+ * `SMTP_DESDE` (remitente visible, por defecto el usuario).
+ *
+ * @param crearEnvio Inyector del envío (pruebas); por defecto usa nodemailer.
+ * @returns Transport listo para usar.
+ */
+export const smtpTransport = (
+	crearEnvio?: (e: { subject: string; text: string }) => Promise<void>
+): Transport => {
 	return async (e) => {
-		const url = process.env.SMTP_URL ?? '';
-		if (!url) throw new Error('SMTP_URL no configurada (PENDIENTE proveedor/dominio/SPF)');
-		const r = await fetchFn(url, {
-			method: 'POST',
-			headers: { 'content-type': 'application/json' },
-			// Clave wire `texto` mantenida: el transporte SMTP espera ese nombre (no renombrar).
-			body: JSON.stringify({ desde: process.env.SMTP_DESDE ?? 'posta@localhost', para: e.to, asunto: e.subject, texto: e.text })
+		// El inyector va primero: permite probar el canal sin credenciales.
+		if (crearEnvio) return crearEnvio({ subject: e.subject, text: e.text });
+		const user = process.env.SMTP_USER ?? '';
+		const clave = process.env.SMTP_CLAVE ?? '';
+		if (!user || !clave) throw new Error('SMTP_USER/SMTP_CLAVE no configuradas (falta cuenta de correo)');
+		const { createTransport } = await import('nodemailer');
+		const transporte = createTransport({
+			host: process.env.SMTP_HOST ?? 'smtp.gmail.com',
+			port: Number(process.env.SMTP_PORT ?? 587),
+			secure: false,
+			auth: { user, pass: clave }
 		});
-		if (!r.ok) throw new Error(`SMTP falló: ${r.status}`);
+		await transporte.sendMail({
+			from: process.env.SMTP_DESDE ?? `Posta <${user}>`,
+			to: e.to,
+			subject: e.subject,
+			text: e.text
+		});
 	};
 };
 
