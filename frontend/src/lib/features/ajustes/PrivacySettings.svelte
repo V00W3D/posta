@@ -95,14 +95,14 @@
 					<li class="flex items-center justify-between gap-3 px-3 py-2">
 						<div>
 							<p class="font-bold">Apagar la IA en todos mis chats</p>
-							<p class="text-caption text-ink-600">No clasifica tus directos ni muestra resúmenes ni acuerdos.</p>
+							<p class="text-caption text-ink-600">Deja de leer tus chats: no hay resumen ni acuerdos detectados.</p>
 						</div>
 						<Switch bind:checked={ajustes.laya_off} onToggle={(v) => onToggleField('laya_off', v)} disabled={busy} aria-label="Apagar la IA en todos mis chats" />
 					</li>
 					<li class="flex items-center justify-between gap-3 px-3 py-2">
 						<div>
 							<p class="font-bold">Mostrar mi reputación en mi perfil</p>
-							<p class="text-caption text-ink-600">Los demás ven cuántos tratos salieron bien o mal.</p>
+							<p class="text-caption text-ink-600">Ven cuántas operaciones terminaste bien.</p>
 						</div>
 						<Switch bind:checked={ajustes.mostrar_reputacion} onToggle={(v) => onToggleField('mostrar_reputacion', v)} disabled={busy} aria-label="Mostrar mi reputación en mi perfil" />
 					</li>
@@ -162,7 +162,7 @@
 					<li class="flex flex-col gap-2 px-3 py-2">
 						<div>
 							<p class="font-bold">Excluir siempre de mis publicaciones a:</p>
-							<p class="text-caption text-ink-600">Usuarios o grupos, separados por coma. Se suma al excepto de cada posta.</p>
+							<p class="text-caption text-ink-600">Usuarios o grupos, separados por coma. Se aplica a todas tus publicaciones.</p>
 						</div>
 						<div class="flex gap-2">
 							<input type="text" bind:value={exceptText} placeholder="usuario, grupo" autocomplete="off" disabled={busy} aria-label="Excluir siempre de mis publicaciones a" class="round-md min-h-[44px] min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 text-body text-ink-900 placeholder:text-ink-500" />

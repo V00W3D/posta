@@ -188,9 +188,4 @@ const tocarCanal = (id: string): void => {
 			{/if}
 		</div>
 	{/if}
-	{#if canal === 'mercado'}
-		<p class="mt-2 text-body text-ink-600">El mercado pide foto, precio y operación: se valida al publicar.</p>
-	{:else if canal === 'eventos'}
-		<p class="mt-2 text-body text-ink-600">El evento pide fecha y lugar: se valida al publicar.</p>
-	{/if}
 </fieldset>

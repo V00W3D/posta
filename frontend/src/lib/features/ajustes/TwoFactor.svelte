@@ -111,7 +111,7 @@
 			</div>
 		</form>
 	{:else if secret === null}
-		<p class="mt-1 text-body text-ink-600">Agrega un código de 6 dígitos al ingresar, generado por tu app autenticadora (Google Authenticator, Authy o similar).</p>
+		<p class="mt-1 text-body text-ink-600">Sumá un código de 6 dígitos de tu app (Google Authenticator, Authy o similar) al ingresar.</p>
 		{#if error}<p role="alert" class="mt-1 text-caption text-danger">{error}</p>{/if}
 		<div class="mt-2">
 			<Button variant="secondary" size="sm" loading={trabajando} disabled={trabajando} onclick={() => void start()}>Activar segundo factor</Button>

@@ -109,7 +109,7 @@
 	onMount(() => void cargar());
 </script>
 
-<section aria-label="Editar mi perfil" class="round-lg  border border-ink-300 bg-paper-raised p-4">
+<section aria-label="Editar mi perfil">
 	{#if loading}
 		<p class="mt-2 text-body text-ink-600">Cargando…</p>
 	{:else}
@@ -118,7 +118,7 @@
 			<p class="text-caption text-ink-600">Vista previa de cómo queda tu perfil.</p>
 		</div>
 		<div class="mt-3 flex flex-col gap-3">
-			<Field label="Foto" ayuda="Subí un archivo o pegá una URL. Si la vaciás, se borra." error={errorPhoto ?? undefined}>
+			<Field label="Foto" error={errorPhoto ?? undefined}>
 				{#snippet children(id)}
 					<span id={id}>
 						<UploadPhoto value={photo} onchange={(u) => (photo = u)} />

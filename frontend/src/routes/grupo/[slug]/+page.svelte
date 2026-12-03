@@ -271,8 +271,8 @@
 										cargando={detail.loadingPosts()}
 										error={null}
 										vacio={detail.posts().length === 0}
-										titleVacio="Sin publicaciones todavía"
-										textVacio="Este grupo todavía no publicó nada."
+										titleVacio="Sin publicaciones"
+										textVacio="Nadie publicó desde que se creó el grupo."
 										etiquetaActionVacio={puedoPublicar ? 'Publicar la primera' : 'Unirme al grupo'}
 										onactionVacio={puedoPublicar ? () => (publicando = true) : detail.mainAction}
 									>
@@ -482,7 +482,7 @@
 										}}
 									>
 										<label class="sr-only" for="baja-nombre">Confirmar baja con el @slug</label>
-										<input id="baja-nombre" class="round-md min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="escribí el @slug para dar de baja" bind:value={bajaName} />
+										<input id="baja-nombre" class="round-md min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="Escribí el @slug para dar de baja" bind:value={bajaName} />
 										<Button type="submit" variant="secondary" disabled={detail.acting() || bajaName.trim() !== slug}>Dar de baja</Button>
 									</form>
 								{/if}

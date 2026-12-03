@@ -185,7 +185,7 @@
 		cargando={loading}
 		error={falloRed ? caida('cargar el perfil. Revisá tu conexión y probá de nuevo.') : null}
 		vacio={!perfil}
-		titleVacio="Acá no hay ninguna casa"
+		titleVacio="Esta persona no existe"
 		textVacio="Nadie publica con ese nombre. Revisá cómo está escrito o recorré el feed para conocer a la gente."
 		etiquetaActionVacio="Recorrer el feed"
 		onactionVacio={() => goto('/inicio')}

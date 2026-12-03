@@ -1,0 +1,37 @@
+# Textos de la interfaz
+
+Regla única: **si el texto repite lo que el control ya dice, o explica lo que se
+ve en la pantalla, sobra.** Se borra. Si el texto dice algo que el usuario no
+puede deducir —qué pasa después, dónde aparece, qué se pierde— se queda, y se
+escribe en una línea.
+
+## Lo que se fue
+
+| dónde | texto | por qué |
+|---|---|---|
+| Perfil · Foto | «Subí un archivo o pegá una URL. Si la vaciás, se borra.» | el campo ya tiene «Elegir imagen» y «O pegá una URL»; «si la vaciás, se borra» describe lo obvio |
+| Perfil · ayuda | «La foto y la bio se ven en tu perfil. Tus datos visibles ayudan a que te encuentren en la búsqueda.» | no decía nada concreto |
+| Crear grupo | «Las reglas viajan con el grupo cuando la API las soporte…» | nota de desarrollo expuesta al usuario; además el campo no se guardaba |
+| Crear grupo | «Tu comunidad con su propio espacio.» | folleto |
+| Crear grupo | «Crear un grupo» arriba de «Crear grupo» | el mismo rótulo dos veces |
+| Publicar · mercado/evento | «El mercado pide foto, precio y operación: se valida al publicar.» | enumera los campos que están a la vista |
+| Zona de peligro | «— pide confirmación» | toda acción destructiva pide confirmación; decirlo no informa |
+
+## Lo que quedó y por qué
+
+- **Ajustes · ayuda lateral**: dice qué ve un tercero y dónde («tu foto y tu
+  nombre van en cada publicación; la bio y los datos extra, sólo en tu perfil»),
+  dónde llegan los avisos y qué cierra cambiar la contraseña. Son consecuencias,
+  no descripciones.
+- **Estados vacíos**: título corto + una línea que dice qué hacer o qué va a
+  pasar. Nunca dos frases diciendo lo mismo.
+- **Errores**: qué pasó y qué hacer, sin culpar al usuario.
+
+## Cómo se revisa
+
+Los textos de más de 45 caracteres de las pantallas se pueden listar de una:
+
+    rg -o '>[^<>{}\n]{45,}<' --glob '*.svelte' frontend/src | rg -v carpeta
+
+Cada uno se lee y se decide: se queda, se acorta o se borra. Los de la carpeta
+del TFI quedan afuera: son prosa de documento, no microcopy.

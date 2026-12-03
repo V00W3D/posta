@@ -4,7 +4,7 @@
 	 * @component GruposNuevoPage
 	 * @description Crear grupo (UI-24): tarjeta central de 560 px (nombre,
 	 * @slug con disponibilidad en vivo, descripción, foto, tipo
-	 * Público/Privado y reglas) con botón amarillo Crear grupo.
+	 * Público/Privado) con botón amarillo Crear grupo.
 	 * Al terminar: pantalla de éxito con enlace a ver el grupo.
 	 */
 	import { goto } from '$app/navigation';
@@ -25,7 +25,6 @@
 	let bio = $state('');
 	let foto = $state('');
 	let visibilidad = $state('publico');
-	let reglas = $state('');
 	let creando = $state(false);
 	let error = $state<string | null>(null);
 	let sugerencia = $state<string | null>(null);
@@ -122,7 +121,6 @@
 		>
 			<Icon name="ArrowLeft" /> Cancelar
 		</button>
-		<p class="text-caption font-black tracking-widest text-ink-600">Crear un grupo</p>
 	</div>
 
 	{#if creado}
@@ -138,7 +136,6 @@
 	{:else}
 		<section class="round-lg mt-4 border border-ink-300 bg-paper-raised p-4" aria-label="Crear grupo">
 			<h1 class="font-display text-2xl font-black text-ink-900">Crear grupo</h1>
-			<p class="mt-1 text-body text-ink-600">Tu comunidad con su propio espacio.</p>
 			<form class="mt-4 flex flex-col gap-4" onsubmit={crear}>
 				<Input label="Nombre" bind:value={name} placeholder="Ej.: Club de lectura" maxlength={GROUP_LIMITS.nombre.max} required />
 				<div>
@@ -174,10 +171,6 @@
 						{ value: 'privado', label: 'Privado — solo miembros ven sus publicaciones' }
 					]}
 				/>
-				<Textarea label="Reglas (opcional)" bind:value={reglas} maxlength={500} rows={3} placeholder="Ej.: nada de spam, avisá si ya no está disponible…" />
-				{#if reglas.trim()}
-					<p class="text-caption text-ink-600">Las reglas viajan con el grupo cuando la API las soporte; hoy se crean name, @slug, descripción, foto y tipo.</p>
-				{/if}
 				{#if sugerencia}
 					<p class="mt-2">
 						<button
