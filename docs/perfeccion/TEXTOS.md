@@ -30,6 +30,10 @@ después» sobra entero, porque la pantalla ya es Guardados y el usuario sabe qu
 hace ahí. Tampoco se especula con motivos («capaz se borró, venció…»): si no se
 sabe por qué, no se escribe.
 
+Tampoco hay imperativos de ánimo: «Contá algo de tu barrio y rompé el hielo»
+no dice nada del estado de la cuenta, sólo arenga. El perfil propio vacío dice
+que no publicó nada y ofrece el botón de publicar, que ya es la acción.
+
 `ViewState` no dibuja el párrafo cuando `textVacio` viene vacío: el bloque se
 apoya en el título y, si hace falta, en su botón.
 

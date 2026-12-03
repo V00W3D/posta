@@ -316,8 +316,8 @@
 										cargando={loadingPosts}
 										error={null}
 										vacio={posts.length === 0}
-										titleVacio={esPropio ? 'Tu muro está vacío.' : 'Todavía no publicó nada.'}
-										textVacio={esPropio ? 'Contá algo de tu barrio y rompé el hielo.' : `${perfil.username} todavía no publicó nada.`}
+										titleVacio={esPropio ? 'Todavía no publicaste nada.' : `${perfil.username} todavía no publicó nada.`}
+										textVacio={''}
 										etiquetaActionVacio={esPropio ? 'Publicar la primera' : undefined}
 										onactionVacio={esPropio ? () => goto('/inicio?publicar=1') : undefined}
 									>
