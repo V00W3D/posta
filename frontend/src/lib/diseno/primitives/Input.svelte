@@ -36,7 +36,7 @@
 			{type}
 			{required}
 			bind:value
-			class="field-control placeholder:text-ink-600/50 {error ? 'field-control-error' : ''}"
+			class="field-control placeholder:text-ink-600/80 {error ? 'field-control-error' : ''}"
 			{...rest}
 		/>
 	{/snippet}

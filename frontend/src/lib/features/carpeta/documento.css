@@ -1,4 +1,13 @@
 
+/* ───────────── Escala propia (es papel, no pantalla) ─────────────
+ * La app subió caption y micro a 13 px para que se lean en el teléfono. El
+ * documento mantiene 12 px: con 13, cada tabla del anexo crecía lo justo para
+ * desbordar la caja de página y abría una hoja en blanco entre cada dos. */
+.doc-carpeta {
+	--text-caption: 0.75rem;
+	--text-micro: 0.75rem;
+}
+
 /* ───────────── Páginas (impresión nativa de Chromium) ───────────── */
 @page {
 	size: A4;

@@ -86,6 +86,9 @@ const paradas = (post: string, grupo: string | null, otro: string): Parada[] => 
 /** Espera a que la app pinte: `listo` es un selector CSS o `null` (solo carga). */
 const esperar = async (pagina: Pagina, listo: string, ms = 12000): Promise<boolean> => {
 	const t0 = Date.now();
+	// Con el equipo cargado una pantalla puede no pintar en 12 s (una sola
+	// llamada a la API lenta y se queda en esqueleto). Se reintenta una vez
+	// recargando: es más barato que rehacer las 43 capturas.
 	while (Date.now() - t0 < ms) {
 		const ok = await pagina.expr(
 			`(() => document.readyState === 'complete' && !!document.querySelector(${JSON.stringify(listo)}))()`
@@ -171,7 +174,11 @@ try {
 
 		for (const parada of paradas(post, grupo, otro).filter((p) => !p.anonima)) {
 			await pagina.send('Page.navigate', { url: WEB + parada.ruta });
-			const ok = await esperar(pagina, parada.listo);
+			let ok = await esperar(pagina, parada.listo);
+			if (!ok) {
+				await pagina.send('Page.navigate', { url: WEB + parada.ruta });
+				ok = await esperar(pagina, parada.listo);
+			}
 			if (!ok) {
 				faltantes.push(parada.archivo);
 				continue;

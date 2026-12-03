@@ -10,6 +10,19 @@ export const SHELL =
 	process.env.CARPETA_CHROMIUM ??
 	`${process.env.HOME}/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell`;
 
+/** Espera a que el shell abra su puerto de depuración (hasta 15 s). */
+const esperarPuerto = async (port: number): Promise<void> => {
+	for (let i = 0; i < 30; i++) {
+		try {
+			await fetch(`http://127.0.0.1:${port}/json/version`);
+			return;
+		} catch {
+			await Bun.sleep(500);
+		}
+	}
+	throw new Error(`el navegador no abrió el puerto ${port} en 15 s`);
+};
+
 /** Un puerto TCP libre en loopback: evita hablar con un navegador viejo del mismo puerto. */
 export const puertoLibre = (): Promise<number> =>
 	new Promise((res, rej) => {
@@ -64,7 +77,10 @@ export const conPagina = async (fn: (pagina: Pagina) => Promise<void>): Promise<
 		{ stdout: 'ignore', stderr: 'ignore' }
 	);
 	try {
-		await Bun.sleep(1500);
+		// El shell tarda entre 1 y 4 s en levantar el puerto según la carga del
+		// equipo: con 1,5 s fijos, en una máquina ocupada el fetch de /json cae
+		// en ECONNREFUSED y las capturas abortan. Se reintenta hasta 15 s.
+		await esperarPuerto(port);
 		const tabs = (await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json())) as {
 			webSocketDebuggerUrl: string;
 		}[];

@@ -353,8 +353,8 @@
 	--text-body-lg: 1.0625rem;
 	--text-body: 0.9375rem;
 	--text-button-sm: 0.8125rem;
-	--text-caption: 0.8125rem;
-	--text-micro: 0.8125rem;
+	--text-caption: 0.75rem;
+	--text-micro: 0.75rem;
 
 	/* Radios: suaves y consistentes (peldaños admitidos por el chequeo de layout). */
 	--radius-xs: 4px;
