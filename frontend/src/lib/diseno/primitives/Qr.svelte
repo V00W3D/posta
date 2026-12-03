@@ -1,9 +1,9 @@
 <script lang="ts">
 	/**
 	 * @component Qr
-	 * @description Dibuja un QR como SVG (sin imagen ni canvas): un solo path con
-	 *              todos los módulos oscuros. Fondo blanco fijo, porque un lector
-	 *              necesita contraste y no el tema de la app.
+	 * @description Dibuja un QR como SVG: fondo blanco y un solo path con los
+	 * módulos oscuros. Fondo propio porque el tema no es blanco y un lector
+	 * necesita contraste; sin imagen ni canvas.
 	 * @prop {string} texto - Contenido a codificar.
 	 * @prop {number} [tamano=200] - Lado en píxeles.
 	 * @prop {string} [etiqueta] - Texto alternativo accesible.
@@ -14,30 +14,42 @@
 
 	let { texto, tamano = 200, etiqueta = 'Código QR' }: Props = $props();
 
-	// Corrección media: aguanta una foto torcida y no agranda el código de más.
-	const construido = $derived.by(() => {
-		const qr = qrcode(0, 'M');
-		qr.addData(texto);
-		qr.make();
-		const n = qr.getModuleCount();
+	// 4 módulos de silencio: es lo que pide el estándar para que el lector enganche.
+	const aire = 4;
+
+	// Corrección media: aguanta una foto torcida sin agrandar el código de más.
+	const qr = $derived.by(() => {
+		const codigo = qrcode(0, 'M');
+		codigo.addData(texto);
+		codigo.make();
+		const n = codigo.getModuleCount();
 		let d = '';
 		for (let fila = 0; fila < n; fila++) {
 			for (let col = 0; col < n; col++) {
-				if (qr.isDark(fila, col)) d += `M${col} ${fila}h1v1h-1z`;
+				if (codigo.isDark(fila, col)) d += `M${col} ${fila}h1v1h-1z`;
 			}
 		}
-		return { n, d };
+		return { n, d, lado: n + aire * 2 };
 	});
+
+	// Cada módulo tiene que medir un número entero de píxeles: si no, los
+	// bordes caen en fracciones, la rejilla queda irregular y el lector no
+	// engancha el código (el teléfono tenía que girarse para que diera).
+	const px = $derived(Math.max(1, Math.floor(tamano / qr.lado)) * qr.lado);
 </script>
 
 <svg
-	width={tamano}
-	height={tamano}
-	viewBox={`-1 -1 ${construido.n + 2} ${construido.n + 2}`}
+	width={px}
+	height={px}
+	viewBox={`0 0 ${qr.lado} ${qr.lado}`}
 	role="img"
 	aria-label={etiqueta}
-	class="round-md bg-white"
+	preserveAspectRatio="xMidYMid meet"
 	shape-rendering="crispEdges"
+	style="display:block; flex:0 0 auto"
 >
-	<path d={construido.d} fill="#000000" />
+	<rect x="0" y="0" width={qr.lado} height={qr.lado} fill="#ffffff" />
+	<g transform={`translate(${aire} ${aire})`}>
+		<path d={qr.d} fill="#000000" />
+	</g>
 </svg>

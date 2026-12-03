@@ -230,11 +230,20 @@ const esperar = (ms: number): Promise<void> => {
 
 /** Genera el id de traza del pedido (el backend lo propaga a sus logs). */
 const newRequestId = (): string => {
+	// El backend exige uuid v4 para Idempotency-Key. `crypto.randomUUID` no
+	// existe fuera de contexto seguro (http:// con IP de red: así se prueba
+	// desde el teléfono), así que se arma con getRandomValues, que sí existe.
 	try {
-		return crypto.randomUUID();
+		if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
 	} catch {
-		return `${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
+		/* sigue con el armado manual */
 	}
+	const b = new Uint8Array(16);
+	crypto.getRandomValues(b);
+	b[6] = (b[6]! & 0x0f) | 0x40;
+	b[8] = (b[8]! & 0x3f) | 0x80;
+	const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+	return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
 const doFetch = async (

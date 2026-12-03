@@ -37,7 +37,9 @@ export const POLICIES = {
 	seguir: { windowSecs: 60, max: 60, by: 'usuario' },
 	subir: { windowSecs: 60 * 60, max: 20, by: 'usuario' },
 	pdf: { windowSecs: 60 * 60, max: 20, by: 'ip' },
-	pareo: { windowSecs: 15 * 60, max: 12, by: 'ip' }
+	// El código se renueva solo antes de vencer (~cada 2:40): sin holgura el
+	// propio refresco agota el cupo del usuario.
+	pareo: { windowSecs: 15 * 60, max: 120, by: 'ip' }
 } as const satisfies Record<string, Policy>;
 
 /** Nombre de política válida (clave de POLICIES). */
