@@ -26,6 +26,8 @@
 	import { esApiError } from '$lib/nucleo/http';
 	import Icon from '$lib/diseno/primitives/Icon.svelte';
 	import AuthLayout from '$lib/features/cuenta/AuthLayout.svelte';
+	import Qr from '$lib/diseno/primitives/Qr.svelte';
+	import { pareoApi } from '$lib/features/cuenta';
 
 	let identidad = $state('');
 	let password = $state('');
@@ -44,6 +46,53 @@
 	/** 2FA-01: desafío pendiente cuando la clave es correcta pero falta el código. */
 	let desafio = $state<string | null>(null);
 	let code = $state('');
+
+	/** Entrada por QR: el navegador muestra un código y el teléfono lo autoriza. */
+	let modo = $state<'clave' | 'qr'>('clave');
+	let pareoPedido = $state<string | null>(null);
+	let urlQr = $state<string | null>(null);
+	let estadoQr = $state<'creando' | 'esperando' | 'vencido' | 'error'>('creando');
+	let sondeo: ReturnType<typeof setInterval> | null = null;
+
+	const pedirPareo = async (): Promise<void> => {
+		estadoQr = 'creando';
+		try {
+			const r = await pareoApi.crear();
+			pareoPedido = r.codigo;
+			urlQr = `${window.location.origin}/autorizar?c=${r.codigo}`;
+			estadoQr = 'esperando';
+			if (sondeo !== null) clearInterval(sondeo);
+			sondeo = setInterval(() => void consultarPareo(), 2000);
+		} catch {
+			estadoQr = 'error';
+		}
+	};
+
+	const consultarPareo = async (): Promise<void> => {
+		if (!pareoPedido) return;
+		try {
+			const r = await pareoApi.estado(pareoPedido);
+			if (r.estado === 'vencido') {
+				detenerSondeo();
+				estadoQr = 'vencido';
+				return;
+			}
+			if (r.estado !== 'listo') return;
+			detenerSondeo();
+			const me = await authApi.me();
+			session.login({ id: me.user_id, username: me.username, tipo_cuenta: me.tipo_cuenta, rol: me.rol, email_verificado: me.email_verificado ?? false, terminos_aceptados: me.terminos_aceptados });
+			toast.show('success', `Hola, ${me.username}`);
+			await goto(destinoSeguro(redirect));
+		} catch {
+			detenerSondeo();
+			estadoQr = 'error';
+		}
+	};
+
+	const detenerSondeo = (): void => {
+		if (sondeo !== null) clearInterval(sondeo);
+		sondeo = null;
+	};
 
 	/** Navegación auth + Bloq Mayús + shake (banner y botón quedan acá). */
 	const auth = crearAuthPage('/ingresar');
@@ -83,7 +132,14 @@
 	$effect(() => {
 		return () => {
 			if (temporizador !== null) clearInterval(temporizador);
+			detenerSondeo();
 		};
+	});
+
+	// El código se pide al abrir la pantalla: en escritorio el QR se ve sin
+	// tocar nada y en el teléfono ya está listo al cambiar de pestaña.
+	$effect(() => {
+		if (pareoPedido === null && estadoQr === 'creando' && !session.isAuthenticated()) void pedirPareo();
 	});
 
 	/** Sesión ya abierta (directa o tras el código 2fa): identidad, legales y salida. */
@@ -212,6 +268,7 @@
 <svelte:head><title>Iniciá sesión — Posta</title></svelte:head>
 
 <AuthLayout
+	ancho="acceso"
 	titulo="Ingresá"
 	pregunta="¿No tenés cuenta?"
 	enlaceTexto="Crear cuenta"
@@ -259,6 +316,46 @@
 				</Button>
 			</form>
 		{:else}
+			<div class="mt-4 grid grid-cols-2 gap-2 md:hidden">
+				<Button variant={modo === 'clave' ? 'brand' : 'secondary'} size="sm" onclick={() => (modo = 'clave')}>Con contraseña</Button>
+				<Button
+					variant={modo === 'qr' ? 'brand' : 'secondary'}
+					size="sm"
+					onclick={() => {
+						modo = 'qr';
+						if (!pareoPedido) void pedirPareo();
+					}}>Con el teléfono</Button
+				>
+			</div>
+
+			<div class="md:grid md:grid-cols-2 md:items-start md:gap-8">
+				<div class:hidden={modo === 'clave'} class="md:mt-4 md:block">
+					<p class="text-body font-bold text-ink-900">Entrar con el teléfono</p>
+					<p class="mt-1 text-caption text-ink-600">Escaneá el código con la cámara. Se abre Posta en tu teléfono y autorizás desde ahí.</p>
+					<div class="mt-3 flex justify-center">
+						{#if estadoQr === 'esperando' && urlQr}
+							<Qr texto={urlQr} tamano={192} etiqueta="Código QR para ingresar" />
+						{:else if estadoQr === 'creando'}
+							<p class="text-caption text-ink-600">Preparando el código…</p>
+						{:else if estadoQr === 'vencido'}
+							<p class="text-caption text-ink-600">El código venció.</p>
+							<Button variant="secondary" size="sm" onclick={() => void pedirPareo()}>Pedir otro</Button>
+						{:else if estadoQr === 'error'}
+							<p role="alert" class="text-caption text-danger">No se pudo preparar el código.</p>
+							<Button variant="secondary" size="sm" onclick={() => void pedirPareo()}>Reintentar</Button>
+						{/if}
+					</div>
+					{#if estadoQr === 'esperando'}
+						<p class="mt-3 text-center text-caption text-ink-600">Esperando la autorización…</p>
+					{/if}
+					<button
+						type="button"
+						class="mt-3 w-full cursor-pointer text-caption underline text-ink-600 hover:text-brand md:hidden"
+						onclick={() => (modo = 'clave')}>Entrar con contraseña</button
+					>
+				</div>
+
+				<div class:hidden={modo === 'qr'} class="md:block">
 			<form onsubmit={entrar} class="mt-4 space-y-3" class:animate-shake={auth.getSacudir()}>
 				<Input
 					label="Usuario o email"
@@ -323,6 +420,8 @@
 					{loading ? 'Entrando…' : 'Ingresar'}
 				</Button>
 			</form>
+				</div>
+			</div>
 		{/if}
 	</div>
 </AuthLayout>

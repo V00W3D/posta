@@ -12,10 +12,12 @@
 	import Button from '$lib/diseno/primitives/Button.svelte';
 	import Input from '$lib/diseno/primitives/Input.svelte';
 	import SettingsSection from '$lib/diseno/primitives/SettingsSection.svelte';
+	import Qr from '$lib/diseno/primitives/Qr.svelte';
 
 	let loading = $state(true);
 	let activo = $state(false);
 	let secret = $state<string | null>(null);
+	let url = $state<string | null>(null);
 	let code = $state('');
 	let confirmingDisable = $state(false);
 	let trabajando = $state(false);
@@ -37,6 +39,7 @@
 		try {
 			const r = await twoFactorApi.setup();
 			secret = r.secreto;
+			url = r.url;
 		} catch {
 			error = 'No se pudo generar el secreto. Probá de nuevo.';
 		} finally {
@@ -55,6 +58,7 @@
 			await twoFactorApi.enable(code.trim());
 			activo = true;
 			secret = null;
+			url = null;
 			code = '';
 			toast.show('success', 'Segundo factor activado.');
 		} catch {
@@ -117,8 +121,14 @@
 			<Button variant="secondary" size="sm" loading={trabajando} disabled={trabajando} onclick={() => void start()}>Activar segundo factor</Button>
 		</div>
 	{:else}
-		<p class="mt-1 text-body text-ink-600">Cargá este secreto en tu app autenticadora y después escribí el código que muestra:</p>
-		<p class="mt-2 border border-ink-200 bg-ink-100 px-3 py-2 font-mono text-body font-bold break-all text-ink-900">{secret}</p>
+		<p class="mt-1 text-body text-ink-600">Escaneá el código con tu app autenticadora y escribí el que muestra.</p>
+		{#if url}
+			<div class="mt-3 flex justify-center"><Qr texto={url} tamano={200} etiqueta="Código QR para el segundo factor" /></div>
+		{/if}
+		<details class="mt-2 text-caption">
+			<summary class="cursor-pointer text-ink-700">Escribir el secreto a mano</summary>
+			<p class="mt-1 border border-ink-200 bg-ink-100 px-3 py-2 font-mono font-bold break-all text-ink-900">{secret}</p>
+		</details>
 		<form
 			onsubmit={(e) => {
 				e.preventDefault();
@@ -130,7 +140,7 @@
 			{#if error}<p role="alert" class="text-caption text-danger">{error}</p>{/if}
 			<div class="flex gap-2">
 				<Button variant="brand" size="sm" type="submit" loading={trabajando} disabled={trabajando}>Confirmar y activar</Button>
-				<Button variant="ghost" size="sm" type="button" onclick={() => { secret = null; code = ''; error = ''; }}>Cancelar</Button>
+				<Button variant="ghost" size="sm" type="button" onclick={() => { secret = null; url = null; code = ''; error = ''; }}>Cancelar</Button>
 			</div>
 		</form>
 	{/if}

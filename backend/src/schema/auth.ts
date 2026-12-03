@@ -155,3 +155,18 @@ export const userSettings = pgTable('user_ajustes', {
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
 });
+
+/**
+ * Emparejamiento por QR: un navegador pide entrar y un dispositivo con sesión
+ * lo autoriza. El código caduca en minutos y se consume una sola vez.
+ */
+export const pareos = pgTable('pareos', {
+	id: uuid('id').primaryKey().default(sql`uuidv7()`),
+	codigo: text('codigo').notNull().unique(),
+	estado: text('estado').notNull().default('pendiente'),
+	personaId: uuid('persona_id').references(() => users.id, { onDelete: 'cascade' }),
+	ip: text('ip'),
+	agente: text('agente'),
+	expiraEn: timestamp('expira_en', { withTimezone: true }).notNull(),
+	creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow()
+});

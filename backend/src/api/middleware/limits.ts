@@ -36,7 +36,8 @@ export const POLICIES = {
 	mensaje: { windowSecs: 60, max: 30, by: 'usuario' },
 	seguir: { windowSecs: 60, max: 60, by: 'usuario' },
 	subir: { windowSecs: 60 * 60, max: 20, by: 'usuario' },
-	pdf: { windowSecs: 60 * 60, max: 20, by: 'ip' }
+	pdf: { windowSecs: 60 * 60, max: 20, by: 'ip' },
+	pareo: { windowSecs: 15 * 60, max: 12, by: 'ip' }
 } as const satisfies Record<string, Policy>;
 
 /** Nombre de política válida (clave de POLICIES). */

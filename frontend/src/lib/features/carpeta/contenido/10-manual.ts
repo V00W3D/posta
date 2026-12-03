@@ -69,7 +69,7 @@ export const SECCION_MANUAL: Seccion = {
 					items: [
 						'Abrir /ingresar, escribir usuario o email y contraseña.',
 						'Recordarme en este dispositivo deja la sesión iniciada; en una computadora compartida no se marca.',
-						'Si hay segundo factor activado, pide el código de 6 dígitos tras la contraseña; ¿Olvidaste tu contraseña? inicia el recupero.'
+						'Se entra con usuario y contraseña, o escaneando un QR con el teléfono ya adentro. Si hay segundo factor, pide el código de 6 dígitos; ¿Olvidaste tu contraseña? inicia el recupero.'
 					]
 				},
 				{ tipo: 'subtitulo', texto: 'MU-03 Recorrer el feed' },
@@ -528,7 +528,7 @@ export const SECCION_MANUAL: Seccion = {
 					tipo: 'lista',
 					items: [
 						'1. La contraseña se cambia desde Mi cuenta; al cambiarla se cierran las demás sesiones',
-						'2. El segundo factor pide un código de 6 dígitos de la app autenticadora en cada ingreso',
+						'2. El alta del segundo factor muestra un QR para escanear con la app autenticadora; después pide un código de 6 dígitos en cada ingreso',
 						'3. Cada email o teléfono nuevo se verifica con código antes de quedar activo'
 					]
 				},

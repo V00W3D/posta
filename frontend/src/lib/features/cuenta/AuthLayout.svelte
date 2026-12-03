@@ -14,8 +14,8 @@ import Logo from '$lib/diseno/primitives/Logo.svelte';
 
 type Props = {
 	titulo: string;
-	/** 'base' = 400 px · 'registro' = 440 px (CC). */
-	ancho?: 'base' | 'registro';
+	/** 'base' = 400 px · 'registro' = 440 px · 'acceso' = 760 px (QR al lado). */
+	ancho?: 'base' | 'registro' | 'acceso';
 	pregunta?: string;
 	enlaceTexto?: string;
 	enlaceHref?: string;
@@ -111,6 +111,10 @@ let {
 	.auth-marco[data-auth-marco='registro'] .auth-tarjeta {
 		width: 480px;
 	}
+	/* Con QR la tarjeta es horizontal: el código entra cómodo al lado del form. */
+	.auth-marco[data-auth-marco='acceso'] .auth-tarjeta {
+		width: 760px;
+	}
 	.auth-marco[data-auth-marco='registro'] {
 		overflow: visible;
 	}
@@ -142,7 +146,8 @@ let {
 	}
 	@media (max-width: 639px) {
 		.auth-tarjeta,
-		.auth-marco[data-auth-marco='registro'] .auth-tarjeta {
+		.auth-marco[data-auth-marco='registro'] .auth-tarjeta,
+		.auth-marco[data-auth-marco='acceso'] .auth-tarjeta {
 			width: 100%;
 		}
 	}

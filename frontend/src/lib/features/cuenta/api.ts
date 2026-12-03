@@ -208,3 +208,22 @@ export const recoveryApi = {
 			cerrar_sesiones: cerrarSesiones
 		})
 };
+
+/** Entrada sin clave: un navegador pide un código y un dispositivo lo autoriza. */
+export const pareoApi = {
+	/** Pide un código nuevo (sin sesión). */
+	crear: (): Promise<{ codigo: string; expira_en: number }> =>
+		http.post<{ codigo: string; expira_en: number }>(Rutas.CrearPareo.path(), {}),
+
+	/** Consulta el estado; cuando está autorizado, el servidor abre la sesión. */
+	estado: (codigo: string): Promise<{ estado: 'pendiente' | 'vencido' | 'listo'; username?: string }> =>
+		http.get<{ estado: 'pendiente' | 'vencido' | 'listo'; username?: string }>(Rutas.EstadoPareo.path({ codigo })),
+
+	/** Qué navegador pide entrar (para la pantalla de autorización). */
+	vista: (codigo: string): Promise<{ estado: string; agente: string | null }> =>
+		http.get<{ estado: string; agente: string | null }>(Rutas.FichaPareo.path({ codigo })),
+
+	/** Autoriza desde el dispositivo que ya tiene sesión. */
+	autorizar: (codigo: string): Promise<{ autorizado: boolean; motivo?: string }> =>
+		http.post<{ autorizado: boolean; motivo?: string }>(Rutas.AutorizarPareo.path({ codigo }), {})
+};

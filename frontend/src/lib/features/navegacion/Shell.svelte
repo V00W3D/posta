@@ -58,7 +58,8 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 		ruta === '/ingresar' ||
 			ruta === '/crear-cuenta' ||
 			ruta.startsWith('/verificar') ||
-			ruta.startsWith('/recuperar')
+			ruta.startsWith('/recuperar') ||
+		ruta.startsWith('/autorizar')
 	);
 	let routeKey = $derived(esInicio ? 'inicio' : isMessages ? 'mensajes' : 'otra');
 	$effect(() => {
