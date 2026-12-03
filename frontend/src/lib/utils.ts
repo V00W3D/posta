@@ -349,37 +349,6 @@ export const validatePassword = (password: string): string | null => {
  * @param foto - URL ya recortada o sin recortar.
  * @returns `null` si es válida, string de error si no lo es.
  */
-/** Símbolo exportado `validatePhoto`. */
-export const validatePhoto = (foto: string | undefined): string | null => {
-	if (!foto) return null;
-	if (!foto.trim()) return null;
-	try {
-		checkPhoto(foto);
-		return null;
-	} catch (e) {
-		if (isFieldError(e)) return e.message;
-		throw e;
-	}
-}
-
-/**
- * Valida la bio del perfil con el esquema compartido: vacía vale (borra);
- * si hay algo, como mucho 280 caracteres (mismo mensaje que la API).
- *
- * @param bio - Bio ya recortada o sin recortar.
- * @returns `null` si es válida, string de error si no lo es.
- */
-/** Símbolo exportado `validateBio`. */
-export const validateBio = (bio: string | undefined | null): string | null => {
-	try {
-		checkBio(bio);
-		return null;
-	} catch (e) {
-		if (isFieldError(e)) return e.message;
-		throw e;
-	}
-}
-
 /** Resultado puro de `passwordChecks`: cada regla, puntaje y veredicto. */
 export type FortalezaPassword = {
 	len: boolean;

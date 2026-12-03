@@ -2,85 +2,81 @@
 	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component MyData
-	 * @description Editor de datos propios: foto, bio de 280 y datos
-	 * extra (el set completo va con PUT /cuenta/atributos).
+	 * @description Datos extra del perfil (comida favorita, cumpleaños, oficio…).
+	 * Se agregan desde un catálogo con icono y se completan en el mismo lugar.
+	 * La foto y la bio viven en «Mi cuenta»: acá no se repiten.
 	 * @prop {boolean} open - Modal abierto.
 	 * @prop {() => void} onclose - Cierra sin guardar.
 	 * @prop {() => void} onguardado - Tras guardar bien (recarga ciudad).
 	 */
 	import { createAction, createResource } from '$lib/nucleo/async.svelte';
 	import { worldApi } from '$lib/features/mundo/api';
-	import { safeUrl } from '$lib/utils';
-	import { validateBio, validatePhoto } from '$lib/utils';
 	import { MAX_ATTRIBUTES, type AttributeEdit } from '$lib/features/mundo/logic';
 	import { checkAttributeSet } from '../../contracts/schemas.ts';
-	import { ACCOUNT_LIMITS, ATTRIBUTE_LIMITS } from '../../contracts/limits.ts';
+	import { ATTRIBUTE_LIMITS } from '../../contracts/limits.ts';
 	import { isFieldError } from '../../contracts/errors.ts';
 	import { toast } from '$lib/stores.svelte';
 	import Modal from '$lib/diseno/primitives/Modal.svelte';
 	import Button from '$lib/diseno/primitives/Button.svelte';
-	import Avatar from '$lib/diseno/primitives/Avatar.svelte';
 	import Input from '$lib/diseno/primitives/Input.svelte';
-	import { session } from '$lib/stores.svelte';
+	import Icon, { type IconName } from '$lib/diseno/primitives/Icon.svelte';
 
-	type Props = {
-		open: boolean;
-		onclose: () => void;
-		onguardado?: () => void;
-	};
-
+	type Props = { open: boolean; onclose: () => void; onguardado?: () => void };
 	let { open, onclose, onguardado }: Props = $props();
 
+	/** Datos que la gente suele cargar, cada uno con su icono. */
+	const CATALOGO: Array<{ clave: string; icono: IconName }> = [
+		{ clave: 'Comida favorita', icono: 'Heart' },
+		{ clave: 'Cumpleaños', icono: 'CalendarDays' },
+		{ clave: 'Oficio', icono: 'Wrench' },
+		{ clave: 'Zona', icono: 'MapPin' },
+		{ clave: 'Música', icono: 'Music' },
+		{ clave: 'Mascota', icono: 'HandHeart' },
+		{ clave: 'Pasatiempo', icono: 'Dices' },
+		{ clave: 'Otro', icono: 'Tag' }
+	];
+
+	const iconoDe = (clave: string): IconName =>
+		CATALOGO.find((c) => c.clave.toLowerCase() === clave.trim().toLowerCase())?.icono ?? 'Tag';
+
 	const mios = createResource(worldApi.myAttributes);
-	const myPhoto = createResource(worldApi.myPhoto);
-	const miBio = createResource(worldApi.miBio);
 	let rows: AttributeEdit[] = $state([]);
 	// Claves apariencia_* son ajustes (se editan en Ajustes): se ocultan pero se
 	// preservan para re-anexarlas al guardar (PUT reemplaza el set completo).
-	let hidden: AttributeEdit[] = $state([]);
-	let photo: string = $state('');
-	let bio: string = $state('');
+	let ocultos: AttributeEdit[] = $state([]);
+	let eligiendo = $state(false);
 
 	// Propósito: clona lo del backend al abrir para editar sin mutar caché.
-	// Falla si: el backend cae y se edita en vacío (se avisa y no se pisa).
 	$effect(() => {
 		if (open) {
 			mios.load();
-			myPhoto.load();
-			miBio.load();
+			eligiendo = false;
 		}
 	});
 	$effect(() => {
 		const miosData = mios.getData();
 		if (miosData) {
-			hidden = miosData.filter((a) => a.clave.startsWith('apariencia_')).map((a) => ({ ...a }));
+			ocultos = miosData.filter((a) => a.clave.startsWith('apariencia_')).map((a) => ({ ...a }));
 			rows = miosData.filter((a) => !a.clave.startsWith('apariencia_')).map((a) => ({ ...a }));
 		}
 	});
-	$effect(() => {
-		const photoData = myPhoto.getData();
-		if (photoData) photo = photoData['foto_url'] ?? '';
-	});
-	$effect(() => {
-		const bioData = miBio.getData();
-		if (bioData) bio = bioData.bio ?? '';
-	});
-	let photoPreview = $derived(safeUrl(photo.trim()));
-	let bioLargo = $derived(bio.trim().length);
 
-	const agregar = () => {
+	const libres = $derived(CATALOGO.filter((c) => !rows.some((r) => r.clave.toLowerCase() === c.clave.toLowerCase())));
+
+	const agregar = (clave: string): void => {
 		if (rows.length >= MAX_ATTRIBUTES) {
 			toast.show('error', `Como mucho ${MAX_ATTRIBUTES} datos`);
 			return;
 		}
-		rows = [...rows, { clave: '', valor: '', visible: true }];
-	}
+		rows = [...rows, { clave: clave === 'Otro' ? '' : clave, valor: '', visible: true }];
+		eligiendo = false;
+	};
 
-	const removeItem = (i: number) => {
+	const quitar = (i: number): void => {
 		rows = rows.filter((_, j) => j !== i);
-	}
+	};
 
-	const saveAll = createAction((items: AttributeEdit[]) => worldApi.saveAttributes(items), {
+	const guardar = createAction((items: AttributeEdit[]) => worldApi.saveAttributes(items), {
 		ok: 'Tus datos quedaron guardados',
 		fallback: 'No se pudieron guardar tus datos',
 		onDone: () => {
@@ -89,145 +85,94 @@
 		}
 	});
 
-	const handleSubmit = (e: SubmitEvent) => {
+	const enviar = (e: SubmitEvent): void => {
 		e.preventDefault();
-		const items = [...rows, ...hidden];
-		const malPhoto = validatePhoto(photo || undefined);
-		if (malPhoto) {
-			toast.show('error', malPhoto);
-			return;
-		}
-		// Valida con el esquema compartido (misma regla y campo que la API).
+		const items = [...rows, ...ocultos];
 		try {
 			checkAttributeSet(items);
 		} catch (err) {
-			toast.show('error', isFieldError(err) ? `${err.field}: ${err.message}` : 'Revisá tus datos');
+			toast.show('error', isFieldError(err) ? `${err.field}: ${err.message}` : caida('guardar tus datos'));
 			return;
 		}
-		saveAll.run(items);
-	}
-
-	// Propósito: guarda solo la foto (PATCH /cuenta/foto).
-	// Si falla, la foto anterior queda intacta en el backend.
-	const savePhotoAction = createAction((url: string) => worldApi.savePhoto(url), {
-		ok: 'Tu foto quedó guardada',
-		fallback: caida('guardar tu foto'),
-		onDone: () => onguardado?.()
-	});
-
-	// Propósito: guarda solo la bio (PATCH /cuenta/bio, máx 280;
-	// vacía la borra). Si falla, la bio anterior queda intacta.
-	const saveBio = createAction((text: string) => worldApi.saveBio(text), {
-		ok: 'Tu bio quedó guardada',
-		fallback: caida('guardar tu bio'),
-		onDone: () => onguardado?.()
-	});
+		guardar.run(items);
+	};
 </script>
 
-<Modal {open} title="Mis datos" {onclose}>
+<Modal {open} title="Datos de mi perfil" ancho="panoramica" {onclose}>
 	{#if mios.getLoading()}
 		<p class="text-body text-ink-600">Trayendo tus datos…</p>
 	{:else if mios.getError()}
 		<p class="text-body text-danger">{mios.getError()}</p>
 		<Button variant="secondary" onclick={() => mios.reload()}>Reintentar</Button>
 	{:else}
-		<form onsubmit={handleSubmit} class="space-y-3">
-			<div class="round-lg border border-ink-300 p-2">
-				<Input
-					label="Mi foto (URL)"
-					bind:value={photo}
-					maxlength={ACCOUNT_LIMITS.foto.max}
-					placeholder="https://…"
-					inputmode="url"
-				/>
-				{#if photoPreview}
-					<div class="mt-2">
-						<Avatar username={session.getUsername()} fotoUrl={photoPreview} tamano={64} />
-					</div>
-				{/if}
-				<Button
-					variant="secondary"
-					onclick={() => {
-						const mal = validatePhoto(photo || undefined);
-						if (mal) {
-							toast.show('error', mal);
-							return;
-						}
-						savePhotoAction.run(photo.trim());
-					}}
-					loading={savePhotoAction.getPending()}
-					disabled={savePhotoAction.getPending()}
-				>
-					{savePhotoAction.getPending() ? 'Guardando foto…' : 'Guardar foto'}
-				</Button>
-			</div>
-			<div class="round-lg border border-ink-300 p-2">
-				<label class="field-label" for="misdatos-bio">Mi bio</label>
-				<textarea
-					id="misdatos-bio"
-					bind:value={bio}
-					maxlength={ACCOUNT_LIMITS.bio.max}
-					rows={3}
-					placeholder="Contá quién sos en una línea…"
-					class="field-control resize-y placeholder:text-ink-600/50"
-				></textarea>
-				<div class="mt-1 flex items-center justify-between gap-2">
-					<p class="text-caption text-ink-600">{bioLargo}/280</p>
-					<Button
-						variant="secondary"
-						onclick={() => {
-							const mal = validateBio(bio);
-							if (mal) {
-								toast.show('error', mal);
-								return;
-							}
-							saveBio.run(bio.trim());
-						}}
-						loading={saveBio.getPending()}
-						disabled={saveBio.getPending()}
-					>
-						{saveBio.getPending() ? 'Guardando bio…' : 'Guardar bio'}
-					</Button>
-				</div>
-			</div>
-			<p class="text-caption text-ink-600">
-				Contá lo que quieras mostrar en tu perfil ({rows.length}/{MAX_ATTRIBUTES}). Lo
-				marcado como visible lo ve toda la gente.
-			</p>
-			{#each rows as f, i (i)}
-				<fieldset class=" border border-ink-300 p-2">
-					<legend class="px-1 text-caption font-bold text-ink-700">Dato {i + 1}</legend>
-					<div class="grid grid-cols-2 gap-2">
-						<Input label="Dato" bind:value={f.clave} maxlength={ATTRIBUTE_LIMITS.clave.max} required placeholder="Ej.: comida favorita" />
-						<Input label="Respuesta" bind:value={f.valor} maxlength={ATTRIBUTE_LIMITS.valor.max} required placeholder="Ej.: guiso" />
-					</div>
-					<p class="mt-1 text-caption text-ink-600">{f.clave.trim().length}/30 · {f.valor.trim().length}/30</p>
-					<label class="mt-2 flex min-h-[44px] cursor-pointer items-center gap-2 text-body text-ink-700">
-						<input type="checkbox" bind:checked={f.visible} class="h-5 w-5 accent-brand" />
-						Visible en tu perfil
-					</label>
-					<button
-						type="button"
-						class="cursor-pointer text-caption font-bold underline hover:text-brand"
-						onclick={() => removeItem(i)}
-					>
-						Sacar este dato
-					</button>
-				</fieldset>
+		<form id="datos-perfil" onsubmit={enviar}>
+			<p class="text-caption text-ink-600">Lo que cargues acá se ve en tu perfil si lo marcás visible. {rows.length}/{MAX_ATTRIBUTES}.</p>
+
+			{#if rows.length > 0}
+				<ul class="mt-3 grid gap-2 sm:grid-cols-2">
+					{#each rows as f, i (i)}
+						<li class="round-md border border-ink-200 bg-paper p-3">
+							<div class="flex items-center gap-2">
+								<span class="text-ink-600"><Icon name={iconoDe(f.clave)} tamano={20} /></span>
+								{#if CATALOGO.some((c) => c.clave.toLowerCase() === f.clave.toLowerCase()) && f.clave}
+									<p class="min-w-0 flex-1 truncate font-bold text-ink-900">{f.clave}</p>
+								{:else}
+									<div class="min-w-0 flex-1">
+										<Input label="Dato" bind:value={f.clave} maxlength={ATTRIBUTE_LIMITS.clave.max} required placeholder="Ej.: comida favorita" />
+									</div>
+								{/if}
+								<button
+									type="button"
+									class="ml-auto inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center round-md text-ink-600 hover:bg-ink-100 hover:text-danger"
+									aria-label="Quitar {f.clave || 'dato'}"
+									onclick={() => quitar(i)}><Icon name="Trash" tamano={16} /></button
+								>
+							</div>
+							<div class="mt-2">
+								<Input bind:value={f.valor} maxlength={ATTRIBUTE_LIMITS.valor.max} required placeholder="Tu respuesta" />
+							</div>
+							<label class="mt-2 flex min-h-9 cursor-pointer items-center gap-2 text-caption text-ink-700">
+								<input type="checkbox" bind:checked={f.visible} class="h-4 w-4 accent-brand" />
+								Visible en mi perfil
+							</label>
+						</li>
+					{/each}
+				</ul>
 			{:else}
-				<p class="text-body text-ink-600">Todavía no cargaste ningún dato. Agregá el primero.</p>
-			{/each}
-			<div class="flex flex-wrap justify-between gap-2">
-				<Button variant="secondary" onclick={agregar} disabled={rows.length >= MAX_ATTRIBUTES}>
-					Agregar dato
-				</Button>
-				<div class="flex gap-2">
-					<Button variant="secondary" onclick={onclose} disabled={saveAll.getPending()}>Cancelar</Button>
-					<Button variant="brand" type="submit" loading={saveAll.getPending()}>
-						{saveAll.getPending() ? 'Guardando…' : 'Guardar'}
+				<p class="mt-3 text-body text-ink-600">No cargaste datos todavía.</p>
+			{/if}
+
+			{#if eligiendo}
+				<div class="round-md mt-3 border border-ink-200 p-3">
+					<p class="font-bold text-ink-900">¿Qué querés contar?</p>
+					<div class="mt-2 flex flex-wrap gap-2">
+						{#each libres as c (c.clave)}
+							<button
+								type="button"
+								class="round-md inline-flex min-h-11 cursor-pointer items-center gap-2 border border-ink-300 px-3 text-body font-semibold text-ink-800 hover:border-brand hover:text-brand"
+								onclick={() => agregar(c.clave)}
+							>
+								<Icon name={c.icono} tamano={16} /> {c.clave}
+							</button>
+						{/each}
+					</div>
+				</div>
+			{:else}
+				<div class="mt-3">
+					<Button variant="secondary" size="sm" type="button" onclick={() => (eligiendo = true)} disabled={rows.length >= MAX_ATTRIBUTES}>
+						Agregar dato
 					</Button>
 				</div>
-			</div>
+			{/if}
 		</form>
 	{/if}
+
+	{#snippet pie()}
+		<div class="flex justify-end gap-2">
+			<Button variant="secondary" onclick={onclose} disabled={guardar.getPending()}>Cancelar</Button>
+			<Button variant="brand" type="submit" form="datos-perfil" loading={guardar.getPending()} disabled={guardar.getPending()}>
+				{guardar.getPending() ? 'Guardando…' : 'Guardar'}
+			</Button>
+		</div>
+	{/snippet}
 </Modal>
