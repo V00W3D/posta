@@ -70,7 +70,7 @@ const paradas = (post: string, grupo: string | null, otro: string): Parada[] => 
 		{ archivo: 'manual-ajustes.png', ruta: '/ajustes', listo: 'main' },
 		{ archivo: 'manual-datos.png', ruta: '/ajustes/datos', listo: 'main' },
 		{ archivo: 'manual-seguridad.png', ruta: '/ajustes/seguridad', listo: 'main' },
-		{ archivo: 'manual-sesiones.png', ruta: '/sesiones', listo: 'main' },
+		{ archivo: 'manual-sesiones.png', ruta: '/ajustes/seguridad', listo: 'main' },
 		{ archivo: 'manual-solicitudes.png', ruta: '/solicitudes', listo: 'main' },
 		{ archivo: 'manual-perfil.png', ruta: '/persona/admin', listo: 'main' },
 		{ archivo: 'manual-perfil-ajeno.png', ruta: `/persona/${otro}`, listo: 'main' },

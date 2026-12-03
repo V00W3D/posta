@@ -130,7 +130,7 @@ export type AjusteSeccionId = AjusteSeccion['id'];
 /** Ayuda contextual (CD 280px) por sección: 2 líneas + enlace. */
 export const AYUDA_AJUSTES: Record<AjusteSeccionId, { titulo: string; texto: string; enlace: string; enlaceTexto: string }> = {
 	perfil: { titulo: 'Qué ve la gente', texto: 'Tu foto y tu nombre van en cada publicación. La bio y los datos extra, sólo en tu perfil.', enlace: '/inicio', enlaceTexto: 'Ver mi perfil' },
-	seguridad: { titulo: 'Tu seguridad', texto: 'Si no reconocés una sesión, cerrala. Cambiar la contraseña cierra las demás sesiones.', enlace: '/sesiones', enlaceTexto: 'Ver sesiones' },
+	seguridad: { titulo: 'Tu seguridad', texto: 'Si no reconocés una sesión, cerrala. Cambiar la contraseña cierra las demás sesiones.', enlace: '/ajustes/seguridad', enlaceTexto: 'Ver dispositivos' },
 	privacidad: { titulo: '¿Cuenta privada?', texto: 'Con cuenta privada aprobás a cada seguidor. Nadie ve tus publicaciones sin tu permiso.', enlace: '/ajustes/bloqueados', enlaceTexto: 'Ver bloqueados' },
 	avisos: { titulo: 'Dónde llegan', texto: 'Los avisos por correo salen a tu email. Los de la app llegan a la campana mientras está abierta.', enlace: '/notificaciones', enlaceTexto: 'Ver avisos' },
 	bloqueados: { titulo: 'Bloqueos', texto: 'Una cuenta bloqueada no te escribe ni te avisa. Silenciar solo apaga sus avisos.', enlace: '/ajustes/privacidad', enlaceTexto: 'Ver privacidad' },

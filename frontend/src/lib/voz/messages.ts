@@ -30,8 +30,6 @@ export const ERROR_INESPERADO = 'No pudimos hacer eso. Reintentá.';
 export const ERROR_SESSION_CURRENT = 'Esa es tu sesión actual. Usá Cerrar sesión para salir.';
 /** No se pudieron cerrar. */
 export const ERROR_SESSIONS_CLOSE = 'No se pudieron cerrar las sesiones';
-/** No se pudieron cargar. */
-export const ERROR_SESSIONS_LOAD = 'No se pudieron cargar las sesiones.';
 /** Textos de login. */
 export const ERROR_LOGIN_IDENTIDAD = 'Completá tu identidad y tu contraseña.';
 /** Términos cambiados. */

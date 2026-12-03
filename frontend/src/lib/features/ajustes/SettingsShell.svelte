@@ -170,7 +170,7 @@
 				{:else}
 					<SettingsSection titulo="Zona de peligro" danger>
 						<ul class="mt-2 flex flex-col gap-2 text-body">
-							<li><a class="font-bold text-danger underline" href="/sesiones">Cerrar todas las sesiones</a></li>
+							<li><a class="font-bold text-danger underline" href="/ajustes/seguridad">Cerrar las otras sesiones</a></li>
 							<li><a class="font-bold text-danger underline" href="/ajustes/datos">Dar de baja mi cuenta</a> — se puede recuperar dentro de 30 días.</li>
 						</ul>
 					</SettingsSection>

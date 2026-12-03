@@ -1,8 +1,9 @@
 <script lang="ts">
 	/**
 	 * @component SeguridadResumen
-	 * @description Tarjeta Seguridad de /ajustes: enlaza a /cuenta, /verificar y /sesiones
-	 * sin duplicar formularios; cerrar las demás pide confirmación.
+	 * @description Tarjetas de Seguridad en /ajustes: contraseña, email y las
+	 * sesiones abiertas por dispositivo, que se despliegan en una ficha con
+	 * todos los datos técnicos. No hay página aparte de sesiones.
 	 */
 	import { onMount } from 'svelte';
 	import { accountApi, createSessions } from '$lib/features/cuenta';
@@ -11,11 +12,20 @@
 	import Icon from '$lib/diseno/primitives/Icon.svelte';
 	import SettingsSection from '$lib/diseno/primitives/SettingsSection.svelte';
 	import Button from '$lib/diseno/primitives/Button.svelte';
+	import DeviceIcon from '$lib/diseno/primitives/DeviceIcon.svelte';
+	import PlatformIcon from '$lib/diseno/primitives/PlatformIcon.svelte';
 
-	// Propósito: vista previa de sesiones; la carga y los cierres viven en el
-	// estado compartido (misma lógica que /sesiones).
 	const st = createSessions();
 	let contact = $state<Awaited<ReturnType<typeof accountApi.contactInfo>> | null>(null);
+
+	// Propósito: decir en palabras qué es cada dispositivo, sin jerga.
+	const formaTexto = (s: { forma: string; cliente: string }): string => {
+		if (s.cliente === 'programa') return 'Programa';
+		const forma =
+			s.forma === 'movil' ? 'Teléfono' : s.forma === 'tablet' ? 'Tablet' : s.forma === 'escritorio' ? 'Computadora' : '';
+		if (!forma) return s.cliente === 'app' ? 'App' : 'Dispositivo';
+		return s.cliente === 'app' ? `App · ${forma}` : forma;
+	};
 
 	onMount(async () => {
 		void st.load();
@@ -25,7 +35,7 @@
 			contact = null;
 		}
 	});
-	</script>
+</script>
 
 <SettingsSection titulo="Contraseña">
 	<p class="mt-1 text-body text-ink-600">La cambiás desde <a class="font-bold underline" href="/ajustes/datos">Mi cuenta</a>.</p>
@@ -39,34 +49,111 @@
 	</p>
 </SettingsSection>
 
-<SettingsSection titulo="Sesiones">
-	<h3 class="mt-4 font-display text-base font-bold text-ink-900">Abiertas ahora</h3>
+<SettingsSection titulo="Sesiones abiertas">
+	<p class="mt-1 text-body text-ink-600">Si no reconocés un dispositivo, cerralo.</p>
+
 	{#if st.loading()}
-		<p class="mt-1 text-body text-ink-600">Cargando sesiones…</p>
+		<p class="mt-2 text-body text-ink-600">Cargando…</p>
 	{:else if st.failed()}
-		<p role="alert" class="mt-1 text-body text-danger">No se pudieron cargar las sesiones. <a class="font-bold underline" href="/sesiones">Abrir sesiones</a></p>
+		<p role="alert" class="mt-2 text-body text-danger">No se pudieron cargar.</p>
+		<div class="mt-2"><Button variant="secondary" size="sm" onclick={() => void st.load()}>Reintentar</Button></div>
 	{:else if st.sessions().length === 0}
-		<p class="mt-1 text-body text-ink-600">Sin sesiones. <a class="font-bold underline" href="/sesiones">Ver detalle</a></p>
+		<p class="mt-2 text-body text-ink-600">Solo esta sesión.</p>
 	{:else}
-		<ul class="mt-2 flex flex-col gap-2 text-body">
-			{#each st.sessions().slice(0, 3) as s (s.clave)}
-				<li class="flex items-center justify-between gap-2">
-					<span>{s.etiqueta} · {s.actual ? 'Este dispositivo' : `activa ${timeAgo(s.ultima)}`}</span>
-					{#if s.actual}
-						<span class="shrink-0 font-bold text-green-700">En uso</span>
-					{:else}
-						<Button variant="ghost" size="sm" disabled={st.closing() === s.clave} onclick={() => void st.closeOne(s)}>
-							{st.closing() === s.clave ? 'Cerrando…' : 'Cerrar'}
-						</Button>
-					{/if}
+		<ul class="mt-2 flex flex-col gap-2">
+			{#each st.sessions() as s (s.clave)}
+				{@const cerrables = s.instancias.filter((i) => !i.actual).length}
+				<li class="round-md border border-ink-300 bg-paper p-3">
+					<div class="flex items-start gap-3">
+						<span class="mt-0.5 text-ink-600"><DeviceIcon forma={s.forma} tamano={22} /></span>
+						<div class="min-w-0 flex-1">
+							<p class="flex flex-wrap items-center gap-x-2 gap-y-1 font-bold text-ink-900">
+								<span class="truncate">{s.navegador}{s.modelo ? ` · ${s.modelo}` : ''}</span>
+								{#if s.actual}
+									<span class="round-md bg-brand px-2 py-0.5 text-caption font-bold text-white">Este dispositivo</span>
+								{/if}
+							</p>
+							<p class="mt-0.5 flex items-center gap-1.5 text-caption text-ink-600">
+								<PlatformIcon plataforma={s.plataforma} />
+								<span>{s.sistema} · {formaTexto(s)}</span>
+							</p>
+							<p class="mt-1 text-caption text-ink-600">
+								{s.instancias.length === 1 ? '1 sesión abierta' : `${s.instancias.length} sesiones abiertas`}
+								· última vez {timeAgo(s.ultima)}
+							</p>
+						</div>
+						{#if cerrables > 0}
+							<Button
+								variant="secondary"
+								size="sm"
+								loading={st.closing() === s.clave}
+								disabled={st.closing() !== null}
+								onclick={() => void st.closeOne(s)}
+							>
+								Cerrar
+							</Button>
+						{/if}
+					</div>
+
+					<details class="mt-2 border-t border-ink-200 pt-2">
+						<summary class="cursor-pointer text-caption font-semibold text-ink-700">Datos técnicos</summary>
+						<dl class="mt-2 grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 text-caption">
+							<dt class="text-ink-600">Navegador</dt>
+							<dd class="text-ink-900">{s.navegador}</dd>
+							<dt class="text-ink-600">Sistema</dt>
+							<dd class="text-ink-900">{s.sistema}</dd>
+							<dt class="text-ink-600">Cliente</dt>
+							<dd class="text-ink-900">{s.cliente}</dd>
+							{#if s.modelo}
+								<dt class="text-ink-600">Modelo</dt>
+								<dd class="text-ink-900">{s.modelo}</dd>
+							{/if}
+							<dt class="text-ink-600">IP</dt>
+							<dd class="text-ink-900">{s.ip ?? 'no disponible'}</dd>
+							<dt class="text-ink-600">Primera vez</dt>
+							<dd class="text-ink-900">{timeAgo(s.primera)}</dd>
+							<dt class="text-ink-600">Última vez</dt>
+							<dd class="text-ink-900">{timeAgo(s.ultima)}</dd>
+						</dl>
+
+						<p class="mt-2 text-caption font-semibold text-ink-600">Lo que envía el aparato</p>
+						<p class="mt-0.5 break-all font-mono text-caption leading-snug text-ink-700">{s.agente || '—'}</p>
+
+						<ul class="mt-2 flex flex-col gap-1 text-caption">
+							{#each s.instancias as inst, i (inst.family_id)}
+								<li class="flex items-center justify-between gap-2">
+									<span class="min-w-0 truncate text-ink-700">
+										{inst.actual ? 'Esta pestaña' : `Sesión ${i + 1}`}
+										<span class="text-ink-600">· {timeAgo(inst.ultima)}</span>
+									</span>
+									{#if !inst.actual && s.instancias.length > 1}
+										<button
+											type="button"
+											class="inline-flex min-h-11 shrink-0 cursor-pointer items-center whitespace-nowrap font-semibold text-ink-700 underline hover:text-brand"
+											disabled={st.closing() !== null}
+											onclick={() => void st.closeInstance(s, inst)}
+										>
+											Cerrar esta
+										</button>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+					</details>
 				</li>
 			{/each}
 		</ul>
-		<div class="mt-2 flex flex-wrap gap-2">
-			<Button variant="secondary" onclick={() => void st.closeOthers()} disabled={st.closing() !== null || st.sessions().filter((s) => !s.actual).length === 0}>
-				{st.closing() !== null ? 'Cerrando…' : 'Cerrar todas las demás'}
+
+		<div class="mt-3">
+			<Button
+				variant="secondary"
+				size="sm"
+				onclick={() => void st.closeOthers()}
+				loading={st.closing() === 'todas'}
+				disabled={st.closing() !== null || st.sessions().every((s) => !s.instancias.some((i) => !i.actual))}
+			>
+				Cerrar las demás
 			</Button>
-			<a class="inline-flex min-h-[24px] items-center self-center font-bold underline" href="/sesiones">Ver todas</a>
 		</div>
 	{/if}
 </SettingsSection>
