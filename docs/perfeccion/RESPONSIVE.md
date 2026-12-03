@@ -53,11 +53,27 @@ horizontal, texto por debajo de 12 px y blancos táctiles por debajo de 44 px.
   en pantalla con puntero aparecen al pasar por encima o al enfocar, y en el
   teléfono siguen a la vista (ahí no hay hover).
 
+- **Chat con datos**: verificado con una conversación real. La cabecera medía
+  412 px dentro de 390 —«Resumen» y «Acuerdo» no entraban con el nombre— y esos
+  dos botones pasaron al menú de ⋯. El compositor quedó en una sola fila de
+  44 px: micrófono si no hay texto, envío si lo hay.
+
 ## Lo que falta
 
-1. `grupo/[slug]` y `grupos`: tarjetas y acciones (sin overflow, falta criterio).
-2. La conversación a 390 con un chat cargado: la hoja de «Lo acordado» está
-   hecha pero no se vio con datos (esa cuenta apareció sin conversaciones).
-3. `pdf/post`, `mantenimiento`, `normas`: son vistas de lectura, sin overflow.
-4. `carpeta`, `carpeta/manual`, `carpeta/fuente`: documento impreso, no se toca.
-5. Capturas (43) y PDF al final de todo.
+1. `grupo/[slug]` y `grupos`: medidos en cero desborde, sin texto chico y sin
+   blancos táctiles chicos; falta sólo el criterio estético, y eso necesita
+   verlas (ver «Cómo verificar»).
+2. `pdf/post`, `mantenimiento`, `normas`: vistas de lectura, sin desborde.
+3. `carpeta`, `carpeta/manual`, `carpeta/fuente`: documento impreso, no se toca.
+
+## Cómo verificar
+
+Capturas y PDF hechos: **43 capturas**, carpeta **68 páginas**, manual **46**,
+los dos `verificar` PASÓ.
+
+Para mirar una pantalla conviene que el equipo esté libre: el daemon del
+navegador corta a los 5 s y con carga alta (por ejemplo `salt run` al 99 % o
+Steam compilando shaders) todas las evaluaciones vencen. Con la máquina
+tranquila, el patrón es: entrar por `POST /sesiones` con `recordarme: true` en
+la misma llamada, fijar 390×844 con `Emulation.setDeviceMetricsOverride` y
+recién ahí navegar.
