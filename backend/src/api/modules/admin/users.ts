@@ -49,7 +49,7 @@ export const adminUserSelect = () => ({
 	username: users.username,
 	email: users.email,
 	role: roles.name,
-	tipo_cuenta: users.accountType,
+	tipo_cuenta: users.tipoCuenta,
 	deleted: users.deleted,
 	created_at: users.createdAt
 });
@@ -82,7 +82,7 @@ export const listUsersAdmin = async (
 	if (filters.rol === 'admin' || filters.rol === 'user')
 		conditions.push(eq(roles.name, filters.rol) as unknown as ReturnType<typeof eq>);
 	if (filters.tipo === 'persona' || filters.tipo === 'empresa')
-		conditions.push(eq(users.accountType, filters.tipo) as unknown as ReturnType<typeof eq>);
+		conditions.push(eq(users.tipoCuenta, filters.tipo) as unknown as ReturnType<typeof eq>);
 	if (filters.estado === 'activo') conditions.push(eq(users.deleted, false));
 	else if (filters.estado === 'baja') conditions.push(eq(users.deleted, true));
 	else conditions.push(eq(users.deleted, false));
@@ -172,7 +172,7 @@ export const deactivateUser = async (id: string): Promise<void> => {
 	await orm().transaction(async (t) => {
 		const updated = await t
 			.update(users)
-			.set({ deleted: true, deletedAt: sql`now()`, deactivationReason: 'admin' })
+			.set({ deleted: true, deletedAt: sql`now()`, bajaMotivo: 'admin' })
 			.where(and(eq(users.id, id), eq(users.deleted, false)))
 			.returning({ id: users.id });
 		if (updated.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
@@ -192,7 +192,7 @@ export const deactivateUser = async (id: string): Promise<void> => {
 export const restoreDeletedUser = async (id: string): Promise<Record<string, unknown>> => {
 	const updated = await orm()
 		.update(users)
-		.set({ deleted: false, deletedAt: null, deactivationReason: null })
+		.set({ deleted: false, deletedAt: null, bajaMotivo: null })
 		.where(eq(users.id, id))
 		.returning({ id: users.id });
 	if (updated.length === 0) throw new HTTPException(404, { message: 'No encontrado' });

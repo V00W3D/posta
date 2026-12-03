@@ -59,8 +59,8 @@ const feedColumns = () => {
 		id: posts.id,
 		author_id: posts.authorId,
 		author_username: users.username,
-		author_tipo_cuenta: users.accountType,
-		author_photo_url: users.photoUrl,
+		author_tipo_cuenta: users.tipoCuenta,
+		author_photo_url: users.fotoUrl,
 		grupo_id: posts.groupId,
 		grupo_slug: groups.slug,
 		grupo_name: groups.name,
@@ -83,12 +83,12 @@ const feedColumns = () => {
 		modo_evento: posts.eventMode,
 		fecha_evento: posts.eventDate,
 		visibilidad: posts.visibility,
-		autor_visibilidad: users.visibility,
+		autor_visibilidad: users.visibilidad,
 		grupo_visibilidad: groups.visibility,
-		verdict_kind: postVeredictos.kind,
-		verdict_winner: postVeredictos.winner,
-		verdict_percent: postVeredictos.percent,
-		verdict_votes: postVeredictos.votes,
+		verdict_kind: postVeredictos.tipo,
+		verdict_winner: postVeredictos.ganador,
+		verdict_percent: postVeredictos.porcentaje,
+		verdict_votes: postVeredictos.votos,
 	};
 }
 
@@ -98,7 +98,7 @@ const baseFeedQuery = () => {
 		.from(posts)
 		.innerJoin(users, eq(users.id, posts.authorId))
 		.leftJoin(groups, eq(groups.id, posts.groupId))
-		.leftJoin(postVeredictos, eq(postVeredictos.postId, posts.id));
+		.leftJoin(postVeredictos, eq(postVeredictos.postaId, posts.id));
 }
 
 /** Base del feed para reusar en joins extra (guardados). */
@@ -245,14 +245,14 @@ export const itemsMap = async (ids: string[]): Promise<Record<string, Record<str
 	if (!ids.length) return out;
 	const rows = await orm()
 		.select({
-			postId: postItems.postId,
+			postId: postItems.postaId,
 			kind: postItems.kind,
 			label: postItems.label,
 			data: sql<string>`${postItems.data}::TEXT`.as('data'),
 			position: postItems.position
 		})
 		.from(postItems)
-		.where(inArray(postItems.postId, ids))
+		.where(inArray(postItems.postaId, ids))
 		.orderBy(asc(postItems.position));
 	for (const it of rows)
 		(out[it.postId] ??= []).push({ kind: it.kind, label: it.label, data: JSON.parse(it.data) });
@@ -265,21 +265,21 @@ export const feedExtras = async (ids: string[]): Promise<Record<string, Record<s
 	for (const id of ids) out[id] = { n_mensajes: 0, ultimos_mensajes: [], n_guardados: 0 };
 	if (!ids.length) return out;
 	const counts = await orm()
-		.select({ postId: postMessages.contextId, total: sql<string>`COUNT(*)`.as('total') })
+		.select({ postId: postMessages.contextoId, total: sql<string>`COUNT(*)`.as('total') })
 		.from(postMessages)
-		.where(inArray(postMessages.contextId, ids))
-		.groupBy(postMessages.contextId);
+		.where(inArray(postMessages.contextoId, ids))
+		.groupBy(postMessages.contextoId);
 	for (const c of counts) out[c.postId]!.n_mensajes = Number(c.total);
 	const msgs = await orm()
 		.select({
-			postId: postMessages.contextId,
-			cuerpo: postMessages.body,
+			postId: postMessages.contextoId,
+			cuerpo: postMessages.cuerpo,
 			createdAt: postMessages.createdAt,
 			authorUsername: users.username
 		})
 		.from(postMessages)
 		.innerJoin(users, eq(users.id, postMessages.authorId))
-		.where(inArray(postMessages.contextId, ids))
+		.where(inArray(postMessages.contextoId, ids))
 		.orderBy(desc(postMessages.createdAt))
 		.limit(ids.length * 2);
 	const byPost: Record<string, Array<{ author_username: string; cuerpo: string; created_at: string }>> = {};

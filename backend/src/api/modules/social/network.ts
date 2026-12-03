@@ -22,7 +22,7 @@ import * as v from 'valibot';
 // ── network.ts:  Contadores y listas de la red sigue/seguidos. ──
 const objetivoVivo = async (username: string): Promise<{ id: string; username: string; visibilidad: string }> => {
 	const rows = await orm()
-		.select({ id: users.id, username: users.username, visibilidad: users.visibility })
+		.select({ id: users.id, username: users.username, visibilidad: users.visibilidad })
 		.from(users)
 		.where(sql`lower(${users.username}) = lower(${username}) AND ${users.deleted} = false`)
 		.limit(1);
@@ -101,7 +101,7 @@ export const listNetwork = async (
 	const conds = [eq(links.type, 'sigue'), eq(links.status, 'aceptado'), eq(fija, obj.id), eq(users.id, col), eq(users.deleted, false)];
 	if (excl.length > 0) conds.push(sql`${users.id} NOT IN (${sql.join(excl.map((e) => sql`${e}`), sql`, `)})`);
 	const rows = await orm()
-		.select({ username: users.username, photoUrl: users.photoUrl, bio: users.bio, accountType: users.accountType })
+		.select({ username: users.username, photoUrl: users.fotoUrl, bio: users.bio, accountType: users.tipoCuenta })
 		.from(links)
 		.innerJoin(users, eq(users.id, col))
 		.where(and(...conds))
@@ -158,7 +158,7 @@ const rankSuggestions = async (meId: string): Promise<Suggestion[]> => {
 	const skipped = new Set<string>([...excluded, ...muted, ...followed.map((f) => f.id), meId]);
 	// Candidatas visibleOnes: alive; el filtro de búsqueda y red se aplica abajo.
 	const candidates = await orm()
-		.select({ id: users.id, username: users.username, photoUrl: users.photoUrl, bio: users.bio })
+		.select({ id: users.id, username: users.username, photoUrl: users.fotoUrl, bio: users.bio })
 		.from(users)
 		.where(and(eq(users.deleted, false), ne(users.id, meId)))
 		.orderBy(users.username)

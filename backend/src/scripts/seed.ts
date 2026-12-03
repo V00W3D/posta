@@ -144,10 +144,10 @@ const seedDemoPosts = async (): Promise<void> => {
 		}
 		// Idempotencia total: se actualizan canal/zona y se regeneran renglones.
 		await db.update(posts).set({ canal: d.canal, place: d.place }).where(eq(posts.id, postId));
-		await db.delete(postItems).where(eq(postItems.postId, postId));
+		await db.delete(postItems).where(eq(postItems.postaId, postId));
 		for (const [i, it] of d.items.entries()) {
 			const data = it.kind === 'date' ? { key: it.key, start: it.value } : { key: it.key, value: it.value };
-			await db.insert(postItems).values({ postId, kind: it.kind, label: it.key, data, position: i + 1 });
+			await db.insert(postItems).values({ postaId: postId, kind: it.kind, label: it.key, data, position: i + 1 });
 		}
 	}
 }

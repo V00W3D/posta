@@ -441,7 +441,7 @@ export { UnreactPostContract, unreactPost };
 /** Mensaje visible (no borrado) por id. */
 export const messageVisible = async (id: string) => {
 	const rows = await orm()
-		.select({ id: postMessages.id, contextType: postMessages.contextType, contextId: postMessages.contextId, authorId: postMessages.authorId })
+		.select({ id: postMessages.id, contextType: postMessages.contextoTipo, contextId: postMessages.contextoId, authorId: postMessages.authorId })
 		.from(postMessages)
 		.where(and(eq(postMessages.id, id), eq(postMessages.deleted, false)));
 	return rows[0] ?? null;

@@ -100,7 +100,7 @@ export const postZone = async (postId: string): Promise<string> => {
 	const rows = await orm()
 		.select({ data: postItems.data })
 		.from(postItems)
-		.where(eq(postItems.postId, postId));
+		.where(eq(postItems.postaId, postId));
 	const val = (key: string): string => {
 		for (const r of rows) {
 			const d = r.data as { key?: string; value?: string } | null;
@@ -144,7 +144,7 @@ export const markReadUntil = async (userId: string, convId: string, messageId: s
 	await exigirPropia(convId, userId);
 	const m = await orm().select({ id: postMessages.id, createdAt: postMessages.createdAt }).from(postMessages).where(eq(postMessages.id, messageId)).limit(1);
 	const row = or404(m[0]);
-	const full = await orm().select({ contextId: postMessages.contextId }).from(postMessages).where(and(eq(postMessages.id, messageId), eq(postMessages.contextType, 'directo'))).limit(1);
+	const full = await orm().select({ contextId: postMessages.contextoId }).from(postMessages).where(and(eq(postMessages.id, messageId), eq(postMessages.contextoTipo, 'directo'))).limit(1);
 	if (!full[0] || full[0].contextId !== convId) throw new HTTPException(404, { message: 'No encontrado' });
 	await orm()
 		.insert(conversationReads)
@@ -189,8 +189,8 @@ export const exigirPropia = async (convId: string, userId: string): Promise<{ ot
 export const editDirectMessage = async (userId: string, mensajeId: string, cuerpoRaw: string) => {
 	const f = await orm().select().from(postMessages).where(eq(postMessages.id, mensajeId)).limit(1);
 	const m = f[0];
-	if (!m || m.contextType !== 'directo' || m.deletedAt) throw new HTTPException(404, { message: 'No encontrado' });
-	await exigirPropia(m.contextId, userId);
+	if (!m || m.contextoTipo !== 'directo' || m.deletedAt) throw new HTTPException(404, { message: 'No encontrado' });
+	await exigirPropia(m.contextoId, userId);
 	return editWithDeadline(mensajeId, userId, cuerpoRaw, { contexto: 'directo', ajeno: 404 });
 }
 
@@ -204,8 +204,8 @@ export const editDirectMessage = async (userId: string, mensajeId: string, cuerp
 export const deleteDirectMessage = async (userId: string, mensajeId: string): Promise<void> => {
 	const f = await orm().select().from(postMessages).where(eq(postMessages.id, mensajeId)).limit(1);
 	const m = f[0];
-	if (!m || m.contextType !== 'directo' || m.deletedAt) throw new HTTPException(404, { message: 'No encontrado' });
-	await exigirPropia(m.contextId, userId);
+	if (!m || m.contextoTipo !== 'directo' || m.deletedAt) throw new HTTPException(404, { message: 'No encontrado' });
+	await exigirPropia(m.contextoId, userId);
 	return deleteOwn(mensajeId, userId, { contexto: 'directo', ajeno: 404 });
 }
 
@@ -316,15 +316,15 @@ export const sendDirectMessage = async (originId: string, username: string, cuer
 			const resp = await orm()
 				.select({ id: postMessages.id })
 				.from(postMessages)
-				.where(and(eq(postMessages.contextType, 'directo'), eq(postMessages.contextId, conv.id), eq(postMessages.authorId, target.id), sql`${postMessages.deletedAt} IS NULL`))
+				.where(and(eq(postMessages.contextoTipo, 'directo'), eq(postMessages.contextoId, conv.id), eq(postMessages.authorId, target.id), sql`${postMessages.deletedAt} IS NULL`))
 				.limit(1);
 			if (!resp[0]) await orm().update(conversations).set({ requestedBy: originId }).where(eq(conversations.id, conv.id));
 		}
 	} catch { /* la solicitud es secundaria; el mensaje ya quedó */ }
 	const ins = await orm()
 		.insert(postMessages)
-		.values({ contextType: 'directo', contextId: conv.id, authorId: originId, body: cuerpo, mediaUrl: mediaUrl ?? null })
-		.returning({ id: postMessages.id, cuerpo: postMessages.body, media_url: postMessages.mediaUrl, created_at: postMessages.createdAt });
+		.values({ contextoTipo: 'directo', contextoId: conv.id, authorId: originId, cuerpo, mediaUrl: mediaUrl ?? null })
+		.returning({ id: postMessages.id, cuerpo: postMessages.cuerpo, media_url: postMessages.mediaUrl, created_at: postMessages.createdAt });
 	const msg = ins[0];
 	if (!msg) throw new HTTPException(500, { message: 'Error interno del servidor' });
 	await orm().update(conversations).set({ lastMessageAt: sql`now()` }).where(eq(conversations.id, conv.id));
@@ -402,14 +402,14 @@ export const fetchInbox = async (userId: string, limit = 20, antes?: string | nu
 		if (onlyRequests && !(sol && sol !== userId)) continue;
 		const otroId = c.aId === userId ? c.bId : c.aId;
 		const ou = await orm()
-			.select({ username: users.username, fotoUrl: users.photoUrl })
+			.select({ username: users.username, fotoUrl: users.fotoUrl })
 			.from(users)
 			.where(eq(users.id, otroId))
 			.limit(1);
 		const ultimo = await orm()
-			.select({ cuerpo: postMessages.body, media_url: postMessages.mediaUrl, created_at: postMessages.createdAt, author_id: postMessages.authorId })
+			.select({ cuerpo: postMessages.cuerpo, media_url: postMessages.mediaUrl, created_at: postMessages.createdAt, author_id: postMessages.authorId })
 			.from(postMessages)
-			.where(and(eq(postMessages.contextType, 'directo'), eq(postMessages.contextId, c.id), sql`${postMessages.deletedAt} IS NULL`))
+			.where(and(eq(postMessages.contextoTipo, 'directo'), eq(postMessages.contextoId, c.id), sql`${postMessages.deletedAt} IS NULL`))
 			.orderBy(desc(postMessages.createdAt), desc(postMessages.id))
 			.limit(1);
 		const hasta = leiPorConv.get(c.id);
@@ -418,8 +418,8 @@ export const fetchInbox = async (userId: string, limit = 20, antes?: string | nu
 			.from(postMessages)
 			.where(
 				and(
-					eq(postMessages.contextType, 'directo'),
-					eq(postMessages.contextId, c.id),
+					eq(postMessages.contextoTipo, 'directo'),
+					eq(postMessages.contextoId, c.id),
 					sql`${postMessages.deletedAt} IS NULL`,
 					sql`${postMessages.authorId} <> ${userId}`,
 					hasta ? gt(postMessages.createdAt, hasta) : sql`TRUE`
@@ -455,18 +455,18 @@ export const fetchChat = async (userId: string, convId: string, limit = 50, ante
 	const lim = Math.min(100, Math.max(1, limit));
 	const cond = antes
 		? and(
-				eq(postMessages.contextType, 'directo'),
-				eq(postMessages.contextId, convId),
+				eq(postMessages.contextoTipo, 'directo'),
+				eq(postMessages.contextoId, convId),
 				sql`${postMessages.deletedAt} IS NULL`,
 				lt(postMessages.createdAt, new Date(antes))
 			)
 		: and(
-				eq(postMessages.contextType, 'directo'),
-				eq(postMessages.contextId, convId),
+				eq(postMessages.contextoTipo, 'directo'),
+				eq(postMessages.contextoId, convId),
 				sql`${postMessages.deletedAt} IS NULL`
 			);
 	const rows = await orm()
-		.select({ id: postMessages.id, author_id: postMessages.authorId, cuerpo: postMessages.body, media_url: postMessages.mediaUrl, editado_at: postMessages.editedAt, created_at: postMessages.createdAt })
+		.select({ id: postMessages.id, author_id: postMessages.authorId, cuerpo: postMessages.cuerpo, media_url: postMessages.mediaUrl, editado_at: postMessages.editadoAt, created_at: postMessages.createdAt })
 		.from(postMessages)
 		.where(cond as never)
 		.orderBy(asc(postMessages.createdAt), asc(postMessages.id))
@@ -860,14 +860,14 @@ const judgmentText = (content: Record<string, unknown>): string => String(conten
  */
 /** Símbolo exportado `chatSignals`. */
 export const chatSignals = async (conversationId: string): Promise<ChatSignals> => {
-	const scope = and(eq(chatJuicios.contextType, 'directo'), eq(chatJuicios.contextId, conversationId));
+	const scope = and(eq(chatJuicios.contextoTipo, 'directo'), eq(chatJuicios.contextoId, conversationId));
 	const [alerts, ops, count] = await Promise.all([
 		orm().select({ content: chatJuicios.content }).from(chatJuicios)
-			.where(and(scope, eq(chatJuicios.kind, 'alerta'))).orderBy(desc(chatJuicios.createdAt)).limit(1),
+			.where(and(scope, eq(chatJuicios.tipo, 'alerta'))).orderBy(desc(chatJuicios.createdAt)).limit(1),
 		orm().select({ content: chatJuicios.content }).from(chatJuicios)
-			.where(and(scope, eq(chatJuicios.kind, 'operacion'))).orderBy(desc(chatJuicios.createdAt)).limit(5),
+			.where(and(scope, eq(chatJuicios.tipo, 'operacion'))).orderBy(desc(chatJuicios.createdAt)).limit(5),
 		orm().select({ id: postMessages.id, createdAt: postMessages.createdAt }).from(postMessages)
-			.where(and(eq(postMessages.contextType, 'directo'), eq(postMessages.contextId, conversationId), sql`${postMessages.deletedAt} IS NULL`, eq(postMessages.deleted, false)))
+			.where(and(eq(postMessages.contextoTipo, 'directo'), eq(postMessages.contextoId, conversationId), sql`${postMessages.deletedAt} IS NULL`, eq(postMessages.deleted, false)))
 			.orderBy(postMessages.createdAt).limit(10000)
 	]);
 	const first = count[0];

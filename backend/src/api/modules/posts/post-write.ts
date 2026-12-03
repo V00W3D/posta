@@ -45,7 +45,7 @@ export const fillMarket = async (postId: string, text: string, external?: Db | O
 	try {
 		const head = await db.select({ canal: posts.canal }).from(posts).where(eq(posts.id, postId)).limit(1);
 		if (head[0]?.canal !== 'mercado') return;
-		const rows = await db.select({ data: postItems.data }).from(postItems).where(eq(postItems.postId, postId));
+		const rows = await db.select({ data: postItems.data }).from(postItems).where(eq(postItems.postaId, postId));
 		const keys = new Set(rows.map((r) => String((r.data as { key?: unknown })?.key ?? '')));
 		const position = rows.length + 1;
 		if (!keys.has('moneda'))

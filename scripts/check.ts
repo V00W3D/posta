@@ -1193,6 +1193,34 @@ if (violacionesMod.length > 0) {
 console.log('Modularidad: OK (index.ts).');
 };
 
+/**
+ * Intención: la propiedad Drizzle es el camelCase de su columna SQL, así que
+ * `tipoCuenta: text('tipo_cuenta')` y no `accountType`. Qué falla si: alguien
+ * declara una columna nueva con el nombre en inglés. Efecto: sale con 1 y
+ * lista los pares desalineados.
+ */
+const cmdSchema = async (): Promise<void> => {
+	const raiz = process.cwd();
+	const camel = (col: string): string => {
+		const p = col.split('_');
+		return p[0] + p.slice(1).map((x) => x[0].toUpperCase() + x.slice(1)).join('');
+	};
+	const malos: string[] = [];
+	for (const archivo of new Bun.Glob('backend/src/schema/*.ts').scanSync({ cwd: raiz })) {
+		const texto = await Bun.file(`${raiz}/${archivo}`).text();
+		for (const m of texto.matchAll(/^\t(\w+): \w+\('([a-z_0-9]+)'/gm)) {
+			const [, prop, col] = m;
+			if (prop !== camel(col)) malos.push(`${archivo}: ${prop} debería ser ${camel(col)} (columna '${col}')`);
+		}
+	}
+	if (malos.length) {
+		console.error(`check-schema: ${malos.length} propiedad(es) fuera de alineación`);
+		for (const m of malos) console.error(`  ${m}`);
+		process.exit(1);
+	}
+	console.log('check-schema: OK (propiedad = camelCase de la columna)');
+};
+
 /** Subcomandos disponibles. */
 const CMDS: Record<string, (rest: string[]) => Promise<void>> = {
 	estilo: cmdStyle,
@@ -1201,7 +1229,8 @@ const CMDS: Record<string, (rest: string[]) => Promise<void>> = {
 	tipografia: cmdTypography,
 	layout: cmdLayout,
 	jsdoc: cmdJsdoc,
-	modularidad: cmdModularity
+	modularidad: cmdModularity,
+	esquema: cmdSchema
 };
 
 const cmd = Bun.argv[2];

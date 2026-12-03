@@ -189,10 +189,10 @@ export const confirmChallenge = defineEndpoint(ConfirmChallengeContract, async (
 	const rows = await orm()
 		.select({
 			username: users.username,
-			accountType: users.accountType,
+			accountType: users.tipoCuenta,
 			rol: roles.name,
 			vemail: users.vemail,
-			terminosVersion: users.termsVersion,
+			terminosVersion: users.terminosVersion,
 			secreto: users.totpSecreto,
 			activo: users.totpActivo
 		})

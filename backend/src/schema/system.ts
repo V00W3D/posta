@@ -3,9 +3,9 @@
 // RESPONSIBILITY: Declarar las tablas para tipar queries; el DDL versionado vive en drizzle/.
 // DEFINES: rateCounters, idemKeys, auditLog, jobs.
 //
-// Frontera de nombres: la propiedad de TypeScript va en inglés y la columna
-// SQL en español; la correspondencia está escrita en la misma línea
-// (accountType: text('tipo_cuenta')), así que se lee sin traducir nada.
+// Frontera de nombres: propiedades y columnas van en español, y la propiedad
+// es el camelCase de la columna (tipoCuenta: text('tipo_cuenta')), así que se
+// lee sin traducir nada.
 
 
 import { bigint, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
@@ -19,10 +19,10 @@ import { users } from './auth.ts';
  * Contadores de rate-limit por ventana (nombre+clave).
  */
 export const rateCounters = pgTable('rate_contadores', {
-	name: text('nombre').notNull(),
-	key: text('clave').notNull(),
+	nombre: text('nombre').notNull(),
+	clave: text('clave').notNull(),
 	n: integer('n').notNull().default(1),
-	windowStartMs: bigint('inicio_ms', { mode: 'number' }).notNull()
+	inicioMs: bigint('inicio_ms', { mode: 'number' }).notNull()
 });
 
 /**
@@ -31,11 +31,11 @@ export const rateCounters = pgTable('rate_contadores', {
 export const idemKeys = pgTable('idem_claves', {
 	userId: text('user_id').notNull(),
 	key: text('key').notNull(),
-	body: text('cuerpo').notNull(),
+	cuerpo: text('cuerpo').notNull(),
 	location: text('location'),
 	status: integer('status').notNull(),
-	fingerprint: text('huella'),
-	createdMs: bigint('creada_ms', { mode: 'number' }).notNull()
+	huella: text('huella'),
+	creadaMs: bigint('creada_ms', { mode: 'number' }).notNull()
 });
 
 // Auditoría de acciones administrativas (MOD-03): solo inserción, sin

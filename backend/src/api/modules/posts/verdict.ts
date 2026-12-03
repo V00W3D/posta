@@ -142,9 +142,9 @@ export const judgeVoices = async (postId: string, text: string, voices: Voice[])
 export const saveJudgment = async (postId: string, judgment: Judgment, judge: Judge): Promise<void> => {
 	await pruneJudgments(postId);
 	await orm().insert(postJuicios).values({
-		postId,
-		kind: judgment.kind,
-		content: judgment.content,
+		postaId: postId,
+		postaTipo: judgment.kind,
+		contenido: judgment.content,
 		confidence: judgment.confidence,
 		judge
 	});
@@ -156,7 +156,7 @@ const pruneJudgments = async (postId: string): Promise<void> => {
 	const rows = await orm()
 		.select({ id: postJuicios.id })
 		.from(postJuicios)
-		.where(eq(postJuicios.postId, postId))
+		.where(eq(postJuicios.postaId, postId))
 		.orderBy(desc(postJuicios.createdAt))
 		.offset(20);
 	for (const r of rows) await orm().delete(postJuicios).where(eq(postJuicios.id, r.id));
@@ -167,30 +167,30 @@ export const refreshVerdict = async (postId: string): Promise<void> => {
 	const [latest] = await orm()
 		.select()
 		.from(postJuicios)
-		.where(eq(postJuicios.postId, postId))
+		.where(eq(postJuicios.postaId, postId))
 		.orderBy(desc(postJuicios.createdAt))
 		.limit(1);
 	if (!latest) return;
-	const content = latest.content as Record<string, unknown>;
+	const content = latest.contenido as Record<string, unknown>;
 	await orm()
 		.insert(postVeredictos)
 		.values({
-			postId,
-			kind: latest.kind,
-			winner: typeof content['winner'] === 'string' ? (content['winner'] as string) : null,
-			percent: typeof content['percent'] === 'number' ? (content['percent'] as number) : null,
-			votes: typeof content['votes'] === 'number' ? (content['votes'] as number) : 0,
-			content: latest.content
+			postaId: postId,
+			tipo: latest.postaTipo,
+			ganador: typeof content['winner'] === 'string' ? (content['winner'] as string) : null,
+			porcentaje: typeof content['percent'] === 'number' ? (content['percent'] as number) : null,
+			votos: typeof content['votes'] === 'number' ? (content['votes'] as number) : 0,
+			contenido: latest.contenido
 		})
 		.onConflictDoUpdate({
-			target: postVeredictos.postId,
+			target: postVeredictos.postaId,
 			set: {
-				kind: latest.kind,
-				winner: typeof content['winner'] === 'string' ? (content['winner'] as string) : null,
-				percent: typeof content['percent'] === 'number' ? (content['percent'] as number) : null,
-				votes: typeof content['votes'] === 'number' ? (content['votes'] as number) : 0,
-				content: latest.content,
-				updatedAt: nowDate()
+				tipo: latest.postaTipo,
+				ganador: typeof content['winner'] === 'string' ? (content['winner'] as string) : null,
+				porcentaje: typeof content['percent'] === 'number' ? (content['percent'] as number) : null,
+				votos: typeof content['votes'] === 'number' ? (content['votes'] as number) : 0,
+				contenido: latest.contenido,
+				actualizadoEn: nowDate()
 			}
 		});
 };
@@ -212,12 +212,12 @@ export const collectVoices = async (postId: string): Promise<Voice[]> => {
 			.from(postInteractions)
 			.where(eq(postInteractions.postId, postId)),
 		orm()
-			.select({ id: postMessages.id, userId: postMessages.authorId, body: postMessages.body, at: postMessages.createdAt })
+			.select({ id: postMessages.id, userId: postMessages.authorId, body: postMessages.cuerpo, at: postMessages.createdAt })
 			.from(postMessages)
 			.where(
 				and(
-					eq(postMessages.contextType, 'posta'),
-					eq(postMessages.contextId, postId),
+					eq(postMessages.contextoTipo, 'posta'),
+					eq(postMessages.contextoId, postId),
 					eq(postMessages.deleted, false)
 				)
 			)
@@ -276,7 +276,7 @@ export const touchPost = async (postId: string): Promise<void> => {
 export const touchMessagePost = async (messageId: string): Promise<void> => {
 	try {
 		const rows = await orm()
-			.select({ contextType: postMessages.contextType, contextId: postMessages.contextId })
+			.select({ contextType: postMessages.contextoTipo, contextId: postMessages.contextoId })
 			.from(postMessages)
 			.where(eq(postMessages.id, messageId))
 			.limit(1);
@@ -295,12 +295,12 @@ export type ChatJudgmentType = 'operacion' | 'alerta' | 'reputacion';
 
 /** Símbolo exportado `saveChatJudgment`. Guarda un juicio de chat (lo que dijo el juez). */
 export const saveChatJudgment = async (contextType: string, contextId: string, kind: ChatJudgmentType, severity: string, content: Record<string, unknown>, judge: Judge): Promise<void> => {
-	await orm().insert(chatJuicios).values({ contextType, contextId, kind, severity, content, judge });
+	await orm().insert(chatJuicios).values({ contextoTipo: contextType, contextoId: contextId, tipo: kind, severity, content, judge });
 };
 
 /** Símbolo exportado `refreshReputation`. Recalcula bien/mal de un usuario desde sus juicios reputacion. */
 export const refreshReputation = async (userId: string): Promise<void> => {
-	const rows = await orm().select({ content: chatJuicios.content }).from(chatJuicios).where(eq(chatJuicios.kind, 'reputacion'));
+	const rows = await orm().select({ content: chatJuicios.content }).from(chatJuicios).where(eq(chatJuicios.tipo, 'reputacion'));
 	let good = 0;
 	let bad = 0;
 	for (const r of rows) {
@@ -329,9 +329,9 @@ export type ThreadLine = {
 export const loadThread = async (conversationId: string): Promise<{ lines: ThreadLine[]; otherOf: (userId: string) => string | null }> => {
 	const conv = await orm().select({ aId: conversations.aId, bId: conversations.bId }).from(conversations).where(eq(conversations.id, conversationId)).limit(1);
 	const rows = await orm()
-		.select({ authorId: postMessages.authorId, body: postMessages.body })
+		.select({ authorId: postMessages.authorId, body: postMessages.cuerpo })
 		.from(postMessages)
-		.where(and(eq(postMessages.contextType, 'directo'), eq(postMessages.contextId, conversationId), eq(postMessages.deleted, false)))
+		.where(and(eq(postMessages.contextoTipo, 'directo'), eq(postMessages.contextoId, conversationId), eq(postMessages.deleted, false)))
 		.orderBy(desc(postMessages.createdAt))
 		.limit(20);
 	const aId = conv[0]?.aId ?? null;
@@ -429,20 +429,20 @@ export const GetVerdictContract = {
 export const getVerdict = defineEndpoint(GetVerdictContract, async (ctx, c) => {
 	const id = String(ctx.params['id']);
 	const r = or404(await postDetailById(id));
-	const [row] = await orm().select().from(postVeredictos).where(eq(postVeredictos.postId, id)).limit(1);
+	const [row] = await orm().select().from(postVeredictos).where(eq(postVeredictos.postaId, id)).limit(1);
 	const [last] = await orm()
 		.select()
 		.from(postJuicios)
-		.where(eq(postJuicios.postId, id))
+		.where(eq(postJuicios.postaId, id))
 		.orderBy(desc(postJuicios.createdAt))
 		.limit(1);
-	const content = ((last?.content ?? row?.content ?? {}) as Record<string, unknown>);
+	const content = ((last?.contenido ?? row?.contenido ?? {}) as Record<string, unknown>);
 	const reasons = Array.isArray(content['reasons']) ? (content['reasons'] as string[]) : [];
 	const body: Record<string, unknown> = {
-		kind: row?.kind ?? 'silencio',
-		winner: row?.winner ?? null,
-		percent: row?.percent ?? null,
-		votes: row?.votes ?? 0,
+		kind: row?.tipo ?? 'silencio',
+		winner: row?.ganador ?? null,
+		percent: row?.porcentaje ?? null,
+		votes: row?.votos ?? 0,
 		reasons
 	};
 	if (ctx.query['detalle'] === 'voces') {

@@ -283,10 +283,10 @@ export const registerAccount = async (input: RegisterInput): Promise<string> => 
 				passHash,
 				email: norm.email,
 				roleId: rol.id,
-				accountType: norm.tipo_cuenta ?? 'persona',
+				tipoCuenta: norm.tipo_cuenta ?? 'persona',
 				deleted: false,
-				termsVersion: LEGAL_VERSION,
-				termsAt: nowDate(),
+				terminosVersion: LEGAL_VERSION,
+				terminosAt: nowDate(),
 				sexId
 			})
 			.returning({ id: users.id });
@@ -380,10 +380,10 @@ export const sessionMe = defineEndpoint(SessionMeContract, async (ctx) => {
 		.select({
 			userId: users.id,
 			username: users.username,
-			accountType: users.accountType,
+			accountType: users.tipoCuenta,
 			rol: roles.name,
 			emailVerifiedAt: users.vemail,
-			terminosVersion: users.termsVersion
+			terminosVersion: users.terminosVersion
 		})
 		.from(users)
 		.innerJoin(roles, eq(roles.id, users.roleId))

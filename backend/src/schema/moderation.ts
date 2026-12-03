@@ -3,9 +3,9 @@
 // RESPONSIBILITY: Declarar las tablas para tipar queries; el DDL versionado vive en drizzle/.
 // DEFINES: postJuicios, postVeredictos, chatJuicios, postReports, reports.
 //
-// Frontera de nombres: la propiedad de TypeScript va en inglés y la columna
-// SQL en español; la correspondencia está escrita en la misma línea
-// (accountType: text('tipo_cuenta')), así que se lee sin traducir nada.
+// Frontera de nombres: propiedades y columnas van en español, y la propiedad
+// es el camelCase de la columna (tipoCuenta: text('tipo_cuenta')), así que se
+// lee sin traducir nada.
 
 
 import { doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
@@ -21,29 +21,29 @@ export const postJuicios = pgTable(
 	'post_juicios',
 	{
 		id: uuid('id').primaryKey().default(sql`uuidv7()`),
-		postId: uuid('posta_id')
+		postaId: uuid('posta_id')
 			.notNull()
 			.references(() => posts.id, { onDelete: 'cascade' }),
-		kind: text('tipo').notNull(),
-		content: jsonb('contenido').notNull().default({}),
+		postaTipo: text('tipo').notNull(),
+		contenido: jsonb('contenido').notNull().default({}),
 		confidence: doublePrecision('confianza').notNull().default(0),
 		judge: text('juez').notNull().default('stub'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
-	(t) => [index('ix_post_juicios_posta').on(t.postId, t.createdAt)]
+	(t) => [index('ix_post_juicios_posta').on(t.postaId, t.createdAt)]
 );
 
 /** Veredicto cacheado por post (una fila; lo lee el feed). */
 export const postVeredictos = pgTable('post_veredictos', {
-	postId: uuid('posta_id')
+	postaId: uuid('posta_id')
 		.primaryKey()
 		.references(() => posts.id, { onDelete: 'cascade' }),
-	kind: text('tipo').notNull().default('silencio'),
-	winner: text('ganador'),
-	percent: doublePrecision('porcentaje'),
-	votes: integer('votos').notNull().default(0),
-	content: jsonb('contenido').notNull().default({}),
-	updatedAt: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow()
+	tipo: text('tipo').notNull().default('silencio'),
+	ganador: text('ganador'),
+	porcentaje: doublePrecision('porcentaje'),
+	votos: integer('votos').notNull().default(0),
+	contenido: jsonb('contenido').notNull().default({}),
+	actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow()
 });
 
 /** Juicios sobre chats (operacion|alerta|reputacion). */
@@ -51,15 +51,15 @@ export const chatJuicios = pgTable(
 	'chat_juicios',
 	{
 		id: uuid('id').primaryKey().default(sql`uuidv7()`),
-		contextType: text('contexto_tipo').notNull(),
-		contextId: uuid('contexto_id').notNull(),
-		kind: text('tipo').notNull(),
+		contextoTipo: text('contexto_tipo').notNull(),
+		contextoId: uuid('contexto_id').notNull(),
+		tipo: text('tipo').notNull(),
 		severity: text('severidad').notNull().default('info'),
 		content: jsonb('contenido').notNull().default({}),
 		judge: text('juez').notNull().default('stub'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
-	(t) => [index('ix_chat_juicios_ctx').on(t.contextType, t.contextId, t.createdAt)]
+	(t) => [index('ix_chat_juicios_ctx').on(t.contextoTipo, t.contextoId, t.createdAt)]
 );
 
 /**

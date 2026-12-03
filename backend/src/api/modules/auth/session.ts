@@ -211,7 +211,7 @@ export const checkCredentials = async (
 ): Promise<{ found: VerifiedAccount; restored: boolean }> => {
 	const lookup = identifier.includes('@') ? identifier.trim().toLowerCase() : identifier.trim();
 	const rows = await orm()
-		.select({ id: users.id, passHash: users.passHash, username: users.username, accountType: users.accountType, rol: roles.name, vemail: users.vemail, deleted: users.deleted, deletedAt: users.deletedAt, bajaMotivo: users.deactivationReason, terminosVersion: users.termsVersion, suspendidoHasta: users.suspendedUntil, suspensionMotivo: users.suspensionReason, totpSecreto: users.totpSecreto, totpActivo: users.totpActivo })
+		.select({ id: users.id, passHash: users.passHash, username: users.username, accountType: users.tipoCuenta, rol: roles.name, vemail: users.vemail, deleted: users.deleted, deletedAt: users.deletedAt, bajaMotivo: users.bajaMotivo, terminosVersion: users.terminosVersion, suspendidoHasta: users.suspendidoHasta, suspensionMotivo: users.suspensionMotivo, totpSecreto: users.totpSecreto, totpActivo: users.totpActivo })
 		.from(users)
 		.innerJoin(roles, eq(roles.id, users.roleId))
 		.where(
@@ -265,7 +265,7 @@ export const checkCredentials = async (
 		await orm().transaction(async (t) => {
 			await t
 				.update(users)
-				.set({ deleted: false, deletedAt: null, deactivationReason: null })
+				.set({ deleted: false, deletedAt: null, bajaMotivo: null })
 				.where(and(eq(users.id, found.id), eq(users.deleted, true)));
 		});
 		restored = true;

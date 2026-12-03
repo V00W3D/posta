@@ -127,7 +127,7 @@ export const deleteOwnAccount = async (userId: string, password: string): Promis
 	await orm().transaction(async (t) => {
 		const returned = await t
 			.update(users)
-			.set({ deleted: true, deletedAt: sql`now()`, deactivationReason: 'voluntaria' })
+			.set({ deleted: true, deletedAt: sql`now()`, bajaMotivo: 'voluntaria' })
 			.where(and(eq(users.id, userId), eq(users.deleted, false)))
 			.returning({ id: users.id });
 		if (returned.length === 0) throw new HTTPException(404, { message: 'No encontrado' });

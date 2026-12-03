@@ -69,7 +69,7 @@ const sessionOfCookie = async (c: Context, opts?: { rotate?: boolean }): Promise
 	if (row.revokedAt != null || msOf(row.expiresAt) <= nowMs())
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const rows = await orm()
-		.select({ userId: users.id, suspendidoHasta: users.suspendedUntil })
+		.select({ userId: users.id, suspendidoHasta: users.suspendidoHasta })
 		.from(users)
 		.where(and(eq(users.id, row.userId), eq(users.deleted, false)))
 		.limit(1);

@@ -3,9 +3,9 @@
 // RESPONSIBILITY: Declarar las tablas para tipar queries; el DDL versionado vive en drizzle/.
 // DEFINES: groups, groupMembers.
 //
-// Frontera de nombres: la propiedad de TypeScript va en inglés y la columna
-// SQL en español; la correspondencia está escrita en la misma línea
-// (accountType: text('tipo_cuenta')), así que se lee sin traducir nada.
+// Frontera de nombres: propiedades y columnas van en español, y la propiedad
+// es el camelCase de la columna (tipoCuenta: text('tipo_cuenta')), así que se
+// lee sin traducir nada.
 
 
 import { boolean, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';

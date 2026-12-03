@@ -47,7 +47,7 @@ export const vincular = async (originId: string, username: string, type: 'sigue'
 	}
 	await orm().insert(links).values({ originId: originId, destinationId: target.id, type: 'sigue', status: 'aceptado' }).onConflictDoNothing();
 	const aj = await fetchSettings(target.id);
-	const vis = await orm().select({ v: users.visibility }).from(users).where(eq(users.id, target.id)).limit(1);
+	const vis = await orm().select({ v: users.visibilidad }).from(users).where(eq(users.id, target.id)).limit(1);
 	if (aj.cuenta_privada || isUserPrivate(vis[0]?.v)) {
 		await orm()
 			.insert(links)
@@ -144,7 +144,7 @@ export const admirationOf = async (fromId: string, toId: string): Promise<Admira
 	const comentarios = await db
 		.select({ n: count() })
 		.from(postMessages)
-		.where(and(eq(postMessages.authorId, fromId), eq(postMessages.contextType, 'posta'), inArray(postMessages.contextId, bPosts), gt(postMessages.createdAt, since)));
+		.where(and(eq(postMessages.authorId, fromId), eq(postMessages.contextoTipo, 'posta'), inArray(postMessages.contextoId, bPosts), gt(postMessages.createdAt, since)));
 	const score = Number(inPosts[0]?.n ?? 0) * WEIGHT_POST_REACTION + Number(inMessages[0]?.n ?? 0) * WEIGHT_MESSAGE_REACTION + Number(comentarios[0]?.n ?? 0) * WEIGHT_COMMENT;
 	if (score >= THRESHOLD_FANATIC) return 'fanatico';
 	if (score >= THRESHOLD_ADMIRER) return 'admirador';

@@ -60,11 +60,11 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
 		.select({
 			id: users.id,
 			username: users.username,
-			photoUrl: users.photoUrl,
+			photoUrl: users.fotoUrl,
 			bio: users.bio,
-			accountType: users.accountType,
+			accountType: users.tipoCuenta,
 			vemail: users.vemail,
-			visibilidad: users.visibility,
+			visibilidad: users.visibilidad,
 			createdAt: users.createdAt
 		})
 		.from(users)
@@ -198,15 +198,15 @@ export const getMemoria = defineEndpoint(GetMemoriaContract, async (ctx) => {
 		.select({
 			postId: posts.id,
 			doc: posts.doc,
-			kind: postVeredictos.kind,
-			winner: postVeredictos.winner,
-			percent: postVeredictos.percent,
-			votes: postVeredictos.votes
+			kind: postVeredictos.tipo,
+			winner: postVeredictos.ganador,
+			percent: postVeredictos.porcentaje,
+			votes: postVeredictos.votos
 		})
 		.from(posts)
-		.innerJoin(postVeredictos, eq(postVeredictos.postId, posts.id))
+		.innerJoin(postVeredictos, eq(postVeredictos.postaId, posts.id))
 		.where(eq(posts.authorId, me))
-		.orderBy(desc(postVeredictos.updatedAt))
+		.orderBy(desc(postVeredictos.actualizadoEn))
 		.limit(20);
 
 	const mias = await orm()
@@ -221,9 +221,9 @@ export const getMemoria = defineEndpoint(GetMemoriaContract, async (ctx) => {
 			.select()
 			.from(chatJuicios)
 			.where(and(
-				eq(chatJuicios.contextType, 'directo'),
-				inArray(chatJuicios.contextId, ids),
-				inArray(chatJuicios.kind, ['operacion', 'alerta'])
+				eq(chatJuicios.contextoTipo, 'directo'),
+				inArray(chatJuicios.contextoId, ids),
+				inArray(chatJuicios.tipo, ['operacion', 'alerta'])
 			))
 			.orderBy(desc(chatJuicios.createdAt))
 			.limit(20);
@@ -234,9 +234,9 @@ export const getMemoria = defineEndpoint(GetMemoriaContract, async (ctx) => {
 	const nameById = new Map(nombres.map((n) => [n.id, n.username] as const));
 	const peerByConv = new Map(mias.map((c) => [c.id, c.aId === me ? c.bId : c.aId] as const));
 	const tratos = juicios.map((j) => ({
-		kind: j.kind,
+		kind: j.tipo,
 		severity: j.severity,
-		with: nameById.get(peerByConv.get(j.contextId) ?? '') ?? '?',
+		with: nameById.get(peerByConv.get(j.contextoId) ?? '') ?? '?',
 		text: ((j.content ?? {}) as Record<string, unknown>)['text'] ?? null,
 		at: j.createdAt
 	}));

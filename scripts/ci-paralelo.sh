@@ -23,7 +23,7 @@ lanzar lint bun --filter 'frontend' lint
 lanzar build bun --filter 'frontend' build
 lanzar db sh -c "bun --filter 'posta-backend' db:migrate && bun --filter 'posta-backend' db:drift"
 lanzar greps sh backend/scripts/ci-greps.sh
-lanzar checks sh -c 'bun scripts/check.ts estilo && bun scripts/check.ts lenguaje && bun scripts/check.ts diseno && bun scripts/check.ts tipografia && bun scripts/check.ts layout && bun scripts/gen.ts contracts --check && bun scripts/gen.ts client --check && bun scripts/gen.ts ejemplos'
+lanzar checks sh -c 'bun scripts/check.ts estilo && bun scripts/check.ts lenguaje && bun scripts/check.ts diseno && bun scripts/check.ts tipografia && bun scripts/check.ts layout && bun scripts/check.ts esquema && bun scripts/gen.ts contracts --check && bun scripts/gen.ts client --check && bun scripts/gen.ts ejemplos'
 lanzar quality sh -c 'bun run quality:duplication && bun run quality:unused && bun run quality:imports'
 lanzar docs bun run docs:code
 lanzar tests bun --filter 'posta-backend' test
