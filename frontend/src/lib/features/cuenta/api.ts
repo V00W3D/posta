@@ -131,13 +131,13 @@ export type VerifyConfirmResult = {
 /** Verificación de email/teléfono: pide código de 6 dígitos y lo confirma.
  *  Request lleva `{value}`, confirm solo `{code}` (el destino sale de la sesión). */
 export const verifyApi = {
-	/** Pide código para el email (202, `{expires_in_secs}`). */
+	/** Manda el correo con el enlace de verificación (202, `{expires_in_secs}`). */
 	pedirEmail: (value: string): Promise<VerifyRequestResult> =>
 		http.post<VerifyRequestResult>(Rutas.RequestVerification.path(), { value }),
 
-	/** Confirma el código del email (200, `{verificado}`). */
-	confirmarEmail: (code: string): Promise<VerifyConfirmResult> =>
-		http.patch<VerifyConfirmResult>(Rutas.ConfirmVerification.path(), { code }),
+	/** Confirma con el token del enlace (200, `{verificado}`). */
+	confirmarEmail: (token: string): Promise<VerifyConfirmResult> =>
+		http.patch<VerifyConfirmResult>(Rutas.ConfirmVerification.path(), { token }),
 
 };
 
@@ -154,9 +154,9 @@ export const accountApi = {
 	pedirEmail: (password: string, email: string): Promise<VerifyRequestResult> =>
 		http.patch<VerifyRequestResult>(Rutas.UpdateContact.path(), { password, email }),
 
-	/** Confirma el cambio de email con el código. */
-	confirmarEmail: (code: string): Promise<{ email: string }> =>
-		http.patch<{ verificado: boolean; email: string }>(Rutas.ConfirmVerification.path(), { code }),
+	/** Confirma el cambio de email con el token del enlace. */
+	confirmarEmail: (token: string): Promise<{ email: string }> =>
+		http.patch<{ verificado: boolean; email: string }>(Rutas.ConfirmVerification.path(), { token }),
 
 	/** Baja voluntaria (AUTH-17): verifica la clave + confirmación BAJA, revoca todo y reserva la caja 30 días. */
 	darDeBaja: (password: string): Promise<{ baja: boolean; dias_restaurar: number }> =>

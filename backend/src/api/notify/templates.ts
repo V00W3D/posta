@@ -36,32 +36,6 @@ const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const SANS = '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
 
 /**
- * Tarjeta del código con la forma del componente de Gmail: etiqueta arriba,
- * un dígito por casilla y botón píldora. Gmail no deja inyectar JavaScript, así
- * que el botón lleva a la pantalla de verificación en lugar de copiar.
- * @param codigo Código de 6 dígitos ya validado.
- * @returns HTML del bloque, con estilos en línea y animación de entrada.
- */
-const bloqueDeCodigo = (codigo: string): string => {
-	const celdas = codigo
-		.split('')
-		.map(
-			(d) =>
-				`<td style="padding:0 3px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" valign="middle" width="46" height="58" style="width:46px;height:58px;background:#ffffff;border:1px solid ${BORDE};border-radius:14px;box-shadow:0 1px 2px rgba(27,20,89,.06);font:700 26px/58px ${MONO};color:${TINTA};text-align:center">${d}</td></tr></table></td>`
-		)
-		.join('');
-	return `<div class="posta-otp" style="border:1px solid ${BORDE};border-radius:18px;background:#f5f2ff;padding:20px 18px 18px;margin:0 0 20px">
-  <div style="font:600 13px/1.2 ${SANS};color:${MEDIO};padding:0 0 14px">Se solicitó el código</div>
-  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="-webkit-user-select:all;user-select:all;border-collapse:separate;border-spacing:6px 0;margin:0 0 16px"><tr>${celdas}</tr></table>
-  <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-    <td align="center" bgcolor="${MARCA}" style="border-radius:9999px;background:${MARCA};text-align:center">
-      <a href="${process.env.FRONTEND_URL ?? 'http://localhost:1420'}/verificar/copiar#c=${codigo}" style="display:inline-block;padding:11px 22px;font:700 14px/1.2 ${SANS};color:#ffffff;text-decoration:none;border-radius:9999px">Copiar código</a>
-    </td>
-  </tr></table>
-</div>`;
-};
-
-/**
  * Botón de acción: píldora de la marca con el enlace adentro. No se muestra la
  * URL en texto; el botón es el único camino y va absoluto.
  * @param enlace URL completa; @param texto Rótulo del botón.
@@ -115,11 +89,12 @@ const marco = (titulo: string, cuerpo: string, destacado: string): string =>
 /** Catálogo de plantillas en español, una por clave. */
 export const PLANTILLAS: Record<PlantillaKey, Template> = {
 	verificar_email: {
-		asunto: 'Tu código de Posta',
-		cuerpo: () => 'Ingresá este código en Posta para confirmar tu email. Vence en 10 minutos y sirve una sola vez.',
-		texto: (d) => `Tu código de verificación es ${d.codigo}. Vence en 10 minutos.`,
-		destacado: (d) => bloqueDeCodigo(d.codigo ?? ''),
-		secreto: 'codigo'
+		asunto: 'Confirmá tu email de Posta',
+		cuerpo: () =>
+			'Tocá el botón para confirmar tu email. El enlace vale 10 minutos y sirve una sola vez. Si no fuiste vos, ignorá este correo.',
+		texto: (d) => `Confirmá tu email abriendo este enlace (vale 10 minutos): ${d.enlace}`,
+		destacado: (d) => boton(d.enlace ?? '', 'Verificar mi correo'),
+		secreto: 'enlace'
 	},
 	recovery: {
 		asunto: 'Recuperá tu cuenta de Posta',

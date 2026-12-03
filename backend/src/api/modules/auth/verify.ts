@@ -16,7 +16,7 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { clearAsync, limit, recordAsync } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { notify } from '../../notify/channel.ts';
-import { code6, consume, emit, mask, searchCode, type TokenKind } from './session.ts';
+import { consume, emit, mask, searchLong, type TokenKind } from './session.ts';
 import { str } from './account-schemas.ts';
 import { confirmEmailChangeCode, error400 } from './account-svc.ts';
 import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
@@ -30,9 +30,9 @@ export const VerifyRequestInput = v.object({
 	value: str(3, 320, 'el destino no puede estar vacío')
 });
 
-/** Body al confirmar: el código de 6 dígitos. */
+/** Body al confirmar: el token del enlace que llegó por correo. */
 export const VerifyConfirmInput = v.object({
-	code: v.pipe(v.string(), v.length(6, 'el código debe medir 6 dígitos'))
+	token: str(16, 200, 'el enlace no trae un token válido')
 });
 
 /**
@@ -57,7 +57,9 @@ export const ConfirmVerificationContract = {
 	method: 'PATCH',
 	summary: 'Confirm the email verification code.',
 	tags: ['auth'],
-	guards: [enforceOrigin, requireSession, limit('verify')],
+	// Sin sesión: el token del enlace es la prueba. Así el correo se puede abrir
+	// desde otro dispositivo o con la app cerrada, que es lo que se busca.
+	guards: [enforceOrigin, limit('verify')],
 	I: [{ from: 'body', schema: VerifyConfirmInput }],
 	O: v.looseObject({ verificado: v.boolean() }),
 	outcomes: { 200: 'Verificado', 400: 'Código inválido' },
@@ -75,15 +77,15 @@ export const requestVerificationCode = defineEndpoint(RequestVerificationContrac
 
 /** Confirma el código: sirve el de verificación y el de cambio de correo. */
 export const confirmVerificationCode = defineEndpoint(ConfirmVerificationContract, async (ctx) => {
-	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const code = String(ctx.body['code']);
+	const token = String(ctx.body['token']);
+	// Cambio de email: lo resuelve el token, no la sesión.
 	try {
-		const email = await confirmEmailChangeCode(ctx.user.userId, code);
+		const email = await confirmEmailChangeCode(null, token);
 		return { verificado: true, email };
 	} catch (e) {
 		if (!(e instanceof HTTPException) || e.status !== 400) throw e;
 	}
-	await confirmVerification(ctx.user.userId, code);
+	await confirmVerification(token);
 	return { verificado: true };
 });
 
@@ -94,7 +96,7 @@ const RESEND_SECS = 60;
 // Pide un código para el correo de la cuenta y lo envía por el canal de correo.
 // Propósito: emitir un código solo si el correo existe y aún no está verificado.
 // Falla si: falta el correo en el perfil (400), ya verificado (400), formato inválido (400).
-/** Emite el código del correo y devuelve cuántos segundos vale. */
+/** Emite el token del enlace de verificación y devuelve cuántos segundos vale. */
 export const requestVerification = async (userId: string, value: string): Promise<number> => {
 	const target = value.trim().toLowerCase();
 	if (!target) throw error400('Datos inválidos: el destino no puede estar vacío');
@@ -108,7 +110,7 @@ export const requestVerification = async (userId: string, value: string): Promis
 	if (!u) throw error400('Datos inválidos: usuario inexistente');
 	if (!u.email) throw error400('Datos inválidos: no cargaste ningún email');
 	if (u.vemail) throw error400('Datos inválidos: el email ya está verificado');
-	// Reenvío: si el último código vigente se emitió hace menos de 60 s → 429.
+	// Reenvío: si el último enlace vigente se emitió hace menos de 60 s → 429.
 	const previous = await orm()
 		.select({ createdAt: tokens.createdAt })
 		.from(tokens)
@@ -127,39 +129,33 @@ export const requestVerification = async (userId: string, value: string): Promis
 		const elapsedSecs = (nowMs() - msOf(previous[0].createdAt)) / 1000;
 		if (elapsedSecs < RESEND_SECS) {
 			const waitSecs = Math.ceil(RESEND_SECS - elapsedSecs);
-			throw new HTTPException(429, {
-				message: 'Esperá antes de pedir otro código',
-				cause: { retryAfterSecs: waitSecs }
-			});
+			throw new HTTPException(429, { message: 'Esperá antes de pedir otro correo', cause: { retryAfterSecs: waitSecs } });
 		}
 	}
-	const code = code6();
-	await emit({ userId, kind: 'email_verify' as TokenKind, ttlSecs: VERIFY_SECS, payload: target, code });
-	log.info(JSON.stringify({ evento: 'código de verificación enviado', destino: mask(target) }));
-	void notify({ to: target, template: 'verificar_email', data: { codigo: code } });
+	const issued = await emit({ userId, kind: 'email_verify' as TokenKind, ttlSecs: VERIFY_SECS, payload: target });
+	// Enlace absoluto: en el correo una ruta relativa no lleva a ningún lado.
+	const raiz = (process.env.FRONTEND_URL ?? 'http://localhost:1420').replace(/\/+$/, '');
+	log.info(JSON.stringify({ evento: 'enlace de verificación enviado', destino: mask(target) }));
+	void notify({ to: target, template: 'verificar_email', data: { enlace: `${raiz}/verificar?t=${issued.raw}` } });
 	return VERIFY_SECS;
 };
 
 // Confirma el código en un solo uso; al 5to fallo queda bloqueado (429).
 // Propósito: validar el código sin oráculo; inválido, vencido o reutilizado dan el mismo 400.
 // Falla si: código erróneo/ausente/vencido/reusado (400), bloqueado por intentos o rate-limit (429).
-/** Consume el código del correo y marca la dirección como verificada. */
-export const confirmVerification = async (userId: string, code: string): Promise<void> => {
-	const waitSecs = await recordAsync('verify', `${userId}:email_verify`);
-	if (waitSecs != null)
-		throw new HTTPException(429, { message: 'Cupo agotado', cause: { retryAfterSecs: waitSecs } });
+/** Consume el token del enlace y marca la dirección del payload como verificada. */
+export const confirmVerification = async (token: string): Promise<void> => {
 	let row;
 	try {
-		row = await searchCode(userId, 'email_verify' as TokenKind, code);
-	} catch (e) {
-		if (e instanceof HTTPException && e.status === 401) throw error400('Datos inválidos: código inválido o vencido');
-		throw e;
+		row = await searchLong(token.trim());
+	} catch {
+		throw error400('Datos inválidos: el enlace no vale o ya se usó');
 	}
-	await clearAsync('verify', `${userId}:email_verify`);
-	await clearAsync('verify', `u:${userId}`);
+	if (row.kind !== 'email_verify') throw error400('Datos inválidos: el enlace no es de verificación');
 	await consume(row.id);
 	await orm()
 		.update(users)
 		.set({ vemail: row.payload ?? '' })
-		.where(eq(users.id, userId));
+		.where(eq(users.id, row.userId));
 };
+

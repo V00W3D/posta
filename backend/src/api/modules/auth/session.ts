@@ -452,48 +452,6 @@ export const searchLong = async (raw: string): Promise<TokenRow> => {
 	return row;
 }
 
-// Busca un código de 6 dígitos por (user_id, kind) y lo compara en tiempo
-// constante. Cada fallo suma un intento; al 5to el código queda bloqueado (429).
-// Inexistente, vencido, usado, revocado o bloqueado dan el mismo error que un
-// código erróneo, salvo el bloqueo que es 429.
-/** Símbolo exportado `searchCode`. */
-export const searchCode = async (
-	userId: string,
-	kind: TokenKind,
-	code: string
-): Promise<TokenRow> => {
-	const rows = await orm()
-		.select()
-		.from(tokens)
-		.where(
-			and(
-				eq(tokens.userId, userId),
-				eq(tokens.kind, kind),
-				isNull(tokens.usedAt),
-				isNull(tokens.revokedAt),
-				gt(tokens.expiresAt, sql`now()`)
-			)
-		)
-		.limit(1);
-	const row = rows[0];
-	const digest = hashCode(userId, kind, code);
-	if (!row || !ctEq(row.tokenHash, digest)) {
-		if (row) {
-			const attempts = (row.attempts ?? 0) + 1;
-			if (attempts >= MAX_CODE_ATTEMPTS) {
-				await orm()
-					.update(tokens)
-					.set({ attempts, revokedAt: sql`now()` })
-					.where(eq(tokens.id, row.id));
-				throw new HTTPException(429, { message: 'Cupo agotado' });
-			}
-			await orm().update(tokens).set({ attempts }).where(eq(tokens.id, row.id));
-		}
-		throw invalid();
-	}
-	return row;
-}
-
 // Vigencia en memoria (reloj inyectable, para no depender del reloj de la
 // DB en tests): sin revocar, sin usar y sin vencer.
 const isValid = (row: TokenRow): boolean => {
@@ -597,10 +555,6 @@ export const rotateSession = async (row: TokenRow, ttlSecs: number): Promise<Emi
 }
 
 // Códigos de un solo uso: generar el código de 6 dígitos y enmascarar destinos.
-/** Símbolo exportado `code6`. */
-export const code6 = (): string => {
-	return String(randomInt(100000, 1000000));
-}
 
 /** Símbolo exportado `mask`. */
 export const mask = (target: string): string => {

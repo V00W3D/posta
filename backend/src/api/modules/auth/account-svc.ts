@@ -4,7 +4,8 @@ import { log } from '../../../api/telemetry.ts';
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema/auth.ts';
 import { revokeAllExcept } from './session.ts';
-import { code6, consume, emit, mask, revokeUser, searchCode } from './session.ts';
+import { consume, emit, mask, revokeUser, searchLong } from './session.ts';
+import { notify } from '../../notify/channel.ts';
 import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 
@@ -72,38 +73,38 @@ export const requestEmailChangeCode = async (userId: string, password: string, e
 		throw new HTTPException(409, { message: 'ese email ya está en uso', cause: { field: 'email' } });
 	if (clash[0] && clash[0].id === userId)
 		throw error400('Datos inválidos: es tu email actual');
-	const code = code6();
-	await emit({ userId, kind: 'email_change', ttlSecs: EMAIL_CHANGE_SECS, payload: next, code });
-	log.info(
-		JSON.stringify({ evento: 'código de cambio de email (sin SMTP real)', destino: mask(next), codigo: code })
-	);
+	const issued = await emit({ userId, kind: 'email_change', ttlSecs: EMAIL_CHANGE_SECS, payload: next });
+	const raiz = (process.env.FRONTEND_URL ?? 'http://localhost:1420').replace(/\/+$/, '');
+	log.info(JSON.stringify({ evento: 'enlace de cambio de email enviado', destino: mask(next) }));
+	void notify({ to: next, template: 'verificar_email', data: { enlace: `${raiz}/verificar?t=${issued.raw}` } });
 	return EMAIL_CHANGE_SECS;
 }
 
 // Confirma el cambio de email: consume el código, aplica y limpia vemail.
 // Propósito: activar el email nuevo como no verificado avisando al anterior.
-// Falla si: código inválido/vencido/reusado (400), email tomado en carrera (409).
+// Confirma el cambio de email: consume el token del enlace, aplica el email
+// nuevo y lo deja sin verificar, avisando al anterior.
+// Propósito: que un solo toque en el correo aplique el cambio.
+// Falla si: token inválido/vencido/reusado (400), email tomado en carrera (409).
 /** Símbolo exportado `confirmEmailChangeCode`. */
-export const confirmEmailChangeCode = async (userId: string, code: string): Promise<string> => {
+export const confirmEmailChangeCode = async (userId: string | null, token: string): Promise<string> => {
 	let row;
 	try {
-		row = await searchCode(userId, 'email_change', code);
-	} catch (e) {
-		if (e instanceof HTTPException && (e.status === 401 || e.status === 429)) {
-			if (e.status === 429) throw e;
-			throw error400('Datos inválidos: código inválido o vencido');
-		}
-		throw e;
+		row = await searchLong(token.trim());
+	} catch {
+		throw error400('Datos inválidos: el enlace no vale o ya se usó');
 	}
+	if ((userId && row.userId !== userId) || row.kind !== 'email_change')
+		throw error400('Datos inválidos: el enlace no es de cambio de email');
+	userId = row.userId;
 	const next = (row.payload ?? '').trim().toLowerCase();
 	if (!next) throw error400('Datos inválidos: el pedido no trae email nuevo');
 	const previous = await orm().select({ email: users.email }).from(users).where(eq(users.id, userId)).limit(1);
 	const previousEmail = previous[0]?.email ?? '';
 	try {
 		await consume(row.id);
-	} catch (e) {
-		if (e instanceof HTTPException && e.status === 401) throw error400('Datos inválidos: código inválido o vencido');
-		throw e;
+	} catch {
+		throw error400('Datos inválidos: el enlace no vale o ya se usó');
 	}
 	try {
 		await orm().update(users).set({ email: next, vemail: null }).where(eq(users.id, userId));
@@ -112,7 +113,7 @@ export const confirmEmailChangeCode = async (userId: string, code: string): Prom
 	}
 	log.info(JSON.stringify({ evento: 'email cambiado, avisar al anterior (sin SMTP real)', destino: mask(previousEmail) }));
 	return next;
-}
+};
 /** Da de baja la cuenta propia: verifica la clave y marca la baja. */
 export const deleteOwnAccount = async (userId: string, password: string): Promise<void> => {
 	const rows = await orm()

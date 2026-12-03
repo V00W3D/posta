@@ -103,11 +103,6 @@ export const swipeAuth = (nodo: HTMLElement, ruta: '/ingresar' | '/crear-cuenta'
 }
 
 // ── verify-codigo.ts:  Lógica pura del countdown de /verificar (testeable sin Svelte). ──
-/** mm:ss para el countdown de vencimiento. */
-export const formatoTiempo = (s: number): string => {
-	const n = Math.max(0, Math.floor(s));
-	return `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
-}
 
 // ── login.ts:  Lógica pura de la pantalla /ingresar (redirect). ──
 /** Destino tras login: solo ruta interna (/x, sin //); si no, /inicio. */
@@ -284,19 +279,7 @@ export const formatearFechaSuspension = (until: string | null | undefined): stri
 // RESPONSIBILITY: Enmascarar destino y leer intentos restantes del error.
 // MAIN OPERATION: enmascararEmail, enmascararTelefono, intentosDe — puras.
 
-/** Muestra m***@dominio: primera letra + asteriscos, nunca el email completo. */
-export const maskEmail = (email: string): string => {
-	const [localPart, domain] = email.split('@');
-	if (!domain || !localPart) return '***@***';
-	const head = localPart.charAt(0) || '*';
-	return `${head}***@${domain}`;
-}
 
-/** Lee "quedan N intentos" del mensaje del backend; null si no lo dice. */
-export const intentosDe = (message: string): number | null => {
-	const match = message.match(/(\d+)\s+intentos?/i);
-	return match ? Number(match[1]) : null;
-}
 
 
 // ── routes:recovery-ui.ts (plegado: lógica de ruta en auth/logic) ──
