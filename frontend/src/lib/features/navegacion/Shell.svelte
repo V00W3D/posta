@@ -436,6 +436,13 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 			padding-bottom: 2rem;
 		}
 	}
+	/* En papel ese aire no existe y además desborda la caja de página: con 32 px
+	   de más, cada figura del anexo abría una hoja en blanco detrás. */
+	@media print {
+		.contenido {
+			padding-bottom: 0;
+		}
+	}
 	.sr-only {
 		position: absolute;
 		width: 1px;

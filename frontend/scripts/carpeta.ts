@@ -4,7 +4,7 @@
 //   sus capturas, con un subcomando por tarea. Uso: bun scripts/carpeta.ts <cmd>.
 // DEFINES: nada (solo uso CLI).
 import { spawn, type ChildProcess } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { apiRoutes } from '../../backend/src/api/index.ts';
@@ -129,41 +129,47 @@ const insertarLaminas = async (
 ): Promise<number> => {
 	const tmp = `/tmp/posta-laminas-${Date.now()}`;
 	mkdirSync(tmp, { recursive: true });
-	const cuerpoTmp = `${tmp}/cuerpo.pdf`;
-	await Bun.write(cuerpoTmp, cuerpo);
-	const info = await sh('pdfinfo', [cuerpoTmp]);
-	const total = Number(/Pages:\s+(\d+)/.exec(info.stdout)?.[1] ?? '0');
-	const sep = await sh('pdfseparate', [cuerpoTmp, `${tmp}/cuerpo-%03d.pdf`]);
-	if (sep.code !== 0) throw new Error('pdfseparate falló');
-	const pad = (n: number) => String(n).padStart(3, '0');
-	const paginas: string[] = [];
-	const origen = new URL(base).origin;
-	for (let i = 1; i <= total; i++) {
-		const pagina = `${tmp}/cuerpo-${pad(i)}.pdf`;
-		const texto = await sh('pdftotext', [pagina, '-']);
-		const id = /LAMINA:([a-z0-9-]+)/.exec(texto.stdout)?.[1];
-		if (!id) {
-			paginas.push(pagina);
-			continue;
-		}
-		await send('Page.navigate', { url: `${origen}/carpeta/lamina?figura=${id}&pagina=${i}&total=${total}` });
-		let lista = false;
-		for (let j = 0; j < 20; j++) {
-			await Bun.sleep(250);
-			if ((await expr(`document.body.dataset.laminaLista === 'true'`)) === true) {
-				lista = true;
-				break;
+	try {
+		const cuerpoTmp = `${tmp}/cuerpo.pdf`;
+		await Bun.write(cuerpoTmp, cuerpo);
+		const info = await sh('pdfinfo', [cuerpoTmp]);
+		const total = Number(/Pages:\s+(\d+)/.exec(info.stdout)?.[1] ?? '0');
+		const sep = await sh('pdfseparate', [cuerpoTmp, `${tmp}/cuerpo-%03d.pdf`]);
+		if (sep.code !== 0) throw new Error('pdfseparate falló');
+		const pad = (n: number) => String(n).padStart(3, '0');
+		const paginas: string[] = [];
+		const origen = new URL(base).origin;
+		for (let i = 1; i <= total; i++) {
+			const pagina = `${tmp}/cuerpo-${pad(i)}.pdf`;
+			const texto = await sh('pdftotext', [pagina, '-']);
+			const id = /LAMINA:([a-z0-9-]+)/.exec(texto.stdout)?.[1];
+			if (!id) {
+				paginas.push(pagina);
+				continue;
 			}
+			await send('Page.navigate', { url: `${origen}/carpeta/lamina?figura=${id}&pagina=${i}&total=${total}` });
+			let lista = false;
+			for (let j = 0; j < 20; j++) {
+				await Bun.sleep(250);
+				if ((await expr(`document.body.dataset.laminaLista === 'true'`)) === true) {
+					lista = true;
+					break;
+				}
+			}
+			if (!lista) throw new Error(`lámina sin bandera: ${id}`);
+			const dato = await imprimirPdf(send);
+			const lamina = `${tmp}/lamina-${pad(i)}.pdf`;
+			await Bun.write(lamina, Buffer.from(dato, 'base64'));
+			paginas.push(lamina);
 		}
-		if (!lista) throw new Error(`lámina sin bandera: ${id}`);
-		const dato = await imprimirPdf(send);
-		const lamina = `${tmp}/lamina-${pad(i)}.pdf`;
-		await Bun.write(lamina, Buffer.from(dato, 'base64'));
-		paginas.push(lamina);
+		const unir = await sh('pdfunite', [...paginas, salida]);
+		if (unir.code !== 0) throw new Error('pdfunite falló');
+		return total;
+	} finally {
+		// Cada pasada deja ~250 MB de PDFs sueltos en /tmp: sin esto, dos docenas
+		// de corridas llenan el disco y `pdfunite` empieza a fallar sin decir por qué.
+		rmSync(tmp, { recursive: true, force: true });
 	}
-	const unir = await sh('pdfunite', [...paginas, salida]);
-	if (unir.code !== 0) throw new Error('pdfunite falló');
-	return total;
 };
 
 const cmdPdf = async (manual = false): Promise<void> => {
