@@ -36,33 +36,16 @@ const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const SANS = '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
 
 /**
- * Fila de casillas con un dígito cada una: así muestran los clientes un código
- * de verificación. Cada casilla es su propia tabla para que no se desarme.
- * @param codigo Seis dígitos; se reparte uno por casilla.
- * @returns HTML de la fila, con estilos en línea.
- */
-const casillas = (codigo: string): string => {
-	const celdas = codigo
-		.split('')
-		.map(
-			(d) =>
-				`<td><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" valign="middle" width="44" height="54" style="width:44px;height:54px;background:#ffffff;border:1px solid ${BORDE};border-radius:12px;font:700 24px/54px ${MONO};color:${TINTA};text-align:center">${d}</td></tr></table></td>`
-		)
-		.join('');
-	return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="border-collapse:separate;border-spacing:6px 0;margin:0 auto 12px"><tr>${celdas}</tr></table>`;
-};
-
-/**
- * Tarjeta del código: casillas sobre fondo alzado, etiqueta arriba y ayuda
- * abajo. El contenedor lleva `user-select: all` para que un toque seleccione
- * los seis dígitos: el correo no ejecuta JavaScript.
+ * Código en grande, como texto seleccionable. Va sin casillas a propósito:
+ * Gmail sólo muestra su tarjeta con el botón «Copiar código» cuando encuentra
+ * el código en el cuerpo del mensaje, y esa tarjeta ya trae sus propios dígitos.
  * @param codigo Código de 6 dígitos ya validado.
  * @returns HTML del bloque, con estilos en línea.
  */
 const bloqueDeCodigo = (codigo: string): string =>
-	`<div style="-webkit-user-select:all;user-select:all;border:1px solid ${BORDE};border-radius:16px;background:#f5f2ff;padding:22px 16px 16px;margin:0 0 20px;text-align:center">
-  ${casillas(codigo)}
-  <div style="font:400 13px/1.5 ${SANS};color:${MEDIO};text-align:center">Tocá el código para seleccionarlo entero.</div>
+	`<div style="border:1px solid ${BORDE};border-radius:16px;background:#f5f2ff;padding:22px 16px;margin:0 0 20px;text-align:center">
+  <div style="font:600 12px/1 ${SANS};color:${MEDIO};padding-bottom:10px">Tu código de verificación</div>
+  <div style="-webkit-user-select:all;user-select:all;font:700 36px/1.15 ${MONO};letter-spacing:10px;color:${TINTA};text-align:center;padding-left:10px">${codigo}</div>
 </div>`;
 
 /**
