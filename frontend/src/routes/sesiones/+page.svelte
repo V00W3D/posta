@@ -22,7 +22,8 @@
 	const formaTexto = (s: { forma: string; cliente: string }): string => {
 		if (s.cliente === 'programa') return 'Programa';
 		const forma =
-			s.forma === 'movil' ? 'Teléfono' : s.forma === 'tablet' ? 'Tablet' : s.forma === 'escritorio' ? 'Computadora' : 'Dispositivo';
+			s.forma === 'movil' ? 'Teléfono' : s.forma === 'tablet' ? 'Tablet' : s.forma === 'escritorio' ? 'Computadora' : '';
+		if (!forma) return s.cliente === 'app' ? 'App' : '';
 		return s.cliente === 'app' ? `App · ${forma}` : forma;
 	};
 
@@ -74,7 +75,7 @@
 							</p>
 							<p class="mt-0.5 flex items-center gap-1.5 text-caption text-ink-600">
 								<PlatformIcon plataforma={s.plataforma} />
-								<span>{s.sistema} · {formaTexto(s)}</span>
+								<span>{formaTexto(s) ? `${s.sistema} · ${formaTexto(s)}` : s.sistema}</span>
 							</p>
 							<p class="mt-1 text-caption text-ink-600">
 								{s.instancias.length === 1 ? '1 sesión abierta' : `${s.instancias.length} sesiones abiertas`}
@@ -92,14 +93,14 @@
 							<ul class="mt-2 flex flex-col gap-1 border-t border-ink-200 pt-2">
 								{#each s.instancias as inst, i (inst.family_id)}
 									<li class="flex items-center justify-between gap-2 text-caption">
-										<span class="text-ink-700">
+										<span class="min-w-0 truncate text-ink-700">
 											{inst.actual ? 'Esta pestaña' : `Sesión ${i + 1}`}
 											<span class="text-ink-600">· {timeAgo(inst.ultima)}</span>
 										</span>
-										{#if !inst.actual}
+										{#if !inst.actual && s.instancias.length > 1}
 											<button
 												type="button"
-												class="inline-flex min-h-11 cursor-pointer items-center font-semibold text-ink-700 underline hover:text-brand"
+												class="inline-flex min-h-11 shrink-0 cursor-pointer items-center whitespace-nowrap font-semibold text-ink-700 underline hover:text-brand"
 												disabled={st.closing() !== null}
 												onclick={() => void st.closeInstance(s, inst)}
 											>
