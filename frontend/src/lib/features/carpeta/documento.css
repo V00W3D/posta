@@ -115,8 +115,8 @@
 /* Único @page definitivo de carpeta — tamaño y márgenes. Las cajas de margen
  * nativas quedan anuladas a propósito: Chromium las ubica fuera del área de
  * texto (rompen el control de márgenes y pdftotext no extrae su contenido).
- * El encabezado/pie real lo inyecta +page.svelte como DOM por hoja
- * (.doc-pagina-cabecera/.doc-pagina-pie), verificable en el PDF. */
+ * El encabezado y el pie los dibuja Chromium con las cajas de margen de cada
+ * @page de más abajo; su texto queda en el PDF y pdftotext lo extrae. */
 @page {
 	size: A4;
 	margin: 26mm 24mm 24mm 24mm;
@@ -935,97 +935,9 @@
 	font-size: 9pt;
 	color: var(--doc-tenue);
 }
-
-/* ───────────── Encabezado y pie inyectados por hoja ───────────── */
-/* DOM real (ver +page.svelte): viven en los márgenes superior/inferior con
- * texto extraíble en el PDF. La portada no los lleva. */
-.doc-carpeta .pagedjs_page {
-	position: relative;
-}
-.doc-carpeta .doc-pagina-cabecera,
-.doc-carpeta .doc-pagina-pie {
-	position: absolute;
-	left: 24mm;
-	right: 24mm;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 8pt;
-	font-family: 'Figtree', system-ui, sans-serif;
-	font-size: 8.5pt;
-	line-height: 1.2;
-	color: var(--doc-tenue);
-	white-space: nowrap;
-}
-.doc-carpeta .doc-pagina-cabecera {
-	top: 12mm;
-	padding-bottom: 5pt;
-	border-bottom: 1pt solid transparent;
-	border-image: linear-gradient(90deg, #4b3be0, #c58af0 70%, transparent) 1;
-}
-.doc-carpeta .doc-pagina-cabecera .doc-titulo-corrido {
-	flex: 1 1 auto;
-	text-align: left;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	min-width: 0;
-	font-weight: 500;
-	color: var(--doc-tinta-2);
-}
-.doc-carpeta .doc-pagina-cabecera .doc-cab-izq {
-	flex: 0 0 auto;
-	display: flex;
-	align-items: center;
-}
-.doc-carpeta .doc-pagina-cabecera img {
-	height: 12pt;
-	width: auto;
-	display: block;
-}
-.doc-carpeta .doc-pagina-pie {
-	bottom: 11mm;
-	padding-top: 5pt;
-	border-top: 1pt solid transparent;
-	border-image: linear-gradient(90deg, transparent, #c58af0 30%, #4b3be0) 1;
-}
-.doc-carpeta .doc-pagina-pie > span {
-	flex-shrink: 0;
-}
-.doc-carpeta .doc-pagina-pie .doc-num-pag {
-	text-align: right;
-	font-variant-numeric: tabular-nums;
-}
-
-/* ───────────── Paged.js: hojas en pantalla ───────────── */
-.pagedjs_pages {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 16pt;
-	padding: 16pt 16pt 24pt;
-	background: #e4defa;
-}
-.pagedjs_page {
-	background: var(--doc-papel);
-	box-shadow:
-		0 1px 2px rgb(43 30 150 / 0.10),
-		0 8px 24px -12px rgb(43 30 150 / 0.26);
-}
 @media screen and (max-width: 860px) {
-	.pagedjs_pages {
-		padding: 16pt 8pt;
-	}
-	.pagedjs_page {
-		transform: scale(0.92);
-		transform-origin: top center;
-		margin-bottom: -5%;
-	}
 }
 @media screen and (max-width: 640px) {
-	.pagedjs_page {
-		transform: scale(0.78);
-		margin-bottom: -12%;
-	}
 }
 
 @media print {
@@ -1035,29 +947,6 @@
 	}
 	@page portada {
 		margin: 0;
-	}
-	.pagedjs_pages {
-		display: block;
-		gap: 0;
-		padding: 0;
-		background: none;
-	}
-	.pagedjs_page {
-		box-shadow: none;
-		margin: 0;
-	}
-	/* Paged.js mide 297mm=1122.52px pero Chrome redondea a 1122.5: sin aire,
-	 * cada tanda suma 0.02px y abre página fantasma. Además Paged.js impone
-	 * en print `break-after: page` a TODAS las hojas (su CSS inline llega
-	 * después y no podemos quitarlo por orden): solo con especificidad +
-	 * !important evitamos la hoja fantasma final. */
-	.doc-carpeta .pagedjs_page,
-	.doc-carpeta .pagedjs_sheet {
-		height: 1122px;
-	}
-	.doc-carpeta .pagedjs_pages .pagedjs_page:last-child {
-		break-after: avoid !important;
-		page-break-after: avoid !important;
 	}
 	/* El layout de la app (main con px-4/pb-24 y contenedor max-w) vive
 	 * fuera de .doc-carpeta y suma 16px laterales + 96px abajo en print:
