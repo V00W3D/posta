@@ -2,7 +2,7 @@
 
 **Documentos verificados:**
 - `privado/carpeta-tfi-posta.pdf` — 68 páginas (manual técnico).
-- `privado/manual-usuario-posta.pdf` — 37 páginas (guía de uso, mismo formato).
+- `privado/manual-usuario-posta.pdf` — 49 páginas (guía de uso, mismo formato).
 
 **Normas usadas:**
 - `docs/tfi/1 - Guía para la Carpeta de Presentación del Proyecto PPS-TFI.pdf` (guía UTN).

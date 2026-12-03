@@ -8,15 +8,77 @@
 	import { onMount } from 'svelte';
 	import { accountApi, createSessions } from '$lib/features/cuenta';
 	import { timeAgo } from '$lib/utils';
-	import { session } from '$lib/stores.svelte';
+	import { session, toast } from '$lib/stores.svelte';
 	import Icon from '$lib/diseno/primitives/Icon.svelte';
 	import SettingsSection from '$lib/diseno/primitives/SettingsSection.svelte';
 	import Button from '$lib/diseno/primitives/Button.svelte';
+	import Modal from '$lib/diseno/primitives/Modal.svelte';
+	import PasswordField from '$lib/diseno/primitives/PasswordField.svelte';
+	import Input from '$lib/diseno/primitives/Input.svelte';
 	import DeviceIcon from '$lib/diseno/primitives/DeviceIcon.svelte';
 	import PlatformIcon from '$lib/diseno/primitives/PlatformIcon.svelte';
 
 	const st = createSessions();
 	let contact = $state<Awaited<ReturnType<typeof accountApi.contactInfo>> | null>(null);
+
+	let verContrasena = $state(false);
+	let claveAntes = $state('');
+	let claveDespues = $state('');
+	let claveRepetida = $state('');
+	let errorContrasena = $state('');
+	let guardandoContrasena = $state(false);
+
+	let verCorreo = $state(false);
+	let claveDeEmail = $state('');
+	let correoDestino = $state('');
+	let errorCorreo = $state('');
+	let guardandoCorreo = $state(false);
+
+	const CLAVE = 'Ocho caracteres, con mayúscula, minúscula, número y símbolo.';
+
+	const abrirContrasena = (): void => {
+		claveAntes = claveDespues = claveRepetida = errorContrasena = '';
+		verContrasena = true;
+	};
+
+	const guardarContrasena = async (): Promise<void> => {
+		errorContrasena = '';
+		if (claveDespues !== claveRepetida) {
+			errorContrasena = 'Las dos claves no coinciden.';
+			return;
+		}
+		guardandoContrasena = true;
+		try {
+			const r = await accountApi.cambiarKey(claveAntes, claveDespues);
+			verContrasena = false;
+			toast.show('success', r.cerradas > 0 ? `Contraseña cambiada. Se cerraron ${r.cerradas} sesiones.` : 'Contraseña cambiada.');
+			void st.load();
+		} catch {
+			errorContrasena = 'No se cambió. Revisá la clave claveAntes.';
+		} finally {
+			guardandoContrasena = false;
+		}
+	};
+
+	const abrirCorreo = (): void => {
+		claveDeEmail = correoDestino = errorCorreo = '';
+		verCorreo = true;
+	};
+
+	const guardarCorreo = async (): Promise<void> => {
+		errorCorreo = '';
+		guardandoCorreo = true;
+		try {
+			await accountApi.pedirEmail(claveDeEmail, correoDestino);
+			verCorreo = false;
+			toast.show('success', 'Revisá el correo nuevo: hay un enlace para confirmar el cambio.');
+			contact = await accountApi.contactInfo().catch(() => contact);
+		} catch {
+			errorCorreo = 'No se cambió. Revisá la clave y el correo.';
+		} finally {
+			guardandoCorreo = false;
+		}
+	};
 
 	// Propósito: decir en palabras qué es cada dispositivo, sin jerga.
 	const formaTexto = (s: { forma: string; cliente: string }): string => {
@@ -38,15 +100,16 @@
 </script>
 
 <SettingsSection titulo="Contraseña">
-	<p class="mt-1 text-body text-ink-600">La cambiás desde <a class="font-bold underline" href="/ajustes/datos">Mi cuenta</a>.</p>
+	<p class="mt-1 text-body text-ink-600">{CLAVE}</p>
+	<div class="mt-3"><Button variant="secondary" size="sm" onclick={abrirContrasena}>Cambiar contraseña</Button></div>
 </SettingsSection>
 
 <SettingsSection titulo="Email">
 	<p class="mt-1 text-body font-bold text-ink-900">{contact?.email ?? '…'}</p>
 	<p class="mt-1 text-body text-ink-600">
 		{#if (contact?.email_verificado ?? session.isEmailVerified())}<span class="font-bold text-green-700"><Icon name="Check" /> Verificado</span>{:else}<a class="font-bold underline" href="/verificar">Verificar</a>{/if}
-		· <a class="font-bold underline" href="/ajustes/datos">Cambiar</a>
 	</p>
+	<div class="mt-3"><Button variant="secondary" size="sm" onclick={abrirCorreo}>Cambiar correo</Button></div>
 </SettingsSection>
 
 <SettingsSection titulo="Sesiones abiertas">
@@ -157,3 +220,36 @@
 		</div>
 	{/if}
 </SettingsSection>
+
+<Modal bind:open={verContrasena} title="Cambiar contraseña" ancho="formulario" bloqueante={guardandoContrasena}>
+	<div class="flex flex-col gap-3">
+		<PasswordField bind:value={claveAntes} label="Contraseña actual" autocomplete="current-password" />
+		<PasswordField bind:value={claveDespues} label="Contraseña nueva" autocomplete="new-password" />
+		<PasswordField bind:value={claveRepetida} label="Repetir la nueva" autocomplete="new-password" error={errorContrasena} />
+		<p class="text-caption text-ink-600">{CLAVE}</p>
+	</div>
+	{#snippet pie()}
+		<div class="flex justify-end gap-2">
+			<Button variant="secondary" onclick={() => (verContrasena = false)}>Cancelar</Button>
+			<Button onclick={() => void guardarContrasena()} loading={guardandoContrasena} disabled={!claveAntes || !claveDespues || !claveRepetida}>
+				Cambiar
+			</Button>
+		</div>
+	{/snippet}
+</Modal>
+
+<Modal bind:open={verCorreo} title="Cambiar correo" ancho="formulario" bloqueante={guardandoCorreo}>
+	<div class="flex flex-col gap-3">
+		<p class="text-body text-ink-600">Mandamos un enlace al correo nuevo. El cambio se aplica cuando lo confirmás.</p>
+		<Input bind:value={correoDestino} label="Correo nuevo" type="email" autocomplete="email" />
+		<PasswordField bind:value={claveDeEmail} label="Contraseña actual" autocomplete="current-password" error={errorCorreo} />
+	</div>
+	{#snippet pie()}
+		<div class="flex justify-end gap-2">
+			<Button variant="secondary" onclick={() => (verCorreo = false)}>Cancelar</Button>
+			<Button onclick={() => void guardarCorreo()} loading={guardandoCorreo} disabled={!claveDeEmail || !correoDestino}>
+				Cambiar
+			</Button>
+		</div>
+	{/snippet}
+</Modal>

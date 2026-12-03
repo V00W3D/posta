@@ -191,7 +191,7 @@
 			</div>
 			{#if pie}
 				<div
-					class="flex shrink-0 items-center justify-end gap-2 border-t border-ink-300 px-6 py-4"
+					class="flex shrink-0 items-center justify-end gap-2 border-t border-ink-300 px-6 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4"
 				>
 					{@render pie()}
 				</div>
