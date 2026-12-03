@@ -238,7 +238,7 @@ export const getMemoria = defineEndpoint(GetMemoriaContract, async (ctx) => {
 /**
  * Definición de campo simple de perfil (columna, claves de body/respuesta y validador).
  */
-export type FieldDef = { column: 'photoUrl' | 'bio'; bodyKey: string; respKey: string; check: (raw: unknown) => string | null };
+export type FieldDef = { column: 'fotoUrl' | 'bio'; bodyKey: string; respKey: string; check: (raw: unknown) => string | null };
 
 /** Shared upsert: creates or updates one owner pair. */
 export const runUpsert = async (userId: string, key: string, body: Record<string, unknown>): Promise<unknown> =>
@@ -254,8 +254,9 @@ export const runSaveField = async (userId: string, def: FieldDef, raw: unknown):
 		throw e;
 	}
 	await orm().update(users).set({ [def.column]: value } as Partial<typeof users.$inferInsert>).where(eq(users.id, userId));
-	if (def.column === 'photoUrl' && value) {
-		const m = /^https?:\/\/[^/]+(\/media\/[0-9a-f-]{36})/i.exec(value) ?? /^(\/media\/[0-9a-f-]{36})/i.exec(value);
+	if (def.column === 'fotoUrl' && value) {
+		// Los medios propios viven en /medios/<uuid>; la ruta vieja era /media/.
+		const m = /^https?:\/\/[^/]+(\/medios?\/[0-9a-f-]{36})/i.exec(value) ?? /^(\/medios?\/[0-9a-f-]{36})/i.exec(value);
 		if (m) {
 			await markMediaUsage(m[1]!.split('?')[0]!.split('/').pop()!, `perfil:${userId}`);
 		}
@@ -266,7 +267,7 @@ export const runSaveField = async (userId: string, def: FieldDef, raw: unknown):
 /**
  * Definición del campo foto de perfil.
  */
-export const photoDef: FieldDef = { column: 'photoUrl', bodyKey: 'foto_url', respKey: 'foto_url', check: checkPhoto };
+export const photoDef: FieldDef = { column: 'fotoUrl', bodyKey: 'foto_url', respKey: 'foto_url', check: checkPhoto };
 // Claves libres, visibilidad por dato, filtros solo en mapa (decisión del dueño):
 // la clave se guarda normalizada (trim + minúsculas) para agrupar "Guiso"/"guiso".
 

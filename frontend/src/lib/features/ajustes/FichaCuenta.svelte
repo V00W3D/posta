@@ -16,7 +16,6 @@
 	import Input from '$lib/diseno/primitives/Input.svelte';
 	import Select from '$lib/diseno/primitives/Select.svelte';
 	import Textarea from '$lib/diseno/primitives/Textarea.svelte';
-	import Field from '$lib/diseno/primitives/Field.svelte';
 	import Avatar from '$lib/diseno/primitives/Avatar.svelte';
 
 	let datos = $state<Ficha | null>(null);
@@ -67,7 +66,25 @@
 			.map((s) => s.trim())
 			.filter(Boolean);
 
+	/** Compara contra lo cargado: si nada cambió, no hay request. */
+	const hayCambios = $derived.by(() => {
+		if (!datos) return false;
+		return (
+			alias.trim().toLowerCase() !== datos.username ||
+			(sexo || null) !== (datos.sexo ?? null) ||
+			nombre.trim() !== datos.nombres.first_name ||
+			separar(medios).join('|') !== datos.nombres.middle_names.join('|') ||
+			separar(apellidos).join('|') !== datos.nombres.last_names.join('|') ||
+			(bio.trim() || null) !== (datos.bio ?? null) ||
+			(foto.trim() || null) !== (datos.foto_url ?? null)
+		);
+	});
+
 	const guardar = async (): Promise<void> => {
+		if (!hayCambios) {
+			editando = false;
+			return;
+		}
 		guardando = true;
 		error = '';
 		try {
@@ -93,7 +110,6 @@
 	const nombreCompleto = $derived(
 		datos ? [datos.nombres.first_name, ...datos.nombres.middle_names, ...datos.nombres.last_names].filter(Boolean).join(' ') : ''
 	);
-	const vistaPrevia = $derived(displayablePhotoUrl(foto.trim() || null));
 	const restantes = $derived(ACCOUNT_LIMITS.bio.max - bio.length);
 </script>
 
@@ -147,15 +163,7 @@
 			}}
 			class="mt-3 flex flex-col gap-3"
 		>
-			<div class="flex items-center gap-3">
-				<Avatar username={alias || '?'} fotoUrl={vistaPrevia} tamano={64} />
-				<p class="text-caption text-ink-600">Así te ven en tus publicaciones.</p>
-			</div>
-			<Field label="Foto">
-				{#snippet children(id)}
-					<span id={id}><UploadPhoto value={foto} onchange={(u) => (foto = u)} /></span>
-				{/snippet}
-			</Field>
+			<UploadPhoto value={foto} onchange={(u) => (foto = u)} />
 			<Input label="Usuario" bind:value={alias} name="username" required />
 			<Input label="Nombre" bind:value={nombre} name="first_name" required />
 			<Input label="Segundos nombres" bind:value={medios} name="middle_names" placeholder="Separados por coma" />
