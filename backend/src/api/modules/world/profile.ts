@@ -6,7 +6,7 @@ import { extractText, type Doc } from '../../../contracts/doc.ts';
 import { ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, UsernameSchema, checkBio, checkPhoto, fieldError, isFieldError } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
 import { userAttributes, userNames, users } from '../../../schema/auth.ts';
-import { chatJuicios, postVeredictos } from '../../../schema/moderation.ts';
+import { chatJuicios } from '../../../schema/moderation.ts';
 import { posts } from '../../../schema/posts.ts';
 import { conversations, userReputation } from '../../../schema/social.ts';
 import { Contract } from '../../contract.ts';
@@ -172,12 +172,12 @@ export const searchUsers = defineEndpoint(SearchUsersContract, async (ctx) => {
 	return findPeople(q['q'] ?? '');
 });
 
-// ── get-memoria.ts:  Endpoint GET /cuenta/memoria (la Memoria: veredictos, tratos y reputación propios). ──
+// ── get-memoria.ts:  Endpoint GET /me/memoria (la Memoria: tratos y reputación propios). ──
 /** Contrato: memoria propia; requiere sesión; apagada = {enabled:false}. */
 export const GetMemoriaContract = {
 	path: '/me/memoria',
 	method: 'GET',
-	summary: 'Own memory: my verdicts, deals and reputation.',
+	summary: 'Own memory: deals and reputation.',
 	tags: ['world'],
 	guards: [enforceOrigin, requireSession],
 	I: [],
@@ -193,21 +193,6 @@ export const getMemoria = defineEndpoint(GetMemoriaContract, async (ctx) => {
 	const me = ctx.user.userId;
 	const settings = (await fetchSettings(me)) as { mostrar_memoria?: boolean };
 	if (settings.mostrar_memoria !== true) return { enabled: false };
-
-	const veredictoRows = await orm()
-		.select({
-			postId: posts.id,
-			doc: posts.doc,
-			kind: postVeredictos.tipo,
-			winner: postVeredictos.ganador,
-			percent: postVeredictos.porcentaje,
-			votes: postVeredictos.votos
-		})
-		.from(posts)
-		.innerJoin(postVeredictos, eq(postVeredictos.postaId, posts.id))
-		.where(eq(posts.authorId, me))
-		.orderBy(desc(postVeredictos.actualizadoEn))
-		.limit(20);
 
 	const mias = await orm()
 		.select({ id: conversations.id, aId: conversations.aId, bId: conversations.bId })
@@ -246,11 +231,7 @@ export const getMemoria = defineEndpoint(GetMemoriaContract, async (ctx) => {
 		.from(userReputation)
 		.where(eq(userReputation.userId, me));
 
-	const veredictos = veredictoRows.map((v) => ({
-		...v,
-		title: extractText((v.doc ?? []) as Doc).split('\n')[0]?.slice(0, 120) ?? ''
-	}));
-	return { enabled: true, veredictos, tratos, reputacion };
+	return { enabled: true, tratos, reputacion };
 });
 
 // ── profile-fields.ts:  Campos simples de perfil (foto, bio) con upsert. ──

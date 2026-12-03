@@ -404,7 +404,7 @@ export const HISTORIAS: Historia[] = [
 		],
 		datos: [
 			'posts, posta_items, media y users para el feed.',
-			'post_ocultos, links y post_veredictos para la visibilidad.',
+			'post_ocultos y links para la visibilidad.',
 			'users.busqueda para búsqueda full-text.'
 		],
 		reglas: [
@@ -865,8 +865,8 @@ export const HISTORIAS: Historia[] = [
 			'Restaura cuentas o contenido cuando la sanción lo permite.'
 		],
 		datos: [
-			'post_juicios y chat_juicios: clasificación de Laya.',
-			'post_veredictos, reports: decisión y estado.',
+			'chat_juicios: clasificación de Laya en los chats.',
+			'reports: decisión y estado.',
 			'users.suspendido_hasta, audit_log: sanción y trazabilidad.'
 		],
 		reglas: [

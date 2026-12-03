@@ -47,7 +47,6 @@ export const Rutas = {
 	GetRules: { method: 'GET' as const, path: () => `/legales/normas` },
 	GetTerms: { method: 'GET' as const, path: () => `/legales/terminos` },
 	GetUnreadCount: { method: 'GET' as const, path: () => `/notificaciones/contador` },
-	GetVerdict: { method: 'GET' as const, path: (p: { id: string | number }) => `/postas/${enc(p.id)}/juicio` },
 	HeadRoot: { method: 'HEAD' as const, path: () => `/health` },
 	JoinPost: { method: 'PUT' as const, path: (p: { id: string | number; tipo: string | number }) => `/postas/${enc(p.id)}/adhesiones/${enc(p.tipo)}` },
 	LeaveJoin: { method: 'DELETE' as const, path: (p: { id: string | number; tipo: string | number }) => `/postas/${enc(p.id)}/adhesiones/${enc(p.tipo)}` },

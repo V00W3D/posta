@@ -21,8 +21,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	import PostNoteStats from '$lib/features/postas/PostNoteStats.svelte';
 	import PostNoteDetail from '$lib/features/postas/PostNoteDetail.svelte';
 		import CarruselFotos from '$lib/features/postas/CarruselFotos.svelte';
-	import PostVerdict from '$lib/features/postas/PostVerdict.svelte';
-import DocRender from '$lib/features/postas/DocRender.svelte';
+	import DocRender from '$lib/features/postas/DocRender.svelte';
 	import Icon from '$lib/diseno/primitives/Icon.svelte';
 import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 	import { safeUrl } from '$lib/utils';
@@ -315,14 +314,6 @@ import { extractText, imageUrls, shortTitle } from '$lib/contracts/doc';
 					{/if}
 				{/if}
 			{/if}
-			<PostVerdict
-				postId={post.id}
-				kind={post.verdict_kind}
-				winner={post.verdict_winner}
-				percent={post.verdict_percent}
-				votes={post.verdict_votes}
-				isMine={isMine ?? false}
-			/>
 			<PostNoteStats
 				post={post}
 				{counts}

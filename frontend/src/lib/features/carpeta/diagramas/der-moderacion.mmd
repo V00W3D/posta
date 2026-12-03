@@ -57,22 +57,6 @@ erDiagram
         timestamp fecha_evento
         tsvector busqueda
     }
-    post_juicios {
-        uuid id PK
-        uuid posta_id
-        text tipo
-        jsonb contenido
-        text juez
-        timestamp created_at
-    }
-    post_veredictos {
-        uuid posta_id PK
-        text tipo
-        text ganador
-        integer votos
-        jsonb contenido
-        timestamp actualizado_en
-    }
     chat_juicios {
         uuid id PK
         text contexto_tipo

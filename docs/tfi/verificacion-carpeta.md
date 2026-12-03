@@ -1,7 +1,7 @@
 # Verificación de la carpeta TFI — Posta
 
 **Documentos verificados:**
-- `privado/carpeta-tfi-posta.pdf` — 68 páginas (manual técnico).
+- `privado/carpeta-tfi-posta.pdf` — 67 páginas (manual técnico).
 - `privado/manual-usuario-posta.pdf` — 49 páginas (guía de uso, mismo formato).
 
 **Normas usadas:**

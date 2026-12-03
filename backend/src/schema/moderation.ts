@@ -1,7 +1,7 @@
 // TYPE: Declarative/Data
 // ROLE: Tablas Drizzle del dominio moderation (juicios, reportes y reputación).
 // RESPONSIBILITY: Declarar las tablas para tipar queries; el DDL versionado vive en drizzle/.
-// DEFINES: postJuicios, postVeredictos, chatJuicios, postReports, reports.
+// DEFINES: chatJuicios, postReports, reports.
 //
 // Frontera de nombres: propiedades y columnas van en español, y la propiedad
 // es el camelCase de la columna (tipoCuenta: text('tipo_cuenta')), así que se
@@ -12,39 +12,6 @@ import { doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, time
 import { sql } from 'drizzle-orm';
 import { users } from './auth.ts';
 import { posts } from './posts.ts';
-
-/**
- * Juicios de Laya por post (IA-03/IA-04). El juez opina; el código guarda.
- * Tipos: veredicto|consenso|resumen|emparejamiento|silencio.
- */
-export const postJuicios = pgTable(
-	'post_juicios',
-	{
-		id: uuid('id').primaryKey().default(sql`uuidv7()`),
-		postaId: uuid('posta_id')
-			.notNull()
-			.references(() => posts.id, { onDelete: 'cascade' }),
-		postaTipo: text('tipo').notNull(),
-		contenido: jsonb('contenido').notNull().default({}),
-		confidence: doublePrecision('confianza').notNull().default(0),
-		judge: text('juez').notNull().default('stub'),
-		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
-	},
-	(t) => [index('ix_post_juicios_posta').on(t.postaId, t.createdAt)]
-);
-
-/** Veredicto cacheado por post (una fila; lo lee el feed). */
-export const postVeredictos = pgTable('post_veredictos', {
-	postaId: uuid('posta_id')
-		.primaryKey()
-		.references(() => posts.id, { onDelete: 'cascade' }),
-	tipo: text('tipo').notNull().default('silencio'),
-	ganador: text('ganador'),
-	porcentaje: doublePrecision('porcentaje'),
-	votos: integer('votos').notNull().default(0),
-	contenido: jsonb('contenido').notNull().default({}),
-	actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow()
-});
 
 /** Juicios sobre chats (operacion|alerta|reputacion). */
 export const chatJuicios = pgTable(

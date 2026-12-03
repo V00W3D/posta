@@ -33,8 +33,7 @@ export const SECCION_ANEXO: Seccion = {
 		{ tipo: 'figura', id: 'fig-der-social-conversaciones', svg: 'der-social-conversaciones', leyenda: 'DER — social: conversaciones y tratos.', fuente: 'Elaboración propia.' },
 		{ tipo: 'figura', id: 'fig-der-social-red', svg: 'der-social-red', leyenda: 'DER — social: vínculos, avisos y reputación.', fuente: 'Elaboración propia.' },
 		{ tipo: 'figura', id: 'fig-der-moderacion-reportes', svg: 'der-moderacion-reportes', leyenda: 'DER — moderación: reportes.', fuente: 'Elaboración propia.' },
-		{ tipo: 'figura', id: 'fig-der-moderacion-juicios', svg: 'der-moderacion-juicios', leyenda: 'DER — moderación: juicios y veredictos.', fuente: 'Elaboración propia.' },
-		{ tipo: 'figura', id: 'fig-der-sistema', svg: 'der-sistema', leyenda: 'DER — sistema: contadores, auditoría y jobs.', fuente: 'Elaboración propia.' },
+			{ tipo: 'figura', id: 'fig-der-sistema', svg: 'der-sistema', leyenda: 'DER — sistema: contadores, auditoría y jobs.', fuente: 'Elaboración propia.' },
 		{ tipo: 'figura', id: 'fig-gantt-hu', svg: 'gantt', leyenda: 'Gantt del sprint único con las 25 historias de usuario.', fuente: 'Elaboración propia (registro de trabajo y Sprint Backlog).' }
 	]
 };

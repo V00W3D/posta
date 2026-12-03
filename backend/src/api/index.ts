@@ -30,7 +30,6 @@ import { UnreactPostContract, unreactPost } from './modules/posts/reactions.ts';
 import { VotePollContract, votePoll, PollResultsContract, pollResults } from './modules/posts/verdict.ts';
 import { LinkPreviewContract, linkPreview } from './modules/posts/link-preview.ts';
 import { ListReactionsContract, listReactions } from './modules/posts/reactions.ts';
-import { GetVerdictContract, getVerdict } from './modules/posts/verdict.ts';
 import { ReactMessageContract, reactMessageEndpoint } from './modules/posts/reactions.ts';
 import { UnreactMessageContract, unreactMessageEndpoint } from './modules/posts/reactions.ts';
 import { ListMessageReactionsContract, listMessageReactions } from './modules/posts/reactions.ts';
@@ -164,7 +163,6 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: PollResultsContract, app: pollResults },
 	{ contract: LinkPreviewContract, app: linkPreview },
 	{ contract: ListReactionsContract, app: listReactions },
-	{ contract: GetVerdictContract, app: getVerdict },
 	{ contract: ReactMessageContract, app: reactMessageEndpoint },
 	{ contract: UnreactMessageContract, app: unreactMessageEndpoint },
 	{ contract: ListMessageReactionsContract, app: listMessageReactions },

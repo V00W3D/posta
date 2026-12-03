@@ -17,7 +17,6 @@ import { canSee } from '../../visibility.ts';
 import { postDetailById } from './feed-rows.ts';
 import { postAuthorOf, requireVisiblePost, viewerOf, visible } from './base.ts';
 import { readMessage } from './meetups.ts';
-import { touchPost } from './verdict.ts';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
@@ -174,7 +173,6 @@ export const createMessageRow = async (
 				await publish(d, { type: 'mensaje_posta', datos: { posta_id: id, mensaje_id: msg.id, cuerpo: msg.cuerpo } });
 		} catch { /* el mensaje ya quedó */ }
 	} catch { /* el mensaje ya quedó */ }
-	await touchPost(id);
 	return { mensaje: msg as Record<string, unknown>, detecciones: readMessage(cuerpo) };
 }
 

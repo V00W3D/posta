@@ -4,7 +4,6 @@ import { Doc } from '../../../contracts/doc.ts';
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema/auth.ts';
 import { groups } from '../../../schema/groups.ts';
-import { postVeredictos } from '../../../schema/moderation.ts';
 import { postItems, postMessages, posts } from '../../../schema/posts.ts';
 import { postInteractions } from '../../../schema/social.ts';
 import { SAVED_TYPE } from './reactions.ts';
@@ -85,10 +84,6 @@ const feedColumns = () => {
 		visibilidad: posts.visibility,
 		autor_visibilidad: users.visibilidad,
 		grupo_visibilidad: groups.visibility,
-		verdict_kind: postVeredictos.tipo,
-		verdict_winner: postVeredictos.ganador,
-		verdict_percent: postVeredictos.porcentaje,
-		verdict_votes: postVeredictos.votos,
 	};
 }
 
@@ -98,7 +93,7 @@ const baseFeedQuery = () => {
 		.from(posts)
 		.innerJoin(users, eq(users.id, posts.authorId))
 		.leftJoin(groups, eq(groups.id, posts.groupId))
-		.leftJoin(postVeredictos, eq(postVeredictos.postaId, posts.id));
+;
 }
 
 /** Base del feed para reusar en joins extra (guardados). */

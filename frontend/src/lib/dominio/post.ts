@@ -234,10 +234,6 @@ export type Post = {
 	/** Tipo de cuenta del autor (feed y perfil la traen). */
 	tipo_cuenta?: 'persona' | 'empresa' | string | null;
 	/** Veredicto de Laya (juicio tipado; ausente = silencio, no se muestra). */
-	verdict_kind?: string | null;
-	verdict_winner?: string | null;
-	verdict_percent?: number | null;
-	verdict_votes?: number | null;
 };
 
 /** Mensaje resumido del preview del feed (máx 2, asc). */

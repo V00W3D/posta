@@ -15,7 +15,6 @@ import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { blockedBetween } from '../social/blocks.ts';
 import { activePostById, postDetailById } from './feed-rows.ts';
-import { touchMessagePost, touchPost } from './verdict.ts';
 import { and, eq, inArray, like, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
@@ -114,7 +113,6 @@ export const interact = async (
 		.insert(postInteractions)
 		.values({ postId, userId, type, amount: amountFor(type, monto) } as never)
 		.onConflictDoNothing();
-	await touchPost(postId);
 	return true;
 }
 
@@ -131,7 +129,6 @@ export const uninteract = async (
 	userId: string,
 	type: InteractionType
 ): Promise<void> => {
-	await touchPost(postId);
 	await orm()
 		.delete(postInteractions)
 		.where(
@@ -450,7 +447,6 @@ export const messageVisible = async (id: string) => {
 /** Agrega reacción a un mensaje (idempotente: true si se creó). */
 export const reactMessage = async (userId: string, messageId: string, emoji: string): Promise<boolean> => {
 	try {
-		await touchMessagePost(messageId);
 	} catch { /* el juicio no rompe la reacción */ }
 	try {
 		await orm().insert(messageReactions).values({ messageId: messageId, userId, emoji });
@@ -463,7 +459,6 @@ export const reactMessage = async (userId: string, messageId: string, emoji: str
 /** Quita reacción a un mensaje (idempotente). */
 export const unreactMessage = async (userId: string, messageId: string, emoji: string): Promise<void> => {
 	try {
-		await touchMessagePost(messageId);
 	} catch { /* el juicio no rompe la reacción */ }
 	await orm()
 		.delete(messageReactions)

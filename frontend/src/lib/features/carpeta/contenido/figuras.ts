@@ -41,7 +41,6 @@ import derContenidoInteraccion from '$lib/assets/carpeta/diagramas/der-contenido
 import derSocialConversaciones from '$lib/assets/carpeta/diagramas/der-social-conversaciones.svg?raw';
 import derSocialRed from '$lib/assets/carpeta/diagramas/der-social-red.svg?raw';
 import derModeracionReportes from '$lib/assets/carpeta/diagramas/der-moderacion-reportes.svg?raw';
-import derModeracionJuicios from '$lib/assets/carpeta/diagramas/der-moderacion-juicios.svg?raw';
 import derSistema from '$lib/assets/carpeta/diagramas/der-sistema.svg?raw';
 import gantt from '$lib/assets/carpeta/diagramas/gantt.svg?raw';
 
@@ -90,7 +89,6 @@ export const FIGURAS: Record<string, string> = {
 	'der-social-conversaciones': derSocialConversaciones,
 	'der-social-red': derSocialRed,
 	'der-moderacion-reportes': derModeracionReportes,
-	'der-moderacion-juicios': derModeracionJuicios,
 	'der-sistema': derSistema,
 	gantt,
 };
