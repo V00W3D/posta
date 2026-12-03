@@ -51,9 +51,18 @@
 	let modo = $state<'clave' | 'qr'>('clave');
 	let pareoPedido = $state<string | null>(null);
 	let urlQr = $state<string | null>(null);
-	let estadoQr = $state<'creando' | 'esperando' | 'vencido' | 'error'>('creando');
+	let estadoQr = $state<'creando' | 'esperando' | 'error'>('creando');
 	let sondeo: ReturnType<typeof setInterval> | null = null;
+	let refresco: ReturnType<typeof setTimeout> | null = null;
+	/** Segundos que le quedan al código actual (para la cuenta atrás). */
+	let restante = $state(0);
+	/** true cuando la app se abrió en localhost: el teléfono no puede llegar. */
+	const esLocal = $derived(typeof window !== 'undefined' && ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname));
 
+	/**
+	 * Como en las apps de escritorio: el código se renueva solo antes de vencer.
+	 * Nadie tiene que apretar nada; si el teléfono tarda, el QR sigue vivo.
+	 */
 	const pedirPareo = async (): Promise<void> => {
 		estadoQr = 'creando';
 		try {
@@ -61,11 +70,22 @@
 			pareoPedido = r.codigo;
 			urlQr = `${window.location.origin}/autorizar?c=${r.codigo}`;
 			estadoQr = 'esperando';
-			if (sondeo !== null) clearInterval(sondeo);
+			restante = r.expira_en;
+			detenerSondeo();
+			detenerRefresco();
 			sondeo = setInterval(() => void consultarPareo(), 2000);
+			refresco = setTimeout(() => void pedirPareo(), Math.max(5, r.expira_en - 20) * 1000);
 		} catch {
 			estadoQr = 'error';
+			// Si no se pudo pedir, se reintenta solo: la pantalla no queda muerta.
+			detenerRefresco();
+			refresco = setTimeout(() => void pedirPareo(), 5000);
 		}
+	};
+
+	const detenerRefresco = (): void => {
+		if (refresco !== null) clearTimeout(refresco);
+		refresco = null;
 	};
 
 	const consultarPareo = async (): Promise<void> => {
@@ -73,8 +93,7 @@
 		try {
 			const r = await pareoApi.estado(pareoPedido);
 			if (r.estado === 'vencido') {
-				detenerSondeo();
-				estadoQr = 'vencido';
+				void pedirPareo();
 				return;
 			}
 			if (r.estado !== 'listo') return;
@@ -84,8 +103,8 @@
 			toast.show('success', `Hola, ${me.username}`);
 			await goto(destinoSeguro(redirect));
 		} catch {
-			detenerSondeo();
-			estadoQr = 'error';
+			// El código pudo consumirse o borrarse: se pide uno nuevo y se sigue.
+			void pedirPareo();
 		}
 	};
 
@@ -133,6 +152,7 @@
 		return () => {
 			if (temporizador !== null) clearInterval(temporizador);
 			detenerSondeo();
+			detenerRefresco();
 		};
 	});
 
@@ -337,9 +357,6 @@
 							<Qr texto={urlQr} tamano={192} etiqueta="Código QR para ingresar" />
 						{:else if estadoQr === 'creando'}
 							<p class="text-caption text-ink-600">Preparando el código…</p>
-						{:else if estadoQr === 'vencido'}
-							<p class="text-caption text-ink-600">El código venció.</p>
-							<Button variant="secondary" size="sm" onclick={() => void pedirPareo()}>Pedir otro</Button>
 						{:else if estadoQr === 'error'}
 							<p role="alert" class="text-caption text-danger">No se pudo preparar el código.</p>
 							<Button variant="secondary" size="sm" onclick={() => void pedirPareo()}>Reintentar</Button>
@@ -347,6 +364,11 @@
 					</div>
 					{#if estadoQr === 'esperando'}
 						<p class="mt-3 text-center text-caption text-ink-600">Esperando la autorización…</p>
+					{/if}
+					{#if esLocal}
+						<p class="mt-2 text-center text-caption text-warning">
+							Abrí Posta desde la IP de tu red (no como localhost) para que el teléfono pueda abrir este código.
+						</p>
 					{/if}
 					<button
 						type="button"

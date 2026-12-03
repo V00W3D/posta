@@ -191,7 +191,12 @@ export const SESSION_COOKIE = 'posta_sid';
  * (dev: Lax sin Secure; prod/COOKIE_SECURE: None + Secure para SPA en otro sitio).
  * Con persistente lleva Max-Age de 30 días; sin él es cookie de sesión (muere al cerrar). */
 export const setSessionCookie = (c: Context, valor: string, persistente: boolean): void => {
-	const secure = env.COOKIE_SECURE;
+	// Con `Secure`, el navegador tira la cookie si la página vino por http: en
+	// localhost hay una excepción, pero no desde la IP de la red (probar en el
+	// teléfono). La marca sólo vale si la conexión es https.
+	const porHttps =
+		new URL(c.req.url).protocol === 'https:' || c.req.header('x-forwarded-proto') === 'https';
+	const secure = env.COOKIE_SECURE && porHttps;
 	setCookie(c, SESSION_COOKIE, valor, {
 		httpOnly: true,
 		sameSite: secure ? 'None' : 'Lax',
