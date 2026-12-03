@@ -96,13 +96,13 @@
 					</div>
 
 					<details class="mt-2 border-t border-ink-200 pt-2">
-						<summary class="cursor-pointer text-caption font-semibold text-ink-700">Datos técnicos</summary>
+						<summary class="cursor-pointer text-caption font-semibold text-ink-700">Detalles</summary>
 						<dl class="mt-2 grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 text-caption">
 							<dt class="text-ink-600">Navegador</dt>
 							<dd class="text-ink-900">{s.navegador}</dd>
 							<dt class="text-ink-600">Sistema</dt>
 							<dd class="text-ink-900">{s.sistema}</dd>
-							<dt class="text-ink-600">Cliente</dt>
+							<dt class="text-ink-600">Tipo</dt>
 							<dd class="text-ink-900">{s.cliente}</dd>
 							{#if s.modelo}
 								<dt class="text-ink-600">Modelo</dt>
@@ -110,13 +110,13 @@
 							{/if}
 							<dt class="text-ink-600">IP</dt>
 							<dd class="text-ink-900">{s.ip ?? 'no disponible'}</dd>
-							<dt class="text-ink-600">Primera vez</dt>
+							<dt class="text-ink-600">Primer acceso</dt>
 							<dd class="text-ink-900">{timeAgo(s.primera)}</dd>
-							<dt class="text-ink-600">Última vez</dt>
+							<dt class="text-ink-600">Último acceso</dt>
 							<dd class="text-ink-900">{timeAgo(s.ultima)}</dd>
 						</dl>
 
-						<p class="mt-2 text-caption font-semibold text-ink-600">Lo que envía el aparato</p>
+						<p class="mt-2 text-caption font-semibold text-ink-600">User-Agent</p>
 						<p class="mt-0.5 break-all font-mono text-caption leading-snug text-ink-700">{s.agente || '—'}</p>
 
 						<ul class="mt-2 flex flex-col gap-1 text-caption">
@@ -133,7 +133,7 @@
 											disabled={st.closing() !== null}
 											onclick={() => void st.closeInstance(s, inst)}
 										>
-											Cerrar esta
+											Cerrar sesión
 										</button>
 									{/if}
 								</li>

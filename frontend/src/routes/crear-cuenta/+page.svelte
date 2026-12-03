@@ -257,7 +257,7 @@
 	nota="Al registrarte recibirás un código para verificar tu email."
 >
 	<div use:swipeAuth={'/crear-cuenta'}>
-		<p class="mt-1 text-body text-ink-600">Un usuario, un correo y listo: ya podés publicar y participar.</p>
+		<p class="mt-1 text-body text-ink-600">Necesitás un usuario y un correo.</p>
 
 				{#if exito}
 					<div role="status" class="flex flex-col items-center gap-2 py-8 text-center">

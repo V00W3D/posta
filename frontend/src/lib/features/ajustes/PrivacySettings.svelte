@@ -95,14 +95,14 @@
 					<li class="flex items-center justify-between gap-3 px-3 py-2">
 						<div>
 							<p class="font-bold">Apagar la IA en todos mis chats</p>
-							<p class="text-caption text-ink-600">Deja de leer tus chats: no hay resumen ni acuerdos detectados.</p>
+							<p class="text-caption text-ink-600">No se analizan los chats: sin resumen ni acuerdos.</p>
 						</div>
 						<Switch bind:checked={ajustes.laya_off} onToggle={(v) => onToggleField('laya_off', v)} disabled={busy} aria-label="Apagar la IA en todos mis chats" />
 					</li>
 					<li class="flex items-center justify-between gap-3 px-3 py-2">
 						<div>
 							<p class="font-bold">Mostrar mi reputación en mi perfil</p>
-							<p class="text-caption text-ink-600">Ven cuántas operaciones terminaste bien.</p>
+							<p class="text-caption text-ink-600">Se muestra cuántas operaciones completaste.</p>
 						</div>
 						<Switch bind:checked={ajustes.mostrar_reputacion} onToggle={(v) => onToggleField('mostrar_reputacion', v)} disabled={busy} aria-label="Mostrar mi reputación en mi perfil" />
 					</li>

@@ -272,7 +272,7 @@
 										error={null}
 										vacio={detail.posts().length === 0}
 										titleVacio="Sin publicaciones"
-										textVacio="Nadie publicó desde que se creó el grupo."
+										textVacio="El grupo no tiene publicaciones."
 										etiquetaActionVacio={puedoPublicar ? 'Publicar la primera' : 'Unirme al grupo'}
 										onactionVacio={puedoPublicar ? () => (publicando = true) : detail.mainAction}
 									>

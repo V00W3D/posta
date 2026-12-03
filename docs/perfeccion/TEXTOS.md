@@ -17,6 +17,18 @@ escribe en una línea.
 | Publicar · mercado/evento | «El mercado pide foto, precio y operación: se valida al publicar.» | enumera los campos que están a la vista |
 | Zona de peligro | «— pide confirmación» | toda acción destructiva pide confirmación; decirlo no informa |
 
+| Sesiones | «Lo que envía el aparato» | se llama User-Agent; el resto era rodeo |
+| Sesiones | «Datos técnicos», «Cliente», «Primera vez» | «Detalles», «Tipo», «Primer acceso» |
+| Ajustes · ayuda | «Qué ve la gente», «Dónde llegan» | «Visibilidad», «Canales» |
+| Alta | «Un usuario, un correo y listo: ya podés publicar» | «Necesitás un usuario y un correo.» |
+
+## La regla, en una línea
+
+Cada palabra tiene que ser la que usaría alguien del oficio explicándole algo a
+otro: `User-Agent`, `IP`, `sesión`, `dispositivo`. Nada de «aparato», «lo que»,
+«cosas», «un poco», «de forma», «a través de», ni frases que anuncian lo que la
+pantalla ya muestra.
+
 ## Lo que quedó y por qué
 
 - **Ajustes · ayuda lateral**: dice qué ve un tercero y dónde («tu foto y tu
