@@ -227,3 +227,38 @@ export const pareoApi = {
 	autorizar: (codigo: string): Promise<{ autorizado: boolean; motivo?: string }> =>
 		http.post<{ autorizado: boolean; motivo?: string }>(Rutas.AutorizarPareo.path({ codigo }), {})
 };
+
+/** Ficha de la cuenta: todos los datos, menos la contraseña. */
+export type FichaCuenta = {
+	username: string;
+	email: string;
+	email_verificado: boolean;
+	tipo_cuenta: string;
+	foto_url: string | null;
+	bio: string | null;
+	alta: string;
+	visibilidad: string | null;
+	sexo: string | null;
+	nombres: { first_name: string; middle_names: string[]; last_names: string[] };
+};
+
+/** Lo que se puede cambiar desde la ficha. */
+export type ParcheCuenta = {
+	username?: string;
+	sexo?: string;
+	first_name?: string;
+	middle_names?: string[];
+	last_names?: string[];
+	bio?: string | null;
+	foto_url?: string | null;
+};
+
+/** Mis datos: leer la ficha completa y guardar lo que cambie. */
+export const datosApi = {
+	/** Lee la ficha completa. */
+	leer: (): Promise<FichaCuenta> => http.get<FichaCuenta>(Rutas.FichaCuenta.path()),
+
+	/** Guarda lo que venga; lo que no viene no se toca. */
+	guardar: (parche: ParcheCuenta): Promise<FichaCuenta> =>
+		http.patch<FichaCuenta>(Rutas.GuardarDatos.path(), parche as Record<string, unknown>)
+};

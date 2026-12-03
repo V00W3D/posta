@@ -129,13 +129,13 @@ export type AjusteSeccionId = AjusteSeccion['id'];
 
 /** Ayuda contextual (CD 280px) por sección: 2 líneas + enlace. */
 export const AYUDA_AJUSTES: Record<AjusteSeccionId, { titulo: string; texto: string; enlace: string; enlaceTexto: string }> = {
-	perfil: { titulo: 'Visibilidad', texto: 'Tu foto y tu nombre van en cada publicación. La bio y los datos extra, sólo en tu perfil.', enlace: '/inicio', enlaceTexto: 'Ver mi perfil' },
+	perfil: { titulo: 'Mi cuenta', texto: 'Todo lo que la cuenta guarda de vos, salvo la contraseña. Se ve y se cambia acá.', enlace: '/inicio', enlaceTexto: 'Ver mi perfil' },
 	seguridad: { titulo: 'Tu seguridad', texto: 'Si no reconocés una sesión, cerrala. Cambiar la contraseña cierra las demás sesiones.', enlace: '/ajustes/seguridad', enlaceTexto: 'Ver dispositivos' },
 	privacidad: { titulo: '¿Cuenta privada?', texto: 'Con cuenta privada aprobás a cada seguidor. Nadie ve tus publicaciones sin tu permiso.', enlace: '/ajustes/bloqueados', enlaceTexto: 'Ver bloqueados' },
 	avisos: { titulo: 'Canales', texto: 'Los avisos por correo salen a tu email. Los de la app llegan a la campana mientras está abierta.', enlace: '/notificaciones', enlaceTexto: 'Ver avisos' },
 	bloqueados: { titulo: 'Bloqueos', texto: 'Una cuenta bloqueada no te escribe ni te avisa. Silenciar solo apaga sus avisos.', enlace: '/ajustes/privacidad', enlaceTexto: 'Ver privacidad' },
 	apariencia: { titulo: 'Apariencia', texto: 'El tema se guarda en este dispositivo. Automático sigue tu sistema.', enlace: '/inicio', enlaceTexto: 'Probar en el feed' },
-	datos: { titulo: 'Tus datos', texto: 'Podés descargar todo lo tuyo antes de irte. Se baja un archivo directo, válido 24 horas.', enlace: '/ajustes/peligrosa', enlaceTexto: 'Ver zona de peligro' },
+	datos: { titulo: 'Tus datos', texto: 'Todo lo tuyo en un archivo, válido 24 horas. Lo que se ve y se edita está en Perfil.', enlace: '/ajustes/perfil', enlaceTexto: 'Ver mi cuenta' },
 	peligrosa: { titulo: 'Dar de baja', texto: 'Tu cuenta se apaga 30 días: si volvés a entrar, se restaura. Después se borra.', enlace: '/ajustes/datos', enlaceTexto: 'Leer antes en mi cuenta' }
 };
 

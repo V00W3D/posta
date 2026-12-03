@@ -1,3 +1,4 @@
+import { FichaCuentaContract, leerFicha, GuardarDatosContract, guardarDatos } from './modules/auth/datos.ts';
 import { CrearPareoContract, crearPareo, EstadoPareoContract, estadoPareo, AutorizarPareoContract, autorizarPareo, FichaPareoContract, fichaPareo } from './modules/auth/pareo.ts';
 // TYPE: Declarative/Data
 // ROLE: The single registry of the new api/* endpoints.
@@ -211,6 +212,8 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: CrearPareoContract, app: crearPareo },
 	{ contract: EstadoPareoContract, app: estadoPareo },
 	{ contract: FichaPareoContract, app: fichaPareo },
+	{ contract: FichaCuentaContract, app: leerFicha },
+	{ contract: GuardarDatosContract, app: guardarDatos },
 	{ contract: AutorizarPareoContract, app: autorizarPareo },
 	{ contract: UpdateContactContract, app: updateContact },
 	{ contract: ContactInfoContract, app: contactInfo },

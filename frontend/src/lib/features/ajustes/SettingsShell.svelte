@@ -18,6 +18,7 @@
 	import ExportarDatos from '$lib/features/ajustes/ExportarDatos.svelte';
 	import BlockList from '$lib/features/ajustes/BlockList.svelte';
 	import AccountEditors from '$lib/features/ajustes/AccountEditors.svelte';
+	import FichaCuenta from '$lib/features/ajustes/FichaCuenta.svelte';
 	import Button from '$lib/diseno/primitives/Button.svelte';
 	import SettingsSection from '$lib/diseno/primitives/SettingsSection.svelte';
 	import Icon from '$lib/diseno/primitives/Icon.svelte';
@@ -137,7 +138,8 @@
 			{#if !lista}<a href="/ajustes" class="mb-3 inline-flex min-h-11 items-center gap-1 font-bold underline lg:hidden"><Icon name="ArrowLeft" /> Volver a ajustes</a>{/if}
 			<div class="flex flex-col gap-4">
 				{#if seccion === 'perfil'}
-					<SettingsSection titulo="Perfil">
+					<FichaCuenta />
+					<SettingsSection titulo="Foto y presentación">
 						<div class="mt-3"><EditarPerfil /></div>
 					</SettingsSection>
 					<SettingsSection titulo="Mis datos">
