@@ -16,7 +16,7 @@
 	import Icon from '$lib/diseno/primitives/Icon.svelte';
 	import AuthLayout from '$lib/features/cuenta/AuthLayout.svelte';
 
-	let estado = $state<'verificando' | 'ok' | 'vencido' | 'error'>('verificando');
+	let estado = $state<'verificando' | 'ok' | 'pendiente' | 'vencido' | 'error'>('verificando');
 	let detalle = $state('');
 
 	/**
@@ -26,8 +26,9 @@
 	 */
 	const confirmar = async (token: string) => {
 		if (!token) {
-			estado = 'error';
-			detalle = 'Este enlace llegó sin el token de verificación.';
+			// Se abrió la pantalla sin enlace (por ejemplo, recién registrado):
+			// no es un error, falta abrir el correo.
+			estado = 'pendiente';
 			return;
 		}
 		try {
@@ -48,7 +49,7 @@
 <svelte:head><title>Verificar email — Posta</title></svelte:head>
 
 <AuthLayout
-	titulo={estado === 'ok' ? 'Email confirmado' : 'Verificando tu email'}
+	titulo={estado === 'ok' ? 'Email confirmado' : estado === 'pendiente' ? 'Revisá tu correo' : 'Verificando tu email'}
 	enlaceTexto="Ir a Posta"
 	enlaceHref="/inicio"
 >
@@ -56,6 +57,14 @@
 		<p class="text-center text-body text-ink-600" role="status">
 			Un segundo, estamos confirmando tu email…
 		</p>
+	{:else if estado === 'pendiente'}
+		<div class="text-center">
+			<p class="text-body text-ink-600">
+				Te mandamos un correo con un botón. Tocalo y tu cuenta queda confirmada.
+			</p>
+			<p class="mt-2 text-caption text-ink-600">Si no aparece en unos minutos, mirá en spam.</p>
+			<Button variant="brand" class="mt-6 w-full" onclick={() => void goto('/inicio')}>Ir a Posta</Button>
+		</div>
 	{:else if estado === 'ok'}
 		<div class="text-center">
 			<p class="text-5xl text-success" aria-hidden="true"><Icon name="Check" tamano={24} /></p>

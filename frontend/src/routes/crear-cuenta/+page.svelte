@@ -9,7 +9,7 @@
 	 */
 	import { goto } from '$app/navigation';
 	import { onDestroy } from 'svelte';
-	import { authApi } from '$lib/features/cuenta/api';
+	import { authApi, verifyApi } from '$lib/features/cuenta/api';
 	import { session } from '$lib/stores.svelte';
 	import { toast } from '$lib/stores.svelte';
 	import Button from '$lib/diseno/primitives/Button.svelte';
@@ -208,16 +208,21 @@
 				})
 			);
 			exito = true;
-			toast.show('success', '¡Cuenta creada! Revisá tu email para verificarla.');
+			// El correo de verificación sale solo: la persona toca un botón y listo.
+			try {
+				await verifyApi.pedirEmail(email.trim());
+			} catch {
+				// Si el envío falla, desde /verificar se puede pedir de nuevo.
+			}
+			toast.show('success', '¡Cuenta creada! Te mandamos un correo para confirmarla.');
 			// Propósito: /auth/crear-cuenta abre sesión con cookie pero el store
 			// local sigue en null; sin revalidar, /verificar ve "sin sesión"
 			// y rebota a /ingresar. Se hidrata antes de navegar.
 			await session.refresh();
 			if (gotoId !== null) clearTimeout(gotoId);
-			// Proposito: /verificar precarga el destino desde ?email=; sin esto el
-			// usuario recien registrado debia reescribir su email para pedir el codigo.
-			const targetVerify = `/verificar?email=${encodeURIComponent(email.trim())}`;
-			gotoId = setTimeout(() => goto(targetVerify), 1200);
+			// Sin parámetros: /verificar explica que hay que abrir el correo. El
+			// enlace con el token llega por mail, no por la URL de esta pantalla.
+			gotoId = setTimeout(() => goto('/verificar'), 1200);
 		} catch (e) {
 			// El formulario conserva lo escrito: solo se marcan errores, nunca se limpia.
 			const r = describirErrorRegistro(e);

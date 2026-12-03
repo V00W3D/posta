@@ -75,11 +75,16 @@ const crearAvisos = (): AvisosStore => {
 
 	let empezado = false;
 
-	/** Arranca el vivo: el WS despierta y el fallback sondea (G4: un solo sondeo, en events). */
+	/**
+	 * Arranca el vivo: el WS despierta y el fallback sondea (G4: un solo sondeo).
+	 * Sin sesión no se abre el socket: el hub responde 401 y el cliente quedaba
+	 * reintentando en cada pantalla pública (login, registro, recupero).
+	 */
 	const iniciar = (): void => {
 		if (!browser || empezado) return;
 		empezado = true;
 		void actualizar();
+		if (!session.isAuthenticated()) return;
 		// INFRA-04: SSE alcanza (un solo sentido); si falla, queda el polling de events.
 		void import('$lib/events').then(({ eventos }) => {
 			eventos.subscribe(() => void actualizar());
