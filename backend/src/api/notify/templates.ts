@@ -36,17 +36,30 @@ const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const SANS = '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
 
 /**
- * Código en grande, como texto seleccionable. Va sin casillas a propósito:
- * Gmail sólo muestra su tarjeta con el botón «Copiar código» cuando encuentra
- * el código en el cuerpo del mensaje, y esa tarjeta ya trae sus propios dígitos.
+ * Tarjeta del código con la forma del componente de Gmail: etiqueta arriba,
+ * un dígito por casilla y botón píldora. Gmail no deja inyectar JavaScript, así
+ * que el botón lleva a la pantalla de verificación en lugar de copiar.
  * @param codigo Código de 6 dígitos ya validado.
- * @returns HTML del bloque, con estilos en línea.
+ * @returns HTML del bloque, con estilos en línea y animación de entrada.
  */
-const bloqueDeCodigo = (codigo: string): string =>
-	`<div style="border:1px solid ${BORDE};border-radius:16px;background:#f5f2ff;padding:22px 16px;margin:0 0 20px;text-align:center">
-  <div style="font:600 12px/1 ${SANS};color:${MEDIO};padding-bottom:10px">Tu código de verificación</div>
-  <div style="-webkit-user-select:all;user-select:all;font:700 36px/1.15 ${MONO};letter-spacing:10px;color:${TINTA};text-align:center;padding-left:10px">${codigo}</div>
+const bloqueDeCodigo = (codigo: string): string => {
+	const celdas = codigo
+		.split('')
+		.map(
+			(d) =>
+				`<td style="padding:0 3px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" valign="middle" width="46" height="58" style="width:46px;height:58px;background:#ffffff;border:1px solid ${BORDE};border-radius:14px;box-shadow:0 1px 2px rgba(27,20,89,.06);font:700 26px/58px ${MONO};color:${TINTA};text-align:center">${d}</td></tr></table></td>`
+		)
+		.join('');
+	return `<div class="posta-otp" style="border:1px solid ${BORDE};border-radius:18px;background:#f5f2ff;padding:20px 18px 18px;margin:0 0 20px">
+  <div style="font:600 13px/1.2 ${SANS};color:${MEDIO};padding:0 0 14px">Se solicitó el código</div>
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="-webkit-user-select:all;user-select:all;border-collapse:separate;border-spacing:6px 0;margin:0 0 16px"><tr>${celdas}</tr></table>
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+    <td align="center" bgcolor="${MARCA}" style="border-radius:9999px;background:${MARCA};text-align:center">
+      <a href="${process.env.FRONTEND_URL ?? 'http://localhost:1420'}/verificar/copiar#c=${codigo}" style="display:inline-block;padding:11px 22px;font:700 14px/1.2 ${SANS};color:#ffffff;text-decoration:none;border-radius:9999px">Copiar código</a>
+    </td>
+  </tr></table>
 </div>`;
+};
 
 /**
  * Botón de acción: píldora de la marca con el enlace adentro. No se muestra la
@@ -72,7 +85,12 @@ const parrafo = (texto: string): string =>
  * @returns Documento HTML completo.
  */
 const marco = (titulo: string, cuerpo: string, destacado: string): string =>
-	`<div style="margin:0;padding:0;background:#ebe6ff;font-family:${SANS}">
+	`<style>
+  @keyframes postaEntra { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:none } }
+  .posta-otp { animation: postaEntra .32s ease-out both }
+  @media (prefers-reduced-motion: reduce) { .posta-otp { animation: none } }
+</style>
+<div style="margin:0;padding:0;background:#ebe6ff;font-family:${SANS}">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;background:#ebe6ff"><tr>
 <td align="center" style="padding:36px 14px">
   <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:520px;width:100%">
