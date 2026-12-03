@@ -349,12 +349,8 @@ import { shortTitle } from '$lib/contracts/doc';
 					error={errorFeed}
 					vacio={feed.length === 0}
 					ilustracion="postas"
-					titleVacio={hayFiltros
-						? 'Nada con esos filtros.'
-						: 'Todavía no hay publicaciones por acá. ¿Publicás la primera?'}
-					textVacio={hayFiltros
-						? 'Probá quitar filtros o buscar otra palabra.'
-						: 'Cuando la gente publique, lo vas a ver en tu muro.'}
+					titleVacio={hayFiltros ? 'Nada con esos filtros.' : 'Sin publicaciones'}
+					textVacio=""
 					etiquetaActionVacio={hayFiltros ? 'Quitar filtros' : 'Publicar'}
 					onactionVacio={hayFiltros ? limpiarFiltros : publicar}
 					onreintentar={() => cargarFeed(true)}

@@ -109,12 +109,8 @@
 			? lado === 'seguidores'
 				? 'Todavía no tenés seguidores.'
 				: 'Todavía no seguís a nadie.'
-			: `Acá van ${lado === 'seguidores' ? 'los seguidores' : 'los seguidos'} de ${username}.`}
-		textVacio={esPropia
-			? lado === 'seguidores'
-				? 'Cuando alguien te siga, aparece en esta lista.'
-				: 'Recorré el feed y seguí a la gente que te interese.'
-			: `${username} todavía no tiene ${lado === 'seguidores' ? 'seguidores' : 'seguidos'}.`}
+			: `${username} no tiene ${lado === 'seguidores' ? 'seguidores' : 'seguidos'}.`}
+		textVacio=""
 		onreintentar={() => cargarMas()}
 	>
 		{#if loading && rows.length === 0}

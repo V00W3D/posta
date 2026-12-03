@@ -63,7 +63,7 @@
 		error={fallo ? caida('cargar la bandeja.') : null}
 		vacio={items.length === 0}
 		titleVacio={tab === 'solicitudes' ? 'Sin solicitudes' : 'Todavía no hablaste con nadie.'}
-		textVacio={tab === 'solicitudes' ? 'Cuando alguien nuevo te escriba, aparece acá.' : 'Tocá Nuevo para empezar una conversación.'}
+		textVacio=""
 		onreintentar={onreintentar}
 	>
 		<ul>
