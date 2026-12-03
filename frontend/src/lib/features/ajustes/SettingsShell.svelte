@@ -112,8 +112,10 @@
 						aria-selected={seccion === s.id}
 						aria-controls="panel-ajuste"
 						href={urlSeccion(s.id)}
-						class="round-md flex min-h-[56px] items-center justify-between border-l-[3px] px-3 py-2 text-body font-bold {!lista && seccion === s.id
-							? 'border-brand bg-brand-soft text-ink-900'
+						class="round-md flex min-h-[56px] items-center justify-between border-l-[3px] px-3 py-2 text-body font-bold {seccion === s.id
+							? lista
+								? 'border-transparent text-ink-900 lg:border-brand lg:bg-brand-soft'
+								: 'border-brand bg-brand-soft text-ink-900'
 							: 'border-transparent text-ink-700'} {s.peligro ? 'mt-4 text-danger' : ''}"
 					>
 						{s.titulo}<Icon name="ChevronRight" />

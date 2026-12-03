@@ -162,7 +162,7 @@
 			aria-modal="true"
 			aria-label={title ?? 'Diálogo'}
 			tabindex="-1"
-			class="flex max-h-[92vh] w-full flex-col round-t-lg border border-b-0
+			class="modal-panel flex max-h-[92vh] w-full flex-col round-t-lg border border-b-0
 				border-ink-300 bg-paper-raised
 				shadow-lg sm:max-h-[85vh] sm:round-lg sm:border-b"
 			style="max-width: {ancho === 'panoramica' ? '64rem' : ancho === 'formulario' ? 'var(--container-reading)' : 'var(--container-form-lg)'};"
@@ -199,3 +199,16 @@
 		</div>
 	</div>
 {/if}
+
+<style>
+	/* En el teléfono el diálogo se apoya en el borde inferior: sin esto, el
+	   gesto del sistema o la barra de inicio tapan la última acción. */
+	.modal-panel {
+		padding-bottom: env(safe-area-inset-bottom);
+	}
+	@media (min-width: 640px) {
+		.modal-panel {
+			padding-bottom: 0;
+		}
+	}
+</style>

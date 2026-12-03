@@ -175,7 +175,7 @@ export const redirectLogin = (listo: boolean, autenticado: boolean, destino = '/
  */
 /** Símbolo exportado `urlSeccion`. */
 export const urlSeccion = (id: AjusteSeccionId): string => {
-	return id === 'perfil' ? '/ajustes' : `/ajustes/${id}`;
+	return `/ajustes/${id}`;
 }
 
 /**
