@@ -73,6 +73,25 @@ pseudo-elemento).
 2. `pdf/post`, `mantenimiento`, `normas`: vistas de lectura, sin desborde.
 3. `carpeta`, `carpeta/manual`, `carpeta/fuente`: documento impreso, no se toca.
 
+## El header, pantalla por pantalla
+
+Una sola regla, igual en celular y en escritorio (la decide la ruta, no el
+ancho): **el header muestra el buscador global salvo que la pantalla ya tenga
+uno propio.**
+
+| pantalla | buscador del header | por qué |
+|---|---|---|
+| `/inicio` | sí | es donde se busca todo |
+| `/guardados`, `/grupos`, `/notificaciones`, `/persona`, `/posta` | sí | no tienen campo propio y sirve para saltar a otra cosa |
+| `/ajustes` | no | ya tiene «Buscar un ajuste» |
+| `/mensajes` | no | ya tiene «Buscar chats» |
+| `/admin` | no | ya tiene «Buscar por usuario o email» |
+| auth y `/carpeta` | no | no llevan header completo |
+
+Dos campos en la misma pantalla obligan a decidir cuál filtra: eso es lo que
+pasaba en Ajustes. Medido antes y después a 390: Ajustes pasó de **2 campos y
+104 px de header a 1 campo y 56 px**.
+
 ## Cómo verificar
 
 Capturas y PDF hechos: **43 capturas**, carpeta **68 páginas**, los dos

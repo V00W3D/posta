@@ -47,6 +47,13 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 	let esInicio = $derived(ruta === '/inicio');
 	let isMessages = $derived(ruta === '/mensajes' || ruta.startsWith('/mensajes'));
 	let isCanvas = $derived(isMessages);
+	// Una pantalla que ya tiene su propio buscador (ajustes, mensajes, admin) no
+	// repite el global: dos campos en la misma pantalla obligan a elegir cuál es
+	// el que filtra. La regla es la ruta, no el ancho, así móvil y escritorio
+	// dicen lo mismo.
+	let buscaPropia = $derived(
+		ruta.startsWith('/ajustes') || ruta.startsWith('/mensajes') || ruta.startsWith('/admin')
+	);
 	let isAuth = $derived(
 		ruta === '/ingresar' ||
 			ruta === '/crear-cuenta' ||
@@ -188,6 +195,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 			>
 				<Logo variant="full" height={40} />
 			</a>
+			{#if !buscaPropia}
 			<div class="hidden flex-1 justify-center sm:flex lg:absolute lg:top-1/2 lg:left-1/2 lg:w-full lg:max-w-form-lg lg:-translate-x-1/2 lg:-translate-y-1/2">
 				<div class="relative w-full max-w-form-lg xl:max-w-reading">
 					<label for="buscador-global" class="sr-only">Buscar en Posta</label>
@@ -201,6 +209,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 				/>
 				</div>
 			</div>
+			{/if}
 			<div class="ml-auto flex shrink-0 items-center gap-2 sm:ml-0 lg:ml-auto">
 				<button
 					type="button"
@@ -300,7 +309,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 					autocomplete="off"
 				/>
 			</div>
-		{:else if !isCanvas}
+		{:else if !isCanvas && !buscaPropia}
 			<div class="flex flex-col gap-1 px-4 py-2 sm:hidden">
 				<p class="truncate text-center font-display text-lg font-bold">{titulo}</p>
 				<label for="buscador-movil" class="sr-only">Buscar en Posta</label>
