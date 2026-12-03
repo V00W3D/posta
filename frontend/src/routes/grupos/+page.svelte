@@ -62,8 +62,8 @@
 		{error}
 		onreintentar={loadGroups}
 		vacio={!loading && !error && groups.length === 0}
-		titleVacio="Todavía no estás en ningún grupo"
-		textVacio="Creá uno para organizar salidas, compras o tu comunidad."
+		titleVacio="No estás en ningún grupo"
+		textVacio=""
 		etiquetaActionVacio="Crear grupo"
 		onactionVacio={() => void goto('/grupos/nuevo')}
 	>

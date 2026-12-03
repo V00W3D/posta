@@ -48,7 +48,7 @@
 
 <SettingsSection titulo="Descargar mis datos">
 	<p class="mt-1 text-body text-ink-600">
-		Tu perfil, tus datos, publicaciones, mensajes, contactos y guardados en un archivo. El enlace dura 24
+		Todo lo tuyo en un archivo. El enlace dura 24 horas y sirve una vez.
 		horas y solo sirve para tu cuenta. Podés pedir una copia por día.
 	</p>
 	{#if enlace}

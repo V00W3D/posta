@@ -186,7 +186,7 @@
 		error={falloRed ? caida('cargar el perfil. Revisá tu conexión y probá de nuevo.') : null}
 		vacio={!perfil}
 		titleVacio="Esta persona no existe"
-		textVacio="Nadie publica con ese nombre. Revisá cómo está escrito o recorré el feed para conocer a la gente."
+		textVacio=""
 		etiquetaActionVacio="Recorrer el feed"
 		onactionVacio={() => goto('/inicio')}
 		onreintentar={() => cargarPerfil()}

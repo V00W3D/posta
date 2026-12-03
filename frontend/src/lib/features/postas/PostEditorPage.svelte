@@ -73,7 +73,7 @@ MAIN OPERATION: Envuelve PostForm y redirige al detalle ante éxito
 		error={null}
 		vacio={sinPermiso}
 		titleVacio="Esta publicación ya no existe"
-		textVacio="Capaz se borró, venció o no tenés permiso para editarla."
+		textVacio=""
 		etiquetaActionVacio="Volver al feed"
 		onactionVacio={() => goto('/inicio')}
 	>

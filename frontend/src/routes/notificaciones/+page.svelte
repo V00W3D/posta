@@ -240,7 +240,7 @@
 		vacio={filtrados.length === 0}
 		ilustracion="campana"
 		titleVacio="No tenés avisos"
-		textVacio="Cuando pase algo, lo vas a ver acá."
+		textVacio=""
 		onreintentar={() => recurso.reload()}
 	>
 		<!-- CC: grupos Hoy/Ayer/Semana/Antes -->

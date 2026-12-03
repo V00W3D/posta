@@ -433,8 +433,8 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					error={error}
 					onreintentar={() => cargar()}
 					vacio={visibles.length === 0}
-					titleVacio="Nada que revisar. Buen trabajo."
-					textVacio="No hay usuarios con esos filtros."
+					titleVacio="Sin resultados"
+					textVacio=""
 				>
 					<div class="round-lg hidden overflow-x-auto border border-ink-200 bg-paper-raised sm:block">
 						<table class="w-full border-collapse text-left text-body" aria-label="Usuarios">
@@ -513,8 +513,8 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					error={error}
 					onreintentar={() => cargar()}
 					vacio={groups.length === 0}
-					titleVacio="Nada que revisar. Buen trabajo."
-					textVacio="No hay reportes pendientes."
+					titleVacio="Sin resultados"
+					textVacio=""
 				>
 					<div class="round-lg hidden overflow-x-auto border border-ink-200 bg-paper-raised sm:block">
 						<table class="w-full border-collapse text-left text-body" aria-label="Reportes">
@@ -571,8 +571,8 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					error={error}
 					onreintentar={() => cargar()}
 					vacio={auditoria.length === 0}
-					titleVacio="Nada que revisar. Buen trabajo."
-					textVacio="No hay registros de auditoría con esos filtros."
+					titleVacio="Sin resultados"
+					textVacio=""
 				>
 					<div class="round-lg hidden overflow-x-auto border border-ink-200 bg-paper-raised sm:block">
 						<table class="w-full border-collapse text-left text-body" aria-label="Auditoría">

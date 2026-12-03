@@ -88,7 +88,7 @@
 			<p class="text-body font-bold text-ink-900">@{username}</p>
 		</div>
 		<ul class="flex list-disc flex-col gap-1 pl-4 text-body text-ink-700">
-			<li>No podrá ver tus postas ni escribirte</li>
+			<li>No podrá ver tus publicaciones ni escribirte</li>
 			<li>Dejan de seguirse</li>
 			<li>No se entera</li>
 		</ul>

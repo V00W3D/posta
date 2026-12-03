@@ -214,7 +214,7 @@
 			} catch {
 				// Si el envío falla, desde /verificar se puede pedir de nuevo.
 			}
-			toast.show('success', '¡Cuenta creada! Te mandamos un correo para confirmarla.');
+			toast.show('success', 'Cuenta creada. Revisá el correo.');
 			// Propósito: /auth/crear-cuenta abre sesión con cookie pero el store
 			// local sigue en null; sin revalidar, /verificar ve "sin sesión"
 			// y rebota a /ingresar. Se hidrata antes de navegar.

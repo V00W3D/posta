@@ -161,8 +161,8 @@ import { shortTitle } from '$lib/contracts/doc';
 					cargando={false}
 					error={null}
 					vacio={true}
-					titleVacio="Guardá lo que te importe"
-					textVacio="Con una cuenta podés guardar publicaciones y encontrarlas acá."
+					titleVacio="Necesitás una cuenta para guardar"
+					textVacio=""
 					ilustracion="marcador"
 					etiquetaActionVacio="Iniciar sesión"
 					onactionVacio={() => goto('/ingresar')}
@@ -174,8 +174,8 @@ import { shortTitle } from '$lib/contracts/doc';
 					cargando={loading}
 					error={listError ?? null}
 					vacio={visibles.length === 0}
-					titleVacio="Todavía no guardaste nada"
-					textVacio="Guardá publicaciones para encontrarlas después."
+					titleVacio="No guardaste nada"
+					textVacio=""
 					ilustracion="marcador"
 					etiquetaActionVacio="Ir al feed"
 					onreintentar={() => cargar(true)}

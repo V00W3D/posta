@@ -139,8 +139,8 @@
 			cargando={false}
 			error={null}
 			vacio
-			titleVacio="Acá no hay ningún grupo"
-			textVacio="Puede que lo hayan dado de baja o que esté mal escrito. Revisá el nombre o recorré el feed."
+			titleVacio="Ese grupo no existe"
+			textVacio=""
 			etiquetaActionVacio="Recorrer el feed"
 			onactionVacio={() => goto('/inicio')}
 		>
@@ -152,7 +152,7 @@
 		error={detail.netError() ? caida('cargar el grupo. Revisá tu conexión y probá de nuevo.') : null}
 		vacio={!detail.group()}
 		titleVacio="Acá no hay ningún grupo"
-		textVacio="Puede que lo hayan dado de baja o que esté mal escrito. Revisá el nombre o recorré el feed."
+		textVacio=""
 		etiquetaActionVacio="Recorrer el feed"
 		onactionVacio={() => goto('/inicio')}
 		onreintentar={() => detail.load()}
@@ -208,7 +208,7 @@
 						<p class="text-body text-ink-600">@{g.slug}</p>
 						<p class="mt-4 text-6xl" aria-hidden="true"><Icon name="Lock" tamano={24} /></p>
 						<p class="mt-2 font-bold text-body text-ink-900">Grupo privado</p>
-						<p class="mt-1 text-body text-ink-700">Solo los miembros ven sus postas.</p>
+						<p class="mt-1 text-body text-ink-700">Solo los miembros ven las publicaciones.</p>
 						<div class="mt-4 flex justify-center">
 							<Button variant="brand" disabled={detail.acting() || detail.membership()?.estado === 'solicitud'} onclick={detail.mainAction}>
 								{detail.membership()?.estado === 'solicitud' ? 'Solicitud enviada' : 'Solicitar unirme'}
@@ -272,7 +272,7 @@
 										error={null}
 										vacio={detail.posts().length === 0}
 										titleVacio="Sin publicaciones"
-										textVacio="El grupo no tiene publicaciones."
+										textVacio=""
 										etiquetaActionVacio={puedoPublicar ? 'Publicar la primera' : 'Unirme al grupo'}
 										onactionVacio={puedoPublicar ? () => (publicando = true) : detail.mainAction}
 									>

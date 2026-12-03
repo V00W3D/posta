@@ -56,7 +56,7 @@
 		<button type="button" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center" aria-label="Ocultar lo acordado" onclick={onclose}><Icon name="X" /></button>
 	</div>
 	{#if empty}
-		<p class="text-body text-ink-600">Todavía no hay nada cerrado. Cuando acuerden precio, lugar o fecha aparece acá solo.</p>
+		<p class="text-body text-ink-600">Sin acuerdos todavía.</p>
 	{:else}
 		<dl class="flex flex-col gap-3">
 			{#if terms.precio_final}
@@ -108,5 +108,5 @@
 			{/if}
 		</dl>
 	{/if}
-	<p class="mt-auto text-micro text-ink-600">Lo anota la IA del chat. Si está mal, sigan hablando y se corrige solo.</p>
+	<p class="mt-auto text-micro text-ink-600">Lo detecta la IA. Se corrige al seguir hablando.</p>
 </aside>

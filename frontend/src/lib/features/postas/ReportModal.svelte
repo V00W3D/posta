@@ -127,7 +127,7 @@
 					bind:value={detalle}
 					maxlength={REPORT_DETAIL_MAX}
 					rows={2}
-					placeholder="Contanos un poco más, si querés…"
+					placeholder="Detalles (opcional)"
 					class="round-md  border border-ink-300 bg-paper px-3 py-2 text-body font-normal text-ink-900"
 				></textarea>
 			</label>

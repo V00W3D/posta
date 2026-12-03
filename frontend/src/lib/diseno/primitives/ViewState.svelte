@@ -92,7 +92,9 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 	<div class="round-lg border border-dashed border-ink-300 bg-paper-raised p-8 text-center">
 		<IlustracionVacio name={ilustracion} />
 		<p class="font-display text-lg font-bold text-ink-900">{titleVacio}</p>
-		<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">{textVacio}</p>
+		{#if textVacio}
+			<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">{textVacio}</p>
+		{/if}
 		{#if etiquetaActionVacio && onactionVacio}
 			<div class="mt-4 flex justify-center">
 				<Button variant="brand" onclick={onactionVacio}>{etiquetaActionVacio}</Button>

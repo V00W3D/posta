@@ -288,7 +288,7 @@ import { AuthorCard } from '$lib/features/mundo';
 				: null}
 			vacio={!post}
 			titleVacio="Esta publicación ya no existe"
-			textVacio="Capaz se borró, venció o el enlace está mal."
+			textVacio=""
 			etiquetaActionVacio="Cerrar"
 			onactionVacio={onClose}
 			onreintentar={() => detail.reload()}

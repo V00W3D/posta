@@ -131,28 +131,24 @@
 					<li class="flex items-center justify-between gap-3 px-3 py-2">
 						<div>
 							<p class="font-bold">Aparecer en las búsquedas</p>
-							<p class="text-caption text-ink-600">Tu cuenta sale cuando buscan tu nombre.</p>
 						</div>
 						<Switch bind:checked={ajustes.aparece_en_busqueda} onToggle={(v) => onToggleField('aparece_en_busqueda', v)} disabled={busy} aria-label="Aparecer en las búsquedas" />
 					</li>
 					<li class="flex items-center justify-between gap-3 px-3 py-2">
 						<div>
 							<p class="font-bold">Mostrar mi foto</p>
-							<p class="text-caption text-ink-600">Se ve en tu perfil.</p>
 						</div>
 						<Switch bind:checked={ajustes.mostrar_foto} onToggle={(v) => onToggleField('mostrar_foto', v)} disabled={busy} aria-label="Mostrar mi foto" />
 					</li>
 					<li class="flex items-center justify-between gap-3 px-3 py-2">
 						<div>
 							<p class="font-bold">Mostrar mi bio</p>
-							<p class="text-caption text-ink-600">Se ve en tu perfil.</p>
 						</div>
 						<Switch bind:checked={ajustes.mostrar_bio} onToggle={(v) => onToggleField('mostrar_bio', v)} disabled={busy} aria-label="Mostrar mi bio" />
 					</li>
 					<li class="flex items-center justify-between gap-3 px-3 py-2">
 						<div>
 							<p class="font-bold">Visibilidad de mis publicaciones nuevas</p>
-							<p class="text-caption text-ink-600">Quién las ve por defecto.</p>
 						</div>
 						<select class="round-md border border-ink-300 bg-paper-raised px-2 py-1 text-body" value={ajustes.visibilidad_default} onchange={(e) => onSelectField(e, 'visibilidad_default')} disabled={busy} aria-label="Visibilidad de mis publicaciones nuevas">
 							<option value="publica">Pública</option>

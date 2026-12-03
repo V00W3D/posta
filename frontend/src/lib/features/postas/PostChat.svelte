@@ -486,7 +486,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 					</PostChatMessage>
 
 				{:else}
-					<li class="text-body text-ink-600">Todavía no hay mensajes. Rompé el hielo.</li>
+					<li class="text-body text-ink-600">Todavía no hay mensajes.</li>
 				{/each}
 			{/snippet}
 			{@render rama(thread)}

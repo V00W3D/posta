@@ -60,7 +60,7 @@
 	{:else if estado === 'pendiente'}
 		<div class="text-center">
 			<p class="text-body text-ink-600">
-				Te mandamos un correo con un botón. Tocalo y tu cuenta queda confirmada.
+				Te mandamos un correo. Abrí el enlace y la cuenta queda confirmada.
 			</p>
 			<p class="mt-2 text-caption text-ink-600">Si no aparece en unos minutos, mirá en spam.</p>
 			<Button variant="brand" class="mt-6 w-full" onclick={() => void goto('/inicio')}>Ir a Posta</Button>
