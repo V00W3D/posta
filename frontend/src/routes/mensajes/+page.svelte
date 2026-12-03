@@ -75,7 +75,9 @@
 	let layaOn = $state(true);
 	let signals = $state<LayaSignals>({ alert: null, deals: [], total: 0, since: null });
 	let deal = $state<DealTerms>({});
-	let dealOpen = $state(true);
+	// En el teléfono «Lo acordado» no tiene lugar al costado: arranca cerrado y
+	// se abre como hoja desde abajo, encima del chat en vez de comerle el ancho.
+	let dealOpen = $state(typeof window === 'undefined' ? true : window.matchMedia('(min-width: 768px)').matches);
 	let showDigest = $state(false);
 	let volKind = $state('normal');
 	let volStatus = $state('abierto');
@@ -652,7 +654,7 @@
 														<button type="button" class="inline-flex min-h-[24px] items-center underline" onclick={() => (editingId = null)}>Cancelar</button>
 													</div>
 												{:else}
-													<p class="mt-0.5 flex justify-end gap-2 text-micro opacity-80">
+													<p class="acciones mt-0.5 flex justify-end gap-2 text-micro opacity-80">
 														<button type="button" class="inline-flex min-h-[24px] items-center underline" onclick={() => startEditing(m)}>Editar</button>
 														<button type="button" class="inline-flex min-h-[24px] items-center underline" onclick={() => deleteMessage(m.id)}>Borrar</button>
 													</p>
@@ -742,6 +744,19 @@
 	{/if}
 
 <style>
+	/* Editar/Borrar aparecen al pasar por encima o al enfocar. En un teléfono no
+	   hay hover, así que ahí se quedan visibles (y el dedo los toca igual porque
+	   cada uno tiene su área táctil de 44). */
+	@media (hover: hover) {
+		.acciones {
+			opacity: 0;
+			transition: opacity var(--duration-fast);
+		}
+		li:hover .acciones,
+		li:focus-within .acciones {
+			opacity: 0.8;
+		}
+	}
 	.hidden { display: none; }
 	@media (min-width: 768px) {
 		.md\:flex { display: flex; }

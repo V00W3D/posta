@@ -436,7 +436,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					titleVacio="Nada que revisar. Buen trabajo."
 					textVacio="No hay usuarios con esos filtros."
 				>
-					<div class="round-lg overflow-x-auto border border-ink-200 bg-paper-raised">
+					<div class="round-lg hidden overflow-x-auto border border-ink-200 bg-paper-raised sm:block">
 						<table class="w-full border-collapse text-left text-body" aria-label="Usuarios">
 							<thead class="sticky top-0 bg-paper-raised">
 								<tr class="border-b border-ink-300 text-caption text-ink-600">
@@ -475,7 +475,37 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 							</tbody>
 						</table>
 					</div>
-					<!-- Celular: tarjetas apiladas -->
+					<!-- Celular: una tarjeta por usuario. La tabla de 682 px no entra
+					     en 390 sin arrastrarla de costado; acá se lee de corrido. -->
+					<ul class="flex flex-col gap-2 sm:hidden">
+						{#each visibles as u (u.id)}
+							<li>
+								<button
+									type="button"
+									class="round-lg w-full border border-ink-200 bg-paper-raised px-3 py-3 text-left {detalleId === u.id
+										? 'border-brand'
+										: ''}"
+									aria-expanded={detalleId === u.id}
+									onclick={() => (detalleId = detalleId === u.id ? null : u.id)}
+								>
+									<span class="flex items-center justify-between gap-2">
+										<span class="truncate font-bold text-ink-900">@{u.username}</span>
+										<span
+											class="round-md shrink-0 px-2 py-0.5 text-caption font-bold {u.deleted
+												? 'bg-ink-200 text-ink-700'
+												: 'bg-brand-soft text-brand-ink'}"
+										>
+											{u.deleted ? 'De baja' : 'Activa'}
+										</span>
+									</span>
+									<span class="mt-0.5 block truncate text-caption text-ink-600">{u.email}</span>
+									<span class="mt-1 block text-caption text-ink-600">
+										{u.role} · {u.tipo_cuenta ?? '—'} · {safeFormatDate(u.created_at)}
+									</span>
+								</button>
+							</li>
+						{/each}
+					</ul>
 				</EstadoVista>
 			{:else if pestana === 'reportes'}
 				<EstadoVista
@@ -486,7 +516,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					titleVacio="Nada que revisar. Buen trabajo."
 					textVacio="No hay reportes pendientes."
 				>
-					<div class="round-lg overflow-x-auto border border-ink-200 bg-paper-raised">
+					<div class="round-lg hidden overflow-x-auto border border-ink-200 bg-paper-raised sm:block">
 						<table class="w-full border-collapse text-left text-body" aria-label="Reportes">
 							<thead class="sticky top-0 bg-paper-raised">
 								<tr class="border-b border-ink-300 text-caption text-ink-600">
@@ -516,6 +546,24 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 							</tbody>
 						</table>
 					</div>
+					<ul class="flex flex-col gap-2 sm:hidden">
+						{#each groups as g (`${g.objeto_tipo}:${g.objeto_id}`)}
+							<li>
+								<button
+									type="button"
+									class="round-lg w-full border border-ink-200 bg-paper-raised px-3 py-3 text-left"
+									onclick={() => (detalleId = `${g.objeto_tipo}:${g.objeto_id}`)}
+								>
+									<span class="flex items-baseline justify-between gap-2">
+										<span class="truncate font-bold text-ink-900">{objectLabel(g.objeto_tipo)} · {shortId(g.objeto_id, '')}</span>
+										<span class="shrink-0 text-caption text-ink-600">{g.n_reportes} {g.n_reportes === 1 ? 'reporte' : 'reportes'}</span>
+									</span>
+									<span class="mt-0.5 block text-caption text-ink-600">{g.motivos[0] ?? '—'}</span>
+									<span class="mt-1 block truncate text-caption text-ink-600">{g.reports[0]?.details ?? '—'}</span>
+								</button>
+							</li>
+						{/each}
+					</ul>
 				</EstadoVista>
 			{:else}
 				<EstadoVista
@@ -526,7 +574,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					titleVacio="Nada que revisar. Buen trabajo."
 					textVacio="No hay registros de auditoría con esos filtros."
 				>
-					<div class="round-lg overflow-x-auto border border-ink-200 bg-paper-raised">
+					<div class="round-lg hidden overflow-x-auto border border-ink-200 bg-paper-raised sm:block">
 						<table class="w-full border-collapse text-left text-body" aria-label="Auditoría">
 							<thead class="sticky top-0 bg-paper-raised">
 								<tr class="border-b border-ink-300 text-caption text-ink-600">
@@ -556,6 +604,26 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 							</tbody>
 						</table>
 					</div>
+					<ul class="flex flex-col gap-2 sm:hidden">
+						{#each auditoria as a (a.id)}
+							<li>
+								<button
+									type="button"
+									class="round-lg w-full border border-ink-200 bg-paper-raised px-3 py-3 text-left"
+									onclick={() => (detalleId = a.id)}
+								>
+									<span class="flex items-baseline justify-between gap-2">
+										<span class="truncate font-bold text-ink-900">{a.accion}</span>
+										<span class="shrink-0 text-caption text-ink-600">{safeFormatDate(a.created_at)}</span>
+									</span>
+									<span class="mt-0.5 block text-caption text-ink-600">
+										{objectLabel(a.objeto_tipo)} {shortId(a.objeto_id, '')} · {shortId(a.actor_id)}
+									</span>
+									<span class="mt-1 block text-caption text-ink-600">IP {a.ip ?? '—'}</span>
+								</button>
+							</li>
+						{/each}
+					</ul>
 				</EstadoVista>
 			{/if}
 

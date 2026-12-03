@@ -45,7 +45,12 @@
 	);
 </script>
 
-<aside aria-label="Lo acordado" class="min-h-0 w-56 shrink-0 flex-col gap-3 overflow-y-auto border-r border-ink-200 bg-paper px-3 py-3" class:hidden={!open} class:md:flex={true}>
+<aside
+	aria-label="Lo acordado"
+	class="min-h-0 w-56 shrink-0 flex-col gap-3 overflow-y-auto border-r border-ink-200 bg-paper px-3 py-3 max-md:fixed max-md:inset-x-0 max-md:bottom-16 max-md:z-flotante max-md:max-h-96 max-md:w-auto max-md:border-t max-md:shadow-lg"
+	class:hidden={!open}
+	class:md:flex={true}
+>
 	<div class="flex items-center justify-between">
 		<p class="font-bold text-body">Lo acordado</p>
 		<button type="button" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center" aria-label="Ocultar lo acordado" onclick={onclose}><Icon name="X" /></button>

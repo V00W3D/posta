@@ -41,15 +41,23 @@ horizontal, texto por debajo de 12 px y blancos táctiles por debajo de 44 px.
     /mensajes           0          0          0
     /notificaciones     0          0          0
 
-## Pendiente (en orden de incomodidad)
+- **Admin**: las tres tablas medían 682 px dentro de un contenedor de 326, así
+  que en el teléfono había que arrastrarlas de costado. Ahora en móvil son
+  tarjetas (usuario, correo, rol/tipo/fecha y el estado como etiqueta de color);
+  la tabla queda para pantallas anchas. Además había un comentario
+  `<!-- Celular: tarjetas apiladas -->` sin nada debajo: la versión móvil estaba
+  prometida y nunca escrita.
+- **Chat**: «Lo acordado» ocupaba media pantalla al costado y dejaba el hilo en
+  166 px. En el teléfono arranca cerrado y se abre como hoja desde abajo.
+- **Mensajes**: «Editar» y «Borrar» estaban siempre visibles bajo cada mensaje;
+  en pantalla con puntero aparecen al pasar por encima o al enfocar, y en el
+  teléfono siguen a la vista (ahí no hay hover).
 
-1. `ajustes` y sus secciones: filas apretadas, controles de 12 px.
-2. `persona/[username]`: cabecera y pestañas en móvil.
-3. `grupos`, `grupo/[slug]`, `solicitudes`: tarjetas y acciones.
-4. `mensajes`: lista y conversación (burbujas, campo de envío).
-5. `notificaciones`, `guardados`: lista y estado vacío.
-6. `admin`: la tabla se sale del ancho o se aprieta.
-7. `sesiones`, `mantenimiento`, `normas`, `pdf/post`.
-8. `carpeta`, `carpeta/manual`, `carpeta/fuente`: son documento impreso, se
-   revisan aparte (no se tocan reglas de impresión).
-9. Capturas y PDF al final de todo.
+## Lo que falta
+
+1. `grupo/[slug]` y `grupos`: tarjetas y acciones (sin overflow, falta criterio).
+2. La conversación a 390 con un chat cargado: la hoja de «Lo acordado» está
+   hecha pero no se vio con datos (esa cuenta apareció sin conversaciones).
+3. `pdf/post`, `mantenimiento`, `normas`: son vistas de lectura, sin overflow.
+4. `carpeta`, `carpeta/manual`, `carpeta/fuente`: documento impreso, no se toca.
+5. Capturas (43) y PDF al final de todo.
