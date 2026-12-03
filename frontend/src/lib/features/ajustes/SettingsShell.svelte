@@ -5,7 +5,6 @@
 	 * menú 220px, sección 560px en tarjetas, ayuda 280px y pie con versión.
 	 */
 	import { goto } from '$app/navigation';
-	import { EditProfile as EditarPerfil } from '$lib/features/mundo';
 	import { MyData } from '$lib/features/mundo';
 	import { AttributeList } from '$lib/features/mundo';
 	import { createResource } from '$lib/nucleo/async.svelte';
@@ -139,9 +138,6 @@
 			<div class="flex flex-col gap-4">
 				{#if seccion === 'perfil'}
 					<FichaCuenta />
-					<SettingsSection titulo="Foto y presentación">
-						<div class="mt-3"><EditarPerfil /></div>
-					</SettingsSection>
 					<SettingsSection titulo="Mis datos">
 						<p class="mt-1 text-body text-ink-600">Datos extra que se ven en tu perfil, como tu oficio o tu zona.</p>
 						<div class="mt-2">
