@@ -156,6 +156,9 @@ const COLOR_PREFIX_DIS = /^(ink|paper|post|field|brand|on-brand|on-senal|senal|c
 const isTokenDis = (file: string): boolean =>
   file.endsWith("frontend/src/app.css") ||
   file.includes("frontend/src/lib/diseno/") ||
+  // Correo HTML: los clientes de correo no entienden var(--token), así que
+  // las plantillas llevan el hex en línea por necesidad, no por descuido.
+  file.endsWith("backend/src/api/notify/templates.ts") ||
   file.includes("features/carpeta/") ||
   file.includes("routes/carpeta/") ||
   file.includes("/diagramas/");
