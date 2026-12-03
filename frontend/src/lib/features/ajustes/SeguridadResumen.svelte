@@ -49,14 +49,14 @@
 		<p class="mt-1 text-body text-ink-600">Sin sesiones. <a class="font-bold underline" href="/sesiones">Ver detalle</a></p>
 	{:else}
 		<ul class="mt-2 flex flex-col gap-2 text-body">
-			{#each st.sessions().slice(0, 3) as s (s.family_id)}
+			{#each st.sessions().slice(0, 3) as s (s.clave)}
 				<li class="flex items-center justify-between gap-2">
-					<span>{s.navegador} · {s.sistema} · {s.actual ? 'Este dispositivo' : `activa ${timeAgo(s.last_seen_at)}`}</span>
+					<span>{s.etiqueta} · {s.actual ? 'Este dispositivo' : `activa ${timeAgo(s.ultima)}`}</span>
 					{#if s.actual}
 						<span class="shrink-0 font-bold text-green-700">En uso</span>
 					{:else}
-						<Button variant="ghost" size="sm" disabled={st.closing() === s.family_id} onclick={() => void st.closeOne(s)}>
-							{st.closing() === s.family_id ? 'Cerrando…' : 'Cerrar'}
+						<Button variant="ghost" size="sm" disabled={st.closing() === s.clave} onclick={() => void st.closeOne(s)}>
+							{st.closing() === s.clave ? 'Cerrando…' : 'Cerrar'}
 						</Button>
 					{/if}
 				</li>

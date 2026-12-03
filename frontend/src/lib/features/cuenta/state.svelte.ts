@@ -130,30 +130,51 @@ export const createSessions = () => {
 		}
 	};
 
-	// Propósito: cierre puntual con confirmación y toast; la actual nunca se
-	// cierra desde la lista (CA-UI-14-01): se sale con Cerrar sesión del masthead.
+	// Propósito: cierra un dispositivo entero con confirmación y toast. Si el
+	// dispositivo es éste, se cierran sólo sus otras instancias: la pestaña en la
+	// que estás no se puede matar desde acá (para eso está Cerrar sesión).
 	const closeOne = async (s: SessionActive): Promise<void> => {
-		if (!puedeCerrarSesion(s.actual)) {
+		const cerrables = s.instancias.filter((i) => !i.actual);
+		if (cerrables.length === 0) {
 			toast.show('error', ERROR_SESSION_CURRENT);
 			return;
 		}
 		let ok = false;
 		try {
 			ok = await confirmDialog.request({
-				title: 'Cerrar esta sesión',
-				message: `${s.navegador} en ${s.sistema}. Ese dispositivo pierde el acceso.`,
-				okLabel: 'Cerrar sesión',
+				title: cerrables.length > 1 ? 'Cerrar este dispositivo' : 'Cerrar este dispositivo',
+				message:
+					cerrables.length > 1
+						? `${s.etiqueta}: se cierran sus ${cerrables.length} sesiones abiertas.`
+						: `${s.etiqueta}: esa sesión pierde el acceso.`,
+				okLabel: 'Cerrar',
 				danger: true
 			});
 		} catch {
 			return;
 		}
 		if (!ok) return;
-		closing = s.family_id;
+		closing = s.clave;
 		try {
-			await sessionsApi.cerrarUna(s.family_id);
+			for (const i of cerrables) await sessionsApi.cerrarUna(i.family_id);
+			toast.show('success', cerrables.length > 1 ? 'Sesiones cerradas' : 'Sesión cerrada');
+			sessions = sessions.filter((x) => x.clave !== s.clave);
+		} catch (e) {
+			toast.show('error', e instanceof Error ? e.message : ERROR_SESSIONS_CLOSE);
+			void load();
+		} finally {
+			closing = null;
+		}
+	};
+
+	// Propósito: cerrar una instancia suelta, como una pestaña. Sin confirmación:
+	// la lista está a la vista y volver a entrar es barato.
+	const closeInstance = async (s: SessionActive, inst: { family_id: string }): Promise<void> => {
+		closing = s.clave;
+		try {
+			await sessionsApi.cerrarUna(inst.family_id);
 			toast.show('success', 'Sesión cerrada');
-			sessions = sessions.filter((x) => x.family_id !== s.family_id);
+			void load();
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : ERROR_SESSIONS_CLOSE);
 		} finally {
@@ -195,6 +216,7 @@ export const createSessions = () => {
 		closing: () => closing,
 		load,
 		closeOne,
+		closeInstance,
 		closeOthers
 	};
 };

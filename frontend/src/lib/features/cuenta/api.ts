@@ -94,16 +94,33 @@ export const twoFactorApi = {
 		http.get<{ activo: boolean }>(Rutas.TwoFactorStatus.path())
 };
 
-/** Una familia session vigente agrupada (navegador/SO del user_agent, IP, último uso). */
-export type SessionActive = {
+/** Una instancia de sesión: una familia de tokens (una pestaña, una ventana). */
+export type SessionInstance = {
 	family_id: string;
+	actual: boolean;
+	creada: string;
+	ultima: string;
+};
+
+/** Un dispositivo con sus instancias. La misma cuenta en el mismo aparato puede
+ * tener varias sesiones abiertas; se muestran juntas porque para la persona es
+ * el mismo dispositivo. */
+export type SessionActive = {
+	clave: string;
+	etiqueta: string;
 	navegador: string;
 	sistema: string;
+	plataforma: 'windows' | 'macos' | 'linux' | 'android' | 'ios' | 'chromeos' | 'desconocido';
+	forma: 'escritorio' | 'movil' | 'tablet' | 'desconocido';
+	cliente: 'navegador' | 'app' | 'programa' | 'desconocido';
+	modelo: string | null;
 	ip: string | null;
-	last_seen_at: string;
+	ultima: string;
+	primera: string;
 	actual: boolean;
-	creada_at: string;
-}
+	agente: string;
+	instancias: SessionInstance[];
+};
 
 /** Sesiones activas: lista por familia y cierre puntual o de las demás. */
 export const sessionsApi = {

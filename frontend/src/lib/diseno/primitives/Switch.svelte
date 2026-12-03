@@ -45,38 +45,39 @@ const alternar = (): void => {
 </button>
 
 <style>
+	/* El interruptor es el riel y la bolita. Nada de caja: el botón tenía fondo
+	   de campo y borde, así que cada switch parecía un input vacío. */
 	.field-switch {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
 		min-height: 2.75rem;
 		cursor: pointer;
-		background: var(--color-field);
-		border: 1px solid var(--color-field-border);
-		
-		padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+		background: transparent;
+		border: 0;
+		padding: 0;
 	}
 	.field-switch-bolita {
-		width: 2rem;
-		height: 1.25rem;
-		background: var(--color-ink-300);
-		
 		position: relative;
+		width: 2.5rem;
+		height: 1.5rem;
+		flex-shrink: 0;
+		background: var(--color-ink-300);
 		transition: background-color var(--duration-fast) var(--ease-out);
 	}
 	.field-switch-nudo {
 		position: absolute;
-		top: 2px;
-		left: 2px;
-		width: 1rem;
-		height: 1rem;
-		background: var(--color-ink-900);
+		top: 0.125rem;
+		left: 0.125rem;
+		width: 1.25rem;
+		height: 1.25rem;
+		background: var(--color-on-brand);
 		transition: transform var(--duration-fast) var(--ease-out);
 	}
 	.field-switch[data-encendido='true'] .field-switch-bolita {
 		background: var(--color-brand);
 	}
 	.field-switch[data-encendido='true'] .field-switch-nudo {
-		transform: translateX(0.75rem);
+		transform: translateX(1rem);
 	}
 </style>
