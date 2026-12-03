@@ -22,6 +22,17 @@ escribe en una línea.
 | Ajustes · ayuda | «Qué ve la gente», «Dónde llegan» | «Visibilidad», «Canales» |
 | Alta | «Un usuario, un correo y listo: ya podés publicar» | «Necesitás un usuario y un correo.» |
 
+### Estados vacíos
+
+Un estado vacío dice **el hecho**, en una línea. Nada de segunda línea con
+consejos: «Todavía no guardaste nada» + «Guardá publicaciones para encontrarlas
+después» sobra entero, porque la pantalla ya es Guardados y el usuario sabe qué
+hace ahí. Tampoco se especula con motivos («capaz se borró, venció…»): si no se
+sabe por qué, no se escribe.
+
+`ViewState` no dibuja el párrafo cuando `textVacio` viene vacío: el bloque se
+apoya en el título y, si hace falta, en su botón.
+
 ## La regla, en una línea
 
 Cada palabra tiene que ser la que usaría alguien del oficio explicándole algo a
