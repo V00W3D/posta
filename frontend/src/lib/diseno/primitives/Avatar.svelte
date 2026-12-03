@@ -62,13 +62,13 @@ MAIN OPERATION: Renderiza foto o iniciales sobre tinta derivada del username
 			alt=""
 			class="h-full w-full rounded-full object-cover"
 			loading="lazy"
-			style="font-size: {Math.round(tamano * 0.38)}px;"
+			style="font-size: {Math.max(11, Math.round(tamano * 0.38))}px;"
 		/>
 	{:else}
 		<span
 			aria-hidden="true"
 			class="font-bold text-on-tint"
-			style="font-size: {Math.round(tamano * 0.38)}px; line-height: 1;"
+			style="font-size: {Math.max(11, Math.round(tamano * 0.38))}px; line-height: 1;"
 		>
 			{iniciales}
 		</span>

@@ -363,7 +363,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 
 		<!-- CC · en lienzo (/mensajes) sin padding inferior ni scroll de documento;
 		 en auth el marco propio ya centra (sin pb del Shell) -->
-		<main id="contenido" tabindex="-1" class="min-w-0 flex-1" class:px-4={!isCanvas && !isAuth} class:vista-lienzo={isCanvas} class:min-h-0={isCanvas} class:pb-16={!isCanvas && !isAuth} class:sm:pb-8={!isCanvas && !isAuth} class:px-0={isCanvas} class:sm:px-0={isCanvas} class:p-0={isAuth} class:sm:p-0={isAuth}>
+		<main id="contenido" tabindex="-1" class="contenido min-w-0 flex-1" class:px-4={!isCanvas && !isAuth} class:vista-lienzo={isCanvas} class:min-h-0={isCanvas} class:pb-16={!isCanvas && !isAuth} class:sm:pb-8={!isCanvas && !isAuth} class:px-0={isCanvas} class:sm:px-0={isCanvas} class:p-0={isAuth} class:sm:p-0={isAuth}>
 			{@render children()}
 		</main>
 	</div>
@@ -375,7 +375,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 		class="print:hidden fixed inset-x-0 bottom-0 z-nav border-t border-ink-200 bg-paper-raised sm:hidden"
 		style="padding-bottom: env(safe-area-inset-bottom);"
 	>
-		<ul class="grid h-14 grid-cols-5 items-stretch">
+		<ul class="grid h-16 grid-cols-5 items-stretch">
 			{#each TABS as celda, i (i)}
 				{#if celda === null}
 					<li class="relative flex items-start justify-center">
@@ -399,8 +399,8 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 								href={d.ruta}
 								aria-current={activo === d.key ? 'page' : undefined}
 								aria-label={d.label}
-								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-micro {activo === d.key
-									? 'rounded-full bg-brand-soft font-semibold text-brand'
+								class="mx-1 my-1.5 flex flex-1 flex-col items-center justify-center gap-0.5 round-lg text-micro {activo === d.key
+									? 'bg-brand-soft font-semibold text-brand'
 									: 'text-ink-700'}"
 							>
 								<Icon size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -411,7 +411,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 								href={loginUrl(d.ruta)}
 								aria-label={d.label + ' (requiere cuenta)'}
 								title="Iniciá sesión para usar esta sección"
-								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-micro text-ink-500"
+								class="mx-1 my-1.5 flex flex-1 flex-col items-center justify-center gap-0.5 round-lg text-micro text-ink-500"
 							>
 								<Icon size={20} strokeWidth={1.75} aria-hidden="true" />
 								{d.label}
@@ -426,6 +426,16 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 </div>
 
 <style>
+	/* La barra inferior es fija: el contenido deja aire para que nada quede tapado
+	   (incluido el botón de publicar, que sobresale 16px). */
+	.contenido {
+		padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+	}
+	@media (min-width: 640px) {
+		.contenido {
+			padding-bottom: 2rem;
+		}
+	}
 	.sr-only {
 		position: absolute;
 		width: 1px;

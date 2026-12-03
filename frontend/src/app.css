@@ -353,8 +353,8 @@
 	--text-body-lg: 1.0625rem;
 	--text-body: 0.9375rem;
 	--text-button-sm: 0.8125rem;
-	--text-caption: 0.75rem;
-	--text-micro: 0.75rem;
+	--text-caption: 0.8125rem;
+	--text-micro: 0.8125rem;
 
 	/* Radios: suaves y consistentes (peldaños admitidos por el chequeo de layout). */
 	--radius-xs: 4px;
@@ -596,6 +596,7 @@ progress {
  * Textarea y los password con ojo de login/crear-cuenta. */
 @utility field-control {
 	width: 100%;
+	min-height: 44px;
 	border: 1px solid var(--color-field-border);
 	border-radius: var(--radius-md);
 	background: var(--color-field);
@@ -1335,4 +1336,12 @@ button:not(:disabled) {
 .chip--principal:disabled {
 	opacity: 0.6;
 	cursor: progress;
+}
+
+/* En el teléfono el campo mide lo que mide un dedo: 44px de alto y 16px de
+ * letra, que es además lo que evita que iOS haga zoom solo al enfocar. */
+@media (max-width: 639px) {
+	.field-control {
+		font-size: 1rem;
+	}
 }

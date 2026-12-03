@@ -32,7 +32,9 @@
 		type AjusteSeccionId
 	} from '$lib/features/ajustes/logic';
 
-	let { seccion }: { seccion: AjusteSeccionId } = $props();
+	// `indice`: esta es la pantalla de la lista. En móvil sólo se ve la lista;
+	// en escritorio se sigue viendo el panel al lado (una sola pantalla, dos anchos).
+	let { seccion, lista = false }: { seccion: AjusteSeccionId; lista?: boolean } = $props();
 
 	let q = $state('');
 	let datosAbiertos = $state(false);
@@ -110,7 +112,7 @@
 						aria-selected={seccion === s.id}
 						aria-controls="panel-ajuste"
 						href={urlSeccion(s.id)}
-						class="round-md flex min-h-[56px] items-center justify-between border-l-[3px] px-3 py-2 text-body font-bold {seccion === s.id
+						class="round-md flex min-h-[56px] items-center justify-between border-l-[3px] px-3 py-2 text-body font-bold {!lista && seccion === s.id
 							? 'border-brand bg-brand-soft text-ink-900'
 							: 'border-transparent text-ink-700'} {s.peligro ? 'mt-4 text-danger' : ''}"
 					>
@@ -124,8 +126,13 @@
 		</nav>
 
 		<!-- CC: sección activa 560px -->
-		<div id="panel-ajuste" role="tabpanel" aria-label={seccion} class="w-full max-w-reading flex-1">
-			<a href="/ajustes" class="mb-2 inline-block font-bold underline lg:hidden"><Icon name="ArrowLeft" /> Ajustes</a>
+		<div
+			id="panel-ajuste"
+			role="tabpanel"
+			aria-label={seccion}
+			class="w-full max-w-reading flex-1 {lista ? 'hidden lg:block' : ''}"
+		>
+			{#if !lista}<a href="/ajustes" class="mb-3 inline-flex min-h-11 items-center gap-1 font-bold underline lg:hidden"><Icon name="ArrowLeft" /> Volver a ajustes</a>{/if}
 			<div class="flex flex-col gap-4">
 				{#if seccion === 'perfil'}
 					<SettingsSection titulo="Perfil">

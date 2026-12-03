@@ -349,17 +349,16 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				</p>
 			{/if}
 			<label class="sr-only" for="chat-field-{post.id}">Escribir algo</label>
-			<div class="flex items-start gap-2">
-				<div class="flex w-10 shrink-0 flex-col items-center gap-0.5 pt-1">
+			<div class="flex items-end gap-2">
+				<div class="hidden shrink-0 pb-1 sm:block">
 					<Avatar username={session.getUsername() || '?'} tamano={32} />
-					<span class="max-w-10 truncate text-caption text-ink-600">{session.getUsername() || ''}</span>
 				</div>
 				<div class="relative min-w-0 flex-1">
 				<textarea
 					id="chat-field-{post.id}"
 					bind:this={field}
 					enterkeyhint="send"
-					class="round-md max-h-[120px] min-h-[64px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 pr-8 text-body text-ink-900"
+					class="round-md max-h-32 min-h-11 w-full resize-none border border-ink-200 bg-paper px-3 py-2 pr-12 text-body text-ink-900"
 					bind:value={texto}
 					oninput={() => adjustField()}
 					rows="2"
@@ -370,7 +369,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				></textarea>
 				<button
 					type="button"
-					class="absolute right-2 bottom-2 inline-flex min-h-[32px] min-w-[32px] items-center justify-center text-ink-600 hover:text-ink-900"
+					class="absolute right-1 bottom-1 inline-flex h-11 w-11 items-center justify-center text-ink-600 hover:bg-ink-100 hover:text-ink-900"
 					aria-label="Adjuntar foto, video o archivo"
 					disabled={subiendo}
 					onclick={() => fileInput?.click()}
@@ -409,12 +408,13 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				/>
 				<button
 					type="button"
-					class="round-md inline-flex min-h-[44px] min-w-[44px] items-center gap-1 bg-brand px-2 text-button-sm text-on-brand disabled:opacity-60"
+					class="round-md inline-flex h-11 min-w-11 items-center justify-center gap-1 bg-brand px-2 text-button-sm text-on-brand disabled:opacity-60 sm:h-10 sm:px-3"
 					disabled={enviando || subiendo}
+					aria-label={enviando || subiendo ? 'Enviando' : 'Enviar'}
 					onclick={() => void enviar()}
 				>
 					<Icon name="Send" decorativo />
-					{enviando || subiendo ? 'Enviando…' : 'Enviar'}
+					<span class="sr-only sm:not-sr-only sm:inline">{enviando || subiendo ? 'Enviando…' : 'Enviar'}</span>
 				</button>
 			</div>
 		</form>

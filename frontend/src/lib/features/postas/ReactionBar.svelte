@@ -264,7 +264,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 				onclick={() => onToggle?.(emoji)}
 			><span aria-hidden="true">{emoji}</span>{#if (c ?? 0) > 1}<span class="n">{c}</span>{/if}</button>
 		{/each}
-		<button type="button" class="total-circulos" aria-label="Ver detail de reacciones" onclick={() => void openDetail()}>{total}</button>
+		<button type="button" class="total-circulos" aria-label="Ver el detalle de las reacciones" onclick={() => void openDetail()}>{total}</button>
 	</span>
 {/if}
 <ReactionDetail bind:this={detailRef} {postId} {loadDetail} {reactors} {counts} />
@@ -309,6 +309,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		margin-left: 0.4rem;
 	}
 	.circulo {
+		position: relative;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -334,6 +335,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		color: var(--color-ink-700);
 	}
 	.total-circulos {
+		position: relative;
 		margin-left: 0.35rem;
 		border: none;
 		background: transparent;
@@ -342,8 +344,18 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		color: var(--color-ink-700);
 		cursor: pointer;
 	}
+	/* El círculo mide 24px: se ve así, pero el dedo necesita 44. El área táctil
+	   se agranda con un pseudo-elemento, que no mueve nada del diseño. */
+	.circulo::after,
+	.total-circulos::after,
+	.disparador::after {
+		content: '';
+		position: absolute;
+		inset: -10px -4px;
+	}
 
 	.disparador {
+		position: relative;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;

@@ -19,4 +19,4 @@
 	});
 </script>
 
-<AjustesShell seccion="perfil" />
+<AjustesShell seccion="perfil" lista />

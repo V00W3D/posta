@@ -33,6 +33,7 @@ import { shortTitle } from '$lib/contracts/doc';
 	import Modal from '$lib/diseno/primitives/Modal.svelte';
 	import EstadoVista from '$lib/diseno/primitives/ViewState.svelte';
 	import Icon from '$lib/diseno/primitives/Icon.svelte';
+	import IconButton from '$lib/diseno/primitives/IconButton.svelte';
 	import type { Post } from '$lib/dominio/post';
 	import type { AccountSuggestion } from '$lib/features/mundo/api';
 	import {buildFeedQuery, contarFiltros, toApiFilters, parseFeedQuery} from '$lib/features/postas/receipt';
@@ -419,16 +420,18 @@ import { shortTitle } from '$lib/contracts/doc';
 
 
 	{#if mostrarArriba}
-		<button
-			type="button"
-			aria-label="Volver arriba"
-			onclick={() => {
-				const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-				window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-			}}
-			class="fixed right-4 bottom-20 z-flotante flex h-11 w-11 items-center justify-center  bg-ink-900 text-xl font-black text-white shadow-lg lg:bottom-6"
-		><Icon name="ArrowUp" /></button
-		>
+		<span class="fixed right-4 bottom-24 z-flotante lg:bottom-6">
+			<IconButton
+				icon="ArrowUp"
+				label="Volver arriba"
+				tamano={20}
+				extra="round-md border border-ink-200 bg-paper-raised shadow-lg"
+				onclick={() => {
+					const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+					window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+				}}
+			/>
+		</span>
 	{/if}
 </div>
 

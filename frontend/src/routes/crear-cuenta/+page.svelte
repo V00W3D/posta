@@ -257,7 +257,7 @@
 	nota="Al registrarte recibirás un código para verificar tu email."
 >
 	<div use:swipeAuth={'/crear-cuenta'}>
-		<p class="mt-1 text-body text-ink-600">Creá tu cuenta para participar.</p>
+		<p class="mt-1 text-body text-ink-600">Un usuario, un correo y listo: ya podés publicar y participar.</p>
 
 				{#if exito}
 					<div role="status" class="flex flex-col items-center gap-2 py-8 text-center">
@@ -267,7 +267,7 @@
 				{:else}
 					<form
 						onsubmit={registrar}
-						class="mt-6 space-y-4"
+						class="mt-4 space-y-3 sm:mt-6 sm:space-y-4"
 						novalidate
 						class:animate-shake={auth.getSacudir()}
 					>
@@ -290,10 +290,13 @@
 
 						<Field label="Usuario" error={errores.username} required ayuda={disponibilidad || 'De 3 a 30 caracteres, sin espacios.'}>
 							{#snippet children(id)}
-								<div class="flex items-stretch">
-									<span
-										class="flex items-center border border-r-0 border-ink-300 bg-sand px-3 text-body text-ink-600"
-										aria-hidden="true">@</span
+								<div
+									class="flex items-stretch overflow-hidden round-md border bg-paper focus-within:border-ink-400 focus-within:ring-1 {errores.username
+										? 'border-danger'
+										: 'border-ink-300'}"
+								>
+									<span class="flex items-center border-r border-ink-200 px-3 text-body text-ink-600" aria-hidden="true"
+										>@</span
 									>
 									<input
 										{id}
@@ -302,9 +305,7 @@
 										required
 										autocomplete="username"
 										data-campo="username"
-										class="field-control min-h-[44px] flex-1 placeholder:text-ink-600/50 {errores.username
-											? 'field-control-error'
-											: ''}"
+										class="min-h-11 flex-1 border-0 bg-transparent px-3 text-body text-ink-900 outline-none placeholder:text-ink-600/50"
 										onfocus={() => (foco = 'username')}
 										onblur={onFieldBlur('username')}
 									/>
