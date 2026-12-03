@@ -58,18 +58,27 @@ horizontal, texto por debajo de 12 px y blancos táctiles por debajo de 44 px.
   dos botones pasaron al menú de ⋯. El compositor quedó en una sola fila de
   44 px: micrófono si no hay texto, envío si lo hay.
 
+- **Grupo**: las tres pestañas se cortaban («Acerca d…») porque el carril medía
+  334 y el contenido 361; las pestañas bajan de relleno y de cuerpo en el
+  teléfono y ahora entran justas. «0 posts» pasó a «0 publicaciones». «Volver»
+  era un icono encima de un texto subrayado y quedaba partido; ahora es una
+  sola línea. Y el muro vacío tenía dos botones para lo mismo: queda sólo el
+  del estado vacío, que además ahora ofrece unirse si no sos miembro.
+
 ## Lo que falta
 
-1. `grupo/[slug]` y `grupos`: medidos en cero desborde, sin texto chico y sin
-   blancos táctiles chicos; falta sólo el criterio estético, y eso necesita
-   verlas (ver «Cómo verificar»).
+Nada medible: las 27 pantallas están en cero desborde, sin texto por debajo de
+12 px y sin blancos táctiles chicos (salvo los que el `Button` ya agranda con su
+pseudo-elemento).
 2. `pdf/post`, `mantenimiento`, `normas`: vistas de lectura, sin desborde.
 3. `carpeta`, `carpeta/manual`, `carpeta/fuente`: documento impreso, no se toca.
 
 ## Cómo verificar
 
-Capturas y PDF hechos: **43 capturas**, carpeta **68 páginas**, manual **46**,
-los dos `verificar` PASÓ.
+Capturas y PDF hechos: **43 capturas**, carpeta **68 páginas**, los dos
+`verificar` PASÓ. El manual cambia de páginas con cada ajuste de interfaz (46 y
+49 en dos corridas seguidas), así que su total no se escribe a mano: se lee con
+`pdfinfo privado/manual-usuario-posta.pdf`.
 
 Para mirar una pantalla conviene que el equipo esté libre: el daemon del
 navegador corta a los 5 s y con carga alta (por ejemplo `salt run` al 99 % o

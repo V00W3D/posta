@@ -172,7 +172,7 @@ Requisitos del TFI (Plan 2024) y cómo los cumple el proyecto:
 - **Persistencia real** — PostgreSQL normalizado hasta tercera forma.
 - **Reportes** — visualización en pantalla y exportación a CSV/JSON/ZIP y PDF.
 - **Carpeta por correo + Mesa de Entrada + defensa oral** — documento de 68 páginas
-  más manual de usuario de 46 páginas.
+  más el manual de usuario (las páginas exactas, `pdfinfo` sobre `privado/`).
 
 La documentación institucional y el detalle de la carpeta viven en
 [`docs/tfi/`](docs/tfi/_extracto.md); el estado de la cola de trabajo, en

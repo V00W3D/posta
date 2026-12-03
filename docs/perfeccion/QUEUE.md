@@ -35,7 +35,7 @@ Regla: la tarea es la primera línea sin tildar. Una tarea por commit.
 - [x] `scripts/cdp.ts`: el canal con Chrome (headless shell, `send`, `expr`, `imprimirPdf`) salió de `carpeta.ts` a un módulo compartido; `carpeta.ts` pasó de 1.163 a ~1.080 líneas y ya no duplica el arranque del navegador.
 - [x] `scripts/capturas.ts` (`bun run capturas`): levanta la app si hace falta, inicia sesión, recorre 25 paradas y escribe las 43 capturas del manual a 1440×1000. Los `manual-paso-*` reutilizan el PNG de su sección en lugar de recapturar.
 - [x] Capturas regeneradas: **43 PNG, todos 1440×1000**, ninguno falló.
-- [x] PDF regenerados con las capturas nuevas: carpeta **68 páginas** `verificar` PASÓ; manual **46 páginas** `verificar-manual` PASÓ.
+- [x] PDF regenerados con las capturas nuevas: `verificar` y `verificar-manual` PASÓ (el manual cambia de páginas con cada ajuste de interfaz, así que el número no se escribe acá).
 - [x] Naming de URLs: siete rutas estaban en inglés en una app en español. Renombradas con `git mv` y 964 reemplazos en 177 archivos: `/feed`→`/inicio`, `/login`→`/ingresar`, `/register`→`/crear-cuenta`, `/verify`→`/verificar`, `/account-recovery`→`/recuperar`, `/user/`→`/persona/`, `/legal/`→`/normas/`. La clave de navegación `feed` pasó a `inicio` (destinos, iconos, `body[data-ruta]`, TABS).
 - [x] Naming de carpetas del frontend: doce carpetas pasaron a español. `lib/core`→`nucleo`, `lib/domain`→`dominio`, `lib/design-system`→`diseno`, `lib/places`→`lugares`, y en `features`: posts→postas, messages→mensajes, settings→ajustes, media→medios, social→red, world→mundo, auth→cuenta, nav→navegacion. **822 reemplazos en 132 archivos**; `tsc`, `svelte-check`, `build`, lint y los dos chequeos del repo (`docs:code`, `quality:imports`) en verde.
 - [x] Referencias a esas carpetas corregidas fuera del código: `scripts/check.ts`, `scripts/gen.ts` y el texto de la carpeta (capítulos 5 y 7 hablaban de "core/domain/design-system").
@@ -43,7 +43,7 @@ Regla: la tarea es la primera línea sin tildar. Una tarea por commit.
 - [x] Duplicación del CSS de temas: la paleta clara estaba escrita **tres veces** (@theme, `[data-tema='claro']`, y otra vez en `prefers-color-scheme: light` para `auto`). El tema ahora se resuelve antes del primer pintado (`data-tema` = claro|oscuro, `data-modo` = preferencia) y el CSS tiene una sola paleta por tema: `app.css` **1465 → 1338 líneas**. `prefers-color-scheme` queda en el `app.html`, no en 60 líneas de tokens repetidos.
 - [x] Contraste AA medido en los dos temas con `window.__audit()`: **0 fallas** (61 textos en oscuro y en claro).
 - [x] Espejos generados excluidos de jscpd; excepción de `Icon.svelte` documentada en el propio archivo (imports nombrados para que el empaquetador elimine los ~1.500 iconos que no se usan).
-- [x] `documento.css`: el primer bloque `@page` era código muerto (el último gana en la cascada) — 40 líneas menos, paginación idéntica (68 y 46 páginas al día de hoy).
+- [x] `documento.css`: el primer bloque `@page` era código muerto (el último gana en la cascada) — 40 líneas menos, paginación de la carpeta idéntica (68 páginas).
 - [x] Duplicación real: **58 clones / 1,45 % → 37 clones / 0,53 %**.
 - [x] `reactions.ts`: la entrada y el ejemplo de las dos rutas de reacciones (posta y comentario) eran el mismo bloque de 19 líneas; ahora son dos constantes compartidas.
 - [x] Duplicación: **35 clones / 0,49 %** (arrancó en 58 / 1,45 %).

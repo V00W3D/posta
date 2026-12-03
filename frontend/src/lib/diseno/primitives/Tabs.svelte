@@ -67,7 +67,7 @@ MAIN OPERATION: Renderiza tabs; la activa lleva subrayado 3px brand
 			aria-selected={t.id === activa}
 			aria-controls={`${prefijo}-panel`}
 			tabindex={t.id === activa ? 0 : -1}
-			class="min-h-11 cursor-pointer px-4 py-2 text-body-lg whitespace-nowrap {t.id === activa
+			class="min-h-11 shrink-0 cursor-pointer px-3 py-2 text-body whitespace-nowrap sm:px-4 sm:text-body-lg {t.id === activa
 				? 'font-semibold text-brand-ink'
 				: 'text-ink-600 hover:text-ink-900'}"
 			style={t.id === activa

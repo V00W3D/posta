@@ -164,7 +164,7 @@
 				<div class="flex min-h-[44px] flex-wrap items-center justify-between gap-2">
 					<button
 						type="button"
-						class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
+						class="inline-flex min-h-[44px] cursor-pointer items-center gap-1 text-caption font-bold text-ink-700 hover:text-brand"
 						onclick={() => goto('/inicio')}
 					>
 						<Icon name="ArrowLeft" /> Volver
@@ -239,7 +239,7 @@
 											<strong>{detail.members().filter((m) => m.estado === 'activo').length}</strong> {detail.members().filter((m) => m.estado === 'activo').length === 1 ? 'miembro' : 'miembros'}
 											<span aria-hidden="true">·</span>
 										{/if}
-										<strong>{detail.posts().length}</strong> {detail.posts().length === 1 ? 'post' : 'posts'}
+										<strong>{detail.posts().length}</strong> {detail.posts().length === 1 ? 'publicación' : 'publicaciones'}
 									</p>
 								{/snippet}
 							</ProfileHeader>
@@ -258,7 +258,9 @@
 
 							{#if pestana === 'postas'}
 								<div class="mx-auto mt-4 max-w-reading">
-									{#if puedoPublicar}
+									<!-- Con el muro vacío la acción ya vive dentro del estado vacío:
+								     dos botones para lo mismo sólo confunden. -->
+									{#if puedoPublicar && detail.posts().length > 0}
 										<div class="mb-3">
 											<Button variant="brand" onclick={() => (publicando = !publicando)}>
 												{publicando ? 'Cerrar' : 'Publicar como grupo'}
@@ -271,6 +273,8 @@
 										vacio={detail.posts().length === 0}
 										titleVacio="Sin publicaciones todavía"
 										textVacio="Este grupo todavía no publicó nada."
+										etiquetaActionVacio={puedoPublicar ? 'Publicar la primera' : 'Unirme al grupo'}
+										onactionVacio={puedoPublicar ? () => (publicando = true) : detail.mainAction}
 									>
 										<div class="flex flex-col gap-3">
 											{#each detail.posts() as p (p.id)}
@@ -410,7 +414,7 @@
 						<div class="flex min-h-[44px] flex-wrap items-center justify-between gap-2">
 							<button
 								type="button"
-								class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
+								class="inline-flex min-h-[44px] cursor-pointer items-center gap-1 text-caption font-bold text-ink-700 hover:text-brand"
 								onclick={() => goto(`/grupo/${slug}`)}
 							>
 								<Icon name="ArrowLeft" /> Grupo
