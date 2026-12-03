@@ -70,8 +70,8 @@ export const HISTORIAS: Historia[] = [
 		actor: 'Persona registrada',
 		objetivo: 'Confirmar que el email o el teléfono pertenecen a la persona que creó la cuenta.',
 		criterios: [
-			'Puedo pedir un código para email o teléfono y sé cuál de los dos está pendiente.',
-			'Puedo introducir el código, corregir un error y ver el estado de verificación.',
+			'Puedo pedir el enlace de verificación y sé cuándo sigue pendiente.',
+			'Puedo abrir el enlace del correo y quedar verificado con un solo toque.',
 			'Puedo pedir un código nuevo sin duplicar la verificación anterior.'
 		],
 		interfaz: [

@@ -38,7 +38,7 @@ export const SECCION_MANUAL: Seccion = {
 					tipo: 'lista',
 					items: [
 						'1. Completar usuario, email, contraseña y nombre',
-						'2. Dar un email válido: ahí llega el código de verificación',
+						'2. Dar un email válido: ahí llega el enlace de verificación',
 					]
 				},
 				{

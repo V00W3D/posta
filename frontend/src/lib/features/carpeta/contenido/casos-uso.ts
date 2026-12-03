@@ -6,7 +6,7 @@
 /** Símbolo exportado `CU_ROWS`. Filas: [id, HU, título]. */
 export const CU_ROWS: string[][] = [
 	['CU-01', 'HU-01', 'Registrarse con datos y aceptación de términos'],
-	['CU-02', 'HU-02', 'Verificar el email con código'],
+	['CU-02', 'HU-02', 'Verificar el email con enlace'],
 	['CU-03', 'HU-03', 'Iniciar y cerrar sesión'],
 	['CU-04', 'HU-03', 'Activar y desafiar segundo factor'],
 	['CU-05', 'HU-03', 'Ver y cerrar sesiones abiertas'],
