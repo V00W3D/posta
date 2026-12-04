@@ -9,6 +9,11 @@ const HORAS_HU = HISTORIAS.reduce((n, h) => n + Number(h.horas.replace(',', '.')
 // documentación y carpeta. Se imputan aparte para explicar el total.
 const HORAS_TRANSVERSALES = 8.4;
 const TOTAL_HORAS = HORAS_HU + HORAS_TRANSVERSALES;
+// El TFI del Plan 2024 prevé 95 hs cátedra; la hora cátedra son 45 minutos.
+const CATEDRA_HORAS = 95;
+const CATEDRA_MINUTOS = 45;
+const CATEDRA_EQUIVALENTE = (CATEDRA_HORAS * CATEDRA_MINUTOS) / 60;
+const n2 = (x: number): string => x.toFixed(2).replace('.', ',');
 const TOTAL_PP = HISTORIAS.reduce((n, h) => n + h.pp, 0);
 const TOTAL_FP = HISTORIAS.reduce((n, h) => n + h.fp, 0);
 const TARIFA = 8;
@@ -193,14 +198,14 @@ export const SECCION_PLAN: Seccion = {
 						['Σ Hi', 'Horas de las 25 historias (sección 7.3)', n1(HORAS_HU) + ' h'],
 						['H transversal', 'Fundación, migraciones, despliegue, documentación y carpeta', n1(HORAS_TRANSVERSALES) + ' h'],
 						['H total', 'Carga horaria declarada', n1(TOTAL_HORAS) + ' h'],
-						['Mínimo exigido', 'Sobre el TFI, Plan 2024', '95 h']
+						['Carga prevista', 'TFI Plan 2024: 95 hs cátedra de 45 min', n2(CATEDRA_EQUIVALENTE) + ' h reloj']
 					],
 					fuente: 'Elaboración propia.'
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'La carga horaria declarada es de ' + n1(TOTAL_HORAS) + ' h, que cubre las 95 hs cátedra de desarrollo del sistema previstas para el TFI del Plan 2024. Los tres métodos que siguen no reemplazan ese registro: lo contrastan desde tres unidades distintas —complejidad relativa, incertidumbre y tamaño funcional— y permiten justificar cada hora ante el tribunal.'
+						'La carga horaria declarada es de ' + n1(TOTAL_HORAS) + ' h reloj. El TFI del Plan 2024 prevé ' + String(CATEDRA_HORAS) + ' hs cátedra de desarrollo del sistema; con la hora cátedra de ' + String(CATEDRA_MINUTOS) + ' minutos, equivalen a ' + n2(CATEDRA_EQUIVALENTE) + ' h reloj, de modo que el plan cubre esa carga con margen. Los tres métodos que siguen no reemplazan ese registro: lo contrastan desde tres unidades distintas —complejidad relativa, incertidumbre y tamaño funcional— y permiten justificar cada hora ante el tribunal.'
 				}
 			]
 		},
