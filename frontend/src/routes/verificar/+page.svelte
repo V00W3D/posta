@@ -38,6 +38,8 @@
 			estado = 'ok';
 			detalle = 'Confirmado en tu otra pestaña de Posta.';
 			intentarCierre();
+			// Si el navegador no deja cerrarla, la pestaña no queda huérfana.
+			setTimeout(() => void goto(session.isAuthenticated() ? '/inicio' : '/ingresar', { replaceState: true }), 600);
 			return;
 		}
 		try {
@@ -45,9 +47,9 @@
 			estado = 'ok';
 			detalle = r.verificado ? 'Tu email quedó confirmado.' : 'Listo.';
 			toast.show('success', 'Email verificado');
-			// Sin otra pestaña abierta, esta pasa a ser Posta en vez de dejar
-			// una ventana de trámite colgada.
-			setTimeout(() => void goto('/inicio', { replaceState: true }), 1200);
+			// Sin otra pestaña abierta, esta pasa a ser Posta en el acto: nadie
+			// quiere quedarse mirando una pantalla de trámite ya resuelta.
+			await goto(session.isAuthenticated() ? '/inicio' : '/ingresar', { replaceState: true });
 		} catch (e) {
 			const mensaje = e instanceof Error ? e.message : '';
 			estado = /vencid|reusad|no vale/i.test(mensaje) ? 'vencido' : 'error';
