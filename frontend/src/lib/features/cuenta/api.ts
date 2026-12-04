@@ -212,8 +212,8 @@ export const recoveryApi = {
 /** Entrada sin clave: un navegador pide un código y un dispositivo lo autoriza. */
 export const pareoApi = {
 	/** Pide un código nuevo (sin sesión). */
-	crear: (): Promise<{ codigo: string; expira_en: number }> =>
-		http.post<{ codigo: string; expira_en: number }>(Rutas.CrearPareo.path(), {}),
+	crear: (): Promise<{ codigo: string; expira_en: number; url?: string }> =>
+		http.post<{ codigo: string; expira_en: number; url?: string }>(Rutas.CrearPareo.path(), {}),
 
 	/** Consulta el estado; cuando está autorizado, el servidor abre la sesión. */
 	estado: (codigo: string): Promise<{ estado: 'pendiente' | 'vencido' | 'listo'; username?: string }> =>

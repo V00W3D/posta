@@ -56,7 +56,7 @@
 	let refresco: ReturnType<typeof setTimeout> | null = null;
 	/** Segundos que le quedan al código actual (para la cuenta atrás). */
 	let restante = $state(0);
-	/** true cuando la app se abrió en localhost: el teléfono no puede llegar. */
+	/** En localhost el teléfono no alcanza este equipo: no se ofrece el QR. */
 	const esLocal = $derived(typeof window !== 'undefined' && ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname));
 
 	/**
@@ -68,7 +68,9 @@
 		try {
 			const r = await pareoApi.crear();
 			pareoPedido = r.codigo;
-			urlQr = `${window.location.origin}/autorizar?c=${r.codigo}`;
+			// El servidor arma la URL con un origen que el teléfono sí alcanza:
+			// si abriste la app como localhost, igual el QR apunta a la IP.
+			urlQr = r.url ?? `${window.location.origin}/autorizar?c=${r.codigo}`;
 			estadoQr = 'esperando';
 			restante = r.expira_en;
 			detenerSondeo();

@@ -292,6 +292,7 @@ import { shortTitle } from '$lib/contracts/doc';
 			<Tabs
 				tabs={[
 					{ id: 'todo', etiqueta: 'Todo' },
+					{ id: 'general', etiqueta: 'General' },
 					{ id: 'mercado', etiqueta: 'Mercado' },
 					{ id: 'eventos', etiqueta: 'Eventos' },
 					{ id: 'sistema', etiqueta: 'Sistema' }

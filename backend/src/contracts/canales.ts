@@ -4,9 +4,13 @@
 // Los canales no se administran: viven en código, no en tabla.
 // DEFINED: CANALES, CANAL_LABELS, isCanal, OPERACIONES_MERCADO.
 
-/** Los 4 canales del feed. `sistema` es solo-lectura para usuarios (solo admin). */
+/**
+ * Canales del feed. `general` es la charla suelta; `global` el canal oficial
+ * de publicaciones; `sistema` es solo-lectura para usuarios (solo admin).
+ */
 export const CANALES = [
 	'global',
+	'general',
 	'mercado',
 	'eventos',
 	'sistema'
@@ -22,7 +26,9 @@ export const isCanal = (v: unknown): v is Canal => {
 
 /** Etiqueta en español de cada canal (tabs del feed, selector de Publicar). */
 export const CANAL_LABELS: Record<Canal, string> = {
-	'global': 'Global',
+	// En la interfaz el canal global se llama «Todo»: es la pestaña por defecto.
+	'global': 'Todo',
+	'general': 'General',
 	'mercado': 'Mercado',
 	'eventos': 'Eventos',
 	'sistema': 'Sistema'

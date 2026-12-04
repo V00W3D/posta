@@ -354,6 +354,7 @@ import { AuthorCard } from '$lib/features/mundo';
 					bind:open={reportModal}
 					objectType="posta"
 					objectId={post.id}
+					canal={post.canal}
 					titulo="Reportar post"
 				/>
 				<CompartirModal

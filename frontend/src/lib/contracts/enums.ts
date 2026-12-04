@@ -2,9 +2,19 @@
 // Fuente única: backend/src/contracts/enums.ts (blocks marcados para espejo).
 // Lo propio del frontend vive abajo, tras // @manual.
 
-/** Motivos cerrados para reportar (MOD-01: lista del dueño). */
-export const REPORT_REASON = ['spam', 'estafa', 'acoso', 'contenido_sexual', 'violencia', 'datos_personales', 'otro'] as const;
+/** Motivos para reportar: `spam` es publicidad no pedida y `flood` repetir lo mismo. */
+export const REPORT_REASON = [
+	'spam',
+	'flood',
+	'estafa',
+	'acoso',
+	'contenido_sexual',
+	'violencia',
+	'datos_personales',
+	'otro'
+] as const;
 
+/** Un motivo de reporte válido. */
 export type ReportReason = (typeof REPORT_REASON)[number];
 
 // @manual

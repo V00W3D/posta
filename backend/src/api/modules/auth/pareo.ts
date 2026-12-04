@@ -10,6 +10,8 @@ import { orm } from '../../../db.ts';
 import { pareos, users } from '../../../schema/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { enforceOrigin, ipOf, requireSession, setSessionCookie } from '../../middleware/auth.ts';
+import type { Context } from 'hono';
+import { env } from '../../../env.ts';
 import { limit } from '../../middleware/limits.ts';
 import { emit, SESSION_HOURS } from './session.ts';
 import { or404 } from '../../errors.ts';
@@ -50,8 +52,22 @@ export const crearPareo = defineEndpoint(CrearPareoContract, async (_ctx, c) => 
 	const code = codigo();
 	const expiraEn = new Date(Date.now() + MINUTOS * 60 * 1000);
 	await orm().insert(pareos).values({ codigo: code, expiraEn, ip: ipOf(c), agente: c.req.header('user-agent') ?? null });
-	return { codigo: code, expira_en: MINUTOS * 60 };
+	return { codigo: code, expira_en: MINUTOS * 60, url: `${urlParaEscanear(c)}/autorizar?c=${code}` };
 });
+
+/**
+ * Origen que el teléfono puede abrir: si el navegador entró por localhost, ese
+ * host no existe fuera de la máquina, así que se usa el primer origen de
+ * FRONTEND_URL que no sea loopback (la IP de la red o el dominio público).
+ */
+const urlParaEscanear = (c: Context): string => {
+	const actual = c.req.header('origin');
+	const candidatos = env.FRONTEND_URL.split(',')
+		.map((o) => o.trim().replace(/\/$/, ''))
+		.filter(Boolean);
+	const alcanzable = candidatos.find((o) => !/\/\/(localhost|127\.0\.0\.1|\[?::1\]?)(:|$)/.test(o));
+	return alcanzable ?? actual ?? candidatos[0] ?? '';
+};
 
 /** Contrato: consulta el estado (el navegador que espera); al autorizarse, entra. */
 export const EstadoPareoContract = {

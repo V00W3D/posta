@@ -362,6 +362,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	bind:open={reportModal}
 	objectType="posta"
 	objectId={post.id}
+	canal={post.canal}
 	titulo="Reportar publicación"
 />
 <CompartirModal

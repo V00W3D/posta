@@ -477,6 +477,20 @@
    "when": 1795900000000,
    "tag": "0071_pareos",
    "breakpoints": true
+  },
+  {
+   "idx": 68,
+   "version": 7,
+   "when": 1796000000000,
+   "tag": "0072_canal_general",
+   "breakpoints": true
+  },
+  {
+   "idx": 69,
+   "version": 7,
+   "when": 1796100000000,
+   "tag": "0073_motivo_flood",
+   "breakpoints": true
   }
  ]
 }

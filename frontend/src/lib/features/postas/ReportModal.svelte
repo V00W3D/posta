@@ -27,15 +27,20 @@
 	import Button from '$lib/diseno/primitives/Button.svelte';
 
 	type Props = {
+		/** Canal de la posta reportada: en mercado «spam» no se ofrece. */
+		canal?: string | null;
 		open: boolean;
 		objectType: 'posta' | 'perfil' | 'grupo' | 'mensaje';
 		objectId: string;
 		titulo: string;
 	};
 
-	let { open = $bindable(false), objectType, objectId, titulo }: Props = $props();
+	let { open = $bindable(false), objectType, objectId, titulo, canal = null }: Props = $props();
 
 	let motivo = $state('');
+	// En mercado publicar es el punto: «spam» no se ofrece, pero «inunda el
+	// muro» sí, porque repetir lo mismo sigue siendo un problema.
+	const listaMotivos = $derived(canal === 'mercado' ? REPORT_REASONS_UI.filter((m) => m.valor !== 'spam') : REPORT_REASONS_UI);
 	let detalle = $state('');
 	let error = $state('');
 	let enviando = $state(false);
@@ -109,7 +114,7 @@
 			<p class="text-body text-ink-700">Lo revisa el equipo de Posta. El reporte es anónimo.</p>
 			<fieldset class="flex flex-col gap-1">
 				<legend class="text-body font-bold text-ink-900">Motivo</legend>
-				{#each REPORT_REASONS_UI as m (m.valor)}
+				{#each listaMotivos as m (m.valor)}
 					<label
 						class="flex min-h-[44px] cursor-pointer items-start gap-2 px-2 py-1.5 hover:bg-ink-200"
 					>

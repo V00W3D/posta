@@ -22,8 +22,18 @@ export type ReportStatus = (typeof REPORT_STATUS)[number];
 
 /** Contrato a futuro: vínculos entre usuarios (privacidad por grupos). */
 
-/** Motivos cerrados para reportar (MOD-01: lista del dueño). */
-export const REPORT_REASON = ['spam', 'estafa', 'acoso', 'contenido_sexual', 'violencia', 'datos_personales', 'otro'] as const;
+/** Motivos para reportar: `spam` es publicidad no pedida y `flood` repetir lo mismo. */
+export const REPORT_REASON = [
+	'spam',
+	'flood',
+	'estafa',
+	'acoso',
+	'contenido_sexual',
+	'violencia',
+	'datos_personales',
+	'otro'
+] as const;
+/** Un motivo de reporte válido. */
 export type ReportReason = (typeof REPORT_REASON)[number];
 
 /** Objetos reportables en la tabla única `reportes` (MOD-01). */

@@ -291,6 +291,15 @@ export const reportObject = async (
 	const dueno = or404(await ownerOfObject(objectType, objectId, { hideDeleted: true }));
 	if (dueno === reporterId)
 		throw new HTTPException(400, { message: 'Datos inválidos: no podés reportar lo propio' });
+	// En mercado publicar para vender es el punto: «spam» no aplica. Lo que sí
+	// se puede reportar ahí es repetir lo mismo hasta tapar el muro (`flood`).
+	if (motivo === 'spam' && objectType === 'posta') {
+		const [posta] = await orm().select({ canal: posts.canal }).from(posts).where(eq(posts.id, objectId)).limit(1);
+		if (posta?.canal === 'mercado')
+			throw new HTTPException(400, {
+				message: 'Datos inválidos: en mercado publicar no es spam; si repite lo mismo, elegí «Inunda el muro»'
+			});
+	}
 	const existe = await orm()
 		.select({ id: reports.id })
 		.from(reports)

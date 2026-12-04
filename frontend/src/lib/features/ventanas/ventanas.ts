@@ -19,9 +19,10 @@ export type ReportReasonUi = {
 	explicacion: string;
 }
 
-/** Los 7 motivos de UI-20 con una línea de explicación cada uno. */
+/** Los motivos de UI-20 con una línea de explicación cada uno. */
 export const REPORT_REASONS_UI: ReportReasonUi[] = [
 	{ valor: 'spam', titulo: 'Spam', explicacion: 'Publicidad no pedida o engañosa.' },
+	{ valor: 'flood', titulo: 'Inunda el muro', explicacion: 'Repite lo mismo muchas veces para tapar el resto.' },
 	{ valor: 'estafa', titulo: 'Estafa', explicacion: 'Intento de fraude o engaño.' },
 	{ valor: 'acoso', titulo: 'Acoso', explicacion: 'Insultos o persecución a alguien.' },
 	{ valor: 'contenido_sexual', titulo: 'Contenido sexual', explicacion: 'Material sexual no deseado.' },
