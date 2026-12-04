@@ -33,5 +33,6 @@ COPY backend ./backend
 COPY --from=build /app/frontend/build ./web
 WORKDIR /app/backend
 EXPOSE 10000
-# Migraciones al arrancar: el contenedor no sirve un esquema viejo.
-CMD ["sh", "-c", "bun run db:migrate && bun run start"]
+# Migraciones y catálogos al arrancar: una base nueva (Neon) queda funcional
+# sin pasos manuales. El seed es idempotente.
+CMD ["sh", "-c", "bun run db:migrate && bun run db:seed && bun run start"]

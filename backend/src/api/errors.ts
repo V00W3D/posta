@@ -600,7 +600,7 @@ export const handleNotFound = (c: Context): Response => {
 const answerHttp = (e: HTTPException, c: Context, rid: string | undefined): Response => {
 	const codigo = codeOf(e.status);
 	// The caller logs with the real request id; the level comes from the status.
-	if (e.status >= 500) log.error('app error 5xx', { code: codigo });
+	if (e.status >= 500) log.error('app error 5xx', { code: codigo, causa: e.message });
 	else if (e.status === 429) log.warn('app error 429', { code: codigo });
 	else log.info('app error 4xx', { code: codigo });
 	// Contract voice: bare throws answer with the declared human message.
