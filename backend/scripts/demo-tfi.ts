@@ -123,6 +123,9 @@ const SEMILLAS: Semilla[] = [
 	{ autor: 'juan_perez', canal: 'eventos', titulo: 'Carrera del barrio 5K', texto: 'Inscripción abierta hasta el viernes. Sale de la plaza.', items: [{ kind: 'date', label: 'fecha', data: { key: 'fecha', start: '2026-12-20' } }, { kind: 'attribute', label: 'lugar', data: { key: 'lugar', value: 'Plaza principal' } }] },
 	{ autor: 'lucia_gomez', canal: 'eventos', titulo: 'Taller de huerta en casa', texto: 'Tres encuentros, se lleva semillas y tierra preparada.', items: [{ kind: 'date', label: 'fecha', data: { key: 'fecha', start: '2026-12-18' } }] },
 	{ autor: 'juan_perez', canal: 'global', titulo: 'Aviso del barrio', texto: 'Este canal es el muro abierto: cualquier vecino publica lo que quiera contar.' },
+	{ autor: 'maria_lopez', canal: 'global', titulo: 'Se perdió un gato en la zona del parque', texto: 'Es gris con una mancha blanca en el pecho. Si lo ven, avisen por acá.' },
+	{ autor: 'lucia_gomez', canal: 'global', titulo: 'Juntada para limpiar la plaza', texto: 'Sábado a la mañana, llevamos bolsas y guantes. Después hay almuerzo compartido.' },
+	{ autor: 'sofia_martinez', canal: 'global', titulo: 'Cortaron la luz en la calle San Juan', texto: 'Desde las 9 sin servicio. La cooperativa dice que vuelve a la tarde.' },
 	{ autor: 'admin', canal: 'sistema', titulo: 'Bienvenido a Posta', texto: 'Estas publicaciones las hace la administración de la red.' }
 ];
 
