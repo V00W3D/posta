@@ -12,8 +12,10 @@ COPY frontend/package.json frontend/
 RUN bun install --frozen-lockfile
 COPY frontend ./frontend
 WORKDIR /app/frontend
-# El API comparte dominio: el cliente deriva la base del host de la página.
-ENV PUBLIC_ORIGIN=https://posta.ejemplo.com
+# Las tres las exige el prebuild (metadata, robots, seguridad).
+ENV PUBLIC_ORIGIN=https://posta-7di3.onrender.com \
+    SECURITY_CONTACT=mailto:seguridad@posta-7di3.onrender.com \
+    PUBLIC_TUTOR="Ruth Diaz Lamberti"
 RUN bun run build
 
 FROM oven/bun:1.3-slim AS run
