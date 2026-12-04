@@ -38,14 +38,26 @@ export const fullDate = (date: Date): string => {
 };
 
 /**
+ * Minutos transcurridos desde una fecha, o `null` si no se puede leer.
+ * Es el preámbulo común de `timeAgo` y `shortAgo`: parsea, descarta lo
+ * inválido y nunca devuelve negativos (un reloj adelantado no rompe la UI).
+ * @param iso ISO-8601 o ausente; @param now Reloj inyectable en ms.
+ */
+const minutosDesde = (iso: string | null | undefined, now: number): { t: number; min: number } | null => {
+	if (!iso) return null;
+	const t = new Date(iso).getTime();
+	if (isNaN(t)) return null;
+	return { t, min: Math.max(0, Math.floor((now - t) / 60000)) };
+};
+
+/**
  * Tiempo relativo rioplatense hasta 7 días, después fecha corta.
  * @param iso ISO-8601 o ausente; @param now Reloj inyectable en ms; @returns "recién", "hace 3 h", "ayer" o fecha.
  */
 export const timeAgo = (iso: string | null | undefined, now: number = Date.now()): string => {
-	if (!iso) return 'fecha desconocida';
-	const t = new Date(iso).getTime();
-	if (isNaN(t)) return 'fecha desconocida';
-	const diffMin = Math.max(0, Math.floor((now - t) / 60000));
+	const desde = minutosDesde(iso, now);
+	if (!desde) return 'fecha desconocida';
+	const { t, min: diffMin } = desde;
 	if (diffMin < 1) return 'recién';
 	if (diffMin < 60) return rtf.format(-diffMin, 'minute');
 	const hs = Math.floor(diffMin / 60);
@@ -118,10 +130,9 @@ export const safeFullDate = (iso: string | null | undefined): string | null => {
  */
 /** Símbolo exportado `shortAgo`. */
 export const shortAgo = (iso: string | null | undefined, now: number = Date.now()): string => {
-	if (!iso) return 'fecha desconocida';
-	const t = new Date(iso).getTime();
-	if (isNaN(t)) return 'fecha desconocida';
-	const diffMin = Math.max(0, Math.floor((now - t) / 60000));
+	const desde = minutosDesde(iso, now);
+	if (!desde) return 'fecha desconocida';
+	const { min: diffMin } = desde;
 	if (diffMin < 1) return 'recién';
 	if (diffMin <= 99) return `hace ${diffMin} min`;
 	const hs = Math.floor(diffMin / 60);
@@ -279,7 +290,6 @@ import {
 	PasswordSchema,
 	EmailSchema,
 	messageOf,
-	PhoneValueSchema,
 	UsernameSchema
 } from '$lib/contracts/schemas';
 
@@ -331,20 +341,6 @@ export const validatePassword = (password: string): string | null => {
 }
 
 /**
- * Valida el teléfono opcional con el esquema compartido: vacío vale; si hay
- * algo, 7 a 20 caracteres del alfabeto permitido (mismo mensaje que la API).
- *
- * @param phone - Teléfono ya recortado o sin recortar.
- * @returns `null` si es válido, string de error si no lo es.
- */
-/** Símbolo exportado `validatePhone`. */
-export const validatePhone = (phone: string): string | null => {
-	const v = phone.trim();
-	if (!v) return null;
-	return messageOf(PhoneValueSchema, phone);
-}
-
-/**
  * Valida la foto opcional con el esquema compartido (vacía vale; si hay algo
  * tiene que ser URL http/https absoluta, mismo mensaje que la API).
  * El render tolerante a relativas sigue en `safeUrl` (format): eso es
@@ -353,37 +349,6 @@ export const validatePhone = (phone: string): string | null => {
  * @param foto - URL ya recortada o sin recortar.
  * @returns `null` si es válida, string de error si no lo es.
  */
-/** Símbolo exportado `validatePhoto`. */
-export const validatePhoto = (foto: string | undefined): string | null => {
-	if (!foto) return null;
-	if (!foto.trim()) return null;
-	try {
-		checkPhoto(foto);
-		return null;
-	} catch (e) {
-		if (isFieldError(e)) return e.message;
-		throw e;
-	}
-}
-
-/**
- * Valida la bio del perfil con el esquema compartido: vacía vale (borra);
- * si hay algo, como mucho 280 caracteres (mismo mensaje que la API).
- *
- * @param bio - Bio ya recortada o sin recortar.
- * @returns `null` si es válida, string de error si no lo es.
- */
-/** Símbolo exportado `validateBio`. */
-export const validateBio = (bio: string | undefined | null): string | null => {
-	try {
-		checkBio(bio);
-		return null;
-	} catch (e) {
-		if (isFieldError(e)) return e.message;
-		throw e;
-	}
-}
-
 /** Resultado puro de `passwordChecks`: cada regla, puntaje y veredicto. */
 export type FortalezaPassword = {
 	len: boolean;

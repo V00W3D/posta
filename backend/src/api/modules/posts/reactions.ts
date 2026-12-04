@@ -15,7 +15,6 @@ import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { blockedBetween } from '../social/blocks.ts';
 import { activePostById, postDetailById } from './feed-rows.ts';
-import { touchMessagePost, touchPost } from './verdict.ts';
 import { and, eq, inArray, like, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
@@ -114,7 +113,6 @@ export const interact = async (
 		.insert(postInteractions)
 		.values({ postId, userId, type, amount: amountFor(type, monto) } as never)
 		.onConflictDoNothing();
-	await touchPost(postId);
 	return true;
 }
 
@@ -131,7 +129,6 @@ export const uninteract = async (
 	userId: string,
 	type: InteractionType
 ): Promise<void> => {
-	await touchPost(postId);
 	await orm()
 		.delete(postInteractions)
 		.where(
@@ -441,7 +438,7 @@ export { UnreactPostContract, unreactPost };
 /** Mensaje visible (no borrado) por id. */
 export const messageVisible = async (id: string) => {
 	const rows = await orm()
-		.select({ id: postMessages.id, contextType: postMessages.contextType, contextId: postMessages.contextId, authorId: postMessages.authorId })
+		.select({ id: postMessages.id, contextType: postMessages.contextoTipo, contextId: postMessages.contextoId, authorId: postMessages.authorId })
 		.from(postMessages)
 		.where(and(eq(postMessages.id, id), eq(postMessages.deleted, false)));
 	return rows[0] ?? null;
@@ -450,7 +447,6 @@ export const messageVisible = async (id: string) => {
 /** Agrega reacción a un mensaje (idempotente: true si se creó). */
 export const reactMessage = async (userId: string, messageId: string, emoji: string): Promise<boolean> => {
 	try {
-		await touchMessagePost(messageId);
 	} catch { /* el juicio no rompe la reacción */ }
 	try {
 		await orm().insert(messageReactions).values({ messageId: messageId, userId, emoji });
@@ -463,7 +459,6 @@ export const reactMessage = async (userId: string, messageId: string, emoji: str
 /** Quita reacción a un mensaje (idempotente). */
 export const unreactMessage = async (userId: string, messageId: string, emoji: string): Promise<void> => {
 	try {
-		await touchMessagePost(messageId);
 	} catch { /* el juicio no rompe la reacción */ }
 	await orm()
 		.delete(messageReactions)
@@ -553,6 +548,16 @@ const { Contract: UnreactMessageContract, app: unreactMessageEndpoint } = makeUn
 
 export { UnreactMessageContract, unreactMessageEndpoint };
 
+// Entrada y ejemplo comunes a las dos rutas de reacciones: el mismo id de
+// destino y el mismo `detalle=reactors`. Se declaran una vez.
+const ENTRADA_REACCIONES = [
+	{ from: 'params' as const, schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
+	{ from: 'query' as const, schema: v.object({ detalle: v.optional(v.string()) }) }
+];
+const EJEMPLO_REACCIONES = [
+	{ title: 'aggregate counts', answers: { counts: { '❤️': 2 }, my_reactions: [] } }
+];
+
 // ── list-reactions.ts:  Endpoint GET /posts/:id/reacciones (aggregate counts, author-only who). ──
 /** Contrato: conteos públicos, `my_reactions` con sesión, `reactors` solo isAuthor o admin (resto 403). */
 export const ListReactionsContract = {
@@ -560,16 +565,8 @@ export const ListReactionsContract = {
 	method: 'GET',
 	summary: 'Aggregate emoji counts; who-reacted only for the author.',
 	tags: ['posts'],
-	I: [
-		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
-		{ from: 'query', schema: v.object({ detalle: v.optional(v.string()) }) }
-	],
-	examples: [
-		{
-			title: 'aggregate counts',
-			answers: { counts: { '❤️': 2 }, my_reactions: [] },
-		}
-	]
+	I: ENTRADA_REACCIONES,
+	examples: EJEMPLO_REACCIONES
 } satisfies Contract;
 
 /**
@@ -605,16 +602,8 @@ export const ListMessageReactionsContract = {
 	method: 'GET',
 	summary: 'Aggregate emoji counts for a comment; who-reacted only for the post author or admin.',
 	tags: ['posts'],
-	I: [
-		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
-		{ from: 'query', schema: v.object({ detalle: v.optional(v.string()) }) }
-	],
-	examples: [
-		{
-			title: 'aggregate counts',
-			answers: { counts: { '❤️': 2 }, my_reactions: [] },
-		}
-	]
+	I: ENTRADA_REACCIONES,
+	examples: EJEMPLO_REACCIONES
 } satisfies Contract;
 
 /**

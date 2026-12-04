@@ -11,11 +11,11 @@
 	 * @prop {string} excerpt - Texto del documento (vista previa).
 	 * @prop {string} enlace - Enlace compartible ya armado.
 	 */
-	import { copiarAlPortapapeles } from '$lib/features/posts';
+	import { copiarAlPortapapeles } from '$lib/features/postas';
 	import { toast } from '$lib/stores.svelte';
-	import Modal from '$lib/design-system/primitives/Modal.svelte';
-	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
-	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Modal from '$lib/diseno/primitives/Modal.svelte';
+	import Botonera from '$lib/diseno/primitives/Botonera.svelte';
+	import Button from '$lib/diseno/primitives/Button.svelte';
 
 	type Props = {
 		open: boolean;

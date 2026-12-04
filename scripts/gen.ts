@@ -72,7 +72,7 @@ type TargetMirror = { file: string; symbols: string[] };
 const PLAN_MIRROR: TargetMirror[] = [
 	{ file: 'contracts/limits.ts', symbols: ['POST_LIMITS', 'MESSAGE_LIMITS', 'ACCOUNT_LIMITS', 'ATTRIBUTE_LIMITS', 'GROUP_LIMITS', 'REPORT_LIMITS', 'MODERATION_LIMITS'] },
 	{ file: 'contracts/verbs.ts', symbols: ['RESPONSE_TYPES', 'ResponseType', 'VERB_LABELS', 'VERBS_BY_CANAL', 'verbsOf', 'isCanalVerb', 'isResponseType', 'isResponseAmount'] },
-	{ file: 'contracts/schemas.ts', symbols: ['UsernameSchema', 'EmailSchema', 'STRONG_KEY', 'PasswordSchema', 'PHONE_RE', 'PHONE_MSG', 'OWN_MEDIA_RE', 'PhoneValueSchema', 'BioSchema', 'isHttpUrl', 'PhotoUrlSchema', 'Attribute', 'AttributeKeySchema', 'AttributeValueSchema', 'normalizeAttributeKey', 'checkAttributeSet', 'checkBio', 'checkPhoto', 'PriceIssue', 'priceIssue'] },
+	{ file: 'contracts/schemas.ts', symbols: ['UsernameSchema', 'EmailSchema', 'STRONG_KEY', 'PasswordSchema', 'OWN_MEDIA_RE', 'BioSchema', 'isHttpUrl', 'PhotoUrlSchema', 'Attribute', 'AttributeKeySchema', 'AttributeValueSchema', 'normalizeAttributeKey', 'checkAttributeSet', 'checkBio', 'checkPhoto', 'PriceIssue', 'priceIssue'] },
 	{ file: 'contracts/errors.ts', symbols: ['FieldError', 'FIELD_MARK', 'fieldError', 'isFieldError'] },
 	{ file: 'contracts/doc.ts', symbols: ['Span', 'DocBlock', 'DocInput', 'Doc', 'extractText', 'offerText', 'imageUrls', 'audioUrls'] },
 	{ file: 'contracts/enums.ts', symbols: ['REPORT_REASON', 'ReportReason'] },
@@ -173,7 +173,7 @@ const genMirrors = async (check: boolean): Promise<boolean> => {
 // ── gen-client (antes gen-client.ts) ──
 
 const BACKEND_RUTAS = new URL('../backend/src/api/modules/', import.meta.url);
-const TARGET_RUTAS = new URL('../frontend/src/lib/core/rutas.ts', import.meta.url);
+const TARGET_RUTAS = new URL('../frontend/src/lib/nucleo/rutas.ts', import.meta.url);
 
 type RutaCli = { name: string; method: string; path: string };
 

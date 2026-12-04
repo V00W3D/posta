@@ -44,7 +44,7 @@ export const field400 = (e: unknown): never => {
 /** Símbolo exportado `replaceAttributeSet`. */
 export const replaceAttributeSet = async (userId: string, items: Attribute[]): Promise<Attribute[]> => {
 	const db = orm();
-	const me = await db.select({ tipo: users.accountType }).from(users).where(eq(users.id, userId)).limit(1);
+	const me = await db.select({ tipo: users.tipoCuenta }).from(users).where(eq(users.id, userId)).limit(1);
 	const tipo = (me[0]?.tipo as string | undefined) ?? 'persona';
 	const reservada = items.find((a) => (BUSINESS_KEYS as readonly string[]).includes(a.clave) || a.clave === 'dirección');
 	if (reservada && tipo !== 'empresa')
@@ -96,7 +96,7 @@ export const saveAttribute = async (
 		throw new HTTPException(400, { message: 'Datos inválidos: visible: booleano requerido' });
 	const visible = (raw.visible as boolean | undefined) ?? true;
 	const db = orm();
-	const me = await db.select({ tipo: users.accountType }).from(users).where(eq(users.id, userId)).limit(1);
+	const me = await db.select({ tipo: users.tipoCuenta }).from(users).where(eq(users.id, userId)).limit(1);
 	const tipo = (me[0]?.tipo as string | undefined) ?? 'persona';
 	if ((BUSINESS_KEYS as readonly string[]).includes(key!) || key! === 'dirección')
 		if (tipo !== 'empresa')

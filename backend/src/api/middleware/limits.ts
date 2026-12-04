@@ -36,7 +36,10 @@ export const POLICIES = {
 	mensaje: { windowSecs: 60, max: 30, by: 'usuario' },
 	seguir: { windowSecs: 60, max: 60, by: 'usuario' },
 	subir: { windowSecs: 60 * 60, max: 20, by: 'usuario' },
-	pdf: { windowSecs: 60 * 60, max: 20, by: 'ip' }
+	pdf: { windowSecs: 60 * 60, max: 20, by: 'ip' },
+	// El código se renueva solo antes de vencer (~cada 2:40): sin holgura el
+	// propio refresco agota el cupo del usuario.
+	pareo: { windowSecs: 15 * 60, max: 120, by: 'ip' }
 } as const satisfies Record<string, Policy>;
 
 /** Nombre de política válida (clave de POLICIES). */
@@ -95,20 +98,32 @@ export const clearAsync = async (name: string, key: string): Promise<void> => {
 	}
 };
 
-// Resuelve la clave de conteo según la política: ip del proxy o user_id de
-// sesión (con fallback a ip si aún no hay sesión). 'identificador' (login)
-// cuenta por ip en el middleware; el identificador fino vive en el servicio.
+// Resuelve la clave de conteo según la política: ip del proxy, user_id de
+// sesión (con fallback a ip) o el identificador del cuerpo (login).
+// El cuerpo se lee acá y queda cacheado para el validador de la ruta.
 const keyOf = async (name: PolicyName, c: Context): Promise<string> => {
 	const by = POLICIES[name].by;
-	const ip = ipOf(c);
+	const ip = `ip:${ipOf(c)}`;
 	if (by === 'usuario') {
 		try {
 			return `u:${userOf(c).userId}`;
 		} catch {
-			return `ip:${ip}`;
+			return ip;
 		}
 	}
-	return `ip:${ip}`;
+	if (by === 'identificador') {
+		// Sin proxy no hay X-Forwarded-For y todas las IP valen "unknown": contar
+		// sólo por IP convertía el cupo del login en un balde único compartido,
+		// donde diez intentos fallidos dejaban a todo el mundo afuera.
+		try {
+			const cuerpo = (await c.req.json()) as { identifier?: unknown } | null;
+			const quien = typeof cuerpo?.identifier === 'string' ? cuerpo.identifier.trim().toLowerCase() : '';
+			if (quien) return `id:${quien}`;
+		} catch {
+			/* cuerpo ilegible: se cuenta por ip */
+		}
+	}
+	return ip;
 };
 
 // Middleware único: ninguna ruta define límites propios, solo limitar('politica').

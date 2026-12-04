@@ -8,7 +8,7 @@
 	import type { Component } from 'svelte';
 	import { session } from '$lib/stores.svelte';
 	import { TEXT_NOT_FOUND } from '$lib/features/errores/logic';
-	import { debeCargarPanel } from '$lib/features/settings/logic';
+	import { debeCargarPanel } from '$lib/features/ajustes/logic';
 	let Panel = $state<Component | null>(null);
 
 	// Propósito: trae el panel solo para el admin (carga diferida del criterio).
@@ -37,13 +37,13 @@
 		{:else if !session.isAuthenticated()}
 			<div class="round-lg mt-6 flex flex-col gap-3 border border-ink-200 bg-paper-raised px-4 py-6">
 				<p class="text-body text-ink-700">Entrá con una cuenta de administración para ver esta página.</p>
-				<a href="/login?redirect=/admin" class="text-caption underline hover:text-brand">Ir a Entrar</a>
+				<a href="/ingresar?redirect=/admin" class="text-caption underline hover:text-brand">Ir a Entrar</a>
 			</div>
 		{:else if session.getRole() !== 'admin'}
 			<div class="round-lg mt-6 flex flex-col gap-3 border border-ink-200 bg-paper-raised px-4 py-6">
 				<h1 class="font-display text-2xl font-semibold text-ink-900">{TEXT_NOT_FOUND.titular}</h1>
 				<p class="text-body text-ink-700">{TEXT_NOT_FOUND.texto}</p>
-				<a href="/feed" class="text-caption underline hover:text-brand">Ir al feed</a>
+				<a href="/inicio" class="text-caption underline hover:text-brand">Ir al feed</a>
 			</div>
 		{:else}
 			<div class="flex flex-col gap-2" aria-busy="true" aria-label="Cargando">

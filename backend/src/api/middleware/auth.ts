@@ -52,6 +52,13 @@ const sessionOfCookie = async (c: Context, opts?: { rotate?: boolean }): Promise
 			const replacement = row.familyId ? await validInFamily(row.familyId) : null;
 			if (!replacement || replacement.kind !== 'session')
 				throw new HTTPException(401, { message: 'Credenciales inválidas' });
+			// El cliente quedó con el token viejo (otra pestaña rotó primero).
+			// Se le entrega uno nuevo de la misma familia: si no, su próxima
+			// petición cae fuera de la gracia y se interpreta como robo, con lo
+			// que la sesión se cerraba sola treinta segundos después.
+			const ttlSecs = Math.max(60, Math.floor((msOf(replacement.expiresAt) - nowMs()) / 1000));
+			const fresh = await rotateSession(replacement, ttlSecs);
+			setSessionCookie(c, fresh.raw, replacement.persistent ?? false);
 			row = replacement;
 		} else {
 			if (row.familyId) await revokeFamily(row.familyId);
@@ -62,7 +69,7 @@ const sessionOfCookie = async (c: Context, opts?: { rotate?: boolean }): Promise
 	if (row.revokedAt != null || msOf(row.expiresAt) <= nowMs())
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const rows = await orm()
-		.select({ userId: users.id, suspendidoHasta: users.suspendedUntil })
+		.select({ userId: users.id, suspendidoHasta: users.suspendidoHasta })
 		.from(users)
 		.where(and(eq(users.id, row.userId), eq(users.deleted, false)))
 		.limit(1);
@@ -184,7 +191,12 @@ export const SESSION_COOKIE = 'posta_sid';
  * (dev: Lax sin Secure; prod/COOKIE_SECURE: None + Secure para SPA en otro sitio).
  * Con persistente lleva Max-Age de 30 días; sin él es cookie de sesión (muere al cerrar). */
 export const setSessionCookie = (c: Context, valor: string, persistente: boolean): void => {
-	const secure = env.COOKIE_SECURE;
+	// Con `Secure`, el navegador tira la cookie si la página vino por http: en
+	// localhost hay una excepción, pero no desde la IP de la red (probar en el
+	// teléfono). La marca sólo vale si la conexión es https.
+	const porHttps =
+		new URL(c.req.url).protocol === 'https:' || c.req.header('x-forwarded-proto') === 'https';
+	const secure = env.COOKIE_SECURE && porHttps;
 	setCookie(c, SESSION_COOKIE, valor, {
 		httpOnly: true,
 		sameSite: secure ? 'None' : 'Lax',

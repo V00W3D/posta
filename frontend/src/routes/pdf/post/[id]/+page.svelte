@@ -7,14 +7,14 @@ MAIN OPERATION: carga el detalle y marca body[data-pdf-lista] al terminar.
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import DocRender from '$lib/features/posts/DocRender.svelte';
-	import { postsApi } from '$lib/features/posts/api';
+	import DocRender from '$lib/features/postas/DocRender.svelte';
+	import { postsApi } from '$lib/features/postas/api';
 	import { extractText, shortTitle } from '$lib/contracts/doc';
-	import { precioMoneda } from '$lib/domain/post';
+	import { precioMoneda } from '$lib/dominio/post';
 	import { safeFormatDate } from '$lib/utils';
 	import { readTheme, setTheme } from '$lib/stores.svelte';
 	import type { DocBlock } from '$lib/contracts/doc';
-	import type { Post, PostItem } from '$lib/domain/post';
+	import type { Post, PostItem } from '$lib/dominio/post';
 
 	const id = page.params.id ?? '';
 	let post: Post | null = $state(null);

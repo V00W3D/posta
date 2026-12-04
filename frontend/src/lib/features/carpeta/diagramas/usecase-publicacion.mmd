@@ -1,0 +1,12 @@
+graph TD
+    Persona{{Persona}}
+    Admin{{Administrador}}
+    Admin -.->|hereda| Persona
+    subgraph Publicacion[Publicación]
+        P([CU-07 a CU-09<br/>canal, audiencia y excepto])
+        M([CU-10 Mercado con precio y lugar])
+        C([CU-21 a CU-23<br/>resolver, editar y baja])
+    end
+    Persona --- P
+    Persona --- C
+    Persona --- M

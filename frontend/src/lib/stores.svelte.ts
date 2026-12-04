@@ -3,11 +3,11 @@
 // RESPONSIBILITY: Five svelte runes stores in one module.
 // DEFINES: ver marcadores por bloque.
 import { browser } from '$app/environment';
-import { createResource } from '$lib/core/async.svelte';
-import type { CanalInfo } from '$lib/domain/post';
-import { canalesApi } from '$lib/features/posts/api';
-import { notificacionesApi } from '$lib/features/social/api';
-import { toast } from '$lib/core/toast.svelte';
+import { createResource } from '$lib/nucleo/async.svelte';
+import type { CanalInfo } from '$lib/dominio/post';
+import { canalesApi } from '$lib/features/postas/api';
+import { notificacionesApi } from '$lib/features/red/api';
+import { toast } from '$lib/nucleo/toast.svelte';
 
 // ── canales.svelte.ts:  Catálogo de canales en el cliente — única fuente para tabs/selects. ──
 const resource = createResource<CanalInfo[]>(canalesApi.list);
@@ -75,16 +75,21 @@ const crearAvisos = (): AvisosStore => {
 
 	let empezado = false;
 
-	/** Arranca el vivo: el WS despierta y el fallback sondea (G4: un solo sondeo, en events). */
+	/**
+	 * Arranca el vivo: el WS despierta y el fallback sondea (G4: un solo sondeo).
+	 * Sin sesión no se abre el socket: el hub responde 401 y el cliente quedaba
+	 * reintentando en cada pantalla pública (login, registro, recupero).
+	 */
 	const iniciar = (): void => {
 		if (!browser || empezado) return;
 		empezado = true;
 		void actualizar();
+		if (!session.isAuthenticated()) return;
 		// INFRA-04: SSE alcanza (un solo sentido); si falla, queda el polling de events.
 		void import('$lib/events').then(({ eventos }) => {
 			eventos.subscribe(() => void actualizar());
 			eventos.subscribeFallback(() => void actualizar());
-			void import('$lib/core/http').then(({ BASE_URL }) => eventos.conectar(BASE_URL));
+			void import('$lib/nucleo/http').then(({ BASE_URL }) => eventos.conectar(BASE_URL));
 		});
 	};
 
@@ -173,7 +178,7 @@ const recargarRecursos = (): void => {
 const refresh = async (): Promise<void> => {
 	if (!browser) return;
 	try {
-		const { http } = await import('$lib/core/http');
+		const { http } = await import('$lib/nucleo/http');
 		const me = await http.get<{
 			user_id: string;
 			username: string;
@@ -305,13 +310,28 @@ export const readTheme = (): Theme => {
 /** Estado compartido del tema (header + ajustes leen lo mismo). */
 export const themeState = $state({ current: 'oscuro' as Theme, ready: false });
 
-/** Aplica el tema al documento y lo persiste. */
+/** Tema efectivo: 'auto' sigue al sistema, el resto se aplica tal cual. */
+const resuelto = (modo: Theme): 'claro' | 'oscuro' =>
+	modo === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro') : modo;
+
+/** Re-resuelve el tema mientras el modo sea 'auto' (el sistema cambia solo). */
+const seguirSistema = (): void => {
+	if (!browser) return;
+	const mq = matchMedia('(prefers-color-scheme: dark)');
+	mq.addEventListener('change', () => {
+		if (themeState.current === 'auto') setTheme('auto');
+	});
+};
+
+/** Aplica el tema al documento y lo persiste. `data-tema` guarda el tema
+ *  efectivo (claro|oscuro) y `data-modo`, la preferencia elegida. */
 export const setTheme = (next: Theme): void => {
 	themeState.current = next;
 	if (!browser) return;
 	try {
 		localStorage.setItem(KEY, next);
-		document.documentElement.dataset['tema'] = next;
+		document.documentElement.dataset['tema'] = resuelto(next);
+		document.documentElement.dataset['modo'] = next;
 	} catch {
 		// Sin DOM/storage: el estado en memoria igual vale.
 	}
@@ -322,6 +342,7 @@ export const initTheme = (): void => {
 	if (themeState.ready) return;
 	themeState.ready = true;
 	setTheme(browser ? readTheme() : 'oscuro');
+	seguirSistema();
 }
 
 /**
@@ -350,4 +371,4 @@ export const isDark = (): boolean => themeState.current === 'oscuro';
 /** Re-export del toast (vive en core/toast; aquí por compatibilidad). */
 export { toast };
 /** Tipo del aviso toast (re-export por compatibilidad). */
-export type { Toast } from '$lib/core/toast.svelte';
+export type { Toast } from '$lib/nucleo/toast.svelte';

@@ -7,11 +7,11 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { session } from '$lib/stores.svelte';
-	import { worldApi } from '$lib/features/world/api';
-	import ViewState from '$lib/design-system/primitives/ViewState.svelte';
-	import Button from '$lib/design-system/primitives/Button.svelte';
-	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
+	import { worldApi } from '$lib/features/mundo/api';
+	import ViewState from '$lib/diseno/primitives/ViewState.svelte';
+	import Button from '$lib/diseno/primitives/Button.svelte';
+	import Icon from '$lib/diseno/primitives/Icon.svelte';
+	import Avatar from '$lib/diseno/primitives/Avatar.svelte';
 
 	type Group = { slug: string; nombre: string; foto: string | null };
 
@@ -24,7 +24,7 @@
 		if (!session.isLoading() && !ready) {
 			ready = true;
 			if (!session.isAuthenticated()) {
-				void goto('/login?redirect=/grupos');
+				void goto('/ingresar?redirect=/grupos');
 				return;
 			}
 			void loadGroups();
@@ -62,8 +62,8 @@
 		{error}
 		onreintentar={loadGroups}
 		vacio={!loading && !error && groups.length === 0}
-		titleVacio="Todavía no estás en ningún grupo"
-		textVacio="Creá uno para organizar salidas, compras o tu comunidad."
+		titleVacio="No estás en ningún grupo"
+		textVacio=""
 		etiquetaActionVacio="Crear grupo"
 		onactionVacio={() => void goto('/grupos/nuevo')}
 	>

@@ -1,213 +1,179 @@
-# posta
+# Posta
 
-> **TFI — Trabajo Final Integrador**  
-> Universidad Tecnológica Nacional · Facultad Regional Tucumán (UTN-FRT)  
+> **TFI — Trabajo Final Integrador**
+> Universidad Tecnológica Nacional · Facultad Regional Tucumán (UTN-FRT)
 > Tecnicatura Universitaria en Programación (TUP) · Plan 2024
 
----
-
-## Estudiante
-
 | Campo | Valor |
-|-------|-------|
-| Apellido y Nombre | Navarro, Victor Leandro |
+| --- | --- |
+| Autor | Navarro, Victor Leandro |
+| Legajo | 61550 |
 | Carrera | Tecnicatura Universitaria en Programación (TUP) |
-| Plan | 2024 |
-| Materia | Trabajo Final Integrador (TFI) |
-| Institución | UTN · Facultad Regional Tucumán (FRT) |
-| Directora de carrera | Ing. María Eugenia Nuñez |
-| Coordinador de proyectos | Ing. Raúl Prado |
+| Materia | Trabajo Final Integrador (TFI) — Plan 2024 |
 | Contacto TFI | pps.tfi.tup@frt.utn.edu.ar |
 
-> **Nota:** Este proyecto corresponde al **TFI (Plan 2024)**, no confundir con la PPS (Plan 2003).
-> La PPS es para alumnos del plan anterior e implica práctica profesional en empresa con convenio institucional.
-> El TFI no requiere cliente real ni convenio — es el desarrollo integral de un sistema propio.
+> Este proyecto corresponde al **TFI (Plan 2024)**, no a la PPS (Plan 2003). El TFI
+> no exige cliente real ni convenio institucional: es el desarrollo integral de un
+> sistema propio, con 95 horas reloj declaradas.
 
 ---
 
-## Qué es posta
+## Qué es Posta
 
-**posta** — tu lugar propio en una comunidad compartida: publicás lo tuyo y te visitan. Es una red social hiperlocal con grupos, dicha sin vueltas.
+Una red social de comunidad. Cada publicación (**posta**) se arma como documento de
+bloques, pertenece a uno de cuatro canales fijos (**global, mercado, eventos y
+sistema**), declara su audiencia y tiene un ciclo de vida con resolución. Las
+personas se relacionan por seguimiento, cercanía y vínculos bilaterales, conversan
+en comentarios, grupos y mensajes directos, y cuentan con moderación auditada.
 
-La diferencia con una red social clásica: el eje no es el *vínculo entre personas* (seguidores, amigos, likes) sino el *contenido circulante en una comunidad* — las "postas" que la gente comparte (lo que vende, lo que busca, lo que encontró, lo que quiere avisar).
+Lo que la distingue de una red convencional: **Laya**, un clasificador local que
+emite juicios dentro del ciclo de vida (publicación, conversación y moderación), con
+reglas explícitas y **sin ranking ni telemetría de terceros**.
 
-El nombre surge del uso coloquial argentino:
-> "Amigo, viste la posta del restaurante pepito ayer? Ahora les ponen cheddar a los sanguches de milanesa."  
-> — "¿Posta?!"
+## Glosario (el vocabulario del código)
 
-Ese es el efecto buscado: información viva, circulante, real — que la gente ya comparte de boca en boca — centralizada en un lugar con tecnología que la potencia.
+| Término | Qué es |
+| --- | --- |
+| **posta** | La publicación. Es la entidad central del sistema |
+| **canal** | El tipo de posta: `global`, `mercado`, `eventos`, `sistema` |
+| **adhesión** | Reacción con verbo de canal (no existe "me gusta" genérico) |
+| **vínculo** | Relación bilateral: amistad, mejor amistad, pareja |
+| **resolución** | Cierre del ciclo de vida de una posta (vendida, resuelta, expirada) |
+| **juicio** | Clasificación que emite Laya sobre un contenido |
+| **veredicto** | Decisión de moderación sobre un reporte |
 
----
+El código, la base y la API usan **el mismo vocabulario, en español** (`postas`,
+`canal`, `visibilidad`, `tipo_cuenta`). Los nombres en inglés quedan solo en las
+librerías de terceros.
 
-## Casos de uso principales
-
-> Estado real: el registro/login, el feed y los
-> grupos funcionan hoy. La búsqueda y la creación "agénticas", el
-> reconocimiento de imágenes y la voz son el objetivo del proyecto, no una
-> capacidad actual: no hay endpoints de borradores ni de voz (las tablas de
-> borradores se eliminaron; ver FUND-07 en `tasks.md`).
-
-### 1. Búsqueda por voz (objetivo; hoy sin transcripción)
-
-Un usuario dice: *"necesito comprar una torta para un cumpleaños"*.
-
-El objetivo es que la IA transcriba la voz y actúe como agente: no solo buscar pastelerías, sino también locales de cumpleaños, decoración, etc. Hoy no hay transcripción ni agente: el endpoint de voz se dio de baja con el backend Rust.
-
-### 2. Creación de postas (manual hoy, borrador conversacional pendiente)
-
-Un usuario publica una posta desde el formulario. El objetivo es iniciar el borrador por voz (*"encontré este teléfono en X lugar..."*) y corregirlo conversacionalmente; hoy la posta se crea y edita a mano y la ruta `/agente` se dio de baja.
-
-### 3. Reconocimiento de imágenes (pendiente)
-
-El objetivo es que el usuario saque una foto y la IA de visión identifique el objeto y busque postas relacionadas. Hoy no hay visión: sin modelo ni endpoint.
-
----
-
-## Lo que posta NO es
-
-- ❌ E-commerce (no hay carrito de compras ni pagos)
-- ❌ Sistema de gestión (no hay backoffice empresarial)
-- ❌ App repetitiva de restaurante/gimnasio/kiosco
-- ❌ App con IA por voz o imagen (sin transcripción ni endpoints de voz; las tablas de borradores se eliminaron)
-- ❌ App empaquetada (sin `src-tauri/`; Tauri previsto)
-
-**Es una red social hiperlocal.** Las postas pueden ser públicas o de un grupo. La privacidad por grupos finos y los vínculos entre usuarios están en diseño.
-
-> El proyecto está en desarrollo activo. El modelo de privacidad de postas (pública vs. restringida) y el sistema de vínculos entre usuarios está en etapa de diseño.
-
----
-
-## Stack técnico
+## Stack
 
 | Capa | Tecnología |
-|------|-----------|
-| Backend API | TypeScript · Hono + Drizzle + Valibot (Bun) |
-| Base de datos | PostgreSQL |
-| Autenticación | Sesión opaca en cookie HttpOnly `posta_sid` con tabla única `tokens` (sin token en el cuerpo ni endpoint de refresco) |
-| IA — voz a texto | Baja: sin endpoint de voz (sin agente; tablas de borradores eliminadas en FUND-07) |
-| IA — visión | Previsto: framework a definir, modelo a definir |
-| Frontend | SvelteKit 2, Svelte 5 (runes), Tailwind 4 (web; sin empaquetado Tauri) |
-| Acceso a datos | Drizzle sobre `postgres` (sin builders fuera del ORM) |
+| --- | --- |
+| Backend | TypeScript sobre Bun · Hono · Drizzle · Valibot |
+| Base de datos | PostgreSQL (36 tablas, migraciones versionadas en `backend/drizzle/`) |
+| Frontend | SvelteKit 2 · Svelte 5 (runes) · Tailwind 4 · `adapter-static` |
+| Autenticación | Sesión opaca en cookie HttpOnly `posta_sid` con rotación de token |
+| Medios | `sharp` (reencode de imágenes, sin metadatos) |
+| Documento del TFI | Paged.js + headless shell de Chromium |
 
----
+## Cómo se lee el proyecto
 
-## Arquitectura del backend
+La regla es una sola: **cada capa habla hacia abajo, nunca hacia arriba**. Si
+alguien necesita entender un flujo, lo lee en este orden: contrato → servicio →
+endpoint (backend), y `domain` → `features` → componente (frontend).
 
 ```
 backend/src/
-├── index.ts             # Arranque: lee env, sirve la app (127.0.0.1:8081)
-├── api/                 # contract, mount, openapi, telemetry, visibility, errors
-├── api/modules/auth/    # session (servicios) + access/account/privacy (endpoints)
-├── api/modules/posts/   # writing, reading, messages, reactions, seen, saved, meetups, verdict, base
-├── api/modules/social/  # ties, blocks, direct, notifications, network, post-ops
-├── api/modules/groups/  # boards, members
-├── api/modules/world/   # profile, attributes, explore
-├── api/modules/admin/   # users, moderation
-├── contracts/           # Límites y esquemas Valibot (fuente única)
-└── schema/              # Drizzle espejo de las migraciones (sin DDL)
-
-Regla de capas: los servicios nunca importan middleware (ej: session.ts no
-importa `middleware/auth.ts`; los endpoints viven en access.ts). Así se
-evita el ciclo middleware → servicio → middleware que rompe la evaluación
-de los guards de los contratos.
+├── index.ts            arranque: lee el entorno y sirve la app (127.0.0.1:8081)
+├── contracts/          esquemas Valibot y límites — la fuente única de verdad
+├── schema/             tablas Drizzle (espejo de las migraciones, sin DDL)
+├── api/
+│   ├── index.ts        registro de todos los endpoints
+│   ├── mount.ts        defineEndpoint: guardas + contrato + OpenAPI
+│   ├── middleware/     sesión, origen, límites
+│   └── modules/        un dominio por carpeta:
+│       ├── auth/       cuentas, sesiones, 2FA, recupero, exportación
+│       ├── posts/      postas, reacciones, comentarios, juicios, PDF
+│       ├── social/     vínculos, bloqueos, mensajes directos, avisos
+│       ├── groups/     grupos, miembros, roles
+│       ├── world/      perfiles, atributos, exploración
+│       ├── admin/      usuarios, moderación, auditoría
+│       ├── media/      subida y reencode
+│       └── health/     salud y disponibilidad
+└── scripts/            migraciones, semilla, respaldo
 
 frontend/src/
-├── lib/core/            # http (ApiError) + async (Resource/Action) + rutas
-├── lib/domain/          # Tipos, límites y reglas (post.ts)
-├── lib/features/posts/  # UI de postas + api delgada + logic.ts
-├── lib/features/carpeta/  # Carpeta TFI web (ruta /carpeta, imprime a PDF)
-├── lib/design-system/   # Primitivas + Field + ConfirmHost
-├── lib/stores.svelte.ts # theme, toast, session, canales (un solo módulo)
-└── lib/utils.ts         # format, validation, files, scroll (un solo módulo)
+├── routes/             una carpeta por pantalla (URL = carpeta, en español)
+├── lib/nucleo/         http (ApiError), async (Resource/Action), rutas
+├── lib/dominio/        tipos y reglas puras del negocio
+├── lib/features/       UI por dominio: postas, mensajes, red, mundo, cuenta…
+├── lib/diseno/         primitivas de interfaz (Button, Field, Menu, Icon…)
+├── lib/contracts/      ESPEJO generado de backend/src/contracts — no editar
+└── app.css             tokens del sistema visual (color, tipografía, espacio)
+
+scripts/                herramientas del repositorio (no de la app)
+├── barrido.sh          capturas de navegación autenticada
+└── ci-paralelo.sh      grupos de verificación en paralelo
 ```
 
----
+**Contratos sin duplicación:** `backend/src/contracts` es la fuente; el frontend
+recibe una copia generada por `bun scripts/gen.ts contracts`. Un cambio de esquema
+se hace una vez y se propaga con ese comando.
+
+**Frontera de nombres (la única que queda en inglés).** En el esquema Drizzle cada
+línea escribe las dos caras juntas —`accountType: text('tipo_cuenta')`—: la
+propiedad de TypeScript sigue la convención de JavaScript y la columna SQL está en
+español, que es lo que se ve en la base, en la API y en el documento. El mapeo es
+visible en la misma línea, y renombrar esas propiedades tocaría ~2.000 usos con
+nombres genéricos (`body`, `status`, `name`) que también existen fuera de la base:
+se decidió dejarlo explícito antes que arriesgar el sistema por cosmética.
+
+## Cómo se levanta
+
+```bash
+bun install
+
+# 1. Entorno del backend (PG_USER, PG_PASS, PG_DB, PORT…)
+cp backend/.env.example backend/.env
+
+# 2. Base de datos
+cd backend && bun run db:migrate
+
+# 3. Datos de demostración (opt-in: usuarios y postas de ejemplo)
+SEED_DEMO_USERS=1 bun run db:seed
+
+# 4. Aplicación
+bun run dev            # backend 127.0.0.1:8081 + frontend 127.0.0.1:1420
+```
+
+## Cómo se verifica
+
+| Comando | Qué prueba |
+| --- | --- |
+| `bun run typecheck` | Tipos en backend y frontend (0 errores es el piso) |
+| `bun run lint` | Reglas de import y ciclos |
+| `bun run build` | Que el sitio compile completo |
+| `cd backend && bun test` | 150 archivos de prueba: sesiones, idempotencia, precios, cola, visibilidad |
+| `bun run quality:duplication` | Duplicación con jscpd (los espejos generados están excluidos) |
+| `bun run quality:unused` | Código y dependencias sin uso (knip) |
+| `bun scripts/gen.ts contracts --check` | Que el espejo de contratos del frontend no se haya desviado |
+| `bun run humo` | Flujo completo contra la API viva (27 comprobaciones): publicar, comentar, reaccionar, seguir, grupo y moderar, más los bordes que deben rechazarse |
+| `cd frontend && bun run capturas` | Regenera las 43 capturas del manual a 1440 px |
+| `cd frontend && bun run carpeta:pdf` | Genera la carpeta del TFI y el manual de usuario |
+| `cd frontend && bun run carpeta:verificar` | Controla tamaño Carta, secciones, paginación y tablas |
+
+Los dos PDF quedan en `privado/` (ignorado por git) e incluyen las capturas
+generadas por `capturas.ts`, de modo que documento y aplicación no se desincronizan.
+
+## Estado
+
+| Área | Estado |
+| --- | --- |
+| Identidad: alta, ingreso, 2FA, recupero, sesiones, exportación y baja | Funcional |
+| Publicación: cuatro canales, bloques, audiencia, resolución, búsqueda | Funcional |
+| Red: seguimiento, cercanos, vínculos, bloqueos y silencios | Funcional |
+| Conversación: comentarios, mensajes directos, grupos con roles y encuentros | Funcional |
+| Moderación: reportes, veredictos, sanciones y auditoría inmutable | Funcional |
+| Laya: clasificación local con juicios visibles | Funcional |
+| Reportes: panel de administración y exportación CSV/JSON/ZIP + tarjeta PDF | Funcional |
+| API | 140 operaciones sobre 101 rutas, documentadas en `/openapi.json` |
+| Paquete instalable y federación | Fuera del alcance declarado |
 
 ## Contexto académico
 
-El TFI (Plan 2024) requiere, según la Ordenanza Nº 2018 del Consejo Superior de la UTN:
+Requisitos del TFI (Plan 2024) y cómo los cumple el proyecto:
 
-- **95 horas reloj** de desarrollo del sistema
-- **Sistema real y ejecutable** — no diseño, no simulación, no maqueta
-- **Funcionalidad completa mínima**: CRUD sobre al menos dos entidades principales
-- **Gestión de usuarios**: ABM, login, roles (Admin / Usuario como mínimo)
-- **Persistencia de datos real** (PostgreSQL)
-- **Código propio, ordenado, con buenas prácticas**
-- **Seguimiento académico**: mínimo 3 instancias de seguimiento con docente tutor
-- **Defensa oral** del sistema desarrollado
+- **95 horas reloj** — 101,0 h declaradas, con registro de jornadas y tres
+  estimaciones independientes (Planning Poker, PERT, Function Points).
+- **Sistema real y ejecutable** — aplicación operativa con datos de demostración.
+- **CRUD sobre dos entidades** — postas y usuarios (más grupos y encuentros).
+- **Gestión de usuarios** — ABM, ingreso, roles administrador/usuario y recupero.
+- **Persistencia real** — PostgreSQL normalizado hasta tercera forma.
+- **Reportes** — visualización en pantalla y exportación a CSV/JSON/ZIP y PDF.
+- **Carpeta por correo + Mesa de Entrada + defensa oral** — documento de 68 páginas
+  más el manual de usuario (las páginas exactas, `pdfinfo` sobre `privado/`).
 
-### Documentación institucional
-
-Los documentos de referencia del TFI están en [`docs/tfi/`](docs/tfi/_extracto.md):
-
-| Archivo | Contenido |
-|---------|-----------|
-| `CRITERIOS PARA EL PROYECTO FINAL.pdf` | Requisitos técnicos, tipos de proyectos aceptados, diferencias PPS/TFI |
-| `SOBRE EL TFI PLAN 2024.pdf` | Reglamento oficial del TFI según Plan 2024 |
-| `PLAN 2024.pdf` | Plan de estudios completo de la TUP |
-| `1 - Guía para la Carpeta de Presentación del Proyecto PPS-TFI.pdf` | Guía para armar la carpeta de presentación |
-| `2 - FORMULARIO INSCRIPCION PPS - TFI.pdf` | Formulario de inscripción |
-| `3 - Planilla Evaluación Proyecto Final PPS - TFI.pdf` | Rúbrica de evaluación |
-| `referencia-carpeta-TFI-FLUXX.pdf` | Modelo de carpeta TFI de proyecto anterior (referencia) |
-| `Normalización de Tablas.pdf` | Herramienta conceptual — normalización de DB |
-
----
-
-## Levantar el backend
-
-```bash
-# 1. Variables de entorno por partes (ver backend/.env.example para todas)
-cp backend/.env.example backend/.env
-# Editar PG_USER, PG_PASS, PG_DB
-
-# 2. Migraciones Drizzle (tablas en backend/drizzle/)
-cd backend && bun install && bun run db:migrate
-
-# 3. Correr (Bun)
-cd backend && bun run dev   # 127.0.0.1:8081
-```
-
-## Barrido visual contra la API real
-
-```bash
-# 1. Backend con DB de test migrada (el backend solo lee PG_*;
-#    TEST_PG_* es solo del preload de `bun test` en backend)
-cd backend && PG_DB=posta_test bun run db:migrate
-# Semilla mínima (roles, categorías, plantillas, device_types, zones):
-# copiarla una vez desde la DB de desarrollo
-pg_dump -h 127.0.0.1 -U posta -d posta --data-only \
-  --table=roles --table=categorias --table=plantillas \
-  --table=device_types --table=sexes --table=zones \
-  | psql -h 127.0.0.1 -U posta -d posta_test
-cd backend && PG_DB=posta_test PORT=8081 bun run dev &
-# 2. Frontend
-cd frontend && VITE_API_URL=http://127.0.0.1:8081 bun run dev &
-# 3. Barrido autenticado: usa una cuenta admin existente y guarda las capturas en /tmp.
-# Revisá cada captura antes de declarar el flujo verificado.
-cd .. && ADMIN_USER=admin ADMIN_PASS='tu-clave-demo' sh scripts/barrido.sh
-# Rutas o frontend alternativos:
-# BASE=http://127.0.0.1:1420 ADMIN_USER=admin ADMIN_PASS='tu-clave-demo' sh scripts/barrido.sh feed grupos
-```
-
----
-
-## Estado del proyecto
-
-| Módulo | Estado |
-|--------|--------|
-| Auth (register `POST /register`, 201 usuario público sin token + cookie) | ✅ Funcional |
-| Auth (login `POST /login`, `GET /auth/me`, logout `POST /logout`) | ✅ Funcional (cookie HttpOnly `posta_sid`, tabla única `tokens`) |
-| Auth (verify email/teléfono: 4× `POST /verify/...`) | ✅ Funcional (código de 6 dígitos, 15 min, canales de mentira al log: sin SMTP/SMS real) |
-| Auth (recovery `POST /recovery/request`, `POST /recovery/reset`) | ✅ Funcional (token hasheado 60 min, sin oráculo, Argon2) |
-| ABM de usuarios / admin (`GET /admin/users`, `PATCH /admin/users/{id}/rol`, `DELETE /admin/users/{id}`, `PATCH /admin/users/{id}/restaurar`, `GET /admin/reportes`, `PATCH /admin/reportes/{id}`) | ✅ Funcional (exige `AdminUser`; baja lógica con restauración; moderación de reportes) |
-| Postas / Cartelera (`GET /postas`, `GET /postas/{id}` (+1 vista), `POST /postas` con items en `posta_items`, `PATCH /postas/{id}`, `PATCH /postas/{id}/resolver`, `DELETE /postas/{id}`, `GET+POST /postas/{id}/mensajes`, `POST /postas/{id}/encuentro`, `POST+DELETE /postas/{id}/guardar`, `POST /postas/{id}/adherir`, `DELETE /postas/{id}/adherir/{tipo}`, `POST /postas/{id}/reportar`, `GET /cuenta/guardados`) | ✅ Funcional (detalle + edición incluidos; regla `fija` sin vencimiento) |
-| Grupos (`POST /grupos`, `GET/PATCH/DELETE /grupos/{slug}`, miembros, invitaciones, solicitudes, transferencia) | ✅ Funcional (postas de grupo) |
-| Cuenta (`PATCH+GET /cuenta/foto`, `PATCH+GET /cuenta/bio`, `PATCH+GET /cuenta/nombres`, `PUT+GET /cuenta/atributos`, `GET /usuarios/:username/perfil`, `GET /usuarios/:username/atributos`) | ✅ Funcional (atributos con visibilidad por dato) |
-| Zonas geográficas (`GET /zona/verificar`, `GET /zonas`) | ✅ Funcional (polígono SMT + catálogo global sin polígono) |
-| Categorías (`GET /categorias`) y plantillas (`GET /plantillas/{categoria}`) | ✅ Funcional (7 categorías; `lugares` con rubro, dirección, contacto y horario) |
-| IA — voz a texto | ❌ Baja (sin endpoint ni agente; tablas de borradores eliminadas en FUND-07) |
-| IA — visión | 🔲 Pendiente |
-| Frontend (SvelteKit web) | ✅ Funcional |
-| Empaquetado Tauri | 🔲 Pendiente |
-| Carpeta TFI web (`/carpeta`, imprime a PDF) | ✅ Funcional |
-| Privacidad de postas y vínculos | 🔲 En diseño |
+La documentación institucional y el detalle de la carpeta viven en
+[`docs/tfi/`](docs/tfi/_extracto.md); el estado de la cola de trabajo, en
+[`docs/perfeccion/QUEUE.md`](docs/perfeccion/QUEUE.md).

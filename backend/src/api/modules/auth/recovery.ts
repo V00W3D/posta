@@ -12,6 +12,7 @@ import { notify } from '../../notify/channel.ts';
 import { consume, emit, revokeUser, searchLong } from './session.ts';
 import { str } from './account-schemas.ts';
 import { hashPassword } from './account-svc.ts';
+import { env } from '../../../env.ts';
 import { and, eq } from 'drizzle-orm';
 import { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
@@ -165,11 +166,9 @@ export const requestRecoveryService = async (email: string, ip: string): Promise
 			ip
 		});
 		await equalizeTiming();
-		void notify({
-			to: mail,
-			template: 'recovery',
-			data: { enlace: `/recuperaciones/restablecer?token=${issued.raw}` }
-		});
+		// El enlace va absoluto: en el correo un `/ruta` no lleva a ningún lado.
+		const enlace = `${env.FRONTEND_URL.replace(/\/+$/, '')}/recuperaciones/restablecer?token=${issued.raw}`;
+		void notify({ to: mail, template: 'recovery', data: { enlace } });
 	} else {
 		await equalizeTiming();
 	}
@@ -202,7 +201,7 @@ export const resetRecoveryService = async (
 	}
 	const passHash = await hashPassword(newPassword);
 	// El éxito prueba la titularidad del email: el cupo se libera igual
-	// que en verify/login (antes nunca se limpiaba y la ventana quedaba consumida).
+	// que en verify/ingresar (antes nunca se limpiaba y la ventana quedaba consumida).
 	if (row.payload) await clearAsync('recovery', row.payload);
 	await orm().update(users).set({ passHash }).where(eq(users.id, row.userId));
 	if (closeSessions) await revokeUser(row.userId, 'session');

@@ -1,0 +1,189 @@
+<script lang="ts">
+	import { caida } from '$lib/voz/messages';
+	/**
+	 * @component AccountRecoveryResetPage
+	 * @description Pantalla UI-06: elige la clave nueva con el
+	 *              token del enlace (?token=…, POST /recuperar/reset). El token se
+	 *              limpia de la URL con replaceState. Vencido: candado + Pedir
+	 *              otro. Éxito: tilde + Ingresar. Cerrar-sesiones tildado por defecto
+	 *              (se envía como `cerrar_sesiones`, AUTH-11).
+	 */
+	import { goto } from '$app/navigation';
+	import { recoveryApi } from '$lib/features/cuenta/api';
+	import { toast } from '$lib/stores.svelte';
+	import Button from '$lib/diseno/primitives/Button.svelte';
+	import PasswordField from '$lib/diseno/primitives/PasswordField.svelte';
+	import ErrorBanner from '$lib/diseno/primitives/ErrorBanner.svelte';
+	import { validatePassword, passwordChecks } from '$lib/utils';
+	import { esApiError } from '$lib/nucleo/http';
+	import {
+		MENSAJE_ENLACE_VENCIDO,
+		MENSAJE_EXITO,
+		TITULO_ELEGIR,
+		esEnlaceVencido,
+		esErrorDeToken,
+		leerToken,
+		urlSinToken
+	} from '$lib/features/cuenta/logic';
+	import AuthLayout from '$lib/features/cuenta/AuthLayout.svelte';
+	import Icon from '$lib/diseno/primitives/Icon.svelte';
+
+	let token = $state('');
+	let key = $state('');
+	let confirm = $state('');
+	let cerrarSesiones = $state(true);
+	let error = $state('');
+	let errorToken = $state(false);
+	let loading = $state(false);
+	let exito = $state(false);
+
+	let checks = $derived(passwordChecks(key));
+	let fortaleza = $derived(checks.score);
+	let coinciden = $derived(!confirm || key === confirm);
+	let vencido = $derived(!exito && esEnlaceVencido(token, errorToken));
+
+	// Propósito: lee ?token= una vez y lo borra del historial (replaceState),
+	// para que nunca quede en el historial ni se envíe a terceros.
+	$effect(() => {
+		token = leerToken(window.location.search);
+		if (window.location.search.includes('token=')) {
+			window.history.replaceState(null, '', urlSinToken(window.location.href));
+		}
+	});
+
+	// Propósito: resetea la clave con el token; el backend revoca las sesiones
+	// (la casilla lo confirma). Token malo → tarjeta de vencido; clave débil
+	// → error de campo con lector (role=alert).
+	const guardar = async (event: SubmitEvent) => {
+		event.preventDefault();
+		if (!token) {
+			errorToken = true;
+			return;
+		}
+		const malKey = validatePassword(key);
+		if (malKey) {
+			error = malKey;
+			return;
+		}
+		if (key !== confirm) {
+			error = 'La confirmación no coincide con la contraseña nueva.';
+			return;
+		}
+		loading = true;
+		error = '';
+		try {
+			await recoveryApi.resetear(token, key, cerrarSesiones);
+			token = '';
+			exito = true;
+			toast.show('success', MENSAJE_EXITO);
+		} catch (e) {
+			if (esApiError(e) && esErrorDeToken(e.code) && e.status === 400) {
+				errorToken = true;
+			} else if (esApiError(e) && e.status === 400) {
+				error = e.message;
+			} else {
+				error = caida('guardar, probá de nuevo.');
+			}
+		} finally {
+			loading = false;
+		}
+	}
+</script>
+
+<svelte:head><title>Elegí tu contraseña nueva — Posta</title></svelte:head>
+
+<AuthLayout
+	titulo={exito ? 'Contraseña cambiada' : vencido ? 'ENLACE VENCIDO' : TITULO_ELEGIR}
+	enlaceTexto="Volver a ingresar"
+	enlaceHref="/ingresar"
+>
+		{#if exito}
+			<p aria-hidden="true" class="text-5xl text-success"><Icon name="Check" tamano={24} /></p>
+			<p role="status" class="mt-1 text-body text-ink-600">{MENSAJE_EXITO}</p>
+			<Button
+				variant="brand"
+				size="md"
+				class="mt-4 min-h-[44px] w-full"
+				onclick={() => void goto('/ingresar')}
+			>
+				Ingresar
+			</Button>
+		{:else if vencido}
+			<p class="flex items-center gap-2 text-ink-600">
+				<Icon name="Lock" tamano={24} clase="shrink-0" />
+			</p>
+			<p role="status" class="mt-1 text-body text-ink-600">{MENSAJE_ENLACE_VENCIDO}</p>
+			<Button
+				variant="brand"
+				size="md"
+				class="mt-4 min-h-[44px] w-full"
+				onclick={() => void goto('/recuperar')}
+			>
+				Pedir otro
+			</Button>
+		{:else}
+			<p class="flex items-center gap-2 text-brand">
+				<Icon name="KeyRound" tamano={24} clase="shrink-0" />
+			</p>
+
+			<form onsubmit={guardar} class="mt-4 space-y-4" novalidate>
+				<div>
+					<PasswordField
+						label="Contraseña nueva"
+						bind:value={key}
+						name="new-password"
+						required
+						autocomplete="new-password"
+						aria-describedby="fuerza-clave"
+					/>
+					{#if key}
+						<div id="fuerza-clave" role="status" aria-live="polite" class="mt-1.5">
+							<div class="flex items-center gap-1.5">
+								{#each [1, 2, 3, 4, 5] as nivel}
+									<span
+										class="h-1 flex-1 {nivel <= fortaleza ? checks.color : 'bg-ink-200'}"
+									></span>
+								{/each}
+								<span class="ml-1 text-caption text-ink-600">{checks.etiqueta}</span>
+							</div>
+							<ul class="mt-2 space-y-1 text-body">
+								{#each [['8 caracteres como mínimo', checks.len], ['1 mayúscula', checks.may], ['1 minúscula', checks.min], ['1 número', checks.dig], ['1 caracter especial', checks.esp]] as [texto, ok]}
+									<li class="flex items-center gap-2 {ok ? 'text-success' : 'text-ink-600'}">
+										{#if ok}<Icon name="CircleCheck" />{:else}<Icon name="Circle" />{/if}
+										{texto}
+									</li>
+								{/each}
+							</ul>
+						</div>
+					{/if}
+				</div>
+				<PasswordField
+					label="Repetí la contraseña"
+					bind:value={confirm}
+					name="confirm-password"
+					required
+					autocomplete="new-password"
+					error={!coinciden ? 'No coincide con la contraseña nueva.' : ''}
+				/>
+				<label class="flex min-h-[44px] cursor-pointer items-center gap-1.5 text-caption text-ink-600">
+					<input
+						type="checkbox"
+						bind:checked={cerrarSesiones}
+						class="h-3.5 w-3.5 accent-(--color-brand)"
+					/>
+					Cerrar la sesión en todos mis dispositivos
+				</label>
+				{#if error}<ErrorBanner message={error} />{/if}
+				<Button
+					variant="brand"
+					size="md"
+					type="submit"
+					loading={loading}
+					disabled={loading}
+					class="min-h-[44px] w-full"
+				>
+					{loading ? 'Guardando…' : 'Guardar contraseña'}
+				</Button>
+			</form>
+		{/if}
+</AuthLayout>

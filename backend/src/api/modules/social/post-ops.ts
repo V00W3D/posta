@@ -39,17 +39,17 @@ export const editWithDeadline = async (
 	const m = f[0];
 	const codigo = op.ajeno ?? 404;
 	if (!m || m.deletedAt) throw new HTTPException(404, { message: 'No encontrado' });
-	if (op.contexto && m.contextType !== op.contexto) throw new HTTPException(404, { message: 'No encontrado' });
-	if (op.contextoId && m.contextId !== op.contextoId) throw new HTTPException(404, { message: 'No encontrado' });
+	if (op.contexto && m.contextoTipo !== op.contexto) throw new HTTPException(404, { message: 'No encontrado' });
+	if (op.contextoId && m.contextoId !== op.contextoId) throw new HTTPException(404, { message: 'No encontrado' });
 	// Moderación (admin): edita ajeno sin plazo; el resto respeta autoría y 15 minutos.
 	if (m.authorId !== userId && !op.admin) throw new HTTPException(codigo, { message: codigo === 404 ? 'No encontrado' : 'Sin permiso' });
 	if (!op.admin && nowMs() - msOf(m.createdAt) > 15 * 60 * 1000)
 		throw new HTTPException(400, { message: 'Datos inválidos: fuera del plazo de edición (15 minutos)' });
 	const upd = await orm()
 		.update(postMessages)
-		.set({ body: cuerpo, editedAt: sql`now()` })
+		.set({ cuerpo: cuerpo, editadoAt: sql`now()` })
 		.where(eq(postMessages.id, mensajeId))
-		.returning({ id: postMessages.id, cuerpo: postMessages.body, editado_at: postMessages.editedAt, created_at: postMessages.createdAt });
+		.returning({ id: postMessages.id, cuerpo: postMessages.cuerpo, editado_at: postMessages.editadoAt, created_at: postMessages.createdAt });
 	return upd[0] as Record<string, unknown>;
 }
 
@@ -70,8 +70,8 @@ export const deleteOwn = async (
 	const m = f[0];
 	const codigo = op.ajeno ?? 404;
 	if (!m || m.deletedAt) throw new HTTPException(404, { message: 'No encontrado' });
-	if (op.contexto && m.contextType !== op.contexto) throw new HTTPException(404, { message: 'No encontrado' });
-	if (op.contextoId && m.contextId !== op.contextoId) throw new HTTPException(404, { message: 'No encontrado' });
+	if (op.contexto && m.contextoTipo !== op.contexto) throw new HTTPException(404, { message: 'No encontrado' });
+	if (op.contextoId && m.contextoId !== op.contextoId) throw new HTTPException(404, { message: 'No encontrado' });
 	// Moderación (admin): borra ajeno; el resto solo lo propio.
 	if (m.authorId !== userId && !op.admin) throw new HTTPException(codigo, { message: codigo === 404 ? 'No encontrado' : 'Sin permiso' });
 	if (op.fisico)

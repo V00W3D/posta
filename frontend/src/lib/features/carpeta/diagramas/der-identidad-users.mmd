@@ -1,0 +1,21 @@
+erDiagram
+    roles ||--o{ users : "1:N · TIENE"
+    sexes ||--o{ users : "1:N · TIENE"
+    roles {
+        uuid id PK
+        text name UK
+    }
+    sexes {
+        uuid id PK
+        text name UK
+    }
+    users {
+        uuid id PK
+        text username UK
+        text email UK
+        text vemail UK
+        text phone UK
+        text vphone UK
+        uuid role_id
+        uuid sex_id
+    }

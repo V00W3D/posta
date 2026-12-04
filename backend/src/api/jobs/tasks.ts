@@ -52,7 +52,7 @@ export const purgeAccounts = async (external?: T): Promise<number> => {
 		.where(
 			and(
 				eq(users.deleted, true),
-				eq(users.deactivationReason, 'voluntaria'),
+				eq(users.bajaMotivo, 'voluntaria'),
 				lt(users.deletedAt, sql`now() - interval '30 days'`)
 			)
 		)

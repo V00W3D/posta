@@ -30,8 +30,6 @@ export const ERROR_INESPERADO = 'No pudimos hacer eso. Reintentá.';
 export const ERROR_SESSION_CURRENT = 'Esa es tu sesión actual. Usá Cerrar sesión para salir.';
 /** No se pudieron cerrar. */
 export const ERROR_SESSIONS_CLOSE = 'No se pudieron cerrar las sesiones';
-/** No se pudieron cargar. */
-export const ERROR_SESSIONS_LOAD = 'No se pudieron cargar las sesiones.';
 /** Textos de login. */
 export const ERROR_LOGIN_IDENTIDAD = 'Completá tu identidad y tu contraseña.';
 /** Términos cambiados. */
@@ -46,17 +44,6 @@ export const ERROR_LOGIN_UNVERIFIED = 'Falta verificar tu email.';
 export const ERROR_LOGIN_CREDENCIALES = 'Usuario o contraseña incorrectos.';
 /** La sesión se abrió pero no se pudo leer la identidad: no son credenciales. */
 export const ERROR_LOGIN_IDENTIDAD_FALLA = 'Ingresaste, pero no pudimos cargar tu cuenta. Recargá la página e intentá de nuevo.';
-/** Textos de verificación. */
-export const ERROR_VERIFY_VENCIDO = 'Ese código venció. Pedí uno nuevo.';
-/** Límite de intentos. */
-export const ERROR_VERIFY_LIMITE = 'Demasiados intentos. Esperá e intentá de nuevo.';
-/** Largo del código. */
-export const ERROR_VERIFY_SEIS = 'El código debe medir 6 dígitos.';
-/** Código inválido. */
-export const ERROR_VERIFY_INVALIDO = 'Ese código no es válido.';
-/** Código inválido con intentos restantes. */
-export const invalidCodeWith = (intentos: number | null): string =>
-	intentos !== null ? `Ese código no es válido. Te quedan ${intentos} intentos.` : 'Ese código no es válido.';
 /** Textos de grupos. */
 export const ERROR_GROUP_NAME = 'Ponéle un nombre a tu grupo.';
 export const ERROR_GROUP_SLUG = 'Ese @slug ya está ocupado. Probá con otro.';

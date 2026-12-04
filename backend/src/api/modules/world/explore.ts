@@ -22,7 +22,7 @@ export const findPeople = async (raw: string): Promise<unknown[]> => {
 	const like = `%${q}%`;
 	const tsQuery = sql`plainto_tsquery('spanish', ${q})`;
 	const rows = await orm()
-		.select({ id: users.id, username: users.username, photoUrl: users.photoUrl, bio: users.bio })
+		.select({ id: users.id, username: users.username, photoUrl: users.fotoUrl, bio: users.bio })
 		.from(users)
 		.where(and(eq(users.deleted, false), sql`("users"."busqueda" @@ ${tsQuery} OR ${users.username} ILIKE ${like})`))
 		.orderBy(sql`ts_rank("users"."busqueda", ${tsQuery}) DESC`, users.username)

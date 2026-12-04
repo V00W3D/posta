@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Cada tecnología con versión tomada de package.json (no de
 //                  memoria), estado en-uso/prevista y justificación breve.
 //                  Los íconos de marca son oficiales (Simple Icons, CC0) o
-//                  logos oficiales vendored (Valibot, Paged.js); JSON usa el
+//                  logos oficiales vendored (Valibot); JSON usa el
 //                  glifo oficial de Simple Icons. Argon2, el driver postgres
 //                  y Web Push no tienen logo oficial: usan distintivo
 //                  tipográfico neutro (nunca se inventa un logo ni se usa
@@ -31,7 +31,6 @@ import {
 } from 'simple-icons';
 import type { IconBrand } from './tipos';
 import { VALIBOT_SVG } from '../logos/valibot-icon';
-import { PAGEDJS_SVG } from '../logos/pagedjs-icon';
 
 const svg = (brandIcon: { path: string; hex: string }): IconBrand => ({
 	tipo: 'svg',
@@ -121,7 +120,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		licencia: 'RFC 9106; implementación en Bun',
 	reference: 'Biryukov, A., et al. (2021). RFC 9106: Argon2 memory-hard function. IRTF. https://datatracker.ietf.org/doc/html/rfc9106. OWASP Foundation. (2026). Password Storage Cheat Sheet. https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Password_Storage_Cheat_Sheet.md. (Consulta: 19/09/2026).',
 		estado: 'en-uso',
-		icono: texto('argon2'),
+		icono: texto('A'),
 		url: 'https://owasp.org/www-community/Password_Storage_Cheat_Sheet',
 		rol: 'Hash de contraseñas con Argon2id (Bun.password).',
 		justificacion:
@@ -188,11 +187,11 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		autor: 'Undercase Type',
 		licencia: 'OFL-1.1',
 		reference:
-			'Undercase Type. (2026). Fraunces [Fuente tipográfica, SIL OFL 1.1]. https://github.com/undercasetype/Fraunces. (Consulta: [COMPLETAR: fecha de consulta]).',
+			'Undercase Type. (2026). Fraunces [Fuente tipográfica, SIL OFL 1.1]. https://github.com/undercasetype/Fraunces. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
-		icono: texto('Aa'),
+		icono: texto('F'),
 		url: 'https://github.com/undercasetype/Fraunces',
-		rol: 'Tipografía serif de los titulares de la aplicación y de esta carpeta.',
+		rol: 'Tipografía serif de los titulares de la aplicación.',
 		justificacion: 'Aporta carácter editorial y formalidad; se sirve desde static/fonts sin pedidos a terceros.'
 	},
 	{
@@ -202,9 +201,9 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		autor: 'Erik D. Kennedy',
 		licencia: 'OFL-1.1',
 		reference:
-			'Kennedy, E. D. (2026). Figtree [Fuente tipográfica, SIL OFL 1.1]. https://github.com/erikdkennedy/figtree. (Consulta: [COMPLETAR: fecha de consulta]).',
+			'Kennedy, E. D. (2026). Figtree [Fuente tipográfica, SIL OFL 1.1]. https://github.com/erikdkennedy/figtree. (Consulta: 12/10/2026).',
 		estado: 'en-uso',
-		icono: texto('Aa'),
+		icono: texto('F'),
 		url: 'https://github.com/erikdkennedy/figtree',
 		rol: 'Tipografía de la interfaz y del texto corrido.',
 		justificacion: 'Sans geométrica legible a tamaños pequeños, con cifras tabulares para tablas y métricas.'
@@ -345,20 +344,6 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		url: 'https://lucide.dev',
 		rol: 'Iconografía de la interfaz (la UI no usa emojis).',
 		justificacion: 'Iconos SVG consistentes por componente; se importan solo los usados.'
-	},
-	{
-		id: 'pagedjs',
-		nombre: 'Paged.js',
-		version: '0.4.3',
-		autor: 'Paged.js contributors',
-		licencia: 'MIT',
-	reference: 'Paged.js Contributors. (2024). Paged.js (v0.4.3). https://pagedjs.org. (Consulta: 12/10/2026).',
-		estado: 'en-uso',
-		icono: { tipo: 'raw', svg: PAGEDJS_SVG },
-		url: 'https://pagedjs.org',
-		rol: 'Pagina la carpeta web a A4: encabezado, pie, índice con números reales y tabla de 130 rutas sin perder filas.',
-		justificacion:
-			'El documento es la misma app web impresa: lo que ve el tribunal es lo que genera el código, verificado por script.'
 	},
 	{
 		id: 'mermaid',

@@ -6,7 +6,7 @@ import { extractText, type Doc } from '../../../contracts/doc.ts';
 import { ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, UsernameSchema, checkBio, checkPhoto, fieldError, isFieldError } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
 import { userAttributes, userNames, users } from '../../../schema/auth.ts';
-import { chatJuicios, postVeredictos } from '../../../schema/moderation.ts';
+import { chatJuicios } from '../../../schema/moderation.ts';
 import { posts } from '../../../schema/posts.ts';
 import { conversations, userReputation } from '../../../schema/social.ts';
 import { Contract } from '../../contract.ts';
@@ -36,7 +36,6 @@ export type PublicProfile = {
 	tipo_cuenta: string;
 	alta: string | null;
 	email_verificado: boolean;
-	telefono_verificado: boolean;
 	atributos: Array<{ clave: string; valor: string }>;
 	n_seguidores?: number;
 	n_seguidos?: number;
@@ -61,12 +60,11 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
 		.select({
 			id: users.id,
 			username: users.username,
-			photoUrl: users.photoUrl,
+			photoUrl: users.fotoUrl,
 			bio: users.bio,
-			accountType: users.accountType,
+			accountType: users.tipoCuenta,
 			vemail: users.vemail,
-			vphone: users.vphone,
-			visibilidad: users.visibility,
+			visibilidad: users.visibilidad,
 			createdAt: users.createdAt
 		})
 		.from(users)
@@ -79,7 +77,7 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
 	if (!(await profileVisibleTo(viewerId, { id: row.id, visibilidad: (row as unknown as Record<string, string>).visibilidad ?? 'publico' }))) {
 		return {
 			user_id: row.id, username: row.username, nombre: null, foto_url: null, bio: null, tipo_cuenta: row.accountType ?? 'persona',
-			alta: null, email_verificado: false, telefono_verificado: false, atributos: [], privado: true,
+			alta: null, email_verificado: false, atributos: [], privado: true,
 			n_seguidores: 0, n_seguidos: 0
 		};
 	}
@@ -99,7 +97,6 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
 		tipo_cuenta: row.accountType ?? 'persona',
 		alta: row.createdAt ? (row.createdAt as Date).toISOString() : null,
 		email_verificado: row.vemail != null,
-		telefono_verificado: row.vphone != null,
 		atributos: (visibles.get(row.id) ?? []).map((a) => ({ clave: a.clave, valor: a.valor })),
 		n_seguidores: cont.seguidores,
 		n_seguidos: cont.seguidos,
@@ -175,12 +172,12 @@ export const searchUsers = defineEndpoint(SearchUsersContract, async (ctx) => {
 	return findPeople(q['q'] ?? '');
 });
 
-// ── get-memoria.ts:  Endpoint GET /cuenta/memoria (la Memoria: veredictos, tratos y reputación propios). ──
+// ── get-memoria.ts:  Endpoint GET /me/memoria (la Memoria: tratos y reputación propios). ──
 /** Contrato: memoria propia; requiere sesión; apagada = {enabled:false}. */
 export const GetMemoriaContract = {
 	path: '/me/memoria',
 	method: 'GET',
-	summary: 'Own memory: my verdicts, deals and reputation.',
+	summary: 'Own memory: deals and reputation.',
 	tags: ['world'],
 	guards: [enforceOrigin, requireSession],
 	I: [],
@@ -197,21 +194,6 @@ export const getMemoria = defineEndpoint(GetMemoriaContract, async (ctx) => {
 	const settings = (await fetchSettings(me)) as { mostrar_memoria?: boolean };
 	if (settings.mostrar_memoria !== true) return { enabled: false };
 
-	const veredictoRows = await orm()
-		.select({
-			postId: posts.id,
-			doc: posts.doc,
-			kind: postVeredictos.kind,
-			winner: postVeredictos.winner,
-			percent: postVeredictos.percent,
-			votes: postVeredictos.votes
-		})
-		.from(posts)
-		.innerJoin(postVeredictos, eq(postVeredictos.postId, posts.id))
-		.where(eq(posts.authorId, me))
-		.orderBy(desc(postVeredictos.updatedAt))
-		.limit(20);
-
 	const mias = await orm()
 		.select({ id: conversations.id, aId: conversations.aId, bId: conversations.bId })
 		.from(conversations)
@@ -224,9 +206,9 @@ export const getMemoria = defineEndpoint(GetMemoriaContract, async (ctx) => {
 			.select()
 			.from(chatJuicios)
 			.where(and(
-				eq(chatJuicios.contextType, 'directo'),
-				inArray(chatJuicios.contextId, ids),
-				inArray(chatJuicios.kind, ['operacion', 'alerta'])
+				eq(chatJuicios.contextoTipo, 'directo'),
+				inArray(chatJuicios.contextoId, ids),
+				inArray(chatJuicios.tipo, ['operacion', 'alerta'])
 			))
 			.orderBy(desc(chatJuicios.createdAt))
 			.limit(20);
@@ -237,9 +219,9 @@ export const getMemoria = defineEndpoint(GetMemoriaContract, async (ctx) => {
 	const nameById = new Map(nombres.map((n) => [n.id, n.username] as const));
 	const peerByConv = new Map(mias.map((c) => [c.id, c.aId === me ? c.bId : c.aId] as const));
 	const tratos = juicios.map((j) => ({
-		kind: j.kind,
+		kind: j.tipo,
 		severity: j.severity,
-		with: nameById.get(peerByConv.get(j.contextId) ?? '') ?? '?',
+		with: nameById.get(peerByConv.get(j.contextoId) ?? '') ?? '?',
 		text: ((j.content ?? {}) as Record<string, unknown>)['text'] ?? null,
 		at: j.createdAt
 	}));
@@ -249,18 +231,14 @@ export const getMemoria = defineEndpoint(GetMemoriaContract, async (ctx) => {
 		.from(userReputation)
 		.where(eq(userReputation.userId, me));
 
-	const veredictos = veredictoRows.map((v) => ({
-		...v,
-		title: extractText((v.doc ?? []) as Doc).split('\n')[0]?.slice(0, 120) ?? ''
-	}));
-	return { enabled: true, veredictos, tratos, reputacion };
+	return { enabled: true, tratos, reputacion };
 });
 
 // ── profile-fields.ts:  Campos simples de perfil (foto, bio) con upsert. ──
 /**
  * Definición de campo simple de perfil (columna, claves de body/respuesta y validador).
  */
-export type FieldDef = { column: 'photoUrl' | 'bio'; bodyKey: string; respKey: string; check: (raw: unknown) => string | null };
+export type FieldDef = { column: 'fotoUrl' | 'bio'; bodyKey: string; respKey: string; check: (raw: unknown) => string | null };
 
 /** Shared upsert: creates or updates one owner pair. */
 export const runUpsert = async (userId: string, key: string, body: Record<string, unknown>): Promise<unknown> =>
@@ -276,8 +254,9 @@ export const runSaveField = async (userId: string, def: FieldDef, raw: unknown):
 		throw e;
 	}
 	await orm().update(users).set({ [def.column]: value } as Partial<typeof users.$inferInsert>).where(eq(users.id, userId));
-	if (def.column === 'photoUrl' && value) {
-		const m = /^https?:\/\/[^/]+(\/media\/[0-9a-f-]{36})/i.exec(value) ?? /^(\/media\/[0-9a-f-]{36})/i.exec(value);
+	if (def.column === 'fotoUrl' && value) {
+		// Los medios propios viven en /medios/<uuid>; la ruta vieja era /media/.
+		const m = /^https?:\/\/[^/]+(\/medios?\/[0-9a-f-]{36})/i.exec(value) ?? /^(\/medios?\/[0-9a-f-]{36})/i.exec(value);
 		if (m) {
 			await markMediaUsage(m[1]!.split('?')[0]!.split('/').pop()!, `perfil:${userId}`);
 		}
@@ -288,7 +267,7 @@ export const runSaveField = async (userId: string, def: FieldDef, raw: unknown):
 /**
  * Definición del campo foto de perfil.
  */
-export const photoDef: FieldDef = { column: 'photoUrl', bodyKey: 'foto_url', respKey: 'foto_url', check: checkPhoto };
+export const photoDef: FieldDef = { column: 'fotoUrl', bodyKey: 'foto_url', respKey: 'foto_url', check: checkPhoto };
 // Claves libres, visibilidad por dato, filtros solo en mapa (decisión del dueño):
 // la clave se guarda normalizada (trim + minúsculas) para agrupar "Guiso"/"guiso".
 

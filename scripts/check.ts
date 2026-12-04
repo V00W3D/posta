@@ -150,14 +150,18 @@ type ViolationDis = { file: string; line: number; rule: string; text: string };
 const COLOR_PREFIX_DIS = /^(ink|paper|post|field|brand|on-brand|on-senal|senal|caution|success|warning|danger|info|scrim|disabled)(-|$)/;
 
 /** Archivos donde los literales de color están permitidos (fuente de tokens o generados). */
+// Fuentes de color legítimas. Las rutas se actualizan con el código: al
+// renombrar `design-system/` a `diseno/`, la lista seguía apuntando al nombre
+// viejo y el chequeo marcaba como violación la propia fuente de tokens.
 const isTokenDis = (file: string): boolean =>
   file.endsWith("frontend/src/app.css") ||
-  file.endsWith("design-system/tokens.ts") ||
-  file.endsWith("features/posts/note-palette.ts") ||
+  file.includes("frontend/src/lib/diseno/") ||
+  // Correo HTML: los clientes de correo no entienden var(--token), así que
+  // las plantillas llevan el hex en línea por necesidad, no por descuido.
+  file.endsWith("backend/src/api/notify/templates.ts") ||
   file.includes("features/carpeta/") ||
   file.includes("routes/carpeta/") ||
-  file.includes("/diagramas/") ||
-  file.endsWith("backend/src/api/docs.ts"); // espejo del tema en Scalar (fondo paper, acento brand)
+  file.includes("/diagramas/");
 
 /** Reemplaza solo comentarios (línea, bloque y HTML) por espacios; los strings se conservan (las clases viven en atributos). */
 const stripCommentsDis = (src: string): string => {
@@ -383,9 +387,9 @@ const checkCintasDis = (seed: Map<string, string>, cintas: Map<string, string>):
   for (const [slug, acc] of seed) {
     const cinta = cintas.get(slug);
     if (!cinta) {
-      v.push({ file: "frontend/src/lib/features/posts/note-palette.ts", line: 1, rule: "CA-01-05:acento-faltante:" + slug, text: `sin acento para ${slug}` });
+      v.push({ file: "frontend/src/lib/features/postas/note-palette.ts", line: 1, rule: "CA-01-05:acento-faltante:" + slug, text: `sin acento para ${slug}` });
     } else if (cinta !== acc) {
-      v.push({ file: "frontend/src/lib/features/posts/note-palette.ts", line: 1, rule: "CA-01-05:deriva:" + slug, text: `${slug}: seed ${acc} != acento ${cinta}` });
+      v.push({ file: "frontend/src/lib/features/postas/note-palette.ts", line: 1, rule: "CA-01-05:deriva:" + slug, text: `${slug}: seed ${acc} != acento ${cinta}` });
     }
   }
   return v;
@@ -426,7 +430,7 @@ const checkTreeDis = async (root: string): Promise<ViolationDis[]> => {
   out.push(...checkContrastesDis(tokens));
   try {
     const seed = await readFile(join(root, "backend/src/scripts/seed.ts"), "utf8");
-    const pal = await readFile(join(root, "frontend/src/lib/features/posts/note-palette.ts"), "utf8");
+    const pal = await readFile(join(root, "frontend/src/lib/features/postas/note-palette.ts"), "utf8");
     out.push(...checkCintasDis(parseSeedAccentsDis(seed), parseCintasDis(pal)));
   } catch { /* seed o paleta ausentes: no se juzga */ }
   return out;
@@ -731,10 +735,11 @@ const cmdLanguage = async (rest: string[]): Promise<void> => {
   const dict = await loadFromTasksLen(root);
   const vs = await checkTreeLen(root, dict);
   // Ratchet (enmienda INFRA-17 en tasks.md): el CI solo falla ante español
-  // NUEVO. `--write-baseline <path>` congela lo existente; sin flags se lee
-  // `scripts/check-language-baseline.txt` y se ignoran sus entradas
-  // `archivo|palabra` (sin línea: robusto a corrimientos).
-  const keyOf = (x: { file: string; word: string }): string => `${x.file}|${x.word}`;
+  // NUEVO. `--write-baseline <path>` congela lo existente.
+  // La clave es el término, no la ruta: al reorganizar carpetas (features y
+  // rutas renombradas) cada archivo movido sumaba como deuda nueva aunque la
+  // palabra fuera la misma. Contando términos, el renombrado no mueve la aguja.
+  const keyOf = (x: { file: string; word: string }): string => x.word;
   if (args[0] === "--write-baseline" && args[1]) {
     const { writeFile } = await import("node:fs/promises");
     const lines = [...new Set(vs.map(keyOf))].sort();
@@ -948,7 +953,9 @@ const checkFontLoadingTip = (html: string, css: string): ViolationTip[] => {
  */
 const checkFontFamilyTip = (file: string, raw: string): ViolationTip[] => {
 	const v: ViolationTip[] = [];
-	if (file.includes("features/carpeta/") || file.includes("/diagramas/") || file.endsWith("app.css")) return v;
+	// La carpeta y sus láminas son documento impreso: eligen tipografía a
+	// propósito (Times en la lámina de figuras), no la escala de la interfaz.
+	if (file.includes("features/carpeta/") || file.includes("routes/carpeta/") || file.includes("/diagramas/") || file.endsWith("app.css")) return v;
 	const lines = raw.split("\n");
 	lines.forEach((ln, idx) => {
 		const t = ln.trim();
@@ -1186,6 +1193,34 @@ if (violacionesMod.length > 0) {
 console.log('Modularidad: OK (index.ts).');
 };
 
+/**
+ * Intención: la propiedad Drizzle es el camelCase de su columna SQL, así que
+ * `tipoCuenta: text('tipo_cuenta')` y no `accountType`. Qué falla si: alguien
+ * declara una columna nueva con el nombre en inglés. Efecto: sale con 1 y
+ * lista los pares desalineados.
+ */
+const cmdSchema = async (): Promise<void> => {
+	const raiz = process.cwd();
+	const camel = (col: string): string => {
+		const p = col.split('_');
+		return p[0] + p.slice(1).map((x) => x[0].toUpperCase() + x.slice(1)).join('');
+	};
+	const malos: string[] = [];
+	for (const archivo of new Bun.Glob('backend/src/schema/*.ts').scanSync({ cwd: raiz })) {
+		const texto = await Bun.file(`${raiz}/${archivo}`).text();
+		for (const m of texto.matchAll(/^\t(\w+): \w+\('([a-z_0-9]+)'/gm)) {
+			const [, prop, col] = m;
+			if (prop !== camel(col)) malos.push(`${archivo}: ${prop} debería ser ${camel(col)} (columna '${col}')`);
+		}
+	}
+	if (malos.length) {
+		console.error(`check-schema: ${malos.length} propiedad(es) fuera de alineación`);
+		for (const m of malos) console.error(`  ${m}`);
+		process.exit(1);
+	}
+	console.log('check-schema: OK (propiedad = camelCase de la columna)');
+};
+
 /** Subcomandos disponibles. */
 const CMDS: Record<string, (rest: string[]) => Promise<void>> = {
 	estilo: cmdStyle,
@@ -1194,7 +1229,8 @@ const CMDS: Record<string, (rest: string[]) => Promise<void>> = {
 	tipografia: cmdTypography,
 	layout: cmdLayout,
 	jsdoc: cmdJsdoc,
-	modularidad: cmdModularity
+	modularidad: cmdModularity,
+	esquema: cmdSchema
 };
 
 const cmd = Bun.argv[2];

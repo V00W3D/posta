@@ -9,15 +9,15 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { legalesApi, type DocLegal } from '$lib/features/legales/api';
-	import { authApi } from '$lib/features/auth';
+	import { authApi } from '$lib/features/cuenta';
 	import { seccionarLegal } from '$lib/features/legales/docs';
 	import { smoothBehavior } from '$lib/utils';
-	import { createResource } from '$lib/core/async.svelte';
+	import { createResource } from '$lib/nucleo/async.svelte';
 	import { toast } from '$lib/stores.svelte';
 	import { session } from '$lib/stores.svelte';
-	import Button from '$lib/design-system/primitives/Button.svelte';
-	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import Logo from '$lib/design-system/primitives/Logo.svelte';
+	import Button from '$lib/diseno/primitives/Button.svelte';
+	import Icon from '$lib/diseno/primitives/Icon.svelte';
+	import Logo from '$lib/diseno/primitives/Logo.svelte';
 
 	type Props = {
 		key: 'terminos' | 'privacidad' | 'normas';
@@ -25,12 +25,12 @@
 		destino?: string;
 	};
 
-	let { key, pendiente = false, destino = '/feed' }: Props = $props();
+	let { key, pendiente = false, destino = '/inicio' }: Props = $props();
 
 	const ORDEN = [
-		{ clave: 'terminos', titulo: 'Términos de uso', ruta: '/legal/terminos' },
-		{ clave: 'privacidad', titulo: 'Política de privacidad', ruta: '/legal/privacidad' },
-		{ clave: 'normas', titulo: 'Normas de la comunidad', ruta: '/legal/normas' }
+		{ clave: 'terminos', titulo: 'Términos de uso', ruta: '/normas/terminos' },
+		{ clave: 'privacidad', titulo: 'Política de privacidad', ruta: '/normas/privacidad' },
+		{ clave: 'normas', titulo: 'Normas de la comunidad', ruta: '/normas/normas' }
 	] as const;
 	const idx = ORDEN.findIndex((d) => d.clave === key);
 	const anterior = idx > 0 ? ORDEN[idx - 1] : null;
@@ -121,7 +121,7 @@
 		} finally {
 			session.logout();
 			saliendo = false;
-			await goto('/login');
+			await goto('/ingresar');
 		}
 	}
 </script>
@@ -139,7 +139,7 @@
 		<!-- AI · AC · AD -->
 		<div data-cabecera-contenido class="legal-cabecera">
 			<a
-				href={session.isAuthenticated() ? '/feed' : '/'}
+				href={session.isAuthenticated() ? '/inicio' : '/'}
 				aria-label="Posta, inicio"
 				class="legal-logo"
 			>
@@ -152,9 +152,9 @@
 			<div class="legal-acciones">
 				<button type="button" class="legal-boton" onclick={imprimir}>Imprimir</button>
 				{#if session.isAuthenticated()}
-					<a href="/feed" class="legal-boton legal-boton--fuerte">Volver a la app</a>
+					<a href="/inicio" class="legal-boton legal-boton--fuerte">Volver a la app</a>
 				{:else}
-					<a href="/login" class="legal-boton legal-boton--fuerte">Ingresar</a>
+					<a href="/ingresar" class="legal-boton legal-boton--fuerte">Ingresar</a>
 				{/if}
 			</div>
 		</div>

@@ -1,0 +1,90 @@
+erDiagram
+    users ||--o{ postas : "author id"
+    users ||--o{ postas : "resolved by"
+    users ||--o{ posta_reportes : "reporter id"
+    users ||--o{ reportes : "reporter id"
+    users ||--o{ reportes : "resuelto por"
+    users {
+        uuid id PK
+        text username UK
+        text pass_hash
+        text email UK
+        text vemail UK
+        text phone UK
+        text vphone UK
+        uuid role_id
+        text foto_url
+        text bio
+        uuid sex_id
+        boolean deleted
+        timestamp deleted_at
+        text visibilidad
+        text baja_motivo
+        timestamp suspendido_hasta
+        text suspension_motivo
+        text terminos_version
+        timestamp terminos_at
+        text totp_secreto
+        boolean totp_activo
+        timestamp created_at
+        timestamp updated_at
+        tsvector busqueda
+    }
+    postas {
+        uuid id PK
+        uuid author_id
+        text canal
+        jsonb doc
+        integer doc_version
+        text tag
+        text tags
+        text regla_resolucion
+        boolean resolved
+        uuid resolved_by
+        boolean deleted
+        timestamp deleted_at
+        timestamp created_at
+        timestamp updated_at
+        timestamp expires_at
+        jsonb estilo
+        integer vistas
+        text precio
+        text lugar
+        boolean flex_price
+        boolean disponible
+        text visibilidad
+        text modo_evento
+        timestamp fecha_evento
+        tsvector busqueda
+    }
+    chat_juicios {
+        uuid id PK
+        text contexto_tipo
+        uuid contexto_id
+        text tipo
+        text severidad
+        jsonb contenido
+        text juez
+        timestamp created_at
+    }
+    posta_reportes {
+        uuid id PK
+        uuid posta_id
+        uuid reporter_id
+        text motivo
+        text estado
+        timestamp created_at
+    }
+    reportes {
+        uuid id PK
+        text objeto_tipo
+        uuid objeto_id
+        uuid reporter_id
+        text motivo
+        text detalle
+        text estado
+        uuid resuelto_por
+        timestamp resuelto_at
+        text accion
+        timestamp created_at
+    }

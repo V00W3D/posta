@@ -10,18 +10,17 @@ export const PORTADA: Portada = {
 	tipo: 'Manual técnico',
 	subtitulo: 'Red social de código abierto',
 	proyecto: 'Posta',
-	autor: 'Navarro, Victor Leandro',
+	autor: 'Victor Leandro Navarro',
 	legajo: '61550',
-	dni: '47356699',
 	carrera: 'Tecnicatura Universitaria en Programación (TUP) — Plan 2024',
 	institucion: 'UTN · Facultad Regional Tucumán (FRT)',
-	tutor: 'Ing. Ruth Díaz Lamberti — Prof. Raúl Politi',
-	fecha: '23/11/2026 — Mesa I (5.° llamado), Metodología de Sistemas II'
+	tutor: 'Ing. Ruth Díaz Lamberti',
+	fecha: '24 de noviembre de 2026'
 };
 
 /** Portada del manual de usuario (documento separado). */
 export const PORTADA_MANUAL: Portada = {
 	...PORTADA,
 	tipo: 'Manual de usuario',
-	subtitulo: 'Guía de uso de Posta'
+	subtitulo: 'Guía de uso de la aplicación'
 };

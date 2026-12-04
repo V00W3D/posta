@@ -30,7 +30,7 @@ destino | antes→después | riesgo | prioridad`.
 | id | concepto | ocurrencias (observado) | variaciones | verdad canónica | destino | antes→después | riesgo | prioridad |
 |---|---|---|---|---|---|---|---|---|
 | A1 | `await import()` para `orm`/`schema`/`drizzle-orm` dentro de funciones | ~100 sitios (medido con grep): `visibility.ts`×18, `post-write.ts`×11, `message-rows.ts`×8, `guards.ts`×5, `feed-search.ts`×5, `counters.ts`×5, `public-profile.ts`×5, `notifications-svc.ts`×4 | Idénticas (3 líneas por función) | Import estático en cabecera; dinámico solo ante ciclo real | Mismo archivo | ~100→~10 | Bajo (tsc lo demuestra) | P1 |
-| A2 | Ciclos reales que sobrevivirían a A1 | `posts/guards.ts:25`→`social/index.ts`; `social/laya.ts:13`→`posts/chat-judge.ts`; `notifications-svc.ts`→`posts/feed-rows.ts` + `api/visibility.ts` (observado) | — | Mover `post-ops`/`touchChat`/tipos a módulo neutro o invertir la arista; prohibir `await import` fuera de lista blanca vía ci-greps | Módulo nuevo o reubicación | ciclos 3→0 | Medio | P1 (bloquea A1) |
+| A2 | Ciclos reales que sobrevivirían a A1 | `posts/guards.ts:25`→`social/index.ts`; `social/laya.ts:13`→`posts/chat-judge.ts`; `notifications-svc.ts`→`posts/inicio-rows.ts` + `api/visibility.ts` (observado) | — | Mover `post-ops`/`touchChat`/tipos a módulo neutro o invertir la arista; prohibir `await import` fuera de lista blanca vía ci-greps | Módulo nuevo o reubicación | ciclos 3→0 | Medio | P1 (bloquea A1) |
 | A3 | `touchMessagePost`/`touchChat` envueltos en try/catch idéntico en cada llamada | `message-react.ts:34-36` y `:45-47` (observado, mismo comentario "el juicio no rompe la reacción"); buscar `touchChat(` y `touchPost(` para el resto | Solo cambia la función tocada | Helper `withTouch(fn)` o mover el try/catch dentro de `touch*` (el juicio nunca debe romper: la política ya existe, falta el mecanismo) | `post-judge.ts`/`chat-judge.ts` | N wrappers→0 | Bajo | P2 |
 
 ### B. Visibilidad y autorización (seguridad, prioridad máxima)
@@ -107,7 +107,7 @@ destino | antes→después | riesgo | prioridad`.
 - Cursor en vez de OFFSET (medido ronda 2: sin caso).
 - Más quema de baseline allá de I1 (decisión I8: wire/producto/comentarios).
 - Reescritura del planificador a líder externo (E3: sin evidencia de 2+ instancias hoy).
-- Tocar `panel.svelte`/feed por estética (sin medición §5).
+- Tocar `panel.svelte`/inicio por estética (sin medición §5).
 - Nuevas dependencias (cero, por doctrina; todo lo propuesto usa lo existente).
 
 ## Registro de ejecución (2026-10-08, rama consolidacion-contrato)
@@ -153,9 +153,9 @@ destino | antes→después | riesgo | prioridad`.
   de gracia y la detección de robo). Canónica = solo vencidos
   (`tokens.cleanTokens`, dueño del módulo); ahora recibe `Db` y el job
   delega siempre con `db(external)`.
-- F1 hecho: `recovery.ts` nunca limpiaba el cupo al éxito (verify/login
+- F1 hecho: `recovery.ts` nunca limpiaba el cupo al éxito (verify/ingresar
   sí). Se agregó `clearAsync('recovery', row.payload)` tras el reset:
-  el éxito prueba titularidad del email, mismo criterio que verify/login.
+  el éxito prueba titularidad del email, mismo criterio que verify/ingresar.
   `withQuota` genérico descartado: el doble-cupón de login (id+ip) no
   calza en el molde de clave única; sería abstracción prematura (§1.5).
 - G3 cerrado: el único clon restante es auto-clon de 6 líneas en

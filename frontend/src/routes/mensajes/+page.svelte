@@ -16,12 +16,12 @@
 	import { goto } from '$app/navigation';
 	import { onSessionSettled, session } from '$lib/stores.svelte';
 	import { toast } from '$lib/stores.svelte';
-	import { esApiError } from '$lib/core/http';
-	import { mensajesApi, type Conversacion, type LayaSignals, type MensajeDirecto } from '$lib/features/messages/api';
-	import { downloadThread, type ExportFormat } from '$lib/features/posts/download';
-	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import Modal from '$lib/design-system/primitives/Modal.svelte';
-	import Menu from '$lib/design-system/primitives/Menu.svelte';
+	import { esApiError } from '$lib/nucleo/http';
+	import { mensajesApi, type Conversacion, type LayaSignals, type MensajeDirecto } from '$lib/features/mensajes/api';
+	import { downloadThread, type ExportFormat } from '$lib/features/postas/download';
+	import Icon from '$lib/diseno/primitives/Icon.svelte';
+	import Modal from '$lib/diseno/primitives/Modal.svelte';
+	import Menu from '$lib/diseno/primitives/Menu.svelte';
 	import {
 		groupByDay,
 		debeBajarAlRecibir,
@@ -32,17 +32,17 @@
 		MENSAJE_AVISO,
 		MENSAJE_MAX,
 		vistoUltimoPropio
-	} from '$lib/features/messages/chat';
-	import Button from '$lib/design-system/primitives/Button.svelte';
+	} from '$lib/features/mensajes/chat';
+	import Button from '$lib/diseno/primitives/Button.svelte';
 	import { shortId } from '$lib/utils';
-	import Botonera from '$lib/design-system/primitives/Botonera.svelte';
-	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
-	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
-	import { askConfirm } from '$lib/design-system/primitives/confirm.svelte';
+	import Botonera from '$lib/diseno/primitives/Botonera.svelte';
+	import Avatar from '$lib/diseno/primitives/Avatar.svelte';
+	import EstadoVista from '$lib/diseno/primitives/ViewState.svelte';
+	import { askConfirm } from '$lib/diseno/primitives/confirm.svelte';
 	import BloquearModal from '$lib/features/ventanas/BloquearModal.svelte';
-	import Inbox from '$lib/features/messages/Inbox.svelte';
-	import DealPanel, { type DealTerms } from '$lib/features/messages/DealPanel.svelte';
-	import { displayablePhotoUrl, recordVoice, canRecord, subirMedio, type Grabacion } from '$lib/features/media';
+	import Inbox from '$lib/features/mensajes/Inbox.svelte';
+	import DealPanel, { type DealTerms } from '$lib/features/mensajes/DealPanel.svelte';
+	import { displayablePhotoUrl, recordVoice, canRecord, subirMedio, type Grabacion } from '$lib/features/medios';
 
 	let conversations = $state<Conversacion[]>([]);
 	let loading = $state(true);
@@ -75,7 +75,9 @@
 	let layaOn = $state(true);
 	let signals = $state<LayaSignals>({ alert: null, deals: [], total: 0, since: null });
 	let deal = $state<DealTerms>({});
-	let dealOpen = $state(true);
+	// En el teléfono «Lo acordado» no tiene lugar al costado: arranca cerrado y
+	// se abre como hoja desde abajo, encima del chat en vez de comerle el ancho.
+	let dealOpen = $state(typeof window === 'undefined' ? true : window.matchMedia('(min-width: 768px)').matches);
 	let showDigest = $state(false);
 	let volKind = $state('normal');
 	let volStatus = $state('abierto');
@@ -419,12 +421,12 @@
 	}
 
 	// Propósito: esperar a session.refresh() del layout; el onMount sin
-	// espera redirigía a /login incluso con sesión válida en recarga directa.
+	// espera redirigía a /ingresar incluso con sesión válida en recarga directa.
 	let gate = $state({ done: false });
 	$effect(() => {
 		onSessionSettled(gate, () => {
 			if (!session.isAuthenticated()) {
-				void goto('/login?redirect=/mensajes');
+				void goto('/ingresar?redirect=/mensajes');
 				return;
 			}
 			void loadInbox();
@@ -517,19 +519,26 @@
 						<p class="truncate font-bold text-body">{otro || '…'}</p>
 						{#if otro}<p class="truncate text-caption text-ink-600">@{otro}{activaConv?.silenciada ? ' · silenciado' : ''}</p>{/if}
 					</div>
+					<!-- En el teléfono estos dos no entran al lado del nombre: van al menú. -->
 					{#if layaOn}
-						<Button variant="ghost" size="sm" onclick={() => (showDigest = !showDigest)} aria-expanded={showDigest}>Resumen</Button>
+						<span class="hidden sm:inline-flex">
+							<Button variant="ghost" size="sm" onclick={() => (showDigest = !showDigest)} aria-expanded={showDigest}>Resumen</Button>
+						</span>
 					{/if}
 					{#if !dealOpen}
-						<Button variant="ghost" size="sm" onclick={() => (dealOpen = true)}>Acuerdo</Button>
+						<span class="hidden sm:inline-flex">
+							<Button variant="ghost" size="sm" onclick={() => (dealOpen = true)}>Acuerdo</Button>
+						</span>
 					{/if}
 					<!-- AD · [icono: Ellipsis] -->
 					<Menu
 						buttonLabel="Opciones del chat"
 						items={[
+							...(layaOn ? [{ label: showDigest ? 'Ocultar el resumen' : 'Ver el resumen', action: () => (showDigest = !showDigest) }] : []),
+							{ label: 'Ver lo acordado', action: () => (dealOpen = true) },
 							{ label: activaConv?.silenciada ? 'Dejar de silenciar' : 'Silenciar chat', action: () => void mute() },
 							{ label: layaOn ? 'Apagar la IA' : 'Prender la IA', action: () => void toggleLaya() },
-							{ label: 'Ver perfil', action: () => void goto(`/user/${otro}`) },
+							{ label: 'Ver perfil', action: () => void goto(`/persona/${otro}`) },
 							...(activaConv
 								? [
 										{
@@ -652,7 +661,7 @@
 														<button type="button" class="inline-flex min-h-[24px] items-center underline" onclick={() => (editingId = null)}>Cancelar</button>
 													</div>
 												{:else}
-													<p class="mt-0.5 flex justify-end gap-2 text-micro opacity-80">
+													<p class="acciones mt-0.5 flex justify-end gap-2 text-micro opacity-80">
 														<button type="button" class="inline-flex min-h-[24px] items-center underline" onclick={() => startEditing(m)}>Editar</button>
 														<button type="button" class="inline-flex min-h-[24px] items-center underline" onclick={() => deleteMessage(m.id)}>Borrar</button>
 													</p>
@@ -681,30 +690,31 @@
 					<!-- BC · compositor -->
 					<form class="sticky bottom-0 border-t border-ink-200 bg-paper-raised px-3 py-2" onsubmit={(e) => { e.preventDefault(); void send(); }}>
 						<label class="sr-only" for="compositor">Escribí tu mensaje</label>
-						<textarea
-							id="compositor"
-							bind:value={body}
-							enterkeyhint="send"
-							onkeydown={alTeclear}
-							rows={Math.min(6, Math.max(1, body.split('\n').length))}
-							maxlength={MENSAJE_MAX}
-							disabled={!aceptada || enviando || volStatus === 'cerrado'}
-							placeholder={volStatus === 'cerrado' ? 'Chat archivado' : aceptada ? 'Escribí tu mensaje… (Enter envía)' : 'Aceptá la solicitud para responder'}
-							class="round-md max-h-36 w-full resize-none border border-ink-200 bg-paper px-2 py-1 text-body disabled:opacity-50"
-						></textarea>
-						<div class="mt-1 flex items-center justify-between">
-							{#if body.length >= MENSAJE_AVISO}
-								<span class="text-micro text-ink-600">{body.length}/{MENSAJE_MAX}</span>
-							{:else if recording}
-								<span role="status" class="text-micro text-danger">Grabando {voiceSecs}s… tocá el micrófono para mandar</span>
+						<!-- Una sola fila: el campo crece, el micrófono y el envío quedan al pie. -->
+						<div class="flex items-end gap-2">
+							<textarea
+								id="compositor"
+								bind:value={body}
+								enterkeyhint="send"
+								onkeydown={alTeclear}
+								rows={Math.min(6, Math.max(1, body.split('\n').length))}
+								maxlength={MENSAJE_MAX}
+								disabled={!aceptada || enviando || volStatus === 'cerrado'}
+								placeholder={volStatus === 'cerrado' ? 'Chat archivado' : aceptada ? 'Escribí tu mensaje…' : 'Aceptá la solicitud para responder'}
+								class="round-md max-h-36 min-h-11 min-w-0 flex-1 resize-none border border-ink-200 bg-paper px-3 py-2 text-body disabled:opacity-50"
+							></textarea>
+							<!-- Con texto va el envío; vacío, el micrófono. Uno solo, del alto del campo. -->
+							{#if body.trim()}
+								<Button type="submit" variant="brand" size="sm" class="h-11 w-11 shrink-0 px-0" disabled={enviando || !aceptada || volStatus === 'cerrado'} aria-label={enviando ? 'Enviando' : 'Enviar'}><Icon name="Send" /></Button>
 							{:else}
-								<span></span>
+								<Button type="button" variant="ghost" size="sm" class="h-11 w-11 shrink-0 px-0" disabled={!aceptada || enviando} aria-label={recording ? 'Terminar y mandar el audio' : 'Grabar nota de voz'} onclick={() => void toggleVoice()}>{#if recording}<span class="text-micro">{voiceSecs}s</span>{:else}<Icon name="Mic" decorativo />{/if}</Button>
 							{/if}
-							<div class="flex items-center gap-2">
-								<Button type="button" variant="ghost" size="sm" disabled={!aceptada || enviando} onclick={() => void toggleVoice()}><Icon name="Mic" etiqueta={recording ? 'Terminar y mandar el audio' : 'Grabar nota de voz'} /> {recording ? `${voiceSecs}s` : ''}</Button>
-								<Button type="submit" variant="brand" size="sm" disabled={!body.trim() || enviando || !aceptada || volStatus === 'cerrado'}><Icon name="Send" /> {enviando ? 'Enviando…' : 'Enviar'}</Button>
-							</div>
 						</div>
+						{#if body.length >= MENSAJE_AVISO}
+							<p class="mt-1 text-micro text-ink-600">{body.length}/{MENSAJE_MAX}</p>
+						{:else if recording}
+							<p role="status" class="mt-1 text-micro text-danger">Grabando {voiceSecs}s… tocá el micrófono para mandar</p>
+						{/if}
 					</form>
 						</div>
 					</div>
@@ -742,6 +752,19 @@
 	{/if}
 
 <style>
+	/* Editar/Borrar aparecen al pasar por encima o al enfocar. En un teléfono no
+	   hay hover, así que ahí se quedan visibles (y el dedo los toca igual porque
+	   cada uno tiene su área táctil de 44). */
+	@media (hover: hover) {
+		.acciones {
+			opacity: 0;
+			transition: opacity var(--duration-fast);
+		}
+		li:hover .acciones,
+		li:focus-within .acciones {
+			opacity: 0.8;
+		}
+	}
 	.hidden { display: none; }
 	@media (min-width: 768px) {
 		.md\:flex { display: flex; }

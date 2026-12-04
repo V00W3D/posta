@@ -1,21 +1,24 @@
 {
-	"threshold": 3,
-	"minTokens": 70,
-	"format": [
-		"typescript",
-		"svelte",
-		"css"
-	],
-	"ignore": [
-		"**/node_modules/**",
-		"**/.svelte-kit/**",
-		"**/build/**",
-		"**/drizzle/**",
-		"**/*.test.ts",
-		"**/all-emojis.ts"
-	],
-	"reporters": [
-		"console"
-	],
-	"absolute": false
+  "threshold": 3,
+  "minTokens": 70,
+  "format": [
+    "typescript",
+    "svelte",
+    "css"
+  ],
+  "ignore": [
+    "**/*.test.ts",
+    "**/.svelte-kit/**",
+    "**/Icon.svelte",
+    "**/all-emojis.ts",
+    "**/build/**",
+    "**/drizzle/**",
+    "**/frontend/src/lib/assets/carpeta/**",
+    "**/frontend/src/lib/contracts/**",
+    "**/node_modules/**"
+  ],
+  "reporters": [
+    "console"
+  ],
+  "absolute": false
 }

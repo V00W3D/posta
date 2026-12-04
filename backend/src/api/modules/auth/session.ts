@@ -10,7 +10,8 @@ import {env} from '../../../env.ts';
 import {roles, tokens, users} from '../../../schema/auth.ts';
 import {aliveRows, msOf, nowMs} from '../../../time.ts';
 import {clearAsync, limit, recordAsync} from '../../middleware/limits.ts';
-import {and, eq, gt, isNull, lt, ne, or, sql} from 'drizzle-orm';
+import { parseAgent, claveDispositivo } from './agent.ts';
+import { and, eq, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import {HTTPException} from 'hono/http-exception';
 import {createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual} from 'node:crypto';
 import * as v from 'valibot';
@@ -24,35 +25,25 @@ export const SESSION_DAYS = 30;
 // Sesiones activas por familia: listar y revocar.
 
 // WIRE: las claves de SesionActiva viajan tal cual al JSON de GET /me/sesiones.
-/** Símbolo exportado `ActiveSession`. */
+/**
+ * Símbolo exportado `ActiveSession`: una fila por dispositivo, con sus
+ * instancias adentro (dos pestañas del mismo aparato son un dispositivo).
+ */
 export type ActiveSession = {
-	family_id: string;
-	dispositivo: string;
+	clave: string;
+	etiqueta: string;
 	navegador: string;
 	sistema: string;
+	plataforma: string;
+	forma: string;
+	cliente: string;
+	modelo: string | null;
 	ip: string | null;
-	last_seen_at: string;
+	ultima: string;
+	primera: string;
 	actual: boolean;
-	creada_at: string;
-}
-
-// user_agent → navegador/SO aproximados (substring, sin dependencia nueva).
-const parseAgent = (ua: string | null): { navegador: string; sistema: string } => {
-	const s = ua ?? '';
-	let navegador = 'Desconocido';
-	if (/edg/i.test(s)) navegador = 'Edge';
-	else if (/opr|opera/i.test(s)) navegador = 'Opera';
-	else if (/chrome/i.test(s)) navegador = 'Chrome';
-	else if (/firefox/i.test(s)) navegador = 'Firefox';
-	else if (/safari/i.test(s)) navegador = 'Safari';
-	else if (/curl/i.test(s)) navegador = 'curl';
-	let sistema = 'Desconocido';
-	if (/android/i.test(s)) sistema = 'Android';
-	else if (/iphone|ipad|ios/i.test(s)) sistema = 'iOS';
-	else if (/windows/i.test(s)) sistema = 'Windows';
-	else if (/mac os|macintosh/i.test(s)) sistema = 'macOS';
-	else if (/linux/i.test(s)) sistema = 'Linux';
-	return { navegador, sistema };
+	agente: string;
+	instancias: { family_id: string; actual: boolean; creada: string; ultima: string }[];
 }
 
 // IP aproximada: nunca se expone completa (AUTH-12 El sistema 1). IPv4
@@ -90,19 +81,51 @@ export const listSessions = async (userId: string, currentFamily: string | null)
 	const alive = aliveRows(rows, { expiresOf: (r) => msOf(r.expiresAt), latestOf: (r) => msOf(r.lastSeenAt!), extra: (r) => Boolean(r.familyId) });
 	const byFamily = new Map<string, (typeof alive)[number]>();
 	for (const r of alive) if (!byFamily.has(r.familyId!)) byFamily.set(r.familyId!, r);
-	return [...byFamily.values()].map((r) => {
-		const { navegador, sistema } = parseAgent(r.userAgent);
-		return {
+	// Agrupado por dispositivo: dos pestañas del mismo Chrome son dos familias
+	// distintas, pero para la persona es el mismo aparato.
+	const grupos = new Map<string, ActiveSession>();
+	for (const r of byFamily.values()) {
+		const agente = parseAgent(r.userAgent);
+		const clave = claveDispositivo(agente);
+		const instancia = {
 			family_id: r.familyId!,
-			dispositivo: sistema,
-			navegador,
-			sistema,
-			ip: approximateIp(r.ip ?? null),
-			last_seen_at: new Date(r.lastSeenAt!).toISOString(),
 			actual: r.familyId === currentFamily,
-			creada_at: new Date(r.createdAt!).toISOString()
+			creada: new Date(r.createdAt!).toISOString(),
+			ultima: new Date(r.lastSeenAt!).toISOString()
 		};
-	});
+		const previo = grupos.get(clave);
+		if (!previo) {
+			grupos.set(clave, {
+				clave,
+				etiqueta: agente.etiqueta,
+				navegador: agente.navegador,
+				sistema: agente.sistema,
+				plataforma: agente.plataforma,
+				forma: agente.forma,
+				cliente: agente.cliente,
+				modelo: agente.modelo,
+				ip: approximateIp(r.ip ?? null),
+				ultima: instancia.ultima,
+				primera: instancia.creada,
+				actual: instancia.actual,
+				agente: r.userAgent ?? '',
+				instancias: [instancia]
+			});
+			continue;
+		}
+		previo.instancias.push(instancia);
+		previo.actual ||= instancia.actual;
+		if (instancia.ultima > previo.ultima) {
+			previo.ultima = instancia.ultima;
+			previo.agente = r.userAgent ?? previo.agente;
+			previo.ip = approximateIp(r.ip ?? null) ?? previo.ip;
+		}
+		if (instancia.creada < previo.primera) previo.primera = instancia.creada;
+	}
+	// El dispositivo en uso primero; después, el que se vio últimamente.
+	return [...grupos.values()].sort((a, b) =>
+		a.actual === b.actual ? (a.ultima < b.ultima ? 1 : -1) : a.actual ? -1 : 1
+	);
 }
 
 // Dueño de una familia (user_id del token session vigente), o null si no existe.
@@ -211,7 +234,7 @@ export const checkCredentials = async (
 ): Promise<{ found: VerifiedAccount; restored: boolean }> => {
 	const lookup = identifier.includes('@') ? identifier.trim().toLowerCase() : identifier.trim();
 	const rows = await orm()
-		.select({ id: users.id, passHash: users.passHash, username: users.username, accountType: users.accountType, rol: roles.name, vemail: users.vemail, deleted: users.deleted, deletedAt: users.deletedAt, bajaMotivo: users.deactivationReason, terminosVersion: users.termsVersion, suspendidoHasta: users.suspendedUntil, suspensionMotivo: users.suspensionReason, totpSecreto: users.totpSecreto, totpActivo: users.totpActivo })
+		.select({ id: users.id, passHash: users.passHash, username: users.username, accountType: users.tipoCuenta, rol: roles.name, vemail: users.vemail, deleted: users.deleted, deletedAt: users.deletedAt, bajaMotivo: users.bajaMotivo, terminosVersion: users.terminosVersion, suspendidoHasta: users.suspendidoHasta, suspensionMotivo: users.suspensionMotivo, totpSecreto: users.totpSecreto, totpActivo: users.totpActivo })
 		.from(users)
 		.innerJoin(roles, eq(roles.id, users.roleId))
 		.where(
@@ -265,7 +288,7 @@ export const checkCredentials = async (
 		await orm().transaction(async (t) => {
 			await t
 				.update(users)
-				.set({ deleted: false, deletedAt: null, deactivationReason: null })
+				.set({ deleted: false, deletedAt: null, bajaMotivo: null })
 				.where(and(eq(users.id, found.id), eq(users.deleted, true)));
 		});
 		restored = true;
@@ -299,13 +322,20 @@ export const openSession = async (
 ): Promise<{ raw: string; userId: string; username: string; accountType: string; rol: string; persistente: boolean; restored: boolean; termsAccepted: boolean; terminosVersion: string; emailVerified: boolean }> => {
 	const { found, restored } = await checkCredentials(identifier, password, ip);
 	const ua = (userAgent ?? '').trim() || 'unknown';
+	// Si ya hay una sesión viva de este mismo dispositivo, la nueva se suma a esa
+	// familia: entrar de nuevo desde el mismo aparato no debe inventar otro
+	// dispositivo en la lista. Otra pestaña, otra instancia; mismo aparato.
+	const clave = claveDispositivo(parseAgent(ua));
+	const previas = await listSessions(found.id, null);
+	const familia = previas.find((g) => g.clave === clave);
 	const issued = await emit({
 		userId: found.id,
 		kind: 'session',
 		ttlSecs: remember ? SESSION_DAYS * 24 * 60 * 60 : SESSION_HOURS * 60 * 60,
 		ip,
 		userAgent: ua,
-		persistente: remember
+		persistente: remember,
+		...(familia?.instancias[0]?.family_id ? { familyId: familia.instancias[0].family_id } : {})
 	});
 	log.info(JSON.stringify({ evento: 'sesión abierta', ...{ userId: found.id, ip } }));
 	const termsAccepted = found.terminosVersion === LEGAL_VERSION;
@@ -317,17 +347,14 @@ export const openSession = async (
 export type TokenKind =
 	| TokenKindBase
 	| 'email_change'
-	| 'phone_change'
 	| 'datos_export';
 
 // Kinds de un solo uso: emitir uno nuevo invalida los vigentes del mismo (user, kind).
 /** Símbolo exportado `SINGLE_USE`. */
 export const SINGLE_USE: ReadonlySet<TokenKind> = new Set([
 	'email_verify',
-	'phone_verify',
 	'recovery',
-	'email_change',
-	'phone_change'
+	'email_change'
 ]);
 
 // Fallos tolerados antes de bloquear un código de 6 dígitos.
@@ -455,48 +482,6 @@ export const searchLong = async (raw: string): Promise<TokenRow> => {
 	return row;
 }
 
-// Busca un código de 6 dígitos por (user_id, kind) y lo compara en tiempo
-// constante. Cada fallo suma un intento; al 5to el código queda bloqueado (429).
-// Inexistente, vencido, usado, revocado o bloqueado dan el mismo error que un
-// código erróneo, salvo el bloqueo que es 429.
-/** Símbolo exportado `searchCode`. */
-export const searchCode = async (
-	userId: string,
-	kind: TokenKind,
-	code: string
-): Promise<TokenRow> => {
-	const rows = await orm()
-		.select()
-		.from(tokens)
-		.where(
-			and(
-				eq(tokens.userId, userId),
-				eq(tokens.kind, kind),
-				isNull(tokens.usedAt),
-				isNull(tokens.revokedAt),
-				gt(tokens.expiresAt, sql`now()`)
-			)
-		)
-		.limit(1);
-	const row = rows[0];
-	const digest = hashCode(userId, kind, code);
-	if (!row || !ctEq(row.tokenHash, digest)) {
-		if (row) {
-			const attempts = (row.attempts ?? 0) + 1;
-			if (attempts >= MAX_CODE_ATTEMPTS) {
-				await orm()
-					.update(tokens)
-					.set({ attempts, revokedAt: sql`now()` })
-					.where(eq(tokens.id, row.id));
-				throw new HTTPException(429, { message: 'Cupo agotado' });
-			}
-			await orm().update(tokens).set({ attempts }).where(eq(tokens.id, row.id));
-		}
-		throw invalid();
-	}
-	return row;
-}
-
 // Vigencia en memoria (reloj inyectable, para no depender del reloj de la
 // DB en tests): sin revocar, sin usar y sin vencer.
 const isValid = (row: TokenRow): boolean => {
@@ -600,10 +585,6 @@ export const rotateSession = async (row: TokenRow, ttlSecs: number): Promise<Emi
 }
 
 // Códigos de un solo uso: generar el código de 6 dígitos y enmascarar destinos.
-/** Símbolo exportado `code6`. */
-export const code6 = (): string => {
-	return String(randomInt(100000, 1000000));
-}
 
 /** Símbolo exportado `mask`. */
 export const mask = (target: string): string => {

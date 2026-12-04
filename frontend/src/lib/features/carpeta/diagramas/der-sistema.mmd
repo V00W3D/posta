@@ -1,0 +1,23 @@
+erDiagram
+    users ||--o{ auditoria : "1:N · TIENE"
+    users {
+        uuid id PK
+        text username UK
+        text email UK
+        text vemail UK
+        text phone UK
+        text vphone UK
+        uuid role_id
+        uuid sex_id
+    }
+    rate_contadores {
+    }
+    idem_claves {
+    }
+    auditoria {
+        uuid id PK
+        uuid actor_id
+    }
+    jobs {
+        uuid id PK
+    }

@@ -150,11 +150,10 @@ const buildExport = async (userId: string): Promise<Record<string, unknown>> => 
 		.select({
 			username: users.username,
 			email: users.email,
-			phone: users.phone,
-			fotoUrl: users.photoUrl,
+			fotoUrl: users.fotoUrl,
 			bio: users.bio,
-			accountType: users.accountType,
-			visibilidad: users.visibility,
+			accountType: users.tipoCuenta,
+			visibilidad: users.visibilidad,
 			createdAt: users.createdAt
 		})
 		.from(users)
@@ -182,9 +181,9 @@ const buildExport = async (userId: string): Promise<Record<string, unknown>> => 
 	const myMessages = await db
 		.select({
 			id: postMessages.id,
-			contextoTipo: postMessages.contextType,
-			contextoId: postMessages.contextId,
-			cuerpo: postMessages.body,
+			contextoTipo: postMessages.contextoTipo,
+			contextoId: postMessages.contextoId,
+			cuerpo: postMessages.cuerpo,
 			createdAt: postMessages.createdAt
 		})
 		.from(postMessages)

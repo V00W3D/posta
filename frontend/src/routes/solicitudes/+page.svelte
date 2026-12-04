@@ -5,7 +5,7 @@
 	 * Rechazar actualizan el contador sin recargar.
 	 */
 	import { goto } from '$app/navigation';
-	import ListaSolicitudes from '$lib/features/world/ListaSolicitudes.svelte';
+	import ListaSolicitudes from '$lib/features/mundo/ListaSolicitudes.svelte';
 	import { onSessionSettled, session } from '$lib/stores.svelte';
 
 	let total = $state(0);
@@ -15,7 +15,7 @@
 	let gate = $state({ done: false });
 	$effect(() => {
 		onSessionSettled(gate, () => {
-			if (!session.isAuthenticated()) void goto('/login?redirect=/solicitudes');
+			if (!session.isAuthenticated()) void goto('/ingresar?redirect=/solicitudes');
 		});
 	});
 </script>
@@ -30,6 +30,6 @@
 		<ListaSolicitudes onconteo={(n) => (total = n)} />
 	</div>
 	<p class="mt-3">
-		<a href="/feed" class="text-body underline hover:text-brand">Volver al feed</a>
+		<a href="/inicio" class="text-body underline hover:text-brand">Volver al feed</a>
 	</p>
 </div>

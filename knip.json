@@ -21,15 +21,16 @@
 		"frontend": {
 			// vite.config.ts y svelte.config.js: autodetectados (redundantes según hint).
 			"entry": [
+				"scripts/*.ts",
 				"src/routes/**/*.svelte",
 				"src/routes/**/*.ts",
 						"static/**/*",
-				"src/lib/features/auth/index.ts",
+				"src/lib/features/cuenta/index.ts",
 				"src/lib/features/errores/index.ts",
-				"src/lib/features/media/index.ts",
-				"src/lib/features/posts/index.ts",
+				"src/lib/features/medios/index.ts",
+				"src/lib/features/postas/index.ts",
 				"src/lib/features/ventanas/index.ts",
-				"src/lib/features/world/index.ts",
+				"src/lib/features/mundo/index.ts",
 			"src/lib/contracts/*.ts"
 			],
 			"project": ["src/**/*.{ts,svelte}"]
@@ -42,11 +43,9 @@
 		// tailwindcss v4: se consume vía `@import "tailwindcss"` en app.css y el plugin
 		// @tailwindcss/vite (paquete aparte) — knip no sigue CSS (.css excluido del project).
 		"tailwindcss",
-		// Toolchain de formato sin import estático (se corre por CLI); sin config propia
-		// en el repo, los plugins se activan por flags del toolchain.
-		"prettier",
-		"prettier-plugin-svelte",
-		"prettier-plugin-tailwindcss"
+		// pagedjs salió del proyecto: el PDF lo imprime Chromium (ver carpeta.ts).
+		// prettier salió: no había script ni config que lo corriera, así que nunca
+		// formateó nada; el estilo se mantiene a mano y svelte-check lo vigila.
 	],
 	"ignoreExportsUsedInFile": true
 }

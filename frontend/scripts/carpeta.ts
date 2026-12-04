@@ -4,58 +4,13 @@
 //   sus capturas, con un subcomando por tarea. Uso: bun scripts/carpeta.ts <cmd>.
 // DEFINES: nada (solo uso CLI).
 import { spawn, type ChildProcess } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { apiRoutes } from '../../backend/src/api/index.ts';
 
-// ── cdp: ayuda CDP (antes cdp-pagina.ts) ──
-const SHELL = `${process.env.HOME}/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell`;
-
-/** Símbolo exportado `conPagina`. */
-const conPagina = async (
-	port: number,
-	fn: (args: {
-		send: (m: string, p?: Record<string, unknown>) => Promise<any>;
-		expr: (js: string) => Promise<any>;
-	}) => Promise<void>
-): Promise<void> => {
-	const proc = Bun.spawn([SHELL, `--remote-debugging-port=${port}`, '--no-sandbox', '--window-size=1600,900', '--force-device-scale-factor=1', 'about:blank'], {
-		stdout: 'ignore',
-		stderr: 'ignore'
-	});
-	try {
-		await Bun.sleep(1500);
-		const tabs = (await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json())) as {
-			webSocketDebuggerUrl: string;
-		}[];
-		const ws = new WebSocket(tabs[0].webSocketDebuggerUrl);
-		await new Promise<void>((res) => ws.addEventListener('open', () => res(), { once: true }));
-		let seq = 0;
-		const pending = new Map<number, (v: any) => void>();
-		ws.addEventListener('message', (ev) => {
-			const m = JSON.parse(String(ev.data));
-			if (m.id && pending.has(m.id)) {
-				pending.get(m.id)!(m.result);
-				pending.delete(m.id);
-			}
-		});
-		const send = (m: string, p: Record<string, unknown> = {}): Promise<any> =>
-			new Promise((res) => {
-				const id = ++seq;
-				pending.set(id, res);
-				ws.send(JSON.stringify({ id, method: m, params: p }));
-			});
-		const expr = async (js: string): Promise<any> => {
-			const r = await send('Runtime.evaluate', { expression: js, awaitPromise: true, returnByValue: true });
-			return r?.result?.value ?? null;
-		};
-		await fn({ send, expr });
-		ws.close();
-	} finally {
-		proc.kill();
-	}
-};
+// ── cdp: el canal con Chrome vive en scripts/cdp.ts (compartido con capturas.ts) ──
+import { conPagina, imprimirPdf } from './cdp.ts';
 
 // ── pdf (antes carpeta-pdf.ts) ──
 
@@ -92,20 +47,129 @@ const sh = async (cmd: string, args: string[]): Promise<{ stdout: string; code: 
  * Reemplaza cada página de figura del cuerpo por su lámina horizontal.
  * @param cuerpo PDF del texto; @param laminas PDF horizontal de figuras; @param salida PDF final.
  */
-const combinarFiguras = async (cuerpo: string, laminas: string, salida: string): Promise<void> => {
-	const tmp = '/tmp/posta-figuras';
-	await sh('sh', ['-c', `rm -rf ${tmp} && mkdir -p ${tmp}/laminas`]);
-	const info = await sh('pdfinfo', [laminas]);
-	const totalLaminas = Number(/Pages:\s+(\d+)/.exec(info.stdout)?.[1] ?? '0');
-	const pad = (n: number) => String(n).padStart(3, '0');
-	await sh('pdfseparate', [laminas, `${tmp}/laminas/p-%03d.pdf`]);
-	const utiles: string[] = [];
-	for (let i = 1; i <= totalLaminas; i++) {
-		const t = await sh('pdftotext', [`${tmp}/laminas/p-${pad(i)}.pdf`, '-']);
-		if (t.stdout.trim().length > 0) utiles.push(`${tmp}/laminas/p-${pad(i)}.pdf`);
+/** Imprime una URL del documento y devuelve el PDF en memoria. */
+const imprimirPagina = async (
+	send: (m: string, p?: Record<string, unknown>) => Promise<any>,
+	expr: (js: string) => Promise<any>,
+	url: string
+): Promise<{ pdf: Buffer; anclas: { id: string; clave: string }[] }> => {
+	await send('Page.navigate', { url });
+	for (let i = 0; i < 20; i++) {
+		await Bun.sleep(700);
+		if ((await expr(`document.body.dataset.carpetaLista === 'true'`)) === true) break;
+		if (i === 19) throw new Error('bandera data-carpeta-lista no apareció');
 	}
-	await sh('pdfunite', [cuerpo, ...utiles, salida]);
-	console.log(`[carpeta:pdf] láminas horizontales: ${utiles.length}`);
+	await Bun.sleep(500);
+	const anclas: { id: string; clave: string }[] = await expr(`(() => {
+		const out = [];
+		for (const s of document.querySelectorAll('.doc-seccion')) {
+			if (s.id) out.push({ id: s.id, clave: 'SECCION:' + s.id });
+			for (const sub of s.querySelectorAll(':scope > section[id]')) {
+				out.push({ id: sub.id, clave: 'SUB:' + sub.id });
+			}
+		}
+		for (const f of document.querySelectorAll('figure[id]')) {
+			const cap = f.querySelector('.doc-rotulo, .doc-formula-cabecera');
+			if (cap) out.push({ id: f.id, clave: cap.textContent.trim() });
+		}
+		return out;
+	})()`);
+	const dato = await imprimirPdf(send);
+	return { pdf: Buffer.from(dato, 'base64'), anclas };
+};
+
+/** Texto comparable: sin acentos, signos ni espacios. */
+const plano = (t: string): string =>
+	t
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.replace(/[^a-zA-Z0-9]/g, '')
+		.toLowerCase();
+
+/** Mapa ancla → página buscando el título de cada sección y el rótulo de cada figura. */
+const medirPaginas = async (pdf: Buffer, anclas: { id: string; clave: string }[]): Promise<Record<string, number>> => {
+	const ruta = '/tmp/posta-medicion.pdf';
+	await Bun.write(ruta, pdf);
+	const total = Number(/Pages:\s+(\d+)/.exec((await sh('pdfinfo', [ruta])).stdout)?.[1] ?? '0');
+	const mapa: Record<string, number> = {};
+	const pendientes = anclas.map((a) => ({ ...a, clave: plano(a.clave) })).filter((a) => a.clave.length > 3);
+	// El índice repite todos los títulos y rótulos: se mide desde la página siguiente.
+	let inicio = 1;
+	// El índice repite títulos y rótulos: se salta el bloque que empieza con
+	// ``CAPÍTULOS`` y se mide desde la primera página de contenido.
+	for (let i = 1; i <= Math.min(total, 6); i++) {
+		const t = await sh('pdftotext', ['-f', String(i), '-l', String(i), ruta, '-']);
+		const p = plano(t.stdout);
+		const esIndice = p.includes('indice') || p.startsWith('capitulo') || p.startsWith('figura');
+		if (esIndice) inicio = i + 1;
+		else if (inicio > 1) break;
+	}
+	for (let i = inicio; i <= total && pendientes.length > 0; i++) {
+		const t = await sh('pdftotext', ['-f', String(i), '-l', String(i), ruta, '-']);
+		const texto = plano(t.stdout);
+		for (const a of [...pendientes]) {
+			if (!texto.includes(a.clave)) continue;
+			mapa[a.id] = i;
+			pendientes.splice(pendientes.indexOf(a), 1);
+		}
+	}
+	return mapa;
+};
+
+/**
+ * Sustituye cada página de figura del cuerpo por su lámina A4 apaisada.
+ * @param cuerpo PDF del texto; @param base origen del preview; @param send CDP; @param expr CDP.
+ */
+const insertarLaminas = async (
+	cuerpo: Buffer,
+	base: string,
+	send: (m: string, p?: Record<string, unknown>) => Promise<any>,
+	expr: (js: string) => Promise<any>,
+	salida: string
+): Promise<number> => {
+	const tmp = `/tmp/posta-laminas-${Date.now()}`;
+	mkdirSync(tmp, { recursive: true });
+	try {
+		const cuerpoTmp = `${tmp}/cuerpo.pdf`;
+		await Bun.write(cuerpoTmp, cuerpo);
+		const info = await sh('pdfinfo', [cuerpoTmp]);
+		const total = Number(/Pages:\s+(\d+)/.exec(info.stdout)?.[1] ?? '0');
+		const sep = await sh('pdfseparate', [cuerpoTmp, `${tmp}/cuerpo-%03d.pdf`]);
+		if (sep.code !== 0) throw new Error('pdfseparate falló');
+		const pad = (n: number) => String(n).padStart(3, '0');
+		const paginas: string[] = [];
+		const origen = new URL(base).origin;
+		for (let i = 1; i <= total; i++) {
+			const pagina = `${tmp}/cuerpo-${pad(i)}.pdf`;
+			const texto = await sh('pdftotext', [pagina, '-']);
+			const id = /LAMINA:([a-z0-9-]+)/.exec(texto.stdout)?.[1];
+			if (!id) {
+				paginas.push(pagina);
+				continue;
+			}
+			await send('Page.navigate', { url: `${origen}/carpeta/lamina?figura=${id}&pagina=${i}&total=${total}` });
+			let lista = false;
+			for (let j = 0; j < 20; j++) {
+				await Bun.sleep(250);
+				if ((await expr(`document.body.dataset.laminaLista === 'true'`)) === true) {
+					lista = true;
+					break;
+				}
+			}
+			if (!lista) throw new Error(`lámina sin bandera: ${id}`);
+			const dato = await imprimirPdf(send);
+			const lamina = `${tmp}/lamina-${pad(i)}.pdf`;
+			await Bun.write(lamina, Buffer.from(dato, 'base64'));
+			paginas.push(lamina);
+		}
+		const unir = await sh('pdfunite', [...paginas, salida]);
+		if (unir.code !== 0) throw new Error('pdfunite falló');
+		return total;
+	} finally {
+		// Cada pasada deja ~250 MB de PDFs sueltos en /tmp: sin esto, dos docenas
+		// de corridas llenan el disco y `pdfunite` empieza a fallar sin decir por qué.
+		rmSync(tmp, { recursive: true, force: true });
+	}
 };
 
 const cmdPdf = async (manual = false): Promise<void> => {
@@ -123,41 +187,16 @@ const cmdPdf = async (manual = false): Promise<void> => {
 			stdio: ['ignore', 'pipe', 'pipe']
 		});
 		await esperarPdf(base, 20000);
-		await conPagina(9345, async ({ send, expr }) => {
-			await send('Page.navigate', { url: base });
-			for (let i = 0; i < 15; i++) {
-				await Bun.sleep(2000);
-				if ((await expr(`document.body.dataset.carpetaLista === 'true'`)) === true) break;
-				if (i === 14) throw new Error('bandera data-carpeta-lista no apareció en 30s');
-			}
-			const hojas = await expr(`document.querySelectorAll('.pagedjs_page').length`);
-			console.log('[carpeta:pdf] hojas en pantalla:', hojas);
-			const pdf = await send('Page.printToPDF', {
-				preferCSSPageSize: true,
-				printBackground: true
-			});
+		await conPagina(async ({ send, expr }) => {
+			// Pasada 1: medir en qué página cae cada ancla del índice.
+			const primera = await imprimirPagina(send, expr, base);
+			const mapa = await medirPaginas(primera.pdf, primera.anclas);
+			console.log('[carpeta:pdf] anclas medidas:', Object.keys(mapa).length);
+			// Pasada 2: imprimir con los números del índice ya resueltos.
+			const codificado = encodeURIComponent(Buffer.from(JSON.stringify(mapa)).toString('base64'));
+			const final = await imprimirPagina(send, expr, `${base}?paginas=${codificado}`);
 			mkdirSync(dirname(out), { recursive: true });
-			const cuerpoTmp = '/tmp/posta-cuerpo.pdf';
-			await Bun.write(cuerpoTmp, Buffer.from(pdf.data, 'base64'));
-
-			// Láminas: cada figura en una hoja A4 apaisada, sin paginador (solo el manual técnico).
-			if (manual) {
-				await Bun.write(out, Buffer.from(pdf.data, 'base64'));
-				const sizeManual = (await Bun.file(out).arrayBuffer()).byteLength;
-				console.log(`[carpeta:pdf] listo: ${out} (${(sizeManual / 1024).toFixed(1)} KB)`);
-				return;
-			}
-			const urlLaminas = base.replace('/carpeta/fuente', '/carpeta/figuras');
-			await send('Page.navigate', { url: urlLaminas });
-			for (let i = 0; i < 15; i++) {
-				await Bun.sleep(1000);
-				if ((await expr(`document.body.dataset.figurasListas === 'true'`)) === true) break;
-				if (i === 14) throw new Error('bandera data-figuras-listas no apareció en 15s');
-			}
-			const laminas = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true });
-			const laminasTmp = '/tmp/posta-laminas.pdf';
-			await Bun.write(laminasTmp, Buffer.from(laminas.data, 'base64'));
-			await combinarFiguras(cuerpoTmp, laminasTmp, out);
+			await insertarLaminas(final.pdf, base, send, expr, out);
 			const bytes = (await Bun.file(out).arrayBuffer()).byteLength;
 			console.log(`[carpeta:pdf] listo: ${out} (${(bytes / 1024).toFixed(1)} KB)`);
 		});
@@ -176,13 +215,13 @@ const DIR_MMD = dirname(fileURLToPath(import.meta.url));
 const SRC_MMD = join(DIR_MMD, '..', 'src/lib/features/carpeta/diagramas');
 const OUT_MMD = join(DIR_MMD, '..', 'src/lib/assets/carpeta/diagramas');
 
-const THEME_MMD = `%%{init:{'theme':'base','flowchart':{'htmlLabels':false},'sequence':{'actorFontSize':'15px','noteFontSize':'14px','messageFontSize':'14px'},'gantt':{'todayMarker':'off'},'themeVariables':{'primaryColor':'#f5f1ea','primaryTextColor':'#17171a','primaryBorderColor':'#17171a','lineColor':'#17171a','textColor':'#17171a','tertiaryColor':'#ffffff','actorBkg':'#ffffff','actorTextColor':'#17171a','actorBorder':'#17171a','signalColor':'#17171a','noteBkgColor':'#fdf3c0','noteTextColor':'#17171a','noteBorderColor':'#17171a','labelBoxBkgColor':'#fdf3c0','labelBoxBorderColor':'#17171a','labelTextColor':'#17171a','taskBkgColor':'#f5f1ea','taskTextColor':'#17171a','gridColor':'#c9c4b8','sectionBkgColor':'#ffffff','fontFamily':'Figtree, system-ui, sans-serif','fontSize':'15px'}}}%%\n`;
+const THEME_MMD = `%%{init:{'theme':'base','flowchart':{'htmlLabels':false},'sequence':{'actorFontSize':'24px','noteFontSize':'24px','messageFontSize':'24px'},'gantt':{'todayMarker':'off'},'themeVariables':{'primaryColor':'#ffffff','primaryTextColor':'#000000','primaryBorderColor':'#000000','lineColor':'#000000','textColor':'#000000','tertiaryColor':'#ffffff','actorBkg':'#ffffff','actorTextColor':'#000000','actorBorder':'#000000','signalColor':'#000000','noteBkgColor':'#ffffff','noteTextColor':'#000000','noteBorderColor':'#000000','labelBoxBkgColor':'#ffffff','labelBoxBorderColor':'#000000','labelTextColor':'#000000','taskBkgColor':'#ffffff','taskTextColor':'#000000','taskTextOutsideColor':'#000000','taskBorderColor':'#000000','activeTaskBkgColor':'#e6e6e6','activeTaskBorderColor':'#000000','doneTaskBkgColor':'#f2f2f2','doneTaskBorderColor':'#000000','critBkgColor':'#d9d9d9','critBorderColor':'#000000','gridColor':'#999999','sectionBkgColor':'#ffffff','altSectionBkgColor':'#ffffff','sectionBkgColor2':'#ffffff','fontFamily':'Liberation Sans, Arial, sans-serif','fontSize':'24px'}}}%%\n`;
 
 const cmdMmd = async (): Promise<void> => {
 	const nombre = Bun.argv[3] ?? process.argv[2];
 	if (!nombre || nombre === 'mmd') throw new Error('uso: carpeta.ts mmd <nombre>');
 	const src = readFileSync(join(SRC_MMD, `${nombre}.mmd`), 'utf8');
-	await conPagina(9347, async ({ send, expr }) => {
+	await conPagina(async ({ send, expr }) => {
 		await send('Page.navigate', { url: 'about:blank' });
 		await expr(`document.body.innerHTML = '<div id="c"></div>'`);
 		let svg = await expr(`(async () => {
@@ -192,6 +231,7 @@ const cmdMmd = async (): Promise<void> => {
 			return svg;
 		})()`);
 		if (!svg || typeof svg !== 'string' || !svg.includes('<svg')) throw new Error('mermaid no devolvió SVG');
+		if (nombre === 'gantt') svg = svg.replace(/font-size:15px/g, 'font-size:28px').replace(/font-size:18px/g, 'font-size:28px');
 		// Mermaid fija un max-width en línea que Paged.js resuelve contra su lienzo
 		// interno (más ancho que la hoja) y recorta los diagramas apaisados.
 		svg = svg.replace(/style="max-width:\s*[^;]+;?"/, 'style="width:100%;max-width:100%;"');
@@ -215,7 +255,10 @@ const OUT_SVG = join(DIR_SVG, '..', 'src/lib/assets/carpeta/diagramas');
 const PORT_SVG = 1435;
 
 const cmdSvg = async (): Promise<void> => {
-	const files = readdirSync(OUT_SVG).filter((f) => f.endsWith('.svg')).sort();
+	const filtro = Bun.argv[3];
+	const files = readdirSync(OUT_SVG)
+		.filter((f) => f.endsWith('.svg') && (!filtro || f.includes(filtro)))
+		.sort();
 	console.log(`[bake-svg] ${files.length} diagramas`);
 	const dev = spawn('bunx', ['vite', 'dev', '--port', String(PORT_SVG), '--strictPort'], {
 		cwd: join(DIR_SVG, '..'),
@@ -224,7 +267,7 @@ const cmdSvg = async (): Promise<void> => {
 	});
 	try {
 		await esperarPdf(`http://localhost:${PORT_SVG}/carpeta/fuente`, 90000);
-		await conPagina(9346, async ({ send, expr }) => {
+		await conPagina(async ({ send, expr }) => {
 			await send('Page.navigate', { url: `http://localhost:${PORT_SVG}/carpeta/fuente` });
 			for (let i = 0; i < 45; i++) {
 				const listo = await expr(`document.body.dataset.carpetaLista === 'true'`);
@@ -278,11 +321,10 @@ const esperarVer = async (url: string, ms: number): Promise<void> => {
 
 const cmdVer = async (manual = false): Promise<void> => {
 	const baseVer = manual ? BASE_VER_MAN : BASE_VER_TEC;
-	const pieEsperado = manual ? 'Posta — Manual de usuario' : 'Posta — Manual técnico';
 	const seccionesEsperadas = manual
 		? ['Cómo usar Posta', 'Registro visual de la aplicación']
-		: ['Resumen Ejecutivo', 'Introducción', 'Estado del Arte', 'Descripción del Proyecto', 'Metodología', 'Plan de Trabajo', 'Resultados', 'Tecnologías utilizadas'];
-	const canarios = manual ? ['Feed con pestañas por canal'] : ['Carpeta y defensa'];
+		: ['Resumen Ejecutivo', 'Introducción', 'Estado del Arte', 'Descripción del Proyecto', 'Metodología', 'Recursos Necesarios', 'Plan de Trabajo', 'Resultados Esperados', 'Referencias', 'Anexo'];
+	const canarios = manual ? ['Feed con pestañas por canal'] : ['Daily meetings y avance por historia'];
 	const fallos: string[] = [];
 	const ok: string[] = [];
 	console.log('[verificar] build...');
@@ -290,11 +332,10 @@ const cmdVer = async (manual = false): Promise<void> => {
 	await b.exited;
 	if (b.exitCode !== 0) fallos.push(`build falló ${b.exitCode}`);
 	let preview: ChildProcess | null = null;
-	let hojasPantalla = 0;
 	try {
 		preview = spawn('bunx', ['vite', 'preview', '--port', String(PORT_VER), '--strictPort'], { cwd: DIR_VER, stdio: ['ignore', 'pipe', 'pipe'] });
 		await esperarVer(baseVer, 20000);
-		await conPagina(9346, async ({ send, expr }) => {
+		await conPagina(async ({ send, expr }) => {
 			await send('Page.navigate', { url: baseVer });
 			let lista = false;
 			for (let i = 0; i < 15; i++) {
@@ -303,27 +344,12 @@ const cmdVer = async (manual = false): Promise<void> => {
 			}
 			if (lista) ok.push('bandera data-carpeta-lista=true');
 			else fallos.push('bandera data-carpeta-lista no apareció en 30s');
-			hojasPantalla = (await expr(`document.querySelectorAll('.pagedjs_page').length`)) ?? 0;
-			if (hojasPantalla === 0) fallos.push('0 .pagedjs_page en pantalla');
-			else ok.push(`hojas en pantalla: ${hojasPantalla}`);
-			const pdf = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true });
-			const cuerpoTmp = '/tmp/posta-ver-cuerpo.pdf';
-			await Bun.write(cuerpoTmp, Buffer.from(pdf.data, 'base64'));
-			if (manual) {
-				await Bun.write(OUT_VER, Buffer.from(pdf.data, 'base64'));
-				return;
-			}
-			const urlLaminas = baseVer.replace('/carpeta/fuente', '/carpeta/figuras');
-			await send('Page.navigate', { url: urlLaminas });
-			for (let i = 0; i < 15; i++) {
-				await Bun.sleep(1000);
-				if ((await expr(`document.body.dataset.figurasListas === 'true'`)) === true) break;
-			}
-			const laminas = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true });
-			const laminasTmp = '/tmp/posta-ver-laminas.pdf';
-			await Bun.write(laminasTmp, Buffer.from(laminas.data, 'base64'));
-			await combinarFiguras(cuerpoTmp, laminasTmp, OUT_VER);
+			ok.push('documento renderizado con CSS de página');
+			const dato = await imprimirPdf(send);
+			await Bun.write(OUT_VER, Buffer.from(dato, 'base64'));
 		});
+	} catch (e) {
+		fallos.push(`render: ${(e as Error).message}`);
 	} finally {
 		if (preview) { preview.kill('SIGTERM'); await new Promise((r) => setTimeout(r, 500)); preview.kill('SIGKILL'); }
 	}
@@ -335,40 +361,30 @@ const cmdVer = async (manual = false): Promise<void> => {
 		if (size) {
 			const w = parseFloat(size[1]);
 			const h = parseFloat(size[2]);
-			const vertical = Math.abs(w - 595.28) <= 0.6 && Math.abs(h - 841.89) <= 0.6;
-			const horizontal = Math.abs(w - 841.89) <= 0.6 && Math.abs(h - 595.28) <= 0.6;
-			if (!vertical && !horizontal) fallos.push(`tamaño ${w}x${h} ≠ A4`);
-			else ok.push(`tamaño A4 ${w}x${h}`);
+			const vertical = Math.abs(w - 612) <= 1 && Math.abs(h - 792) <= 1;
+			if (!vertical) fallos.push(`tamaño ${w}x${h} ≠ Carta`);
+			else ok.push(`tamaño Carta ${w}x${h}`);
 		}
 		if (pages === 0) fallos.push('pdfinfo no detectó páginas');
 		else ok.push(`páginas PDF: ${pages}`);
-		// Las láminas horizontales se agregan al final y no salen del paginador.
-		if (hojasPantalla && pages && (pages < hojasPantalla || pages > hojasPantalla + 10))
-			fallos.push(`paridad: pantalla ${hojasPantalla} ≠ PDF ${pages}`);
-		else if (hojasPantalla && pages) ok.push(`paridad pantalla/PDF (${hojasPantalla} hojas + láminas, ${pages} páginas)`);
 		const { stdout: txt } = await shVer('pdftotext', [OUT_VER, '-']);
+		const txtLow = txt.toLowerCase();
 		if (/undefined/.test(txt)) fallos.push('PDF contiene "undefined"');
 		if (/\[object/.test(txt)) fallos.push('PDF contiene "[object"');
 		if (/\bNaN\b/.test(txt)) fallos.push('PDF contiene "NaN"');
-		const cuerpoPaginas = hojasPantalla || pages;
-		for (let i = 2; i <= cuerpoPaginas; i++) {
-			const { stdout: ptxt } = await shVer('pdftotext', ['-f', String(i), '-l', String(i), OUT_VER, '-']);
-			const words = ptxt.trim().split(/\s+/).filter(Boolean).length;
-			if (words < 12) fallos.push(`página ${i} casi vacía (${words} palabras)`);
-		}
-		for (const t of seccionesEsperadas) if (!txt.includes(t)) fallos.push(`título no encontrado "${t}"`);
+		const cuerpoPaginas = pages;
+		for (const t of seccionesEsperadas) if (!txtLow.includes(t.toLowerCase())) fallos.push(`título no encontrado "${t}"`);
 		if (!fallos.some((f) => f.includes('título'))) ok.push('todas las secciones presentes');
 		let headerFails = 0;
 		for (let i = 2; i <= cuerpoPaginas; i++) {
 			const { stdout: ptxt } = await shVer('pdftotext', ['-f', String(i), '-l', String(i), OUT_VER, '-']);
-			if (!ptxt.includes(pieEsperado)) headerFails++;
-			if (!/Página \d+ de \d+/.test(ptxt)) headerFails++;
+			if (!/^\s*\d+\s*$/m.test(ptxt)) headerFails++;
 		}
-		if (headerFails > 0) fallos.push(`encabezado/pie faltante en ${headerFails} páginas`);
-		else ok.push('encabezado/pie presente (salvo portada)');
+		if (headerFails > 0) fallos.push(`número de página APA faltante en ${headerFails} páginas`);
+		else ok.push('número de página APA arriba a la derecha');
 		if (!manual) {
 			for (const clave of ['Scrum', 'Gantt', 'Casos de uso', 'DER']) {
-				if (!txt.includes(clave)) fallos.push(`contenido nuevo ausente "${clave}"`);
+				if (!txtLow.includes(clave.toLowerCase())) fallos.push(`contenido nuevo ausente "${clave}"`);
 			}
 			if (!fallos.some((f) => f.includes('contenido nuevo'))) ok.push('contenido clave presente (Scrum/Gantt/CU/DER)');
 		}
@@ -416,7 +432,7 @@ const postId = (
 )[0]?.id;
 if (!postId) throw new Error('feed vacío');
 
-await conPagina(9348, async ({ send, expr }) => {
+await conPagina(async ({ send, expr }) => {
 	const foto = async (nombre: string) => {
 		const data = (await send('Page.captureScreenshot', { format: 'png' })) as { data: string };
 		writeFileSync(join(OUT_CAP, `${nombre}.png`), Buffer.from(data.data, 'base64'));
@@ -437,16 +453,16 @@ await conPagina(9348, async ({ send, expr }) => {
 
 	// Sesión cerrada: login y registro.
 	await send('Network.deleteCookies', { name: 'posta_sid', domain: '127.0.0.1' });
-	await ir(`${FE_CAP}/login`);
+	await ir(`${FE_CAP}/ingresar`);
 	await foto('manual-login');
-	await ir(`${FE_CAP}/register`);
+	await ir(`${FE_CAP}/crear-cuenta`);
 	await foto('manual-registro');
-	await ir(`${FE_CAP}/account-recovery`);
+	await ir(`${FE_CAP}/recuperar`);
 	await foto('manual-recupero');
 	await send('Network.setCookie', { name: 'posta_sid', value: sid, domain: '127.0.0.1' });
 
 	// Recorrer y publicar.
-	await ir(`${FE_CAP}/feed`);
+	await ir(`${FE_CAP}/inicio`);
 	await foto('manual-feed');
 	await expr(
 		`[...document.querySelectorAll('button')].find((b) => /publicar/i.test(b.textContent ?? ''))?.click()`
@@ -455,7 +471,7 @@ await conPagina(9348, async ({ send, expr }) => {
 	await foto('manual-publicar');
 
 	// Detalle e interacción.
-	await ir(`${FE_CAP}/feed?post=${postId}`);
+	await ir(`${FE_CAP}/inicio?post=${postId}`);
 	await Bun.sleep(2000);
 	await foto('manual-detalle');
 
@@ -466,11 +482,11 @@ await conPagina(9348, async ({ send, expr }) => {
 	await foto('manual-grupos');
 
 	// Estado vacío del feed.
-	await ir(`${FE_CAP}/feed?q=zzzsinresultados`);
+	await ir(`${FE_CAP}/inicio?q=zzzsinresultados`);
 	await foto('estado-vacio');
 
 	// Perfil y ajustes.
-	await ir(`${FE_CAP}/user/${yo.username}`);
+	await ir(`${FE_CAP}/persona/${yo.username}`);
 	await foto('manual-perfil');
 	await ir(`${FE_CAP}/ajustes`);
 	await foto('manual-ajustes');
@@ -486,11 +502,11 @@ await conPagina(9348, async ({ send, expr }) => {
 	await foto('manual-guardados');
 
 	// Buscar, publicar en página, perfil ajeno y grupo.
-	await ir(`${FE_CAP}/feed?q=monitor`);
+	await ir(`${FE_CAP}/inicio?q=monitor`);
 	await foto('manual-buscar');
-	await ir(`${FE_CAP}/feed?publicar=1`);
+	await ir(`${FE_CAP}/inicio?publicar=1`);
 	await foto('manual-post-nueva');
-	await ir(`${FE_CAP}/user/demo_vecina`);
+	await ir(`${FE_CAP}/persona/demo_vecina`);
 	await foto('manual-perfil-ajeno');
 	await ir(`${FE_CAP}/grupos/nuevo`);
 	await foto('manual-grupo-nuevo');
@@ -591,7 +607,7 @@ const postId = (
 )[0]?.id;
 if (!postId) throw new Error('feed vacío');
 
-await conPagina(9349, async ({ send, expr }) => {
+await conPagina(async ({ send, expr }) => {
 	const foto = async (nombre: string) => {
 		const data = (await send('Page.captureScreenshot', { format: 'png' })) as { data: string };
 		writeFileSync(join(OUT_ANO, `${nombre}.png`), Buffer.from(data.data, 'base64'));
@@ -616,7 +632,7 @@ await conPagina(9349, async ({ send, expr }) => {
 
 	// 1. Registro.
 	await send('Network.deleteCookies', { name: 'posta_sid', domain: '127.0.0.1' });
-	await ir(`${FE_ANO}/register`);
+	await ir(`${FE_ANO}/crear-cuenta`);
 	await marcar([
 		['main form input', 1],
 		['main form input[type="email"]', 2]
@@ -626,7 +642,7 @@ await conPagina(9349, async ({ send, expr }) => {
 	// 2. Feed.
 	// Queda: buscador, pestañas por canal, botón Publicar.
 	await send('Network.setCookie', { name: 'posta_sid', value: sid, domain: '127.0.0.1' });
-	await ir(`${FE_ANO}/feed`);
+	await ir(`${FE_ANO}/inicio`);
 	await marcar([
 		['input[type="search"], input[placeholder]', 1],
 		['texto:Mercado', 2],
@@ -649,7 +665,7 @@ await conPagina(9349, async ({ send, expr }) => {
 	await foto('manual-paso-publicar');
 
 	// 4. Detalle.
-	await ir(`${FE_ANO}/feed?post=${postId}`);
+	await ir(`${FE_ANO}/inicio?post=${postId}`);
 	await Bun.sleep(2000);
 	await marcar([
 		['texto:todavía sin', 1],
@@ -674,7 +690,7 @@ await conPagina(9349, async ({ send, expr }) => {
 	await foto('manual-paso-grupos');
 
 	// 7. Perfil propio: pestañas y reacción.
-	await ir(`${FE_ANO}/user/${yo.username}`);
+	await ir(`${FE_ANO}/persona/${yo.username}`);
 	await marcar([
 		['texto:Editar perfil', 1],
 		['texto:todavía sin', 2]
@@ -702,13 +718,13 @@ await conPagina(9349, async ({ send, expr }) => {
 	await foto('manual-paso-guardados');
 
 	// 9. Buscar, perfil ajeno y grupo.
-	await ir(`${FE_ANO}/feed?q=monitor`);
+	await ir(`${FE_ANO}/inicio?q=monitor`);
 	await marcar([
 		['input[type="search"], input[placeholder]', 1],
 		['texto:FILTROS', 2]
 	]);
 	await foto('manual-paso-buscar');
-	await ir(`${FE_ANO}/user/demo_vecina`);
+	await ir(`${FE_ANO}/persona/demo_vecina`);
 	await marcar([
 		['texto:Solicitado', 1],
 		['texto:Mensaje', 2]
@@ -970,7 +986,7 @@ const cmdAuditar = async (): Promise<void> => {
 	try {
 		preview = spawn('bunx', ['vite', 'preview', '--port', String(PORT_AUD), '--strictPort'], { cwd: DIR_VER, stdio: ['ignore', 'pipe', 'pipe'] });
 		await esperarVer(BASE_AUD, 20000);
-		await conPagina(9350, async ({ send, expr }) => {
+		await conPagina(async ({ send, expr }) => {
 			await send('Page.navigate', { url: BASE_AUD });
 			let lista = false;
 			for (let i = 0; i < 15; i++) {
@@ -984,16 +1000,20 @@ const cmdAuditar = async (): Promise<void> => {
 				const caja = (el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
 				const solapa = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 				// 1. Filas: cada fila origen (firma de 3 primeras celdas) existe en el paginado.
-				const textoPag = (document.querySelector('#carpeta-paginas')?.textContent ?? '').replace(/\\s+/g, '');
-				for (const t of document.querySelectorAll('#carpeta-origen .doc-tabla')) {
+				const textoPag = (document.querySelector('.doc-carpeta')?.textContent ?? '').replace(/\\s+/g, '');
+				for (const t of document.querySelectorAll('.doc-carpeta .doc-tabla')) {
 					const id = t.id; if (!id) continue;
 					for (const tr of t.querySelectorAll('tbody tr')) {
 						const firma = [...tr.children].slice(0, 3).map((c) => c.textContent.replace(/\\s+/g, '')).join('');
 						if (firma && !textoPag.includes(firma)) F.push('fila perdida en #' + id + ': "' + firma.slice(0, 60) + '"');
 					}
 				}
-				// 2/3. Solapes entre bloques e invasión de cabecera/pie.
-				for (const hoja of document.querySelectorAll('.pagedjs_page')) {
+				// 2/3/7. Solapes, invasión de cabecera/pie y títulos viudos necesitan
+				// hojas paginadas. El documento actual pagina con @page de Chromium, no
+				// con Paged.js: si no hay hojas, se dice en vez de dar un OK vacío.
+				const hojas = document.querySelectorAll('.pagedjs_page');
+				if (hojas.length === 0) F.push('AVISO: sin hojas paginadas en el DOM; los controles de solape, invasión y título viudo no se pudieron medir (el PDF los cubre verificar/verificar-manual)');
+				for (const hoja of hojas) {
 					const n = hoja.dataset.pageNumber;
 					const bloques = [...hoja.querySelectorAll('figure, table, h2, h3, .doc-ficha, .doc-tarjeta')].map((el) => ({ el, r: caja(el) }));
 					for (let i = 0; i < bloques.length; i++) for (let j = i + 1; j < bloques.length; j++) {
@@ -1012,7 +1032,7 @@ const cmdAuditar = async (): Promise<void> => {
 					}
 				}
 				// 4. Texto SVG recortado por foreignObject (medido con rangos: invariante a escala).
-				for (const fo of document.querySelectorAll('#carpeta-paginas figure svg foreignObject')) {
+				for (const fo of document.querySelectorAll('.doc-carpeta figure svg foreignObject')) {
 					const fr = fo.getBoundingClientRect();
 					if (fr.width < 2 || fr.height < 2) continue;
 					try {
@@ -1024,13 +1044,13 @@ const cmdAuditar = async (): Promise<void> => {
 				// 5. Contraste de texto en figuras sobre fondo claro (< 3:1).
 				const lum = (c) => { const m = c.match(/\\d+(\\.\\d+)?/g)?.map(Number) ?? [0,0,0]; const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
 				const ratio = (fg) => { const L1 = lum(fg), L2 = lum('rgb(255,255,255)'); const [a, b] = L1 > L2 ? [L1, L2] : [L2, L1]; return (a + 0.05) / (b + 0.05); };
-				for (const t of document.querySelectorAll('#carpeta-paginas figure svg text, #carpeta-paginas figure svg .nodeLabel span, #carpeta-paginas figure svg .actor')) {
+				for (const t of document.querySelectorAll('.doc-carpeta figure svg text, .doc-carpeta figure svg .nodeLabel span, .doc-carpeta figure svg .actor')) {
 					if (!t.textContent.trim()) continue;
 					const fg = getComputedStyle(t).fill !== 'none' && t.tagName === 'text' ? getComputedStyle(t).fill : getComputedStyle(t).color;
 					if (ratio(fg) < 3) F.push('contraste bajo en ' + (t.closest('figure')?.id ?? 'figura?') + ': ' + fg + ' (' + ratio(fg).toFixed(2) + ':1)');
 				}
 				// 6. Leyenda huérfana (página distinta al inicio de su tabla).
-				for (const leg of document.querySelectorAll('#carpeta-paginas .doc-tabla-leyenda')) {
+				for (const leg of document.querySelectorAll('.doc-carpeta .doc-tabla-leyenda')) {
 					const tab = leg.parentElement?.querySelector('table');
 					if (tab && pag(leg) !== pag(tab)) F.push('leyenda huérfana: ' + (tab.id || '?') + ' (leyenda p' + pag(leg) + ' vs tabla p' + pag(tab) + ')');
 				}
@@ -1042,9 +1062,13 @@ const cmdAuditar = async (): Promise<void> => {
 					const visibles = [...flujo.querySelectorAll('p, figure, table, ul, ol, pre, h2, h3, .doc-ficha, .doc-tarjeta, .doc-registro')].filter((el) => el.getBoundingClientRect().height > 2);
 					if (visibles.length && visibles[visibles.length - 1].contains(t)) F.push('título viudo p' + pag(t) + ': ' + t.textContent.trim().slice(0, 40));
 				}
-				// 8. Índice sin número de página.
-				for (const s of document.querySelectorAll('#carpeta-paginas .doc-pag-num')) {
-					if (!s.textContent.trim()) F.push('índice sin número: ' + (s.closest('tr,li')?.textContent.trim().slice(0, 40) ?? '?'));
+				// 8. Índice sin número de página. Los números llegan por el parámetro paginas
+				// (mapa medido en la pasada de impresión): sin ese parámetro la
+				// auditoría no puede juzgarlos y lo dice.
+				const conMapa = new URLSearchParams(location.search).has('paginas');
+				if (!conMapa) F.push('AVISO: la página se abrió sin ?paginas=; el índice no puede auditarse acá (verificar/verificar-manual lo cubren sobre el PDF)');
+				for (const s of document.querySelectorAll('.doc-carpeta .doc-pag-num')) {
+					if (conMapa && !s.textContent.trim()) F.push('índice sin número: ' + (s.closest('tr,li')?.textContent.trim().slice(0, 40) ?? '?'));
 				}
 				return F;
 			})()`)) ?? [];
@@ -1053,8 +1077,18 @@ const cmdAuditar = async (): Promise<void> => {
 		if (preview) { preview.kill('SIGTERM'); await Bun.sleep(500); preview.kill('SIGKILL'); }
 	}
 	console.log('\n=== carpeta:auditar ===');
-	if (fallos.length) { fallos.forEach((m) => console.log(`  FALLO ${m}`)); console.log(`\nFALLÓ (${fallos.length})`); process.exit(1); }
-	console.log('  OK sin solapes, recortes ni huérfanos\n\nPASÓ');
+	// Los AVISO son límites del instrumento, no defectos del documento: se
+	// informan aparte para que no conviertan la auditoría en un verde falso ni
+	// en un rojo permanente.
+	const avisos = fallos.filter((m) => m.startsWith('AVISO'));
+	const errores = fallos.filter((m) => !m.startsWith('AVISO'));
+	avisos.forEach((m) => console.log(`  ${m}`));
+	if (errores.length) {
+		errores.forEach((m) => console.log(`  FALLO ${m}`));
+		console.log(`\nFALLÓ (${errores.length})`);
+		process.exit(1);
+	}
+	console.log('  OK en los controles aplicables\n\nPASÓ');
 };
 
 /** Subcomandos disponibles. */

@@ -83,7 +83,7 @@ Se frena y se pregunta cuando: dos cards se contradicen; hace falta una dependen
 | **Barquito**      | Una conversación activa entre dos islas, dibujada yendo y viniendo. Sin conversación, sin barquito.                                                                         |
 | **Marea**         | La regla del territorio: crece con la actividad de los últimos 30 días y se achica con la inactividad, con un mínimo digno.                                                  |
 | **Cuenta**        | Una persona o una empresa. Un **grupo** es una comunidad con miembros.                                                                                                      |
-| **Perfil**        | La página pública de una cuenta (`/user/:username`) o de un grupo (`/group/:slug`).                                                                                         |
+| **Perfil**        | La página pública de una cuenta (`/persona/:username`) o de un grupo (`/group/:slug`).                                                                                         |
 | **Mapa**          | El archipiélago de islas; reemplaza a la ciudad de cubos. Se navega igual (arrastrar, zoom, buscar) pero cada forma cuenta algo de su dueño.                                 |
 | **Feed**          | Lista de posts, más nuevas primero. Es la pantalla de inicio de todas las personas. Posta no es una cartelera hiperlocal: no existen zonas, barrios ni ubicación de post. |
 | `[icono: Nombre]` | Un icono de `@lucide/svelte` llamado `Nombre`, trazo 1.75. Nunca un carácter Unicode.                                                                                       |
@@ -142,7 +142,7 @@ Las cards remiten a estas cinco situaciones y solo las repiten cuando el comport
 
 | ID        | Situación                               | Sistema                                                                                 | La persona ve                                                                                                                                      |
 | --------- | --------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **EX-01** | Sin sesión en algo protegido            | 401 uniforme                                                                            | Redirección única a `/login?redirect=…` (solo ante 401 en una acción o ruta protegida; el 401 de `GET /auth/me` al arrancar significa «visitante») |
+| **EX-01** | Sin sesión en algo protegido            | 401 uniforme                                                                            | Redirección única a `/ingresar?redirect=…` (solo ante 401 en una acción o ruta protegida; el 401 de `GET /auth/me` al arrancar significa «visitante») |
 | **EX-02** | Sin permiso, o el recurso no es visible | 403 en recursos públicos; 404 idéntico en privados, bloqueados y borrados (sin oráculo) | Pantalla de recurso no disponible (UI-32) o aviso «No tenés permiso para eso»                                                                      |
 | **EX-03** | Dato inválido                           | 400 `{code, field, message}`                                                            | Mensaje bajo el campo indicado por `field`; el foco va al primer error                                                                             |
 | **EX-04** | Límite de uso                           | 429 con `Retry-After`                                                                   | «Esperá N minutos e intentá de nuevo», con cuenta regresiva si es corta                                                                            |
@@ -1001,7 +1001,7 @@ Función que envuelve cada ruta: valida parámetros de ruta, query y body con es
 
 ## Criterios de aceptación
 
-- [x] **CA-FUND-04-01** · Test: `:id` mal formado da 404 y query inválida da 400 con el campo. (CU-FUND-04-01) — Evidencia: /postas/abc→404, /feed?limit=xyz→400 field limit, POST /register {}→400 field username.
+- [x] **CA-FUND-04-01** · Test: `:id` mal formado da 404 y query inválida da 400 con el campo. (CU-FUND-04-01) — Evidencia: /postas/abc→404, /inicio?limit=xyz→400 field limit, POST /crear-cuenta {}→400 field username.
 - [x] **CA-FUND-04-02** · Un chequeo de CI falla si `c.req.query` aparece fuera del handler. (CU-FUND-04-01) — Evidencia: ci-greps.sh líneas 18/24 en verde (excepciones mount.ts y posts/common.ts).
 
 <!-- CARD-END id=FUND-04 -->
@@ -1060,7 +1060,7 @@ Todos los listados paginan igual con `limit` y `offset` acotados y devuelven enc
 
 ## Criterios de aceptación
 
-- [x] **CA-FUND-05-01** · Test: `limit=1000` se acota al máximo. (CU-FUND-05-01) — Evidencia: /feed?limit=1000 → 50 items (máx 50).
+- [x] **CA-FUND-05-01** · Test: `limit=1000` se acota al máximo. (CU-FUND-05-01) — Evidencia: /inicio?limit=1000 → 50 items (máx 50).
 - [x] **CA-FUND-05-02** · Test: `X-Has-More` es falso en la última página. (CU-FUND-05-01) — Evidencia: offset=total → count 0, X-Has-More=false.
 
 <!-- CARD-END id=FUND-05 -->
@@ -1841,8 +1841,8 @@ Una API que sigue siempre las mismas reglas se aprende una vez y se documenta so
 
 ## Criterios de aceptación
 
-- [x] **CA-FUND-18-01** · Test: toda respuesta JSON tiene campos en `snake_case` y fechas en UTC con `Z`. (CU-FUND-18-01) — Evidencia: /feed y /postas/:id, 0 violaciones, fechas con Z, sin envoltorio {data}, null explícito.
-- [x] **CA-FUND-18-02** · Test: toda lista trae `X-Total-Count` y `X-Has-More`. (CU-FUND-18-01) — Evidencia: /feed y listas paginadas los traen; catálogos exentos (punto 1).
+- [x] **CA-FUND-18-01** · Test: toda respuesta JSON tiene campos en `snake_case` y fechas en UTC con `Z`. (CU-FUND-18-01) — Evidencia: /inicio y /postas/:id, 0 violaciones, fechas con Z, sin envoltorio {data}, null explícito.
+- [x] **CA-FUND-18-02** · Test: toda lista trae `X-Total-Count` y `X-Has-More`. (CU-FUND-18-01) — Evidencia: /inicio y listas paginadas los traen; catálogos exentos (punto 1).
 
 <!-- CARD-END id=FUND-18 -->
 
@@ -1879,7 +1879,7 @@ Crea una cuenta de persona o de empresa con usuario, email y contraseña, le asi
 
 ## Ruta
 
-- `POST /auth/register`
+- `POST /auth/crear-cuenta`
 
 ## Datos
 
@@ -1970,7 +1970,7 @@ Verifica credenciales de usuario o email y contraseña, y abre una sesión en un
 
 ## Ruta
 
-- `POST /auth/login`
+- `POST /auth/ingresar`
 
 ## Historias de usuario
 
@@ -2266,7 +2266,7 @@ Un store del cliente guarda el estado de sesión, se hidrata al arrancar con `/a
   3. Pinta la interfaz
 - **Flujos alternativos:**
   - 401 al arrancar: visitante, sin redirigir
-  - 401 durante una acción o ruta protegida: redirige una sola vez a `/login?redirect=`
+  - 401 durante una acción o ruta protegida: redirige una sola vez a `/ingresar?redirect=`
 - **Postcondiciones:** Estado correcto desde el primer render
 
 ### CU-AUTH-06-02 · Sincronizar pestañas
@@ -2281,7 +2281,7 @@ Un store del cliente guarda el estado de sesión, se hidrata al arrancar con `/a
 
 ## No hacer
 
-- Redirigir a `/login` por el 401 de `/auth/me` al arrancar · mostrar un parpadeo de "anónimo"
+- Redirigir a `/ingresar` por el 401 de `/auth/me` al arrancar · mostrar un parpadeo de "anónimo"
 
 ## Enmienda 2026-10-03
 
@@ -2342,7 +2342,7 @@ Revoca la sesión actual y limpia la cookie y el estado del cliente. Es idempote
 - **Flujo principal:**
   1. Toca **Cerrar sesión**
   2. El servidor revoca el token
-  3. El cliente limpia el estado y navega a `/feed`
+  3. El cliente limpia el estado y navega a `/inicio`
 - **Flujos alternativos:**
   - Falla la red: el cliente igual se considera cerrado
 - **Postcondiciones:** Sin sesión
@@ -2393,8 +2393,8 @@ Se emite un código de 6 dígitos para el email y se confirma con él. Los códi
 
 ## Ruta
 
-- `POST /auth/verify/email/send`
-- `POST /auth/verify/email/confirm`
+- `POST /auth/verificar/email/send`
+- `POST /auth/verificar/email/confirm`
 
 ## Historias de usuario
 
@@ -2461,8 +2461,8 @@ Igual que la verificación de email, para el teléfono.
 
 ## Ruta
 
-- `POST /auth/verify/phone/send`
-- `POST /auth/verify/phone/confirm`
+- `POST /auth/verificar/phone/send`
+- `POST /auth/verificar/phone/confirm`
 
 ## Historias de usuario
 
@@ -2483,7 +2483,7 @@ Igual que la verificación de email, para el teléfono.
 
 ## Enmienda 2026-10-03
 
-Rutas `POST /auth/verify/phone/send|confirm`; HMAC igual que email.
+Rutas `POST /auth/verificar/phone/send|confirm`; HMAC igual que email.
 
 ## Criterios de aceptación
 
@@ -2522,7 +2522,7 @@ Envía al email un enlace de un solo uso para elegir una contraseña nueva. La r
 
 ## Ruta
 
-- `POST /account-recovery`
+- `POST /recuperar`
 
 ## Historias de usuario
 
@@ -2590,7 +2590,7 @@ Consume el token de recuperación y fija una contraseña nueva.
 
 ## Ruta
 
-- `POST /account-recovery/reset`
+- `POST /recuperar/reset`
 
 ## Historias de usuario
 
@@ -6054,7 +6054,7 @@ Lista paginada de postas vigentes, más nuevas primero, con filtros de categorí
 
 ## Ruta
 
-- `GET /feed`
+- `GET /inicio`
 
 ## Historias de usuario
 
@@ -8901,7 +8901,7 @@ Respaldos diarios de la base con restauración verificada.
 
 <!--
 
-## Evidencia 2026-10-07: pg_dump -Fc (213KB) -> posta_limpia via db-restore; conteos iguales (postas 27, users 496, mensajes 16); backend en :8099 contra posta_limpia devolvió /feed 200 con filas reales. Base de prueba eliminada. Respaldo diario real: timer systemd `posta-backup.timer` (OnCalendar=daily, retencion 14 dias en ~/backups-posta, probado con Result=success).
+## Evidencia 2026-10-07: pg_dump -Fc (213KB) -> posta_limpia via db-restore; conteos iguales (postas 27, users 496, mensajes 16); backend en :8099 contra posta_limpia devolvió /inicio 200 con filas reales. Base de prueba eliminada. Respaldo diario real: timer systemd `posta-backup.timer` (OnCalendar=daily, retencion 14 dias en ~/backups-posta, probado con Result=success).
 CARD-END id=INFRA-11 -->
 
 <!-- CARD-START id=INFRA-12 -->
@@ -9452,7 +9452,7 @@ Varias reglas del producto (la lupa centrada, el mapa sin scroll, el precio que 
 
 ## Enmienda 2026-10-04 (Q-12: suite aprobada)
 
-Playwright + config + helpers + base aislada por pid; en `ci` y workflow. Hallazgo: /feed desborda 34px a 390px (spec en fixme, toca UI-07/DIS-21).
+Playwright + config + helpers + base aislada por pid; en `ci` y workflow. Hallazgo: /inicio desborda 34px a 390px (spec en fixme, toca UI-07/DIS-21).
 
 ## Criterios de aceptación
 
@@ -9620,7 +9620,7 @@ no_verificado:
 
 ## Qué es
 
-Límites medidos en cada ejecución: LCP menor a 2.5 s y CLS menor a 0.02 en `/feed` y `/login` con perfil de red 4G; JavaScript inicial de cada ruta de hasta 170 KB comprimidos; 60 fps sostenidos con 500 cubos en el mapa.
+Límites medidos en cada ejecución: LCP menor a 2.5 s y CLS menor a 0.02 en `/inicio` y `/ingresar` con perfil de red 4G; JavaScript inicial de cada ruta de hasta 170 KB comprimidos; 60 fps sostenidos con 500 cubos en el mapa.
 
 ## Razón de existir
 
@@ -9653,7 +9653,7 @@ JS 64.6KB gzip OK; paneo techo 38fps (falta rediseño del bucle; test en skip do
 
 ## Criterios de aceptación
 
-- [x] **CA-INFRA-22-01** · Test: el peso de JavaScript inicial de `/feed` no supera 170 KB comprimidos. (CU-INFRA-22-01) — Evidencia: 64.6KB gzip.
+- [x] **CA-INFRA-22-01** · Test: el peso de JavaScript inicial de `/inicio` no supera 170 KB comprimidos. (CU-INFRA-22-01) — Evidencia: 64.6KB gzip.
 - [ ] **CA-INFRA-22-02** · Test: el paneo con 500 cubos mantiene al menos 55 fps con CPU ×4. (CU-INFRA-22-01) — Pendiente rediseño (38fps, test en skip).
 
 <!-- CARD-END id=INFRA-22 -->
@@ -10127,7 +10127,7 @@ Barlow autoalojada (10 WOFF2 + preload + swap); escala aplicada; `scripts/check-
 
 - [x] **CA-DIS-02-01** · Test: los archivos de fuente existen, pesan menos de 60 KB cada uno y están precargados los críticos. (CU-DIS-02-01) — Evidencia: 10 WOFF2 14-23KB + preload + checker.
 - [x] **CA-DIS-02-02** · Test: ningún componente contiene `font-family` literal. (CU-DIS-02-01) — Evidencia: checker (solo @font-face + carpeta).
-- [x] **CA-DIS-02-03** · Test: medición de cambio acumulado de diseño (CLS) menor a 0.02 al cargar `/feed`. (CU-DIS-02-01) — Evidencia: e2e web-vitals <0.02.
+- [x] **CA-DIS-02-03** · Test: medición de cambio acumulado de diseño (CLS) menor a 0.02 al cargar `/inicio`. (CU-DIS-02-01) — Evidencia: e2e web-vitals <0.02.
 - [x] **CA-DIS-02-04** · Test: ningún tamaño de fuente fuera de la escala. (CU-DIS-02-01) — Evidencia: checker + 11px y literales llevados a escala.
 
 <!-- CARD-END id=DIS-02 -->
@@ -10214,7 +10214,7 @@ Tokens exactos + peldaños + táctil 44; `scripts/check-layout.ts` en CI.
 
 - [x] **CA-DIS-03-01** · Test: no hay valores de espaciado, radio o sombra literales fuera de los tokens. (CU-DIS-03-01) — Evidencia: check-layout verde.
 - [x] **CA-DIS-03-02** · Test: todo control interactivo tiene un área táctil de al menos 44 × 44. (CU-DIS-03-01) — Evidencia: Modal/Chip/Menu/checkboxes a 44.
-- [x] **CA-DIS-03-03** · Test: ningún `border-radius`/`rounded-*` fuera de círculos funcionales (RV-17). (CU-DIS-03-01) — Evidencia: ci-greps RV-17 verde + capturas login/feed cuadradas.
+- [x] **CA-DIS-03-03** · Test: ningún `border-radius`/`rounded-*` fuera de círculos funcionales (RV-17). (CU-DIS-03-01) — Evidencia: ci-greps RV-17 verde + capturas login/inicio cuadradas.
 
 <!-- CARD-END id=DIS-03 -->
 
@@ -10421,7 +10421,7 @@ Una estructura única hace que la marca, la búsqueda, los avisos y la cuenta es
   2. La barra lateral o inferior marca el destino activo por prefijo de ruta
   3. Tocar un destino navega sin recargar
 - **Flujos alternativos:**
-  - Sin sesión: los destinos protegidos llevan a `/login`
+  - Sin sesión: los destinos protegidos llevan a `/ingresar`
   - En `/map` el buscador filtra el mapa en vivo
 - **Postcondiciones:** Se sabe dónde se está por el destino resaltado
 
@@ -10462,7 +10462,7 @@ Una estructura única hace que la marca, la búsqueda, los avisos y la cuenta es
 
 | Zona                | Contenido                                                                                                                                                                                                                                                                      |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **AI**              | `Logo` completo centrado en una celda de 72 px; enlaza a `/map` con sesión y a `/feed` sin sesión.                                                                                                                                                                             |
+| **AI**              | `Logo` completo centrado en una celda de 72 px; enlaza a `/map` con sesión y a `/inicio` sin sesión.                                                                                                                                                                             |
 | **AC**              | `SearchField` (DIS-31) de 40 px de alto y hasta 560 px de ancho, centrado en el espacio restante. En celular, segunda fila de 48 px solo en `/map`.                                                                                                                            |
 | **AD (con sesión)** | Botón **Publicar** (`brand`, `[icono: Plus]`, 40 px, oculto en celular) · campana `[icono: Bell]` de 20 px con contador `danger` (`9+` si pasa de 9), 44 px de área, enlaza a `/notifications` · avatar de 36 px que abre el menú de cuenta.                                   |
 | **AD (sin sesión)** | Enlace **Ingresar** (texto `ink-900`, subrayado al hover) y botón **Crear cuenta** (`brand`).                                                                                                                                                                                  |
@@ -10470,7 +10470,7 @@ Una estructura única hace que la marca, la búsqueda, los avisos y la cuenta es
 | **CC**              | La ruta, con el ancho máximo que defina su tipo de vista (DIS-32) y sin padding inferior si es de tipo lienzo.                                                                                                                                                                 |
 | **CD**              | Sin contenido propio del `Shell`.                                                                                                                                                                                                                                              |
 | **BI**              | En la barra lateral, abajo: «Ayuda» (enlaza a `/rules`) y la versión, en `micro`.                                                                                                                                                                                              |
-| **BC (celular)**    | Barra inferior: **Mapa · Feed · Publicar · Mensajes · Perfil**. Sin sesión, las pestañas protegidas llevan a `/login`.                                                                                                                                                         |
+| **BC (celular)**    | Barra inferior: **Mapa · Feed · Publicar · Mensajes · Perfil**. Sin sesión, las pestañas protegidas llevan a `/ingresar`.                                                                                                                                                         |
 | **BD**              | Vacía.                                                                                                                                                                                                                                                                         |
 | **Capas**           | Menú de cuenta (capa 40), panel de sugerencias del buscador (capa 40), avisos emergentes (capa 60). «Saltar al contenido» es el primer elemento enfocable.                                                                                                                     |
 
@@ -11611,7 +11611,7 @@ Breakpoints: celular menor a 640, tablet de 640 a 1023, escritorio desde 1024, a
 
 ## Enmienda 2026-10-04
 
-42/42 combinaciones sin scroll (fixme /feed 390px resuelto por DIS-32).
+42/42 combinaciones sin scroll (fixme /inicio 390px resuelto por DIS-32).
 
 ## Criterios de aceptación
 
@@ -12025,7 +12025,7 @@ La esencia de una vista nunca debe depender de hacer scroll. Si el mapa necesita
 - **Actor:** Visitante
 - **Precondiciones:** —
 - **Flujo principal:**
-  1. Abre `/login` o `/register` en un notebook de 1366 × 768
+  1. Abre `/ingresar` o `/crear-cuenta` en un notebook de 1366 × 768
 - **Flujos alternativos:**
   - Pantalla muy baja (menos de 640 px de alto): se permite scroll del formulario
 - **Postcondiciones:** La tarjeta completa y su botón principal se ven sin desplazarse
@@ -12050,7 +12050,7 @@ Variables --h-* + clases por tipo de vista; rutas reales /mapa y /mensajes.
 ## Criterios de aceptación
 
 - [x] **CA-DIS-27-01** · Test de navegador: en `/map` y `/messages` `document.documentElement.scrollHeight <= window.innerHeight` en los seis tamaños. (CU-DIS-27-01) — Evidencia: 6/6 en ambas.
-- [x] **CA-DIS-27-02** · Test de navegador: en `/login` y `/register` el botón principal está dentro del viewport en 1366 × 768 y 390 × 844. (CU-DIS-27-02) — Evidencia: rects medidos.
+- [x] **CA-DIS-27-02** · Test de navegador: en `/ingresar` y `/crear-cuenta` el botón principal está dentro del viewport en 1366 × 768 y 390 × 844. (CU-DIS-27-02) — Evidencia: rects medidos.
 - [x] **CA-DIS-27-03** · Test: el alto del lienzo del mapa es igual a `100dvh − header − (fila de búsqueda) − (barra inferior)` con tolerancia de 1 px. (CU-DIS-27-01) — Evidencia: sh==ih exacto.
 
 <!-- CARD-END id=DIS-27 -->
@@ -12814,7 +12814,7 @@ no_verificado:
 
 ## Qué es
 
-La ruta `/` no tiene contenido: redirige a `/feed` para todas las personas, con o sin sesión. No existe portada, landing ni pantalla de bienvenida.
+La ruta `/` no tiene contenido: redirige a `/inicio` para todas las personas, con o sin sesión. No existe portada, landing ni pantalla de bienvenida.
 
 ## Historias de usuario
 
@@ -12829,7 +12829,7 @@ La ruta `/` no tiene contenido: redirige a `/feed` para todas las personas, con 
 - **Precondiciones:** —
 - **Flujo principal:**
   1. Abre `/`
-  2. El cliente navega a `/feed` reemplazando el historial
+  2. El cliente navega a `/inicio` reemplazando el historial
 - **Flujos alternativos:**
   - Con query en `/`: se ignora
 - **Postcondiciones:** Se ve el feed y Atrás no vuelve a `/`
@@ -12845,7 +12845,7 @@ La ruta `/` no tiene contenido: redirige a `/feed` para todas las personas, con 
 
 ## El sistema
 
-1. La redirección la hace el `load` de la ruta (307 a `/feed`), no un `goto` tras montar, para evitar parpadeos.
+1. La redirección la hace el `load` de la ruta (307 a `/inicio`), no un `goto` tras montar, para evitar parpadeos.
 2. El hosting sirve `index.html` para `/` (fallback de la aplicación de una página).
 
 ## No hacer
@@ -12854,8 +12854,8 @@ La ruta `/` no tiene contenido: redirige a `/feed` para todas las personas, con 
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-01-01** · Test: el `load` de `/` lanza `redirect` a `/feed` con y sin sesión. (CU-UI-01-01)
-- [ ] **CA-UI-01-02** · Test: Atrás desde `/feed` no vuelve a `/`. (CU-UI-01-01)
+- [ ] **CA-UI-01-01** · Test: el `load` de `/` lanza `redirect` a `/inicio` con y sin sesión. (CU-UI-01-01)
+- [ ] **CA-UI-01-02** · Test: Atrás desde `/inicio` no vuelve a `/`. (CU-UI-01-01)
 - [ ] **CA-UI-01-03** · Test: `/posts/:id` y `/map` abren sin pasar por `/`. (CU-UI-01-02)
 - [ ] **CA-UI-01-04** · `grep -rn "portada\|MapaVivo" frontend/src` no devuelve resultados. (CU-UI-01-01)
 
@@ -12866,7 +12866,7 @@ La ruta `/` no tiene contenido: redirige a `/feed` para todas las personas, con 
 ---
 
 id: UI-02
-titulo: "Registro (`/register`) con vista previa en vivo"
+titulo: "Registro (`/crear-cuenta`) con vista previa en vivo"
 epica: UI
 tipo: pantalla
 alcance: TFI
@@ -12884,7 +12884,7 @@ ci_verde:
 no_verificado:
 ---
 
-# UI-02 — Registro (`/register`) con vista previa en vivo
+# UI-02 — Registro (`/crear-cuenta`) con vista previa en vivo
 
 ## Qué es
 
@@ -12914,7 +12914,7 @@ El registro es el momento de mayor abandono; una vista previa real del propio cu
   - Usuario ocupado (409): «Ese nombre de usuario ya está ocupado. Probá con @maria_2.» con la sugerencia clicable
   - Errores de validación: bajo cada campo al salir de él, y el foco va al primero al enviar
   - Sin conexión: franja `danger-soft` con **Reintentar**, sin perder lo escrito (salvo la contraseña)
-- **Postcondiciones:** Cuenta creada, aviso «Cuenta creada» y redirección a `/verify`
+- **Postcondiciones:** Cuenta creada, aviso «Cuenta creada» y redirección a `/verificar`
 
 ### CU-UI-02-02 · Ver la vista previa mientras escribo
 
@@ -12996,7 +12996,7 @@ El registro es el momento de mayor abandono; una vista previa real del propio cu
 ---
 
 id: UI-03
-titulo: "Ingreso (`/login`)"
+titulo: "Ingreso (`/ingresar`)"
 epica: UI
 tipo: pantalla
 alcance: TFI
@@ -13014,7 +13014,7 @@ ci_verde:
 no_verificado:
 ---
 
-# UI-03 — Ingreso (`/login`)
+# UI-03 — Ingreso (`/ingresar`)
 
 ## Qué es
 
@@ -13036,12 +13036,12 @@ Es la puerta de quien vuelve: pocos elementos, campos bien visibles y un único 
 - **Actor:** Usuario registrado
 - **Precondiciones:** Sin sesión
 - **Flujo principal:**
-  1. Abre `/login` (el primer campo tiene el foco)
+  1. Abre `/ingresar` (el primer campo tiene el foco)
   2. Escribe identificador y contraseña
   3. Opcional: marca «Recordarme»
   4. Toca **Ingresar** o `Enter`
   5. El botón muestra spinner
-  6. Redirige a `redirect` si es una ruta interna o a `/feed`
+  6. Redirige a `redirect` si es una ruta interna o a `/inicio`
 - **Flujos alternativos:**
   - `redirect` externo o que empiece con `//`: se ignora
   - Con `?redirect=`, sobre el título: «Ingresá para continuar en Guardados.»
@@ -13072,7 +13072,7 @@ Es la puerta de quien vuelve: pocos elementos, campos bien visibles y un único 
 - **Precondiciones:** —
 - **Flujo principal:**
   1. Ingresa
-- **Postcondiciones:** Franja «Falta verificar tu email.» con **Verificar ahora** (a `/verify`)
+- **Postcondiciones:** Franja «Falta verificar tu email.» con **Verificar ahora** (a `/verificar`)
 
 ### CU-UI-03-05 · Cuenta suspendida
 
@@ -13134,7 +13134,7 @@ Es la puerta de quien vuelve: pocos elementos, campos bien visibles y un único 
 ---
 
 id: UI-04
-titulo: "Verificación de email y teléfono (`/verify`)"
+titulo: "Verificación de email y teléfono (`/verificar`)"
 epica: UI
 tipo: pantalla
 alcance: TFI
@@ -13152,7 +13152,7 @@ ci_verde:
 no_verificado:
 ---
 
-# UI-04 — Verificación de email y teléfono (`/verify`)
+# UI-04 — Verificación de email y teléfono (`/verificar`)
 
 ## Qué es
 
@@ -13176,7 +13176,7 @@ Pantalla de seis casillas para ingresar el código, con temporizador de vencimie
   - Incorrecto: casillas con borde `danger`, vibración de 200 ms (sin `reduced-motion`) y «Ese código no es válido. Te quedan 3 intentos.»
   - Vencido: «Ese código venció. Pedí uno nuevo.»
   - Demasiados intentos: bloqueo con cuenta regresiva
-- **Postcondiciones:** Email verificado; «¡Listo, tu cuenta está verificada!» y redirección a `/feed` en 1.5 s con botón **Ir ahora**
+- **Postcondiciones:** Email verificado; «¡Listo, tu cuenta está verificada!» y redirección a `/inicio` en 1.5 s con botón **Ir ahora**
 
 ### CU-UI-04-02 · Reenviar el código
 
@@ -13228,7 +13228,7 @@ Pantalla de seis casillas para ingresar el código, con temporizador de vencimie
 ---
 
 id: UI-05
-titulo: "Pedir el enlace de recuperación (`/account-recovery`)"
+titulo: "Pedir el enlace de recuperación (`/recuperar`)"
 epica: UI
 tipo: pantalla
 alcance: TFI
@@ -13246,7 +13246,7 @@ ci_verde:
 no_verificado:
 ---
 
-# UI-05 — Pedir el enlace de recuperación (`/account-recovery`)
+# UI-05 — Pedir el enlace de recuperación (`/recuperar`)
 
 ## Qué es
 
@@ -13297,7 +13297,7 @@ Formulario de un campo (email) que pide el enlace de recuperación.
 ---
 
 id: UI-06
-titulo: "Elegir la contraseña nueva (`/account-recovery/reset`)"
+titulo: "Elegir la contraseña nueva (`/recuperar/reset`)"
 epica: UI
 tipo: pantalla
 alcance: TFI
@@ -13315,7 +13315,7 @@ ci_verde:
 no_verificado:
 ---
 
-# UI-06 — Elegir la contraseña nueva (`/account-recovery/reset`)
+# UI-06 — Elegir la contraseña nueva (`/recuperar/reset`)
 
 ## Qué es
 
@@ -13367,7 +13367,7 @@ Formulario con contraseña nueva, repetirla y la casilla «Cerrar la sesión en 
 ---
 
 id: UI-07
-titulo: "Feed (`/feed`)"
+titulo: "Feed (`/inicio`)"
 epica: UI
 tipo: pantalla
 alcance: TFI
@@ -13385,7 +13385,7 @@ ci_verde:
 no_verificado:
 ---
 
-# UI-07 — Feed (`/feed`)
+# UI-07 — Feed (`/inicio`)
 
 ## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
@@ -13415,7 +13415,7 @@ El feed es lo primero que se ve; debe mostrar contenido en el primer vistazo, si
 - **Actor:** Cualquiera
 - **Precondiciones:** —
 - **Flujo principal:**
-  1. Abre `/feed`
+  1. Abre `/inicio`
   2. Ve la barra de categorías y debajo los papelitos
   3. Hace scroll y se cargan más papelitos hasta tres páginas
   4. Toca **Ver más** para seguir
@@ -13968,7 +13968,7 @@ El mapa es la característica distintiva: su esencia es verse completo y poderse
 ---
 
 id: UI-12
-titulo: "Perfil (`/user/:username`)"
+titulo: "Perfil (`/persona/:username`)"
 epica: UI
 tipo: pantalla
 alcance: TFI
@@ -13986,7 +13986,7 @@ ci_verde:
 no_verificado:
 ---
 
-# UI-12 — Perfil (`/user/:username`)
+# UI-12 — Perfil (`/persona/:username`)
 
 ## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
@@ -15990,7 +15990,7 @@ Agrega al detalle las acciones sociales sobre la posta.
 - **Flujo principal:**
   1. Toca **Guardar**
 - **Flujos alternativos:**
-  - Visitante: lleva a `/login?redirect=`
+  - Visitante: lleva a `/ingresar?redirect=`
 - **Postcondiciones:** El marcador se rellena
 
 ## Pantalla por zonas
@@ -16003,7 +16003,7 @@ Agrega al detalle las acciones sociales sobre la posta.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-42-01** · Test: el visitante es llevado a `/login?redirect=` al intentar guardar. (CU-UI-42-01)
+- [ ] **CA-UI-42-01** · Test: el visitante es llevado a `/ingresar?redirect=` al intentar guardar. (CU-UI-42-01)
 
 <!-- CARD-END id=UI-42 -->
 
@@ -16197,7 +16197,7 @@ Agrega al perfil y a la tarjeta del mapa los botones de relación con la cuenta.
   1. Toca **Seguir**
 - **Flujos alternativos:**
   - Cuenta privada: queda **Solicitado**
-  - Visitante: lleva a `/login?redirect=`
+  - Visitante: lleva a `/ingresar?redirect=`
   - Bloqueado: pantalla de recurso no disponible
 - **Postcondiciones:** El botón muestra **Siguiendo**
 
@@ -16432,7 +16432,7 @@ Un video que se ve como los de producto modernos (cursor grande, clics claros, c
 
 ## Anatomía
 
-- Escenas 16:9 — E1 (0 a 4 s) `/map`: vista general de la ciudad, el cursor entra y pasa sobre dos cubos que se estiran; texto «Una ciudad hecha de personas.» · E2 (4 a 10 s) clic en el buscador, se escribe «bici» (60 ms por letra), los cubos coincidentes se destacan, se abre la columna de resultados, clic en el primero y la cámara vuela a su cubo; texto «Buscá en el mapa, no en una lista.» · E3 (10 a 16 s) clic en **Ver perfil**, scroll suave, zoom sobre un papelito con precio; texto «Cada cuenta, con sus postas.» · E4 (16 a 23 s) clic en **Publicar**, se elige una categoría, se escribe el título y el precio con la vista previa actualizándose, clic en **Publicar**; texto «Publicar lleva un minuto.» · E5 (23 a 27 s) `/feed`: scroll, clic en el icono de una categoría y la lista se filtra; texto «Un tablón, sin ruido.» · E6 (27 a 30 s) cierre: marca `post` (DIS-26) y `PUBLIC_ORIGIN`, sin texto adicional.
+- Escenas 16:9 — E1 (0 a 4 s) `/map`: vista general de la ciudad, el cursor entra y pasa sobre dos cubos que se estiran; texto «Una ciudad hecha de personas.» · E2 (4 a 10 s) clic en el buscador, se escribe «bici» (60 ms por letra), los cubos coincidentes se destacan, se abre la columna de resultados, clic en el primero y la cámara vuela a su cubo; texto «Buscá en el mapa, no en una lista.» · E3 (10 a 16 s) clic en **Ver perfil**, scroll suave, zoom sobre un papelito con precio; texto «Cada cuenta, con sus postas.» · E4 (16 a 23 s) clic en **Publicar**, se elige una categoría, se escribe el título y el precio con la vista previa actualizándose, clic en **Publicar**; texto «Publicar lleva un minuto.» · E5 (23 a 27 s) `/inicio`: scroll, clic en el icono de una categoría y la lista se filtra; texto «Un tablón, sin ruido.» · E6 (27 a 30 s) cierre: marca `post` (DIS-26) y `PUBLIC_ORIGIN`, sin texto adicional.
 - Escenas 9:16 — mismas seis ideas, grabadas en la versión móvil (barra inferior, hojas de resultados y de cuenta); el orden y los textos son los mismos.
 - Reglas: sin audio ni música; sin voz; textos de hasta 6 palabras, sin signos de exclamación ni emojis; ninguna escena muestra datos reales de personas (solo los de PROMO-02); cada escena corresponde a una función con la card terminada.
 
@@ -17749,7 +17749,7 @@ ci_verde:
 
 # UI-49 — Menú de filtros recortado en el viewport
 
-## Enmienda 2026-10-05 (QA con navegador real en /feed)
+## Enmienda 2026-10-05 (QA con navegador real en /inicio)
 
 - El menú "Filtros del feed" abre hacia la izquierda y sus ítems quedan cortados por el borde ("piedad: Mercado", "en: Vencen pronto"). Evidencia: /tmp/opencode/verifica/qa-feed-menu.png.
 
@@ -17787,7 +17787,7 @@ ci_verde:
 
 # UI-50 — Foto rota en tarjetas del feed
 
-## Enmienda 2026-10-05 (QA con navegador real en /feed)
+## Enmienda 2026-10-05 (QA con navegador real en /inicio)
 
 - Un post con foto inalcanzable deja un hueco beige gigante (~600 px) en vez del estado imagen-rota (recuadro `ink-100` con `[icono: ImageOff]`). Evidencia: /tmp/opencode/verifica/qa-feed-medio.png y qa-feed-tiendam.png (TiendaCard también).
 
@@ -17827,7 +17827,7 @@ ci_verde:
 
 # UI-51 — Voz «post» en nombres accesibles
 
-## Enmienda 2026-10-05 (QA con navegador real en /feed, D-35)
+## Enmienda 2026-10-05 (QA con navegador real en /inicio, D-35)
 
 - El lector anuncia "Posta de anonimo: ..." (article) y "Abrir «...»" hereda contexto de posta. La interfaz debe decir «post».
 
@@ -17865,7 +17865,7 @@ ci_verde:
 
 # PROP-08 — Verbos de respuesta por propiedad
 
-## Enmienda 2026-10-05 (QA con navegador real en /feed)
+## Enmienda 2026-10-05 (QA con navegador real en /inicio)
 
 - En un post DIÁLOGO, "Elegir cómo responder" ofrece Me sumo/Puedo ayudar/Difundir/Preguntar (verbos legacy de propuesta) en vez de A favor/En contra/Preguntar; la sección Estadísticas del detalle lista los mismos verbos equivocados. El backend ya valida por propiedad (isPropertyVerb). Evidencia: /tmp/opencode/verifica/qa-responder.png y qa-detalle.png.
 
@@ -17904,7 +17904,7 @@ ci_verde:
 
 # PROP-09 — Renglones con etiqueta y sin duplicar
 
-## Enmienda 2026-10-05 (QA con navegador real en /feed)
+## Enmienda 2026-10-05 (QA con navegador real en /inicio)
 
 - El valor de un renglón ("Tucumán") flota solo al borde derecho de la tarjeta, sin su etiqueta, y además se repite en la fila del autor ("@beto_compra · hace 6 días · Tucumán"). Evidencia: /tmp/opencode/verifica/qa-feed-abajo.png.
 
@@ -18450,7 +18450,7 @@ no_verificado:
 
 ## Qué es
 
-El detalle vive inline: el post se expande en su lugar (detalle, fotos, lector, estadísticas). `/postas/[id]` redirige a `/feed?post=[id]` expandido; enlaces viejos siguen funcionando.
+El detalle vive inline: el post se expande en su lugar (detalle, fotos, lector, estadísticas). `/postas/[id]` redirige a `/inicio?post=[id]` expandido; enlaces viejos siguen funcionando.
 
 ## Criterios de aceptación
 
@@ -19100,7 +19100,7 @@ backlog: 2026-10-05
 todo:
 doing: 2026-10-05
 done: 2026-10-05
-cierre: "Vista, motor, 8 endpoints, islas y parcelas fuera; buscador a /feed?q=; e2e y docs sincronizados."
+cierre: "Vista, motor, 8 endpoints, islas y parcelas fuera; buscador a /inicio?q=; e2e y docs sincronizados."
 commit:
 ci_verde:
 done:

@@ -186,7 +186,13 @@ export type Config = {
  * @returns Config lista para el arranque. @example loadConfig()
  */
 export const loadConfig = (): Config => {
-	const origins = [env.FRONTEND_URL, ...gemeloLoopback(env.FRONTEND_URL)];
+	// FRONTEND_URL acepta varios orígenes separados por coma: así el mismo
+	// servidor atiende localhost y la IP de la red local (probar el QR desde
+	// el teléfono sin desplegar nada).
+	const declarados = env.FRONTEND_URL.split(',')
+		.map((o) => o.trim().replace(/\/$/, ''))
+		.filter(Boolean);
+	const origins = declarados.flatMap((o) => [o, ...gemeloLoopback(o)]);
 	// DX dev: con el default (Tauri 1420) también se acepta vite 5173 para
 	// no bloquear al dev que corre `bun run dev` sin FRONTEND_URL explícito.
 	if (env.BUN_MODE !== 'prod' && env.FRONTEND_URL === 'http://localhost:1420')

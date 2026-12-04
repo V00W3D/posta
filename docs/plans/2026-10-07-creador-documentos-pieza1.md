@@ -21,7 +21,7 @@ resetea el seed, mueren title/body/photos y el formulario viejo.
 - Crear: `backend/src/contracts/doc.ts` (DocBlock, extracción a texto)
 - Modificar: `backend/src/schema.ts` (posts: doc + doc_version, fuera legacy)
 - Modificar: `backend/src/api/modules/posts/post-write.ts` (crear/editar doc)
-- Modificar: `backend/src/api/modules/posts/feed-query.ts` (leer doc)
+- Modificar: `backend/src/api/modules/posts/inicio-query.ts` (leer doc)
 - Modificar: `backend/src/api/modules/posts/juicio.ts` (texto desde doc)
 - Crear: `frontend/src/lib/domain/doc.ts` (tipos + extracción)
 - Crear: `frontend/src/lib/features/posts/DocEditor.svelte` (editor)

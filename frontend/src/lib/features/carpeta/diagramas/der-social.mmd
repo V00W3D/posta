@@ -1,39 +1,155 @@
 erDiagram
-    users ||--o{ vinculos : "sigue/bloquea"
-    users ||--o{ conversaciones : "conversa"
-    conversaciones ||--o{ conversacion_lecturas : "lee"
-    conversaciones ||--o{ conversacion_estado : "estado"
-    users ||--o{ notificaciones : "recibe"
-    users ||--o{ push_suscripciones : "suscribe"
-    users ||--o{ usuario_reputacion : "reputa"
-    users ||--o{ grupo_miembros : "integra"
-    grupos ||--o{ grupo_miembros : "agrupa"
-    reportes ||--o{ post_juicios : "juzga"
-    reportes ||--o{ chat_juicios : "juzga"
-    post_juicios ||--o{ post_veredictos : "resuelve"
-    post_veredictos ||--o{ auditoria : "registra"
-
-    vinculos {
+    users ||--o{ postas : "author id"
+    users ||--o{ postas : "resolved by"
+    users ||--o{ conversaciones : "a id"
+    users ||--o{ conversaciones : "b id"
+    users ||--o{ conversaciones : "solicitada por"
+    users ||--o{ conversacion_lecturas : "user id"
+    users ||--o{ conversacion_estado : "user id"
+    users ||--o{ posta_interacciones : "user id"
+    users ||--o{ mensaje_reacciones : "user id"
+    users ||--o{ vinculos : "origen id"
+    users ||--o{ vinculos : "destino id"
+    users ||--o{ notificaciones : "user id"
+    users ||--o{ notificaciones : "actor id"
+    users ||--o{ push_suscripciones : "user id"
+    users ||--o{ usuario_reputacion : "user id"
+    users {
         uuid id PK
-        uuid origen_id FK
-        uuid destino_id FK
-        string tipo
+        text username UK
+        text pass_hash
+        text email UK
+        text vemail UK
+        text phone UK
+        text vphone UK
+        uuid role_id
+        text foto_url
+        text bio
+        uuid sex_id
+        boolean deleted
+        timestamp deleted_at
+        text visibilidad
+        text baja_motivo
+        timestamp suspendido_hasta
+        text suspension_motivo
+        text terminos_version
+        timestamp terminos_at
+        text totp_secreto
+        boolean totp_activo
+        timestamp created_at
+        timestamp updated_at
+        tsvector busqueda
+    }
+    postas {
+        uuid id PK
+        uuid author_id
+        text canal
+        jsonb doc
+        integer doc_version
+        text tag
+        text tags
+        text regla_resolucion
+        boolean resolved
+        uuid resolved_by
+        boolean deleted
+        timestamp deleted_at
+        timestamp created_at
+        timestamp updated_at
+        timestamp expires_at
+        jsonb estilo
+        integer vistas
+        text precio
+        text lugar
+        boolean flex_price
+        boolean disponible
+        text visibilidad
+        text modo_evento
+        timestamp fecha_evento
+        tsvector busqueda
     }
     conversaciones {
         uuid id PK
-        string estado
+        uuid a_id
+        uuid b_id
+        timestamp ultimo_mensaje_at
+        uuid solicitada_por
+        boolean laya_on
+        text tipo
+        uuid posta_id
+        text estado
+        text resultado
+        integer intento
+        boolean voto_a
+        boolean voto_b
+        boolean puede_cerrar
+        timestamp cerrada_at
+        timestamp created_at
     }
-    grupos {
-        uuid id PK
-        string slug UK
+    conversacion_lecturas {
+        uuid conversacion_id
+        uuid user_id
+        timestamp leido_hasta
     }
-    reportes {
-        uuid id PK
-        string objeto_tipo
-        string estado
+    acuerdo_terminos {
+        uuid conversacion_id
+        text clave
+        text valor
+        uuid mensaje_origen
+        timestamp actualizado_at
     }
-    jobs {
+    conversacion_estado {
+        uuid conversacion_id
+        uuid user_id
+        boolean silenciada
+        boolean oculta
+    }
+    posta_interacciones {
         uuid id PK
-        string tipo
-        string estado
+        uuid posta_id
+        uuid user_id
+        text tipo
+        numeric monto
+        timestamp created_at
+    }
+    mensaje_reacciones {
+        uuid id PK
+        uuid mensaje_id
+        uuid user_id
+        text emoji
+        timestamp created_at
+    }
+    vinculos {
+        uuid id PK
+        uuid origen_id
+        uuid destino_id
+        text tipo
+        text estado
+        timestamp created_at
+    }
+    notificaciones {
+        uuid id PK
+        uuid user_id
+        text tipo
+        uuid actor_id
+        text objeto_tipo
+        text objeto_id
+        text agrupa_clave
+        timestamp leida_at
+        timestamp created_at
+    }
+    push_suscripciones {
+        uuid id PK
+        uuid user_id
+        text endpoint
+        text p256dh
+        text auth
+        timestamp created_at
+    }
+    usuario_reputacion {
+        uuid user_id
+        text rubro
+        integer bien
+        integer mal
+        integer sin_concrecion
+        timestamp actualizado_en
     }

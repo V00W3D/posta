@@ -9,7 +9,8 @@
 export type IconBrand =
 	| { tipo: 'svg'; path: string; hex: string }
 	| { tipo: 'raw'; svg: string }
-	| { tipo: 'texto'; texto: string };
+	| { tipo: 'texto'; texto: string }
+	| { tipo: 'img'; src: string; alt: string };
 
 /** Celda de tabla: texto o texto con ícono identificatorio. */
 export type Celda = string | { texto: string; icono?: IconBrand };
@@ -45,7 +46,15 @@ export type Historia = {
 	prioridad: 'Alta' | 'Media' | 'Baja';
 	estado: 'Backlog' | 'Por hacer' | 'En curso' | 'Terminada';
 	horas: string;
+	pp: number;
+	fp: number;
+	actor: string;
+	objetivo: string;
 	criterios: string[];
+	interfaz: string[];
+	servicio: string[];
+	datos: string[];
+	reglas: string[];
 };
 
 /** Ficha de tecnología: logo enmarcado + filas uniformes (creador, sitio, licencia, versión, rol). */
@@ -60,12 +69,19 @@ export type FichaTec = {
 	icono: IconBrand;
 };
 
+/** Ficha de una fuente no técnica: nombre, referencia APA e ícono. */
+export type FichaRef = {
+	nombre: string;
+	reference: string;
+	icono: IconBrand;
+};
+
 /** Bloque de contenido del documento: una sola forma por bloque. */
 export type Bloque =
 	| { tipo: 'parrafo'; texto: string }
 	| { tipo: 'lista'; items: string[] }
 	| { tipo: 'subtitulo'; texto: string }
-	| { tipo: 'tabla'; id: string; cabeza: string[]; rows: Celda[][]; leyenda: string; fuente?: string; orientation?: 'portrait' | 'landscape'; columns?: 1 | 2 }
+	| { tipo: 'tabla'; id: string; cabeza: string[]; rows: Celda[][]; leyenda: string; nota?: string; fuente?: string; orientation?: 'portrait' | 'landscape'; columns?: 1 | 2 }
 	| { tipo: 'tarjetas'; id: string; leyenda: string; grupos: GrupoTarjetas[] }
 	| { tipo: 'registro'; id: string; leyenda: string; grupos: GrupoRegistro[] }
 	| {
@@ -77,11 +93,17 @@ export type Bloque =
 			orientation?: 'portrait' | 'landscape';
 	  }
 	| { tipo: 'ficha-tec'; id: string; leyenda: string; fichas: FichaTec[] }
-	| { tipo: 'hu'; id: string; leyenda: string; historias: Historia[] }
+	| { tipo: 'ficha-ref'; id: string; fichas: FichaRef[] }
+	| { tipo: 'hu'; id: string; leyenda: string; historias: Historia[]; fuente?: string }
+	| { tipo: 'formula'; id: string; leyenda: string; html: string }
 	| { tipo: 'captura'; id: string; src: string; leyenda: string; fuente?: string }
 	| { tipo: 'ref'; destino: string }
 	| { tipo: 'codigo'; lenguaje: string; texto: string }
 	| { tipo: 'nota'; texto: string }
+	| { tipo: 'referencias'; items: string[] }
+	| { tipo: 'keywords'; items: string[] }
+	| { tipo: 'definiciones'; items: { label: string; text: string }[] }
+	| { tipo: 'apendice'; label: string; titulo: string }
 	| { tipo: 'cita'; texto: string; fuente: string }
 	| { tipo: 'salto' };
 
@@ -110,8 +132,8 @@ export type Portada = {
 	subtitulo: string;
 	proyecto: string;
 	autor: string;
-	legajo: string;
-	dni: string;
+	/** Legajo del estudiante (portada del documento). */
+	legajo?: string;
 	carrera: string;
 	institucion: string;
 	tutor: string;

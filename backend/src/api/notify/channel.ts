@@ -3,9 +3,8 @@
 // RESPONSIBILITY: Enviar por template sin romper la petición, con backoff en proceso y sin secretos en logs prod.
 // MAIN OPERATION: send/notify — encola con reintentos; falla si (destino vacío o rebotado se omite).
 
-// PENDIENTE proveedor/dominio/SPF: sin credenciales reales.
-// Elegir proveedor de email y SMS y dominio remitente con SPF/DKIM;
-// completar SMTP_URL/SMTP_DESDE/SMS_URL/SMS_DESDE por entorno (ver .env.example).
+// El correo sale por SMTP real (nodemailer). El SMS queda como canal previsto,
+// sin proveedor: su transporte espera SMS_URL por entorno (ver .env.example).
 
 import { log } from '../../api/telemetry.ts';
 import { mask } from '../modules/auth/session.ts';
@@ -20,8 +19,8 @@ export type Channel = {
 	send: (e: Delivery) => Promise<void>;
 };
 
-/** Transporte crudo: envía asunto y texto ya renderizados. */
-export type Transport = (e: Delivery & { subject: string; text: string }) => Promise<void>;
+/** Transporte crudo: envía asunto, texto y HTML ya renderizados. */
+export type Transport = (e: Delivery & { subject: string; text: string; html: string }) => Promise<void>;
 
 const isProd = (): boolean => {
 	return process.env.NODE_ENV === 'production' || process.env.BUN_MODE === 'prod';
@@ -47,26 +46,38 @@ const channelWithTransport = (name: 'smtp' | 'sms', transport: Transport): Chann
 	return {
 		name,
 		send: async (e) => {
-			const { asunto: subject, text } = renderPlantilla(e.template, e.data);
-			await transport({ ...e, subject, text });
+			const { asunto: subject, text, html } = renderPlantilla(e.template, e.data);
+			await transport({ ...e, subject, text, html });
 			if (!isProd()) log.info(JSON.stringify({ evento: `notificación ${name}`, destino: mask(e.to), plantilla: e.template }));
 			else log.info(JSON.stringify({ evento: `notificación ${name}`, destino: mask(e.to), plantilla: e.template }));
 		}
 	};
 };
 
-/** Transport SMTP por entorno (sin credenciales reales): POST a SMTP_URL con el mensaje. */
-export const smtpTransport = (fetchFn: typeof fetch = fetch): Transport => {
+/** Transport de correo por SMTP real (nodemailer); acepta un inyector para pruebas. */
+export const smtpTransport = (
+	crearEnvio?: (e: { subject: string; text: string; html: string }) => Promise<void>
+): Transport => {
 	return async (e) => {
-		const url = process.env.SMTP_URL ?? '';
-		if (!url) throw new Error('SMTP_URL no configurada (PENDIENTE proveedor/dominio/SPF)');
-		const r = await fetchFn(url, {
-			method: 'POST',
-			headers: { 'content-type': 'application/json' },
-			// Clave wire `texto` mantenida: el transporte SMTP espera ese nombre (no renombrar).
-			body: JSON.stringify({ desde: process.env.SMTP_DESDE ?? 'posta@localhost', para: e.to, asunto: e.subject, texto: e.text })
+		// El inyector va primero: permite probar el canal sin credenciales.
+		if (crearEnvio) return crearEnvio({ subject: e.subject, text: e.text, html: e.html });
+		const user = process.env.SMTP_USER ?? '';
+		const clave = process.env.SMTP_CLAVE ?? '';
+		if (!user || !clave) throw new Error('SMTP_USER/SMTP_CLAVE no configuradas (falta cuenta de correo)');
+		const { createTransport } = await import('nodemailer');
+		const transporte = createTransport({
+			host: process.env.SMTP_HOST ?? 'smtp.gmail.com',
+			port: Number(process.env.SMTP_PORT ?? 587),
+			secure: false,
+			auth: { user, pass: clave }
 		});
-		if (!r.ok) throw new Error(`SMTP falló: ${r.status}`);
+		await transporte.sendMail({
+			from: process.env.SMTP_DESDE ?? `Posta <${user}>`,
+			to: e.to,
+			subject: e.subject,
+			text: e.text,
+			html: e.html
+		});
 	};
 };
 
@@ -78,7 +89,7 @@ export const smsTransport = (fetchFn: typeof fetch = fetch): Transport => {
 		const r = await fetchFn(url, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ desde: process.env.SMS_DESDE ?? 'Posta', para: e.to, text: e.text })
+			body: JSON.stringify({ desde: process.env.SMS_DESDE ?? 'Posta', para: e.to, texto: e.text })
 		});
 		if (!r.ok) throw new Error(`SMS falló: ${r.status}`);
 	};

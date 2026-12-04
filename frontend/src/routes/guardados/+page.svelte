@@ -7,18 +7,18 @@
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import { worldApi } from '$lib/features/world/api';
-	import { postsApi } from '$lib/features/posts/api';
+	import Icon from '$lib/diseno/primitives/Icon.svelte';
+	import { worldApi } from '$lib/features/mundo/api';
+	import { postsApi } from '$lib/features/postas/api';
 	import { onSessionSettled, session } from '$lib/stores.svelte';
 	import { toast } from '$lib/stores.svelte';
-	import FeedCard from '$lib/features/world/FeedCard.svelte';
+	import FeedCard from '$lib/features/mundo/FeedCard.svelte';
 import { shortTitle } from '$lib/contracts/doc';
-	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
-	import Button from '$lib/design-system/primitives/Button.svelte';
+	import EstadoVista from '$lib/diseno/primitives/ViewState.svelte';
+	import Button from '$lib/diseno/primitives/Button.svelte';
 	import { ERRORES, caida } from '$lib/voz/messages';
-	import type { Post } from '$lib/domain/post';
-	import {quitarDeLista, reponerEnIndice, esGris, DESHACER_MS} from '$lib/features/posts/receipt';
+	import type { Post } from '$lib/dominio/post';
+	import {quitarDeLista, reponerEnIndice, esGris, DESHACER_MS} from '$lib/features/postas/receipt';
 
 	const LIMITE = 20;
 
@@ -161,11 +161,11 @@ import { shortTitle } from '$lib/contracts/doc';
 					cargando={false}
 					error={null}
 					vacio={true}
-					titleVacio="Guardá lo que te importe"
-					textVacio="Con una cuenta podés guardar publicaciones y encontrarlas acá."
+					titleVacio="Necesitás una cuenta para guardar"
+					textVacio=""
 					ilustracion="marcador"
 					etiquetaActionVacio="Iniciar sesión"
-					onactionVacio={() => goto('/login')}
+					onactionVacio={() => goto('/ingresar')}
 				>
 					<div></div>
 				</EstadoVista>
@@ -174,12 +174,12 @@ import { shortTitle } from '$lib/contracts/doc';
 					cargando={loading}
 					error={listError ?? null}
 					vacio={visibles.length === 0}
-					titleVacio="Todavía no guardaste nada"
-					textVacio="Guardá publicaciones para encontrarlas después."
+					titleVacio="No guardaste nada"
+					textVacio=""
 					ilustracion="marcador"
 					etiquetaActionVacio="Ir al feed"
 					onreintentar={() => cargar(true)}
-					onactionVacio={() => goto('/feed')}
+					onactionVacio={() => goto('/inicio')}
 				>
 					<!-- CC: rejilla de postas, 2 columnas -->
 						<div class="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2">

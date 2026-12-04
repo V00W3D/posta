@@ -1,83 +1,83 @@
-// Metodología — enfoque, técnicas, diseño, desarrollo e implantación.
+// Metodología — Scrum, arquitectura y una sola figura de historias.
 
 import type { Seccion } from './tipos';
-import { HISTORIAS } from './historias';
+import { FIGURAS_HU, HISTORIAS } from './historias';
+import { TECNOLOGIAS } from './tecnologias';
 
 /** Símbolo exportado `SECCION_METODOLOGIA`. */
 export const SECCION_METODOLOGIA: Seccion = {
 	id: 'metodologia',
-	numero: '5',
+	numero: '7',
 	title: 'Metodología',
 	bloques: [],
 	subsecciones: [
 		{
 			id: 'enfoque',
-			numero: '5.1',
+			numero: '7.1',
 			title: 'Enfoque metodológico',
 			bloques: [
 				{
 					tipo: 'parrafo',
 					texto:
-						'Se trabajó por iteraciones cortas: cada unidad parte de un caso de uso, se implementa en pasos pequeños y se verifica antes de cerrarse. Una unidad termina cuando el comportamiento se comprueba en la aplicación, no cuando el código compila.'
+						'Se utilizó la metodología ágil Scrum. El proyecto se organizó en un único sprint de desarrollo, con Sprint Planning, daily meetings, Sprint Review y Retrospective.'
 				}
 			]
 		},
 		{
 			id: 'diseno-met',
-			numero: '5.2',
+			numero: '7.2',
 			title: 'Diseño del sistema y arquitectura',
 			bloques: [
 				{
-					tipo: 'parrafo',
-					texto:
-						'Tres piezas: cliente web, servicio y base de datos, más un empaquetado instalable previsto. El servicio se organiza en módulos con una sola dirección de dependencias. El detalle está en la subsección 4.6.'
+					tipo: 'tabla',
+					id: 'arquitectura',
+					cabeza: ['Pieza', 'Implementación'],
+					leyenda: 'Arquitectura del sistema.',
+					rows: [
+						['Monorepo', 'Dos workspaces, backend y frontend, con contratos y scripts compartidos en la raíz.'],
+						['Backend', 'API HTTP modular por dominio: auth, posts, social, world, admin, media, events y legales. Cada módulo separa contratos Valibot, servicios y endpoints.'],
+						['Frontend', 'SvelteKit y Svelte 5 con runes; capas núcleo (HTTP y async), dominio (tipos y reglas), features (UI y API delgada) y diseño (primitivas).'],
+						['Persistencia', 'Drizzle sobre PostgreSQL; pool y ORM únicos creados de forma perezosa como singleton de módulo, sin clases.'],
+						['Estilo', 'Funciones, closures y objetos literales; el código de la aplicación no usa POO.'],
+						['Comunicación', 'HTTP/JSON y WebSocket para avisos en vivo, con una sola dirección de dependencia entre capas.']
+					]
 				}
 			]
 		},
-		{
-			id: 'desarrollo',
-			numero: '5.3',
-			title: 'Desarrollo e implementación',
-			bloques: [
-				{
-					tipo: 'parrafo',
-					texto:
-						'Uso de IA: se empleó un asistente de programación bajo dirección del autor; cada cambio se verificó en la aplicación antes de aceptarse.'
-				}
-			]
-		},
-		{
-			id: 'implantacion',
-			numero: '5.4',
-			title: 'Implantación y capacitación',
-			bloques: [
-				{
-					tipo: 'parrafo',
-					texto:
-						'La aplicación funciona en el navegador y está lista para instalarse como paquete; la publicación pública queda como trabajo futuro. La capacitación se resuelve con el manual de usuario que acompaña a esta carpeta.'
-				}
-			]
-		}
-,
-
 		{
 			id: 'historias',
-			numero: '5.6',
+			numero: '7.3',
 			title: 'Historias de usuario',
 			bloques: [
 				{
 					tipo: 'parrafo',
 					texto:
-						'Doce historias, cada una con su módulo, su prioridad, su estado, su esfuerzo y sus criterios de aceptación.'
+						`${HISTORIAS.length} historias agrupadas por módulo, con prioridad, estado, horas y criterios de aceptación.`
 				},
+				...FIGURAS_HU()
+			]
+		},
+		{
+			id: 'tecnologias-metodologia',
+			numero: '7.4',
+			title: 'Tecnologías utilizadas',
+			bloques: [
 				{
-					tipo: 'hu',
-					id: 'hu-cards',
-					leyenda: 'Historias de usuario del proyecto.',
-					historias: HISTORIAS
+					tipo: 'ficha-tec',
+					id: 'tecnologias-metodologia',
+					leyenda: 'Tecnologías del proyecto y su rol.',
+					fichas: TECNOLOGIAS.filter((t) => ['sveltekit','svelte','typescript','vite','tailwindcss','hono','drizzle','postgresql','valibot','argon2','bun','figtree'].includes(t.id)).map((t) => ({
+						nombre: t.nombre,
+						icono: t.icono,
+						autor: t.autor,
+						url: t.url,
+						licencia: t.licencia,
+						reference: t.reference,
+						version: t.version,
+						rol: t.rol
+					}))
 				}
 			]
 		}
 	]
 };
-

@@ -1,3 +1,74 @@
+
+/* ───────────── Escala propia (es papel, no pantalla) ─────────────
+ * La app subió caption y micro a 13 px para que se lean en el teléfono. El
+ * documento mantiene 12 px: con 13, cada tabla del anexo crecía lo justo para
+ * desbordar la caja de página y abría una hoja en blanco entre cada dos. */
+.doc-carpeta {
+	--text-caption: 0.75rem;
+	--text-micro: 0.75rem;
+}
+
+/* ───────────── Páginas (impresión nativa de Chromium) ───────────── */
+@page {
+	size: A4;
+	margin: 24mm 0 20mm 0;
+	@top-left { content: ''; }
+	@top-right { content: ''; }
+	@bottom-left {
+		content: 'Posta — Manual técnico';
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 7.5pt;
+		color: #6b6480;
+	}
+	@bottom-right {
+		content: 'Página ' counter(page) ' de ' counter(pages);
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 7.5pt;
+		color: #6b6480;
+	}
+}
+@page portada {
+	margin: 0;
+	@bottom-left { content: ''; }
+	@bottom-right { content: ''; }
+}
+@page lamina {
+	size: A4 landscape;
+	margin: 0 0 14mm 0;
+	@bottom-left {
+		content: 'Posta — Manual técnico';
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 7.5pt;
+		color: #6b6480;
+	}
+	@bottom-right {
+		content: 'Página ' counter(page) ' de ' counter(pages);
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 7.5pt;
+		color: #6b6480;
+	}
+}
+.doc-portada { page: portada; }
+.doc-lamina {
+	break-before: page;
+	text-align: center;
+}
+.doc-lamina figure {
+	margin: 0 auto;
+	width: 100%;
+	max-width: 100%;
+}
+.doc-lamina figure svg {
+	width: 100% !important;
+	max-width: 100% !important;
+	height: auto !important;
+}
+.doc-seccion {
+	break-before: page;
+}
+.doc-indice {
+	break-after: page;
+}
 /* TYPE: Declarative/Data
  * ROLE: Estética del documento carpeta TFI — única fuente de verdad A4.
  * RESPONSIBILITY: Paleta --doc-*, tipografía en pt, paginación y componentes doc-*.
@@ -53,8 +124,8 @@
 /* Único @page definitivo de carpeta — tamaño y márgenes. Las cajas de margen
  * nativas quedan anuladas a propósito: Chromium las ubica fuera del área de
  * texto (rompen el control de márgenes y pdftotext no extrae su contenido).
- * El encabezado/pie real lo inyecta +page.svelte como DOM por hoja
- * (.doc-pagina-cabecera/.doc-pagina-pie), verificable en el PDF. */
+ * El encabezado y el pie los dibuja Chromium con las cajas de margen de cada
+ * @page de más abajo; su texto queda en el PDF y pdftotext lo extrae. */
 @page {
 	size: A4;
 	margin: 26mm 24mm 24mm 24mm;
@@ -412,6 +483,8 @@
 .doc-carpeta .doc-indice-tabla a {
 	color: var(--doc-tinta);
 	text-decoration: none;
+	overflow-wrap: anywhere;
+	word-break: break-word;
 }
 .doc-carpeta .doc-indice-tabla td.sub {
 	padding-left: 12pt;
@@ -871,97 +944,9 @@
 	font-size: 9pt;
 	color: var(--doc-tenue);
 }
-
-/* ───────────── Encabezado y pie inyectados por hoja ───────────── */
-/* DOM real (ver +page.svelte): viven en los márgenes superior/inferior con
- * texto extraíble en el PDF. La portada no los lleva. */
-.doc-carpeta .pagedjs_page {
-	position: relative;
-}
-.doc-carpeta .doc-pagina-cabecera,
-.doc-carpeta .doc-pagina-pie {
-	position: absolute;
-	left: 24mm;
-	right: 24mm;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 8pt;
-	font-family: 'Figtree', system-ui, sans-serif;
-	font-size: 8.5pt;
-	line-height: 1.2;
-	color: var(--doc-tenue);
-	white-space: nowrap;
-}
-.doc-carpeta .doc-pagina-cabecera {
-	top: 12mm;
-	padding-bottom: 5pt;
-	border-bottom: 1pt solid transparent;
-	border-image: linear-gradient(90deg, #4b3be0, #c58af0 70%, transparent) 1;
-}
-.doc-carpeta .doc-pagina-cabecera .doc-titulo-corrido {
-	flex: 1 1 auto;
-	text-align: left;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	min-width: 0;
-	font-weight: 500;
-	color: var(--doc-tinta-2);
-}
-.doc-carpeta .doc-pagina-cabecera .doc-cab-izq {
-	flex: 0 0 auto;
-	display: flex;
-	align-items: center;
-}
-.doc-carpeta .doc-pagina-cabecera img {
-	height: 12pt;
-	width: auto;
-	display: block;
-}
-.doc-carpeta .doc-pagina-pie {
-	bottom: 11mm;
-	padding-top: 5pt;
-	border-top: 1pt solid transparent;
-	border-image: linear-gradient(90deg, transparent, #c58af0 30%, #4b3be0) 1;
-}
-.doc-carpeta .doc-pagina-pie > span {
-	flex-shrink: 0;
-}
-.doc-carpeta .doc-pagina-pie .doc-num-pag {
-	text-align: right;
-	font-variant-numeric: tabular-nums;
-}
-
-/* ───────────── Paged.js: hojas en pantalla ───────────── */
-.pagedjs_pages {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 16pt;
-	padding: 16pt 16pt 24pt;
-	background: #e4defa;
-}
-.pagedjs_page {
-	background: var(--doc-papel);
-	box-shadow:
-		0 1px 2px rgb(43 30 150 / 0.10),
-		0 8px 24px -12px rgb(43 30 150 / 0.26);
-}
 @media screen and (max-width: 860px) {
-	.pagedjs_pages {
-		padding: 16pt 8pt;
-	}
-	.pagedjs_page {
-		transform: scale(0.92);
-		transform-origin: top center;
-		margin-bottom: -5%;
-	}
 }
 @media screen and (max-width: 640px) {
-	.pagedjs_page {
-		transform: scale(0.78);
-		margin-bottom: -12%;
-	}
 }
 
 @media print {
@@ -971,29 +956,6 @@
 	}
 	@page portada {
 		margin: 0;
-	}
-	.pagedjs_pages {
-		display: block;
-		gap: 0;
-		padding: 0;
-		background: none;
-	}
-	.pagedjs_page {
-		box-shadow: none;
-		margin: 0;
-	}
-	/* Paged.js mide 297mm=1122.52px pero Chrome redondea a 1122.5: sin aire,
-	 * cada tanda suma 0.02px y abre página fantasma. Además Paged.js impone
-	 * en print `break-after: page` a TODAS las hojas (su CSS inline llega
-	 * después y no podemos quitarlo por orden): solo con especificidad +
-	 * !important evitamos la hoja fantasma final. */
-	.doc-carpeta .pagedjs_page,
-	.doc-carpeta .pagedjs_sheet {
-		height: 1122px;
-	}
-	.doc-carpeta .pagedjs_pages .pagedjs_page:last-child {
-		break-after: avoid !important;
-		page-break-after: avoid !important;
 	}
 	/* El layout de la app (main con px-4/pb-24 y contenedor max-w) vive
 	 * fuera de .doc-carpeta y suma 16px laterales + 96px abajo en print:
@@ -1152,4 +1114,1493 @@
 	height: 4.5pt;
 	border: 0.5pt solid var(--doc-acento);
 	border-radius: 1pt;
+}
+
+/* ───────────── Casos de uso individuales (una lámina por CU) ───────────── */
+.doc-carpeta .doc-cu-svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	max-height: 162mm;
+}
+.doc-carpeta .doc-lamina {
+	width: 100%;
+	background: var(--doc-papel);
+}
+.doc-carpeta .doc-lamina figure {
+	width: 100%;
+}
+
+/* ───────────── Historias de usuario por módulo ───────────── */
+.doc-carpeta .doc-hus-modulo-bloque {
+	margin: 0 0 12pt;
+	break-inside: avoid;
+}
+.doc-carpeta .doc-hus-modulo {
+	margin: 10pt 0 5pt;
+	padding-bottom: 2pt;
+	border-bottom: 1pt solid var(--doc-acento);
+	font-family: var(--doc-display);
+	font-size: 12pt;
+	color: var(--doc-tinta);
+	break-after: avoid;
+}
+.doc-carpeta .doc-hu-fichas {
+	display: flex;
+	align-items: center;
+	gap: 4pt;
+}
+.doc-carpeta .doc-hu-prioridad {
+	font-size: 6.8pt;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	padding: 1pt 5pt;
+	border: 0.5pt solid var(--doc-filete);
+	color: var(--doc-tinta-2);
+}
+.doc-carpeta .doc-hu-prioridad[data-prioridad='Alta'] {
+	color: #8a1f2d;
+	border-color: #8a1f2d;
+	background: #fbe6e8;
+}
+.doc-carpeta .doc-hu-prioridad[data-prioridad='Media'] {
+	color: #73551a;
+	border-color: #73551a;
+	background: #fdf3d6;
+}
+.doc-carpeta .doc-hu-horas {
+	font-size: 8pt;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--doc-acento);
+}
+.doc-carpeta .doc-hu-meta {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 6pt;
+}
+
+@media print {
+	html,
+	body {
+		background: #fff !important;
+	}
+	.doc-carpeta {
+		width: 100% !important;
+		max-width: none !important;
+	}
+}
+
+/* ── Pie de página nativo: texto dinámico por hilo (técnico o manual) ── */
+@page {
+	size: A4;
+	margin: 24mm 0 20mm 0;
+	@bottom-left {
+		content: 'Posta — Manual técnico';
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 7.5pt;
+		color: #6b6480;
+	}
+	@bottom-right {
+		content: 'Página ' counter(page) ' de ' counter(pages);
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 7.5pt;
+		color: #6b6480;
+	}
+}
+@page portada {
+	margin: 0;
+	@bottom-left {
+		content: none;
+	}
+	@bottom-right {
+		content: none;
+	}
+}
+@page lamina {
+	size: A4 landscape;
+	margin: 0 0 14mm 0;
+	@bottom-left {
+		content: 'Posta — Manual técnico';
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 7.5pt;
+		color: #6b6480;
+	}
+	@bottom-right {
+		content: 'Página ' counter(page) ' de ' counter(pages);
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 7.5pt;
+		color: #6b6480;
+	}
+}
+
+/* Índice a dos páginas: columnas fijas para que el número de página no se corte. */
+.doc-carpeta .doc-indice-tabla {
+	table-layout: fixed;
+}
+.doc-carpeta .doc-indice-tabla .doc-col-num {
+	width: 4%;
+}
+.doc-carpeta .doc-indice-tabla .doc-col-cap {
+	width: 25%;
+}
+.doc-carpeta .doc-indice-tabla .doc-col-fig {
+	width: 50%;
+}
+.doc-carpeta .doc-indice-tabla .doc-col-pag {
+	width: 8%;
+}
+
+/* Índice en dos tablas independientes: capítulos arriba, figuras abajo. */
+.doc-carpeta .doc-indice-capitulos {
+	margin-bottom: 10pt;
+}
+.doc-carpeta .doc-indice-capitulos .doc-col-num,
+.doc-carpeta .doc-indice-figuras .doc-col-num {
+	width: 8%;
+}
+.doc-carpeta .doc-indice-capitulos .doc-col-cap {
+	width: 84%;
+}
+.doc-carpeta .doc-indice-figuras .doc-col-fig {
+	width: 84%;
+}
+.doc-carpeta .doc-indice-capitulos .doc-col-pag,
+.doc-carpeta .doc-indice-figuras .doc-col-pag {
+	width: 8%;
+}
+.doc-carpeta .doc-indice-figuras {
+	break-before: auto;
+}
+
+.doc-carpeta .doc-indice-pag-inline {
+	color: var(--doc-tenue);
+	font-size: 8pt;
+	white-space: nowrap;
+}
+
+/* Anulación total del fondo oscuro de la app y del recorte en impresión. */
+@media print {
+	:root,
+	:root[data-tema='oscuro'],
+	:root[data-tema='auto'] {
+		color-scheme: light !important;
+	}
+	html,
+	body,
+	#svelte,
+	body > div,
+	.min-h-dvh,
+	main,
+	.doc-carpeta,
+	.doc-flujo {
+		background: #fff !important;
+		background-color: #fff !important;
+		background-image: none !important;
+	}
+	html,
+	body {
+		overflow: visible !important;
+	}
+	.doc-carpeta {
+		width: 100% !important;
+		max-width: none !important;
+		margin: 0 !important;
+		padding: 0 22mm !important;
+		box-sizing: border-box !important;
+		overflow: visible !important;
+	}
+	.doc-lamina {
+		width: 100% !important;
+		margin-left: 0 !important;
+		padding: 0 !important;
+		box-sizing: border-box !important;
+		height: auto !important;
+		max-height: none !important;
+		overflow: visible !important;
+	}
+	.doc-lamina figure,
+	.doc-lamina figure svg {
+		max-height: none !important;
+	}
+}
+
+/* La tabla de 46 CU entra completa antes de los diagramas. */
+.doc-carpeta #casos-uso td,
+.doc-carpeta #casos-uso th {
+	padding-top: 1pt;
+	padding-bottom: 1pt;
+	font-size: 8.4pt;
+	line-height: 1.24;
+}
+
+.doc-carpeta .doc-marca-lamina {
+	font-size: 4pt;
+	line-height: 1;
+	color: #fbfaff;
+}
+
+/* Referencias APA 7: sangría francesa, sin numeración. */
+.doc-carpeta .doc-referencias {
+	margin: 8pt 0 0;
+	padding-left: 0;
+	list-style: none;
+}
+.doc-carpeta .doc-referencias li {
+	display: block;
+	padding-left: 18pt;
+	text-indent: -18pt;
+	margin: 0 0 5pt;
+	font-size: 9pt;
+	line-height: 1.35;
+	text-align: left;
+	overflow-wrap: anywhere;
+}
+
+/* ═════════════ Normas APA 7.ª edición (formato de impresión) ═════════════ */
+@media print {
+	@page {
+		size: Letter;
+		margin: 2.54cm;
+		@top-right {
+			content: counter(page);
+			font-family: 'Times New Roman', 'Liberation Serif', serif;
+			font-size: 12pt;
+			color: #000;
+		}
+		@bottom-left {
+			content: none;
+		}
+		@bottom-right {
+			content: none;
+		}
+	}
+	@page portada {
+		size: Letter;
+		margin: 2.54cm;
+		@top-right {
+			content: counter(page);
+			font-family: 'Times New Roman', 'Liberation Serif', serif;
+			font-size: 12pt;
+			color: #000;
+		}
+	}
+	@page lamina {
+		size: Letter landscape;
+		margin: 2.54cm;
+		@top-right {
+			content: counter(page);
+			font-family: 'Times New Roman', 'Liberation Serif', serif;
+			font-size: 12pt;
+			color: #000;
+		}
+	}
+	html,
+	body,
+	#svelte,
+	body > div,
+	.min-h-dvh,
+	main,
+	.doc-carpeta,
+	.doc-flujo {
+		background: #fff !important;
+		background-image: none !important;
+		color: #000 !important;
+	}
+	html,
+	body {
+		overflow: visible !important;
+	}
+	.doc-carpeta {
+		width: 100% !important;
+		max-width: none !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		overflow: visible !important;
+		font-family: 'Times New Roman', 'Liberation Serif', serif !important;
+		font-size: 12pt !important;
+		line-height: 2 !important;
+		color: #000 !important;
+		text-align: left !important;
+	}
+	.doc-carpeta p,
+	.doc-carpeta li,
+	.doc-carpeta dd,
+	.doc-carpeta dt,
+	.doc-carpeta td,
+	.doc-carpeta th,
+	.doc-carpeta h1,
+	.doc-carpeta h2,
+	.doc-carpeta h3,
+	.doc-carpeta h4,
+	.doc-carpeta figcaption,
+	.doc-carpeta caption {
+		font-family: 'Times New Roman', 'Liberation Serif', serif !important;
+		font-size: 12pt !important;
+		color: #000 !important;
+	}
+	.doc-carpeta h1,
+	.doc-carpeta h2,
+	.doc-carpeta h3,
+	.doc-carpeta h4 {
+		font-weight: bold !important;
+		line-height: 2 !important;
+		margin: 0 !important;
+	}
+	.doc-carpeta .doc-apertura {
+		margin: 0 !important;
+		padding: 0 !important;
+		border: 0 !important;
+	}
+	.doc-carpeta .doc-apertura::before {
+		display: none !important;
+	}
+	.doc-carpeta h2 {
+		display: block !important;
+		text-align: center !important;
+	}
+	.doc-carpeta h3 {
+		text-align: left !important;
+	}
+	.doc-carpeta h4 {
+		text-align: left !important;
+		font-style: italic !important;
+	}
+	.doc-carpeta p {
+		margin: 0 !important;
+		line-height: 2 !important;
+		text-align: left !important;
+	}
+	.doc-carpeta .doc-seccion p,
+	.doc-carpeta .doc-seccion li {
+		text-indent: 1.27cm;
+	}
+	.doc-carpeta .doc-seccion .doc-fuente,
+	.doc-carpeta .doc-seccion .doc-tabla-leyenda,
+	.doc-carpeta .doc-seccion .doc-fichas-leyenda,
+	.doc-carpeta .doc-seccion .doc-hus-leyenda,
+	.doc-carpeta .doc-seccion .doc-tarjetas-leyenda,
+	.doc-carpeta .doc-seccion .doc-registro-leyenda,
+	.doc-carpeta .doc-seccion figcaption,
+	.doc-carpeta .doc-seccion .doc-nota,
+	.doc-carpeta .doc-seccion .doc-fuente {
+		text-indent: 0 !important;
+	}
+	.doc-carpeta .doc-referencias {
+		line-height: 2 !important;
+	}
+	.doc-carpeta .doc-referencias li {
+		text-indent: -1.27cm !important;
+		padding-left: 1.27cm !important;
+		margin: 0 !important;
+		line-height: 2 !important;
+	}
+	.doc-carpeta table {
+		font-size: 12pt !important;
+		line-height: 1.5 !important;
+		border-top: 1px solid #000 !important;
+		border-bottom: 1px solid #000 !important;
+		background: none !important;
+	}
+	.doc-carpeta th,
+	.doc-carpeta td {
+		border-color: #000 !important;
+		background: none !important;
+		padding: 2pt 4pt !important;
+		vertical-align: top;
+	}
+	.doc-carpeta caption {
+		caption-side: top !important;
+		text-align: left !important;
+		line-height: 2 !important;
+		padding: 0 0 4pt !important;
+	}
+	.doc-carpeta .doc-rotulo {
+		font-weight: bold !important;
+		color: #000 !important;
+	}
+	.doc-carpeta .doc-fuente {
+		display: block !important;
+		font-size: 12pt !important;
+		color: #000 !important;
+		line-height: 2 !important;
+		text-align: left !important;
+		text-indent: 0 !important;
+	}
+	.doc-carpeta .doc-seccion {
+		break-before: page;
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+	.doc-carpeta .doc-indice {
+		break-after: page;
+	}
+	.doc-carpeta .doc-portada {
+		page: portada;
+		break-after: page;
+		display: block !important;
+		height: auto !important;
+		padding-top: 5cm !important;
+		text-align: center !important;
+	}
+	.doc-carpeta .doc-portada-titulo {
+		font-size: 12pt !important;
+		font-weight: bold !important;
+		line-height: 2 !important;
+		text-align: center !important;
+		margin: 0 0 1.27cm !important;
+		color: #000 !important;
+	}
+	.doc-carpeta .doc-portada-dato {
+		font-size: 12pt !important;
+		line-height: 2 !important;
+		text-align: center !important;
+		text-indent: 0 !important;
+		margin: 0 !important;
+		color: #000 !important;
+	}
+	.doc-carpeta .doc-portada-marcas,
+	.doc-carpeta .doc-portada-bloque,
+	.doc-carpeta .doc-portada-datos {
+		display: none !important;
+	}
+	.doc-carpeta .doc-cu-svg,
+	.doc-carpeta .doc-lamina figure svg {
+		font-family: 'Arial', 'Liberation Sans', sans-serif !important;
+	}
+	.doc-carpeta .doc-lamina {
+		width: 100% !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		break-before: page;
+		break-inside: avoid;
+		text-align: center;
+	}
+	.doc-carpeta .doc-marca-lamina {
+		font-size: 4pt !important;
+		color: #fff !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-tabla-titulo {
+		display: block !important;
+		font-style: italic !important;
+		font-weight: normal !important;
+		line-height: 2 !important;
+	}
+	.doc-carpeta .doc-rotulo {
+		display: block !important;
+	}
+}
+
+.doc-carpeta .doc-marca-ancla {
+	font-size: 4pt;
+	color: #fff;
+	line-height: 0;
+}
+
+
+@media print {
+	.doc-carpeta .doc-figura-titulo {
+		display: block !important;
+		font-style: italic !important;
+		font-weight: normal !important;
+	}
+	.doc-carpeta .doc-tabla-nota {
+		margin: 0 !important;
+		font-size: 12pt !important;
+		line-height: 2 !important;
+		text-indent: 0 !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-llamado {
+		margin: 0 !important;
+		font-size: 12pt !important;
+		line-height: 2 !important;
+		text-indent: 1.27cm !important;
+	}
+	.doc-carpeta .doc-keywords {
+		margin: 0 !important;
+		font-size: 12pt !important;
+		line-height: 2 !important;
+		text-indent: 1.27cm !important;
+	}
+	.doc-carpeta .doc-apendice {
+		text-align: center !important;
+		font-weight: bold !important;
+		margin: 0 !important;
+	}
+	.doc-carpeta .doc-apendice-titulo {
+		text-align: center !important;
+		font-weight: bold !important;
+		margin: 0 0 8pt !important;
+	}
+}
+
+@media print {
+	/* Cada capítulo empieza arriba de una página; los subtítulos fluyen. */
+	.doc-carpeta .doc-seccion {
+		break-before: page !important;
+		margin-top: 0 !important;
+	}
+	.doc-carpeta h2,
+	.doc-carpeta h3,
+	.doc-carpeta h4 {
+		break-after: avoid !important;
+	}
+}
+
+@media print {
+	.doc-carpeta #estimacion-etapas {
+		break-inside: avoid !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-hu-figura {
+		margin: 0 0 12pt !important;
+	}
+	.doc-carpeta .doc-hu-cabecera {
+		margin: 0 0 4pt !important;
+	}
+	.doc-carpeta .doc-ficha-referencia {
+		margin: 2pt 0 0 !important;
+		font-size: 7.5pt !important;
+		line-height: 1.25 !important;
+		overflow-wrap: anywhere;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-hu-figura .doc-hus-modulo {
+		display: none !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-hu-figura {
+		break-inside: auto !important;
+	}
+	.doc-carpeta .doc-hu-cabecera {
+		break-inside: avoid !important;
+		break-after: avoid !important;
+	}
+	.doc-carpeta .doc-fichas {
+		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-hu-figura .doc-hus {
+		display: block !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hus-grupo {
+		display: block !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu {
+		display: block !important;
+		border: 0 !important;
+		border-left: 2pt solid #000 !important;
+		border-radius: 0 !important;
+		background: #fff !important;
+		padding: 0 0 0 10pt !important;
+		margin: 0 0 10pt !important;
+		break-inside: avoid !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-cabeza {
+		display: flex !important;
+		justify-content: space-between !important;
+		align-items: baseline !important;
+		gap: 8pt !important;
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-id {
+		font-size: 10pt !important;
+		font-weight: bold !important;
+		letter-spacing: 0.04em;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-meta {
+		font-size: 9pt !important;
+		color: #000 !important;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		white-space: nowrap;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-titulo {
+		font-size: 12pt !important;
+		font-weight: bold !important;
+		line-height: 1.35 !important;
+		margin: 1pt 0 4pt !important;
+		text-align: left !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-criterios {
+		margin: 0 !important;
+		padding: 0 0 0 10pt !important;
+		list-style: disc !important;
+		display: block !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-criterios li {
+		display: list-item !important;
+		font-size: 10.5pt !important;
+		line-height: 1.4 !important;
+		margin: 0 0 2pt !important;
+		padding: 0 !important;
+		color: #000 !important;
+		text-indent: 0 !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-criterios li::before {
+		display: none !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-fichas,
+	.doc-carpeta .doc-hu-figura .doc-hu-prioridad,
+	.doc-carpeta .doc-hu-figura .doc-hu-horas,
+	.doc-carpeta .doc-hu-figura .doc-hu-estado {
+		display: none !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-tabla-leyenda .doc-rotulo,
+	.doc-carpeta .doc-hu-cabecera .doc-rotulo,
+	.doc-carpeta .doc-figura-cabecera .doc-rotulo {
+		display: inline !important;
+	}
+	.doc-carpeta .doc-tabla-titulo {
+		display: inline !important;
+	}
+	.doc-carpeta .doc-definicion {
+		margin: 0 0 6pt !important;
+		text-indent: 0 !important;
+		line-height: 2 !important;
+	}
+	.doc-carpeta .doc-hus-modulo {
+		display: block !important;
+	}
+}
+
+@media print {
+	/* El marcador de figura ocupa su página: el texto siguiente no cae en la lámina. */
+	.doc-carpeta .doc-lamina {
+		min-height: 215mm !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-definiciones {
+		margin: 0 0 6pt !important;
+		padding-left: 1.27cm !important;
+		list-style: disc !important;
+	}
+	.doc-carpeta .doc-definiciones li {
+		margin: 0 0 3pt !important;
+		padding-left: 4pt !important;
+		text-indent: 0 !important;
+		line-height: 2 !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-tabla-nota {
+		margin: 2pt 0 6pt !important;
+		font-size: 10pt !important;
+		line-height: 1.5 !important;
+		text-indent: 0 !important;
+	}
+}
+
+@media print {
+	.doc-carpeta #comparativa-soluciones {
+		break-inside: avoid;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-figura-titulo {
+		display: inline !important;
+		font-style: italic !important;
+		font-weight: normal !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-fichas {
+		display: block !important;
+		margin: 0 !important;
+	}
+	.doc-carpeta .doc-ficha {
+		display: grid !important;
+		grid-template-columns: 20pt minmax(0, 1fr) !important;
+		column-gap: 6pt !important;
+		border: 0 !important;
+		border-top: 0.5pt solid #000 !important;
+		border-radius: 0 !important;
+		background: none !important;
+		padding: 5pt 0 !important;
+		margin: 0 !important;
+		break-inside: avoid !important;
+	}
+	.doc-carpeta .doc-ficha-logo {
+		grid-row: 1 / span 5 !important;
+		width: 14pt !important;
+		height: 14pt !important;
+		border: 0 !important;
+		margin-top: 2pt !important;
+	}
+	.doc-carpeta .doc-ficha-nombre {
+		grid-column: 2 !important;
+		font-size: 10pt !important;
+		margin: 0 !important;
+	}
+	.doc-carpeta .doc-ficha-ver {
+		font-size: 8pt !important;
+	}
+	.doc-carpeta .doc-ficha-linea,
+	.doc-carpeta .doc-ficha-rol,
+	.doc-carpeta .doc-ficha-referencia {
+		grid-column: 2 !important;
+		margin: 0 !important;
+		font-size: 8.5pt !important;
+		line-height: 1.35 !important;
+	}
+	.doc-carpeta .doc-ficha-referencia {
+		font-size: 7.5pt !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-ficha {
+		display: block !important;
+		padding: 5pt 0 !important;
+	}
+	.doc-carpeta .doc-ficha-nombre,
+	.doc-carpeta .doc-ficha-linea,
+	.doc-carpeta .doc-ficha-rol,
+	.doc-carpeta .doc-ficha-referencia {
+		grid-column: auto !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-ficha {
+		padding: 2.5pt 0 !important;
+	}
+	.doc-carpeta .doc-ficha-nombre {
+		font-size: 9.5pt !important;
+	}
+	.doc-carpeta .doc-ficha-linea,
+	.doc-carpeta .doc-ficha-rol {
+		font-size: 8pt !important;
+		line-height: 1.25 !important;
+	}
+	.doc-carpeta .doc-ficha-referencia {
+		font-size: 7pt !important;
+		line-height: 1.2 !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-ficha-meta {
+		font-weight: normal !important;
+		font-size: 8pt !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-ficha {
+		display: grid !important;
+		grid-template-columns: 18pt minmax(0, 1fr) !important;
+		column-gap: 6pt !important;
+		padding: 3pt 0 !important;
+	}
+	.doc-carpeta .doc-ficha-logo {
+		grid-row: 1 / span 4 !important;
+		width: 15pt !important;
+		height: 15pt !important;
+		border: 0 !important;
+		margin-top: 1.5pt !important;
+	}
+	.doc-carpeta .doc-ficha-logo .distintivo {
+		white-space: nowrap !important;
+		overflow-wrap: normal !important;
+		font-size: 5.5pt !important;
+		line-height: 1 !important;
+	}
+	.doc-carpeta .doc-ficha-nombre,
+	.doc-carpeta .doc-ficha-rol,
+	.doc-carpeta .doc-ficha-referencia {
+		grid-column: 2 !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-ficha {
+		grid-template-columns: 24pt minmax(0, 1fr) !important;
+		column-gap: 7pt !important;
+	}
+	.doc-carpeta .doc-ficha-logo {
+		width: 22pt !important;
+		height: 22pt !important;
+		border: 0 !important;
+	}
+	.doc-carpeta .doc-ficha-logo .distintivo {
+		white-space: nowrap !important;
+		overflow-wrap: normal !important;
+		font-size: 6pt !important;
+		line-height: 1 !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-ficha {
+		grid-template-columns: 32pt minmax(0, 1fr) !important;
+		column-gap: 8pt !important;
+	}
+	.doc-carpeta .doc-ficha-logo {
+		width: 28pt !important;
+		height: 28pt !important;
+	}
+	.doc-carpeta .doc-ficha-logo .distintivo {
+		font-size: 8pt !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-ficha {
+		grid-template-columns: 44pt minmax(0, 1fr) !important;
+	}
+	.doc-carpeta .doc-ficha-logo {
+		width: 40pt !important;
+		height: 32pt !important;
+	}
+	.doc-carpeta .doc-ficha-logo .distintivo {
+		border: 0 !important;
+		font-size: 13pt !important;
+		font-weight: bold !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-ficha-logo {
+		justify-self: center !important;
+		align-self: start !important;
+		justify-content: center !important;
+		align-items: center !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-ficha {
+		grid-template-columns: 28pt minmax(0, 1fr) !important;
+		column-gap: 4pt !important;
+	}
+	.doc-carpeta .doc-ficha-logo {
+		width: 28pt !important;
+		height: 28pt !important;
+		overflow: hidden !important;
+	}
+	.doc-carpeta .doc-ficha-logo :global(img),
+	.doc-carpeta .doc-ficha-logo :global(svg) {
+		max-width: 100% !important;
+		max-height: 100% !important;
+	}
+	.doc-carpeta .doc-ficha-nombre,
+	.doc-carpeta .doc-ficha-rol,
+	.doc-carpeta .doc-ficha-referencia {
+		min-width: 0 !important;
+		overflow-wrap: anywhere !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-ficha-nombre,
+	.doc-carpeta .doc-ficha-rol,
+	.doc-carpeta .doc-ficha-referencia,
+	.doc-carpeta .doc-ficha-linea,
+	.doc-carpeta .doc-ficha-meta {
+		text-indent: 0 !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-indice {
+		break-after: page !important;
+	}
+	.doc-carpeta .doc-indice h2 {
+		text-align: center !important;
+		margin: 0 0 12pt !important;
+	}
+	.doc-carpeta .doc-indice-bloque {
+		margin: 0 0 14pt !important;
+	}
+	.doc-carpeta .doc-indice-bloque:last-child {
+		margin-bottom: 0 !important;
+	}
+	.doc-carpeta .doc-indice h3 {
+		font-size: 10pt !important;
+		letter-spacing: 0.08em !important;
+		text-transform: uppercase !important;
+		margin: 0 0 4pt !important;
+		padding-bottom: 2pt !important;
+		border-bottom: 1pt solid #000 !important;
+	}
+	.doc-carpeta .doc-indice-lista {
+		list-style: none !important;
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+	.doc-carpeta .doc-indice-lista li {
+		display: flex !important;
+		align-items: baseline !important;
+		gap: 4pt !important;
+		margin: 0 !important;
+		padding: 2.5pt 0 !important;
+		text-indent: 0 !important;
+		border-bottom: 0.4pt solid #c8c8c8 !important;
+		line-height: 1.35 !important;
+		font-size: 10.5pt !important;
+	}
+	.doc-carpeta .doc-indice-lista li a {
+		color: #000 !important;
+		text-decoration: none !important;
+	}
+	.doc-carpeta .doc-indice-puntos {
+		flex: 1 1 auto !important;
+		border-bottom: 0.5pt dotted #777 !important;
+		transform: translateY(-2pt) !important;
+		min-width: 12pt !important;
+	}
+	.doc-carpeta .doc-indice-lista .doc-pag-num {
+		flex: 0 0 auto !important;
+		min-width: 2.5em !important;
+		text-align: right !important;
+		font-variant-numeric: tabular-nums !important;
+	}
+	.doc-carpeta .doc-indice-figuras li {
+		display: grid !important;
+		grid-template-columns: 2em minmax(0, 1fr) 1fr auto !important;
+	}
+	.doc-carpeta .doc-indice-num {
+		color: #000 !important;
+		font-weight: normal !important;
+	}
+	.doc-carpeta .doc-indice-figuras .doc-indice-puntos {
+		align-self: center !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-indice {
+		break-after: page !important;
+	}
+	.doc-carpeta .doc-indice h2 {
+		text-align: center !important;
+		margin: 0 0 18pt !important;
+	}
+	.doc-carpeta .doc-indice-bloque {
+		margin: 0 0 16pt !important;
+	}
+	.doc-carpeta .doc-indice-bloque:last-child {
+		margin-bottom: 0 !important;
+	}
+	.doc-carpeta .doc-indice h3 {
+		font-size: 11pt !important;
+		font-weight: bold !important;
+		letter-spacing: 0 !important;
+		text-transform: none !important;
+		margin: 0 0 4pt !important;
+		padding: 0 !important;
+		border: 0 !important;
+	}
+	.doc-carpeta .doc-indice-lista {
+		list-style: none !important;
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+	.doc-carpeta .doc-indice-lista li {
+		display: flex !important;
+		align-items: baseline !important;
+		gap: 6pt !important;
+		margin: 0 !important;
+		padding: 1.8pt 0 !important;
+		text-indent: 0 !important;
+		border: 0 !important;
+		line-height: 1.45 !important;
+		font-size: 11pt !important;
+	}
+	.doc-carpeta .doc-indice-lista li a {
+		flex: 1 1 auto !important;
+		color: #000 !important;
+		text-decoration: none !important;
+	}
+	.doc-carpeta .doc-indice-lista .doc-pag-num {
+		flex: 0 0 auto !important;
+		min-width: 2em !important;
+		text-align: right !important;
+		font-variant-numeric: tabular-nums !important;
+	}
+	.doc-carpeta .doc-indice-figuras li {
+		display: grid !important;
+		grid-template-columns: 1.8em minmax(0, 1fr) auto !important;
+	}
+	.doc-carpeta .doc-indice-num {
+		color: #000 !important;
+		font-weight: normal !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-indice h3 {
+		font-size: 12pt !important;
+	}
+	.doc-carpeta .doc-indice-lista li {
+		font-size: 12pt !important;
+		padding: 2pt 0 !important;
+		line-height: 1.4 !important;
+	}
+	.doc-carpeta .doc-indice-lista .doc-pag-num,
+	.doc-carpeta .doc-indice-num {
+		font-size: 12pt !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-indice {
+		break-after: page !important;
+	}
+	.doc-carpeta .doc-indice h2 {
+		text-align: center !important;
+		margin: 0 0 12pt !important;
+	}
+	.doc-carpeta .doc-indice-columnas {
+		display: grid !important;
+		grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) !important;
+		column-gap: 18pt !important;
+		align-items: start !important;
+	}
+	.doc-carpeta .doc-indice-bloque {
+		margin: 0 !important;
+	}
+	.doc-carpeta .doc-indice h3 {
+		font-size: 10pt !important;
+		font-weight: bold !important;
+		text-transform: none !important;
+		letter-spacing: 0 !important;
+		margin: 0 0 3pt !important;
+		padding: 0 0 2pt !important;
+		border-bottom: 0.5pt solid #000 !important;
+	}
+	.doc-carpeta .doc-indice-lista {
+		list-style: none !important;
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+	.doc-carpeta .doc-indice-lista li {
+		margin: 0 !important;
+		padding: 1.2pt 0 !important;
+		text-indent: 0 !important;
+		border: 0 !important;
+		line-height: 1.28 !important;
+		font-size: 9pt !important;
+	}
+	.doc-carpeta .doc-indice-lista li a {
+		color: #000 !important;
+		text-decoration: none !important;
+	}
+	.doc-carpeta .doc-indice-cap {
+		display: flex !important;
+		gap: 4pt !important;
+		font-weight: bold !important;
+		margin-top: 1pt !important;
+	}
+	.doc-carpeta .doc-indice-cap a {
+		flex: 1 1 auto !important;
+	}
+	.doc-carpeta .doc-indice-sub {
+		display: grid !important;
+		grid-template-columns: 2.2em minmax(0, 1fr) auto !important;
+		gap: 3pt !important;
+	}
+	.doc-carpeta .doc-indice-sub .doc-indice-num {
+		font-size: 8.5pt !important;
+	}
+	.doc-carpeta .doc-indice-lista .doc-pag-num {
+		min-width: 1.7em !important;
+		text-align: right !important;
+		font-variant-numeric: tabular-nums !important;
+	}
+	.doc-carpeta .doc-indice-figuras li {
+		display: grid !important;
+		grid-template-columns: 1.5em minmax(0, 1fr) auto !important;
+		gap: 3pt !important;
+	}
+	.doc-carpeta .doc-indice-num {
+		color: #000 !important;
+		font-weight: normal !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-indice-sub {
+		grid-template-columns: 2.6em minmax(0, 1fr) auto !important;
+		column-gap: 4pt !important;
+	}
+	.doc-carpeta .doc-indice-sub .doc-indice-num {
+		padding-right: 1pt !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-indice-lista li {
+		font-size: 9.7pt !important;
+		padding: 1.35pt 0 !important;
+	}
+	.doc-carpeta .doc-indice-sub {
+		grid-template-columns: 3em minmax(0, 1fr) auto !important;
+		column-gap: 5pt !important;
+	}
+	.doc-carpeta .doc-indice-sub .doc-indice-num {
+		font-size: 9pt !important;
+	}
+	.doc-carpeta .doc-indice-figuras li {
+		font-size: 9.2pt !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-indice-sub .doc-indice-num::after {
+		content: ' ·';
+		font-weight: normal !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-indice-sub {
+		grid-template-columns: 3.8em minmax(0, 1fr) auto !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-indice-sub {
+		display: flex !important;
+		align-items: baseline !important;
+		gap: 6pt !important;
+	}
+	.doc-carpeta .doc-indice-sub .doc-indice-num {
+		flex: 0 0 2.8em !important;
+	}
+	.doc-carpeta .doc-indice-sub a {
+		flex: 1 1 auto !important;
+	}
+}
+
+@media print {
+	.doc-carpeta #req-funcionales,
+	.doc-carpeta #req-no-funcionales,
+	.doc-carpeta #actores,
+	.doc-carpeta #alcance,
+	.doc-carpeta #limitaciones {
+		break-inside: avoid !important;
+		page-break-inside: avoid !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-hu-figura .doc-hu-actor {
+		font-size: 8pt !important;
+		line-height: 1.25 !important;
+		margin: 0 0 1pt !important;
+		text-indent: 0 !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-objetivo {
+		font-size: 9pt !important;
+		line-height: 1.3 !important;
+		margin: 0 0 4pt !important;
+		text-indent: 0 !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-criterios {
+		padding-left: 9pt !important;
+		margin-bottom: 4pt !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-criterios li {
+		font-size: 8.8pt !important;
+		line-height: 1.3 !important;
+		margin-bottom: 1pt !important;
+	}
+	.doc-carpeta .doc-hu-lentes {
+		display: grid !important;
+		grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+		gap: 7pt !important;
+		margin: 2pt 0 3pt !important;
+	}
+	.doc-carpeta .doc-hu-lente h5,
+	.doc-carpeta .doc-hu-reglas h5 {
+		font-size: 7.5pt !important;
+		font-weight: bold !important;
+		text-transform: uppercase !important;
+		letter-spacing: 0.04em !important;
+		margin: 0 0 1pt !important;
+		line-height: 1.2 !important;
+	}
+	.doc-carpeta .doc-hu-lente ul,
+	.doc-carpeta .doc-hu-reglas ul {
+		margin: 0 !important;
+		padding-left: 8pt !important;
+		list-style: disc !important;
+	}
+	.doc-carpeta .doc-hu-lente li,
+	.doc-carpeta .doc-hu-reglas li {
+		font-size: 7.5pt !important;
+		line-height: 1.25 !important;
+		margin: 0 0 1pt !important;
+		padding: 0 !important;
+		text-indent: 0 !important;
+	}
+	.doc-carpeta .doc-hu-reglas {
+		margin-top: 1pt !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-hu-figura .doc-hu-objetivo {
+		font-size: 9.4pt !important;
+	}
+	.doc-carpeta .doc-hu-figura .doc-hu-criterios li {
+		font-size: 9.2pt !important;
+	}
+	.doc-carpeta .doc-hu-lente h5,
+	.doc-carpeta .doc-hu-reglas h5 {
+		font-size: 7.8pt !important;
+	}
+	.doc-carpeta .doc-hu-lente li,
+	.doc-carpeta .doc-hu-reglas li {
+		font-size: 8.2pt !important;
+		line-height: 1.28 !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-formula {
+		margin: 8pt 0 12pt !important;
+		text-align: center !important;
+		break-inside: avoid !important;
+	}
+	.doc-carpeta .doc-formula figcaption {
+		text-align: left !important;
+		margin-bottom: 4pt !important;
+	}
+	.doc-carpeta .doc-formula-cuerpo {
+		font-family: 'Times New Roman', 'Liberation Serif', serif !important;
+		font-size: 15pt !important;
+		line-height: 1.8 !important;
+		text-align: center !important;
+	}
+	.doc-carpeta .doc-formula-cuerpo sub {
+		font-size: 9pt !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-formula .doc-figura-titulo {
+		display: inline !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-formula-cabecera {
+		text-align: left !important;
+		margin: 0 0 4pt !important;
+	}
+	.doc-carpeta .doc-formula-cabecera em {
+		font-style: italic !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-portada-logo {
+		display: block !important;
+		width: 3.5cm !important;
+		height: auto !important;
+		margin: 0 auto 1.2cm !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-tabla-leyenda .doc-rotulo,
+	.doc-carpeta .doc-tabla-leyenda .doc-tabla-titulo,
+	.doc-carpeta .doc-hu-cabecera .doc-rotulo,
+	.doc-carpeta .doc-hu-cabecera .doc-figura-titulo,
+	.doc-carpeta .doc-formula-cabecera .doc-rotulo,
+	.doc-carpeta .doc-formula-cabecera .doc-figura-titulo {
+		display: block !important;
+	}
+	.doc-carpeta .doc-tabla-leyenda .doc-tabla-titulo,
+	.doc-carpeta .doc-figura-titulo,
+	.doc-carpeta .doc-hu-cabecera .doc-figura-titulo {
+		font-style: italic !important;
+		font-weight: normal !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-tabla-nota {
+		font-size: 12pt !important;
+		line-height: 2 !important;
+		text-indent: 0 !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-ficha {
+		grid-template-columns: 32pt minmax(0, 1fr) !important;
+		column-gap: 6pt !important;
+		padding: 4pt 0 !important;
+	}
+	.doc-carpeta .doc-ficha-logo {
+		width: 30pt !important;
+		height: 30pt !important;
+	}
+	.doc-carpeta .doc-ficha-nombre {
+		font-size: 11pt !important;
+		line-height: 1.25 !important;
+	}
+	.doc-carpeta .doc-ficha-ver,
+	.doc-carpeta .doc-ficha-meta {
+		font-size: 9pt !important;
+	}
+	.doc-carpeta .doc-ficha-linea,
+	.doc-carpeta .doc-ficha-rol {
+		font-size: 9.5pt !important;
+		line-height: 1.3 !important;
+	}
+	.doc-carpeta .doc-ficha-referencia {
+		font-size: 8.5pt !important;
+		line-height: 1.3 !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-portada-logos {
+		display: flex !important;
+		align-items: center !important;
+		justify-content: center !important;
+		gap: 10pt !important;
+		margin: 0 auto 1.2cm !important;
+	}
+	.doc-carpeta .doc-portada-logos .doc-portada-logo {
+		width: auto !important;
+		height: 1.2cm !important;
+		margin: 0 !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-portada-logos {
+		flex-direction: column !important;
+		gap: 8pt !important;
+	}
+	.doc-carpeta .doc-portada-logos .doc-portada-logo:first-child {
+		height: 1.2cm !important;
+	}
+	.doc-carpeta .doc-portada-logos .doc-portada-logo:last-child {
+		height: 1cm !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-indice-lista li {
+		font-size: 8.8pt !important;
+		padding: 0.7pt 0 !important;
+		line-height: 1.2 !important;
+	}
+	.doc-carpeta .doc-indice-lista .doc-pag-num,
+	.doc-carpeta .doc-indice-num {
+		font-size: 8.8pt !important;
+	}
+	.doc-carpeta .doc-indice h3 {
+		font-size: 9.5pt !important;
+	}
+}
+
+@media print {
+	.doc-carpeta .doc-indice-figuras li {
+		grid-template-columns: 2.6em minmax(0, 1fr) auto !important;
+	}
+	.doc-carpeta .doc-referencias-logos li {
+		display: flex !important;
+		align-items: flex-start !important;
+		gap: 10pt !important;
+		padding-left: 0 !important;
+		text-indent: 0 !important;
+		font-size: 12pt !important;
+		line-height: 2 !important;
+	}
+	.doc-carpeta .doc-referencia-logo {
+		order: 2 !important;
+		flex: 0 0 48pt !important;
+		width: 48pt !important;
+		height: 30pt !important;
+		display: flex !important;
+		align-items: center !important;
+		justify-content: center !important;
+		background: #fff !important;
+		padding: 2pt !important;
+	}
+	.doc-carpeta .doc-referencia-logo .logo-img,
+	.doc-carpeta .doc-referencia-logo .logo-raw {
+		width: 48pt !important;
+		height: 30pt !important;
+	}
+	.doc-carpeta .doc-referencia-logo img,
+	.doc-carpeta .doc-referencia-logo svg {
+		width: auto !important;
+		height: auto !important;
+		max-width: 48pt !important;
+		max-height: 30pt !important;
+		object-fit: contain !important;
+		display: block !important;
+	}
+	.doc-carpeta .doc-referencia-texto {
+		order: 1 !important;
+		flex: 1 1 auto !important;
+		padding-left: 1.27cm !important;
+		text-indent: -1.27cm !important;
+		font-size: 12pt !important;
+		line-height: 2 !important;
+		text-align: left !important;
+	}
+	.doc-carpeta .doc-hu-cabecera {
+		text-align: left !important;
+	}
+	.doc-carpeta .doc-captura .doc-figura-titulo {
+		display: block !important;
+		font-style: italic !important;
+		font-weight: normal !important;
+	}
+	.doc-carpeta .doc-tabla-nota em {
+		font-style: italic !important;
+	}
+}
+
+@media print {
+	.doc-carpeta #resumen p:first-of-type {
+		text-indent: 0 !important;
+	}
+}
+
+/* La guía APA prohíbe guiones automáticos: el corte de línea no parte palabras. */
+@media print {
+	.doc-carpeta p,
+	.doc-carpeta li,
+	.doc-carpeta dd,
+	.doc-carpeta dt,
+	.doc-carpeta blockquote {
+		hyphens: none !important;
+		text-align: left !important;
+	}
 }

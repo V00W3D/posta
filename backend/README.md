@@ -26,7 +26,7 @@ salvo tipos). Cuándo correr `bun run db:migrate` (usa `PG_URL` de `.env`):
   drift y controles estáticos. Las pruebas de navegador no corren allí: requieren
   el barrido visual local con servicios y credenciales demo.
 - **Tests con DB (local):** usar `TEST_PG_DB=posta_test` (nunca `posta`:
-  los tests crean usuarios `ts_/terr_/adh_/feed_/e2e_` y ensucian la DB
+  los tests crean usuarios `ts_/terr_/adh_/inicio_/e2e_` y ensucian la DB
   de desarrollo). `posta_test` se crea con todas las migraciones en orden
   + catálogo (`roles, categorias, plantillas, device_types, sexes, zones`
   por pg_dump desde desarrollo).

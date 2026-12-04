@@ -442,6 +442,41 @@
    "when": 1792272000000,
    "tag": "0065_aviso_verificacion",
    "breakpoints": true
+  },
+  {
+   "idx": 63,
+   "version": 7,
+   "when": 1795000000000,
+   "tag": "0067_restore_groups",
+   "breakpoints": true
+  },
+  {
+   "idx": 64,
+   "version": 7,
+   "when": 1795600000000,
+   "tag": "0068_sin_telefono",
+   "breakpoints": true
+  },
+  {
+   "idx": 65,
+   "version": 7,
+   "when": 1795700000000,
+   "tag": "0069_fuera_vista_users",
+   "breakpoints": true
+  },
+  {
+   "idx": 66,
+   "version": 7,
+   "when": 1795800000000,
+   "tag": "0070_sin_juicio_postas",
+   "breakpoints": true
+  },
+  {
+   "idx": 67,
+   "version": 7,
+   "when": 1795900000000,
+   "tag": "0071_pareos",
+   "breakpoints": true
   }
  ]
 }

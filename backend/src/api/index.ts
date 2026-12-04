@@ -1,3 +1,5 @@
+import { FichaCuentaContract, leerFicha, GuardarDatosContract, guardarDatos } from './modules/auth/datos.ts';
+import { CrearPareoContract, crearPareo, EstadoPareoContract, estadoPareo, AutorizarPareoContract, autorizarPareo, FichaPareoContract, fichaPareo } from './modules/auth/pareo.ts';
 // TYPE: Declarative/Data
 // ROLE: The single registry of the new api/* endpoints.
 // RESPONSIBILITY: Listing every {contract, app} pair so the main app mounts
@@ -30,7 +32,6 @@ import { UnreactPostContract, unreactPost } from './modules/posts/reactions.ts';
 import { VotePollContract, votePoll, PollResultsContract, pollResults } from './modules/posts/verdict.ts';
 import { LinkPreviewContract, linkPreview } from './modules/posts/link-preview.ts';
 import { ListReactionsContract, listReactions } from './modules/posts/reactions.ts';
-import { GetVerdictContract, getVerdict } from './modules/posts/verdict.ts';
 import { ReactMessageContract, reactMessageEndpoint } from './modules/posts/reactions.ts';
 import { UnreactMessageContract, unreactMessageEndpoint } from './modules/posts/reactions.ts';
 import { ListMessageReactionsContract, listMessageReactions } from './modules/posts/reactions.ts';
@@ -164,7 +165,6 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: PollResultsContract, app: pollResults },
 	{ contract: LinkPreviewContract, app: linkPreview },
 	{ contract: ListReactionsContract, app: listReactions },
-	{ contract: GetVerdictContract, app: getVerdict },
 	{ contract: ReactMessageContract, app: reactMessageEndpoint },
 	{ contract: UnreactMessageContract, app: unreactMessageEndpoint },
 	{ contract: ListMessageReactionsContract, app: listMessageReactions },
@@ -209,6 +209,12 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: CloseSessionContract, app: closeSession },
 	{ contract: CloseOtherSessionsContract, app: closeOtherSessions },
 	{ contract: ChangePasswordContract, app: changePassword },
+	{ contract: CrearPareoContract, app: crearPareo },
+	{ contract: EstadoPareoContract, app: estadoPareo },
+	{ contract: FichaPareoContract, app: fichaPareo },
+	{ contract: FichaCuentaContract, app: leerFicha },
+	{ contract: GuardarDatosContract, app: guardarDatos },
+	{ contract: AutorizarPareoContract, app: autorizarPareo },
 	{ contract: UpdateContactContract, app: updateContact },
 	{ contract: ContactInfoContract, app: contactInfo },
 	{ contract: SelfDeleteContract, app: selfDelete },

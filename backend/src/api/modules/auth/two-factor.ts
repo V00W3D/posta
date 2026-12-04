@@ -18,7 +18,9 @@ import * as v from 'valibot';
 
 // ── two-factor.ts:  Segundo factor TOTP de auth (2FA-01) ──
 const CHALLENGE_TTL_MS = 5 * 60 * 1000;
-const challenges = new Map<string, { userId: string; vence: number }>();
+const challenges = new Map<string, { userId: string; vence: number; intentos: number }>();
+/** Intentos por desafío: un dedo torpe no debería costar volver a escribir la clave. */
+const MAX_INTENTOS = 5;
 
 /** Desafío nuevo para la cuenta (lo usa el login con TOTP activo). */
 /** Desafío nuevo de un solo uso para la cuenta (vive 5 minutos en memoria). */
@@ -27,15 +29,25 @@ export const createChallenge = (userId: string): string => {
 	if (challenges.size > 1000)
 		for (const [id, ch] of challenges) if (ch.vence <= ahora) challenges.delete(id);
 	const id = randomUUID();
-	challenges.set(id, { userId, vence: ahora + CHALLENGE_TTL_MS });
+	challenges.set(id, { userId, vence: ahora + CHALLENGE_TTL_MS, intentos: 0 });
 	return id;
 };
 
-const takeChallenge = (id: string): string | null => {
+/**
+ * Mira el desafío sin gastarlo: sólo se borra al acertar o al agotar intentos.
+ * Antes se borraba en el primer intento, así que un código mal tipeado obligaba
+ * a empezar el login de nuevo.
+ * @param id Identificador del desafío devuelto por el login.
+ * @returns El desafío vigente, o null si venció o no existe.
+ */
+const peekChallenge = (id: string): { userId: string; vence: number; intentos: number } | null => {
 	const ch = challenges.get(id);
 	if (!ch) return null;
-	challenges.delete(id);
-	return ch.vence > Date.now() ? ch.userId : null;
+	if (ch.vence <= Date.now()) {
+		challenges.delete(id);
+		return null;
+	}
+	return ch;
 };
 
 const codeSchema = v.pipe(v.string(), v.regex(/^\d{6}$/, 'el código debe medir 6 dígitos'));
@@ -171,15 +183,16 @@ export const ConfirmChallengeContract = {
 /** Símbolo exportado `confirmChallenge`. */
 export const confirmChallenge = defineEndpoint(ConfirmChallengeContract, async (ctx, c) => {
 	const body = ctx.body as { desafio: string; codigo: string; recordarme?: boolean };
-	const userId = takeChallenge(body.desafio);
-	if (!userId) throw new HTTPException(400, { message: 'Datos inválidos: desafío vencido o usado' });
+	const pendiente = peekChallenge(body.desafio);
+	if (!pendiente) throw new HTTPException(400, { message: 'Datos inválidos: desafío vencido o usado' });
+	const userId = pendiente.userId;
 	const rows = await orm()
 		.select({
 			username: users.username,
-			accountType: users.accountType,
+			accountType: users.tipoCuenta,
 			rol: roles.name,
 			vemail: users.vemail,
-			terminosVersion: users.termsVersion,
+			terminosVersion: users.terminosVersion,
 			secreto: users.totpSecreto,
 			activo: users.totpActivo
 		})
@@ -189,9 +202,16 @@ export const confirmChallenge = defineEndpoint(ConfirmChallengeContract, async (
 		.limit(1);
 	const found = rows[0];
 	if (!found?.secreto || !found.activo || !verifyCode(found.secreto, body.codigo)) {
-		log.info(JSON.stringify({ evento: '2fa desafío fallido', ...{ userId } }));
-		throw new HTTPException(401, { message: 'Credenciales inválidas' });
+		pendiente.intentos += 1;
+		const agotado = pendiente.intentos >= MAX_INTENTOS;
+		if (agotado) challenges.delete(body.desafio);
+		log.info(JSON.stringify({ evento: '2fa desafío fallido', ...{ userId, intentos: pendiente.intentos } }));
+		throw new HTTPException(401, {
+			message: agotado ? 'Demasiados intentos: volvé a ingresar tu clave' : 'Credenciales inválidas'
+		});
 	}
+	// Acertó: el desafío se gasta y se abre la sesión.
+	challenges.delete(body.desafio);
 	const ua = (c.req.header('user-agent') ?? '').trim() || 'unknown';
 	const remember = body.recordarme ?? false;
 	const issued = await emit({

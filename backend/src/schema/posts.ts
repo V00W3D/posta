@@ -2,6 +2,11 @@
 // ROLE: Tablas Drizzle del dominio posts (postas y sus contenidos asociados).
 // RESPONSIBILITY: Declarar las tablas para tipar queries; el DDL versionado vive en drizzle/.
 // DEFINES: posts, postOcultos, pollVotos, postItems, postMessages, postViews, media, asistencias.
+//
+// Frontera de nombres: propiedades y columnas van en español, y la propiedad
+// es el camelCase de la columna (tipoCuenta: text('tipo_cuenta')), así que se
+// lee sin traducir nada.
+
 
 import { boolean, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
@@ -89,7 +94,7 @@ export const pollVotos = pgTable(
  */
 export const postItems = pgTable('posta_items', {
 	id: uuid('id').primaryKey().default(sql`uuidv7()`),
-	postId: uuid('posta_id')
+	postaId: uuid('posta_id')
 		.notNull()
 		.references(() => posts.id, { onDelete: 'cascade' }),
 	kind: text('kind').notNull(),
@@ -104,12 +109,12 @@ export const postItems = pgTable('posta_items', {
  */
 export const postMessages = pgTable('mensajes', {
 	id: uuid('id').primaryKey().default(sql`uuidv7()`),
-	contextType: text('contexto_tipo').notNull().default('posta'),
-	contextId: uuid('contexto_id').notNull(),
+	contextoTipo: text('contexto_tipo').notNull().default('posta'),
+	contextoId: uuid('contexto_id').notNull(),
 	authorId: uuid('author_id')
 		.notNull()
 		.references(() => users.id, { onDelete: 'cascade' }),
-	body: text('cuerpo').notNull(),
+	cuerpo: text('cuerpo').notNull(),
 	// SOC-13: audio del micrófono (Opus) en directos; NULL = solo texto.
 	mediaUrl: text('media_url'),
 	// POST-14: hilos anidados — padre opcional del mismo contexto; NULL = raíz.
@@ -117,11 +122,11 @@ export const postMessages = pgTable('mensajes', {
 	parentId: uuid('parent_id'),
 	// SOC-05: tabla única (posta|directo|grupo); posta usa contexto_id=posta.id,
 	// directo usa contexto_id=conversacion.id. MOD-02: deleted oculta sin borrar.
-	editedAt: timestamp('editado_at', { withTimezone: true }),
+	editadoAt: timestamp('editado_at', { withTimezone: true }),
 	deleted: boolean('deleted').notNull().default(false),
 	deletedAt: timestamp('deleted_at', { withTimezone: true }),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
-}, (t) => [index('idx_mensajes_ctx_created').on(t.contextType, t.contextId, t.createdAt, t.id), index('idx_mensajes_parent').on(t.parentId)]);
+}, (t) => [index('idx_mensajes_ctx_created').on(t.contextoTipo, t.contextoId, t.createdAt, t.id), index('idx_mensajes_parent').on(t.parentId)]);
 
 // POST-02: una fila por visitante cada 24h (visitante = u:<userId> o ip:<hmac>;
 // la IP jamás va en claro). Si insertar falla por único, la vista ya contó.

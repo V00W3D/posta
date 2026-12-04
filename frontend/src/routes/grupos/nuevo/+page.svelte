@@ -4,20 +4,20 @@
 	 * @component GruposNuevoPage
 	 * @description Crear grupo (UI-24): tarjeta central de 560 px (nombre,
 	 * @slug con disponibilidad en vivo, descripción, foto, tipo
-	 * Público/Privado y reglas) con botón amarillo Crear grupo.
+	 * Público/Privado) con botón amarillo Crear grupo.
 	 * Al terminar: pantalla de éxito con enlace a ver el grupo.
 	 */
 	import { goto } from '$app/navigation';
-	import { worldApi } from '$lib/features/world/api';
+	import { worldApi } from '$lib/features/mundo/api';
 	import { session } from '$lib/stores.svelte';
 	import { toast } from '$lib/stores.svelte';
-	import Button from '$lib/design-system/primitives/Button.svelte';
-	import Input from '$lib/design-system/primitives/Input.svelte';
-	import Textarea from '$lib/design-system/primitives/Textarea.svelte';
-	import Select from '$lib/design-system/primitives/Select.svelte';
-	import UploadPhoto from '$lib/features/media/UploadPhoto.svelte';
-	import { normalizarSlug, sugerenciaDeError, sugerirSlug, validarSlugGrupo } from '$lib/features/world/logic';
-	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import Button from '$lib/diseno/primitives/Button.svelte';
+	import Input from '$lib/diseno/primitives/Input.svelte';
+	import Textarea from '$lib/diseno/primitives/Textarea.svelte';
+	import Select from '$lib/diseno/primitives/Select.svelte';
+	import UploadPhoto from '$lib/features/medios/UploadPhoto.svelte';
+	import { normalizarSlug, sugerenciaDeError, sugerirSlug, validarSlugGrupo } from '$lib/features/mundo/logic';
+	import Icon from '$lib/diseno/primitives/Icon.svelte';
 	import { ACCOUNT_LIMITS, GROUP_LIMITS } from '$lib/contracts/limits';
 
 	let name = $state('');
@@ -25,7 +25,6 @@
 	let bio = $state('');
 	let foto = $state('');
 	let visibilidad = $state('publico');
-	let reglas = $state('');
 	let creando = $state(false);
 	let error = $state<string | null>(null);
 	let sugerencia = $state<string | null>(null);
@@ -66,7 +65,7 @@
 		error = null;
 		sugerencia = null;
 		if (!session.isAuthenticated()) {
-			void goto('/login?redirect=/grupos/nuevo');
+			void goto('/ingresar?redirect=/grupos/nuevo');
 			return;
 		}
 		const v = validarSlugGrupo(slug);
@@ -118,11 +117,10 @@
 		<button
 			type="button"
 			class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
-			onclick={() => goto('/feed')}
+			onclick={() => goto('/inicio')}
 		>
 			<Icon name="ArrowLeft" /> Cancelar
 		</button>
-		<p class="text-caption font-black tracking-widest text-ink-600">Crear un grupo</p>
 	</div>
 
 	{#if creado}
@@ -138,7 +136,6 @@
 	{:else}
 		<section class="round-lg mt-4 border border-ink-300 bg-paper-raised p-4" aria-label="Crear grupo">
 			<h1 class="font-display text-2xl font-black text-ink-900">Crear grupo</h1>
-			<p class="mt-1 text-body text-ink-600">Tu comunidad con su propio espacio.</p>
 			<form class="mt-4 flex flex-col gap-4" onsubmit={crear}>
 				<Input label="Nombre" bind:value={name} placeholder="Ej.: Club de lectura" maxlength={GROUP_LIMITS.nombre.max} required />
 				<div>
@@ -174,10 +171,6 @@
 						{ value: 'privado', label: 'Privado — solo miembros ven sus publicaciones' }
 					]}
 				/>
-				<Textarea label="Reglas (opcional)" bind:value={reglas} maxlength={500} rows={3} placeholder="Ej.: nada de spam, avisá si ya no está disponible…" />
-				{#if reglas.trim()}
-					<p class="text-caption text-ink-600">Las reglas viajan con el grupo cuando la API las soporte; hoy se crean name, @slug, descripción, foto y tipo.</p>
-				{/if}
 				{#if sugerencia}
 					<p class="mt-2">
 						<button

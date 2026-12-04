@@ -1,0 +1,27 @@
+graph TD
+    Visitante{{Visitante}}
+    Persona{{Persona}}
+    Admin{{Administrador}}
+    Admin -.->|hereda| Persona
+    subgraph Posta[Posta]
+        ID([Identidad y cuenta])
+        PUB([Publicación por canales])
+        FEED([Feed y búsqueda])
+        INT([Reacciones y guardados])
+        CONV([Comentarios y mensajes])
+        RED([Red y vínculos])
+        GRUP([Grupos y roles])
+        MOD([Moderación y auditoría])
+    end
+    Visitante --- ID
+    Visitante --- FEED
+    Persona --- ID
+    Persona --- PUB
+    Persona --- FEED
+    Persona --- INT
+    Persona --- CONV
+    Persona --- RED
+    Persona --- GRUP
+    Admin --- MOD
+
+    INT ~~~ CONV

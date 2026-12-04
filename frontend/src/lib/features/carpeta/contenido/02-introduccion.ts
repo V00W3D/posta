@@ -5,23 +5,27 @@ import type { Seccion } from './tipos';
 /** Símbolo exportado `SECCION_INTRODUCCION`. */
 export const SECCION_INTRODUCCION: Seccion = {
 	id: 'introduccion',
-	numero: '2',
+	numero: '4',
 	title: 'Introducción',
 	bloques: [
 		{
 			tipo: 'parrafo',
 			texto:
-				'Trabajo presentado en Metodología de Sistemas II (Mesa I).'
+				'Las plataformas existentes cubren audiencia, vigencia, relaciones y compraventa. La inteligencia artificial, cuando aparece, se concentra en recomendación o moderación externa; no forma parte del ciclo de vida de la publicación.'
 		},
 		{
 			tipo: 'parrafo',
 			texto:
-				'Lo que las personas comparten en línea se reparte entre redes generalistas, grupos de mensajería y sitios de compraventa. Cada uno resuelve una parte: alcance, inmediatez o transacción. Ninguno reúne publicación estructurada, audiencia elegida, relaciones graduadas y señales de confianza.'
+				'Posta explora esa integración: un sistema cliente-servidor donde Laya clasifica contenido y emite juicios dentro de publicación, conversación y moderación, con reglas explícitas de audiencia y sin ranking.'
+		},
+		{
+			tipo: 'subtitulo',
+			texto: 'Justificación y relevancia'
 		},
 		{
 			tipo: 'parrafo',
 			texto:
-				'El proyecto integra los contenidos de la carrera —modelado de datos, servicios, sesiones y seguridad, tiempo real, privacidad, moderación y cliente web— y fija tres decisiones de producto: feed cronológico sin ranking, adhesiones propias de cada canal y audiencia declarada en cada publicación.'
+				'La relevancia no está en sumar funciones que ya existen, sino en probar una arquitectura donde la IA participa del ciclo de vida con el juicio a la vista.'
 		},
 		{
 			tipo: 'subtitulo',
@@ -30,7 +34,7 @@ export const SECCION_INTRODUCCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Construir una red social funcional en la que las personas publiquen contenido estructurado por canal, se relacionen con control de privacidad, conversen en comentarios, grupos y mensajes directos, y cuenten con moderación y señales de confianza.'
+				'Construir una red social funcional en la que las personas publiquen contenido estructurado por canal, se relacionen con control de privacidad, conversen en comentarios y mensajes directos, y cuenten con moderación y señales de confianza.'
 		},
 		{
 			tipo: 'subtitulo',
@@ -44,16 +48,10 @@ export const SECCION_INTRODUCCION: Seccion = {
 				'Feed cronológico con búsqueda y filtros.',
 				'Red de seguimiento, cercanos y vínculos bilaterales.',
 				'Reacciones, adhesiones, guardados, encuestas, comentarios y notificaciones.',
-				'Mensajes directos y grupos con roles.',
+				'Mensajes directos con solicitud y aceptación.',
 				'Moderación con reportes, cola, auditoría y juicios de Laya.',
 				'Aplicación web con estados de carga, error y vacío.'
 			]
-		},
-		{
-			tipo: 'parrafo',
-			texto:
-				'Dos decisiones distinguen a Posta: cuatro canales con verbos de adhesión propios en lugar de una reacción única, y un catálogo acotado de reacciones.'
-		},
+		}
 	]
 };
-

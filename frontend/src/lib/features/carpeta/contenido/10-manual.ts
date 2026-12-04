@@ -1,4 +1,4 @@
-// Manual de usuario — capítulo 10: guía paso a paso con el frente real.
+// Manual de usuario — guía paso a paso con el frente real.
 // Capturas a 1440 px en tema oscuro.
 
 import type { Seccion } from './tipos';
@@ -15,23 +15,9 @@ export const SECCION_MANUAL: Seccion = {
 						'Guía paso a paso de la aplicación, con capturas tomadas sobre datos de prueba.'
 				},
 				{
-					tipo: 'tabla',
-					id: 'manual-trazabilidad',
-					cabeza: ['Guía', 'Historia', 'Casos de uso'],
-					leyenda: 'Cada paso ejecuta los casos de uso del capítulo 4.',
-					rows: [
-						['MU-01, MU-02', 'HU-01', 'CU-01 a CU-04'],
-						['MU-03, MU-14', 'HU-03', 'CU-11 a CU-13'],
-						['MU-04, MU-15', 'HU-02', 'CU-07 a CU-10'],
-						['MU-05, MU-13', 'HU-04, HU-05, HU-06', 'CU-14 a CU-23'],
-						['MU-06', 'HU-08', 'CU-29 a CU-31'],
-						['MU-07, MU-17, MU-18', 'HU-09', 'CU-32 a CU-35'],
-						['MU-08, MU-12, MU-16', 'HU-07', 'CU-24 a CU-28'],
-						['MU-09', 'HU-12', 'CU-41 a CU-44'],
-						['MU-10, MU-20', 'HU-10, HU-11', 'CU-36 a CU-40'],
-						['MU-11', 'Transversal', '—'],
-						['MU-19', 'HU-01, HU-12', 'CU-05, CU-06, CU-43']
-					]
+					tipo: 'parrafo',
+					texto:
+						'Cada paso corresponde a una pantalla real de la aplicación. Los rótulos MU numeran el recorrido: no describen el sistema por dentro, sólo cómo se usa.'
 				},
 				{ tipo: 'subtitulo', texto: 'MU-01 Crear cuenta' },
 				{
@@ -51,15 +37,15 @@ export const SECCION_MANUAL: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'1. Completar usuario, email, contraseña y nombre (teléfono opcional)',
-						'2. Dar un email válido: ahí llega el código de verificación',
+						'1. Completar usuario, email, contraseña y nombre',
+						'2. Dar un email válido: ahí llega el enlace de verificación',
 					]
 				},
 				{
 					tipo: 'lista',
 					items: [
-						'Abrir /register o tocar Crear cuenta.',
-						'Elegir usuario (3 a 30 caracteres, sin espacios), email, contraseña y nombre; el teléfono es opcional.',
+						'Abrir /crear-cuenta o tocar Crear cuenta.',
+						'Elegir usuario (3 a 30 caracteres, sin espacios), email, contraseña y nombre.',
 						'Al registrarse llega un código para verificar el email; sin esa verificación la cuenta queda limitada.'
 					]
 				},
@@ -81,9 +67,9 @@ export const SECCION_MANUAL: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'Abrir /login, escribir usuario o email y contraseña.',
+						'Abrir /ingresar, escribir usuario o email y contraseña.',
 						'Recordarme en este dispositivo deja la sesión iniciada; en una computadora compartida no se marca.',
-						'Si hay segundo factor activado, pide el código de 6 dígitos tras la contraseña; ¿Olvidaste tu contraseña? inicia el recupero.'
+						'Se entra con usuario y contraseña, o escaneando un QR con el teléfono ya adentro. Si hay segundo factor, pide el código de 6 dígitos; ¿Olvidaste tu contraseña? inicia el recupero.'
 					]
 				},
 				{ tipo: 'subtitulo', texto: 'MU-03 Recorrer el feed' },
@@ -228,7 +214,7 @@ export const SECCION_MANUAL: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'1. Tocar Crear grupo para organizar salidas, compras o comunidad',
+						'1. Tocar Crear grupo para organizar salidas, compras o comunidad'
 					]
 				},
 				{
@@ -417,7 +403,7 @@ export const SECCION_MANUAL: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'1. Escribir en la caja superior o abrir /feed?q=palabra',
+						'1. Escribir en la caja superior o abrir /inicio?q=palabra',
 						'2. Afinar con FILTROS: palabras, persona, grupo, fechas o solo con fotos',
 						'3. Tocar Aplicar; Quitar filtros vuelve al feed completo'
 					]
@@ -471,7 +457,7 @@ export const SECCION_MANUAL: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'1. Abrir /user/nombre desde la búsqueda o tocando un autor',
+						'1. Abrir /persona/nombre desde la búsqueda o tocando un autor',
 						'2. Tocar Seguir; si la cuenta es privada queda Solicitado hasta que acepte',
 						'3. Mensaje abre una conversación directa sin necesidad de seguir'
 					]
@@ -528,7 +514,7 @@ export const SECCION_MANUAL: Seccion = {
 					tipo: 'captura',
 					id: 'fig-manual-seguridad',
 					src: '/capturas/manual-seguridad.png',
-					leyenda: 'Seguridad: contraseña, email, teléfono, sesiones y segundo factor.',
+					leyenda: 'Seguridad: contraseña, email, sesiones y segundo factor.',
 					fuente: 'Captura 1440 px.'
 				},
 				{
@@ -542,7 +528,7 @@ export const SECCION_MANUAL: Seccion = {
 					tipo: 'lista',
 					items: [
 						'1. La contraseña se cambia desde Mi cuenta; al cambiarla se cierran las demás sesiones',
-						'2. El segundo factor pide un código de 6 dígitos de la app autenticadora en cada ingreso',
+						'2. El alta del segundo factor muestra un QR para escanear con la app autenticadora; después pide un código de 6 dígitos en cada ingreso',
 						'3. Cada email o teléfono nuevo se verifica con código antes de quedar activo'
 					]
 				},

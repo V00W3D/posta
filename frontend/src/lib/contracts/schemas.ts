@@ -31,24 +31,11 @@ export const PasswordSchema = v.pipe(
 	v.regex(STRONG_KEY, 'la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial')
 );
 
-/** Teléfono (valor no vacío): 7 a 20 caracteres del alfabeto permitido. */
-export const PHONE_RE = /^[+0-9\- ()]+$/;
-
-/** Constante de regla (viaja al espejo frontend). */
-export const PHONE_MSG = 'el teléfono pide 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis';
-
 /** URL http/https absoluta de como mucho 500 caracteres, o URL propia
  * relativa (/medios/<uuid>) o absoluta que la contenga (MED-01). Las
  * externas se siguen aceptando para no romper fotos existentes. */
 /** Constante de regla (viaja al espejo frontend). */
 export const OWN_MEDIA_RE = /\/medios\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
-
-export const PhoneValueSchema = v.pipe(
-	v.string(),
-	v.minLength(ACCOUNT_LIMITS.telefono.min, PHONE_MSG),
-	v.maxLength(ACCOUNT_LIMITS.telefono.max, PHONE_MSG),
-	v.regex(PHONE_RE, PHONE_MSG)
-);
 
 /** Bio ya recortada y no vacía: como mucho 280 caracteres. */
 export const BioSchema = v.pipe(

@@ -2,6 +2,11 @@
 // ROLE: Tablas Drizzle del dominio social (conversación, vínculos e interacciones).
 // RESPONSIBILITY: Declarar las tablas para tipar queries; el DDL versionado vive en drizzle/.
 // DEFINES: conversations, conversationReads, conversationState, InteractionType, postInteractions, messageReactions, links, notifications, userReputation.
+//
+// Frontera de nombres: propiedades y columnas van en español, y la propiedad
+// es el camelCase de la columna (tipoCuenta: text('tipo_cuenta')), así que se
+// lee sin traducir nada.
+
 
 import { boolean, index, integer, numeric, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';

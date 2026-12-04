@@ -17,7 +17,6 @@ import { canSee } from '../../visibility.ts';
 import { postDetailById } from './feed-rows.ts';
 import { postAuthorOf, requireVisiblePost, viewerOf, visible } from './base.ts';
 import { readMessage } from './meetups.ts';
-import { touchPost } from './verdict.ts';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
@@ -59,21 +58,21 @@ export const listMessageRows = async (
 	const totalRows = await orm()
 		.select({ n: sql<string>`COUNT(*)`.as('n') })
 		.from(postMessages)
-		.where(and(eq(postMessages.contextId, id), eq(postMessages.contextType, 'posta'), eq(postMessages.deleted, false)));
+		.where(and(eq(postMessages.contextoId, id), eq(postMessages.contextoTipo, 'posta'), eq(postMessages.deleted, false)));
 	const total = Number(totalRows[0]?.n ?? 0);
 	const rows = await orm()
 		.select({
 			id: postMessages.id,
 			author_id: postMessages.authorId,
 			author_username: users.username,
-			cuerpo: postMessages.body,
+			cuerpo: postMessages.cuerpo,
 			parent_id: postMessages.parentId,
-			editado_at: postMessages.editedAt,
+			editado_at: postMessages.editadoAt,
 			created_at: postMessages.createdAt
 		})
 		.from(postMessages)
 		.innerJoin(users, eq(users.id, postMessages.authorId))
-		.where(and(eq(postMessages.contextId, id), eq(postMessages.contextType, 'posta'), eq(postMessages.deleted, false)))
+		.where(and(eq(postMessages.contextoId, id), eq(postMessages.contextoTipo, 'posta'), eq(postMessages.deleted, false)))
 		.orderBy(asc(postMessages.createdAt), asc(postMessages.id))
 		.limit(limit)
 		.offset(offset);
@@ -97,7 +96,7 @@ export const threadDepthOf = async (parentId: string | null, id: string): Promis
 			throw new HTTPException(400, { message: 'Datos inválidos: padre: ciclo en el hilo', cause: { field: 'parent_id' } });
 		seen.add(current);
 		const rows: Array<{ contextId: string; contextType: string; deleted: boolean; parentId: string | null }> = await orm()
-			.select({ contextId: postMessages.contextId, contextType: postMessages.contextType, deleted: postMessages.deleted, parentId: postMessages.parentId })
+			.select({ contextId: postMessages.contextoId, contextType: postMessages.contextoTipo, deleted: postMessages.deleted, parentId: postMessages.parentId })
 			.from(postMessages)
 			.where(eq(postMessages.id, current))
 			.limit(1);
@@ -140,13 +139,13 @@ export const createMessageRow = async (
 	await threadDepthOf(parentId, id);
 	const ins = await orm()
 		.insert(postMessages)
-		.values({ contextType: "posta" as const, contextId: id, authorId: userId, body: cuerpo, parentId })
+		.values({ contextoTipo: "posta" as const, contextoId: id, authorId: userId, cuerpo, parentId })
 		.returning({
 			id: postMessages.id,
 			author_id: postMessages.authorId,
-			cuerpo: postMessages.body,
+			cuerpo: postMessages.cuerpo,
 			parent_id: postMessages.parentId,
-			editado_at: postMessages.editedAt,
+			editado_at: postMessages.editadoAt,
 			created_at: postMessages.createdAt
 		});
 	const msg = ins[0];
@@ -162,7 +161,7 @@ export const createMessageRow = async (
 		const hilos = await orm()
 			.select({ authorId: postMessages.authorId })
 			.from(postMessages)
-			.where(and(eq(postMessages.contextId, id), eq(postMessages.contextType, 'posta')));
+			.where(and(eq(postMessages.contextoId, id), eq(postMessages.contextoTipo, 'posta')));
 		const destinos = new Set<string>();
 		if (autor && autor !== userId) destinos.add(autor);
 		for (const h of hilos) if (h.authorId !== userId) destinos.add(h.authorId);
@@ -174,7 +173,6 @@ export const createMessageRow = async (
 				await publish(d, { type: 'mensaje_posta', datos: { posta_id: id, mensaje_id: msg.id, cuerpo: msg.cuerpo } });
 		} catch { /* el mensaje ya quedó */ }
 	} catch { /* el mensaje ya quedó */ }
-	await touchPost(id);
 	return { mensaje: msg as Record<string, unknown>, detecciones: readMessage(cuerpo) };
 }
 
@@ -251,18 +249,18 @@ export const setMeetupRow = async (
 			await orm()
 				.select({ id: postMessages.id })
 				.from(postMessages)
-				.where(and(eq(postMessages.contextId, id), eq(postMessages.contextType, 'posta'), eq(postMessages.authorId, userId)))
+				.where(and(eq(postMessages.contextoId, id), eq(postMessages.contextoTipo, 'posta'), eq(postMessages.authorId, userId)))
 				.limit(1)
 		).length > 0;
 	if (!participo) throw new HTTPException(404, { message: 'No encontrado' });
 	const maxRows = await orm()
 		.select({ m: sql<string>`COALESCE(MAX(${postItems.position}), 0)`.as('m') })
 		.from(postItems)
-		.where(eq(postItems.postId, id));
+		.where(eq(postItems.postaId, id));
 	const pos = Number(maxRows[0]?.m ?? 0) + 1;
 	await orm().insert(postItems).values([
 		{
-			postId: id,
+			postaId: id,
 			kind: 'date',
 			label: 'encuentro',
 			data: sql`(${JSON.stringify({ start: cuando })}::TEXT)::JSONB`,
@@ -278,11 +276,11 @@ export const setMeetupRow = async (
 	] as typeof postItems.$inferInsert[]);
 	const ins = await orm()
 		.insert(postMessages)
-		.values({ contextType: "posta" as const, contextId: id, authorId: userId, body: `encuentro fijado: ${lugar} — ${cuando}` })
+		.values({ contextoTipo: "posta" as const, contextoId: id, authorId: userId, cuerpo: `encuentro fijado: ${lugar} — ${cuando}` })
 		.returning({
 			id: postMessages.id,
 			author_id: postMessages.authorId,
-			cuerpo: postMessages.body,
+			cuerpo: postMessages.cuerpo,
 			created_at: postMessages.createdAt
 		});
 	const msg = ins[0];

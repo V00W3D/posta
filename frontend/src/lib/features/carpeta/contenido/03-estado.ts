@@ -6,60 +6,55 @@ import type { Seccion } from './tipos';
 /** Símbolo exportado `SECCION_ESTADO`. */
 export const SECCION_ESTADO: Seccion = {
 	id: 'estado',
-	numero: '3',
+	numero: '5',
 	title: 'Estado del Arte',
 	bloques: [
+		{ tipo: 'subtitulo', texto: 'Antecedentes y soluciones existentes' },
 		{
 			tipo: 'parrafo',
 			texto:
-				'El problema tiene soluciones parciales establecidas. Se comparan seis familias de plataformas con criterios explícitos.'
+				'Las plataformas existentes cubren las funciones que se le suelen atribuir a una red social. La revisión compara seis familias y ubica la inteligencia artificial dentro o fuera del ciclo de vida.'
 		},
 		{
 			tipo: 'parrafo',
 			texto:
-				'Las redes generalistas (Instagram, X) ordenan por recomendación y no distinguen tipo ni vigencia. Los grupos de mensajería (WhatsApp) ofrecen inmediatez sin estructura ni búsqueda. Mercado Libre resuelve el comercio a escala, pero sin relaciones ni audiencias. Facebook Marketplace limita su alcance a la compraventa. Nextdoor confirma que una red de proximidad es un producto en sí mismo. Las redes federadas reparten privacidad y moderación entre servidores.'
+				'Instagram y X ofrecen audiencia y estados, pero ordenan por recomendación (Meta, 2026b; X Corp., 2026). WhatsApp organiza grupos y conversación, sin publicación estructurada ni búsqueda (WhatsApp, 2026). Mercado Libre tiene publicaciones con estado y reputación (Mercado Libre, 2026). Marketplace hereda audiencia y grupos de Facebook (Meta, 2026a). Nextdoor verifica cercanía y pertenencia (Nextdoor, 2026). Mastodon ofrece audiencia por publicación y feed cronológico federado (Mastodon, 2026). La IA aparece sobre todo como recomendación o moderación interna, no como un juicio visible dentro del ciclo de vida.'
 		},
-		{
-			tipo: 'subtitulo',
-			texto: 'Tabla comparativa'
-		},
-			{
-				tipo: 'tabla',
-				id: 'criterios-comparativa',
-				cabeza: ['Criterio', 'Definición'],
-				leyenda: 'Criterios de la comparativa de soluciones.',
-				rows: [
-					['Estructura', 'publicación con campos definidos por tipo vs. texto libre'],
-					['Estado', 'se sabe si la publicación sigue vigente y se cierra de forma explícita'],
-					['Relaciones', 'más que seguir o no seguir: cercanos, vínculos bilaterales y audiencia por nivel'],
-					['Feed', 'orden cronológico declarado, sin ranking de recomendación'],
-					['Confianza', 'señal derivada de conversaciones o tratos para evaluar a otra persona']
-				]
-			},
-			{
-				tipo: 'parrafo',
-				texto:
-					'Valoración cualitativa a partir de la documentación pública consultada; «—» indica que no se verificó.'
-			},
 		{
 			tipo: 'tabla',
-			id: 'comparativa-soluciones',
-			cabeza: ['Solución', 'Estructura', 'Estado', 'Relaciones', 'Feed', 'Confianza'],
-			leyenda: 'Comparativa de soluciones según los criterios definidos.',
+			id: 'criterios-comparativa',
+			cabeza: ['Criterio', 'Definición'],
+			leyenda: 'Criterios de la comparativa de soluciones.',
 			rows: [
-				['Redes generalistas (Instagram / X)', 'No', 'No', 'Parcial', 'Parcial', 'No'],
-				['Grupos de mensajería', 'No', 'No', 'No', 'Sí', 'No'],
-				['Mercado Libre', 'Sí', 'Parcial', 'No', 'No', 'Sí'],
-				['Facebook Marketplace', 'Parcial', 'Parcial', 'Parcial', 'No', '—'],
-				['Nextdoor', 'Parcial', '—', 'Parcial', '—', 'Parcial'],
-				['Redes federadas (ActivityPub / Mastodon)', 'No', 'No', 'Parcial', 'Sí', 'No'],
-				['Posta (propuesta)', 'Sí', 'Sí', 'Sí', 'Sí', 'Sí']
+				['Estructura', 'publicación con campos definidos por tipo vs. texto libre'],
+				['Vigencia', 'estado explícito: vigente, cerrada o resuelta'],
+				['Relaciones', 'seguimiento, cercanos, vínculos bilaterales y audiencia por nivel'],
+				['Feed', 'orden cronológico declarado, sin ranking de recomendación'],
+				['Confianza', 'señal derivada de conversaciones o tratos para evaluar a otra persona'],
+				['IA en el ciclo', 'clasificación o moderación integrada al flujo de publicación, no solo recomendación']
 			]
 		},
 		{
+			tipo: 'tabla',
+			id: 'comparativa-soluciones',
+			cabeza: ['Solución', 'Estructura', 'Vigencia', 'Relaciones', 'Feed', 'Confianza', 'IA'],
+			leyenda: 'Comparativa de soluciones según los criterios definidos.',
+			rows: [
+				['Redes generalistas (Instagram / X)', 'Parcial', 'Parcial', 'Sí', 'Parcial', 'No', 'Parcial'],
+				['Grupos de mensajería', 'No', 'No', 'Parcial', 'Sí', 'No', 'No'],
+				['Mercado Libre', 'Sí', 'Parcial', 'Parcial', 'No', 'Sí', 'Parcial'],
+				['Facebook Marketplace', 'Parcial', 'Parcial', 'Sí', 'No', 'Parcial', 'Parcial'],
+				['Nextdoor', 'Parcial', 'Parcial', 'Sí', 'Parcial', 'Parcial', 'Parcial'],
+				['Redes federadas (ActivityPub / Mastodon)', 'Parcial', 'Parcial', 'Sí', 'Sí', '—', 'No'],
+				['Posta (propuesta)', 'Sí', 'Sí', 'Sí', 'Sí', 'Sí', 'Sí']
+			],
+			nota: 'Valoración cualitativa a partir de la documentación pública consultada; «—» indica que no se verificó.'
+		},
+		{ tipo: 'subtitulo', texto: 'Fundamentación de la propuesta' },
+		{
 			tipo: 'parrafo',
 			texto:
-				'Posta cumple los cinco criterios: cuatro canales sin plantillas impuestas; ciclo de vida con resolución; seguimiento, cercanos y vínculos bilaterales con niveles de audiencia; feed por fecha de creación; y reputación por rubro derivada de los juicios de Laya (sección 4).'
+				'La comparativa no muestra un vacío de funciones: estructura, vigencia, relaciones y confianza existen en el mercado. El aporte de Posta es la integración de Laya en el ciclo de vida, con juicios visibles y reglas explícitas; la innovación es de arquitectura, no de invención de cada función.'
 		}
 	]
 };

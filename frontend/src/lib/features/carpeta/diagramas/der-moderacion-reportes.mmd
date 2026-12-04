@@ -1,0 +1,29 @@
+erDiagram
+    users ||--o{ postas : "1:N · TIENE"
+    users ||--o{ reportes : "1:N · TIENE"
+    users ||--o{ posta_reportes : "1:N · TIENE"
+    users {
+        uuid id PK
+        text username UK
+        text email UK
+        text vemail UK
+        text phone UK
+        text vphone UK
+        uuid role_id
+        uuid sex_id
+    }
+    postas {
+        uuid id PK
+        uuid author_id
+        uuid resolved_by
+    }
+    reportes {
+        uuid id PK
+        uuid reporter_id
+        uuid resuelto_por
+    }
+    posta_reportes {
+        uuid id PK
+        uuid posta_id
+        uuid reporter_id
+    }

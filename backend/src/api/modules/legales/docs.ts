@@ -149,7 +149,7 @@ export const acceptTerms = defineEndpoint(AcceptTermsContract, async (ctx) => {
 	// Drizzle nativo: sella versión vigente + fecha sobre el usuario de la sesión.
 	await orm()
 		.update(users)
-		.set({ termsVersion: LEGAL_VERSION, termsAt: nowDate() })
+		.set({ terminosVersion: LEGAL_VERSION, terminosAt: nowDate() })
 		.where(eq(users.id, ctx.user.userId));
 	return { aceptado: true, version: LEGAL_VERSION };
 });

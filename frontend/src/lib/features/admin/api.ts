@@ -4,8 +4,8 @@
 //                  errores y unwrap de `{data}` viven en lib/core/http.ts.
 // MAIN OPERATION: adminApi (listar, cambiarRol, darDeBaja, reportes, moderación).
 
-import { http } from '$lib/core/http';
-import { Rutas } from '$lib/core/rutas';
+import { http } from '$lib/nucleo/http';
+import { Rutas } from '$lib/nucleo/rutas';
 
 /** Fila de usuario que devuelve `GET /admin/users` (con rol, tipo y estado). */
 export type AdminUserRow = {

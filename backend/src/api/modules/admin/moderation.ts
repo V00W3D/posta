@@ -85,7 +85,7 @@ export const fetchQueue = async (): Promise<Record<string, unknown>[]> => {
 				.from(reports)
 				.where(and(ne(reports.status, 'pendiente'), sql`${reports.objectId} IN (SELECT "postas"."id" FROM "postas" WHERE "postas"."author_id" = ${owner}::uuid)`));
 			const userRows = await orm()
-				.select({ h: users.suspendedUntil, m: users.suspensionReason })
+				.select({ h: users.suspendidoHasta, m: users.suspensionMotivo })
 				.from(users)
 				.where(eq(users.id, owner))
 				.limit(1);
@@ -170,15 +170,15 @@ export const applyModeration = async (
 				await t.update(posts).set({ deleted: false, deletedAt: null }).where(eq(posts.id, objectId));
 			else
 				await t.update(postMessages).set({ deleted: false, deletedAt: null }).where(eq(postMessages.id, objectId));
-			await t.update(users).set({ suspendedUntil: null, suspensionReason: null }).where(eq(users.id, owner));
+			await t.update(users).set({ suspendidoHasta: null, suspensionMotivo: null }).where(eq(users.id, owner));
 		} else if (action === 'suspender') {
 			const days = opts?.dias ?? 7;
 			const until = new Date(nowMs() + days * 24 * 60 * 60 * 1000);
-			await t.update(users).set({ suspendedUntil: until, suspensionReason: reason }).where(eq(users.id, owner));
+			await t.update(users).set({ suspendidoHasta: until, suspensionMotivo: reason }).where(eq(users.id, owner));
 		} else if (action === 'baja') {
 			await t
 				.update(users)
-				.set({ deleted: true, deletedAt: sql`now()`, deactivationReason: 'admin', suspendedUntil: null, suspensionReason: null })
+				.set({ deleted: true, deletedAt: sql`now()`, bajaMotivo: 'admin', suspendidoHasta: null, suspensionMotivo: null })
 				.where(and(eq(users.id, owner), eq(users.deleted, false)));
 		}
 		await t
@@ -221,7 +221,7 @@ export const liftUserSuspension = async (adminId: string, ip: string, userId: st
 	if (userId === adminId) throw new HTTPException(403, { message: 'Sin permiso' });
 	const updated = await orm()
 		.update(users)
-		.set({ suspendedUntil: null, suspensionReason: null })
+		.set({ suspendidoHasta: null, suspensionMotivo: null })
 		.where(eq(users.id, userId))
 		.returning({ id: users.id });
 	if (!updated[0]) throw new HTTPException(404, { message: 'No encontrado' });

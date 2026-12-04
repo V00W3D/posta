@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
-	import ProfileHeader from '$lib/features/world/ProfileHeader.svelte';
+	import ProfileHeader from '$lib/features/mundo/ProfileHeader.svelte';
 	/**
 	 * @component GrupoPage
 	 * @description Grupo por zonas (UI-15): AI Volver / AD unirse+[icono: Ellipsis], CI
@@ -13,31 +13,31 @@
 	 */
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { worldApi } from '$lib/features/world/api';
-	import { askConfirm } from '$lib/design-system/primitives/confirm.svelte';
-	import { puedeHacer } from '$lib/features/world/logic';
+	import { worldApi } from '$lib/features/mundo/api';
+	import { askConfirm } from '$lib/diseno/primitives/confirm.svelte';
+	import { puedeHacer } from '$lib/features/mundo/logic';
 	import { goto } from '$app/navigation';
 	import { toast } from '$lib/stores.svelte';
-	import { createGroupDetail } from '$lib/features/world/group-detail.svelte';
+	import { createGroupDetail } from '$lib/features/mundo/group-detail.svelte';
 	import { session } from '$lib/stores.svelte';
-	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
-	import Button from '$lib/design-system/primitives/Button.svelte';
-	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
-	import Menu from '$lib/design-system/primitives/Menu.svelte';
-	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
-	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import FeedCard from '$lib/features/world/FeedCard.svelte';
-	import PostForm from '$lib/features/posts/PostForm.svelte';
-	import Modal from '$lib/design-system/primitives/Modal.svelte';
-	import UploadPhoto from '$lib/features/media/UploadPhoto.svelte';
-	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
+	import Avatar from '$lib/diseno/primitives/Avatar.svelte';
+	import Button from '$lib/diseno/primitives/Button.svelte';
+	import Tabs from '$lib/diseno/primitives/Tabs.svelte';
+	import Menu from '$lib/diseno/primitives/Menu.svelte';
+	import EstadoVista from '$lib/diseno/primitives/ViewState.svelte';
+	import Icon from '$lib/diseno/primitives/Icon.svelte';
+	import FeedCard from '$lib/features/mundo/FeedCard.svelte';
+	import PostForm from '$lib/features/postas/PostForm.svelte';
+	import Modal from '$lib/diseno/primitives/Modal.svelte';
+	import UploadPhoto from '$lib/features/medios/UploadPhoto.svelte';
+	import ReportarModal from '$lib/features/postas/ReportModal.svelte';
 	import { safeUrl } from '$lib/utils';
 	import {
 		labelActionPrincipal,
 		labelRol,
 		puedeGestionar,
 		puedePublicar
-	} from '$lib/features/world/logic';
+	} from '$lib/features/mundo/logic';
 
 	type Pestana = 'postas' | 'miembros' | 'acerca';
 
@@ -139,10 +139,10 @@
 			cargando={false}
 			error={null}
 			vacio
-			titleVacio="Acá no hay ningún grupo"
-			textVacio="Puede que lo hayan dado de baja o que esté mal escrito. Revisá el nombre o recorré el feed."
+			titleVacio="Ese grupo no existe"
+			textVacio=""
 			etiquetaActionVacio="Recorrer el feed"
-			onactionVacio={() => goto('/feed')}
+			onactionVacio={() => goto('/inicio')}
 		>
 			{#snippet children()}{/snippet}
 		</EstadoVista>
@@ -152,9 +152,9 @@
 		error={detail.netError() ? caida('cargar el grupo. Revisá tu conexión y probá de nuevo.') : null}
 		vacio={!detail.group()}
 		titleVacio="Acá no hay ningún grupo"
-		textVacio="Puede que lo hayan dado de baja o que esté mal escrito. Revisá el nombre o recorré el feed."
+		textVacio=""
 		etiquetaActionVacio="Recorrer el feed"
-		onactionVacio={() => goto('/feed')}
+		onactionVacio={() => goto('/inicio')}
 		onreintentar={() => detail.load()}
 	>
 		{#if detail.group()}
@@ -164,8 +164,8 @@
 				<div class="flex min-h-[44px] flex-wrap items-center justify-between gap-2">
 					<button
 						type="button"
-						class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
-						onclick={() => goto('/feed')}
+						class="inline-flex min-h-[44px] cursor-pointer items-center gap-1 text-caption font-bold text-ink-700 hover:text-brand"
+						onclick={() => goto('/inicio')}
 					>
 						<Icon name="ArrowLeft" /> Volver
 					</button>
@@ -208,7 +208,7 @@
 						<p class="text-body text-ink-600">@{g.slug}</p>
 						<p class="mt-4 text-6xl" aria-hidden="true"><Icon name="Lock" tamano={24} /></p>
 						<p class="mt-2 font-bold text-body text-ink-900">Grupo privado</p>
-						<p class="mt-1 text-body text-ink-700">Solo los miembros ven sus postas.</p>
+						<p class="mt-1 text-body text-ink-700">Solo los miembros ven las publicaciones.</p>
 						<div class="mt-4 flex justify-center">
 							<Button variant="brand" disabled={detail.acting() || detail.membership()?.estado === 'solicitud'} onclick={detail.mainAction}>
 								{detail.membership()?.estado === 'solicitud' ? 'Solicitud enviada' : 'Solicitar unirme'}
@@ -239,7 +239,7 @@
 											<strong>{detail.members().filter((m) => m.estado === 'activo').length}</strong> {detail.members().filter((m) => m.estado === 'activo').length === 1 ? 'miembro' : 'miembros'}
 											<span aria-hidden="true">·</span>
 										{/if}
-										<strong>{detail.posts().length}</strong> {detail.posts().length === 1 ? 'post' : 'posts'}
+										<strong>{detail.posts().length}</strong> {detail.posts().length === 1 ? 'publicación' : 'publicaciones'}
 									</p>
 								{/snippet}
 							</ProfileHeader>
@@ -258,7 +258,9 @@
 
 							{#if pestana === 'postas'}
 								<div class="mx-auto mt-4 max-w-reading">
-									{#if puedoPublicar}
+									<!-- Con el muro vacío la acción ya vive dentro del estado vacío:
+								     dos botones para lo mismo sólo confunden. -->
+									{#if puedoPublicar && detail.posts().length > 0}
 										<div class="mb-3">
 											<Button variant="brand" onclick={() => (publicando = !publicando)}>
 												{publicando ? 'Cerrar' : 'Publicar como grupo'}
@@ -269,8 +271,10 @@
 										cargando={detail.loadingPosts()}
 										error={null}
 										vacio={detail.posts().length === 0}
-										titleVacio="Sin publicaciones todavía"
-										textVacio="Este grupo todavía no publicó nada."
+										titleVacio="Sin publicaciones"
+										textVacio=""
+										etiquetaActionVacio={puedoPublicar ? 'Publicar la primera' : 'Unirme al grupo'}
+										onactionVacio={puedoPublicar ? () => (publicando = true) : detail.mainAction}
 									>
 										<div class="flex flex-col gap-3">
 											{#each detail.posts() as p (p.id)}
@@ -410,7 +414,7 @@
 						<div class="flex min-h-[44px] flex-wrap items-center justify-between gap-2">
 							<button
 								type="button"
-								class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
+								class="inline-flex min-h-[44px] cursor-pointer items-center gap-1 text-caption font-bold text-ink-700 hover:text-brand"
 								onclick={() => goto(`/grupo/${slug}`)}
 							>
 								<Icon name="ArrowLeft" /> Grupo
@@ -471,14 +475,14 @@
 												return;
 											}
 											detail.runAction(
-												() => worldApi.bajaGrupo(slug).then(() => goto('/feed')),
+												() => worldApi.bajaGrupo(slug).then(() => goto('/inicio')),
 												'Grupo dado de baja',
 												caida('dar de baja')
 											);
 										}}
 									>
 										<label class="sr-only" for="baja-nombre">Confirmar baja con el @slug</label>
-										<input id="baja-nombre" class="round-md min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="escribí el @slug para dar de baja" bind:value={bajaName} />
+										<input id="baja-nombre" class="round-md min-w-0 flex-1 border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="Escribí el @slug para dar de baja" bind:value={bajaName} />
 										<Button type="submit" variant="secondary" disabled={detail.acting() || bajaName.trim() !== slug}>Dar de baja</Button>
 									</form>
 								{/if}

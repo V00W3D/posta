@@ -77,20 +77,20 @@ Cada fila agrupa los endpoints actuales que se fusionan. Si "Ahora" tiene varias
 
 | Antes | Ahora | Por qué |
 |---|---|---|
-| `POST /auth/login` | `POST /sesiones` | Iniciar sesión crea una sesión: sustantivo + POST + 201 (R1, R20). |
+| `POST /auth/ingresar` | `POST /sesiones` | Iniciar sesión crea una sesión: sustantivo + POST + 201 (R1, R20). |
 | `POST /logout` | `DELETE /sesiones/actual` | Cerrar sesión elimina la sesión actual. DELETE es idempotente (R3, R4). Hoy es público y 200. |
-| `POST /auth/register`<br>`POST /register` | `POST /usuarios` | Duplicado: existen dos rutas para lo mismo (R31). Registrarse = crear un usuario (201 + Location). |
+| `POST /auth/crear-cuenta`<br>`POST /crear-cuenta` | `POST /usuarios` | Duplicado: existen dos rutas para lo mismo (R31). Registrarse = crear un usuario (201 + Location). |
 | `GET /auth/me` | `GET /me` | Hay tres "yo": `/auth/me`, `/me/*`, `/cuenta/*`. Todo lo propio vive bajo `/me` (R2, R31). |
 | `POST /auth/2fa/desafio` | `POST /sesiones/2fa` | Es el 2º paso del login, así que cuelga de `/sesiones`. Excepción justificada de R20: no hay recurso natural, es un desafío. |
 | `GET /auth/2fa/estado` | `GET /me/2fa` | El segundo factor es un sub-recurso de la cuenta, no del módulo auth (R1, R2). |
 | `POST /auth/2fa/setup` | `POST /me/2fa` | Crear el factor pendiente (genera el secreto y la URI otpauth): 201. |
 | `POST /auth/2fa/enable`<br>`POST /auth/2fa/disable` | `PATCH /me/2fa` | Un solo endpoint declarativo: `{ "activo": true\|false, "codigo": "123456" }`. Ver sección "Tu pregunta de 2FA". |
-| `POST /auth/verify/email/send`<br>`POST /auth/verify/phone/send` | `POST /me/verificaciones` | Hay 4 rutas (más 4 en `/me`) para verificar contacto. Pedir un código crea una verificación `{ "canal": "email"\|"telefono" }`, 202 (R1, R31). |
-| `POST /auth/verify/email/confirm`<br>`POST /auth/verify/phone/confirm`<br>`POST /me/email/confirmar`<br>`POST /me/telefono/confirmar` | `PATCH /me/verificaciones/:canal` | Confirmar es cambiar el estado de la verificación con `{ "codigo": "..." }`. Cuatro endpoints → uno. |
+| `POST /auth/verificar/email/send`<br>`POST /auth/verificar/phone/send` | `POST /me/verificaciones` | Hay 4 rutas (más 4 en `/me`) para verificar contacto. Pedir un código crea una verificación `{ "canal": "email"\|"telefono" }`, 202 (R1, R31). |
+| `POST /auth/verificar/email/confirm`<br>`POST /auth/verificar/phone/confirm`<br>`POST /me/email/confirmar`<br>`POST /me/telefono/confirmar` | `PATCH /me/verificaciones/:canal` | Confirmar es cambiar el estado de la verificación con `{ "codigo": "..." }`. Cuatro endpoints → uno. |
 | `POST /me/email/cambiar`<br>`POST /me/telefono`<br>`PATCH /me/phone` | `PATCH /me/contacto` | `/me/telefono` y `/me/phone` hacen lo mismo (R31, R27). Cambiar email o teléfono es modificar el contacto; queda sin verificar y dispara el código. |
 | `GET /me/contacto` | = sin cambios | Sin cambios. |
-| `POST /account-recovery` | `POST /recuperaciones` | Inglés + sin plural (R27). Pedir recuperación crea una solicitud; responder siempre 202 para no revelar qué emails existen. |
-| `POST /account-recovery/reset` | `POST /recuperaciones/restablecer` | Comando genuino sin recurso natural: excepción justificada de R20/R21. El token viaja en el body, no en la URL. |
+| `POST /recuperar` | `POST /recuperaciones` | Inglés + sin plural (R27). Pedir recuperación crea una solicitud; responder siempre 202 para no revelar qué emails existen. |
+| `POST /recuperar/reset` | `POST /recuperaciones/restablecer` | Comando genuino sin recurso natural: excepción justificada de R20/R21. El token viaja en el body, no en la URL. |
 | `GET /me/sesiones` | `GET /sesiones` | Ya que `POST /sesiones` es el login, la colección es la misma; el servidor devuelve solo las del dueño (R17). |
 | `DELETE /me/sesiones/:familia` | `DELETE /sesiones/:familia` | Misma colección (R2). |
 | `DELETE /me/sesiones` | `DELETE /sesiones` | Revoca todas las demás; `?excepto=actual` lo hace explícito en la query (R7). |
@@ -153,7 +153,7 @@ Cada fila agrupa los endpoints actuales que se fusionan. Si "Ahora" tiene varias
 
 | Antes | Ahora | Por qué |
 |---|---|---|
-| `GET /feed`<br>`GET /postas` | `GET /postas` | Dos listados de lo mismo (R31, R28). Uno solo, con filtros: `?canal=&q=&autor=&seguidos=true&zona=`. Si sus formas de respuesta hoy difieren, ya es una violación de R28. |
+| `GET /inicio`<br>`GET /postas` | `GET /postas` | Dos listados de lo mismo (R31, R28). Uno solo, con filtros: `?canal=&q=&autor=&seguidos=true&zona=`. Si sus formas de respuesta hoy difieren, ya es una violación de R28. |
 | `POST /postas`<br>`GET /postas/:id`<br>`PATCH /postas/:id` | = sin cambios | Sin cambios (201 + Location al crear). |
 | `DELETE /postas/:id` | = sin cambios | Responder 204 (hoy 200). |
 | `PATCH /postas/:id/resolver` | `PATCH /postas/:id` | Resolver cambia el estado de la posta: `{ "estado": "resuelta" }` (R20). Cuelga de la misma ruta que editar. |

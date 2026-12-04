@@ -23,7 +23,6 @@ export const ACCOUNT_LIMITS = {
 	username: { min: 3, max: 30 },
 	email: { max: 320 },
 	clave: { min: 8 },
-	telefono: { min: 7, max: 20 },
 	bio: { max: 280 },
 	foto: { max: 500 },
 	nombre: { min: 1, max: 100 },
