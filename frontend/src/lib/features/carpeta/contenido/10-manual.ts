@@ -46,7 +46,7 @@ export const SECCION_MANUAL: Seccion = {
 					items: [
 						'Abrir /crear-cuenta o tocar Crear cuenta.',
 						'Elegir usuario (3 a 30 caracteres, sin espacios), email, contraseña y nombre.',
-						'Al registrarse llega un código para verificar el email; sin esa verificación la cuenta queda limitada.'
+						'Al registrarse llega un enlace para verificar el email; sin esa verificación la cuenta queda limitada.'
 					]
 				},
 				{ tipo: 'subtitulo', texto: 'MU-02 Ingresar' },
@@ -264,7 +264,8 @@ export const SECCION_MANUAL: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'Perfil, Seguridad (contraseña y segundo factor), Privacidad, Avisos, Bloqueados, Apariencia y Mis datos.',
+						'Perfil, Seguridad (contraseña, correo y segundo factor), Privacidad, Avisos, Bloqueados, Apariencia y Mis datos.',
+						'Seguridad muestra el correo y si está verificado; si no lo está, Reenviar correo manda el enlace otra vez y espera un minuto antes de repetir.',
 						'Mis datos exporta la copia en JSON, ZIP o CSV por tabla; Zona de peligro da de baja la cuenta (reversible).'
 					]
 				},
