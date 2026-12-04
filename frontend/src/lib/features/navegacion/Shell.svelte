@@ -43,6 +43,11 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 	};
 
 	let ruta = $derived(page.url.pathname);
+	// Lectura reactiva del estado de sesión: llamarla desde la plantilla no
+	// despierta el render cuando el store termina de validar la cookie, y el
+	// header se quedaba con el esqueleto para siempre.
+	let listo = $derived(session.isReady());
+	let dentro = $derived(session.isAuthenticated());
 	let activo = $derived(destinoActivo(ruta));
 	let esInicio = $derived(ruta === '/inicio');
 	let isMessages = $derived(ruta === '/mensajes' || ruta.startsWith('/mensajes'));
@@ -220,7 +225,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 				>
 					{#if isDark()}<Sun size={20} strokeWidth={1.75} aria-hidden="true" />{:else}<Moon size={20} strokeWidth={1.75} aria-hidden="true" />{/if}
 				</button>
-				{#if session.isAuthenticated()}
+				{#if dentro}
 					<button
 						type="button"
 						onclick={publicar}
@@ -280,7 +285,7 @@ import { initTheme, toggleTheme, isDark } from '$lib/stores.svelte';
 							</nav>
 						{/if}
 					</div>
-				{:else if !session.isReady()}
+				{:else if !listo}
 					<!-- Mientras se valida la cookie no se muestra "Ingresar": evita el
 					     parpadeo de visitante en cada recarga de una sesión abierta. -->
 					<span class="h-11 w-[132px] animate-pulse rounded-full bg-ink-100" aria-hidden="true"></span>

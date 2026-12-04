@@ -172,8 +172,9 @@ const recargarRecursos = (): void => {
 
 /**
  * Valida la sesión contra el backend (GET /auth/me con la cookie).
- * 401 = visitante: queda null sin redirigir (el 401 del arranque nunca
- * expulsa). Solo se llama una vez al arrancar y ante aviso de otra pestaña.
+ * 401 = visitante: queda null sin redirigir (`sinExpulsar`: el 401 del
+ * arranque nunca expulsa). Solo se llama al arrancar y ante aviso de otra
+ * pestaña.
  */
 const refresh = async (): Promise<void> => {
 	if (!browser) return;
@@ -186,7 +187,7 @@ const refresh = async (): Promise<void> => {
 			rol: string;
 			email_verificado?: boolean;
 			terminos_aceptados?: boolean;
-		}>('/me');
+		}>('/me', { sinExpulsar: true });
 		user = { id: me.user_id, username: me.username, tipo_cuenta: me.tipo_cuenta, rol: me.rol, email_verificado: me.email_verificado ?? false, terminos_aceptados: me.terminos_aceptados };
 	} catch {
 		user = null;
