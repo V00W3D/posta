@@ -33,6 +33,68 @@ CI: `.github/workflows/ci.yml` (remoto GitHub) corre en cada PR y bloquea
 el merge si falla: tests, typecheck, lint, build, migrate+drift en base
 efímera y grep-chequeos. Local: `bun run ci`.
 
+## Receta concreta: Railway (API + Postgres) y Vercel (frontend)
+
+Vale también Fly/Render para el API y Netlify/Cloudflare para el frontend: lo
+que importa es que el **API corra en Bun** (`Bun.serve` y `Bun.file` no existen
+en Node) y que la base sea PostgreSQL 16+ (`uuidv7()`).
+
+### 1. Backend en Railway
+
+1. Nuevo proyecto → *Deploy from repo* → servicio con **Root Directory**
+   `backend`. Railway detecta el `Dockerfile` y lo construye solo.
+2. Agregar **PostgreSQL** al proyecto. Railway expone `DATABASE_URL`; el
+   backend quiere `PG_URL`, así que en *Variables* del servicio:
+   `PG_URL=${{Postgres.DATABASE_URL}}`.
+3. Variables mínimas:
+
+   ```
+   BUN_MODE=prod
+   FRONTEND_URL=https://<tu-frontend>          # lista separada por coma si hay más
+   COOKIE_SECURE=1
+   MEDIOS_DIR=/data/medios
+   ```
+
+   Y las de correo si querés que salgan los mails: `CANAL=smtp`,
+   `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_DESDE`, `SMTP_CLAVE`.
+4. **Volumen**: agregar un volumen montado en `/data`. Sin esto, las fotos
+   subidas desaparecen en cada deploy (el disco del contenedor es efímero).
+5. El `Dockerfile` corre `db:migrate` al arrancar; no hace falta paso manual.
+6. *Settings → Networking → Generate Domain*: `https://<api>.up.railway.app`
+   o un subdominio propio.
+
+### 2. Frontend en Vercel
+
+1. Importar el repo → **Root Directory** `frontend`. Framework: *SvelteKit*.
+   El adapter es `adapter-static`, así que el resultado es SPA con
+   `fallback: index.html`.
+2. *Environment Variables* (Build):
+   `VITE_API_URL=https://<api>.up.railway.app`
+   Se hornea en el build: si cambia la URL del API, hay que redeployar.
+3. Deploy. El `build/` sale como sitio estático.
+
+### 3. Cerrar el círculo
+
+Volver a Railway y dejar `FRONTEND_URL=https://<frontend>.vercel.app`, luego
+redeploy del API. Es el único orden que evita el 403 por origen.
+
+### Trampas que ya costaron tiempo
+
+| síntoma | causa |
+|---|---|
+| Login 201 y `/me` 401 en la pantalla siguiente | la cookie salió `Secure` por http, o `SameSite=Lax` con SPA y API en sitios distintos. Con https y `COOKIE_SECURE=1` el código ya pone `SameSite=None`. |
+| `POST` responde 403 | el `Origin` no está en `FRONTEND_URL`. Es una lista: acepta varios separados por coma. |
+| `Idempotency-Key inválida: mandá un uuid v4` | `crypto.randomUUID` no existe fuera de contexto seguro; ya se arma con `getRandomValues`. |
+| Fotos que desaparecen tras un deploy | falta el volumen en `MEDIOS_DIR`. |
+| El QR del login no abre nada en el teléfono | el QR se generó con `localhost`; hay que abrir la app desde el dominio público. |
+
+### Antes de publicar
+
+- `bun run db:backup` y probar la restauración en una base limpia.
+- Revisar `grep -rn COMPLETAR frontend/static` y poner el dominio real.
+- Los correos salen por SMTP: usar una contraseña de aplicación, no la del
+  correo.
+
 ## Respaldos
 
 - Diario: cron del proveedor (PENDIENTE) corriendo `bun run db:backup`.
