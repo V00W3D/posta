@@ -75,7 +75,8 @@ export const EstadoPareoContract = {
 	method: 'GET',
 	summary: 'Pairing state; once authorised it opens the session.',
 	tags: ['auth'],
-	guards: [enforceOrigin],
+	// Sin enforceOrigin: un GET del mismo origen no manda `Origin` y el guard
+	// devolvía 403, con lo que el cliente regeneraba el QR en bucle.
 	I: [{ from: 'params', schema: v.object({ codigo: EntradaPareo }) }],
 	examples: [
 		{ title: 'pendiente', answers: { estado: 'pendiente' } },

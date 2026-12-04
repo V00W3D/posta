@@ -48,7 +48,6 @@
 	let code = $state('');
 
 	/** Entrada por QR: el navegador muestra un código y el teléfono lo autoriza. */
-	let modo = $state<'clave' | 'qr'>('clave');
 	let pareoPedido = $state<string | null>(null);
 	let urlQr = $state<string | null>(null);
 	let estadoQr = $state<'creando' | 'esperando' | 'error'>('creando');
@@ -58,6 +57,19 @@
 	let restante = $state(0);
 	/** En localhost el teléfono no alcanza este equipo: no se ofrece el QR. */
 	const esLocal = $derived(typeof window !== 'undefined' && ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname));
+	/**
+	 * En el teléfono el QR no tiene sentido: uno escanea desde el aparato donde
+	 * NO está la sesión. Ahí sólo se ofrece contraseña.
+	 */
+	let pantallaChica = $state(false);
+	$effect(() => {
+		if (typeof window === 'undefined') return;
+		const mq = window.matchMedia('(max-width: 767px)');
+		const fijar = () => (pantallaChica = mq.matches);
+		fijar();
+		mq.addEventListener('change', fijar);
+		return () => mq.removeEventListener('change', fijar);
+	});
 
 	/**
 	 * Como en las apps de escritorio: el código se renueva solo antes de vencer.
@@ -92,20 +104,26 @@
 
 	const consultarPareo = async (): Promise<void> => {
 		if (!pareoPedido) return;
+		let estadoPareo: string;
 		try {
-			const r = await pareoApi.estado(pareoPedido);
-			if (r.estado === 'vencido') {
-				void pedirPareo();
-				return;
-			}
-			if (r.estado !== 'listo') return;
-			detenerSondeo();
+			estadoPareo = (await pareoApi.estado(pareoPedido)).estado;
+		} catch {
+			// Falla de red o del servidor: se mantiene el código y se vuelve a
+			// preguntar. Regenerarlo acá producía un QR distinto cada 2 s.
+			return;
+		}
+		if (estadoPareo === 'vencido') {
+			void pedirPareo();
+			return;
+		}
+		if (estadoPareo !== 'listo') return;
+		detenerSondeo();
+		try {
 			const me = await authApi.me();
 			session.login({ id: me.user_id, username: me.username, tipo_cuenta: me.tipo_cuenta, rol: me.rol, email_verificado: me.email_verificado ?? false, terminos_aceptados: me.terminos_aceptados });
 			toast.show('success', `Hola, ${me.username}`);
 			await goto(destinoSeguro(redirect));
 		} catch {
-			// El código pudo consumirse o borrarse: se pide uno nuevo y se sigue.
 			void pedirPareo();
 		}
 	};
@@ -158,9 +176,10 @@
 		};
 	});
 
-	// El código se pide al abrir la pantalla: en escritorio el QR se ve sin
-	// tocar nada y en el teléfono ya está listo al cambiar de pestaña.
+	// El código se pide al abrir la pantalla del escritorio: ahí el QR se ve sin
+	// tocar nada. En el teléfono no hace falta: se entra con contraseña.
 	$effect(() => {
+		if (pantallaChica) return;
 		if (pareoPedido === null && estadoQr === 'creando' && !session.isAuthenticated()) void pedirPareo();
 	});
 
@@ -338,25 +357,13 @@
 				</Button>
 			</form>
 		{:else}
-			{#if !esLocal}
-			<div class="mt-4 grid grid-cols-2 gap-2 md:hidden">
-				<Button variant={modo === 'clave' ? 'brand' : 'secondary'} size="sm" onclick={() => (modo = 'clave')}>Con contraseña</Button>
-				<Button
-					variant={modo === 'qr' ? 'brand' : 'secondary'}
-					size="sm"
-					onclick={() => {
-						modo = 'qr';
-						if (!pareoPedido) void pedirPareo();
-					}}>Con el teléfono</Button
-				>
-			</div>
-			{/if}
-
 			<div class={esLocal ? '' : 'md:grid md:grid-cols-2 md:items-start md:gap-8'}>
 				{#if !esLocal}
-				<div class:hidden={modo === 'clave'} class="md:mt-4 md:block">
-					<p class="text-body font-bold text-ink-900">Entrar con el teléfono</p>
-					<p class="mt-1 text-caption text-ink-600">Escaneá el código con la cámara. Se abre Posta en tu teléfono y autorizás desde ahí.</p>
+				<div class="hidden md:mt-4 md:block">
+					<p class="text-body font-bold text-ink-900">Ingresar con el teléfono</p>
+					<p class="mt-1 text-caption text-ink-600">
+						Si Posta ya está abierto en tu teléfono, escaneá este código con la cámara y confirmá ahí. La sesión se abre en esta computadora.
+					</p>
 					<div class="mt-3 flex justify-center">
 						{#if estadoQr === 'esperando' && urlQr}
 							<Qr texto={urlQr} tamano={192} etiqueta="Código QR para ingresar" />
@@ -373,12 +380,12 @@
 					<button
 						type="button"
 						class="mt-3 w-full cursor-pointer text-caption underline text-ink-600 hover:text-brand md:hidden"
-						onclick={() => (modo = 'clave')}>Entrar con contraseña</button
+						onclick={() => void pedirPareo()}>Generar un código nuevo</button
 					>
 				</div>
 				{/if}
 
-				<div class:hidden={!esLocal && modo === 'qr'} class="md:block">
+				<div class="md:block">
 			<form onsubmit={entrar} class="mt-4 space-y-3" class:animate-shake={auth.getSacudir()}>
 				<Input
 					label="Usuario o email"
