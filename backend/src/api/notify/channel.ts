@@ -151,7 +151,11 @@ export const sendWithRetries = async (channel: Channel, e: Delivery, wait: (ms: 
 			await channel.send(e);
 			return 'sent';
 		} catch (err) {
-			log.warn(JSON.stringify({ evento: 'reintento de notificación', intento: i + 1, plantilla: e.template, error: err instanceof Error ? err.message : String(err) }));
+			// Muchos fallos de SMTP traen mensaje vacío y el dato útil está en
+			// `code` (ETIMEDOUT, ECONNECTION, EAUTH): sin eso no se diagnostica.
+			const fallo = err as { message?: string; code?: string; errno?: number };
+			const causa = [fallo?.code, fallo?.message || '(sin mensaje)'].filter(Boolean).join(': ');
+			log.warn(JSON.stringify({ evento: 'reintento de notificación', intento: i + 1, plantilla: e.template, error: causa }));
 		}
 	}
 	return 'failed';

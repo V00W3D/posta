@@ -6,7 +6,7 @@
 	 * todos los datos técnicos. No hay página aparte de sesiones.
 	 */
 	import { onMount } from 'svelte';
-	import { accountApi, createSessions } from '$lib/features/cuenta';
+	import { accountApi, createSessions, verifyApi } from '$lib/features/cuenta';
 	import { timeAgo } from '$lib/utils';
 	import { session, toast } from '$lib/stores.svelte';
 	import Icon from '$lib/diseno/primitives/Icon.svelte';
@@ -20,6 +20,34 @@
 
 	const st = createSessions();
 	let contact = $state<Awaited<ReturnType<typeof accountApi.contactInfo>> | null>(null);
+
+	/** Segundos que faltan para poder reenviar el correo (cupo del servidor). */
+	let esperaReenvio = $state(0);
+	let reenviando = $state(false);
+
+	$effect(() => {
+		if (esperaReenvio <= 0) return;
+		const t = setTimeout(() => (esperaReenvio -= 1), 1000);
+		return () => clearTimeout(t);
+	});
+
+	/** Manda de nuevo el enlace de verificación y arranca la cuenta atrás. */
+	const reenviarVerificacion = async (): Promise<void> => {
+		if (esperaReenvio > 0 || reenviando) return;
+		const correo = contact?.email ?? '';
+		if (!correo) return;
+		reenviando = true;
+		try {
+			await verifyApi.pedirEmail(correo);
+			esperaReenvio = 60;
+			toast.show('success', `Te mandamos el enlace a ${correo}.`);
+		} catch {
+			toast.show('error', 'No se pudo reenviar. Probá en un minuto.');
+			esperaReenvio = 60;
+		} finally {
+			reenviando = false;
+		}
+	};
 
 	let verContrasena = $state(false);
 	let claveAntes = $state('');
@@ -107,7 +135,24 @@
 <SettingsSection titulo="Email">
 	<p class="mt-1 text-body font-bold text-ink-900">{contact?.email ?? '…'}</p>
 	<p class="mt-1 text-body text-ink-600">
-		{#if (contact?.email_verificado ?? session.isEmailVerified())}<span class="font-bold text-green-700"><Icon name="Check" /> Verificado</span>{:else}<a class="font-bold underline" href="/verificar">Verificar</a>{/if}
+		{#if (contact?.email_verificado ?? session.isEmailVerified())}
+			<span class="font-bold text-green-700"><Icon name="Check" /> Verificado</span>
+		{:else}
+			<span class="font-bold text-danger">Sin verificar</span>
+			<span aria-hidden="true"> · </span>
+			<button
+				type="button"
+				class="cursor-pointer font-bold underline underline-offset-2 hover:text-brand disabled:cursor-default disabled:text-ink-500 disabled:no-underline"
+				disabled={esperaReenvio > 0 || reenviando}
+				onclick={reenviarVerificacion}
+			>
+				{#if esperaReenvio > 0}
+					Reenviar en {esperaReenvio} s
+				{:else}
+					{reenviando ? 'Enviando…' : 'Reenviar correo'}
+				{/if}
+			</button>
+		{/if}
 	</p>
 	<div class="mt-3"><Button variant="secondary" size="sm" onclick={abrirCorreo}>Cambiar correo</Button></div>
 </SettingsSection>
