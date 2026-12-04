@@ -360,20 +360,6 @@ export const TECNOLOGIAS: Tecnologia[] = [
 			'El diagrama vive en git como .mmd y se renderiza al generar el PDF; cambiar el sistema y su dibujo es un solo commit.'
 	},
 	{
-		id: 'web-push',
-		nombre: 'Web Push + VAPID',
-		version: 'RFC 8291/8298 (código propio)',
-		autor: 'IETF / W3C',
-		licencia: 'estándares abiertos',
-	reference: 'Thomson, M. (2018). Message Encryption for Web Push (RFC 8291). IETF. https://www.rfc-editor.org/rfc/rfc8291. Thomson, M. y Pironti, A. (2018). Voluntary Application Server Identification (VAPID) for Web Push (RFC 8298). IETF. https://www.rfc-editor.org/rfc/rfc8298. (Consulta: 12/10/2026).',
-		estado: 'en-uso',
-		icono: texto('push'),
-		url: 'https://www.rfc-editor.org/rfc/rfc8030',
-		rol: 'Avisos push cifrados con claves VAPID propias, sin proveedor externo.',
-		justificacion:
-			'Cifrado aes128gcm implementado en el backend: ni el proveedor de push lee el contenido del aviso.'
-	},
-	{
 		id: 'huggingface',
 		nombre: 'Hugging Face',
 		version: 'hub de modelos',

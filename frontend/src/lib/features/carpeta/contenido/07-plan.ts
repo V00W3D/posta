@@ -121,7 +121,7 @@ export const SECCION_PLAN: Seccion = {
 						['06/10', 'HU-25', '◐', 'Respaldos probados y timer diario.', 'f64a9039'],
 						['07/10', 'HU-16, HU-18, HU-19', '◐ ◐ ◐', 'Vínculos, chat y composer.', 'be3a7342'],
 						['08/10', 'HU-05, HU-14, HU-15, HU-16, HU-20, HU-21, HU-22, HU-25', '● ● ◐ ◐ ◐ ◐ ◐ ◐', 'Mensajes, grupos, notificaciones y administración.', '0fdb8fc1'],
-						['09/10', 'HU-02, HU-07, HU-20, HU-23', '● ● ◐ ◐', 'Push, exportación y reportes.', 'b6a59639'],
+						['09/10', 'HU-02, HU-07, HU-20, HU-23', '● ● ◐ ◐', 'Exportación y reportes.', 'b6a59639'],
 						['10/10', 'HU-23, HU-24', '◐ ◐', 'Moderación, Laya y preetiquetado.', 'ef30331f'],
 						['12/10', 'HU-08, HU-11, HU-25', '◐ ◐ ◐', 'Publicación desde el feed y cola de jobs.', 'a6b967b1'],
 						['13/10', 'HU-09, HU-10, HU-12, HU-15, HU-16, HU-18, HU-21, HU-22, HU-23, HU-24, HU-25', '◐ ● ● ● ◐ ● ● ● ● ● ●', 'Mercado, chat privado, grupos, moderación y perfil.', '892e2dd8'],
@@ -200,7 +200,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'La carga horaria declarada es de ' + n1(TOTAL_HORAS) + ' h, por encima del mínimo de 95 h reloj del reglamento. Los tres métodos que siguen no reemplazan ese registro: lo contrastan desde tres unidades distintas —complejidad relativa, incertidumbre y tamaño funcional— y permiten justificar cada hora ante el tribunal.'
+						'La carga horaria declarada es de ' + n1(TOTAL_HORAS) + ' h, que cubre las 95 hs cátedra de desarrollo del sistema previstas para el TFI del Plan 2024. Los tres métodos que siguen no reemplazan ese registro: lo contrastan desde tres unidades distintas —complejidad relativa, incertidumbre y tamaño funcional— y permiten justificar cada hora ante el tribunal.'
 				}
 			]
 		},

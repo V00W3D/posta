@@ -187,22 +187,6 @@ export const notifications = pgTable(
 	(t) => [index('idx_notif_user_leida_created').on(t.userId, t.readAt, t.createdAt)]
 );
 
-/** Suscripciones Web Push (PUSH-01: un navegador = una fila; 404/410 del push service la borra). */
-export const pushSubscriptions = pgTable(
-	'push_suscripciones',
-	{
-		id: uuid('id').primaryKey().default(sql`uuidv7()`),
-		userId: uuid('user_id')
-			.notNull()
-		.references(() => users.id, { onDelete: 'cascade' }),
-		endpoint: text('endpoint').notNull(),
-		p256dh: text('p256dh').notNull(),
-		auth: text('auth').notNull(),
-		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
-	},
-	(t) => [index('idx_push_subs_user').on(t.userId), uniqueIndex('uq_push_subs_user_endpoint').on(t.userId, t.endpoint)]
-);
-
 /** Reputación como proyección (se recalcula; nadie la edita a mano). */
 export const userReputation = pgTable(
 	'usuario_reputacion',

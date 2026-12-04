@@ -12,7 +12,6 @@ erDiagram
     users ||--o{ vinculos : "destino id"
     users ||--o{ notificaciones : "user id"
     users ||--o{ notificaciones : "actor id"
-    users ||--o{ push_suscripciones : "user id"
     users ||--o{ usuario_reputacion : "user id"
     users {
         uuid id PK
@@ -135,14 +134,6 @@ erDiagram
         text objeto_id
         text agrupa_clave
         timestamp leida_at
-        timestamp created_at
-    }
-    push_suscripciones {
-        uuid id PK
-        uuid user_id
-        text endpoint
-        text p256dh
-        text auth
         timestamp created_at
     }
     usuario_reputacion {

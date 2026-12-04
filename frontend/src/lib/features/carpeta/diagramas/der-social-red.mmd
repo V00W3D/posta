@@ -1,7 +1,6 @@
 erDiagram
     users ||--o{ vinculos : "1:N · TIENE"
     users ||--o{ notificaciones : "1:N · TIENE"
-    users ||--o{ push_suscripciones : "1:N · TIENE"
     users ||--o{ usuario_reputacion : "1:N · TIENE"
     users {
         uuid id PK
@@ -22,10 +21,6 @@ erDiagram
         uuid id PK
         uuid user_id
         uuid actor_id
-    }
-    push_suscripciones {
-        uuid id PK
-        uuid user_id
     }
     usuario_reputacion {
         uuid user_id

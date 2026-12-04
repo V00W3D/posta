@@ -723,7 +723,6 @@ export const HISTORIAS: Historia[] = [
 		datos: [
 			'users, user_names, user_atributos: perfil.',
 			'links: red y contadores; notifications: avisos.',
-			'push_subscriptions: avisos fuera de la pestaña.'
 		],
 		reglas: [
 			'Un perfil privado no expone su red ni sus contadores a quien no tiene acceso.',
