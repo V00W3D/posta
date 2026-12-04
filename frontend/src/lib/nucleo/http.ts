@@ -83,10 +83,20 @@ export const esApiError = (e: unknown): e is ApiError =>
  *  el login haya contestado 201 (el form de login lo mostraba como "usuario o
  *  contraseña incorrectos"). Mismo host + distinto puerto sí es mismo sitio. */
 const PUERTO_API = '8081';
-/** Origen del API derivado de la página (vacío en SSR o fuera de http(s)). */
+/**
+ * Origen del API derivado de la página (vacío en SSR o fuera de http(s)).
+ * En desarrollo el API vive en otro puerto del mismo host; en producción el
+ * backend sirve la web y el API juntos, así que la ruta es relativa. Meterse
+ * `:8081` en producción apunta a un puerto que nadie escucha.
+ */
 const baseDelSitio = (): string => {
 	if (typeof location === 'undefined' || !/^https?:$/.test(location.protocol)) return '';
-	return `${location.protocol}//${location.hostname}:${PUERTO_API}`;
+	const desarrollo =
+		location.port === '1420' ||
+		location.hostname === 'localhost' ||
+		location.hostname === '127.0.0.1' ||
+		/^192\.168\.|^100\./.test(location.hostname);
+	return desarrollo ? `${location.protocol}//${location.hostname}:${PUERTO_API}` : '';
 };
 /** Valor explícito de entorno (build/prod): manda sobre el derivado. */
 const baseExplicita = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').trim();

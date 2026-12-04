@@ -49,10 +49,10 @@ export const fillMarket = async (postId: string, text: string, external?: Db | O
 		const keys = new Set(rows.map((r) => String((r.data as { key?: unknown })?.key ?? '')));
 		const position = rows.length + 1;
 		if (!keys.has('moneda'))
-			await db.insert(postItems).values({ postId, kind: 'attribute', data: { key: 'moneda', value: 'ARS' }, position } as never);
+			await db.insert(postItems).values({ postaId: postId, kind: 'attribute', data: { key: 'moneda', value: 'ARS' }, position } as never);
 		if (!keys.has('operacion')) {
 			const op = await suggestOperation(text);
-			await db.insert(postItems).values({ postId, kind: 'attribute', data: { key: 'operacion', value: op }, position: position + 1 } as never);
+			await db.insert(postItems).values({ postaId: postId, kind: 'attribute', data: { key: 'operacion', value: op }, position: position + 1 } as never);
 		}
 	} catch { /* el mercado incompleto no frena la cola */ }
 };
@@ -193,7 +193,7 @@ export const createPostRow = async (
 		for (let i = 0; i < itemList.length; i++) {
 			const it = itemList[i]!;
 			await tx.insert(postItems).values({
-				postId: fid,
+				postaId: fid,
 				kind: it.kind,
 				label: it.label ?? null,
 				data: sql`(${JSON.stringify(it.data ?? {})}::TEXT)::JSONB`,

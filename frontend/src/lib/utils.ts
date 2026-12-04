@@ -203,10 +203,10 @@ export const safeUrl = (url: unknown): string | null => {
 	if (v.startsWith('/')) {
 		if (v.startsWith('//')) return null;
 		if (v.startsWith('/medios/')) {
-			const base = (
-				(import.meta.env.VITE_API_URL as string | undefined) ?? 'http://127.0.0.1:8081'
-			).replace(/\/$/, '');
-			return `${base}${v}`;
+			// Mismo origen en producción; el puerto del API sólo en desarrollo.
+			const base = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').replace(/\/$/, '');
+			const enDev = typeof location !== 'undefined' && (/^https?:$/.test(location.protocol)) && (location.port === '1420' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+			return `${base || (enDev ? `http://127.0.0.1:8081` : '')}${v}`;
 		}
 		return v;
 	}

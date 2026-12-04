@@ -349,6 +349,9 @@ const sqlStateOf = (e: unknown): string => {
 export const fromDbError = (e: unknown): HTTPException => {
 	// Sin SQLSTATE no se sabe qué pasó: 500 genérico, como manda la regla.
 	const code = sqlStateOf(e);
+	// La causa se registra siempre: traducir a 400 sin decir qué columna falló
+	// dejó un 23502 sin diagnóstico durante el despliegue.
+	log.warn('db error', { code: code || 'sin código', causa: String((e as Error)?.message ?? e) });
 	if (code === '') return new HTTPException(500, { message: 'Error interno del servidor' });
 	// La clase son las 2 primeras letras: toda la 22 se comporta igual, etc.
 	const cls = code.slice(0, 2);
