@@ -23,8 +23,12 @@ WORKDIR /app
 ENV BUN_MODE=prod \
     PORT=10000 \
     WEB_DIR=/app/web
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/frontend/node_modules ./frontend/node_modules
+# Las dependencias se resuelven acá: con workspaces Bun no siempre hoistea todo
+# a la raíz, y copiar sólo /app/node_modules dejó a `postgres` sin encontrar.
+COPY package.json bun.lock ./
+COPY backend/package.json backend/
+COPY frontend/package.json frontend/
+RUN bun install --frozen-lockfile --production
 COPY backend ./backend
 COPY --from=build /app/frontend/build ./web
 WORKDIR /app/backend
