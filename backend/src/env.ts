@@ -117,6 +117,7 @@ export const parseEnv = (raw: Record<string, string | undefined>): Env => {
 			VAPID_PRIVATE: raw.VAPID_PRIVATE,
 			VAPID_SUBJECT: raw.VAPID_SUBJECT,
 			MEDIOS_DIR: raw.MEDIOS_DIR,
+			WEB_DIR: raw.WEB_DIR,
 			PG_URL: raw.PG_URL
 		});
 	} catch (e) {
