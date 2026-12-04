@@ -45,6 +45,8 @@ const BaseSchema = v.object({
 	MEDIOS_DIR: v.optional(v.string(), './uploads/media'),
 	/** URL completa (Neon y otros gestionados la dan hecha, con sslmode). */
 	PG_URL: v.optional(v.string(), ''),
+	/** Clave de la API de Brevo: correo por HTTPS cuando el host bloquea SMTP. */
+	BREVO_CLAVE: v.optional(v.string(), ''),
 });
 
 /** Entorno validado del backend (puertos, PG, cookies, CORS, secretos). */
@@ -73,8 +75,10 @@ export type Env = {
 	VAPID_SUBJECT: string;
 	/** Directorio de medios en disco (D4: antes se leía directo en media/common). */
 	MEDIOS_DIR: string;
-	/** postgres://user:pass@host:port/db con el password encodeado. */
+	/** postgres://user:***@host:port/db con el password encodeado. */
 	PG_URL: string;
+	/** Clave de la API de Brevo (correo por HTTPS); vacía = canal apagado. */
+	BREVO_CLAVE: string;
 };
 
 /** Detalle con nombre de campo: `PG_USER: ...` en vez del genérico de Valibot. */
@@ -119,7 +123,8 @@ export const parseEnv = (raw: Record<string, string | undefined>): Env => {
 			VAPID_SUBJECT: raw.VAPID_SUBJECT,
 			MEDIOS_DIR: raw.MEDIOS_DIR,
 			WEB_DIR: raw.WEB_DIR,
-			PG_URL: raw.PG_URL
+			PG_URL: raw.PG_URL,
+			BREVO_CLAVE: raw.BREVO_CLAVE
 		});
 	} catch (e) {
 		throw new Error(`Entorno inválido: ${detalleValibot(e)}`);
@@ -168,7 +173,8 @@ export const parseEnv = (raw: Record<string, string | undefined>): Env => {
 		VAPID_PRIVATE: (raw.VAPID_PRIVATE ?? '').trim(),
 		VAPID_SUBJECT: (raw.VAPID_SUBJECT ?? '').trim(),
 		MEDIOS_DIR: (base.MEDIOS_DIR ?? './uploads/media').trim() || './uploads/media',
-		PG_URL: urlExplicita || `postgres://${encodeURIComponent(base.PG_USER)}${pass}@${base.PG_HOST}:${base.PG_PORT}/${base.PG_DB}`
+		PG_URL: urlExplicita || `postgres://${encodeURIComponent(base.PG_USER)}${pass}@${base.PG_HOST}:${base.PG_PORT}/${base.PG_DB}`,
+		BREVO_CLAVE: (base.BREVO_CLAVE ?? '').trim()
 	};
 }
 

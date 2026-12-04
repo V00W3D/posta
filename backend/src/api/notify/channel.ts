@@ -15,7 +15,7 @@ export type Delivery = { to: string; template: PlantillaKey; data: PlantillaDato
 
 /** Canal de envío (log, smtp o sms) con su nombre y función de envío. */
 export type Channel = {
-	readonly name: 'log' | 'smtp' | 'sms';
+	readonly name: 'log' | 'smtp' | 'sms' | 'brevo';
 	send: (e: Delivery) => Promise<void>;
 };
 
@@ -42,7 +42,7 @@ export const logChannel = (): Channel => {
 	};
 };
 
-const channelWithTransport = (name: 'smtp' | 'sms', transport: Transport): Channel => {
+const channelWithTransport = (name: 'smtp' | 'sms' | 'brevo', transport: Transport): Channel => {
 	return {
 		name,
 		send: async (e) => {
@@ -81,6 +81,31 @@ export const smtpTransport = (
 	};
 };
 
+/**
+ * Transport por HTTPS (Brevo): los planes gratuitos de PaaS bloquean el SMTP
+ * saliente, así que el correo sale por API. La clave va en BREVO_CLAVE.
+ */
+export const brevoTransport = (fetchFn: typeof fetch = fetch): Transport => {
+	return async (e) => {
+		const clave = process.env.BREVO_CLAVE ?? '';
+		if (!clave) throw new Error('BREVO_CLAVE no configurada (falta la clave de la API)');
+		const remitente = process.env.SMTP_DESDE ?? process.env.SMTP_USER ?? '';
+		const correo = (remitente.match(/<([^>]+)>/)?.[1] ?? remitente).trim();
+		const r = await fetchFn('https://api.brevo.com/v3/smtp/email', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json', 'api-key': clave },
+			body: JSON.stringify({
+				sender: { email: correo, name: 'Posta' },
+				to: [{ email: e.to }],
+				subject: e.subject,
+				htmlContent: e.html,
+				textContent: e.text
+			})
+		});
+		if (!r.ok) throw new Error(`Brevo falló: ${r.status} ${(await r.text()).slice(0, 200)}`);
+	};
+};
+
 /** Transport SMS por entorno (sin credenciales reales): POST a SMS_URL con el mensaje. */
 export const smsTransport = (fetchFn: typeof fetch = fetch): Transport => {
 	return async (e) => {
@@ -111,16 +136,20 @@ export const smsChannel = (t: Transport = smsTransport()): Channel => {
 	return channelWithTransport('sms', t);
 };
 
-/** Elige por entorno: CANAL=email|sms; sin CANAL o en test/dev, log. Acepta canal ya armado o transporte. */
-export const channelFromEnv = (o: { smtp?: Channel | Transport; sms?: Channel | Transport } = {}): Channel => {
+/** Canal HTTP (Brevo) sobre un transporte dado. */
+export const brevoChannel = (t: Transport = brevoTransport()): Channel => channelWithTransport('brevo', t);
+
+/** Elige por entorno: CANAL=email|brevo|sms; sin CANAL o en test/dev, log. Acepta canal ya armado o transporte. */
+export const channelFromEnv = (o: { smtp?: Channel | Transport; sms?: Channel | Transport; brevo?: Channel | Transport } = {}): Channel => {
 	const c = (process.env.CANAL ?? '').trim().toLowerCase();
-	const wrapChannel = (x: Channel | Transport | undefined, name: 'smtp' | 'sms'): Channel | null => {
+	const wrapChannel = (x: Channel | Transport | undefined, name: 'smtp' | 'sms' | 'brevo'): Channel | null => {
 		if (!x) return null;
 		if (typeof (x as Channel).send === 'function') return x as Channel;
 		return channelWithTransport(name, x as Transport);
 	};
 	if (c === 'smtp' || c === 'email') return wrapChannel(o.smtp, 'smtp') ?? smtpChannel();
 	if (c === 'sms') return wrapChannel(o.sms, 'sms') ?? smsChannel();
+	if (c === 'brevo') return wrapChannel(o.brevo, 'brevo') ?? brevoChannel();
 	return logChannel();
 };
 

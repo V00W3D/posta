@@ -60,6 +60,21 @@ curl -s -X POST -H "Authorization: Bearer $RENDER_API_KEY" \
   https://api.render.com/v1/services/<servicio>/deploys
 ```
 
+### Correo: SMTP está bloqueado en el plan free
+
+El SMTP saliente (25/465/587) no sale desde Render: el log muestra
+`ESOCKET` en cada intento y el correo se pierde. La salida es mandar por HTTPS:
+
+```
+CANAL=brevo
+BREVO_CLAVE=<api key de Brevo>
+SMTP_DESDE=Posta <v00w3d@gmail.com>   # remitente verificado en Brevo
+```
+
+Brevo da 300 envíos por día gratis y sin tarjeta; hay que verificar el
+remitente en su panel (`Senders`). Con `CANAL=email` sigue usando SMTP, que
+funciona en local y en cualquier host que no bloquee esos puertos.
+
 Variables del servicio:
 
 ```
