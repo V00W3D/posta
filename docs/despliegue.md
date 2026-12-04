@@ -22,7 +22,82 @@ Según AUTH-03: cookie `posta_sid` HttpOnly, `Path=/`, `Secure` en prod.
 dominio registrable (`app.` y `api.`). El dominio concreto queda PENDIENTE
 del dominio que defina el dueño.
 
-## Despliegue
+## Despliegue actual: Render + Neon
+
+Un solo servicio web. El backend sirve también el frontend desde `WEB_DIR`
+(`backend/src/api/web.ts`), así que hay un dominio, sin CORS y con la cookie
+del mismo sitio.
+
+| pieza | proveedor | plan |
+|---|---|---|
+| app (API + web) | Render, Docker | free |
+| base | Neon, PostgreSQL 17 | free |
+
+### Alta por API (sin botones)
+
+Requiere `RENDER_API_KEY` y el `ownerId` de `GET /v1/owners`.
+
+```bash
+# 1. Servicio desde el repo, con el Dockerfile de la raíz
+curl -s -X POST -H "Authorization: Bearer $RENDER_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"type":"web_service","name":"posta","ownerId":"<owner>",
+       "repo":"https://github.com/V00W3D/posta","branch":"main",
+       "autoDeploy":"yes","serviceDetails":{"env":"docker","plan":"free",
+       "region":"ohio","healthCheckPath":"/health",
+       "envSpecificDetails":{"dockerfilePath":"./Dockerfile",
+       "dockerContext":"./"},"numInstances":1}}' \
+  https://api.render.com/v1/services
+
+# 2. Variables (PUT reemplaza la lista completa)
+curl -s -X PUT -H "Authorization: Bearer $RENDER_API_KEY" \
+  -H 'Content-Type: application/json' -d @env.json \
+  https://api.render.com/v1/services/<servicio>/env-vars
+
+# 3. Deploy (con o sin caché)
+curl -s -X POST -H "Authorization: Bearer $RENDER_API_KEY" \
+  -H 'Content-Type: application/json' -d '{"clearCache":"clear"}' \
+  https://api.render.com/v1/services/<servicio>/deploys
+```
+
+Variables del servicio:
+
+```
+PG_URL=<connection string de Neon, tal cual>
+BUN_MODE=prod
+PORT=10000
+SESSION_SECRET=<32+ caracteres aleatorios>
+FRONTEND_URL=https://<servicio>.onrender.com
+COOKIE_SECURE=1
+POOL_MAX=5
+MEDIOS_DIR=/app/uploads/media
+CANAL=email
+SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_DESDE / SMTP_CLAVE
+```
+
+### Base en Neon
+
+```bash
+neonctl projects create --name posta --org-id <org> --region-id aws-sa-east-1
+neonctl connection-string --project-id <proyecto> --org-id <org>
+```
+
+Con `PG_URL` en el entorno, `bun run db:migrate` aplica las migraciones contra
+Neon (sin `PG_URL` usa las partes `PG_HOST`/`PG_USER`/... locales).
+
+### Límites del plan free
+
+- El servicio **se duerme a los 15 min** sin visitas; el primer acceso tarda
+  cerca de un minuto. El cron de `verificarTratos` no corre mientras duerme.
+- **Sin volumen**: las fotos subidas viven en el contenedor y se pierden en
+  cada deploy. Las que estén en el repo, no.
+- 512 MB de RAM y CPU compartida: `POOL_MAX=5` es el techo razonable.
+
+### Alternativa: Railway + Vercel
+
+Vale también Fly/Render para el API y Netlify/Cloudflare para el frontend: lo
+que importa es que el **API corra en Bun** (`Bun.serve` y `Bun.file` no existen
+en Node) y que la base sea PostgreSQL 16+ (`uuidv7()`).
 
 1. Respaldo: `bun run db:backup` (genera `backups/posta-FECHA.dump`).
 2. Migraciones solo hacia adelante: `bun run db:migrate`.
