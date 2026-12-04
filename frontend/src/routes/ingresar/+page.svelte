@@ -336,6 +336,7 @@
 				</Button>
 			</form>
 		{:else}
+			{#if !esLocal}
 			<div class="mt-4 grid grid-cols-2 gap-2 md:hidden">
 				<Button variant={modo === 'clave' ? 'brand' : 'secondary'} size="sm" onclick={() => (modo = 'clave')}>Con contraseña</Button>
 				<Button
@@ -347,8 +348,10 @@
 					}}>Con el teléfono</Button
 				>
 			</div>
+			{/if}
 
-			<div class="md:grid md:grid-cols-2 md:items-start md:gap-8">
+			<div class={esLocal ? '' : 'md:grid md:grid-cols-2 md:items-start md:gap-8'}>
+				{#if !esLocal}
 				<div class:hidden={modo === 'clave'} class="md:mt-4 md:block">
 					<p class="text-body font-bold text-ink-900">Entrar con el teléfono</p>
 					<p class="mt-1 text-caption text-ink-600">Escaneá el código con la cámara. Se abre Posta en tu teléfono y autorizás desde ahí.</p>
@@ -365,19 +368,15 @@
 					{#if estadoQr === 'esperando'}
 						<p class="mt-3 text-center text-caption text-ink-600">Esperando la autorización…</p>
 					{/if}
-					{#if esLocal}
-						<p class="mt-2 text-center text-caption text-warning">
-							Abrí Posta desde la IP de tu red (no como localhost) para que el teléfono pueda abrir este código.
-						</p>
-					{/if}
 					<button
 						type="button"
 						class="mt-3 w-full cursor-pointer text-caption underline text-ink-600 hover:text-brand md:hidden"
 						onclick={() => (modo = 'clave')}>Entrar con contraseña</button
 					>
 				</div>
+				{/if}
 
-				<div class:hidden={modo === 'qr'} class="md:block">
+				<div class:hidden={!esLocal && modo === 'qr'} class="md:block">
 			<form onsubmit={entrar} class="mt-4 space-y-3" class:animate-shake={auth.getSacudir()}>
 				<Input
 					label="Usuario o email"
