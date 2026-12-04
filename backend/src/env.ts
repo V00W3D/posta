@@ -24,9 +24,10 @@ const entero = (def: string) =>
 const BaseSchema = v.object({
 	PG_HOST: v.optional(v.string(), '127.0.0.1'),
 	PG_PORT: entero('5432'),
-	PG_USER: v.pipe(v.string(), v.minLength(1, 'PG_USER es requerida')),
+	/** Con PG_URL puesta, las partes sueltas no hacen falta. */
+	PG_USER: v.optional(v.string(), ''),
 	PG_PASS: v.optional(v.string(), ''),
-	PG_DB: v.pipe(v.string(), v.minLength(1, 'PG_DB es requerida')),
+	PG_DB: v.optional(v.string(), ''),
 	BUN_MODE: v.optional(v.picklist(['dev', 'prod']), 'dev'),
 	PORT: entero('8081'),
 	FRONTEND_URL: v.optional(v.string(), ''),
@@ -146,6 +147,8 @@ export const parseEnv = (raw: Record<string, string | undefined>): Env => {
 	const urlExplicita = ((base.PG_URL ?? '').trim() || (raw.DATABASE_URL ?? '').trim()).trim();
 	if (urlExplicita && !/^postgres(ql)?:\/\//.test(urlExplicita))
 		throw new Error('Entorno inválido: PG_URL debe empezar con postgres:// o postgresql://');
+	if (!urlExplicita && (!base.PG_USER || !base.PG_DB))
+		throw new Error('Entorno inválido: falta PG_URL o, en su lugar, PG_USER y PG_DB');
 	return {
 		WEB_DIR: (base.WEB_DIR ?? '').trim(),
 		PG_HOST: base.PG_HOST,
