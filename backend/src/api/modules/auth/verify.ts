@@ -134,7 +134,11 @@ export const requestVerification = async (userId: string, value: string): Promis
 	}
 	const issued = await emit({ userId, kind: 'email_verify' as TokenKind, ttlSecs: VERIFY_SECS, payload: target });
 	// Enlace absoluto: en el correo una ruta relativa no lleva a ningún lado.
-	const raiz = (process.env.FRONTEND_URL ?? 'http://localhost:1420').replace(/\/+$/, '');
+	// FRONTEND_URL acepta varias separadas por coma: vale la primera, y en prod
+	// nunca una local, que en el teléfono no abre nada.
+	const lista = (process.env.FRONTEND_URL ?? '').split(',').map((o) => o.trim().replace(/\/+$/, '')).filter(Boolean);
+	const publica = lista.find((o) => !/\/\/(localhost|127\.0\.0\.1|\[?::1\]?)(:|$)/.test(o));
+	const raiz = publica ?? lista[0] ?? 'http://localhost:1420';
 	log.info(JSON.stringify({ evento: 'enlace de verificación enviado', destino: mask(target) }));
 	void notify({ to: target, template: 'verificar_email', data: { enlace: `${raiz}/verificar?t=${issued.raw}` } });
 	return VERIFY_SECS;

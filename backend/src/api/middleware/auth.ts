@@ -227,9 +227,14 @@ export const rawSessionCookie = (c: Context): string | null => getCookie(c, SESS
 /** Middleware: exige Origin presente y permitido (403 si falta o no coincide). */
 export const enforceOrigin = async (c: Context, next: Next): Promise<Response | void> => {
 	const origin = c.req.header('origin');
-	if (!origin || !allowedOrigin(loadConfig().corsOrigins, origin)) {
+	// Un GET del mismo origen no lleva `Origin` y eso no es un ataque: cambiar
+	// estado desde otro sitio exige preflight, y ahí sí viene el header.
+	const seguro = c.req.method === 'GET' || c.req.method === 'HEAD' || c.req.method === 'OPTIONS';
+	if (!origin) {
+		if (seguro) return next();
 		throw new HTTPException(403, { message: 'Prohibido' });
 	}
+	if (!allowedOrigin(loadConfig().corsOrigins, origin)) throw new HTTPException(403, { message: 'Prohibido' });
 	await next();
 };
 
