@@ -19,6 +19,7 @@ import {Context} from 'hono';
 import {HTTPException} from 'hono/http-exception';
 import * as v from 'valibot';
 import {UsernameSchema, EmailSchema, PasswordSchema, SexSchema, AccountTypeSchema} from '../../../contracts/index.ts';
+import { requestVerification } from './verify.ts';
 
 // ── login.ts:  Endpoint POST /sesiones (apertura de sesión única). ──
 /** Símbolo exportado `LoginInput`. */
@@ -308,6 +309,9 @@ export const registerAccount = async (input: RegisterInput): Promise<string> => 
 		return u.id as string;
 	});
 	log.info('usuario registrado', { user_id: userId });
+	// La cuenta nace sin verificar: el correo con el enlace sale de una vez,
+	// sin que nadie tenga que apretar «reenviar» para enterarse.
+	void requestVerification(userId, norm.email).catch(() => undefined);
 	return userId;
 }
 
