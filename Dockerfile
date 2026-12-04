@@ -21,13 +21,13 @@ RUN bun run build
 FROM oven/bun:1.3-slim AS run
 WORKDIR /app
 ENV BUN_MODE=prod \
-    PORT=8081 \
+    PORT=10000 \
     WEB_DIR=/app/web
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/frontend/node_modules ./frontend/node_modules
 COPY backend ./backend
 COPY --from=build /app/frontend/build ./web
 WORKDIR /app/backend
-EXPOSE 8081
+EXPOSE 10000
 # Migraciones al arrancar: el contenedor no sirve un esquema viejo.
 CMD ["sh", "-c", "bun run db:migrate && bun run start"]
