@@ -1,0 +1,31 @@
+# TYPE: Declarative/Data
+# ROLE: Imagen única: build del frontend + backend Bun que sirve API y web.
+# RESPONSIBILITY: Compilar el SvelteKit estático y dejarlo en /app/web para que
+#                 el backend lo sirva (WEB_DIR), con migraciones al arrancar.
+# DEFINES: etapas build / run. Proveedor y dominio los define el dueño.
+FROM oven/bun:1.3-slim AS build
+WORKDIR /app
+# Monorepo: el lock y los workspaces viven en la raíz.
+COPY package.json bun.lock ./
+COPY backend/package.json backend/
+COPY frontend/package.json frontend/
+RUN bun install --frozen-lockfile
+COPY frontend ./frontend
+WORKDIR /app/frontend
+# El API comparte dominio: el cliente deriva la base del host de la página.
+ENV PUBLIC_ORIGIN=https://posta.ejemplo.com
+RUN bun run build
+
+FROM oven/bun:1.3-slim AS run
+WORKDIR /app
+ENV BUN_MODE=prod \
+    PORT=8081 \
+    WEB_DIR=/app/web
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/frontend/node_modules ./frontend/node_modules
+COPY backend ./backend
+COPY --from=build /app/frontend/build ./web
+WORKDIR /app/backend
+EXPOSE 8081
+# Migraciones al arrancar: el contenedor no sirve un esquema viejo.
+CMD ["sh", "-c", "bun run db:migrate && bun run start"]

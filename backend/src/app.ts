@@ -11,7 +11,8 @@ import { timeout } from 'hono/timeout';
 import { handleError, handleNotFound } from './api/errors.ts';
 import { apiOpenApi } from './api/openapi.ts';
 import { mountApi } from './api/index.ts';
-import { loadConfig, isCorsOpen } from './env.ts';
+import { mountWeb } from './api/web.ts';
+import { env, loadConfig, isCorsOpen } from './env.ts';
 import { apiOpenApi as openApiDoc } from './api/openapi.ts';
 import { nowMs } from './time.ts';
 
@@ -79,6 +80,9 @@ export const createApp = (): Hono<{ Variables: { requestId: string } }> => {
 		c.header('Cache-Control', 'no-store');
 		return c.json(apiOpenApi() as object);
 	});
+	// Un solo servicio en producción: si hay build del frontend, se sirve acá
+	// mismo. Un dominio, sin CORS y con la cookie del mismo sitio.
+	if (env.WEB_DIR) mountWeb(app);
 	app.notFound(handleNotFound);
 
 	// Borde único de errores: vive en api/errors (onError + notFound de Hono).

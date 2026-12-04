@@ -30,6 +30,8 @@ const BaseSchema = v.object({
 	BUN_MODE: v.optional(v.picklist(['dev', 'prod']), 'dev'),
 	PORT: entero('8081'),
 	FRONTEND_URL: v.optional(v.string(), ''),
+	/** Carpeta del build del frontend para servirlo desde este mismo servicio. */
+	WEB_DIR: v.optional(v.string(), ''),
 	COOKIE_SECURE: v.optional(v.string(), ''),
 	POOL_MAX: entero('5'),
 	LOG_LEVEL: v.optional(v.string(), 'info'),
@@ -52,6 +54,7 @@ export type Env = {
 	BUN_MODE: 'dev' | 'prod';
 	PORT: number;
 	FRONTEND_URL: string;
+	WEB_DIR: string;
 	COOKIE_SECURE: boolean;
 	POOL_MAX: number;
 	LOG_LEVEL: string;
@@ -135,6 +138,7 @@ export const parseEnv = (raw: Record<string, string | undefined>): Env => {
 	const secure = secureCrudo === '' ? modo === 'prod' : secureCrudo === '1' || secureCrudo === 'true';
 	const pass = base.PG_PASS ? `:${encodeURIComponent(base.PG_PASS)}` : '';
 	return {
+		WEB_DIR: (base.WEB_DIR ?? '').trim(),
 		PG_HOST: base.PG_HOST,
 		PG_PORT: base.PG_PORT,
 		PG_USER: base.PG_USER,
