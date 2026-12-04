@@ -100,7 +100,8 @@ const baseDelSitio = (): string => {
 };
 /** Valor explícito de entorno (build/prod): manda sobre el derivado. */
 const baseExplicita = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').trim();
-export const BASE_URL: string = baseExplicita || baseDelSitio() || 'http://127.0.0.1:8081';
+// Vacío = mismo origen: es el caso de producción, donde el backend sirve la web.
+export const BASE_URL: string = baseExplicita || baseDelSitio();
 
 /** Opciones de request: init de fetch más query serializada y control del 401. */
 export type RequestOptions = RequestInit & {
