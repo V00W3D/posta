@@ -41,7 +41,9 @@ const BaseSchema = v.object({
 	VAPID_PUBLIC: v.optional(v.string(), ''),
 	VAPID_PRIVATE: v.optional(v.string(), ''),
 	VAPID_SUBJECT: v.optional(v.string(), ''),
-	MEDIOS_DIR: v.optional(v.string(), './uploads/media')
+	MEDIOS_DIR: v.optional(v.string(), './uploads/media'),
+	/** URL completa (Neon y otros gestionados la dan hecha, con sslmode). */
+	PG_URL: v.optional(v.string(), ''),
 });
 
 /** Entorno validado del backend (puertos, PG, cookies, CORS, secretos). */
@@ -114,7 +116,8 @@ export const parseEnv = (raw: Record<string, string | undefined>): Env => {
 			VAPID_PUBLIC: raw.VAPID_PUBLIC,
 			VAPID_PRIVATE: raw.VAPID_PRIVATE,
 			VAPID_SUBJECT: raw.VAPID_SUBJECT,
-			MEDIOS_DIR: raw.MEDIOS_DIR
+			MEDIOS_DIR: raw.MEDIOS_DIR,
+			PG_URL: raw.PG_URL
 		});
 	} catch (e) {
 		throw new Error(`Entorno inválido: ${detalleValibot(e)}`);
@@ -137,6 +140,11 @@ export const parseEnv = (raw: Record<string, string | undefined>): Env => {
 	const secureCrudo = (base.COOKIE_SECURE ?? '').trim().toLowerCase();
 	const secure = secureCrudo === '' ? modo === 'prod' : secureCrudo === '1' || secureCrudo === 'true';
 	const pass = base.PG_PASS ? `:${encodeURIComponent(base.PG_PASS)}` : '';
+	// Un host gestionado (Neon, etc.) entrega la URL hecha, con SSL y usuario
+	// propios: si viene, manda sobre las partes sueltas.
+	const urlExplicita = ((base.PG_URL ?? '').trim() || (raw.DATABASE_URL ?? '').trim()).trim();
+	if (urlExplicita && !/^postgres(ql)?:\/\//.test(urlExplicita))
+		throw new Error('Entorno inválido: PG_URL debe empezar con postgres:// o postgresql://');
 	return {
 		WEB_DIR: (base.WEB_DIR ?? '').trim(),
 		PG_HOST: base.PG_HOST,
@@ -156,7 +164,7 @@ export const parseEnv = (raw: Record<string, string | undefined>): Env => {
 		VAPID_PRIVATE: (raw.VAPID_PRIVATE ?? '').trim(),
 		VAPID_SUBJECT: (raw.VAPID_SUBJECT ?? '').trim(),
 		MEDIOS_DIR: (base.MEDIOS_DIR ?? './uploads/media').trim() || './uploads/media',
-		PG_URL: `postgres://${encodeURIComponent(base.PG_USER)}${pass}@${base.PG_HOST}:${base.PG_PORT}/${base.PG_DB}`
+		PG_URL: urlExplicita || `postgres://${encodeURIComponent(base.PG_USER)}${pass}@${base.PG_HOST}:${base.PG_PORT}/${base.PG_DB}`
 	};
 }
 
