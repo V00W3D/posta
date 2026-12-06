@@ -8,6 +8,7 @@ import { consume, emit, mask, revokeUser, searchLong } from './session.ts';
 import { notify } from '../../notify/channel.ts';
 import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
+import { enlaceVerificacion } from '../../notify/enlace.ts';
 
 // ── account-svc.ts:  Lógica de cuenta (códigos, credenciales, baja). ──
 /** Símbolo exportado `EMAIL_CHANGE_SECS`. */
@@ -74,9 +75,8 @@ export const requestEmailChangeCode = async (userId: string, password: string, e
 	if (clash[0] && clash[0].id === userId)
 		throw error400('Datos inválidos: es tu email actual');
 	const issued = await emit({ userId, kind: 'email_change', ttlSecs: EMAIL_CHANGE_SECS, payload: next });
-	const raiz = (process.env.FRONTEND_URL ?? 'http://localhost:1420').replace(/\/+$/, '');
 	log.info(JSON.stringify({ evento: 'enlace de cambio de email enviado', destino: mask(next) }));
-	void notify({ to: next, template: 'verificar_email', data: { enlace: `${raiz}/verificar?t=${issued.raw}` } });
+	void notify({ to: next, template: 'verificar_email', data: { enlace: enlaceVerificacion(issued.raw) } });
 	return EMAIL_CHANGE_SECS;
 }
 
@@ -107,7 +107,9 @@ export const confirmEmailChangeCode = async (userId: string | null, token: strin
 		throw error400('Datos inválidos: el enlace no vale o ya se usó');
 	}
 	try {
-		await orm().update(users).set({ email: next, vemail: null }).where(eq(users.id, userId));
+		// El enlace llegó al buzón nuevo: ese correo queda verificado en el acto.
+		// Nace sin verificar porque todavía no estaba probado; acá ya lo está.
+		await orm().update(users).set({ email: next, vemail: next }).where(eq(users.id, userId));
 	} catch {
 		throw new HTTPException(409, { message: 'ese email ya está en uso', cause: { field: 'email' } });
 	}

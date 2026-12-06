@@ -2,7 +2,7 @@
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { session } from '$lib/stores.svelte';
+	import { session, toast } from '$lib/stores.svelte';
 	import { exigeTerminos, urlAceptacionTerminos } from '$lib/features/legales/docs';
 	import { avisos } from '$lib/stores.svelte';
 	import '../app.css';
@@ -10,9 +10,7 @@
 	import ToastContainer from '$lib/diseno/primitives/ToastContainer.svelte';
 	import ConfirmHost from '$lib/diseno/primitives/ConfirmHost.svelte';
 	import { onMount } from 'svelte';
-	import { atenderRelevo } from '$lib/nucleo/relevo';
-	import { verifyApi } from '$lib/features/cuenta';
-	import { toast } from '$lib/stores.svelte';
+	import { alConfirmar } from '$lib/nucleo/relevo';
 
 	let { children } = $props();
 
@@ -20,14 +18,12 @@
 	// sin redirigir); el canal entre pestañas queda suscripto en init.
 	// UI-40: con sesión y términos sin aceptar, toda ruta protegida
 	// redirige a /terminos?pendiente=1 hasta aceptar o salir.
-	// El enlace del correo puede abrir una pestaña nueva: si esta ya tiene
-	// sesión, confirma acá y la otra se cierra, sin duplicar Posta.
+	// Otra pestaña confirmó el correo: acá sólo se refresca la sesión, sin
+	// tomar el token ni cerrar ventanas.
 	onMount(() =>
-		atenderRelevo(async (token) => {
-			if (!session.isAuthenticated()) return;
-			await verifyApi.confirmarEmail(token);
+		alConfirmar(() => {
+			void session.refresh();
 			toast.show('success', 'Correo verificado.');
-			await session.refresh();
 		})
 	);
 

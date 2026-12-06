@@ -11,7 +11,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { verifyApi } from '$lib/features/cuenta/api';
-	import { intentarCierre, pedirRelevo } from '$lib/nucleo/relevo';
+	import { avisarVerificado } from '$lib/nucleo/relevo';
 	import { session, toast } from '$lib/stores.svelte';
 	import Button from '$lib/diseno/primitives/Button.svelte';
 	import Icon from '$lib/diseno/primitives/Icon.svelte';
@@ -32,24 +32,21 @@
 			estado = 'pendiente';
 			return;
 		}
-		// Si Posta ya está abierto en otra pestaña, la confirmación pasa allá y
-		// esta pestaña se cierra: una sola instancia, sin duplicar ventanas.
-		if (await pedirRelevo(token)) {
-			estado = 'ok';
-			detalle = 'Confirmado en tu otra pestaña de Posta.';
-			intentarCierre();
-			// Si el navegador no deja cerrarla, la pestaña no queda huérfana.
-			setTimeout(() => void goto(session.isAuthenticated() ? '/inicio' : '/ingresar', { replaceState: true }), 600);
-			return;
-		}
+		// Esta pestaña confirma siempre, tenga Posta abierto en otro lado o no.
+		// El token es de un solo uso: delegarlo a otra pestaña lo gastaba allá
+		// y acá quedaba la ventana cerrándose sin nada verificado.
 		try {
 			const r = await verifyApi.confirmarEmail(token);
 			estado = 'ok';
 			detalle = r.verificado ? 'Tu email quedó confirmado.' : 'Listo.';
 			toast.show('success', 'Email verificado');
-			// Sin otra pestaña abierta, esta pasa a ser Posta en el acto: nadie
-			// quiere quedarse mirando una pantalla de trámite ya resuelta.
-			await goto(session.isAuthenticated() ? '/inicio' : '/ingresar', { replaceState: true });
+			avisarVerificado();
+			// La confirmación puede abrir sesión (si el correo se abrió en el
+			// mismo navegador): se refresca antes de seguir.
+			await session.refresh().catch(() => undefined);
+			// Un instante para leer que salió bien; nadie quiere una pantalla de
+			// éxito que desaparece antes de verse.
+			setTimeout(() => void goto(session.isAuthenticated() ? '/inicio' : '/ingresar', { replaceState: true }), 1500);
 		} catch (e) {
 			const mensaje = e instanceof Error ? e.message : '';
 			estado = /vencid|reusad|no vale/i.test(mensaje) ? 'vencido' : 'error';
