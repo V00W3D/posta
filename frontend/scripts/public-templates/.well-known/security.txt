@@ -4,7 +4,7 @@
 
 # Un contacto propio del autor para reportes. NO usar pps.tfi.tup@frt.utn.edu.ar:
 # es el buzón de seguimiento de la facultad, no un contacto de seguridad.
-Contact: mailto:[COMPLETAR: correo del autor para reportes de seguridad]
+Contact: [COMPLETAR: correo del autor para reportes de seguridad]
 
 # Obligatorio. Renovar antes de esta fecha (recomendado: menos de un año).
 Expires: 2027-03-20T00:00:00.000Z
