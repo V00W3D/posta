@@ -12,11 +12,9 @@ import * as v from 'valibot';
 /**
  * Nombre del servicio en las sondas de salud.
  */
-export const SERVICE = 'posta-backend';
 /**
  * Versión del servicio en las sondas de salud.
  */
-export const VERSION = '0.1.0';
 const START = nowMs();
 
 const uptime = (): number => {
@@ -27,7 +25,9 @@ const uptime = (): number => {
 export const livenessState = (): { status: number; body: Record<string, unknown> } => {
 	return {
 		status: 200,
-		body: { status: 'ok', service: SERVICE, version: VERSION, uptime_s: uptime() } // WIRE: claves JSON de la sonda, no renombrar.
+		// Sólo el estado: versión, uptime y stack no se publican en un endpoint
+		// abierto. El diagnóstico vive en /metricas, con token.
+		body: { status: 'ok' }
 	};
 }
 
@@ -60,13 +60,7 @@ export const readinessState = async (): Promise<{
 	const ok = dbStatus.status === 'ok';
 	return {
 		status: ok ? 200 : 503,
-		body: {
-			status: ok ? 'ok' : 'degraded',
-			service: SERVICE,
-			version: VERSION,
-			uptime_s: uptime(),
-			db: dbStatus
-		}
+		body: { status: ok ? 'ok' : 'degraded' }
 	};
 }
 

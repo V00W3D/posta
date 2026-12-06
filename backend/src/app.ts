@@ -64,19 +64,41 @@ export const createApp = (): Hono<{ Variables: { requestId: string } }> => {
 	app.use('*', async (c, next) => {
 		await next();
 		if (!c.res.headers.get('Cache-Control')) c.header('Cache-Control', 'no-store');
+		// Sin origen permitido no hay credenciales que ofrecer: el header sólo
+		// tiene sentido junto a Allow-Origin.
+		if (!c.res.headers.get('Access-Control-Allow-Origin')) {
+			c.res.headers.delete('Access-Control-Allow-Credentials');
+		}
 		c.header('X-Content-Type-Options', 'nosniff');
 		c.header('X-Frame-Options', 'DENY');
 		c.header('Referrer-Policy', 'no-referrer');
+		// HSTS sólo sobre https: en http el navegador lo ignora y molesta.
+		const proto = c.req.header('x-forwarded-proto');
+		if (proto === 'https' || c.req.url.startsWith('https://')) {
+			c.header('Strict-Transport-Security', 'max-age=15552000; includeSubDomains');
+		}
+		// CSP en modo informe: no bloquea nada todavía (el editor arma estilos en
+		// línea) pero deja ver qué rompería al endurecerla.
+		c.header(
+			'Content-Security-Policy-Report-Only',
+			"default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; " +
+				"style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; " +
+				"frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		);
 	});
 
 	// Migrated endpoints mount from the single registry (one mount only).
 	mountApi(app);
+	// La spec pública enumera todas las rutas: en producción se cierra.
+	const specAbierta = env.BUN_MODE !== 'prod';
 	app.get('/openapi.json', (c) => {
+		if (!specAbierta) return c.notFound();
 		c.header('Cache-Control', 'no-store');
 		return c.json(openApiDoc() as object);
 	});
 	// Spec JSON generada de los contratos (sin UI).
 	app.get('/api-openapi.json', (c) => {
+		if (!specAbierta) return c.notFound();
 		c.header('Cache-Control', 'no-store');
 		return c.json(apiOpenApi() as object);
 	});

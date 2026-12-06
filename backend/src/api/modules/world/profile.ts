@@ -24,6 +24,7 @@ import { and, desc, eq, inArray, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 import { or404 } from '../../errors.ts';
+import { limit } from '../../middleware/limits.ts';
 
 // ── public-profile.ts:  Perfil público y reputación. ──
 /** Perfil público de un usuario. */
@@ -159,6 +160,8 @@ export const SearchUsersContract = {
 	method: 'GET',
 	summary: 'Search users by username.',
 	tags: ['world'],
+	// Directorio público: el cupo evita que sirva para enumerar en masa.
+	guards: [limit('buscar')],
 	I: [{ from: 'query', schema: v.object({ q: v.string() }) }],
 	examples: [{ title: 'personas', answers: [] }]
 } satisfies Contract;

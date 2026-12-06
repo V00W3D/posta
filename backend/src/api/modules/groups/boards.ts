@@ -18,6 +18,7 @@ import { and, eq, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 import { or404 } from '../../errors.ts';
+import { limit } from '../../middleware/limits.ts';
 
 // ── group-crud.ts:  CRUD de grupos (crear, leer, editar, baja). ──
 const groupPhotoOk = (v: string): boolean => {
@@ -295,6 +296,7 @@ export const ListGroupsContract = {
 	method: 'GET',
 	summary: 'Search groups by name or slug.',
 	tags: ['groups'],
+	guards: [limit('buscar')],
 	I: [{ from: 'query', schema: v.object({ q: v.string() }) }],
 	examples: [{ title: 'grupos', answers: [] }]
 } satisfies Contract;

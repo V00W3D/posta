@@ -4,6 +4,8 @@
 import { VISIBILIDADES, labelVisibility, type VisibilidadPosta } from './visibility';
 import Avatar from '$lib/diseno/primitives/Avatar.svelte';
 import Icon, { type IconName } from '$lib/diseno/primitives/Icon.svelte';
+import { canales } from '$lib/stores.svelte';
+import { onMount } from 'svelte';
 
 type Props = {
 	/** Nivel actual (el botón lo cicla el padre). */
@@ -52,11 +54,19 @@ let {
 let abierto = $state(false);
 
 /** Canales elegibles al publicar (sistema lo usa solo la red). */
-const CANALES: { id: string; label: string; icon: IconName }[] = [
-	{ id: 'global', label: 'Global', icon: 'Earth' },
-	{ id: 'mercado', label: 'Mercado', icon: 'Banknote' },
-	{ id: 'eventos', label: 'Eventos', icon: 'CalendarDays' }
-];
+/** Icono de cada canal; el nombre visible lo da el catálogo del backend. */
+const ICONOS: Record<string, IconName> = {
+	global: 'Earth',
+	general: 'MessageCircle',
+	mercado: 'Banknote',
+	eventos: 'CalendarDays'
+};
+/** Sin catálogo cargado (primera pintada) se ofrecen los cuatro de escritura. */
+const CANALES_BASE = ['global', 'general', 'mercado', 'eventos'];
+/** Canales donde se puede publicar, con su etiqueta real («Todo», «General»…). */
+const CANALES = $derived(
+	(CANALES_BASE.map((id) => ({ id, label: canales.labelOf(id), icon: ICONOS[id] ?? 'Earth' })))
+);
 
 const infoVis = (): { label: string; icon: IconName } => {
 	const o = VISIBILIDADES.find((x) => x.value === visibilidad);
@@ -69,6 +79,12 @@ const infoBase = (): { label: string; icon: IconName } => {
 };
 
 const infoCanal = () => CANALES.find((c) => c.id === canal) ?? CANALES[0];
+
+// Etiquetas reales de los canales («Todo», «General»…): el catálogo del backend
+// es la única fuente, no una lista copiada en el componente.
+onMount(() => {
+	if (canales.getList().length === 0) void canales.load();
+});
 
 const visInfo = $derived(infoVis());
 const baseVisInfo = $derived(infoBase());

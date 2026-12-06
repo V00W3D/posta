@@ -29,10 +29,15 @@ if (!/^https:\/\/[^/]+$/.test(origin)) {
 	fail('PUBLIC_ORIGIN debe ser https://dominio-sin-barra-final (ej: https://posta.ejemplo.com)');
 }
 const host = origin.replace('https://', '');
-const contact = required('SECURITY_CONTACT', 'mailto:seguridad@ejemplo.com');
+// Acepta «correo@dominio» o «mailto:correo@dominio»: el prefijo se agrega una
+// sola vez, que es lo que producía `mailto:mailto:` en security.txt.
+const contactCrudo = required('SECURITY_CONTACT', 'mailto:seguridad@ejemplo.com');
+const contact = /^mailto:/i.test(contactCrudo) ? contactCrudo : `mailto:${contactCrudo}`;
 const tutor = required('PUBLIC_TUTOR', 'Nombre Apellido');
 
 const replacements: Array<[RegExp, string]> = [
+	// Residuo de haber puesto el prefijo dos veces: se normaliza siempre.
+	[/mailto:mailto:/gi, 'mailto:'],
 	[/\[COMPLETAR-DOMINIO\]/g, host],
 	[/\[COMPLETAR: correo del autor para reportes de seguridad\]/g, contact],
 	[/\[COMPLETAR: tutor\/a académico\/a\]/g, tutor],

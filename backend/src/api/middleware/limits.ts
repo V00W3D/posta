@@ -35,6 +35,8 @@ export const POLICIES = {
 	reportar: { windowSecs: 60 * 60, max: 10, by: 'usuario' },
 	mensaje: { windowSecs: 60, max: 30, by: 'usuario' },
 	seguir: { windowSecs: 60, max: 60, by: 'usuario' },
+	// Directorio público: sin sesión, el cupo es por IP.
+	buscar: { windowSecs: 60, max: 40, by: 'ip' },
 	subir: { windowSecs: 60 * 60, max: 20, by: 'usuario' },
 	pdf: { windowSecs: 60 * 60, max: 20, by: 'ip' },
 	// El código se renueva solo antes de vencer (~cada 2:40): sin holgura el

@@ -30,6 +30,43 @@ const MIME: Record<string, string> = {
 };
 
 /** Tipo MIME por extensión. */
+/**
+ * Prefijos de las rutas que la app sabe mostrar. Una ruta fuera de esta lista
+ * (y sin archivo detrás) responde 404: el shell sólo para navegación real, no
+ * para cualquier invento, que es lo que confunde a los escáneres.
+ */
+const RUTAS_APP = [
+	'/inicio',
+	'/ingresar',
+	'/crear-cuenta',
+	'/verificar',
+	'/recuperar',
+	'/autorizar',
+	'/persona',
+	'/normas',
+	'/terminos',
+	'/ajustes',
+	'/mensajes',
+	'/admin',
+	'/grupos',
+	'/grupo',
+	'/guardados',
+	'/notificaciones',
+	'/posta',
+	'/carpeta',
+	'/pdf',
+	'/solicitudes',
+	'/sesiones',
+	'/mantenimiento'
+];
+
+/** true si la ruta la resuelve la app (o es la raíz). */
+const esRutaApp = (ruta: string): boolean => {
+	if (ruta === '/' || ruta === '') return true;
+	return RUTAS_APP.some((base) => ruta === base || ruta.startsWith(`${base}/`));
+};
+
+/** Tipo MIME por extensión. */
 const tipo = (ruta: string): string => MIME[ruta.split('.').pop()?.toLowerCase() ?? ''] ?? 'application/octet-stream';
 
 /** Símbolo exportado `mountWeb`. */
@@ -42,7 +79,10 @@ export const mountWeb = (app: Hono<{ Variables: { requestId: string } }>, dir?: 
 		// Nada de rutas del API ni intentos de salir de la carpeta.
 		if (pedido.startsWith('/api') || pedido.includes('..')) return c.notFound();
 		const rel = normalize(pedido).replace(/^\/+/, '');
-		const archivo = rel && existsSync(join(raiz, rel)) ? join(raiz, rel) : join(raiz, 'index.html');
+		const existe = rel !== '' && existsSync(join(raiz, rel));
+		// Ruta desconocida y sin archivo: 404 de verdad, no el shell disfrazado.
+		if (!existe && !esRutaApp(pedido)) return c.notFound();
+		const archivo = existe ? join(raiz, rel) : join(raiz, 'index.html');
 		const esHtml = archivo.endsWith('index.html');
 		return new Response(Bun.file(archivo), {
 			headers: {
