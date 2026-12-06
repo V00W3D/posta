@@ -84,11 +84,14 @@ export const mountWeb = (app: Hono<{ Variables: { requestId: string } }>, dir?: 
 		if (!existe && !esRutaApp(pedido)) return c.notFound();
 		const archivo = existe ? join(raiz, rel) : join(raiz, 'index.html');
 		const esHtml = archivo.endsWith('index.html');
+		// Los textos de raíz (security.txt, robots, sitemap) se corrigen sin
+		// cambiar de nombre: cache inmutable ahí deja la versión vieja un año.
+		const esTexto = /\.(txt|xml)$/i.test(archivo);
 		return new Response(Bun.file(archivo), {
 			headers: {
 				'Content-Type': tipo(archivo),
 				// El index no se cachea: es el que apunta a los assets con hash.
-				'Cache-Control': esHtml ? 'no-store' : 'public, max-age=31536000, immutable'
+				'Cache-Control': esHtml || esTexto ? 'no-store' : 'public, max-age=31536000, immutable'
 			}
 		});
 	});

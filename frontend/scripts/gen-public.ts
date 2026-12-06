@@ -31,7 +31,7 @@ if (!/^https:\/\/[^/]+$/.test(origin)) {
 const host = origin.replace('https://', '');
 // Acepta «correo@dominio» o «mailto:correo@dominio»: el prefijo se agrega una
 // sola vez, que es lo que producía `mailto:mailto:` en security.txt.
-const contactCrudo = required('SECURITY_CONTACT', 'mailto:seguridad@ejemplo.com');
+const contactCrudo = required('SECURITY_CONTACT', 'mailto:v00w3d@gmail.com');
 const contact = /^mailto:/i.test(contactCrudo) ? contactCrudo : `mailto:${contactCrudo}`;
 const tutor = required('PUBLIC_TUTOR', 'Nombre Apellido');
 

@@ -374,7 +374,7 @@ export const createWidgetOps = (host: WidgetHost) => {
 		const host = getEditor();
 	if (!host) return;
 		const w = shellEl('place', bid ?? blockId());
-		const f = fieldEl('¿Dónde? (ej.: Plaza Independencia)', text);
+		const f = fieldEl('¿Dónde? (zona, sin la dirección exacta)', text);
 		f.dataset['place'] = 'text';
 		w.append(f, dropRow());
 		placeWidget(w, focus);

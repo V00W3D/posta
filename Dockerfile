@@ -14,7 +14,7 @@ COPY frontend ./frontend
 WORKDIR /app/frontend
 # Las tres las exige el prebuild (metadata, robots, seguridad).
 ENV PUBLIC_ORIGIN=https://posta-7di3.onrender.com \
-    SECURITY_CONTACT=mailto:seguridad@posta-7di3.onrender.com \
+    SECURITY_CONTACT=mailto:v00w3d@gmail.com \
     PUBLIC_TUTOR="Ruth Diaz Lamberti"
 RUN bun run build
 
