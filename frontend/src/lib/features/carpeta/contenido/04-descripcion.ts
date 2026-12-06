@@ -21,13 +21,13 @@ export const SECCION_DESCRIPCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'El vacío no es funcional: audiencia, vigencia, relaciones y compraventa ya existen. La IA suele operar como recomendación o moderación externa, sobre datos que la persona no controla. Posta propone una arquitectura donde Laya, un juez local, clasifica y emite juicios dentro del ciclo de vida, con reglas explícitas y sin ranking.'
+				'El vacío no es funcional: audiencia, vigencia, relaciones y compraventa ya existen. La IA suele operar como recomendación o moderación externa, sobre datos que la persona no controla. Posta propone una arquitectura donde una IA local etiqueta las publicaciones y vigila los chats de compra y venta, dentro del ciclo de vida, con reglas explícitas y sin ranking.'
 		},
 		{ tipo: 'subtitulo', texto: 'Solución propuesta' },
 		{
 			tipo: 'parrafo',
 			texto:
-				'Posta reúne publicación por bloques en cuatro canales, audiencia declarada por el autor, ciclo de vida con resolución, red de seguimiento y vínculos, conversación en comentarios y mensajes directos, grupos con roles y moderación auditada. Laya clasifica contenido y emite juicios dentro de publicación, conversación y moderación, sin ranking ni telemetría. La solución se especifica en los requerimientos y el modelo de datos.'
+				'Posta reúne publicación por bloques en cuatro canales, audiencia declarada por el autor, ciclo de vida con resolución, red de seguimiento y vínculos, conversación en comentarios y mensajes directos, grupos con roles y moderación auditada. Una IA local etiqueta las publicaciones y vigila los chats de compra y venta, sin ranking ni telemetría. La solución se especifica en los requerimientos y el modelo de datos.'
 		}
 	],
 	subsecciones: [
@@ -51,7 +51,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 						['RF-07', 'Mensajes directos con solicitud y audio; chats ligados a una publicación con cierre bilateral; grupos con roles.'],
 						['RF-08', 'Precio, ofertas visibles para quien vende, mediador de acuerdos y PDF de la publicación.'],
 						['RF-09', 'Fecha, asistencia con lista y recordatorio automático.'],
-						['RF-10', 'Reportes con motivos cerrados, cola, suspensión, auditoría y juicios de Laya.'],
+						['RF-10', 'Reportes con motivos cerrados, cola, suspensión, auditoría y etiquetas automáticas.'],
 						['RF-11', 'Usuarios con baja lógica, restauración y cambio de rol.'],
 						['RF-12', 'Términos versionados, exportación de datos y búsqueda de personas y grupos.'],
 					]
@@ -91,7 +91,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 						['Cuenta de empresa', 'lo anterior más una tienda con datos de negocio'],
 						['Integrante de grupo', 'rol de propietario, administrador o miembro'],
 						['Administrador de la plataforma', 'modera reportes, suspende, cambia roles y consulta la auditoría'],
-						['Laya', 'servicio local de clasificación sobre publicaciones y conversaciones, sin intervenir en ellas']
+						['Etiquetado automático', 'servicio local que etiqueta publicaciones y vigila chats de compra y venta, sin intervenir en ellos']
 					]
 				},
 			]
@@ -146,7 +146,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 					tipo: 'definiciones',
 					items: [
 						{ label: 'Identidad', text: 'users, user_names, roles, sexes, user_atributos, tokens y user_ajustes.' },
-						{ label: 'Contenido', text: 'postas, posta_items, mensajes, reacciones, interacciones, reportes, vistas, juicios y medios.' },
+						{ label: 'Contenido', text: 'postas, posta_items, mensajes, reacciones, interacciones, reportes, vistas, etiquetas y medios.' },
 						{ label: 'Social', text: 'vinculos, notificaciones, conversaciones y reputación.' },
 						{ label: 'Grupos', text: 'grupos y grupo_miembros.' },
 						{ label: 'Moderación', text: 'reportes, veredictos, ocultamientos y auditoría de solo inserción.' },

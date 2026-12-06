@@ -16,7 +16,7 @@ export const SECCION_RESULTADOS: Seccion = {
 			rows: [
 				['Producto', 'Aplicación operativa con identidad, publicación, conversación y moderación.', 'Recorrido completo con datos de demostración.'],
 				['Usuario', 'Publicar con audiencia explícita, encontrar por fecha, conversar y moderar sin ranking.', 'Recorrido por historia y estados de carga, error y vacío.'],
-				['IA', 'Laya clasifica y deja juicios visibles dentro del ciclo de vida.', 'Caso de moderación con juicio y veredicto.'],
+				['IA', 'La IA etiqueta las publicaciones y vigila los chats de compra y venta.', 'Caso de moderación con etiquetas y veredicto.'],
 				['Conocimiento', 'Arquitectura reproducible y deuda declarada.', 'Repositorio con migraciones, seed y registro de trabajo.']
 			]
 		}
@@ -38,7 +38,7 @@ export const SECCION_RESULTADOS: Seccion = {
 						['OE-03 Red y privacidad', 'Seguimiento, cercanos, vínculos, bloqueo, silencio y nueve niveles de audiencia.', 'Matriz de visibilidad y prueba con cuentas privadas.', 'Cumplido'],
 						['OE-04 Interacción', 'Reacciones, adhesiones, guardados, encuestas, comentarios y avisos.', 'Recorrido de interacción y comprobación de voto único.', 'Cumplido'],
 						['OE-05 Conversación', 'Mensajes directos con solicitud, audio, cierre bilateral y encuentros; grupos con roles, invitaciones y traspaso de propiedad.', 'Conversación completa con aceptación, audio y cierre.', 'Cumplido'],
-						['OE-06 Moderación y Laya', 'Reportes, cola, veredictos, suspensión, auditoría y juicios de Laya.', 'Caso de reporte a veredicto con auditoría de la acción.', 'Cumplido'],
+						['OE-06 Moderación e IA', 'Reportes, cola, veredictos, suspensión, auditoría y etiquetas automáticas.', 'Caso de reporte a veredicto con auditoría de la acción.', 'Cumplido'],
 						['OE-07 Aplicación en navegador', 'Cliente web con estados de carga, error y vacío; empaquetado pendiente.', 'Recorrido en navegador con los dos temas.', 'Parcial']
 					]
 				}
@@ -57,7 +57,7 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'En la arquitectura, el aporte es la integración de Laya dentro del ciclo de vida: clasifica, orienta y deja juicios visibles sin reemplazar la decisión humana. Esa integración, más que la cantidad de funciones, es lo que distingue a Posta de una red social convencional.'
+						'En la arquitectura, el aporte es la integración de la IA dentro del ciclo de vida: etiqueta cada publicación y vigila los chats de compra y venta, orienta sin reemplazar la decisión humana. Esa integración, más que la cantidad de funciones, es lo que distingue a Posta de una red social convencional.'
 				},
 				{
 					tipo: 'parrafo',
@@ -78,7 +78,7 @@ export const SECCION_RESULTADOS: Seccion = {
 					cabeza: ['Riesgo', 'Probabilidad', 'Impacto', 'Mitigación y estado'],
 					leyenda: 'Riesgos identificados durante el proyecto.',
 					rows: [
-						['Caída del modelo local de Laya', 'Media', 'Alto', 'Los juicios se muestran como orientativos y la aplicación sigue funcionando sin ellos.'],
+						['Caída del modelo local de IA', 'Media', 'Alto', 'Las etiquetas se muestran como orientativas y la aplicación sigue funcionando sin ellas.'],
 						['Pérdida de ritmo por desarrollo individual', 'Alta', 'Medio', 'Sprint único con backlog visible y revisiones periódicas con la tutora.'],
 						['Falla del entorno durante la demostración', 'Baja', 'Alto', 'Seed reproducible y recorrido de respaldo preparado.']
 					]

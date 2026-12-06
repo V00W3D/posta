@@ -1,32 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Sitemap de Posta (protocolo sitemaps.org).
-  Solo páginas con contenido propio: la app, el login, el registro y la
-  carpeta TFI. /postas/[id] es ruta del cliente que filtra la lista ya
-  cargada (sin URL canónica por posta) y /account-recovery es un
-  placeholder sin contenido indexable: ninguna de las dos va al sitemap.
+  Solo páginas con contenido propio y URL estable: la portada, la entrada, el
+  alta y la carpeta del TFI. Las publicaciones y los perfiles se ven con sesión
+  y no tienen URL canónica indexable, así que no van.
   [COMPLETAR-DOMINIO]: reemplazar por el dominio real al desplegar.
   lastmod: actualizar cuando cambie el contenido de la página.
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://[COMPLETAR-DOMINIO]/</loc>
-    <lastmod>2026-09-20</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
-    <loc>https://[COMPLETAR-DOMINIO]/feed</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://[COMPLETAR-DOMINIO]/ingresar</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
-    <loc>https://[COMPLETAR-DOMINIO]/login</loc>
-    <lastmod>2026-09-20</lastmod>
+    <loc>https://[COMPLETAR-DOMINIO]/crear-cuenta</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
-    <loc>https://[COMPLETAR-DOMINIO]/register</loc>
-    <lastmod>2026-09-20</lastmod>
+    <loc>https://[COMPLETAR-DOMINIO]/normas</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://[COMPLETAR-DOMINIO]/carpeta</loc>
-    <lastmod>2026-09-20</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
 </urlset>

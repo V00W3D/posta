@@ -16,7 +16,7 @@ export const SECCION_INTRODUCCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Posta explora esa integración: un sistema cliente-servidor donde Laya clasifica contenido y emite juicios dentro de publicación, conversación y moderación, con reglas explícitas de audiencia y sin ranking.'
+				'Posta explora esa integración: un sistema cliente-servidor donde una IA local etiqueta las publicaciones y vigila los chats de compra y venta, con reglas explícitas de audiencia y sin ranking.'
 		},
 		{
 			tipo: 'subtitulo',
@@ -25,7 +25,7 @@ export const SECCION_INTRODUCCION: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'La relevancia no está en sumar funciones que ya existen, sino en probar una arquitectura donde la IA participa del ciclo de vida con el juicio a la vista.'
+				'La relevancia no está en sumar funciones que ya existen, sino en probar una arquitectura donde la IA participa del ciclo de vida con sus etiquetas a la vista.'
 		},
 		{
 			tipo: 'subtitulo',
@@ -49,7 +49,7 @@ export const SECCION_INTRODUCCION: Seccion = {
 				'Red de seguimiento, cercanos y vínculos bilaterales.',
 				'Reacciones, adhesiones, guardados, encuestas, comentarios y notificaciones.',
 				'Mensajes directos con solicitud y aceptación.',
-				'Moderación con reportes, cola, auditoría y juicios de Laya.',
+				'Moderación con reportes, cola, auditoría y etiquetas automáticas.',
 				'Aplicación web con estados de carga, error y vacío.'
 			]
 		}

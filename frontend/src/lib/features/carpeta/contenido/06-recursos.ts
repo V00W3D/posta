@@ -37,7 +37,7 @@ export const SECCION_RECURSOS: Seccion = {
 				['Equipo de demostración', 'Notebook con Linux', 'Presentación y recorrido del proyecto.'],
 				['Software de desarrollo', 'Bun, SvelteKit, TypeScript, PostgreSQL y Git', 'Construcción de la aplicación y control de versiones.'],
 				['Herramientas de calidad', 'TypeScript, svelte-check, oxlint y scripts de verificación', 'Controles estáticos y verificación funcional.'],
-				['Servicio de clasificación', 'Modelo local de lenguaje (Laya)', 'Clasificación de contenido sin servicios externos pagos.'],
+				['Servicio de clasificación', 'Modelo local de lenguaje', 'Etiquetado de publicaciones y vigilancia de chats de compra y venta, sin servicios externos pagos.'],
 			],
 		}
 	]

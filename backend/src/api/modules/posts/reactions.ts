@@ -14,7 +14,7 @@ import { enforceOrigin, optionalUser, requireSession } from '../../middleware/au
 import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { blockedBetween } from '../social/blocks.ts';
-import { activePostById, postDetailById } from './feed-rows.ts';
+import { activePostById, postDetailById, puedeVerPosta } from './feed-rows.ts';
 import { and, eq, inArray, like, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
@@ -578,6 +578,10 @@ export const listReactions = defineEndpoint(ListReactionsContract, async (ctx, c
 	const r = or404(await postDetailById(id));
 	const me = await optionalUser(c);
 	const vid = me?.userId ?? null;
+	// Los conteos son actividad de la posta: si la posta no se puede ver,
+	// tampoco sus reacciones. Mismo 404 que el detalle, sin oráculo.
+	if (!(await puedeVerPosta(id, me ? { id: me.userId } : null)))
+		throw new HTTPException(404, { message: 'No encontrado' });
 	const [counts, myReacts] = await Promise.all([
 		reactCounts([id]),
 		vid ? mineReacts(vid, [id]) : Promise.resolve({} as Record<string, string[]>)
@@ -615,6 +619,9 @@ export const listMessageReactions = defineEndpoint(ListMessageReactionsContract,
 	const m = or404(await messageVisible(id));
 	const me = await optionalUser(c);
 	const vid = me?.userId ?? null;
+	// Un comentario de una posta invisible no se ve, y sus reacciones tampoco.
+	if (m.contextType === 'posta' && !(await puedeVerPosta(m.contextId, me ? { id: me.userId } : null)))
+		throw new HTTPException(404, { message: 'No encontrado' });
 	const [counts, myReacts] = await Promise.all([
 		countsMessage(id),
 		vid ? mineMessage(vid, id) : Promise.resolve([] as string[])

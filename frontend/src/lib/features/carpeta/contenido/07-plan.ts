@@ -27,7 +27,7 @@ const PERT_P = 120;
 const PERT_E = (PERT_O + 4 * PERT_M + PERT_P) / 6;
 const PERT_DESVIO = (PERT_P - PERT_O) / 6;
 const n1 = (x: number): string => x.toFixed(1).replace('.', ',');
-// Mejora presupuestada: el módulo de moderación con juicio local de Laya.
+// Mejora presupuestada: el módulo de moderación con etiquetado local automático.
 // Las horas salen de las mismas historias del backlog, no de una estimación aparte.
 const HU_MEJORA = ['HU-23', 'HU-24', 'HU-25'];
 const HORAS_MEJORA = HISTORIAS.filter((h) => HU_MEJORA.includes(h.id)).reduce(
@@ -127,7 +127,7 @@ export const SECCION_PLAN: Seccion = {
 						['07/10', 'HU-16, HU-18, HU-19', '◐ ◐ ◐', 'Vínculos, chat y composer.', 'be3a7342'],
 						['08/10', 'HU-05, HU-14, HU-15, HU-16, HU-20, HU-21, HU-22, HU-25', '● ● ◐ ◐ ◐ ◐ ◐ ◐', 'Mensajes, grupos, notificaciones y administración.', '0fdb8fc1'],
 						['09/10', 'HU-02, HU-07, HU-20, HU-23', '● ● ◐ ◐', 'Exportación y reportes.', 'b6a59639'],
-						['10/10', 'HU-23, HU-24', '◐ ◐', 'Moderación, Laya y preetiquetado.', 'ef30331f'],
+						['10/10', 'HU-23, HU-24', '◐ ◐', 'Moderación y etiquetado automático.', 'ef30331f'],
 						['12/10', 'HU-08, HU-11, HU-25', '◐ ◐ ◐', 'Publicación desde el feed y cola de jobs.', 'a6b967b1'],
 						['13/10', 'HU-09, HU-10, HU-12, HU-15, HU-16, HU-18, HU-21, HU-22, HU-23, HU-24, HU-25', '◐ ● ● ● ◐ ● ● ● ● ● ●', 'Mercado, chat privado, grupos, moderación y perfil.', '892e2dd8'],
 						['14/10', 'HU-06, HU-18, HU-19, HU-20', '● ● ● ●', 'Perfil, bloqueos y eventos.', '232ac3e8'],
@@ -333,7 +333,7 @@ export const SECCION_PLAN: Seccion = {
 						['Publicación y feed', '29/09/2026', 'Verificado'],
 						['Identidad, privacidad y sesiones', '30/09/2026', 'Verificado'],
 						['Conversación y red', '07/10/2026', 'Verificado'],
-						['Moderación y Laya', '10/10/2026', 'Verificado'],
+						['Moderación y etiquetado', '10/10/2026', 'Verificado'],
 						['Cierre técnico', '19/10/2026', 'Verificado']
 					]
 				}
@@ -347,7 +347,7 @@ export const SECCION_PLAN: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El TFI no parte de un sistema de terceros: el Plan 2024 no exige cliente real ni convenio. El sistema base es el núcleo de Posta —cuentas, publicación, feed, red e interacción, HU-01 a HU-22— y la mejora concreta que se propone sobre ese sistema es el módulo de moderación con juicio local de Laya: reportes, veredictos, sanciones y auditoría (HU-23 a HU-25). Es el aporte diferencial del proyecto y se presupuesta aparte del núcleo.'
+						'El TFI no parte de un sistema de terceros: el Plan 2024 no exige cliente real ni convenio. El sistema base es el núcleo de Posta —cuentas, publicación, feed, red e interacción, HU-01 a HU-22— y la mejora concreta que se propone sobre ese sistema es el módulo de moderación con etiquetado automático local: reportes, veredictos, sanciones y auditoría (HU-23 a HU-25). Es el aporte diferencial del proyecto y se presupuesta aparte del núcleo.'
 				},
 				{
 					tipo: 'parrafo',
@@ -361,7 +361,7 @@ export const SECCION_PLAN: Seccion = {
 					leyenda: 'Presupuesto del sistema base y de la mejora propuesta.',
 					rows: [
 						['Sistema base', 'HU-01 a HU-22', n1(HORAS_BASE) + ' h', COSTO(HORAS_BASE)],
-						['Mejora propuesta: moderación y Laya', 'HU-23 a HU-25', n1(HORAS_MEJORA) + ' h', COSTO(HORAS_MEJORA)],
+						['Mejora propuesta: moderación y etiquetado', 'HU-23 a HU-25', n1(HORAS_MEJORA) + ' h', COSTO(HORAS_MEJORA)],
 						['Tareas transversales', 'Fundación, migraciones, despliegue, documentación y carpeta', n1(HORAS_TRANSVERSALES) + ' h', COSTO(HORAS_TRANSVERSALES)],
 						['Presupuesto total', '—', n1(TOTAL_HORAS) + ' h', COSTO(TOTAL_HORAS)]
 					],

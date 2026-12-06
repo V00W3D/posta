@@ -6,6 +6,7 @@ import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { defineEndpoint } from '../../mount.ts';
 import { HTTPException } from 'hono/http-exception';
+import { traerHtml, urlSegura } from './link-safe.ts';
 import * as v from 'valibot';
 
 // ── link-preview.ts:  Endpoint GET /enlace/vista (unfurl mínimo para bloques link). ──
@@ -50,6 +51,8 @@ const faviconOf = async (target: URL, html: string): Promise<string> => {
 		return '';
 	}
 	try {
+		// El icono puede apuntar a cualquier lado: también pasa por la lista.
+		await urlSegura(url);
 		const res = await fetch(url, { signal: AbortSignal.timeout(5000), headers: { 'user-agent': 'posta-linkbot/1.0' } });
 	 const type = res.headers.get('content-type') ?? '';
 		if (!res.ok || (!type.startsWith('image/') && !type.includes('icon'))) return '';
@@ -58,29 +61,6 @@ const faviconOf = async (target: URL, html: string): Promise<string> => {
 		return '';
 	}
 }
-
-/** Lee hasta 1MB del cuerpo y lo decodifica (sin TextDecoder: RC-01). */
-const readHead = async (res: Response): Promise<string> => {
-	const reader = res.body?.getReader();
-	if (!reader) return '';
-	const chunks: Uint8Array[] = [];
-	let size = 0;
-	for (;;) {
-		const { done, value } = await reader.read();
-		if (done || !value) break;
-		chunks.push(value);
-		size += value.length;
-		if (size > 1_000_000) break;
-	}
-	void reader.cancel().catch(() => {});
-	const total = new Uint8Array(size);
-	let at = 0;
-	for (const c of chunks) {
-		total.set(c, at);
-		at += c.length;
-	}
-	return Buffer.from(total).toString('utf8');
-};
 
 /**
  * Ready Hono app answering GET /enlace/vista.
@@ -100,12 +80,13 @@ export const linkPreview = defineEndpoint(LinkPreviewContract, async (ctx) => {
 	const site = target.hostname.replace(/^www\./, '');
 	let html = '';
 	try {
-		const res = await fetch(target, {
-			signal: AbortSignal.timeout(8000),
-			headers: { 'user-agent': 'posta-linkbot/1.0', accept: 'text/html' }
-		});
-		html = await readHead(res);
-	} catch {
+		// El destino se valida antes de abrir el socket: bucle local, redes
+		// privadas y metadatos de nube quedan fuera, también tras un redirect.
+		const traido = await traerHtml(target.toString());
+		html = traido.html;
+	} catch (e) {
+		const motivo = e instanceof Error ? e.message : '';
+		if (motivo.startsWith('url:')) throw new HTTPException(400, { message: `Datos inválidos: ${motivo}` });
 		html = '';
 	}
 	const pick = (v: string): string => v.slice(0, 280);

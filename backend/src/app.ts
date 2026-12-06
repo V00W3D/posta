@@ -72,6 +72,11 @@ export const createApp = (): Hono<{ Variables: { requestId: string } }> => {
 		c.header('X-Content-Type-Options', 'nosniff');
 		c.header('X-Frame-Options', 'DENY');
 		c.header('Referrer-Policy', 'no-referrer');
+		// Nada de cámara, micrófono, ubicación ni pagos: no se usan.
+		c.header(
+			'Permissions-Policy',
+			'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()'
+		);
 		// HSTS sólo sobre https: en http el navegador lo ignora y molesta.
 		const proto = c.req.header('x-forwarded-proto');
 		if (proto === 'https' || c.req.url.startsWith('https://')) {

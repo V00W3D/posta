@@ -197,9 +197,11 @@ export const setSessionCookie = (c: Context, valor: string, persistente: boolean
 	const porHttps =
 		new URL(c.req.url).protocol === 'https:' || c.req.header('x-forwarded-proto') === 'https';
 	const secure = env.COOKIE_SECURE && porHttps;
+	// `Lax` siempre: la app se sirve del mismo sitio que su API, así que `None`
+	// no compraba nada y abría la puerta a que otro origen mandara la sesión.
 	setCookie(c, SESSION_COOKIE, valor, {
 		httpOnly: true,
-		sameSite: secure ? 'None' : 'Lax',
+		sameSite: 'Lax',
 		path: '/',
 		...(persistente ? { maxAge: 30 * 24 * 60 * 60 } : {}),
 		...(secure ? { secure: true } : {})
@@ -210,7 +212,8 @@ export const setSessionCookie = (c: Context, valor: string, persistente: boolean
 export const clearSessionCookie = (c: Context): void => {
 	const secure = env.COOKIE_SECURE;
 	deleteCookie(c, SESSION_COOKIE, {
-		sameSite: secure ? 'None' : 'Lax',
+		httpOnly: true,
+		sameSite: 'Lax',
 		path: '/',
 		...(secure ? { secure: true } : {})
 	});

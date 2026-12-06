@@ -26,8 +26,8 @@ sistema**), declara su audiencia y tiene un ciclo de vida con resolución. Las
 personas se relacionan por seguimiento, cercanía y vínculos bilaterales, conversan
 en comentarios, grupos y mensajes directos, y cuentan con moderación auditada.
 
-Lo que la distingue de una red convencional: **Laya**, un clasificador local que
-emite juicios dentro del ciclo de vida (publicación, conversación y moderación), con
+Lo que la distingue de una red convencional: una **IA local** que etiqueta
+automáticamente cada publicación y monitorea los chats de compra y venta, con
 reglas explícitas y **sin ranking ni telemetría de terceros**.
 
 ## Glosario (el vocabulario del código)
@@ -39,7 +39,7 @@ reglas explícitas y **sin ranking ni telemetría de terceros**.
 | **adhesión** | Reacción con verbo de canal (no existe "me gusta" genérico) |
 | **vínculo** | Relación bilateral: amistad, mejor amistad, pareja |
 | **resolución** | Cierre del ciclo de vida de una posta (vendida, resuelta, expirada) |
-| **juicio** | Clasificación que emite Laya sobre un contenido |
+| **etiqueta** | Clasificación automática de la IA sobre una publicación o un chat de compra y venta |
 | **veredicto** | Decisión de moderación sobre un reporte |
 
 El código, la base y la API usan **el mismo vocabulario, en español** (`postas`,
@@ -155,7 +155,7 @@ generadas por `capturas.ts`, de modo que documento y aplicación no se desincron
 | Red: seguimiento, cercanos, vínculos, bloqueos y silencios | Funcional |
 | Conversación: comentarios, mensajes directos, grupos con roles y encuentros | Funcional |
 | Moderación: reportes, veredictos, sanciones y auditoría inmutable | Funcional |
-| Laya: clasificación local con juicios visibles | Funcional |
+| IA local: etiquetas automáticas y vigilancia de chats de compra y venta | Funcional |
 | Reportes: panel de administración y exportación CSV/JSON/ZIP + tarjeta PDF | Funcional |
 | API | 140 operaciones sobre 101 rutas, documentadas en `/openapi.json` |
 | Paquete instalable y federación | Fuera del alcance declarado |

@@ -6,6 +6,7 @@ import { users } from '../../../schema/auth.ts';
 import { groups } from '../../../schema/groups.ts';
 import { postItems, postMessages, posts } from '../../../schema/posts.ts';
 import { postInteractions } from '../../../schema/social.ts';
+import { canSee, type Viewer } from '../../visibility.ts';
 import { SAVED_TYPE } from './reactions.ts';
 import { and, asc, desc, eq, gt, gte, ilike, inArray, isNull, lte, or, sql, type SQL } from 'drizzle-orm';
 
@@ -177,6 +178,20 @@ export const postDetailById = async (id: string): Promise<PostRow | null> => {
 }
 
 // POSTA_DETALLE crudo eliminado: el detalle usa postDetailById (Drizzle, misma semántica).
+
+/** Si el visor puede ver la posta: misma regla que el detalle, en un lugar. */
+export const puedeVerPosta = async (id: string, visor: Viewer | string | null): Promise<boolean> => {
+	const r = await postDetailById(id);
+	if (!r) return false;
+	return canSee(visor, {
+		authorId: r.author_id,
+		visibilidad: r.visibilidad ?? 'publica',
+		grupoId: r.grupo_id ?? null,
+		autorVisibilidad: r.autor_visibilidad ?? 'publico',
+		grupoVisibilidad: r.grupo_visibilidad ?? 'publico',
+		postId: id
+	});
+};
 
 /**
  * Serializa una fila de posta al JSON del feed (con items y estilo parseado).

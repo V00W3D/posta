@@ -849,27 +849,27 @@ export const HISTORIAS: Historia[] = [
 		actor: 'Administrador de la plataforma',
 		objetivo: 'Resolver reportes con un veredicto y aplicar la sanción que corresponda.',
 		criterios: [
-			'Puedo revisar la cola de reportes y ver el juicio de Laya como insumo, no como prueba.',
+			'Puedo revisar la cola de reportes y ver las etiquetas automáticas como insumo, no como prueba.',
 			'Puedo emitir un veredicto y suspender o restaurar una cuenta.',
 			'Cada acción queda auditada y el reporte cambia de estado.'
 		],
 		interfaz: [
-			'Cola de moderación con reporte, contenido y juicio de Laya.',
+			'Cola de moderación con reporte, contenido y etiquetas automáticas.',
 			'Formulario de veredicto con motivo y acción.',
 			'Confirmación de suspensión y restauración con estado visible.'
 		],
 		servicio: [
-			'Reúne reportes, contenido y juicios sin alterar el contenido original.',
+			'Reúne reportes, contenido y etiquetas sin alterar el contenido original.',
 			'Registra el veredicto y aplica ocultamiento, advertencia, suspensión o baja.',
 			'Restaura cuentas o contenido cuando la sanción lo permite.'
 		],
 		datos: [
-			'chat_juicios: clasificación de Laya en los chats.',
+			'chat_juicios: etiquetas automáticas de los chats de compra y venta.',
 			'reports: decisión y estado.',
 			'users.suspendido_hasta, audit_log: sanción y trazabilidad.'
 		],
 		reglas: [
-			'El juicio de Laya orienta la decisión; no la reemplaza.',
+			'La etiqueta automática orienta la decisión; no la reemplaza.',
 			'Una suspensión temporal no inicia sesión hasta que vence o se restaura.'
 		]
 	},

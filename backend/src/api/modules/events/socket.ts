@@ -5,8 +5,10 @@
 import { pool } from '../../../db.ts';
 import { Contract } from '../../contract.ts';
 import { requireSession, userOf } from '../../middleware/auth.ts';
+import { allowedOrigin, loadConfig } from '../../../env.ts';
 import { validInFamily } from '../auth/session.ts';
 import { Context, Hono } from 'hono';
+import type { Next } from 'hono';
 import { upgradeWebSocket } from 'hono/bun';
 import { WSContext } from 'hono/ws';
 
@@ -333,6 +335,22 @@ const vivoFor = (c: Context) => {
 	};
 };
 
+/**
+ * Un socket abierto desde otro sitio lleva la cookie del usuario aunque el
+ * navegador no muestre nada (CSWSH): el upgrade exige el mismo origen, y
+ * `null` —documento sandboxeado o file://— no pasa.
+ * @param c Petición del upgrade.
+ * @returns true si el Origin está en la lista permitida.
+ */
+const socketDelSitio = (c: Context): boolean => {
+	const sitio = c.req.header('origin');
+	if (!sitio || sitio === 'null') return false;
+	return allowedOrigin(loadConfig().corsOrigins, sitio);
+};
+
+/** Responde 403 cuando el upgrade viene de otro sitio. */
+const rechazaSocket = (c: Context): Response => c.text('Prohibido', 403);
+
 /** Símbolo exportado `eventChannel`. */
 export const eventChannel = app;
 // The upgrade handler carries Hono's ws output format, so this registration
@@ -340,10 +358,17 @@ export const eventChannel = app;
 (app.get as (path: string, ...handlers: never[]) => void).call(
 	app,
 	EventsContract.path,
-	...([...(EventsContract.guards ?? []), upgradeWebSocket(handlerFor)] as never[])
+	...([
+		...(EventsContract.guards ?? []),
+		(c: Context, next: Next) => (socketDelSitio(c) ? next() : rechazaSocket(c)),
+		upgradeWebSocket(handlerFor)
+	] as never[])
 );
 (app.get as (path: string, ...handlers: never[]) => void).call(
 	app,
 	VivoContract.path,
-	upgradeWebSocket(vivoFor) as never
+	...([
+		(c: Context, next: Next) => (socketDelSitio(c) ? next() : rechazaSocket(c)),
+		upgradeWebSocket(vivoFor)
+	] as never[])
 );

@@ -18,7 +18,7 @@ export const SECCION_ESTADO: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Instagram y X ofrecen audiencia y estados, pero ordenan por recomendación (Meta, 2026b; X Corp., 2026). WhatsApp organiza grupos y conversación, sin publicación estructurada ni búsqueda (WhatsApp, 2026). Mercado Libre tiene publicaciones con estado y reputación (Mercado Libre, 2026). Marketplace hereda audiencia y grupos de Facebook (Meta, 2026a). Nextdoor verifica cercanía y pertenencia (Nextdoor, 2026). Mastodon ofrece audiencia por publicación y feed cronológico federado (Mastodon, 2026). La IA aparece sobre todo como recomendación o moderación interna, no como un juicio visible dentro del ciclo de vida.'
+				'Instagram y X ofrecen audiencia y estados, pero ordenan por recomendación (Meta, 2026b; X Corp., 2026). WhatsApp organiza grupos y conversación, sin publicación estructurada ni búsqueda (WhatsApp, 2026). Mercado Libre tiene publicaciones con estado y reputación (Mercado Libre, 2026). Marketplace hereda audiencia y grupos de Facebook (Meta, 2026a). Nextdoor verifica cercanía y pertenencia (Nextdoor, 2026). Mastodon ofrece audiencia por publicación y feed cronológico federado (Mastodon, 2026). La IA aparece sobre todo como recomendación o moderación interna, no como etiquetas visibles dentro del ciclo de vida de cada publicación.'
 		},
 		{
 			tipo: 'tabla',
@@ -54,7 +54,7 @@ export const SECCION_ESTADO: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'La comparativa no muestra un vacío de funciones: estructura, vigencia, relaciones y confianza existen en el mercado. El aporte de Posta es la integración de Laya en el ciclo de vida, con juicios visibles y reglas explícitas; la innovación es de arquitectura, no de invención de cada función.'
+				'La comparativa no muestra un vacío de funciones: estructura, vigencia, relaciones y confianza existen en el mercado. El aporte de Posta es la integración de una IA local en el ciclo de vida, con etiquetas visibles y reglas explícitas; la innovación es de arquitectura, no de invención de cada función.'
 		}
 	]
 };
