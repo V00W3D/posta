@@ -24,3 +24,12 @@ docs/api-code/
 
 # PDF privado de la carpeta TFI (lo sirve GET /admin/carpeta)
 privado/
+
+# Estado de la herramienta de brainstorming (pids, html de sesión)
+.superpowers/
+
+# Medios subidos en local (el servidor los guarda en uploads/)
+uploads/
+
+# Respaldos del entorno local
+.env.bak

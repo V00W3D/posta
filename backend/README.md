@@ -46,7 +46,7 @@ src/api/                     1 archivo por endpoint (contrato adentro)
 src/api/errors/              códigos SQLSTATE/Valibot + borde onError
 src/api/middleware/          guards de acceso + validación por fuente
 src/schema.ts                fuente de verdad Drizzle (29 tablas; DDL vía drizzle/ + db:migrate)
-tests/                       eliminados por decisión del dueño (Q-01, tasks.md): se reescriben en la fase de pulido final; quedan solo scripts/check-*.test.ts (autotests de verificadores, sin DB)
+tests/                       eliminados por decisión del dueño: se reescriben en la fase de pulido final; quedan solo scripts/check-*.test.ts (autotests de verificadores, sin DB)
 ```
 
 ## Observabilidad (INFRA-06)

@@ -501,14 +501,14 @@ const segmentsLen = (ident: string): string[] =>
     .flatMap((p) => p.split(/(?<=[a-záéíóúüñ])(?=[A-ZÁÉÍÓÚÜÑ])|(?<=[A-ZÁÉÍÓÚÜÑ])(?=[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ])/))
     .filter((s) => s.length > 0);
 
-// Lee la lista de rechazo desde tasks.md: celdas con backticks de la primera
+// Lee la lista de rechazo desde nombres-prohibidos.md: celdas con backticks de la primera
 // columna de cada tabla markdown entre CARD-START id=97 y CARD-END.
 const loadDictionaryLen = (tasks: string): DictLen => {
+  // Archivo propio: la tabla es todo el contenido. Si viniera con los
+  // marcadores de la vieja bitácora, se recorta igual.
   const start = tasks.indexOf("CARD-START id=97");
   const end = tasks.indexOf("CARD-END id=97");
-  if (start < 0 || end < 0 || end < start)
-    throw new Error("check-language: no se pudo parsear tasks.md (bloque 97 no encontrado)");
-  const block = tasks.slice(start, end);
+  const block = start >= 0 && end > start ? tasks.slice(start, end) : tasks;
   const dict: DictLen = new Map();
   for (const line of block.split("\n")) {
     const m = line.match(/^\s*\|([^|]+)\|([^|]+)\|/);
@@ -530,8 +530,7 @@ const loadDictionaryLen = (tasks: string): DictLen => {
     }
     if (!dict.has(full)) dict.set(full, en[1].trim());
   }
-  if (dict.size === 0)
-    throw new Error("check-language: no se pudo parsear tasks.md (0 entradas en el bloque 97)");
+  if (dict.size === 0) throw new Error("check-language: la tabla de nombres está vacía");
   return dict;
 };
 
@@ -720,13 +719,15 @@ const checkTreeLen = async (root: string, dict: DictLen): Promise<ViolationLen[]
 const loadFromTasksLen = async (root: string): Promise<DictLen> => {
   const { readFile } = await import("node:fs/promises");
   const { join } = await import("node:path");
-  let tasks: string;
+  // La tabla vive sola: antes estaba dentro de la bitácora de tareas, que se
+  // iba a borrar y se llevaba puesto el verificador.
+  let tabla: string;
   try {
-    tasks = await readFile(join(root, "tasks.md"), "utf8");
+    tabla = await readFile(join(root, "scripts/nombres-prohibidos.md"), "utf8");
   } catch {
-    throw new Error("check-language: no se pudo leer tasks.md");
+    throw new Error("check-language: falta scripts/nombres-prohibidos.md");
   }
-  return loadDictionaryLen(tasks);
+  return loadDictionaryLen(tabla);
 };
 
 const cmdLanguage = async (rest: string[]): Promise<void> => {
@@ -734,7 +735,7 @@ const cmdLanguage = async (rest: string[]): Promise<void> => {
   const args = rest;
   const dict = await loadFromTasksLen(root);
   const vs = await checkTreeLen(root, dict);
-  // Ratchet (enmienda INFRA-17 en tasks.md): el CI solo falla ante español
+  // Ratchet: el CI solo falla ante español
   // NUEVO. `--write-baseline <path>` congela lo existente.
   // La clave es el término, no la ruta: al reorganizar carpetas (features y
   // rutas renombradas) cada archivo movido sumaba como deuda nueva aunque la

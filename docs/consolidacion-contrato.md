@@ -38,7 +38,7 @@
   Solo identificadores internos puros (`cargarFeed` → `loadFeed`) en pasadas puntuales.
 - I9 COUNT-antes-de-cursor ☑ medido, NO se migra (ver nota).
 - I10 residuos raíz + knip ☑ (`AGENTS.md.deprecated` ×2 eliminados: sin referencias
-  y sin AGENTS.md vivo; `tasks.md` se conserva: es el diccionario de check-language;
+  y sin AGENTS.md vivo; `scripts/nombres-prohibidos.md` es el diccionario de check-language;
   `split-tasks.ts`/`tasks-evidencia.jsonl` son subsistema de auditoría referenciado
   por `dump.sh`; knip verde con entrada `tests/*.test.ts`).
 

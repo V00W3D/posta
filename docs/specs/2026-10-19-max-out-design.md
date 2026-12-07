@@ -55,7 +55,7 @@ Reducir deuda que afecte seguridad, cambio seguro o desempeño: modularidad, con
 
 ### Ola 5 — Experiencia, diseño y accesibilidad
 
-Hacer que la aplicación funcione bien en móvil, teclado, lector de pantalla y conexiones lentas; revisar jerarquía, contraste, foco, targets táctiles, feedback, formularios, textos rioplatenses y consistencia del sistema de diseño. Se respetan las reglas visuales y de producto ya definidas en `tasks.md`.
+Hacer que la aplicación funcione bien en móvil, teclado, lector de pantalla y conexiones lentas; revisar jerarquía, contraste, foco, targets táctiles, feedback, formularios, textos rioplatenses y consistencia del sistema de diseño. Se respetan las reglas visuales y de producto de `reglas/`.
 
 **Salida:** experiencia sobria, coherente e inclusiva, comprobada visual y funcionalmente.
 
